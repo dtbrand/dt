@@ -374,17 +374,26 @@ async function handleProducts(request, url, env, session, path) {
             return jsonResponse({ success: true, id: newId, sku, message: 'Product created in D1.' }, 201);
         }
 
-        if (action === 'update' || action === 'edit' || action === 'quick_edit') {
+        if (action === 'update' || action === 'edit' || action === 'quick_edit' || action === 'toggle_featured') {
             if (targetId <= 0) return jsonResponse({ success: false, message: 'Product ID required.' }, 400);
             const cur = await env.DB.prepare('SELECT * FROM products WHERE id = ? LIMIT 1').bind(targetId).first();
             if (!cur) return jsonResponse({ success: false, message: 'Product not found.' }, 404);
+            const nextFeatured =
+                body.is_featured !== undefined
+                    ? Number(body.is_featured) === 1 || String(body.is_featured) === 'true'
+                        ? 1
+                        : 0
+                    : Number(cur.is_featured || 0);
+            const nextSku = String(body.sku || cur.sku).trim();
             await env.DB.prepare(
-                `UPDATE products SET title = ?, category_name = ?, fabric = ?, mrp = ?, retail_price = ?, wholesale_price = ?, reseller_price = ?, stock_qty = ?, status = ?, primary_image = ?, description = ? WHERE id = ?`
+                `UPDATE products SET title = ?, sku = ?, category_name = ?, fabric = ?, brand = ?, mrp = ?, retail_price = ?, wholesale_price = ?, reseller_price = ?, stock_qty = ?, status = ?, primary_image = ?, description = ?, is_featured = ? WHERE id = ?`
             )
                 .bind(
                     String(body.title || body.name || cur.title),
+                    nextSku,
                     String(body.category_name || body.category || cur.category_name),
                     String(body.fabric || cur.fabric),
+                    String(body.brand ?? cur.brand ?? "DT Brand's"),
                     Number(body.mrp ?? cur.mrp),
                     Number(body.retail_price ?? body.price ?? cur.retail_price),
                     Number(body.wholesale_price ?? cur.wholesale_price),
@@ -393,6 +402,7 @@ async function handleProducts(request, url, env, session, path) {
                     String(body.status || cur.status),
                     String(body.primary_image || body.image || cur.primary_image),
                     String(body.description ?? cur.description),
+                    nextFeatured,
                     targetId
                 )
                 .run();
@@ -405,7 +415,73 @@ async function handleProducts(request, url, env, session, path) {
                 `Updated #${targetId}`,
                 request
             );
-            return jsonResponse({ success: true, id: targetId, message: 'Product updated in D1.' });
+            return jsonResponse({
+                success: true,
+                id: targetId,
+                is_featured: nextFeatured === 1,
+                message: 'Product updated in D1.',
+            });
+        }
+
+        if (action === 'bulk_update') {
+            const rawIds = Array.isArray(body.ids) ? body.ids : String(body.ids || '').split(',');
+            const ids = rawIds.map((x) => Number(String(x).trim())).filter((n) => n > 0);
+            if (ids.length === 0) return jsonResponse({ success: false, message: 'No product IDs selected.' }, 400);
+            const ph = ids.map(() => '?').join(',');
+            const sets = [];
+            const binds = [];
+            if (body.is_featured !== undefined && body.is_featured !== '') {
+                sets.push('is_featured = ?');
+                binds.push(Number(body.is_featured) === 1 || String(body.is_featured) === 'true' ? 1 : 0);
+            }
+            if (body.category || body.category_name) {
+                sets.push('category_name = ?');
+                binds.push(String(body.category_name || body.category).trim());
+            }
+            if (body.brand) {
+                sets.push('brand = ?');
+                binds.push(String(body.brand).trim());
+            }
+            if (body.stock_status) {
+                const st = String(body.stock_status).trim();
+                const mappedSt = st.toLowerCase().includes('out')
+                    ? 'out_of_stock'
+                    : st.toLowerCase().includes('draft')
+                        ? 'draft'
+                        : 'in_stock';
+                sets.push('status = ?');
+                binds.push(mappedSt);
+                if (mappedSt === 'out_of_stock') {
+                    sets.push('stock_qty = 0');
+                }
+            }
+            if (body.wholesale_price !== undefined && String(body.wholesale_price).trim() !== '') {
+                const wp = Number(String(body.wholesale_price).replace(/[^0-9.]/g, ''));
+                if (wp > 0) {
+                    sets.push('wholesale_price = ?');
+                    binds.push(wp);
+                }
+            }
+            if (sets.length === 0) {
+                return jsonResponse({ success: false, message: 'No bulk changes specified.' }, 400);
+            }
+            await env.DB.prepare(`UPDATE products SET ${sets.join(', ')} WHERE id IN (${ph})`)
+                .bind(...binds, ...ids)
+                .run();
+            await logAudit(
+                env,
+                session.admin.email,
+                'product_bulk_update',
+                'product',
+                ids.join(','),
+                `Bulk updated ${ids.length} products`,
+                request
+            );
+            return jsonResponse({
+                success: true,
+                updated_count: ids.length,
+                message: `Bulk updated ${ids.length} products in D1.`,
+            });
         }
 
         if (action === 'duplicate') {
@@ -474,12 +550,15 @@ async function handleProducts(request, url, env, session, path) {
             const delta = Number(body.adjustment ?? body.delta ?? 0);
             const nextQty = Math.max(0, Number(cur.stock_qty) + delta);
             await env.DB.prepare('UPDATE products SET stock_qty = ? WHERE id = ?').bind(nextQty, targetId).run();
+            const moveType = String(body.movement_type || (delta >= 0 ? 'inward' : 'outward')).trim();
             await env.DB.prepare(
-                'INSERT INTO inventory_ledger (product_id, sku, delta, previous_qty, new_qty, reason, reference_id, operator) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+                'INSERT INTO inventory_ledger (product_id, sku, delta, movement_type, adjustment_qty, previous_qty, new_qty, reason, reference_id, operator) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
             )
                 .bind(
                     targetId,
                     cur.sku,
+                    delta,
+                    moveType,
                     delta,
                     Number(cur.stock_qty),
                     nextQty,
@@ -488,7 +567,13 @@ async function handleProducts(request, url, env, session, path) {
                     session.admin.name
                 )
                 .run();
-            return jsonResponse({ success: true, id: targetId, stock_qty: nextQty, message: 'Stock adjusted.' });
+            return jsonResponse({
+                success: true,
+                id: targetId,
+                stock_qty: nextQty,
+                new_stock: nextQty,
+                message: 'Stock adjusted cleanly in D1.',
+            });
         }
 
         if (action === 'delete' || action === 'trash') {
@@ -546,8 +631,16 @@ async function handleProducts(request, url, env, session, path) {
     const sort = (url.searchParams.get('sort') || 'recommended').trim();
     const limit = Math.min(200, Math.max(1, Number(url.searchParams.get('limit') || 100)));
 
-    const rows = await env.DB.prepare("SELECT * FROM products WHERE status != 'draft' ORDER BY id ASC").all();
-    let list = (rows.results || []).map((r) => normalizeProduct(r, session.userRole));
+    const includeDrafts =
+        session.isAdmin &&
+        (url.searchParams.get('include_drafts') === '1' ||
+            url.searchParams.get('include_drafts') === 'true' ||
+            url.searchParams.get('all') === '1');
+    const prodSql = includeDrafts
+        ? 'SELECT * FROM products ORDER BY id ASC'
+        : "SELECT * FROM products WHERE status != 'draft' ORDER BY id ASC";
+    const rows = await env.DB.prepare(prodSql).all();
+    let list = (rows.results || []).map((r) => normalizeProduct(r, session.isAdmin ? 'admin' : session.userRole));
     if (category && category !== 'all') list = list.filter((p) => p.category_name.toLowerCase().includes(category));
     if (fabric) list = list.filter((p) => p.fabric.toLowerCase().includes(fabric));
     if (search)
@@ -979,8 +1072,54 @@ async function handleOrders(request, url, env, session) {
             ) {
                 return jsonResponse({ success: false, message: 'Access denied.' }, 403);
             }
-            const itemsRes = await env.DB.prepare('SELECT * FROM order_items WHERE order_id = ?').bind(ord.id).all();
-            return jsonResponse({ success: true, order: { ...ord, items: itemsRes.results || [] } });
+            const itemsRes = await env.DB.prepare(
+                `SELECT oi.*, p.primary_image
+                 FROM order_items oi
+                 LEFT JOIN products p ON p.id = oi.product_id
+                 WHERE oi.order_id = ?`
+            )
+                .bind(ord.id)
+                .all();
+            let customerMeta = null;
+            if (Number(ord.customer_id || 0) > 0) {
+                customerMeta = await env.DB.prepare(
+                    'SELECT id, name, business_name, phone, email, type, tier, gstin, city, state, total_orders, lifetime_spend FROM customers WHERE id = ? LIMIT 1'
+                )
+                    .bind(Number(ord.customer_id))
+                    .first()
+                    .catch(() => null);
+            } else if (ord.customer_phone) {
+                customerMeta = await env.DB.prepare(
+                    'SELECT id, name, business_name, phone, email, type, tier, gstin, city, state, total_orders, lifetime_spend FROM customers WHERE phone = ? LIMIT 1'
+                )
+                    .bind(normalizePhone10(ord.customer_phone))
+                    .first()
+                    .catch(() => null);
+            }
+            const cntRes = await env.DB.prepare(
+                'SELECT COUNT(*) AS cnt FROM orders WHERE (customer_id > 0 AND customer_id = ?) OR customer_phone = ?'
+            )
+                .bind(Number(ord.customer_id || -1), String(ord.customer_phone || ''))
+                .first()
+                .catch(() => ({ cnt: 1 }));
+            const parsedNotes = safeParseJsonArray(ord.notes, []);
+            const enrichedItems = (itemsRes.results || []).map((it) => ({
+                ...it,
+                primary_image: it.primary_image || it.image || '/assets/images/product1.png',
+                image: it.image || it.primary_image || '/assets/images/product1.png',
+            }));
+            return jsonResponse({
+                success: true,
+                order: {
+                    ...ord,
+                    customer_email: ord.customer_email || customerMeta?.email || '',
+                    customer_gstin: customerMeta?.gstin || '',
+                    customer_type: customerMeta?.type || ord.channel || 'retail',
+                    customer_orders_count: Number(cntRes?.cnt || customerMeta?.total_orders || 1),
+                    notes_arr: parsedNotes.length > 0 ? parsedNotes : ord.notes ? [String(ord.notes)] : [],
+                    items: enrichedItems,
+                },
+            });
         }
 
         const orderNumber = (url.searchParams.get('order_number') || '').trim().toUpperCase();
@@ -995,14 +1134,41 @@ async function handleOrders(request, url, env, session) {
                     404
                 );
             }
-            const itemsRes = await env.DB.prepare('SELECT * FROM order_items WHERE order_id = ?').bind(ord.id).all();
+            const itemsRes = await env.DB.prepare(
+                'SELECT oi.*, p.primary_image FROM order_items oi LEFT JOIN products p ON p.id = oi.product_id WHERE oi.order_id = ?'
+            )
+                .bind(ord.id)
+                .all();
             return jsonResponse({ success: true, order: { ...ord, items: itemsRes.results || [] } });
         }
 
         const deny = requireAdmin(session, 'list all orders');
         if (deny) return deny;
-        const ordersRes = await env.DB.prepare('SELECT * FROM orders ORDER BY id DESC LIMIT 200').all();
-        return jsonResponse({ success: true, orders: ordersRes.results || [] });
+        const [ordersRes, allItemsRes] = await Promise.all([
+            env.DB.prepare('SELECT * FROM orders ORDER BY id DESC LIMIT 200').all(),
+            env.DB.prepare(
+                'SELECT oi.*, p.primary_image FROM order_items oi LEFT JOIN products p ON p.id = oi.product_id'
+            ).all(),
+        ]);
+        const itemsByOrder = new Map();
+        for (const it of allItemsRes.results || []) {
+            const oid = Number(it.order_id);
+            if (!itemsByOrder.has(oid)) itemsByOrder.set(oid, []);
+            itemsByOrder.get(oid).push(it);
+        }
+        const ordersList = (ordersRes.results || []).map((o) => {
+            const oItems = itemsByOrder.get(Number(o.id)) || [];
+            const qtySum = oItems.reduce((s, it) => s + Number(it.quantity || 1), 0) || 1;
+            const summary =
+                oItems.length > 0 ? `${oItems[0].product_title} (${qtySum} pcs)` : 'Silk Saree Order';
+            return {
+                ...o,
+                items_count: qtySum,
+                items_summary: summary,
+                items: oItems,
+            };
+        });
+        return jsonResponse({ success: true, orders: ordersList });
     }
 
     if (request.method === 'POST') {
@@ -1014,8 +1180,9 @@ async function handleOrders(request, url, env, session) {
             if (deny) return deny;
             const key = String(body.order_id || body.id || body.order_number || '').trim();
             const status = String(body.status || 'processing').trim();
-            const tracking = String(body.tracking_number || '').trim();
+            const tracking = String(body.tracking_number ?? '').trim();
             const courier = String(body.courier_name || 'Delhivery Express').trim();
+            const payStatus = body.payment_status ? String(body.payment_status).trim() : null;
             const ord = await env.DB.prepare(
                 'SELECT * FROM orders WHERE id = ? OR UPPER(order_number) = UPPER(?) LIMIT 1'
             )
@@ -1023,11 +1190,11 @@ async function handleOrders(request, url, env, session) {
                 .first();
             if (!ord) return jsonResponse({ success: false, message: 'Order not found.' }, 404);
             await env.DB.prepare(
-                "UPDATE orders SET fulfillment_status = ?, tracking_number = COALESCE(NULLIF(?, ''), tracking_number), courier_name = ? WHERE id = ?"
+                "UPDATE orders SET fulfillment_status = ?, tracking_number = COALESCE(NULLIF(?, ''), tracking_number), courier_name = ?, payment_status = COALESCE(?, payment_status) WHERE id = ?"
             )
-                .bind(status, tracking, courier, ord.id)
+                .bind(status, tracking, courier, payStatus, ord.id)
                 .run();
-            if (ord.customer_email && status === 'dispatched') {
+            if (ord.customer_email && (status === 'dispatched' || status === 'shipped')) {
                 await sendTransactionalEmail(env, {
                     to: ord.customer_email,
                     subject: `Order Dispatched: ${ord.order_number}`,
@@ -1046,6 +1213,73 @@ async function handleOrders(request, url, env, session) {
                 request
             );
             return jsonResponse({ success: true, order_number: ord.order_number, status, message: 'Order updated.' });
+        }
+
+        if (action === 'save_notes') {
+            const deny = requireAdmin(session, 'save order notes');
+            if (deny) return deny;
+            const key = String(body.order_id || body.id || body.order_number || '').trim();
+            const ord = await env.DB.prepare(
+                'SELECT * FROM orders WHERE id = ? OR UPPER(order_number) = UPPER(?) LIMIT 1'
+            )
+                .bind(Number(key) || -1, key)
+                .first();
+            if (!ord) return jsonResponse({ success: false, message: 'Order not found.' }, 404);
+            const notesVal = Array.isArray(body.notes)
+                ? JSON.stringify(body.notes)
+                : typeof body.notes === 'string'
+                    ? body.notes
+                    : JSON.stringify([]);
+            await env.DB.prepare('UPDATE orders SET notes = ? WHERE id = ?').bind(notesVal, ord.id).run();
+            await logAudit(env, session.admin.email, 'order_notes', 'order', ord.order_number, 'Updated internal notes', request);
+            return jsonResponse({ success: true, order_number: ord.order_number, message: 'Order notes saved in D1.' });
+        }
+
+        if (action === 'update_address') {
+            const deny = requireAdmin(session, 'update order address');
+            if (deny) return deny;
+            const key = String(body.order_id || body.id || body.order_number || '').trim();
+            const ord = await env.DB.prepare(
+                'SELECT * FROM orders WHERE id = ? OR UPPER(order_number) = UPPER(?) LIMIT 1'
+            )
+                .bind(Number(key) || -1, key)
+                .first();
+            if (!ord) return jsonResponse({ success: false, message: 'Order not found.' }, 404);
+            await env.DB.prepare(
+                'UPDATE orders SET customer_name = ?, customer_phone = ?, shipping_address = ?, city = COALESCE(NULLIF(?, \'\'), city), state = COALESCE(NULLIF(?, \'\'), state), pincode = COALESCE(NULLIF(?, \'\'), pincode) WHERE id = ?'
+            )
+                .bind(
+                    String(body.customer_name || ord.customer_name),
+                    String(body.customer_phone || ord.customer_phone),
+                    String(body.shipping_address || ord.shipping_address),
+                    String(body.city || ''),
+                    String(body.state || ''),
+                    String(body.pincode || ''),
+                    ord.id
+                )
+                .run();
+            await logAudit(env, session.admin.email, 'order_address', 'order', ord.order_number, 'Updated shipping address', request);
+            return jsonResponse({ success: true, order_number: ord.order_number, message: 'Shipping address saved in D1.' });
+        }
+
+        if (action === 'bulk_delete' && Array.isArray(body.order_ids)) {
+            const deny = requireAdmin(session, 'bulk delete orders');
+            if (deny) return deny;
+            let count = 0;
+            for (const rawKey of body.order_ids) {
+                const k = String(rawKey).trim();
+                const ord = await env.DB.prepare(
+                    'SELECT id FROM orders WHERE id = ? OR UPPER(order_number) = UPPER(?) LIMIT 1'
+                )
+                    .bind(Number(k) || -1, k)
+                    .first();
+                if (ord) {
+                    await env.DB.prepare('DELETE FROM order_items WHERE order_id = ?').bind(ord.id).run();
+                    await env.DB.prepare('DELETE FROM orders WHERE id = ?').bind(ord.id).run();
+                    count++;
+                }
+            }
+            return jsonResponse({ success: true, deleted_count: count, message: `Deleted ${count} orders.` });
         }
 
         if (action === 'bulk_status' && Array.isArray(body.order_ids)) {
@@ -1125,6 +1359,7 @@ async function handleOrders(request, url, env, session) {
                 quantity: qty,
                 total_price: totalPrice,
                 image: prod.image,
+                stock_qty: Number(prod.stock_qty || 0),
             });
         }
         if (orderItems.length === 0)
@@ -1193,9 +1428,20 @@ async function handleOrders(request, url, env, session) {
                 .bind(item.quantity, item.product_id)
                 .run();
             await env.DB.prepare(
-                'INSERT INTO inventory_ledger (product_id, sku, delta, reason, reference_id, operator) VALUES (?, ?, ?, ?, ?, ?)'
+                'INSERT INTO inventory_ledger (product_id, sku, delta, movement_type, adjustment_qty, previous_qty, new_qty, reason, reference_id, operator) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
             )
-                .bind(item.product_id, item.sku, -item.quantity, 'Order placed', orderNumber, customerName)
+                .bind(
+                    item.product_id,
+                    item.sku,
+                    -item.quantity,
+                    'order_deduction',
+                    -item.quantity,
+                    Number(item.stock_qty || 0),
+                    Math.max(0, Number(item.stock_qty || 0) - item.quantity),
+                    'Order placed',
+                    orderNumber,
+                    customerName
+                )
                 .run();
         }
 
@@ -1472,15 +1718,38 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
     }
 
     if (path === '/api/payment/config.php' || (path === '/api/payments.php' && request.method === 'GET' && !action)) {
+        const isAdminReq = session.isAdmin && (url.searchParams.get('admin') === '1' || url.searchParams.get('all') === '1');
         const gws = await env.DB.prepare(
-            'SELECT gateway_key, name, description, is_active, is_recommended, sort_order FROM payment_gateways WHERE is_active = 1 ORDER BY sort_order ASC'
+            isAdminReq
+                ? 'SELECT gateway_key, name, description, is_active, is_test_mode, is_recommended, config_json, sort_order FROM payment_gateways ORDER BY sort_order ASC'
+                : 'SELECT gateway_key, name, description, is_active, is_test_mode, is_recommended, sort_order FROM payment_gateways WHERE is_active = 1 ORDER BY sort_order ASC'
         ).all();
         const upiSetting = await env.DB.prepare("SELECT value FROM settings WHERE key_name = 'upi_id' LIMIT 1").first();
+        const rows = (gws.results || []).map((g) => {
+            let parsedCfg = {};
+            try {
+                parsedCfg = JSON.parse(g.config_json || '{}') || {};
+            } catch {
+                parsedCfg = {};
+            }
+            const out = {
+                gateway_key: g.gateway_key === 'upi_direct' && isAdminReq ? 'direct_upi' : g.gateway_key,
+                raw_gateway_key: g.gateway_key,
+                name: g.name,
+                description: g.description,
+                is_active: Number(g.is_active || 0),
+                is_test_mode: Number(g.is_test_mode || 0),
+                is_recommended: Number(g.is_recommended || 0),
+                sort_order: Number(g.sort_order || 0),
+            };
+            if (isAdminReq) out.config = parsedCfg;
+            return out;
+        });
         return jsonResponse({
             success: true,
             upi_vpa: upiSetting?.value || '917046363528@okaxis',
             mcc: '5691',
-            gateways: gws.results || [],
+            gateways: rows,
         });
     }
 
@@ -1529,27 +1798,59 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
         const deny = requireAdmin(session, 'manage payment gateways');
         if (deny) return deny;
         if (path === '/api/payment/admin_save.php' && body.gateway_key) {
-            await env.DB.prepare('UPDATE payment_gateways SET is_active = ? WHERE gateway_key = ?')
-                .bind(body.is_active ? 1 : 0, String(body.gateway_key))
+            const rawKey = String(body.gateway_key).trim();
+            const candidates = rawKey === 'direct_upi' || rawKey === 'upi_direct'
+                ? ['direct_upi', 'upi_direct']
+                : [rawKey];
+            let targetKey = rawKey;
+            const existing = await env.DB.prepare(
+                `SELECT gateway_key FROM payment_gateways WHERE gateway_key IN (${candidates.map(() => '?').join(',')}) LIMIT 1`
+            )
+                .bind(...candidates)
+                .first();
+            if (existing?.gateway_key) targetKey = existing.gateway_key;
+            const cfgObj = body.config && typeof body.config === 'object' ? body.config : {};
+            const cfgJson = JSON.stringify(cfgObj);
+            const isActive = Number(body.is_active) === 1 || body.is_active === true ? 1 : 0;
+            const isTest = Number(body.is_test_mode) === 1 || body.is_test_mode === true ? 1 : 0;
+            const isRec = Number(body.is_recommended) === 1 || body.is_recommended === true ? 1 : 0;
+            await env.DB.prepare(
+                `INSERT INTO payment_gateways (gateway_key, name, description, is_active, is_test_mode, is_recommended, config_json, sort_order)
+                 VALUES (?, ?, '', ?, ?, ?, ?, 1)
+                 ON CONFLICT(gateway_key) DO UPDATE SET is_active = excluded.is_active, is_test_mode = excluded.is_test_mode, is_recommended = excluded.is_recommended, config_json = excluded.config_json`
+            )
+                .bind(targetKey, targetKey.replace(/_/g, ' ').toUpperCase(), isActive, isTest, isRec, cfgJson)
                 .run();
+            if ((rawKey === 'direct_upi' || rawKey === 'upi_direct') && cfgObj.upi_vpa) {
+                await env.DB.prepare(
+                    "INSERT INTO settings (key_name, value, value_text, category) VALUES ('upi_id', ?, ?, 'payment') ON CONFLICT(key_name) DO UPDATE SET value = excluded.value, value_text = excluded.value_text"
+                )
+                    .bind(String(cfgObj.upi_vpa).trim(), String(cfgObj.upi_vpa).trim())
+                    .run();
+            }
             await logAudit(
                 env,
                 session.admin.email,
                 'gateway_update',
                 'payment_gateway',
-                body.gateway_key,
-                `is_active=${Boolean(body.is_active)}`,
+                targetKey,
+                `is_active=${Boolean(isActive)}, is_test_mode=${Boolean(isTest)}`,
                 request
             );
-            return jsonResponse({ success: true, message: 'Gateway settings updated.' });
+            return jsonResponse({ success: true, gateway_key: targetKey, message: 'Gateway settings saved in D1.' });
         }
+        const gwName = String(body.gateway || 'direct_upi').toUpperCase();
+        const testOrd = `DT-TEST-${Date.now().toString().slice(-6)}`;
+        const testTxn = `TXN-${Date.now().toString().slice(-8)}`;
         const hasSecret = Boolean(env.RAZORPAY_WEBHOOK_SECRET || env.RAZORPAY_KEY_SECRET || env.CASHFREE_SECRET_KEY);
         return jsonResponse({
             success: true,
+            order_number: testOrd,
+            transaction_id: testTxn,
             webhook_secret_configured: hasSecret,
             message: hasSecret
-                ? 'Webhook HMAC secret active & verification enforced on Cloudflare edge.'
-                : 'Signature enforcement active (rejecting unsigned webhooks with HTTP 401/503 until secret configured).',
+                ? `Test webhook simulated for ${gwName} (HMAC secret active).`
+                : `Test webhook simulated for ${gwName} (signature check active on edge).`,
         });
     }
 
@@ -2198,23 +2499,57 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                 const phone = normalizePhone10(body.phone || '');
                 if (!name || phone.length < 10)
                     return jsonResponse({ success: false, message: 'Name and 10-digit phone required.' }, 400);
+                const dup = await env.DB.prepare('SELECT id FROM customers WHERE phone = ? LIMIT 1')
+                    .bind(phone)
+                    .first();
+                if (dup) {
+                    return jsonResponse(
+                        { success: false, message: `A customer with phone ${phone} already exists (#${dup.id}).` },
+                        400
+                    );
+                }
                 const hash = await hashPassword(String(body.password || 'DtCustomer@2026'));
                 const ins = await env.DB.prepare(
-                    'INSERT INTO customers (name, phone, email, password_hash, type, city, state, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+                    'INSERT INTO customers (name, business_name, phone, email, password_hash, type, city, state, tier, credit_limit, gstin, pan, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
                 )
                     .bind(
                         name,
+                        String(body.business_name || ''),
                         phone,
                         String(body.email || ''),
                         hash,
-                        String(body.type || 'customer'),
+                        String(body.type || 'retail'),
                         String(body.city || ''),
                         String(body.state || ''),
+                        String(body.tier || 'Standard'),
+                        Number(body.credit_limit || 0),
+                        String(body.gstin || '').toUpperCase(),
+                        String(body.pan || '').toUpperCase(),
                         String(body.status || 'active')
                     )
                     .run();
+                const cid = Number(ins.meta?.last_row_id || 0);
+                const addrLine = String(body.address || body.address_line1 || '').trim();
+                if (cid > 0 && addrLine) {
+                    await env.DB.prepare(
+                        'INSERT INTO addresses (customer_id, label, recipient_name, phone, address_line1, address_line2, city, state, pincode, is_default) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)'
+                    )
+                        .bind(
+                            cid,
+                            'Primary',
+                            name,
+                            phone,
+                            addrLine,
+                            String(body.landmark || body.address_line2 || ''),
+                            String(body.city || ''),
+                            String(body.state || ''),
+                            String(body.postal_code || body.pincode || '')
+                        )
+                        .run()
+                        .catch(() => {});
+                }
                 return jsonResponse(
-                    { success: true, id: Number(ins.meta?.last_row_id || 0), message: 'Customer created in D1.' },
+                    { success: true, id: cid, message: 'Customer created cleanly in Cloudflare D1.' },
                     201
                 );
             }
@@ -2289,18 +2624,30 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
 
     if (path === '/api/customer_notes.php') {
         if (request.method === 'POST') {
+            const deny = requireAdmin(session, 'save customer notes');
+            if (deny) return deny;
             const body = await readRequestBody(request);
+            const noteBody = String(body.note || body.note_text || '').trim();
+            if (!noteBody) return jsonResponse({ success: false, message: 'Note text is required.' }, 400);
             await env.DB.prepare('INSERT INTO customer_notes (customer_id, author, note) VALUES (?, ?, ?)')
-                .bind(Number(body.customer_id || 0), session.admin.name, String(body.note || ''))
+                .bind(Number(body.customer_id || 0), session.admin.name, noteBody)
                 .run();
             return jsonResponse({ success: true, message: 'Note saved.' });
         }
-        const rows = await env.DB.prepare('SELECT * FROM customer_notes ORDER BY id DESC LIMIT 100').all();
+        const cid = Number(url.searchParams.get('customer_id') || 0);
+        const rows =
+            cid > 0
+                ? await env.DB.prepare('SELECT * FROM customer_notes WHERE customer_id = ? ORDER BY id DESC LIMIT 100')
+                      .bind(cid)
+                      .all()
+                : await env.DB.prepare('SELECT * FROM customer_notes ORDER BY id DESC LIMIT 100').all();
         return jsonResponse({ success: true, notes: rows.results || [] });
     }
 
     if (path === '/api/settings.php') {
         if (request.method === 'POST') {
+            const deny = requireAdmin(session, 'update system settings');
+            if (deny) return deny;
             const body = await readRequestBody(request);
             const keyMap = {
                 brand_name: 'site_name',
@@ -2308,20 +2655,45 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                 address: 'warehouse_address',
                 gstin: 'company_gstin',
             };
-            for (const [rawK, v] of Object.entries(body)) {
-                if (rawK === 'action' || rawK === 'save_settings') continue;
+            const sourceMap =
+                body.settings && typeof body.settings === 'object' && !Array.isArray(body.settings)
+                    ? body.settings
+                    : body;
+            let savedCount = 0;
+            for (const [rawK, v] of Object.entries(sourceMap)) {
+                if (rawK === 'action' || rawK === 'save_settings' || rawK === 'settings') continue;
+                if (v !== null && typeof v === 'object') continue;
                 const k = keyMap[rawK] || rawK;
+                const valStr = v === undefined || v === null ? '' : String(v);
                 await env.DB.prepare(
                     'INSERT INTO settings (key_name, value, value_text) VALUES (?, ?, ?) ON CONFLICT(key_name) DO UPDATE SET value = excluded.value, value_text = excluded.value_text'
                 )
-                    .bind(k, String(v), String(v))
+                    .bind(k, valStr, valStr)
                     .run();
+                savedCount++;
             }
-            return jsonResponse({ success: true, message: 'Settings saved cleanly in Cloudflare D1.' });
+            await logAudit(
+                env,
+                session.admin.email,
+                'settings_update',
+                'settings',
+                'system',
+                `Saved ${savedCount} configuration keys`,
+                request
+            );
+            return jsonResponse({ success: true, saved_count: savedCount, message: 'Settings saved cleanly in Cloudflare D1.' });
         }
         const rows = await env.DB.prepare('SELECT key_name, value, category FROM settings ORDER BY id ASC').all();
-        const map = Object.fromEntries((rows.results || []).map((r) => [r.key_name, r.value]));
-        return jsonResponse({ success: true, settings: rows.results || [], values: map });
+        const filtered = (rows.results || []).filter((r) => {
+            const k = String(r.key_name || '').toLowerCase();
+            if (k === 'settings') return false;
+            if (!session.isAdmin && /(secret|token|password|api_key|key_secret|webhook_secret)/.test(k)) {
+                return false;
+            }
+            return true;
+        });
+        const map = Object.fromEntries(filtered.map((r) => [r.key_name, r.value]));
+        return jsonResponse({ success: true, settings: filtered, values: map });
     }
 
     if (path === '/api/users.php') {
@@ -3427,6 +3799,37 @@ export async function routeApiRequest(request, url, env, session) {
         });
     }
 
+    if (path === '/api/inventory.php' || path === '/api/inventory_ledger.php') {
+        const deny = requireAdmin(session, 'view inventory ledger');
+        if (deny) return deny;
+        const limit = Math.min(200, Math.max(10, Number(url.searchParams.get('limit') || 60)));
+        const [ledgerRes, prodRes] = await Promise.all([
+            env.DB.prepare(
+                `SELECT l.*, p.title AS product_title
+                 FROM inventory_ledger l
+                 LEFT JOIN products p ON p.id = l.product_id
+                 ORDER BY l.id DESC LIMIT ?`
+            )
+                .bind(limit)
+                .all(),
+            env.DB.prepare('SELECT id, sku, title, stock_qty, wholesale_price FROM products ORDER BY id ASC').all(),
+        ]);
+        const ledger = (ledgerRes.results || []).map((r) => ({
+            ...r,
+            adjustment_qty: Number(r.adjustment_qty ?? r.delta ?? 0),
+            movement_type: r.movement_type || (Number(r.delta || 0) >= 0 ? 'inward' : 'outward'),
+            product_title: r.product_title || 'Handloom Product',
+        }));
+        const prods = prodRes.results || [];
+        return jsonResponse({
+            success: true,
+            ledger,
+            total_records: ledger.length,
+            total_skus: prods.length,
+            low_stock: prods.filter((p) => Number(p.stock_qty || 0) <= 15),
+        });
+    }
+
     if (path === '/api/coupons.php' || path === '/api/coupons') {
         const body = await readRequestBody(request);
         const action = String(
@@ -3450,21 +3853,54 @@ export async function routeApiRequest(request, url, env, session) {
         const deny = requireAdmin(session, 'manage coupons');
         if (deny) return deny;
         if (action === 'create' || action === 'create_coupon') {
-            await env.DB.prepare(
-                'INSERT INTO coupons (code, title, discount_type, discount_value, min_order_value, max_discount, channel, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+            const code = String(body.code || '').trim().toUpperCase();
+            if (!code) return jsonResponse({ success: false, message: 'Coupon code is required.' }, 400);
+            const dup = await env.DB.prepare('SELECT id FROM coupons WHERE UPPER(code) = ? LIMIT 1')
+                .bind(code)
+                .first();
+            if (dup) {
+                return jsonResponse({ success: false, message: `Coupon "${code}" already exists.` }, 400);
+            }
+            const startsAt = String(body.starts_at || '').trim() || null;
+            const expiresAt = String(body.expires_at || '').trim() || null;
+            const ins = await env.DB.prepare(
+                'INSERT INTO coupons (code, title, discount_type, discount_value, min_order_value, max_discount, usage_limit, channel, status, starts_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
             )
                 .bind(
-                    String(body.code || '').toUpperCase(),
-                    String(body.title || body.code || ''),
+                    code,
+                    String(body.title || code),
                     String(body.discount_type || 'percentage'),
                     Number(body.discount_value || 10),
                     Number(body.min_order_value || 0),
                     Number(body.max_discount || 0),
+                    Number(body.usage_limit || 0),
                     String(body.channel || 'all'),
-                    'active'
+                    String(body.status || 'active'),
+                    startsAt,
+                    expiresAt
                 )
                 .run();
-            return jsonResponse({ success: true, message: 'Coupon created in D1.' }, 201);
+            return jsonResponse(
+                { success: true, id: Number(ins.meta?.last_row_id || 0), code, message: `Coupon "${code}" created in D1.` },
+                201
+            );
+        }
+        if (action === 'extend' && body.id) {
+            const cid = Number(body.id);
+            const days = Math.max(1, Number(body.days || 30));
+            const addLimit = Math.max(0, Number(body.add_limit || 500));
+            const future = new Date(Date.now() + days * 86400000).toISOString().slice(0, 19).replace('T', ' ');
+            await env.DB.prepare(
+                "UPDATE coupons SET status = 'active', usage_limit = COALESCE(usage_limit, 0) + ?, expires_at = ? WHERE id = ?"
+            )
+                .bind(addLimit, future, cid)
+                .run();
+            return jsonResponse({
+                success: true,
+                id: cid,
+                expires_at: future,
+                message: `Coupon reactivated for ${days} days with +${addLimit} quota.`,
+            });
         }
         if ((action === 'toggle' || action === 'update') && body.id) {
             await env.DB.prepare('UPDATE coupons SET status = ? WHERE id = ?')

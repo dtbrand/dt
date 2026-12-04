@@ -74,6 +74,12 @@ if (fs.existsSync(edgeBridgeSrc)) {
     fs.copyFileSync(edgeBridgeSrc, path.join(adminAssetsDestDir, 'assets', 'js', 'admin-edge-bridge.js'));
 }
 
+const liveHydratorSrc = path.join(rootDir, 'cloudflare', 'admin-live-hydrator.js');
+if (fs.existsSync(liveHydratorSrc)) {
+    fs.mkdirSync(path.join(adminAssetsDestDir, 'assets', 'js'), { recursive: true });
+    fs.copyFileSync(liveHydratorSrc, path.join(adminAssetsDestDir, 'assets', 'js', 'admin-live-hydrator.js'));
+}
+
 for (const file of ['manifest.json', 'robots.txt']) {
     const src = path.join(rootDir, file);
     if (fs.existsSync(src)) {

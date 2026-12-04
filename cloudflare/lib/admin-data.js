@@ -272,19 +272,68 @@ export async function buildAdminDashboardPayload(env) {
         status: Number(p.stock_qty || 0) > 0 ? 'In Stock' : 'Out of Stock',
     }));
 
-    const mappedPartners = allCustomers.slice(0, 50).map((c) => ({
-        id: `CUST-${c.id}`,
-        db_id: Number(c.id),
-        name: String(c.name || ''),
-        phone: String(c.phone || ''),
-        type: String(c.type || 'customer'),
-        tier: String(c.tier || 'Standard'),
-        gst: String(c.gstin || 'Unregistered'),
-        orders_count: 0,
-        total_spend: '₹0',
-        city: [c.city, c.state].filter(Boolean).join(', '),
-        kyc: String(c.status || 'active') === 'active' ? 'Verified' : String(c.status || 'pending'),
-    }));
+    const custOrderStats = new Map();
+    for (const o of allOrders) {
+        if ((o.fulfillment_status || '').toLowerCase() === 'cancelled') continue;
+        const cid = Number(o.customer_id || 0);
+        if (cid > 0) {
+            const prev = custOrderStats.get(cid) || { count: 0, spend: 0, lastDate: '' };
+            prev.count += 1;
+            prev.spend += Number(o.total_amount || 0);
+            if (!prev.lastDate) prev.lastDate = String(o.created_at || '');
+            custOrderStats.set(cid, prev);
+        }
+    }
+
+    const mappedPartners = allCustomers.slice(0, 50).map((c) => {
+        const st = custOrderStats.get(Number(c.id)) || {
+            count: Number(c.total_orders || 0),
+            spend: Number(c.lifetime_spend || 0),
+            lastDate: '',
+        };
+        return {
+            id: `CUST-${c.id}`,
+            db_id: Number(c.id),
+            name: String(c.name || ''),
+            phone: String(c.phone || ''),
+            type: String(c.type || 'customer'),
+            tier: String(c.tier || 'Standard'),
+            gst: String(c.gstin || 'Unregistered'),
+            orders_count: st.count,
+            total_spend: `₹${Math.round(st.spend).toLocaleString('en-IN')}`,
+            city: [c.city, c.state].filter(Boolean).join(', '),
+            kyc: String(c.status || 'active') === 'active' ? 'Verified' : String(c.status || 'pending'),
+        };
+    });
+
+    const customersRaw = allCustomers.map((c) => {
+        const st = custOrderStats.get(Number(c.id)) || {
+            count: Number(c.total_orders || 0),
+            spend: Number(c.lifetime_spend || 0),
+            lastDate: '',
+        };
+        return {
+            id: Number(c.id),
+            name: String(c.name || ''),
+            business_name: String(c.business_name || ''),
+            phone: String(c.phone || ''),
+            email: String(c.email || ''),
+            type: String(c.type || 'retail'),
+            city: String(c.city || ''),
+            state: String(c.state || ''),
+            tier: String(c.tier || 'Standard'),
+            gstin: String(c.gstin || ''),
+            pan: String(c.pan || ''),
+            credit_limit: Number(c.credit_limit || 0),
+            outstanding_balance: Number(c.outstanding_balance || 0),
+            orders_count: st.count,
+            total_orders: st.count,
+            lifetime_spend: Math.round(st.spend * 100) / 100,
+            last_order_date: st.lastDate || null,
+            status: String(c.status || 'active'),
+            created_at: String(c.created_at || ''),
+        };
+    });
 
     const wholesaleCount = allCustomers.filter((c) => c.type === 'wholesale' || c.type === 'wholesaler').length;
     const resellerCount = allCustomers.filter((c) => c.type === 'reseller').length;
@@ -314,6 +363,7 @@ export async function buildAdminDashboardPayload(env) {
         orders: mappedOrders,
         products: mappedProducts,
         partners: mappedPartners,
+        customers_raw: customersRaw,
         kpis: {
             total_sales: Math.round(totalSales * 100) / 100,
             net_revenue: Math.round(netRevenue * 100) / 100,

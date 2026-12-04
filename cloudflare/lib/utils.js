@@ -303,6 +303,10 @@ export async function ensureRuntimeSchema(env) {
         "ALTER TABLE reviews ADD COLUMN rejection_reason TEXT DEFAULT ''",
         "ALTER TABLE reviews ADD COLUMN customer_email TEXT DEFAULT ''",
         "ALTER TABLE reviews ADD COLUMN customer_phone TEXT DEFAULT ''",
+        'ALTER TABLE products ADD COLUMN is_featured INTEGER DEFAULT 0',
+        "ALTER TABLE products ADD COLUMN brand TEXT DEFAULT 'DT Brand''s'",
+        "ALTER TABLE inventory_ledger ADD COLUMN movement_type TEXT DEFAULT 'adjustment'",
+        'ALTER TABLE inventory_ledger ADD COLUMN adjustment_qty INTEGER DEFAULT 0',
     ];
     for (const sql of alterStmts) {
         try {
@@ -441,9 +445,12 @@ export function normalizeProduct(row, userRole = 'guest') {
         size: sizes,
         sizes,
         badge: row.badge || '',
+        brand: row.brand || "DT Brand's",
+        is_featured: Number(row.is_featured || 0) === 1 || Number(row.rating || 0) >= 4.9,
         selling_type: row.selling_type || 'single_piece',
         status: row.status || 'in_stock',
         description: row.description || '',
+        created_at: row.created_at || '',
     };
 
     if (userRole === 'guest' || userRole === 'customer') {

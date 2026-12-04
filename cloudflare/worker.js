@@ -273,6 +273,7 @@ async function handleAdminRoutes(request, url, env, session) {
     const ordersJson = safeJsonInline(dash.orders);
     const partnersJson = safeJsonInline(dash.partners);
     const catsJson = safeJsonInline(dash.categories_list);
+    const customersRawJson = safeJsonInline(dash.customers_raw || []);
 
     html = html
         .replace(/window\.DT_ADMIN_CSRF_TOKEN\s*=\s*'[^']*';/g, () => `window.DT_ADMIN_CSRF_TOKEN = ${csrfJson};`)
@@ -289,13 +290,14 @@ async function handleAdminRoutes(request, url, env, session) {
         .replace(
             /window\.DT_AVAILABLE_CATEGORIES\s*=\s*\[[^\r\n]*\];/g,
             () => `window.DT_AVAILABLE_CATEGORIES = ${catsJson};`
-        );
+        )
+        .replace(/window\.dbCustomersData\s*=\s*\[[^\r\n]*\];/g, () => `window.dbCustomersData = ${customersRawJson};`);
 
     const bridgeHeadScript = `<script>window.DT_ADMIN_USER=${safeJsonInline(session.admin)};window.DT_ADMIN_CSRF_TOKEN=${csrfJson};window.DT_DASH=window.DT_DASH||${dashJson};(function(){var f=window.fetch;if(!f||f.__dtCsrfPatched)return;var w=function(u,o){var s=typeof u==="string"?u:(u&&u.url)||"";var m=((o&&o.method)||"GET").toUpperCase();if(s.indexOf("/api/")!==-1&&m!=="GET"&&m!=="HEAD"){o=Object.assign({},o||{});var h=new Headers(o.headers||{});if(!h.has("X-CSRF-Token")&&window.DT_ADMIN_CSRF_TOKEN)h.set("X-CSRF-Token",window.DT_ADMIN_CSRF_TOKEN);o.headers=h;if(!o.credentials)o.credentials="same-origin";}return f.call(this,u,o);};w.__dtCsrfPatched=true;window.fetch=w;})();</script>`;
     if (html.toLowerCase().includes('</head>')) {
         html = injectBeforeFirstTag(html, '</head>', bridgeHeadScript);
     }
-    const bridgeTag = `<script src="/admin/assets/js/admin-edge-bridge.js?v=cf"></script>`;
+    const bridgeTag = `<script src="/admin/assets/js/admin-edge-bridge.js?v=cf"></script>\n<script src="/admin/assets/js/admin-live-hydrator.js?v=cf"></script>`;
     html = html.toLowerCase().includes('</body>')
         ? injectBeforeLastTag(html, '</body>', bridgeTag)
         : `${bridgeHeadScript}\n${html}\n${bridgeTag}`;
