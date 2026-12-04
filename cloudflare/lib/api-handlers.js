@@ -2628,7 +2628,8 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
             }
             if (repType === 'returns') {
                 const r = await env.DB.prepare(
-                    'SELECT id, order_number, customer_name, reason, status, refund_amount, created_at FROM returns ORDER BY id DESC'
+                    `SELECT r.id, r.order_number, COALESCE(o.customer_name, r.customer_phone, 'Buyer') AS customer_name, r.reason, r.status, r.refund_amount, r.created_at
+                     FROM returns r LEFT JOIN orders o ON r.order_number = o.order_number ORDER BY r.id DESC`
                 ).all();
                 return {
                     headers: ['id', 'order_number', 'customer_name', 'reason', 'status', 'refund_amount', 'created_at'],
@@ -2648,7 +2649,11 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
             }
             if (repType === 'gst' || repType === 'hsn' || repType === 'tax') {
                 const r = await env.DB.prepare(
-                    `SELECT COALESCE(NULLIF(TRIM(p.hsn_code), ''), '5007') AS hsn_code,
+                    `SELECT COALESCE(NULLIF(TRIM(p.category_name), ''), 'Silk Sarees') AS category_name,
+                            CASE
+                                WHEN LOWER(COALESCE(p.category_name, '')) LIKE '%kurti%' OR LOWER(COALESCE(p.category_name, '')) LIKE '%lehenga%' THEN '6204'
+                                ELSE '5007'
+                            END AS hsn_code,
                             COUNT(oi.id) AS line_count,
                             COALESCE(SUM(oi.quantity), 0) AS qty,
                             COALESCE(SUM(oi.total_price), 0) AS taxable_value
@@ -2656,17 +2661,25 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                      LEFT JOIN products p ON oi.product_id = p.id
                      INNER JOIN orders o ON oi.order_id = o.id
                      WHERE COALESCE(o.fulfillment_status, 'unfulfilled') <> 'cancelled'
-                     GROUP BY COALESCE(NULLIF(TRIM(p.hsn_code), ''), '5007')
+                     GROUP BY COALESCE(NULLIF(TRIM(p.category_name), ''), 'Silk Sarees')
                      ORDER BY taxable_value DESC`
                 ).all();
-                const list = (r.results || []).map((x) => ({
-                    ...x,
-                    gst_rate: '5%',
-                    gst_amount: Math.round(Number(x.taxable_value || 0) * 0.05 * 100) / 100,
-                }));
+                const list = (r.results || []).map((x) => {
+                    const taxable = Number(x.taxable_value || 0);
+                    const gstAmt = Math.round(taxable * 0.05 * 100) / 100;
+                    return {
+                        ...x,
+                        hsn: x.hsn_code,
+                        category: x.category_name,
+                        items: Number(x.line_count || 0),
+                        gst_rate: '5%',
+                        gst_amount: gstAmt,
+                        gross_value: Math.round((taxable + gstAmt) * 100) / 100,
+                    };
+                });
                 return {
-                    headers: ['hsn_code', 'line_count', 'qty', 'taxable_value', 'gst_rate', 'gst_amount'],
-                    rows: list.map((x) => [x.hsn_code, x.line_count, x.qty, x.taxable_value, x.gst_rate, x.gst_amount]),
+                    headers: ['hsn_code', 'category', 'line_count', 'qty', 'taxable_value', 'gst_rate', 'gst_amount', 'gross_value'],
+                    rows: list.map((x) => [x.hsn_code, x.category, x.line_count, x.qty, x.taxable_value, x.gst_rate, x.gst_amount, x.gross_value]),
                     objects: list,
                 };
             }
@@ -2706,14 +2719,25 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
             repType === 'gst' ? Promise.resolve(null) : buildReportDataset('gst'),
         ]);
         const hsnList = repType === 'gst' ? ds.objects : (gstDs ? gstDs.objects : []);
+        const totalOrdersNum = Number(summary?.total_orders || 0);
+        const totalRevNum = Number(summary?.revenue || 0);
+        const totalTaxNum = Math.round(hsnList.reduce((s, r) => s + Number(r.gst_amount || 0), 0) * 100) / 100;
+        const summaryObj = {
+            ...summary,
+            gross_sales: totalRevNum,
+            avg_order_value: totalOrdersNum > 0 ? Math.round(totalRevNum / totalOrdersNum) : 0,
+            total_tax: totalTaxNum,
+        };
         return jsonResponse({
             success: true,
             action,
             type: repType,
             headers: ds.headers,
             items: ds.objects,
+            rows: ds.objects,
+            summary: summaryObj,
             hsn_breakdown: hsnList,
-            data: { ...summary, items: ds.objects, headers: ds.headers, hsn_breakdown: hsnList, top_products: repType === 'products' ? ds.objects : [] },
+            data: { ...summaryObj, items: ds.objects, headers: ds.headers, hsn_breakdown: hsnList, top_products: repType === 'products' ? ds.objects : [] },
         });
     }
 
@@ -2968,7 +2992,7 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
         return jsonResponse({ success: true, users: rows.results || [] });
     }
 
-    if (path === '/api/audit.php' || path === '/api/admin_security.php') {
+    if (path === '/api/audit.php' || path === '/api/audit_logs.php' || path === '/api/admin_security.php') {
         if (path === '/api/admin_security.php' && request.method === 'POST') {
             const body = await readRequestBody(request);
             const action = String(body.action || '').trim();

@@ -1449,7 +1449,7 @@
             var rType = (seg === 'reports' || seg === 'index' || seg === '') ? 'sales' : seg;
             apiJson('/api/reports.php?action=data&type=' + encodeURIComponent(rType)).then(function (data) {
                 if (!data || !data.success) return;
-                var sum = data.summary || {};
+                var sum = data.summary || data.data || {};
                 var setKpis = function (vals) {
                     var els = document.querySelectorAll('.dt-report-kpi-card .dt-report-kpi-val, .dt-gst-kpi-card .dt-gst-kpi-val');
                     vals.forEach(function (v, idx) { if (els[idx] && v !== undefined) els[idx].innerHTML = v; });
@@ -1458,19 +1458,20 @@
                     var hsn = Array.isArray(data.hsn_breakdown) ? data.hsn_breakdown : [];
                     var totTaxable = hsn.reduce(function (s, r) { return s + Number(r.taxable_value || 0); }, 0);
                     var totTax = hsn.reduce(function (s, r) { return s + Number(r.gst_amount || 0); }, 0);
-                    var totGross = hsn.reduce(function (s, r) { return s + Number(r.gross_value || 0); }, 0);
+                    var totGross = hsn.reduce(function (s, r) { return s + Number(r.gross_value || (Number(r.taxable_value || 0) + Number(r.gst_amount || 0))); }, 0);
                     setKpis([inr(totGross), inr(totTaxable), inr(totTax), String(hsn.length) + ' HSN Codes']);
                     var gBody = document.querySelector('table.adm-table tbody, table.dt-report-table tbody');
                     if (gBody) {
                         gBody.innerHTML = hsn.length ? hsn.map(function (r) {
                             var halfTax = Number(r.gst_amount || 0) / 2;
-                            return '<tr><td><code>' + esc(r.hsn || '5407') + '</code></td><td>' + esc(r.category || 'Textiles') + '</td><td>' + esc(r.items || 0) + '</td><td>' + inr(r.taxable_value || 0) + '</td><td>' + esc(r.gst_rate || 5) + '%</td><td>' + inr(halfTax) + '</td><td>' + inr(halfTax) + '</td><td><strong>' + inr(r.gross_value || 0) + '</strong></td></tr>';
+                            var gross = Number(r.gross_value || (Number(r.taxable_value || 0) + Number(r.gst_amount || 0)));
+                            return '<tr><td><code>' + esc(r.hsn || r.hsn_code || '5007') + '</code></td><td>' + esc(r.category || r.category_name || 'Silk Sarees') + '</td><td>' + esc(r.items || r.line_count || 0) + '</td><td>' + inr(r.taxable_value || 0) + '</td><td>' + esc(r.gst_rate || '5%') + '</td><td>' + inr(halfTax) + '</td><td>' + inr(halfTax) + '</td><td><strong>' + inr(gross) + '</strong></td></tr>';
                         }).join('') : '<tr><td colspan="8" style="text-align:center;padding:28px;color:#64748B;">No GST invoices generated yet.</td></tr>';
                     }
                 } else {
-                    var rows = Array.isArray(data.rows) ? data.rows : [];
+                    var rows = Array.isArray(data.items || data.rows || (data.data && data.data.items)) ? (data.items || data.rows || data.data.items) : [];
                     setKpis([
-                        inr(sum.gross_sales || 0),
+                        inr(sum.gross_sales || sum.revenue || 0),
                         String(sum.total_orders || 0),
                         inr(sum.avg_order_value || 0),
                         inr(sum.total_tax || 0)
@@ -1861,14 +1862,14 @@
             });
         }
         if (path.indexOf('/admin/users/activity-logs') === 0 || path.indexOf('/admin/audit') === 0) {
-            apiJson('/api/audit_logs.php').then(function (data) {
+            apiJson('/api/audit.php').then(function (data) {
                 if (!data || !data.success) return;
-                var logs = Array.isArray(data.logs || data.items) ? (data.logs || data.items) : [];
+                var logs = Array.isArray(data.data || data.logs || data.items) ? (data.data || data.logs || data.items) : [];
                 var aBody = document.querySelector('.adm-table tbody');
                 if (aBody) {
                     var cols = (aBody.closest('table') && aBody.closest('table').querySelectorAll('thead th').length) || 5;
                     aBody.innerHTML = logs.length ? logs.slice(0, 60).map(function (l) {
-                        return '<tr><td>' + esc((l.created_at || '').slice(0, 16)) + '</td><td><strong>' + esc(l.admin_name || l.actor || 'Admin') + '</strong></td><td>' + dtBadge(l.category || 'SYSTEM', 'gold') + '</td><td>' + esc(l.action || 'EVENT') + ' — ' + esc(l.details || l.entity_id || '') + '</td><td>' + esc(l.ip_address || 'Edge') + '</td></tr>';
+                        return '<tr><td>' + esc((l.created_at || '').slice(0, 16)) + '</td><td><strong>' + esc(l.actor || l.admin_name || 'Admin') + '</strong></td><td>' + dtBadge(l.entity_type || l.category || 'SYSTEM', 'gold') + '</td><td>' + esc(l.action || 'EVENT') + ' — ' + esc(l.details || l.entity_id || '') + '</td><td>' + esc(l.ip_address || 'Edge') + '</td></tr>';
                     }).join('') : '<tr><td colspan="' + cols + '" style="text-align:center;padding:24px;color:#64748B;">No security audit events recorded yet.</td></tr>';
                 }
             });
