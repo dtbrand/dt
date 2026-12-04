@@ -1462,12 +1462,12 @@
     </div>
 
     <!-- ══ SIDEBAR FOOTER: ADMIN IDENTITY & LOGOUT BUTTON ══ -->
-    <div class="adm-sidebar-footer" id="admSidebarFooter">
+        <div class="adm-sidebar-footer" id="admSidebarFooter">
         <div class="adm-side-user-card" onclick="if(typeof switchAdmTab==='function'){ switchAdmTab('settings'); } else { window.location.href='/admin/settings/'; }" title="Admin Account Settings">
-            <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="Gautam Sethi" class="adm-side-user-avatar">
+            <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="DT Brand Admin" class="adm-side-user-avatar">
             <div class="adm-side-user-details">
-                <div class="adm-side-user-name">Gautam Sethi</div>
-                <div class="adm-side-user-role">Super Admin</div>
+                <div class="adm-side-user-name" id="admSbAdminName">DT Brand Admin</div>
+                <div class="adm-side-user-role" id="admSbAdminRole">Super Admin</div>
             </div>
         </div>
         <button type="button" class="adm-sidebar-logout-btn" id="admSidebarLogoutBtn" onclick="event.stopPropagation(); window.dtAdminLogout(event);" title="Sign Out of Admin Console" aria-label="Sign Out">
@@ -2274,9 +2274,9 @@
             </button>
 
             <!-- Notification Bell -->
-            <button type="button" class="adm-hdr-btn" title="Notifications" onclick="if(typeof window.showToast==='function') window.showToast('3 new wholesale orders received today!')">
+            <button type="button" class="adm-hdr-btn" id="admHeaderBellBtn" title="Notifications" onclick="if(typeof window.dtOpenHeaderAlerts==='function'){ window.dtOpenHeaderAlerts(event); } else if(typeof window.showToast==='function'){ window.showToast('All caught up — live D1 alerts synced.'); }">
                 <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-                <span class="adm-hdr-badge">3</span>
+                <span class="adm-hdr-badge" id="admHeaderBellBadge" style="display:none;">0</span>
             </button>
 
             <!-- Fast Action: + Add Product -->
@@ -2294,10 +2294,10 @@
             <!-- Admin Profile Dropdown Container -->
             <div class="adm-hdr-profile-wrap" id="admHdrProfileWrap">
                 <button type="button" class="adm-hdr-profile" id="admHdrProfileBtn" onclick="window.toggleAdmProfileDropdown(event);" title="Account & Session Menu" aria-haspopup="true" aria-expanded="false">
-                    <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="Gautam Sethi" class="adm-hdr-avatar">
+                    <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="DT Brand Admin" class="adm-hdr-avatar">
                     <div class="adm-hdr-user-text">
-                        <span class="adm-hdr-name">Gautam Sethi</span>
-                        <span class="adm-hdr-title">Super Admin</span>
+                        <span class="adm-hdr-name" id="admHdrAdminName">DT Brand Admin</span>
+                        <span class="adm-hdr-title" id="admHdrAdminRole">Super Admin</span>
                     </div>
                     <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2.2" fill="none" class="adm-hdr-caret" id="admHdrProfileCaret"><polyline points="6 9 12 15 18 9"></polyline></svg>
                 </button>
@@ -2305,11 +2305,11 @@
                 <!-- Next-Level Luxury Profile Dropdown Menu -->
                 <div class="adm-profile-dropdown-menu" id="admProfileDropdownMenu" style="display: none;">
                     <div class="adm-dd-header">
-                        <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="Gautam Sethi" class="adm-dd-avatar">
+                        <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="DT Brand Admin" class="adm-dd-avatar">
                         <div class="adm-dd-identity">
-                            <div class="adm-dd-name">Gautam Sethi</div>
-                            <div class="adm-dd-email">admin@dtbrand.in</div>
-                            <div class="adm-dd-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:middle; margin-right:4px;"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path></svg>Super Admin</div>
+                            <div class="adm-dd-name" id="admDdAdminName">DT Brand Admin</div>
+                            <div class="adm-dd-email" id="admDdAdminEmail">admin@yourdomain.com</div>
+                            <div class="adm-dd-badge" id="admDdAdminRole"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:middle; margin-right:4px;"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path></svg>Super Admin</div>
                         </div>
                     </div>
                     
@@ -2400,7 +2400,7 @@
 </div>
 
 <script>
-window.DT_ADMIN_CSRF_TOKEN = 'f40cbf8897b055a2912222a227a7f84a7b6f17d89e2b8321c1cfc7f967e6ffaa';
+window.DT_ADMIN_CSRF_TOKEN = '131f4704193cfbf85d99be9e53567ab310e8990541e1233b0aba06f1acb4104c';
 
 // Universal CSRF-protected admin API fetch utility
 window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
@@ -2447,7 +2447,7 @@ window.showToast = window.showToast || function(msg, type) {
     // Universal Global Search across all Admin pages — Live Database Datasets
     window.DT_GLOBAL_PRODS = [{"id":8,"sku":"GGT-SR-620","name":"Surat Viscose Georgette Bandhani Saree","category":"Georgette & Chiffon","wholesale_price":1050,"retail_price":3499,"stock":85,"image":"/assets/images/product8.png"},{"id":7,"sku":"KN-SAR-007","name":"Mustard Hand Block Print Mulmul Saree","category":"Cotton","wholesale_price":599,"retail_price":1899,"stock":130,"image":"/assets/images/product7.png"},{"id":6,"sku":"KN-LEH-006","name":"Velvet Zardozi Bridal Couture Lehenga","category":"Saree","wholesale_price":7999,"retail_price":24999,"stock":25,"image":"/assets/images/product6.png"},{"id":5,"sku":"DKR-KT-412","name":"Surat Designer Embroidered Anarkali Kurti","category":"Designer Kurtis","wholesale_price":850,"retail_price":2899,"stock":110,"image":"/assets/images/product5.png"},{"id":4,"sku":"ORG-SR-515","name":"Pastel Organza Scallop Embroidered Saree","category":"Organza Sarees","wholesale_price":1199,"retail_price":3999,"stock":75,"image":"/assets/images/product4.png"},{"id":3,"sku":"PTH-SR-308","name":"Maharani Paithani Pure Silk Saree","category":"Paithani","wholesale_price":3999,"retail_price":12999,"stock":40,"image":"/assets/images/product3.png"},{"id":2,"sku":"BNR-SR-204","name":"Royal Banarasi Meenakari Silk Saree","category":"Banarasi Silk","wholesale_price":2499,"retail_price":8499,"stock":60,"image":"/assets/images/product2.png"},{"id":1,"sku":"KLN-SR-111","name":"Nilambari Silk Saree with Rich Zari Pallu","category":"Kanjivaram Silk","wholesale_price":1399,"retail_price":4899,"stock":95,"image":"/assets/images/product1.png"}];
     window.DT_GLOBAL_ORDERS = [];
-    window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat, Gujarat","phone":"9876543210","tier":"Standard"}];
+    window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
     window.dtAutoClearCache = function() {
@@ -2940,7 +2940,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 <span>dispatched</span>
                             </span>
                         </div>
-                        <p class="dt-orders-subtitle">Placed on 27 Nov 2026, 07:53 PM • B2B Wholesale Consignment</p>
+                        <p class="dt-orders-subtitle">Placed on 04 Dec 2026, 09:16 PM • B2B Wholesale Consignment</p>
                     </div>
 
                     <div class="dt-orders-actions">
@@ -3194,7 +3194,7 @@ window.showToast = window.showToast || function(msg, type) {
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-top:1px solid #E2DFD7; padding-top:8px;">
                 <div style="display:flex; align-items:center; gap:6px; font-size:11px; color:#64748B;">
                     <div style="width:8px; height:8px; border-radius:50%; background:#16A34A;"></div>
-                    <span>Posting as <strong>Gautam Sethi (Admin)</strong></span>
+                    <span>Posting as <strong id="dtOrderNoteAuthor">DT Brand Admin</strong></span>
                 </div>
                 <button type="button" class="dt-btn dt-btn-gold" onclick="window.DT_ORDER_VIEW.addNote()" style="height:32px; padding:0 16px; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; gap:6px;">
                     <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#181512" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
@@ -3213,28 +3213,23 @@ window.showToast = window.showToast || function(msg, type) {
         </h3>
     </div>
     <div class="dt-detail-card-body">
-        <div class="dt-activity-timeline">
-                        <div class="dt-activity-item">
-                <div class="dt-activity-dot" style="background:#15803D;"></div>
-                <span class="dt-activity-title">Depot Dispatch Manifest Generated</span>
-                <span class="dt-activity-meta">Today, 11:45 AM • By Gautam Sethi (Admin)</span>
-            </div>
-                        <div class="dt-activity-item">
-                <div class="dt-activity-dot" style="background:#8A681F;"></div>
-                <span class="dt-activity-title">Packed in Master Carton #12</span>
-                <span class="dt-activity-meta">Today, 11:40 AM • Warehouse Floor Surat</span>
-            </div>
-                        <div class="dt-activity-item">
-                <div class="dt-activity-dot" style="background:#15803D;"></div>
-                <span class="dt-activity-title">Payment Verified via Bank Wire</span>
-                <span class="dt-activity-meta">Today, 11:25 AM • Automatic ICICI Gateway Webhook</span>
-            </div>
-                        <div class="dt-activity-item">
-                <div class="dt-activity-dot" style="background:#64748B;"></div>
-                <span class="dt-activity-title">Order Created by Customer</span>
-                <span class="dt-activity-meta">Today, 11:20 AM • B2B Wholesale Portal</span>
-            </div>
-                    </div>
+        <div class="dt-activity-timeline" id="dtOrderActivityTimeline">
+                                            <div class="dt-activity-item">
+                    <div class="dt-activity-dot" style="background:#8A681F;"></div>
+                    <span class="dt-activity-title">Fulfillment Status: Dispatched</span>
+                    <span class="dt-activity-meta">Recorded • Current Order State</span>
+                </div>
+                                <div class="dt-activity-item">
+                    <div class="dt-activity-dot" style="background:#15803D;"></div>
+                    <span class="dt-activity-title">Payment Status: Paid</span>
+                    <span class="dt-activity-meta">UPI • Recorded</span>
+                </div>
+                                <div class="dt-activity-item">
+                    <div class="dt-activity-dot" style="background:#64748B;"></div>
+                    <span class="dt-activity-title">Order Placed (Wholesale)</span>
+                    <span class="dt-activity-meta">Recorded • Customer: Buyer</span>
+                </div>
+                                    </div>
     </div>
 </div>
                     </div>
@@ -3363,7 +3358,7 @@ window.showToast = window.showToast || function(msg, type) {
         </div>
         <div style="display:flex; justify-content:space-between;">
             <span style="color:#64748B;">Est. Delivery:</span>
-            <strong style="color:#15803D;">29 Nov 2026 (Depot Dock)</strong>
+            <strong style="color:#15803D;">06 Dec 2026 (Depot Dock)</strong>
         </div>
         <div style="display:flex; gap:6px; margin-top:4px;">
             <a href="/admin/orders/shipping-label.php?id=DT-ORD-90281" class="dt-btn dt-btn-pale" style="flex:1; height:28px; font-size:11px;">

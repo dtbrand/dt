@@ -80,9 +80,20 @@ function buildSalesSeries(orders, range) {
     }
 
     const growth = prevTotal > 0 ? Math.round(((total - prevTotal) / prevTotal) * 1000) / 10 : total > 0 ? 100.0 : 0.0;
+    const fmtDayShort = (d) => `${d.getUTCDate()} ${months[d.getUTCMonth()]}`;
+    const startCur = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    if (isYear) {
+        startCur.setUTCMonth(startCur.getUTCMonth() - (n - 1), 1);
+    } else {
+        startCur.setUTCDate(startCur.getUTCDate() - (n - 1));
+    }
+    const periodLabel = isYear
+        ? `${months[startCur.getUTCMonth()]} ${startCur.getUTCFullYear()} – ${months[now.getUTCMonth()]} ${now.getUTCFullYear()}`
+        : `${fmtDayShort(startCur)} – ${fmtDayShort(now)} ${now.getUTCFullYear()}`;
 
     return {
         labels,
+        periodLabel,
         current,
         previous,
         total: Math.round(total * 100) / 100,
@@ -94,21 +105,84 @@ function buildSalesSeries(orders, range) {
 }
 
 export async function buildAdminDashboardPayload(env) {
-    const [prodRes, catRes, ordRes, ordItemRes, custRes, revRes, notifFailedRes, mediaCountRes, outboxCountRes] =
-        await Promise.all([
-            env.DB.prepare('SELECT * FROM products ORDER BY id ASC').all(),
-            env.DB.prepare("SELECT * FROM categories WHERE status = 'active' ORDER BY display_order ASC").all(),
-            env.DB.prepare('SELECT * FROM orders ORDER BY id DESC LIMIT 200').all(),
-            env.DB.prepare(
-                `SELECT oi.order_id, oi.product_id, oi.product_title, oi.quantity, oi.total_price, p.category_name
+    const safeAll = async (sql) => {
+        try {
+            const res = await env.DB.prepare(sql).all();
+            return res?.results || [];
+        } catch (_) {
+            return [];
+        }
+    };
+    const safeFirst = async (sql) => {
+        try {
+            return (await env.DB.prepare(sql).first()) || {};
+        } catch (_) {
+            return {};
+        }
+    };
+
+    const [
+        prodRes,
+        catRes,
+        ordRes,
+        ordItemRes,
+        custRes,
+        revRes,
+        notifFailedRes,
+        mediaCountRes,
+        outboxCountRes,
+        couponsList,
+        reviewsList,
+        reviewTotals,
+        usersList,
+        paymentsList,
+        notifTemplatesList,
+        brandsList,
+        hsnRows,
+    ] = await Promise.all([
+        env.DB.prepare('SELECT * FROM products ORDER BY id ASC').all(),
+        env.DB.prepare("SELECT * FROM categories WHERE status = 'active' ORDER BY display_order ASC").all(),
+        env.DB.prepare('SELECT * FROM orders ORDER BY id DESC LIMIT 200').all(),
+        env.DB.prepare(
+            `SELECT oi.order_id, oi.product_id, oi.product_title, oi.quantity, oi.total_price, p.category_name
              FROM order_items oi LEFT JOIN products p ON p.id = oi.product_id`
-            ).all(),
-            env.DB.prepare('SELECT * FROM customers ORDER BY id DESC LIMIT 200').all(),
-            env.DB.prepare("SELECT COUNT(*) AS cnt FROM reviews WHERE status = 'pending'").first(),
-            env.DB.prepare("SELECT COUNT(*) AS cnt FROM notifications_log WHERE status = 'failed'").first(),
-            env.DB.prepare('SELECT COUNT(*) AS cnt FROM media_files').first(),
-            env.DB.prepare('SELECT COUNT(*) AS cnt FROM email_outbox').first(),
-        ]);
+        ).all(),
+        env.DB.prepare('SELECT * FROM customers ORDER BY id DESC LIMIT 200').all(),
+        env.DB.prepare("SELECT COUNT(*) AS cnt FROM reviews WHERE status = 'pending'").first(),
+        env.DB.prepare("SELECT COUNT(*) AS cnt FROM notifications_log WHERE status = 'failed'").first(),
+        env.DB.prepare('SELECT COUNT(*) AS cnt FROM media_files').first(),
+        env.DB.prepare('SELECT COUNT(*) AS cnt FROM email_outbox').first(),
+        safeAll('SELECT * FROM coupons ORDER BY id DESC LIMIT 25'),
+        safeAll(
+            `SELECT r.*, p.title AS product_title, p.sku AS product_sku
+             FROM reviews r LEFT JOIN products p ON r.product_id = p.id
+             ORDER BY r.id DESC LIMIT 25`
+        ),
+        safeFirst(
+            `SELECT COUNT(*) AS total,
+                    SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending,
+                    SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) AS approved,
+                    SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) AS rejected,
+                    AVG(CASE WHEN status = 'approved' THEN rating ELSE NULL END) AS avg_rating
+             FROM reviews`
+        ),
+        safeAll('SELECT id, name, email, phone, role, status, last_login, created_at FROM users ORDER BY id ASC LIMIT 25'),
+        safeAll('SELECT * FROM payment_transactions ORDER BY id DESC LIMIT 25'),
+        safeAll('SELECT * FROM notification_templates ORDER BY id DESC LIMIT 25'),
+        safeAll("SELECT id, name, slug FROM brands WHERE status = 'active' ORDER BY id ASC"),
+        safeAll(
+            `SELECT COALESCE(NULLIF(TRIM(p.hsn_code), ''), '5007') AS hsn_code,
+                    COUNT(oi.id) AS line_count,
+                    COALESCE(SUM(oi.quantity), 0) AS qty,
+                    COALESCE(SUM(oi.subtotal), 0) AS taxable_value
+             FROM order_items oi
+             LEFT JOIN products p ON oi.product_id = p.id
+             INNER JOIN orders o ON oi.order_id = o.id
+             WHERE COALESCE(o.fulfillment_status, 'unfulfilled') <> 'cancelled'
+             GROUP BY COALESCE(NULLIF(TRIM(p.hsn_code), ''), '5007')
+             ORDER BY taxable_value DESC`
+        ),
+    ]);
 
     const allProducts = prodRes.results || [];
     const allCategories = catRes.results || [];
@@ -339,6 +413,38 @@ export async function buildAdminDashboardPayload(env) {
     const resellerCount = allCustomers.filter((c) => c.type === 'reseller').length;
     const pendingTradeCount = allCustomers.filter((c) => c.status === 'pending').length;
 
+    const featuredCount = allProducts.filter((p) => Number(p.is_featured || 0) === 1).length;
+    const bestsellerCount = allProducts.filter((p) => Number(p.is_bestseller || 0) === 1).length;
+    const newArrivalCount = allProducts.filter((p) => Number(p.is_new_arrival || 0) === 1).length;
+    const margins = allProducts
+        .map((p) => {
+            const rt = Number(p.retail_price || 0);
+            const ws = Number(p.wholesale_price || 0);
+            return rt > 0 && ws > 0 && rt > ws ? ((rt - ws) / rt) * 100 : null;
+        })
+        .filter((v) => v !== null);
+    const avgMarginPct = margins.length > 0 ? Math.round((margins.reduce((a, b) => a + b, 0) / margins.length) * 10) / 10 : 0;
+
+    const shippingOrders = allOrders
+        .filter((o) =>
+            Boolean(o.awb_number) ||
+            ['packed', 'shipped', 'delivered', 'processing', 'dispatched'].includes(
+                String(o.fulfillment_status || o.order_status || '').toLowerCase()
+            )
+        )
+        .slice(0, 20);
+
+    const waLeads = allCustomers
+        .filter((c) => Boolean(c.phone))
+        .slice(0, 8)
+        .map((c) => ({
+            name: c.name || 'Lead',
+            phone: c.phone || '',
+            inquiry: `${(c.type || 'retail').charAt(0).toUpperCase() + (c.type || 'retail').slice(1)} account • ${Number(c.total_orders || 0)} order(s) • ₹${Number(c.lifetime_spend || 0).toLocaleString('en-IN')}`,
+            time: c.created_at ? String(c.created_at).slice(0, 10) : 'Active',
+            tag: String(c.status || '').toLowerCase() === 'pending' ? 'Pending KYC' : String(c.type || 'Lead').toUpperCase(),
+        }));
+
     return {
         hasOrders: nonCancelledOrders.length > 0,
         gauge: {
@@ -364,6 +470,22 @@ export async function buildAdminDashboardPayload(env) {
         products: mappedProducts,
         partners: mappedPartners,
         customers_raw: customersRaw,
+        wa_leads: waLeads,
+        reviews_list: reviewsList,
+        review_counts: {
+            total: Number(reviewTotals?.total || reviewsList.length || 0),
+            pending: Number(reviewTotals?.pending || 0),
+            approved: Number(reviewTotals?.approved || 0),
+            rejected: Number(reviewTotals?.rejected || 0),
+            avg: Math.round(Number(reviewTotals?.avg_rating || 0) * 10) / 10,
+        },
+        coupons_list: couponsList,
+        users_list: usersList,
+        payment_transactions: paymentsList,
+        notifications_list: notifTemplatesList,
+        brands_list: brandsList,
+        hsn_breakdown: hsnRows,
+        shipping_orders: shippingOrders,
         kpis: {
             total_sales: Math.round(totalSales * 100) / 100,
             net_revenue: Math.round(netRevenue * 100) / 100,
@@ -382,6 +504,12 @@ export async function buildAdminDashboardPayload(env) {
             total_customers: allCustomers.length,
             total_stock_qty: totalStockQty,
             low_stock_count: lowStockCount,
+            featured_count: featuredCount,
+            bestseller_count: bestsellerCount,
+            new_arrival_count: newArrivalCount,
+            avg_margin_pct: avgMarginPct,
+            wholesale_count: wholesaleCount,
+            reseller_count: resellerCount,
             fulfillment: fulfilMap,
         },
         sidebar_counts: {

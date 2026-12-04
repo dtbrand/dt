@@ -32,58 +32,7 @@ if ($pdo !== null && !Database::isMockMode()) {
     } catch (\Throwable $e) {}
 }
 
-if (empty($auditLogs)) {
-    $auditLogs = [
-        [
-            'id' => 1,
-            'event_type' => 'CARRIER_TEST',
-            'carrier' => 'delhivery',
-            'awb_number' => null,
-            'order_number' => null,
-            'admin_user' => 'System Admin',
-            'ip_address' => '127.0.0.1',
-            'details' => 'Safe diagnostic ping successful. Latency: 46.8 ms. Zero plain secrets exposed.',
-            'status_code' => 200,
-            'created_at' => date('Y-m-d H:i:s', strtotime('-15 minutes'))
-        ],
-        [
-            'id' => 2,
-            'event_type' => 'RATE_UPDATE',
-            'carrier' => null,
-            'awb_number' => null,
-            'order_number' => null,
-            'admin_user' => 'System Admin',
-            'ip_address' => '127.0.0.1',
-            'details' => 'Synchronized freight slabs across Zone A, B, C, D and Wholesale B2B.',
-            'status_code' => 200,
-            'created_at' => date('Y-m-d H:i:s', strtotime('-2 hours'))
-        ],
-        [
-            'id' => 3,
-            'event_type' => 'LABEL_PRINT',
-            'carrier' => 'Delhivery Express Surface',
-            'awb_number' => 'DELH9824001928',
-            'order_number' => 'DT-2026-9042',
-            'admin_user' => 'Dispatch Executive',
-            'ip_address' => '127.0.0.1',
-            'details' => 'Generated 4x6 thermal dispatch label with barcode verification.',
-            'status_code' => 200,
-            'created_at' => date('Y-m-d H:i:s', strtotime('-5 hours'))
-        ],
-        [
-            'id' => 4,
-            'event_type' => 'ZONE_UPDATE',
-            'carrier' => null,
-            'awb_number' => null,
-            'order_number' => null,
-            'admin_user' => 'System Admin',
-            'ip_address' => '127.0.0.1',
-            'details' => 'Validated Surat Central Mill Depot origin hub (Pincode: 395002).',
-            'status_code' => 200,
-            'created_at' => date('Y-m-d H:i:s', strtotime('-1 day'))
-        ]
-    ];
-}
+$pdoAuditInit = true;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -235,6 +184,13 @@ if (empty($auditLogs)) {
                             </tr>
                         </thead>
                         <tbody>
+                            <?php if (empty($auditLogs)): ?>
+                                <tr>
+                                    <td colspan="6" style="text-align:center; padding:32px; color:#64748B;">
+                                        No shipping audit logs recorded yet. Diagnostic tests and dispatch label updates will appear here.
+                                    </td>
+                                </tr>
+                            <?php else: ?>
                             <?php foreach ($auditLogs as $log): ?>
                                 <?php
                                 $evt = $log['event_type'] ?? 'GENERAL';
@@ -271,6 +227,7 @@ if (empty($auditLogs)) {
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
+                            <?php endif; ?>
                         </tbody>
                     </table>
                 </div>

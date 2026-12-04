@@ -198,7 +198,7 @@ DT Brand order #DT-88902 dispatched via Delhivery AWB DL98234112. Track at https
                                             <?php if ($l['status'] === 'failed'): ?>
                                                 <button type="button" class="dt-btn dt-btn-gold dt-btn-sm" onclick="window.DTNotifications.retryMessage(<?= (int)$l['id'] ?>, this)">Retry</button>
                                             <?php else: ?>
-                                                <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="window.DTNotifications.showToast('SMS verified via MSG91 DLT gateway')">Audit</button>
+                                                <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="window.DTNotifications.showToast('SMS #<?= (int)($l['id'] ?? 0) ?> • Ref: <?= htmlspecialchars($l['provider_msg_id'] ?: 'pending', ENT_QUOTES, 'UTF-8') ?>')">Inspect</button>
                                             <?php endif; ?>
                                         </td>
                                     </tr>

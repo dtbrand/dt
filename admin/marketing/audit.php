@@ -28,14 +28,7 @@ if ($pdo !== null && !Database::isMockMode()) {
     } catch (\Throwable $e) {}
 }
 
-if (empty($auditLogs)) {
-    $auditLogs = [
-        ['id' => 1, 'coupon_code' => 'FESTIVE25', 'action' => 'created', 'actor' => 'Super Admin', 'details' => 'Created Festive Silk Promo (25% off up to ₹1,500)', 'created_at' => '2026-09-10 10:00:00'],
-        ['id' => 2, 'coupon_code' => 'FESTIVE25', 'action' => 'redeemed', 'actor' => 'System', 'details' => 'Redeemed for order DT-ORD-90281 (Discount: ₹1,125.00)', 'created_at' => '2026-09-10 14:20:00'],
-        ['id' => 3, 'coupon_code' => 'VIPRESELLER', 'action' => 'created', 'actor' => 'Super Admin', 'details' => 'Configured VIP Reseller channel isolation voucher', 'created_at' => '2026-09-09 09:30:00'],
-        ['id' => 4, 'coupon_code' => 'SUMMEREXPIRED', 'action' => 'status_changed', 'actor' => 'DiscountEngine', 'details' => 'Auto-expired voucher past campaign window', 'created_at' => '2026-09-01 00:00:00'],
-    ];
-}
+// Honest empty state when coupon_audit_logs has 0 rows — never fabricate fake audit rows.
 ?>
 <!DOCTYPE html>
 <html lang="en">

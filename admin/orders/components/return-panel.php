@@ -2,111 +2,84 @@
 /* DT admin access guard */ $__dtg = $_SERVER['DOCUMENT_ROOT'] . '/admin/includes/adminguard.php'; if (is_file($__dtg)) { require_once $__dtg; } elseif (is_file(__DIR__ . '/../../includes/adminguard.php')) { require_once __DIR__ . '/../../includes/adminguard.php'; }
 
 /**
- * return-panel.php — Return Request Management Partial
+ * return-panel.php — Return Request Management Partial (Live Database Backed)
  * DT Brand's & Jai Hanuman Tex
  */
-$returns_list = [
-    [
-        'id' => 'RMA-9021',
-        'order_id' => 'DTB-001618',
-        'type' => 'customer',
-        'type_label' => 'Customer Return',
-        'customer' => 'Shree Saree Niketan',
-        'contact' => '+91 70463 63528',
-        'city' => 'Surat Wholesale Lot',
-        'product' => 'Chanderi Zari Tissue Festive Saree (x5)',
-        'sku' => 'SKU-CHN-ZRI-882',
-        'reason' => 'Shade Variation in Lot',
-        'amount' => 12450,
-        'status' => 'pending',
-        'status_label' => 'Pending Review',
-        'date' => '20 Aug 2026',
-        'carrier' => 'BlueDart Air Reverse',
-        'awb' => 'BLU-REV-99210',
-        'note' => 'Customer reported 2 sarees had significant color variation from master swatch. High-resolution photos & unbroken unboxing video submitted.',
-        'video_duration' => '0:42 HD',
-        'qc_status' => 'Pending Depot Intake'
-    ],
-    [
-        'id' => 'RMA-9020',
-        'order_id' => 'DTB-001614',
-        'type' => 'customer',
-        'type_label' => 'Customer Return',
-        'customer' => 'Kavita Agarwal',
-        'contact' => '+91 70463 63528',
-        'city' => 'Ahmedabad Retail',
-        'product' => 'Banarasi Katan Silk Handloom (x1)',
-        'sku' => 'SKU-BAN-KTN-104',
-        'reason' => 'Defective Zari Thread',
-        'amount' => 6490,
-        'status' => 'confirmed',
-        'status_label' => 'Approved for Pickup',
-        'date' => '19 Aug 2026',
-        'carrier' => 'Delhivery Surface',
-        'awb' => 'DLV-REV-88312',
-        'note' => 'Pallu zari thread pull defect near the border. QC approved for 100% reverse courier replacement/refund.',
-        'video_duration' => '0:35 HD',
-        'qc_status' => 'Verified by Quality Dept'
-    ],
-    [
-        'id' => 'RMA-9019',
-        'order_id' => 'DTB-001595',
-        'type' => 'rto',
-        'type_label' => 'RTO Consignment',
-        'customer' => 'Wholesale Partner Godown',
-        'contact' => '+91 70463 63528',
-        'city' => 'Surat Central Depot',
-        'product' => 'Pure Kanjivaram Bridal Silk (x2)',
-        'sku' => 'SKU-KNJ-BRD-550',
-        'reason' => 'RTO: Buyer Godown Closed (3 Attempts)',
-        'amount' => 24000,
-        'status' => 'shipped',
-        'status_label' => 'Depot Inspection',
-        'date' => '17 Aug 2026',
-        'carrier' => 'VRL Cargo Depot',
-        'awb' => 'VRL-RTO-77192',
-        'note' => 'Transporter attempted delivery 3 times. Consignee godown was shut for inventory. Returned to Surat depot dock in tamper-proof bag.',
-        'video_duration' => '1:10 HD',
-        'qc_status' => 'Dock Receiving Scan Done'
-    ],
-    [
-        'id' => 'RMA-9018',
-        'order_id' => 'DTB-001588',
-        'type' => 'customer',
-        'type_label' => 'Customer Return',
-        'customer' => 'Ananya Silks Bangalore',
-        'contact' => '+91 70463 63528',
-        'city' => 'Bangalore Hub',
-        'product' => 'Organza Digital Floral Saree (x10)',
-        'sku' => 'SKU-ORG-FLR-202',
-        'reason' => 'Wrong Catalog Color Dispatched',
-        'amount' => 18500,
-        'status' => 'delivered',
-        'status_label' => 'Completed & Restocked',
-        'date' => '15 Aug 2026',
-        'carrier' => 'DTDC Express Air',
-        'awb' => 'DTC-REV-39108',
-        'note' => 'Received Pastel Green instead of Rose Gold edition. Package returned, verified intact, and credited to B2B Wholesale Ledger.',
-        'video_duration' => '0:55 HD',
-        'qc_status' => 'Restocked to Central Rack B-12'
-    ]
-];
+$returns_list = [];
+if (isset($returns_all) && is_array($returns_all)) {
+    $rawReturns = $returns_all;
+} else {
+    $rawReturns = [];
+    require_once __DIR__ . '/../../src/Database.php';
+    $pdoPanel = \DTBrand\Database::getConnection();
+    if ($pdoPanel !== null && !\DTBrand\Database::isMockMode()) {
+        try {
+            $rawReturns = $pdoPanel->query("SELECT * FROM `returns` ORDER BY `id` DESC LIMIT 200")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+        } catch (\Throwable $e) {
+            $rawReturns = [];
+        }
+    }
+}
+
+foreach ($rawReturns as $_rr) {
+    $_st = strtolower((string)($_rr['status'] ?? 'pending'));
+    $_statusMap = [
+        'pending' => 'Pending Review',
+        'requested' => 'Pending Review',
+        'approved' => 'Approved for Pickup',
+        'confirmed' => 'Approved for Pickup',
+        'received' => 'Depot Inspection',
+        'shipped' => 'Depot Inspection',
+        'completed' => 'Completed & Restocked',
+        'delivered' => 'Completed & Restocked',
+        'rejected' => 'Rejected',
+    ];
+    $returns_list[] = [
+        'id' => (string)($_rr['rma_number'] ?? ('RMA-' . (int)($_rr['id'] ?? 0))),
+        'db_id' => (int)($_rr['id'] ?? 0),
+        'order_id' => (string)($_rr['order_number'] ?? ('ORD-' . (int)($_rr['order_id'] ?? 0))),
+        'type' => strtolower((string)($_rr['return_type'] ?? 'customer')),
+        'type_label' => strtolower((string)($_rr['return_type'] ?? '')) === 'rto' ? 'RTO Consignment' : 'Customer Return',
+        'customer' => (string)($_rr['customer_name'] ?? 'Customer'),
+        'contact' => (string)($_rr['customer_phone'] ?? ''),
+        'city' => (string)($_rr['city'] ?? 'India'),
+        'product' => (string)($_rr['product_summary'] ?? $_rr['items_summary'] ?? 'Order Item'),
+        'sku' => (string)($_rr['sku'] ?? ''),
+        'reason' => (string)($_rr['reason'] ?? 'Return Claim'),
+        'amount' => (float)($_rr['refund_amount'] ?? $_rr['amount'] ?? 0),
+        'status' => $_st,
+        'status_label' => $_statusMap[$_st] ?? ucfirst($_st),
+        'date' => !empty($_rr['created_at']) ? date('d M Y', strtotime((string)$_rr['created_at'])) : 'Recorded',
+        'carrier' => (string)($_rr['carrier'] ?? 'Reverse Pickup'),
+        'awb' => (string)($_rr['reverse_awb'] ?? $_rr['awb_number'] ?? 'Pending'),
+        'note' => (string)($_rr['notes'] ?? $_rr['admin_notes'] ?? ''),
+        'video_duration' => (string)($_rr['video_proof'] ?? 'Recorded'),
+        'qc_status' => (string)($_rr['qc_status'] ?? 'Awaiting Inspection'),
+    ];
+}
+
+$_totalRmaAmt = array_sum(array_column($returns_list, 'amount'));
+$_totalRmaCnt = count($returns_list);
+$_pendingList = array_filter($returns_list, fn($x) => in_array($x['status'], ['pending', 'requested'], true));
+$_pendingAmt = array_sum(array_column($_pendingList, 'amount'));
+$_pendingCnt = count($_pendingList);
+$_approvedList = array_filter($returns_list, fn($x) => in_array($x['status'], ['approved', 'confirmed'], true));
+$_approvedAmt = array_sum(array_column($_approvedList, 'amount'));
+$_approvedCnt = count($_approvedList);
+$_completedList = array_filter($returns_list, fn($x) => in_array($x['status'], ['completed', 'delivered', 'restocked', 'refunded'], true));
+$_completedAmt = array_sum(array_column($_completedList, 'amount'));
+$_completedCnt = count($_completedList);
 
 $tab_filter = $_GET['tab'] ?? 'all';
 $tab_status_map = [
-    'requested' => 'pending',
-    'approved' => 'confirmed',
-    'received' => 'shipped',
-    'completed' => 'delivered'
+    'requested' => ['pending', 'requested'],
+    'approved' => ['approved', 'confirmed'],
+    'received' => ['received', 'shipped', 'in_transit', 'inspecting'],
+    'completed' => ['completed', 'delivered', 'restocked', 'refunded']
 ];
 if ($tab_filter !== 'all' && isset($tab_status_map[$tab_filter])) {
-    $target_status = $tab_status_map[$tab_filter];
-    $filtered_returns = array_filter($returns_list, function($item) use ($target_status) {
-        return $item['status'] === $target_status;
-    });
-    if (!empty($filtered_returns)) {
-        $returns_list = array_values($filtered_returns);
-    }
+    $targets = $tab_status_map[$tab_filter];
+    $returns_list = array_values(array_filter($returns_list, fn($item) => in_array($item['status'], $targets, true)));
 }
 ?>
 <!-- ══ 4-Card Master RMA KPI Ribbon ══ -->
@@ -119,8 +92,8 @@ if ($tab_filter !== 'all' && isset($tab_status_map[$tab_filter])) {
             </div>
         </div>
         <div class="dt-kpi-number-wrap">
-            <span class="dt-kpi-main-number">₹61,440</span>
-            <span class="dt-kpi-trend-pill gold">8 Claims</span>
+            <span class="dt-kpi-main-number" id="rmaKpiTotalAmt">₹<?php echo number_format($_totalRmaAmt); ?></span>
+            <span class="dt-kpi-trend-pill gold" id="rmaKpiTotalCnt"><?php echo $_totalRmaCnt; ?> Claim<?php echo $_totalRmaCnt === 1 ? '' : 's'; ?></span>
         </div>
         <div style="font-size:11px; color:#64748B; margin-top:2px;">Customer Returns + RTO Packages</div>
     </div>
@@ -133,8 +106,8 @@ if ($tab_filter !== 'all' && isset($tab_status_map[$tab_filter])) {
             </div>
         </div>
         <div class="dt-kpi-number-wrap">
-            <span class="dt-kpi-main-number">₹12,450</span>
-            <span class="dt-kpi-trend-pill amber">2 Action Req.</span>
+            <span class="dt-kpi-main-number" id="rmaKpiPendingAmt">₹<?php echo number_format($_pendingAmt); ?></span>
+            <span class="dt-kpi-trend-pill amber" id="rmaKpiPendingCnt"><?php echo $_pendingCnt; ?> Action Req.</span>
         </div>
         <div style="font-size:11px; color:#64748B; margin-top:2px;">Unboxing Evidence Verification</div>
     </div>
@@ -147,8 +120,8 @@ if ($tab_filter !== 'all' && isset($tab_status_map[$tab_filter])) {
             </div>
         </div>
         <div class="dt-kpi-number-wrap">
-            <span class="dt-kpi-main-number">₹18,940</span>
-            <span class="dt-kpi-trend-pill blue">3 Reverse AWB</span>
+            <span class="dt-kpi-main-number" id="rmaKpiApprovedAmt">₹<?php echo number_format($_approvedAmt); ?></span>
+            <span class="dt-kpi-trend-pill blue" id="rmaKpiApprovedCnt"><?php echo $_approvedCnt; ?> Reverse AWB</span>
         </div>
         <div style="font-size:11px; color:#64748B; margin-top:2px;">Courier Assigned &amp; In-Transit</div>
     </div>
@@ -161,8 +134,8 @@ if ($tab_filter !== 'all' && isset($tab_status_map[$tab_filter])) {
             </div>
         </div>
         <div class="dt-kpi-number-wrap">
-            <span class="dt-kpi-main-number">₹30,050</span>
-            <span class="dt-kpi-trend-pill emerald">100% Audited</span>
+            <span class="dt-kpi-main-number" id="rmaKpiCompletedAmt">₹<?php echo number_format($_completedAmt); ?></span>
+            <span class="dt-kpi-trend-pill emerald" id="rmaKpiCompletedCnt"><?php echo $_completedCnt; ?> Settled</span>
         </div>
         <div style="font-size:11px; color:#64748B; margin-top:2px;">Surat Central Rack B2B Inventory</div>
     </div>
@@ -236,59 +209,79 @@ if ($tab_filter !== 'all' && isset($tab_status_map[$tab_filter])) {
                 </tr>
             </thead>
             <tbody id="rmaTableBody">
+                <?php if (empty($returns_list)): ?>
+                <tr>
+                    <td colspan="8" style="text-align:center; padding:42px 16px; color:#64748B; background:#FAF8F4;">
+                        <div style="font-weight:800; font-size:0.98rem; color:#181512; margin-bottom:4px;">No Return Requests or RMAs Found</div>
+                        <div style="font-size:0.8rem; color:#64748B;">Customer return authorizations and courier RTO consignments appear here once filed in the live database.</div>
+                    </td>
+                </tr>
+                <?php else: ?>
                 <?php foreach ($returns_list as $r): ?>
-                <tr id="returnRow_<?php echo $r['id']; ?>" data-id="<?php echo $r['id']; ?>" data-type="<?php echo $r['type']; ?>" data-status="<?php echo $r['status']; ?>">
+                <tr id="returnRow_<?php echo htmlspecialchars($r['id']); ?>"
+                    data-id="<?php echo htmlspecialchars($r['id']); ?>"
+                    data-db-id="<?php echo (int)($r['db_id'] ?? 0); ?>"
+                    data-order-id="<?php echo htmlspecialchars($r['order_id']); ?>"
+                    data-customer="<?php echo htmlspecialchars($r['customer']); ?>"
+                    data-contact="<?php echo htmlspecialchars($r['contact']); ?>"
+                    data-city="<?php echo htmlspecialchars($r['city']); ?>"
+                    data-product="<?php echo htmlspecialchars($r['product']); ?>"
+                    data-sku="<?php echo htmlspecialchars($r['sku']); ?>"
+                    data-reason="<?php echo htmlspecialchars($r['reason']); ?>"
+                    data-amount="<?php echo number_format((float)$r['amount']); ?>"
+                    data-status="<?php echo htmlspecialchars($r['status']); ?>"
+                    data-status-label="<?php echo htmlspecialchars($r['status_label']); ?>"
+                    data-carrier="<?php echo htmlspecialchars($r['carrier']); ?>"
+                    data-awb="<?php echo htmlspecialchars($r['awb']); ?>"
+                    data-note="<?php echo htmlspecialchars($r['note']); ?>"
+                    data-date="<?php echo htmlspecialchars($r['date']); ?>"
+                    data-type="<?php echo htmlspecialchars($r['type']); ?>"
+                    data-type-label="<?php echo htmlspecialchars($r['type_label']); ?>">
                     <td class="col-rma-id" style="white-space:nowrap;">
-                        <div style="font-weight:800; color:#8A681F;"><?php echo $r['id']; ?></div>
-                        <span class="dt-return-type-pill <?php echo $r['type'] === 'rto' ? 'rto' : ''; ?>"><?php echo $r['type_label']; ?></span>
+                        <div style="font-weight:800; color:#8A681F;"><?php echo htmlspecialchars($r['id']); ?></div>
+                        <span class="dt-return-type-pill <?php echo $r['type'] === 'rto' ? 'rto' : ''; ?>"><?php echo htmlspecialchars($r['type_label']); ?></span>
                     </td>
                     <td class="col-rma-order" style="white-space:nowrap;">
-                        <a href="/admin/orders/view.php?id=<?php echo $r['order_id']; ?>" class="dt-order-id-link"><?php echo $r['order_id']; ?></a>
-                        <div style="font-size:10px; color:#64748B; margin-top:1px;"><?php echo $r['date']; ?></div>
+                        <a href="/admin/orders/view.php?id=<?php echo urlencode($r['order_id']); ?>" class="dt-order-id-link"><?php echo htmlspecialchars($r['order_id']); ?></a>
+                        <div style="font-size:10px; color:#64748B; margin-top:1px;"><?php echo htmlspecialchars($r['date']); ?></div>
                     </td>
                     <td class="col-rma-customer">
                         <div style="font-weight:750; color:#181512; font-size:12px; line-height:1.3;"><?php echo htmlspecialchars($r['customer']); ?></div>
-                        <div style="font-size:10.5px; color:#64748B; margin-top:1px;"><?php echo $r['city']; ?> • <?php echo $r['contact']; ?></div>
+                        <div style="font-size:10.5px; color:#64748B; margin-top:1px;"><?php echo htmlspecialchars($r['city']); ?><?php echo $r['contact'] ? ' • ' . htmlspecialchars($r['contact']) : ''; ?></div>
                     </td>
                     <td class="col-rma-product">
                         <div style="font-weight:600; color:#334155; font-size:12px;"><?php echo htmlspecialchars($r['product']); ?></div>
-                        <div style="font-size:10px; color:#8A681F; font-weight:700; margin-top:1px;"><?php echo $r['sku']; ?></div>
+                        <div style="font-size:10px; color:#8A681F; font-weight:700; margin-top:1px;"><?php echo htmlspecialchars($r['sku']); ?></div>
                     </td>
                     <td class="col-rma-reason">
                         <span class="dt-return-reason-pill"><?php echo htmlspecialchars($r['reason']); ?></span>
                     </td>
                     <td class="col-rma-amount" style="font-weight:800; color:#DC2626; font-size:12.5px; white-space:nowrap;">
-                        ₹<?php echo number_format($r['amount']); ?>
+                        ₹<?php echo number_format((float)$r['amount']); ?>
                     </td>
                     <td class="col-rma-status" style="white-space:nowrap;">
-                        <span class="dt-status-badge <?php echo $r['status']; ?>">
+                        <span class="dt-status-badge <?php echo htmlspecialchars($r['status']); ?>">
                             <span class="dt-status-dot"></span>
-                            <span><?php echo $r['status_label']; ?></span>
+                            <span><?php echo htmlspecialchars($r['status_label']); ?></span>
                         </span>
                     </td>
                     <td class="col-rma-actions" style="text-align:right; white-space:nowrap;">
                         <div style="display:inline-flex; align-items:center; justify-content:flex-end; gap:5px;">
-                            <!-- View Return & Evidence Button -->
-                            <button type="button" class="dt-btn dt-btn-pale" style="height:28px; padding:0 8px; font-size:11px; font-weight:700;" onclick="window.DT_RETURNS.viewRmaDetails('<?php echo $r['id']; ?>')" title="View Evidence Photos, Unboxing Video & Details">
+                            <button type="button" class="dt-btn dt-btn-pale" style="height:28px; padding:0 8px; font-size:11px; font-weight:700;" onclick="window.DT_RETURNS.viewRmaDetails('<?php echo htmlspecialchars($r['id']); ?>')" title="View Return &amp; Details">
                                 <svg viewBox="0 0 24 24" width="11.5" height="11.5" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                                 <span>View</span>
                             </button>
-
-                            <?php if ($r['status'] === 'pending'): ?>
-                            <!-- Approve Action -->
-                            <button type="button" class="dt-btn dt-btn-gold" style="height:28px; padding:0 9px; font-size:11px;" onclick="window.DT_RETURNS.approveReturn('<?php echo $r['id']; ?>')" title="Approve Return for Reverse Pickup">
+                            <?php if (in_array($r['status'], ['pending', 'requested'], true)): ?>
+                            <button type="button" class="dt-btn dt-btn-gold" style="height:28px; padding:0 9px; font-size:11px;" onclick="window.DT_RETURNS.approveReturn('<?php echo htmlspecialchars($r['id']); ?>')" title="Approve Return">
                                 <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#181512" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg>
                                 <span>Approve</span>
                             </button>
-                            <!-- Reject Action Popup Trigger -->
-                            <button type="button" class="dt-btn dt-btn-danger" style="height:28px; padding:0 9px; font-size:11px;" onclick="window.DT_RETURNS.openRejectModal('<?php echo $r['id']; ?>')" title="Reject Claim">
+                            <button type="button" class="dt-btn dt-btn-danger" style="height:28px; padding:0 9px; font-size:11px;" onclick="window.DT_RETURNS.openRejectModal('<?php echo htmlspecialchars($r['id']); ?>')" title="Reject Claim">
                                 <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                                 <span>Reject</span>
                             </button>
                             <?php endif; ?>
-
-                            <!-- WhatsApp Slip Trigger -->
-                            <button type="button" onclick="window.DT_RETURNS.shareWhatsApp('<?php echo $r['id']; ?>')" class="dt-btn dt-btn-emerald" style="height:28px; padding:0 8px; font-size:11px; font-weight:700; display:inline-flex; align-items:center; gap:4px;" title="WhatsApp Update">
+                            <button type="button" onclick="window.DT_RETURNS.shareWhatsApp('<?php echo htmlspecialchars($r['id']); ?>')" class="dt-btn dt-btn-emerald" style="height:28px; padding:0 8px; font-size:11px; font-weight:700; display:inline-flex; align-items:center; gap:4px;" title="WhatsApp Update">
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
                                 <span>WhatsApp</span>
                             </button>
@@ -296,6 +289,7 @@ if ($tab_filter !== 'all' && isset($tab_status_map[$tab_filter])) {
                     </td>
                 </tr>
                 <?php endforeach; ?>
+                <?php endif; ?>
             </tbody>
         </table>
     </div>
@@ -314,7 +308,7 @@ if ($tab_filter !== 'all' && isset($tab_status_map[$tab_filter])) {
                 </div>
                 <div>
                     <h3 style="margin:0; font-size:14px; font-weight:800; color:#181512;">RMA Claim &amp; Defect Inspection Evidence</h3>
-                    <p style="margin:2px 0 0 0; font-size:11px; color:#64748B;">Surat Central Depot Dock • <strong id="viewRmaIdText" style="color:#8A681F;">RMA-9021</strong></p>
+                    <p style="margin:2px 0 0 0; font-size:11px; color:#64748B;">Surat Central Depot Dock • <strong id="viewRmaIdText" style="color:#8A681F;">—</strong></p>
                 </div>
             </div>
         </div>
@@ -358,7 +352,7 @@ if ($tab_filter !== 'all' && isset($tab_status_map[$tab_filter])) {
                 </div>
                 <div>
                     <h3 style="margin:0; font-size:14px; font-weight:800; color:#991B1B;">Reject Return / RMA Claim</h3>
-                    <p style="margin:2px 0 0 0; font-size:11px; color:#DC2626;">Claim <strong id="rejectRmaIdText">RMA-9021</strong></p>
+                    <p style="margin:2px 0 0 0; font-size:11px; color:#DC2626;">Claim <strong id="rejectRmaIdText">—</strong></p>
                 </div>
             </div>
         </div>

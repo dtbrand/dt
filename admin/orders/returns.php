@@ -41,13 +41,23 @@ $active_subnav = "returns";
                             <span class="dt-title-counter-badge">
                                 <span class="dt-counter-dot" style="background:#B45309; box-shadow:0 0 0 2px rgba(180,83,9,0.2);"></span>
 <?php
-require_once __DIR__ . '/../../src/OrderManager.php';
-$orders_all = \DTBrand\OrderManager::getAll();
-$matching_count = count(array_filter($orders_all, function($o) {
-    return in_array($o['status'] ?? '', ['returned', 'return_requested', 'return_in_transit', 'return_received'], true);
-}));
+require_once __DIR__ . '/../../src/Database.php';
+$returns_all = [];
+$pdoRet = \DTBrand\Database::getConnection();
+if ($pdoRet !== null && !\DTBrand\Database::isMockMode()) {
+    try {
+        $returns_all = $pdoRet->query("SELECT * FROM `returns` ORDER BY `id` DESC LIMIT 200")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+    } catch (\Throwable $e) {
+        $returns_all = [];
+    }
+}
+$matching_count = count($returns_all);
+$cntRequested = count(array_filter($returns_all, fn($r) => in_array(strtolower((string)($r['status'] ?? '')), ['pending', 'requested'], true)));
+$cntApproved = count(array_filter($returns_all, fn($r) => in_array(strtolower((string)($r['status'] ?? '')), ['approved', 'confirmed'], true)));
+$cntReceived = count(array_filter($returns_all, fn($r) => in_array(strtolower((string)($r['status'] ?? '')), ['received', 'shipped', 'in_transit', 'inspecting'], true)));
+$cntCompleted = count(array_filter($returns_all, fn($r) => in_array(strtolower((string)($r['status'] ?? '')), ['completed', 'delivered', 'restocked', 'refunded'], true)));
 ?>
-                                <strong><?php echo number_format($matching_count); ?></strong> Active RMAs
+                                <strong id="rmaTotalActiveBadge"><?php echo number_format($matching_count); ?></strong> Active RMAs
                             </span>
                         </h1>
                         <p class="dt-orders-subtitle">Manage customer returns, defect reviews, Surat depot dock inspections, and reverse pickups.</p>
@@ -63,11 +73,11 @@ $matching_count = count(array_filter($orders_all, function($o) {
                 <?php $current_tab = $_GET['tab'] ?? 'all'; ?>
                 <!-- Returns Subnav -->
                 <div class="dt-orders-subnav">
-                    <a href="/admin/orders/returns.php" class="dt-orders-subnav-pill <?php echo $current_tab === 'all' ? 'active' : ''; ?>">All Returns <small>8</small></a>
-                    <a href="/admin/orders/returns.php?tab=requested" class="dt-orders-subnav-pill <?php echo $current_tab === 'requested' ? 'active' : ''; ?>">Requested <small>2</small></a>
-                    <a href="/admin/orders/returns.php?tab=approved" class="dt-orders-subnav-pill <?php echo $current_tab === 'approved' ? 'active' : ''; ?>">Approved for Pickup <small>3</small></a>
-                    <a href="/admin/orders/returns.php?tab=received" class="dt-orders-subnav-pill <?php echo $current_tab === 'received' ? 'active' : ''; ?>">Depot Inspection <small>2</small></a>
-                    <a href="/admin/orders/returns.php?tab=completed" class="dt-orders-subnav-pill <?php echo $current_tab === 'completed' ? 'active' : ''; ?>">Completed <small>1</small></a>
+                    <a href="/admin/orders/returns.php" class="dt-orders-subnav-pill <?php echo $current_tab === 'all' ? 'active' : ''; ?>">All Returns <small id="rmaTabAllCnt"><?php echo $matching_count; ?></small></a>
+                    <a href="/admin/orders/returns.php?tab=requested" class="dt-orders-subnav-pill <?php echo $current_tab === 'requested' ? 'active' : ''; ?>">Requested <small id="rmaTabReqCnt"><?php echo $cntRequested; ?></small></a>
+                    <a href="/admin/orders/returns.php?tab=approved" class="dt-orders-subnav-pill <?php echo $current_tab === 'approved' ? 'active' : ''; ?>">Approved for Pickup <small id="rmaTabAppCnt"><?php echo $cntApproved; ?></small></a>
+                    <a href="/admin/orders/returns.php?tab=received" class="dt-orders-subnav-pill <?php echo $current_tab === 'received' ? 'active' : ''; ?>">Depot Inspection <small id="rmaTabRecCnt"><?php echo $cntReceived; ?></small></a>
+                    <a href="/admin/orders/returns.php?tab=completed" class="dt-orders-subnav-pill <?php echo $current_tab === 'completed' ? 'active' : ''; ?>">Completed <small id="rmaTabCompCnt"><?php echo $cntCompleted; ?></small></a>
                 </div>
 
                 <!-- Return Table Panel -->

@@ -6,155 +6,66 @@
 (function() {
     'use strict';
 
-    // Comprehensive RMA & Customer Return Evidence Database
-    const RMA_DATA = {
-        'RMA-9021': {
-            id: 'RMA-9021',
-            orderId: 'DTB-001618',
-            type: 'customer',
-            typeLabel: 'Customer RMA Claim',
-            customer: 'Shree Saree Niketan',
-            contact: '+91 70463 63528',
-            city: 'Surat Wholesale Lot',
-            product: 'Chanderi Zari Tissue Festive Saree (x5)',
-            sku: 'SKU-CHN-ZRI-882',
-            amount: '12,450',
-            reason: 'Shade Variation in Lot (2 sarees lighter tone than catalog swatch)',
-            date: '20 Aug 2026',
-            status: 'pending',
-            statusLabel: 'Pending Review',
-            carrier: 'BlueDart Air Reverse',
-            awb: 'BLU-REV-99210',
-            note: 'Buyer opened wholesale carton on arrival and noticed color shade deviation across 2 sarees in the 5-piece lot. Unboxing video was recorded continuously without cuts showing carton seal breaking.',
-            videoDuration: '0:42 HD (Recorded 20 Aug)',
-            photos: [
-                { title: 'Defect Saree 1 vs Master Swatch', tag: 'Shade Mismatch' },
-                { title: 'Defect Saree 2 Border Weave', tag: 'Color Deviation' },
-                { title: 'Intact Lot Carton Barcode & Seal', tag: 'Outer Box' }
-            ],
-            qcChecklist: [
-                { item: 'Unbroken Outer Parcel Seal in Video', passed: true },
-                { item: 'Original DT Brand Tag & Barcode Attached', passed: true },
-                { item: 'Fabric Unwashed / Unworn Condition', passed: true }
-            ]
-        },
-        'RMA-9020': {
-            id: 'RMA-9020',
-            orderId: 'DTB-001614',
-            type: 'customer',
-            typeLabel: 'Customer RMA Claim',
-            customer: 'Kavita Agarwal',
-            contact: '+91 70463 63528',
-            city: 'Ahmedabad Retail',
-            product: 'Banarasi Katan Silk Handloom (x1)',
-            sku: 'SKU-BAN-KTN-104',
-            amount: '6,490',
-            reason: 'Defective Zari Thread (Pull near Pallu corner)',
-            date: '19 Aug 2026',
-            status: 'confirmed',
-            statusLabel: 'Approved for Pickup',
-            carrier: 'Delhivery Surface Reverse',
-            awb: 'DLV-REV-88312',
-            note: 'Defect identified during pre-draping inspection. Gold zari thread loop pulled out on pallu end. Video shows close-up macro view.',
-            videoDuration: '0:35 HD (Recorded 19 Aug)',
-            photos: [
-                { title: 'Pallu Zari Thread Pull Macro', tag: 'Loom Defect' },
-                { title: 'Silk Mark Security Hologram', tag: 'Original Tag' }
-            ],
-            qcChecklist: [
-                { item: 'Continuous Unboxing Video Evidence', passed: true },
-                { item: 'Silk Mark Certified Hologram Intact', passed: true },
-                { item: 'No Alterations or Tailoring Done', passed: true }
-            ]
-        },
-        'RMA-9019': {
-            id: 'RMA-9019',
-            orderId: 'DTB-001595',
-            type: 'rto',
-            typeLabel: 'RTO Consignment (Carrier Return)',
-            customer: 'Wholesale Partner Godown',
-            contact: '+91 70463 63528',
-            city: 'Surat Central Depot Dock',
-            product: 'Pure Kanjivaram Bridal Silk (x2)',
-            sku: 'SKU-KNJ-BRD-550',
-            amount: '24,000',
-            reason: 'RTO: Consignee Godown Closed after 3 Carrier Attempts',
-            date: '17 Aug 2026',
-            status: 'shipped',
-            statusLabel: 'Depot Dock Inspection',
-            carrier: 'VRL Logistics Cargo',
-            awb: 'VRL-RTO-77192',
-            note: 'Package returned to Surat depot due to destination premises shut. Courier driver unboxing scan recorded at Surat depot inbound receiving bay.',
-            videoDuration: '1:10 HD (Depot Bay Scan)',
-            photos: [
-                { title: 'VRL Cargo Inbound Dock Receipt', tag: 'Dock Seal' },
-                { title: 'Sealed Security Bag Condition', tag: 'Tamper Intact' }
-            ],
-            qcChecklist: [
-                { item: 'Tamper-Proof Courier Bag Untouched', passed: true },
-                { item: 'Inbound Depot Weight Verified (4.8 kg)', passed: true },
-                { item: 'Both Saree Gift Boxes Mint Condition', passed: true }
-            ]
-        },
-        'RMA-9018': {
-            id: 'RMA-9018',
-            orderId: 'DTB-001588',
-            type: 'customer',
-            typeLabel: 'Customer RMA Claim',
-            customer: 'Ananya Silks Bangalore',
-            contact: '+91 70463 63528',
-            city: 'Bangalore Hub',
-            product: 'Organza Digital Floral Saree (x10)',
-            sku: 'SKU-ORG-FLR-202',
-            amount: '18,500',
-            reason: 'Wrong Catalog Color Dispatched (Received Pastel Green instead of Rose Gold)',
-            date: '15 Aug 2026',
-            status: 'delivered',
-            statusLabel: 'Completed & Restocked',
-            carrier: 'DTDC Express Air',
-            awb: 'DTC-REV-39108',
-            note: 'Warehouse packing slip human error. Items received back in Surat depot, audited, and credited to buyer B2B ledger.',
-            videoDuration: '0:55 HD (Unboxing Verified)',
-            photos: [
-                { title: 'Pastel Green Batch Received', tag: 'Catalog Check' },
-                { title: 'Restock Bin Scan Barcode', tag: 'Surat Depot' }
-            ],
-            qcChecklist: [
-                { item: 'All 10 Pieces Present & Sealed', passed: true },
-                { item: 'Original Invoice Enclosed', passed: true },
-                { item: 'Ledger Credit Note Settled', passed: true }
-            ]
+    // Live Return Authorization & RMA Store populated from DOM rows & API
+    function getRmaData(returnId) {
+        if (window.DT_RETURNS_MAP && window.DT_RETURNS_MAP[returnId]) {
+            return window.DT_RETURNS_MAP[returnId];
         }
-    };
+        const row = document.getElementById('returnRow_' + returnId) || document.querySelector('[data-id="' + returnId + '"]');
+        if (!row) return null;
+        return {
+            id: row.dataset.id || returnId,
+            dbId: Number(row.dataset.dbId || 0),
+            orderId: row.dataset.orderId || '',
+            type: row.dataset.type || 'customer',
+            typeLabel: row.dataset.typeLabel || 'Customer Return',
+            customer: row.dataset.customer || 'Customer',
+            contact: row.dataset.contact || '',
+            city: row.dataset.city || '',
+            product: row.dataset.product || 'Order Item',
+            sku: row.dataset.sku || '',
+            amount: row.dataset.amount || '0',
+            reason: row.dataset.reason || 'Return Request',
+            date: row.dataset.date || '',
+            status: row.dataset.status || 'pending',
+            statusLabel: row.dataset.statusLabel || 'Pending Review',
+            carrier: row.dataset.carrier || 'Standard Courier',
+            awb: row.dataset.awb || 'Pending',
+            note: row.dataset.note || 'No additional notes recorded.',
+            videoDuration: row.dataset.videoDuration || 'Not attached',
+            photos: [],
+            qcChecklist: []
+        };
+    }
 
     let activeRmaId = null;
 
     window.DT_RETURNS = {
         viewRmaDetails: function(returnId) {
             activeRmaId = returnId;
-            const data = RMA_DATA[returnId];
+            const data = getRmaData(returnId);
             if (!data) return;
 
             document.getElementById('viewRmaIdText').textContent = data.id + ' • ' + data.typeLabel;
 
             const modalBody = document.getElementById('viewRmaModalBody');
-            // Build Photos HTML with HD preview badges
             let photosHtml = '';
-            data.photos.forEach(p => {
+            (data.photos || []).forEach(p => {
                 photosHtml += `
                     <div class="dt-evidence-photo-item" onclick="window.DT_RETURNS.openPhotoLightbox('${p.title}', '${p.tag}', '${data.id}')" title="Click to Open Full View: ${p.title}">
                         <div style="width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; background:linear-gradient(135deg, #FAF8F4 0%, #F5EFE6 100%); text-align:center; padding:5px; box-sizing:border-box;">
                             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#8A681F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 2px 4px rgba(0,0,0,0.08));"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
                             <span style="font-size:8.5px; font-weight:800; color:#8A681F; margin-top:3px; text-transform:uppercase; letter-spacing:0.3px;">${p.tag}</span>
-                            <span style="font-size:7.5px; color:#1D4ED8; font-weight:700;">Click Full View</span>
                         </div>
                     </div>
                 `;
             });
+            if (!photosHtml) {
+                photosHtml = '<div style="font-size:11px; color:#64748B; padding:10px 0;">No defect photo attachments uploaded yet.</div>';
+            }
 
-            // Build QC checklist HTML
             let qcHtml = '';
-            data.qcChecklist.forEach(qc => {
+            (data.qcChecklist || []).forEach(qc => {
                 qcHtml += `
                     <div style="display:flex; align-items:center; gap:6px; font-size:11px; color:#181512;">
                         <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#15803D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -162,6 +73,9 @@
                     </div>
                 `;
             });
+            if (!qcHtml) {
+                qcHtml = '<div style="font-size:11px; color:#64748B;">Status: ' + (data.statusLabel || 'Pending Review') + '</div>';
+            }
 
             modalBody.innerHTML = `
                 <!-- Beneficiary & Return Header Card -->
@@ -263,7 +177,7 @@
         },
 
         openPhotoLightbox: function(title, tag, rmaId) {
-            const data = RMA_DATA[rmaId] || {};
+            const data = getRmaData(rmaId) || {};
             const lightbox = document.getElementById('dtMediaLightboxModal');
             const badge = document.getElementById('lightboxTypeBadge');
             const titleEl = document.getElementById('lightboxTitleText');
@@ -322,7 +236,7 @@
         },
 
         openVideoTheater: function(rmaId, duration) {
-            const data = RMA_DATA[rmaId] || {};
+            const data = getRmaData(rmaId) || {};
             const lightbox = document.getElementById('dtMediaLightboxModal');
             const badge = document.getElementById('lightboxTypeBadge');
             const titleEl = document.getElementById('lightboxTitleText');
@@ -398,80 +312,120 @@
         confirmReject: function(e) {
             if (e) e.preventDefault();
             const rmaId = activeRmaId;
+            const data = getRmaData(rmaId) || { id: rmaId };
             const reason = document.getElementById('rejectReasonSelect').value;
             const remarks = document.getElementById('rejectRemarksText').value;
             const sendWhatsApp = document.getElementById('rejectSendWhatsApp').checked;
 
-            const row = document.getElementById(`returnRow_${rmaId}`);
-            if (row) {
-                const badge = row.querySelector('.dt-status-badge');
-                if (badge) {
-                    badge.className = 'dt-status-badge cancelled';
-                    badge.innerHTML = '<span class="dt-status-dot"></span><span>Rejected</span>';
+            fetch('/api/orders.php?action=return_update', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'return_update',
+                    id: data.dbId || undefined,
+                    rma_number: rmaId,
+                    status: 'rejected',
+                    qc_status: 'Rejected: ' + reason,
+                    notes: remarks || reason
+                })
+            })
+            .then(r => r.json().catch(() => ({})))
+            .then(res => {
+                if (!res || !res.success) {
+                    if (window.DT_ORDERS) window.DT_ORDERS.showToast((res && res.message) || 'Failed to update return status.', 'error');
+                    return;
                 }
-                const actions = row.querySelector('.col-rma-actions');
-                if (actions) {
-                    actions.innerHTML = `
-                        <div style="display:inline-flex; align-items:center; justify-content:flex-end; gap:5px;">
-                            <button type="button" class="dt-btn" style="background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; height:28px; padding:0 8px; font-size:11px; font-weight:700;" onclick="window.DT_RETURNS.viewRmaDetails('${rmaId}')">
-                                <svg viewBox="0 0 24 24" width="11.5" height="11.5" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                                <span>View</span>
-                            </button>
-                            <button type="button" onclick="window.DT_RETURNS.shareWhatsApp('${rmaId}')" class="dt-btn" style="background:#15803D; border:1px solid #166534; color:#FFFFFF; height:28px; padding:0 8px; font-size:11px; font-weight:700;">
-                                <span>WhatsApp</span>
-                            </button>
-                        </div>
-                    `;
+                const row = document.getElementById(`returnRow_${rmaId}`);
+                if (row) {
+                    row.dataset.status = 'rejected';
+                    const badge = row.querySelector('.dt-status-badge');
+                    if (badge) {
+                        badge.className = 'dt-status-badge cancelled';
+                        badge.innerHTML = '<span class="dt-status-dot"></span><span>Rejected</span>';
+                    }
+                    const actions = row.querySelector('.col-rma-actions');
+                    if (actions) {
+                        actions.innerHTML = `
+                            <div style="display:inline-flex; align-items:center; justify-content:flex-end; gap:5px;">
+                                <button type="button" class="dt-btn dt-btn-pale" style="height:28px; padding:0 8px; font-size:11px; font-weight:700;" onclick="window.DT_RETURNS.viewRmaDetails('${rmaId}')">
+                                    <svg viewBox="0 0 24 24" width="11.5" height="11.5" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                    <span>View</span>
+                                </button>
+                                <button type="button" onclick="window.DT_RETURNS.shareWhatsApp('${rmaId}')" class="dt-btn dt-btn-emerald" style="height:28px; padding:0 8px; font-size:11px; font-weight:700;">
+                                    <span>WhatsApp</span>
+                                </button>
+                            </div>
+                        `;
+                    }
                 }
-            }
-
-            this.closeRejectModal();
-            this.closeRmaModal();
-
-            if (window.DT_ORDERS) {
-                window.DT_ORDERS.showToast(`Return ${rmaId} rejected: ${reason.substring(0, 32)}...`);
-            }
-
-            if (sendWhatsApp) {
-                const fullReason = remarks ? `${reason} (Remarks: ${remarks})` : reason;
-                this.shareWhatsApp(rmaId, `Return Request ${rmaId} was declined by QC Dept. Reason: ${fullReason}`);
-            }
+                this.closeRejectModal();
+                this.closeRmaModal();
+                if (window.DT_ORDERS) window.DT_ORDERS.showToast(`Return ${rmaId} rejected in database.`);
+                if (sendWhatsApp) {
+                    const fullReason = remarks ? `${reason} (Remarks: ${remarks})` : reason;
+                    this.shareWhatsApp(rmaId, `Return Request ${rmaId} was declined by QC Dept. Reason: ${fullReason}`);
+                }
+            })
+            .catch(() => {
+                if (window.DT_ORDERS) window.DT_ORDERS.showToast('Network error updating return status.', 'error');
+            });
         },
 
         approveReturn: function(returnId) {
-            const row = document.getElementById(`returnRow_${returnId}`);
-            if (row) {
-                const badge = row.querySelector('.dt-status-badge');
-                if (badge) {
-                    badge.className = 'dt-status-badge confirmed';
-                    badge.innerHTML = '<span class="dt-status-dot"></span><span>Approved for Pickup</span>';
+            const data = getRmaData(returnId) || { id: returnId };
+            fetch('/api/orders.php?action=return_update', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'return_update',
+                    id: data.dbId || undefined,
+                    rma_number: returnId,
+                    status: 'approved',
+                    qc_status: 'Approved for Reverse Pickup'
+                })
+            })
+            .then(r => r.json().catch(() => ({})))
+            .then(res => {
+                if (!res || !res.success) {
+                    if (window.DT_ORDERS) window.DT_ORDERS.showToast((res && res.message) || 'Failed to approve return.', 'error');
+                    return;
                 }
-                const actions = row.querySelector('.col-rma-actions');
-                if (actions) {
-                    actions.innerHTML = `
-                        <div style="display:inline-flex; align-items:center; justify-content:flex-end; gap:5px;">
-                            <button type="button" class="dt-btn" style="background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; height:28px; padding:0 8px; font-size:11px; font-weight:700;" onclick="window.DT_RETURNS.viewRmaDetails('${returnId}')">
-                                <svg viewBox="0 0 24 24" width="11.5" height="11.5" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                                <span>View</span>
-                            </button>
-                            <button type="button" onclick="window.DT_RETURNS.shareWhatsApp('${returnId}')" class="dt-btn" style="background:#15803D; border:1px solid #166534; color:#FFFFFF; height:28px; padding:0 8px; font-size:11px; font-weight:700;">
-                                <span>WhatsApp</span>
-                            </button>
-                        </div>
-                    `;
+                const row = document.getElementById(`returnRow_${returnId}`);
+                if (row) {
+                    row.dataset.status = 'approved';
+                    const badge = row.querySelector('.dt-status-badge');
+                    if (badge) {
+                        badge.className = 'dt-status-badge confirmed';
+                        badge.innerHTML = '<span class="dt-status-dot"></span><span>Approved for Pickup</span>';
+                    }
+                    const actions = row.querySelector('.col-rma-actions');
+                    if (actions) {
+                        actions.innerHTML = `
+                            <div style="display:inline-flex; align-items:center; justify-content:flex-end; gap:5px;">
+                                <button type="button" class="dt-btn dt-btn-pale" style="height:28px; padding:0 8px; font-size:11px; font-weight:700;" onclick="window.DT_RETURNS.viewRmaDetails('${returnId}')">
+                                    <svg viewBox="0 0 24 24" width="11.5" height="11.5" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                    <span>View</span>
+                                </button>
+                                <button type="button" onclick="window.DT_RETURNS.shareWhatsApp('${returnId}')" class="dt-btn dt-btn-emerald" style="height:28px; padding:0 8px; font-size:11px; font-weight:700;">
+                                    <span>WhatsApp</span>
+                                </button>
+                            </div>
+                        `;
+                    }
                 }
-            }
-
-            this.closeRmaModal();
-
-            if (window.DT_ORDERS) {
-                window.DT_ORDERS.showToast(`RMA ${returnId} approved for reverse courier pickup`);
-            }
+                this.closeRmaModal();
+                if (window.DT_ORDERS) window.DT_ORDERS.showToast(`RMA ${returnId} approved for reverse pickup in database.`);
+            })
+            .catch(() => {
+                if (window.DT_ORDERS) window.DT_ORDERS.showToast('Network error approving return.', 'error');
+            });
         },
 
         shareWhatsApp: function(returnId, customNote) {
-            const data = RMA_DATA[returnId] || { customer: 'Valued Consignee', amount: '0', orderId: returnId };
-            const msgText = customNote || `Namaste ${data.customer},\n\nRegarding your Return Request *${returnId}* for Order *${data.orderId}* (Amount: ₹${data.amount}):\n\nYour evidence photos and unboxing proof have been audited by DT Brand's & Jai Hanuman Tex Surat Central Depot.\n\nFor questions, reply to this official wholesale support channel.\n\n*DT BRAND'S & JAI HANUMAN TEX*`;
+            const data = getRmaData(returnId) || { customer: 'Customer', amount: '0', orderId: returnId };
+            const msgText = customNote || `Namaste ${data.customer},\n\nRegarding your Return Request *${returnId}* for Order *${data.orderId}* (Amount: ₹${data.amount}):\n\nDT Brand's & Jai Hanuman Tex wholesale support update.`;
             const cleanPhone = (data.contact || '').replace(/[^0-9]/g, '');
             const targetUrl = `https://api.whatsapp.com/send?phone=${cleanPhone || '917046363528'}&text=${encodeURIComponent(msgText)}`;
             window.open(targetUrl, '_blank');

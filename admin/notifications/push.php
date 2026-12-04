@@ -216,7 +216,7 @@ $pushLogs = NotificationManager::getLogs(['channel' => 'push', 'limit' => 15]);
                                             <?= htmlspecialchars(date('d M H:i', strtotime($l['sent_at']))) ?>
                                         </td>
                                         <td style="text-align:right;">
-                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="window.DTNotifications.showToast('Broadcast confirmed on FCM topic')">Inspect</button>
+                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="window.DTNotifications.showToast('Push #<?= (int)($l['id'] ?? 0) ?> • Status: <?= htmlspecialchars($l['status'] ?? 'sent', ENT_QUOTES, 'UTF-8') ?>')">Inspect</button>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>

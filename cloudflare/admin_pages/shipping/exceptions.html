@@ -1487,12 +1487,12 @@
     </div>
 
     <!-- ══ SIDEBAR FOOTER: ADMIN IDENTITY & LOGOUT BUTTON ══ -->
-    <div class="adm-sidebar-footer" id="admSidebarFooter">
+        <div class="adm-sidebar-footer" id="admSidebarFooter">
         <div class="adm-side-user-card" onclick="if(typeof switchAdmTab==='function'){ switchAdmTab('settings'); } else { window.location.href='/admin/settings/'; }" title="Admin Account Settings">
-            <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="Gautam Sethi" class="adm-side-user-avatar">
+            <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="DT Brand Admin" class="adm-side-user-avatar">
             <div class="adm-side-user-details">
-                <div class="adm-side-user-name">Gautam Sethi</div>
-                <div class="adm-side-user-role">Super Admin</div>
+                <div class="adm-side-user-name" id="admSbAdminName">DT Brand Admin</div>
+                <div class="adm-side-user-role" id="admSbAdminRole">Super Admin</div>
             </div>
         </div>
         <button type="button" class="adm-sidebar-logout-btn" id="admSidebarLogoutBtn" onclick="event.stopPropagation(); window.dtAdminLogout(event);" title="Sign Out of Admin Console" aria-label="Sign Out">
@@ -2299,9 +2299,9 @@
             </button>
 
             <!-- Notification Bell -->
-            <button type="button" class="adm-hdr-btn" title="Notifications" onclick="if(typeof window.showToast==='function') window.showToast('3 new wholesale orders received today!')">
+            <button type="button" class="adm-hdr-btn" id="admHeaderBellBtn" title="Notifications" onclick="if(typeof window.dtOpenHeaderAlerts==='function'){ window.dtOpenHeaderAlerts(event); } else if(typeof window.showToast==='function'){ window.showToast('All caught up — live D1 alerts synced.'); }">
                 <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-                <span class="adm-hdr-badge">3</span>
+                <span class="adm-hdr-badge" id="admHeaderBellBadge" style="display:none;">0</span>
             </button>
 
             <!-- Fast Action: + Add Product -->
@@ -2319,10 +2319,10 @@
             <!-- Admin Profile Dropdown Container -->
             <div class="adm-hdr-profile-wrap" id="admHdrProfileWrap">
                 <button type="button" class="adm-hdr-profile" id="admHdrProfileBtn" onclick="window.toggleAdmProfileDropdown(event);" title="Account & Session Menu" aria-haspopup="true" aria-expanded="false">
-                    <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="Gautam Sethi" class="adm-hdr-avatar">
+                    <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="DT Brand Admin" class="adm-hdr-avatar">
                     <div class="adm-hdr-user-text">
-                        <span class="adm-hdr-name">Gautam Sethi</span>
-                        <span class="adm-hdr-title">Super Admin</span>
+                        <span class="adm-hdr-name" id="admHdrAdminName">DT Brand Admin</span>
+                        <span class="adm-hdr-title" id="admHdrAdminRole">Super Admin</span>
                     </div>
                     <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2.2" fill="none" class="adm-hdr-caret" id="admHdrProfileCaret"><polyline points="6 9 12 15 18 9"></polyline></svg>
                 </button>
@@ -2330,11 +2330,11 @@
                 <!-- Next-Level Luxury Profile Dropdown Menu -->
                 <div class="adm-profile-dropdown-menu" id="admProfileDropdownMenu" style="display: none;">
                     <div class="adm-dd-header">
-                        <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="Gautam Sethi" class="adm-dd-avatar">
+                        <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="DT Brand Admin" class="adm-dd-avatar">
                         <div class="adm-dd-identity">
-                            <div class="adm-dd-name">Gautam Sethi</div>
-                            <div class="adm-dd-email">admin@dtbrand.in</div>
-                            <div class="adm-dd-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:middle; margin-right:4px;"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path></svg>Super Admin</div>
+                            <div class="adm-dd-name" id="admDdAdminName">DT Brand Admin</div>
+                            <div class="adm-dd-email" id="admDdAdminEmail">admin@yourdomain.com</div>
+                            <div class="adm-dd-badge" id="admDdAdminRole"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:middle; margin-right:4px;"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path></svg>Super Admin</div>
                         </div>
                     </div>
                     
@@ -2425,7 +2425,7 @@
 </div>
 
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '6f596b2e042c600032efea70c113c2801ac508d3759fdf25e99a0c6563295ab3';
+window.DT_ADMIN_CSRF_TOKEN = 'a0123d6973c80a659425670956a8004748e09408356919c50ace7749843a17a3';
 
 // Universal CSRF-protected admin API fetch utility
 window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
@@ -2472,7 +2472,7 @@ window.showToast = window.showToast || function(msg, type) {
     // Universal Global Search across all Admin pages — Live Database Datasets
     window.DT_GLOBAL_PRODS = [{"id":8,"sku":"GGT-SR-620","name":"Surat Viscose Georgette Bandhani Saree","category":"Georgette & Chiffon","wholesale_price":1050,"retail_price":3499,"stock":85,"image":"/assets/images/product8.png"},{"id":7,"sku":"KN-SAR-007","name":"Mustard Hand Block Print Mulmul Saree","category":"Cotton","wholesale_price":599,"retail_price":1899,"stock":130,"image":"/assets/images/product7.png"},{"id":6,"sku":"KN-LEH-006","name":"Velvet Zardozi Bridal Couture Lehenga","category":"Saree","wholesale_price":7999,"retail_price":24999,"stock":25,"image":"/assets/images/product6.png"},{"id":5,"sku":"DKR-KT-412","name":"Surat Designer Embroidered Anarkali Kurti","category":"Designer Kurtis","wholesale_price":850,"retail_price":2899,"stock":110,"image":"/assets/images/product5.png"},{"id":4,"sku":"ORG-SR-515","name":"Pastel Organza Scallop Embroidered Saree","category":"Organza Sarees","wholesale_price":1199,"retail_price":3999,"stock":75,"image":"/assets/images/product4.png"},{"id":3,"sku":"PTH-SR-308","name":"Maharani Paithani Pure Silk Saree","category":"Paithani","wholesale_price":3999,"retail_price":12999,"stock":40,"image":"/assets/images/product3.png"},{"id":2,"sku":"BNR-SR-204","name":"Royal Banarasi Meenakari Silk Saree","category":"Banarasi Silk","wholesale_price":2499,"retail_price":8499,"stock":60,"image":"/assets/images/product2.png"},{"id":1,"sku":"KLN-SR-111","name":"Nilambari Silk Saree with Rich Zari Pallu","category":"Kanjivaram Silk","wholesale_price":1399,"retail_price":4899,"stock":95,"image":"/assets/images/product1.png"}];
     window.DT_GLOBAL_ORDERS = [];
-    window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat, Gujarat","phone":"9876543210","tier":"Standard"}];
+    window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
     window.dtAutoClearCache = function() {
@@ -2978,7 +2978,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
                         </div>
                     </div>
-                    <div class="adm-kpi-val" style="color:#DC2626;">1 Pending</div>
+                    <div class="adm-kpi-val" style="color:#DC2626;">0 Pending</div>
                     <div class="adm-kpi-bottom"><span class="adm-kpi-delta down">Immediate Action Required</span></div>
                 </div>
                 <div class="adm-kpi-card">
@@ -2988,7 +2988,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
                         </div>
                     </div>
-                    <div class="adm-kpi-val">1 Consignments</div>
+                    <div class="adm-kpi-val">0 Consignments</div>
                     <div class="adm-kpi-bottom"><span class="adm-kpi-delta up">Scheduled Handover</span></div>
                 </div>
                 <div class="adm-kpi-card">
@@ -2998,7 +2998,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
                         </div>
                     </div>
-                    <div class="adm-kpi-val">1 Parcels</div>
+                    <div class="adm-kpi-val">0 Parcels</div>
                     <div class="adm-kpi-bottom"><span class="adm-kpi-delta up">Return to Surat Mill</span></div>
                 </div>
                 <div class="adm-kpi-card">
@@ -3017,7 +3017,7 @@ window.showToast = window.showToast || function(msg, type) {
             <div class="adm-card">
                 <div class="adm-card-head" style="display:flex; justify-content:space-between; align-items:center;">
                     <h3 class="adm-card-title"><span>Non-Delivery Reports &amp; Escalations</span></h3>
-                    <span class="adm-badge" style="background:#FEF2F2; color:#DC2626; font-weight:700; font-size:11.5px;">3 Active Records</span>
+                    <span class="adm-badge" style="background:#FEF2F2; color:#DC2626; font-weight:700; font-size:11.5px;">0 Active Records</span>
                 </div>
                 <div class="adm-table-responsive">
                     <table class="adm-table">
@@ -3033,111 +3033,6 @@ window.showToast = window.showToast || function(msg, type) {
                             </tr>
                         </thead>
                         <tbody>
-                                                                                            <tr>
-                                    <td>
-                                        <code style="font-size:11px; background:#FAF5E8; color:#8A681F; padding:2px 6px; border-radius:4px; border:1px solid #D4AF37; font-weight:700;">DELH9824001928</code>
-                                        <div style="font-size:11.5px; font-weight:700; color:#111827; margin-top:3px;">DT-2026-9042</div>
-                                    </td>
-                                    <td>
-                                        <span style="font-weight:700; color:#181512; font-size:12px;">Delhivery Express</span>
-                                    </td>
-                                    <td>
-                                        <div style="font-weight:700; color:#111827; font-size:12.5px;">Meera Ben Patel</div>
-                                        <div style="font-size:11px; color:#64748B;">Ahmedabad, Gujarat</div>
-                                        <div style="font-size:11px; color:#181512; font-weight:600;">+91 98251 44321</div>
-                                    </td>
-                                    <td style="max-width:240px;">
-                                        <div style="font-size:11.5px; font-weight:700; color:#DC2626;">CUSTOMER_UNAVAILABLE</div>
-                                        <div style="font-size:11px; color:#4B5563; margin-top:2px;">Customer phone unanswered during doorstep delivery attempt.</div>
-                                                                                    <div style="font-size:10.5px; color:#8A681F; background:#FAF8F4; padding:3px 6px; border-radius:4px; margin-top:4px; border:1px solid #EAE5D9;">
-                                                <strong>Note:</strong> Customer requested handover after 6:00 PM.                                            </div>
-                                                                            </td>
-                                    <td>
-                                        <span class="adm-badge gold" style="font-weight:800; font-size:11px;">2 Attempts</span>
-                                    </td>
-                                    <td>
-                                        <span class="adm-badge danger" style="font-size:11px;">PENDING</span>
-                                    </td>
-                                    <td style="text-align:right;">
-                                        <div style="display:inline-flex; gap:6px;">
-                                            <a href="https://api.whatsapp.com/send?phone=919825144321&amp;text=Namaste+Meera+Ben+Patel%2C+your+DT+Brand%27s+parcel+%28DT-2026-9042%29+with+courier+AWB+DELH9824001928+could+not+be+delivered%3A+Customer+phone+unanswered+during+doorstep+delivery+attempt..+Please+confirm+your+preferred+delivery+time." target="_blank" rel="noopener" class="dt-btn dt-btn-emerald dt-btn-sm" style="text-decoration:none; font-size:11px; font-weight:700; display:inline-flex; align-items:center; gap:4px;" title="Send WhatsApp NDR Message">
-                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                                                <span>WhatsApp</span>
-                                            </a>
-                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" style="font-size:11px; font-weight:700;" onclick='openResolveModal({"id":1,"order_id":101,"order_number":"DT-2026-9042","awb_number":"DELH9824001928","carrier":"Delhivery Express","exception_type":"CUSTOMER_UNAVAILABLE","exception_reason":"Customer phone unanswered during doorstep delivery attempt.","status":"PENDING","attempts_count":2,"customer_name":"Meera Ben Patel","customer_phone":"+91 98251 44321","shipping_city":"Ahmedabad, Gujarat","reported_at":"2026-11-27 15:54:15","resolution_notes":"Customer requested handover after 6:00 PM."})'>Resolve</button>
-                                        </div>
-                                    </td>
-                                </tr>
-                                                                                            <tr>
-                                    <td>
-                                        <code style="font-size:11px; background:#FAF5E8; color:#8A681F; padding:2px 6px; border-radius:4px; border:1px solid #D4AF37; font-weight:700;">BD7728192039</code>
-                                        <div style="font-size:11.5px; font-weight:700; color:#111827; margin-top:3px;">DT-2026-9038</div>
-                                    </td>
-                                    <td>
-                                        <span style="font-weight:700; color:#181512; font-size:12px;">BlueDart Air Express</span>
-                                    </td>
-                                    <td>
-                                        <div style="font-weight:700; color:#111827; font-size:12.5px;">Rajesh Textiles</div>
-                                        <div style="font-size:11px; color:#64748B;">Mumbai, Maharashtra</div>
-                                        <div style="font-size:11px; color:#181512; font-weight:600;">+91 98202 11234</div>
-                                    </td>
-                                    <td style="max-width:240px;">
-                                        <div style="font-size:11.5px; font-weight:700; color:#DC2626;">ADDRESS_INCOMPLETE</div>
-                                        <div style="font-size:11px; color:#4B5563; margin-top:2px;">Shop premises landmark required in wholesale market street.</div>
-                                                                                    <div style="font-size:10.5px; color:#8A681F; background:#FAF8F4; padding:3px 6px; border-radius:4px; margin-top:4px; border:1px solid #EAE5D9;">
-                                                <strong>Note:</strong> Updated address with Shop #42, Mangaldas Market.                                            </div>
-                                                                            </td>
-                                    <td>
-                                        <span class="adm-badge gold" style="font-weight:800; font-size:11px;">1 Attempts</span>
-                                    </td>
-                                    <td>
-                                        <span class="adm-badge warning" style="font-size:11px;">RE ATTEMPT SCHEDULED</span>
-                                    </td>
-                                    <td style="text-align:right;">
-                                        <div style="display:inline-flex; gap:6px;">
-                                            <a href="https://api.whatsapp.com/send?phone=919820211234&amp;text=Namaste+Rajesh+Textiles%2C+your+DT+Brand%27s+parcel+%28DT-2026-9038%29+with+courier+AWB+BD7728192039+could+not+be+delivered%3A+Shop+premises+landmark+required+in+wholesale+market+street..+Please+confirm+your+preferred+delivery+time." target="_blank" rel="noopener" class="dt-btn dt-btn-emerald dt-btn-sm" style="text-decoration:none; font-size:11px; font-weight:700; display:inline-flex; align-items:center; gap:4px;" title="Send WhatsApp NDR Message">
-                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                                                <span>WhatsApp</span>
-                                            </a>
-                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" style="font-size:11px; font-weight:700;" onclick='openResolveModal({"id":2,"order_id":102,"order_number":"DT-2026-9038","awb_number":"BD7728192039","carrier":"BlueDart Air Express","exception_type":"ADDRESS_INCOMPLETE","exception_reason":"Shop premises landmark required in wholesale market street.","status":"RE_ATTEMPT_SCHEDULED","attempts_count":1,"customer_name":"Rajesh Textiles","customer_phone":"+91 98202 11234","shipping_city":"Mumbai, Maharashtra","reported_at":"2026-11-27 01:54:15","resolution_notes":"Updated address with Shop #42, Mangaldas Market."})'>Resolve</button>
-                                        </div>
-                                    </td>
-                                </tr>
-                                                                                            <tr>
-                                    <td>
-                                        <code style="font-size:11px; background:#FAF5E8; color:#8A681F; padding:2px 6px; border-radius:4px; border:1px solid #D4AF37; font-weight:700;">TCI9001928341</code>
-                                        <div style="font-size:11.5px; font-weight:700; color:#111827; margin-top:3px;">DT-2026-9015</div>
-                                    </td>
-                                    <td>
-                                        <span style="font-weight:700; color:#181512; font-size:12px;">TCI Freight B2B</span>
-                                    </td>
-                                    <td>
-                                        <div style="font-weight:700; color:#111827; font-size:12.5px;">Varanasi Saree Emporium</div>
-                                        <div style="font-size:11px; color:#64748B;">Varanasi, UP</div>
-                                        <div style="font-size:11px; color:#181512; font-weight:600;">+91 94152 88990</div>
-                                    </td>
-                                    <td style="max-width:240px;">
-                                        <div style="font-size:11.5px; font-weight:700; color:#DC2626;">RTO_INITIATED</div>
-                                        <div style="font-size:11px; color:#4B5563; margin-top:2px;">Consignee godown closed on Sunday. RTO hold active.</div>
-                                                                                    <div style="font-size:10.5px; color:#8A681F; background:#FAF8F4; padding:3px 6px; border-radius:4px; margin-top:4px; border:1px solid #EAE5D9;">
-                                                <strong>Note:</strong> Bale held at regional TCI transshipment depot.                                            </div>
-                                                                            </td>
-                                    <td>
-                                        <span class="adm-badge gold" style="font-weight:800; font-size:11px;">3 Attempts</span>
-                                    </td>
-                                    <td>
-                                        <span class="adm-badge info" style="font-size:11px;">RTO IN TRANSIT</span>
-                                    </td>
-                                    <td style="text-align:right;">
-                                        <div style="display:inline-flex; gap:6px;">
-                                            <a href="https://api.whatsapp.com/send?phone=919415288990&amp;text=Namaste+Varanasi+Saree+Emporium%2C+your+DT+Brand%27s+parcel+%28DT-2026-9015%29+with+courier+AWB+TCI9001928341+could+not+be+delivered%3A+Consignee+godown+closed+on+Sunday.+RTO+hold+active..+Please+confirm+your+preferred+delivery+time." target="_blank" rel="noopener" class="dt-btn dt-btn-emerald dt-btn-sm" style="text-decoration:none; font-size:11px; font-weight:700; display:inline-flex; align-items:center; gap:4px;" title="Send WhatsApp NDR Message">
-                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                                                <span>WhatsApp</span>
-                                            </a>
-                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" style="font-size:11px; font-weight:700;" onclick='openResolveModal({"id":3,"order_id":103,"order_number":"DT-2026-9015","awb_number":"TCI9001928341","carrier":"TCI Freight B2B","exception_type":"RTO_INITIATED","exception_reason":"Consignee godown closed on Sunday. RTO hold active.","status":"RTO_IN_TRANSIT","attempts_count":3,"customer_name":"Varanasi Saree Emporium","customer_phone":"+91 94152 88990","shipping_city":"Varanasi, UP","reported_at":"2026-11-25 19:54:15","resolution_notes":"Bale held at regional TCI transshipment depot."})'>Resolve</button>
-                                        </div>
-                                    </td>
-                                </tr>
                                                     </tbody>
                     </table>
                 </div>

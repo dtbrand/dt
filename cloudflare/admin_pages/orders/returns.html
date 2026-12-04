@@ -1463,12 +1463,12 @@
     </div>
 
     <!-- ══ SIDEBAR FOOTER: ADMIN IDENTITY & LOGOUT BUTTON ══ -->
-    <div class="adm-sidebar-footer" id="admSidebarFooter">
+        <div class="adm-sidebar-footer" id="admSidebarFooter">
         <div class="adm-side-user-card" onclick="if(typeof switchAdmTab==='function'){ switchAdmTab('settings'); } else { window.location.href='/admin/settings/'; }" title="Admin Account Settings">
-            <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="Gautam Sethi" class="adm-side-user-avatar">
+            <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="DT Brand Admin" class="adm-side-user-avatar">
             <div class="adm-side-user-details">
-                <div class="adm-side-user-name">Gautam Sethi</div>
-                <div class="adm-side-user-role">Super Admin</div>
+                <div class="adm-side-user-name" id="admSbAdminName">DT Brand Admin</div>
+                <div class="adm-side-user-role" id="admSbAdminRole">Super Admin</div>
             </div>
         </div>
         <button type="button" class="adm-sidebar-logout-btn" id="admSidebarLogoutBtn" onclick="event.stopPropagation(); window.dtAdminLogout(event);" title="Sign Out of Admin Console" aria-label="Sign Out">
@@ -2275,9 +2275,9 @@
             </button>
 
             <!-- Notification Bell -->
-            <button type="button" class="adm-hdr-btn" title="Notifications" onclick="if(typeof window.showToast==='function') window.showToast('3 new wholesale orders received today!')">
+            <button type="button" class="adm-hdr-btn" id="admHeaderBellBtn" title="Notifications" onclick="if(typeof window.dtOpenHeaderAlerts==='function'){ window.dtOpenHeaderAlerts(event); } else if(typeof window.showToast==='function'){ window.showToast('All caught up — live D1 alerts synced.'); }">
                 <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-                <span class="adm-hdr-badge">3</span>
+                <span class="adm-hdr-badge" id="admHeaderBellBadge" style="display:none;">0</span>
             </button>
 
             <!-- Fast Action: + Add Product -->
@@ -2295,10 +2295,10 @@
             <!-- Admin Profile Dropdown Container -->
             <div class="adm-hdr-profile-wrap" id="admHdrProfileWrap">
                 <button type="button" class="adm-hdr-profile" id="admHdrProfileBtn" onclick="window.toggleAdmProfileDropdown(event);" title="Account & Session Menu" aria-haspopup="true" aria-expanded="false">
-                    <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="Gautam Sethi" class="adm-hdr-avatar">
+                    <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="DT Brand Admin" class="adm-hdr-avatar">
                     <div class="adm-hdr-user-text">
-                        <span class="adm-hdr-name">Gautam Sethi</span>
-                        <span class="adm-hdr-title">Super Admin</span>
+                        <span class="adm-hdr-name" id="admHdrAdminName">DT Brand Admin</span>
+                        <span class="adm-hdr-title" id="admHdrAdminRole">Super Admin</span>
                     </div>
                     <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2.2" fill="none" class="adm-hdr-caret" id="admHdrProfileCaret"><polyline points="6 9 12 15 18 9"></polyline></svg>
                 </button>
@@ -2306,11 +2306,11 @@
                 <!-- Next-Level Luxury Profile Dropdown Menu -->
                 <div class="adm-profile-dropdown-menu" id="admProfileDropdownMenu" style="display: none;">
                     <div class="adm-dd-header">
-                        <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="Gautam Sethi" class="adm-dd-avatar">
+                        <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="DT Brand Admin" class="adm-dd-avatar">
                         <div class="adm-dd-identity">
-                            <div class="adm-dd-name">Gautam Sethi</div>
-                            <div class="adm-dd-email">admin@dtbrand.in</div>
-                            <div class="adm-dd-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:middle; margin-right:4px;"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path></svg>Super Admin</div>
+                            <div class="adm-dd-name" id="admDdAdminName">DT Brand Admin</div>
+                            <div class="adm-dd-email" id="admDdAdminEmail">admin@yourdomain.com</div>
+                            <div class="adm-dd-badge" id="admDdAdminRole"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:middle; margin-right:4px;"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path></svg>Super Admin</div>
                         </div>
                     </div>
                     
@@ -2401,7 +2401,7 @@
 </div>
 
 <script>
-window.DT_ADMIN_CSRF_TOKEN = 'b2bc1dea67933a208b919ef7f1f128eae4df06fc5b71e6f1e90e6788a55f427b';
+window.DT_ADMIN_CSRF_TOKEN = 'a16bdaf1d77e2b145cdbc69e3532987c13e79aa1c4be5f33ab51aa6f463ac06c';
 
 // Universal CSRF-protected admin API fetch utility
 window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
@@ -2448,7 +2448,7 @@ window.showToast = window.showToast || function(msg, type) {
     // Universal Global Search across all Admin pages — Live Database Datasets
     window.DT_GLOBAL_PRODS = [{"id":8,"sku":"GGT-SR-620","name":"Surat Viscose Georgette Bandhani Saree","category":"Georgette & Chiffon","wholesale_price":1050,"retail_price":3499,"stock":85,"image":"/assets/images/product8.png"},{"id":7,"sku":"KN-SAR-007","name":"Mustard Hand Block Print Mulmul Saree","category":"Cotton","wholesale_price":599,"retail_price":1899,"stock":130,"image":"/assets/images/product7.png"},{"id":6,"sku":"KN-LEH-006","name":"Velvet Zardozi Bridal Couture Lehenga","category":"Saree","wholesale_price":7999,"retail_price":24999,"stock":25,"image":"/assets/images/product6.png"},{"id":5,"sku":"DKR-KT-412","name":"Surat Designer Embroidered Anarkali Kurti","category":"Designer Kurtis","wholesale_price":850,"retail_price":2899,"stock":110,"image":"/assets/images/product5.png"},{"id":4,"sku":"ORG-SR-515","name":"Pastel Organza Scallop Embroidered Saree","category":"Organza Sarees","wholesale_price":1199,"retail_price":3999,"stock":75,"image":"/assets/images/product4.png"},{"id":3,"sku":"PTH-SR-308","name":"Maharani Paithani Pure Silk Saree","category":"Paithani","wholesale_price":3999,"retail_price":12999,"stock":40,"image":"/assets/images/product3.png"},{"id":2,"sku":"BNR-SR-204","name":"Royal Banarasi Meenakari Silk Saree","category":"Banarasi Silk","wholesale_price":2499,"retail_price":8499,"stock":60,"image":"/assets/images/product2.png"},{"id":1,"sku":"KLN-SR-111","name":"Nilambari Silk Saree with Rich Zari Pallu","category":"Kanjivaram Silk","wholesale_price":1399,"retail_price":4899,"stock":95,"image":"/assets/images/product1.png"}];
     window.DT_GLOBAL_ORDERS = [];
-    window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat, Gujarat","phone":"9876543210","tier":"Standard"}];
+    window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
     window.dtAutoClearCache = function() {
@@ -2933,7 +2933,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <span>Return Merchandise Authorizations (RMA)</span>
                             <span class="dt-title-counter-badge">
                                 <span class="dt-counter-dot" style="background:#B45309; box-shadow:0 0 0 2px rgba(180,83,9,0.2);"></span>
-                                <strong>0</strong> Active RMAs
+                                <strong id="rmaTotalActiveBadge">0</strong> Active RMAs
                             </span>
                         </h1>
                         <p class="dt-orders-subtitle">Manage customer returns, defect reviews, Surat depot dock inspections, and reverse pickups.</p>
@@ -2948,11 +2948,11 @@ window.showToast = window.showToast || function(msg, type) {
 
                                 <!-- Returns Subnav -->
                 <div class="dt-orders-subnav">
-                    <a href="/admin/orders/returns.php" class="dt-orders-subnav-pill active">All Returns <small>8</small></a>
-                    <a href="/admin/orders/returns.php?tab=requested" class="dt-orders-subnav-pill ">Requested <small>2</small></a>
-                    <a href="/admin/orders/returns.php?tab=approved" class="dt-orders-subnav-pill ">Approved for Pickup <small>3</small></a>
-                    <a href="/admin/orders/returns.php?tab=received" class="dt-orders-subnav-pill ">Depot Inspection <small>2</small></a>
-                    <a href="/admin/orders/returns.php?tab=completed" class="dt-orders-subnav-pill ">Completed <small>1</small></a>
+                    <a href="/admin/orders/returns.php" class="dt-orders-subnav-pill active">All Returns <small id="rmaTabAllCnt">0</small></a>
+                    <a href="/admin/orders/returns.php?tab=requested" class="dt-orders-subnav-pill ">Requested <small id="rmaTabReqCnt">0</small></a>
+                    <a href="/admin/orders/returns.php?tab=approved" class="dt-orders-subnav-pill ">Approved for Pickup <small id="rmaTabAppCnt">0</small></a>
+                    <a href="/admin/orders/returns.php?tab=received" class="dt-orders-subnav-pill ">Depot Inspection <small id="rmaTabRecCnt">0</small></a>
+                    <a href="/admin/orders/returns.php?tab=completed" class="dt-orders-subnav-pill ">Completed <small id="rmaTabCompCnt">0</small></a>
                 </div>
 
                 <!-- Return Table Panel -->
@@ -2966,8 +2966,8 @@ window.showToast = window.showToast || function(msg, type) {
             </div>
         </div>
         <div class="dt-kpi-number-wrap">
-            <span class="dt-kpi-main-number">₹61,440</span>
-            <span class="dt-kpi-trend-pill gold">8 Claims</span>
+            <span class="dt-kpi-main-number" id="rmaKpiTotalAmt">₹0</span>
+            <span class="dt-kpi-trend-pill gold" id="rmaKpiTotalCnt">0 Claims</span>
         </div>
         <div style="font-size:11px; color:#64748B; margin-top:2px;">Customer Returns + RTO Packages</div>
     </div>
@@ -2980,8 +2980,8 @@ window.showToast = window.showToast || function(msg, type) {
             </div>
         </div>
         <div class="dt-kpi-number-wrap">
-            <span class="dt-kpi-main-number">₹12,450</span>
-            <span class="dt-kpi-trend-pill amber">2 Action Req.</span>
+            <span class="dt-kpi-main-number" id="rmaKpiPendingAmt">₹0</span>
+            <span class="dt-kpi-trend-pill amber" id="rmaKpiPendingCnt">0 Action Req.</span>
         </div>
         <div style="font-size:11px; color:#64748B; margin-top:2px;">Unboxing Evidence Verification</div>
     </div>
@@ -2994,8 +2994,8 @@ window.showToast = window.showToast || function(msg, type) {
             </div>
         </div>
         <div class="dt-kpi-number-wrap">
-            <span class="dt-kpi-main-number">₹18,940</span>
-            <span class="dt-kpi-trend-pill blue">3 Reverse AWB</span>
+            <span class="dt-kpi-main-number" id="rmaKpiApprovedAmt">₹0</span>
+            <span class="dt-kpi-trend-pill blue" id="rmaKpiApprovedCnt">0 Reverse AWB</span>
         </div>
         <div style="font-size:11px; color:#64748B; margin-top:2px;">Courier Assigned &amp; In-Transit</div>
     </div>
@@ -3008,8 +3008,8 @@ window.showToast = window.showToast || function(msg, type) {
             </div>
         </div>
         <div class="dt-kpi-number-wrap">
-            <span class="dt-kpi-main-number">₹30,050</span>
-            <span class="dt-kpi-trend-pill emerald">100% Audited</span>
+            <span class="dt-kpi-main-number" id="rmaKpiCompletedAmt">₹0</span>
+            <span class="dt-kpi-trend-pill emerald" id="rmaKpiCompletedCnt">0 Settled</span>
         </div>
         <div style="font-size:11px; color:#64748B; margin-top:2px;">Surat Central Rack B2B Inventory</div>
     </div>
@@ -3083,194 +3083,10 @@ window.showToast = window.showToast || function(msg, type) {
                 </tr>
             </thead>
             <tbody id="rmaTableBody">
-                                <tr id="returnRow_RMA-9021" data-id="RMA-9021" data-type="customer" data-status="pending">
-                    <td class="col-rma-id" style="white-space:nowrap;">
-                        <div style="font-weight:800; color:#8A681F;">RMA-9021</div>
-                        <span class="dt-return-type-pill ">Customer Return</span>
-                    </td>
-                    <td class="col-rma-order" style="white-space:nowrap;">
-                        <a href="/admin/orders/view.php?id=DTB-001618" class="dt-order-id-link">DTB-001618</a>
-                        <div style="font-size:10px; color:#64748B; margin-top:1px;">20 Aug 2026</div>
-                    </td>
-                    <td class="col-rma-customer">
-                        <div style="font-weight:750; color:#181512; font-size:12px; line-height:1.3;">Shree Saree Niketan</div>
-                        <div style="font-size:10.5px; color:#64748B; margin-top:1px;">Surat Wholesale Lot • +91 70463 63528</div>
-                    </td>
-                    <td class="col-rma-product">
-                        <div style="font-weight:600; color:#334155; font-size:12px;">Chanderi Zari Tissue Festive Saree (x5)</div>
-                        <div style="font-size:10px; color:#8A681F; font-weight:700; margin-top:1px;">SKU-CHN-ZRI-882</div>
-                    </td>
-                    <td class="col-rma-reason">
-                        <span class="dt-return-reason-pill">Shade Variation in Lot</span>
-                    </td>
-                    <td class="col-rma-amount" style="font-weight:800; color:#DC2626; font-size:12.5px; white-space:nowrap;">
-                        ₹12,450                    </td>
-                    <td class="col-rma-status" style="white-space:nowrap;">
-                        <span class="dt-status-badge pending">
-                            <span class="dt-status-dot"></span>
-                            <span>Pending Review</span>
-                        </span>
-                    </td>
-                    <td class="col-rma-actions" style="text-align:right; white-space:nowrap;">
-                        <div style="display:inline-flex; align-items:center; justify-content:flex-end; gap:5px;">
-                            <!-- View Return & Evidence Button -->
-                            <button type="button" class="dt-btn dt-btn-pale" style="height:28px; padding:0 8px; font-size:11px; font-weight:700;" onclick="window.DT_RETURNS.viewRmaDetails('RMA-9021')" title="View Evidence Photos, Unboxing Video & Details">
-                                <svg viewBox="0 0 24 24" width="11.5" height="11.5" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                                <span>View</span>
-                            </button>
-
-                                                        <!-- Approve Action -->
-                            <button type="button" class="dt-btn dt-btn-gold" style="height:28px; padding:0 9px; font-size:11px;" onclick="window.DT_RETURNS.approveReturn('RMA-9021')" title="Approve Return for Reverse Pickup">
-                                <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#181512" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>Approve</span>
-                            </button>
-                            <!-- Reject Action Popup Trigger -->
-                            <button type="button" class="dt-btn dt-btn-danger" style="height:28px; padding:0 9px; font-size:11px;" onclick="window.DT_RETURNS.openRejectModal('RMA-9021')" title="Reject Claim">
-                                <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                                <span>Reject</span>
-                            </button>
-                            
-                            <!-- WhatsApp Slip Trigger -->
-                            <button type="button" onclick="window.DT_RETURNS.shareWhatsApp('RMA-9021')" class="dt-btn dt-btn-emerald" style="height:28px; padding:0 8px; font-size:11px; font-weight:700; display:inline-flex; align-items:center; gap:4px;" title="WhatsApp Update">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                                <span>WhatsApp</span>
-                            </button>
-                        </div>
-                    </td>
-                </tr>
-                                <tr id="returnRow_RMA-9020" data-id="RMA-9020" data-type="customer" data-status="confirmed">
-                    <td class="col-rma-id" style="white-space:nowrap;">
-                        <div style="font-weight:800; color:#8A681F;">RMA-9020</div>
-                        <span class="dt-return-type-pill ">Customer Return</span>
-                    </td>
-                    <td class="col-rma-order" style="white-space:nowrap;">
-                        <a href="/admin/orders/view.php?id=DTB-001614" class="dt-order-id-link">DTB-001614</a>
-                        <div style="font-size:10px; color:#64748B; margin-top:1px;">19 Aug 2026</div>
-                    </td>
-                    <td class="col-rma-customer">
-                        <div style="font-weight:750; color:#181512; font-size:12px; line-height:1.3;">Kavita Agarwal</div>
-                        <div style="font-size:10.5px; color:#64748B; margin-top:1px;">Ahmedabad Retail • +91 70463 63528</div>
-                    </td>
-                    <td class="col-rma-product">
-                        <div style="font-weight:600; color:#334155; font-size:12px;">Banarasi Katan Silk Handloom (x1)</div>
-                        <div style="font-size:10px; color:#8A681F; font-weight:700; margin-top:1px;">SKU-BAN-KTN-104</div>
-                    </td>
-                    <td class="col-rma-reason">
-                        <span class="dt-return-reason-pill">Defective Zari Thread</span>
-                    </td>
-                    <td class="col-rma-amount" style="font-weight:800; color:#DC2626; font-size:12.5px; white-space:nowrap;">
-                        ₹6,490                    </td>
-                    <td class="col-rma-status" style="white-space:nowrap;">
-                        <span class="dt-status-badge confirmed">
-                            <span class="dt-status-dot"></span>
-                            <span>Approved for Pickup</span>
-                        </span>
-                    </td>
-                    <td class="col-rma-actions" style="text-align:right; white-space:nowrap;">
-                        <div style="display:inline-flex; align-items:center; justify-content:flex-end; gap:5px;">
-                            <!-- View Return & Evidence Button -->
-                            <button type="button" class="dt-btn dt-btn-pale" style="height:28px; padding:0 8px; font-size:11px; font-weight:700;" onclick="window.DT_RETURNS.viewRmaDetails('RMA-9020')" title="View Evidence Photos, Unboxing Video & Details">
-                                <svg viewBox="0 0 24 24" width="11.5" height="11.5" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                                <span>View</span>
-                            </button>
-
-                            
-                            <!-- WhatsApp Slip Trigger -->
-                            <button type="button" onclick="window.DT_RETURNS.shareWhatsApp('RMA-9020')" class="dt-btn dt-btn-emerald" style="height:28px; padding:0 8px; font-size:11px; font-weight:700; display:inline-flex; align-items:center; gap:4px;" title="WhatsApp Update">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                                <span>WhatsApp</span>
-                            </button>
-                        </div>
-                    </td>
-                </tr>
-                                <tr id="returnRow_RMA-9019" data-id="RMA-9019" data-type="rto" data-status="shipped">
-                    <td class="col-rma-id" style="white-space:nowrap;">
-                        <div style="font-weight:800; color:#8A681F;">RMA-9019</div>
-                        <span class="dt-return-type-pill rto">RTO Consignment</span>
-                    </td>
-                    <td class="col-rma-order" style="white-space:nowrap;">
-                        <a href="/admin/orders/view.php?id=DTB-001595" class="dt-order-id-link">DTB-001595</a>
-                        <div style="font-size:10px; color:#64748B; margin-top:1px;">17 Aug 2026</div>
-                    </td>
-                    <td class="col-rma-customer">
-                        <div style="font-weight:750; color:#181512; font-size:12px; line-height:1.3;">Wholesale Partner Godown</div>
-                        <div style="font-size:10.5px; color:#64748B; margin-top:1px;">Surat Central Depot • +91 70463 63528</div>
-                    </td>
-                    <td class="col-rma-product">
-                        <div style="font-weight:600; color:#334155; font-size:12px;">Pure Kanjivaram Bridal Silk (x2)</div>
-                        <div style="font-size:10px; color:#8A681F; font-weight:700; margin-top:1px;">SKU-KNJ-BRD-550</div>
-                    </td>
-                    <td class="col-rma-reason">
-                        <span class="dt-return-reason-pill">RTO: Buyer Godown Closed (3 Attempts)</span>
-                    </td>
-                    <td class="col-rma-amount" style="font-weight:800; color:#DC2626; font-size:12.5px; white-space:nowrap;">
-                        ₹24,000                    </td>
-                    <td class="col-rma-status" style="white-space:nowrap;">
-                        <span class="dt-status-badge shipped">
-                            <span class="dt-status-dot"></span>
-                            <span>Depot Inspection</span>
-                        </span>
-                    </td>
-                    <td class="col-rma-actions" style="text-align:right; white-space:nowrap;">
-                        <div style="display:inline-flex; align-items:center; justify-content:flex-end; gap:5px;">
-                            <!-- View Return & Evidence Button -->
-                            <button type="button" class="dt-btn dt-btn-pale" style="height:28px; padding:0 8px; font-size:11px; font-weight:700;" onclick="window.DT_RETURNS.viewRmaDetails('RMA-9019')" title="View Evidence Photos, Unboxing Video & Details">
-                                <svg viewBox="0 0 24 24" width="11.5" height="11.5" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                                <span>View</span>
-                            </button>
-
-                            
-                            <!-- WhatsApp Slip Trigger -->
-                            <button type="button" onclick="window.DT_RETURNS.shareWhatsApp('RMA-9019')" class="dt-btn dt-btn-emerald" style="height:28px; padding:0 8px; font-size:11px; font-weight:700; display:inline-flex; align-items:center; gap:4px;" title="WhatsApp Update">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                                <span>WhatsApp</span>
-                            </button>
-                        </div>
-                    </td>
-                </tr>
-                                <tr id="returnRow_RMA-9018" data-id="RMA-9018" data-type="customer" data-status="delivered">
-                    <td class="col-rma-id" style="white-space:nowrap;">
-                        <div style="font-weight:800; color:#8A681F;">RMA-9018</div>
-                        <span class="dt-return-type-pill ">Customer Return</span>
-                    </td>
-                    <td class="col-rma-order" style="white-space:nowrap;">
-                        <a href="/admin/orders/view.php?id=DTB-001588" class="dt-order-id-link">DTB-001588</a>
-                        <div style="font-size:10px; color:#64748B; margin-top:1px;">15 Aug 2026</div>
-                    </td>
-                    <td class="col-rma-customer">
-                        <div style="font-weight:750; color:#181512; font-size:12px; line-height:1.3;">Ananya Silks Bangalore</div>
-                        <div style="font-size:10.5px; color:#64748B; margin-top:1px;">Bangalore Hub • +91 70463 63528</div>
-                    </td>
-                    <td class="col-rma-product">
-                        <div style="font-weight:600; color:#334155; font-size:12px;">Organza Digital Floral Saree (x10)</div>
-                        <div style="font-size:10px; color:#8A681F; font-weight:700; margin-top:1px;">SKU-ORG-FLR-202</div>
-                    </td>
-                    <td class="col-rma-reason">
-                        <span class="dt-return-reason-pill">Wrong Catalog Color Dispatched</span>
-                    </td>
-                    <td class="col-rma-amount" style="font-weight:800; color:#DC2626; font-size:12.5px; white-space:nowrap;">
-                        ₹18,500                    </td>
-                    <td class="col-rma-status" style="white-space:nowrap;">
-                        <span class="dt-status-badge delivered">
-                            <span class="dt-status-dot"></span>
-                            <span>Completed & Restocked</span>
-                        </span>
-                    </td>
-                    <td class="col-rma-actions" style="text-align:right; white-space:nowrap;">
-                        <div style="display:inline-flex; align-items:center; justify-content:flex-end; gap:5px;">
-                            <!-- View Return & Evidence Button -->
-                            <button type="button" class="dt-btn dt-btn-pale" style="height:28px; padding:0 8px; font-size:11px; font-weight:700;" onclick="window.DT_RETURNS.viewRmaDetails('RMA-9018')" title="View Evidence Photos, Unboxing Video & Details">
-                                <svg viewBox="0 0 24 24" width="11.5" height="11.5" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                                <span>View</span>
-                            </button>
-
-                            
-                            <!-- WhatsApp Slip Trigger -->
-                            <button type="button" onclick="window.DT_RETURNS.shareWhatsApp('RMA-9018')" class="dt-btn dt-btn-emerald" style="height:28px; padding:0 8px; font-size:11px; font-weight:700; display:inline-flex; align-items:center; gap:4px;" title="WhatsApp Update">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                                <span>WhatsApp</span>
-                            </button>
-                        </div>
+                                <tr>
+                    <td colspan="8" style="text-align:center; padding:42px 16px; color:#64748B; background:#FAF8F4;">
+                        <div style="font-weight:800; font-size:0.98rem; color:#181512; margin-bottom:4px;">No Return Requests or RMAs Found</div>
+                        <div style="font-size:0.8rem; color:#64748B;">Customer return authorizations and courier RTO consignments appear here once filed in the live database.</div>
                     </td>
                 </tr>
                             </tbody>
@@ -3291,7 +3107,7 @@ window.showToast = window.showToast || function(msg, type) {
                 </div>
                 <div>
                     <h3 style="margin:0; font-size:14px; font-weight:800; color:#181512;">RMA Claim &amp; Defect Inspection Evidence</h3>
-                    <p style="margin:2px 0 0 0; font-size:11px; color:#64748B;">Surat Central Depot Dock • <strong id="viewRmaIdText" style="color:#8A681F;">RMA-9021</strong></p>
+                    <p style="margin:2px 0 0 0; font-size:11px; color:#64748B;">Surat Central Depot Dock • <strong id="viewRmaIdText" style="color:#8A681F;">—</strong></p>
                 </div>
             </div>
         </div>
@@ -3335,7 +3151,7 @@ window.showToast = window.showToast || function(msg, type) {
                 </div>
                 <div>
                     <h3 style="margin:0; font-size:14px; font-weight:800; color:#991B1B;">Reject Return / RMA Claim</h3>
-                    <p style="margin:2px 0 0 0; font-size:11px; color:#DC2626;">Claim <strong id="rejectRmaIdText">RMA-9021</strong></p>
+                    <p style="margin:2px 0 0 0; font-size:11px; color:#DC2626;">Claim <strong id="rejectRmaIdText">—</strong></p>
                 </div>
             </div>
         </div>

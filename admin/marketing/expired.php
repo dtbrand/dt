@@ -28,12 +28,7 @@ if ($pdo !== null && !Database::isMockMode()) {
     } catch (\Throwable $e) {}
 }
 
-if (empty($expiredCoupons)) {
-    $expiredCoupons = [
-        ['id' => 5, 'code' => 'SUMMEREXPIRED', 'title' => 'Summer Clearance', 'discount_type' => 'flat', 'discount_value' => 300.00, 'min_order_value' => 1500.00, 'max_discount' => 300.00, 'usage_limit' => 100, 'used_count' => 100, 'channel' => 'all', 'status' => 'expired', 'starts_at' => '2025-06-01', 'expires_at' => '2025-08-31', 'reason' => 'Quota Exhausted & Past End Date'],
-        ['id' => 6, 'code' => 'DIWALI2024', 'title' => 'Diwali 2024 Past Campaign', 'discount_type' => 'percentage', 'discount_value' => 20.00, 'min_order_value' => 2000.00, 'max_discount' => 1000.00, 'usage_limit' => 250, 'used_count' => 210, 'channel' => 'all', 'status' => 'expired', 'starts_at' => '2024-10-01', 'expires_at' => '2024-11-15', 'reason' => 'Past Promotion Window'],
-    ];
-}
+// Honest empty state when no expired coupons exist — never fabricate fallback vouchers.
 
 $rupeeSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px; display:inline-block;"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg>';
 ?>

@@ -32,58 +32,7 @@ if ($pdo !== null && !Database::isMockMode()) {
     } catch (\Throwable $e) {}
 }
 
-if (empty($exceptions)) {
-    $exceptions = [
-        [
-            'id' => 1,
-            'order_id' => 101,
-            'order_number' => 'DT-2026-9042',
-            'awb_number' => 'DELH9824001928',
-            'carrier' => 'Delhivery Express',
-            'exception_type' => 'CUSTOMER_UNAVAILABLE',
-            'exception_reason' => 'Customer phone unanswered during doorstep delivery attempt.',
-            'status' => 'PENDING',
-            'attempts_count' => 2,
-            'customer_name' => 'Meera Ben Patel',
-            'customer_phone' => '+91 98251 44321',
-            'shipping_city' => 'Ahmedabad, Gujarat',
-            'reported_at' => date('Y-m-d H:i:s', strtotime('-4 hours')),
-            'resolution_notes' => 'Customer requested handover after 6:00 PM.'
-        ],
-        [
-            'id' => 2,
-            'order_id' => 102,
-            'order_number' => 'DT-2026-9038',
-            'awb_number' => 'BD7728192039',
-            'carrier' => 'BlueDart Air Express',
-            'exception_type' => 'ADDRESS_INCOMPLETE',
-            'exception_reason' => 'Shop premises landmark required in wholesale market street.',
-            'status' => 'RE_ATTEMPT_SCHEDULED',
-            'attempts_count' => 1,
-            'customer_name' => 'Rajesh Textiles',
-            'customer_phone' => '+91 98202 11234',
-            'shipping_city' => 'Mumbai, Maharashtra',
-            'reported_at' => date('Y-m-d H:i:s', strtotime('-18 hours')),
-            'resolution_notes' => 'Updated address with Shop #42, Mangaldas Market.'
-        ],
-        [
-            'id' => 3,
-            'order_id' => 103,
-            'order_number' => 'DT-2026-9015',
-            'awb_number' => 'TCI9001928341',
-            'carrier' => 'TCI Freight B2B',
-            'exception_type' => 'RTO_INITIATED',
-            'exception_reason' => 'Consignee godown closed on Sunday. RTO hold active.',
-            'status' => 'RTO_IN_TRANSIT',
-            'attempts_count' => 3,
-            'customer_name' => 'Varanasi Saree Emporium',
-            'customer_phone' => '+91 94152 88990',
-            'shipping_city' => 'Varanasi, UP',
-            'reported_at' => date('Y-m-d H:i:s', strtotime('-2 days')),
-            'resolution_notes' => 'Bale held at regional TCI transshipment depot.'
-        ]
-    ];
-}
+// Honest empty state when shipping_exceptions has 0 rows — never fabricate fake carrier NDR rows.
 
 $pendingCount = 0;
 $reattemptCount = 0;

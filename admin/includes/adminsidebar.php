@@ -1872,12 +1872,17 @@ if (isset($active_subnav) && !empty($active_subnav)) {
     </div>
 
     <!-- ══ SIDEBAR FOOTER: ADMIN IDENTITY & LOGOUT BUTTON ══ -->
+    <?php
+        $sbAdminUser = (isset($_SESSION['admin_user']) && is_array($_SESSION['admin_user'])) ? $_SESSION['admin_user'] : [];
+        $sbAdminName = trim((string)($sbAdminUser['name'] ?? '')) ?: 'DT Brand Admin';
+        $sbAdminRole = ucwords(str_replace('_', ' ', trim((string)($sbAdminUser['role'] ?? 'super_admin'))));
+    ?>
     <div class="adm-sidebar-footer" id="admSidebarFooter">
         <div class="adm-side-user-card" onclick="if(typeof switchAdmTab==='function'){ switchAdmTab('settings'); } else { window.location.href='/admin/settings/'; }" title="Admin Account Settings">
-            <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="Gautam Sethi" class="adm-side-user-avatar">
+            <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="<?= htmlspecialchars($sbAdminName) ?>" class="adm-side-user-avatar">
             <div class="adm-side-user-details">
-                <div class="adm-side-user-name">Gautam Sethi</div>
-                <div class="adm-side-user-role">Super Admin</div>
+                <div class="adm-side-user-name" id="admSbAdminName"><?= htmlspecialchars($sbAdminName) ?></div>
+                <div class="adm-side-user-role" id="admSbAdminRole"><?= htmlspecialchars($sbAdminRole) ?></div>
             </div>
         </div>
         <button type="button" class="adm-sidebar-logout-btn" id="admSidebarLogoutBtn" onclick="event.stopPropagation(); window.dtAdminLogout(event);" title="Sign Out of Admin Console" aria-label="Sign Out">

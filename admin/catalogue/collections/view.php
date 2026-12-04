@@ -8,100 +8,44 @@
 $page_title = "Collection View";
 $active_nav = "catalogue";
 $active_subnav = "collections";
-$coll_id = isset($_GET['id']) ? intval($_GET['id']) : 1;
+require_once __DIR__ . '/../../../src/Database.php';
+use DTBrand\Database;
 
-$collections_db = [
-    1 => [
-        'title' => 'Surat Heritage Silk Festival',
-        'slug' => 'surat-heritage-silk',
-        'skus' => '64 SKUs',
-        'schedule' => '2026/08/01 – 2026/11/30',
-        'status_sub' => 'Active Festive Wholesale Assortment',
-        'valuation' => '₹4.80 L',
-        'views' => '18,340',
-        'growth' => '+24.5% this month',
-        'image' => '/assets/images/product1.png'
-    ],
-    2 => [
-        'title' => 'Royal Bridal Grandeur 2026',
-        'slug' => 'royal-bridal-2026',
-        'skus' => '38 SKUs',
+$coll_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
+$coll = null;
+$pdoCol = Database::getConnection();
+if ($pdoCol !== null && !Database::isMockMode() && $coll_id > 0) {
+    try {
+        $rows = Database::query('SELECT * FROM curated_collections WHERE id = ? LIMIT 1', [$coll_id]);
+        if (!empty($rows)) {
+            $row = $rows[0];
+            $coll = [
+                'title' => (string)($row['title'] ?? 'Collection'),
+                'slug' => (string)($row['slug'] ?? ''),
+                'skus' => ((int)($row['item_count'] ?? 0)) . ' SKUs',
+                'schedule' => (string)($row['status'] ?? 'active'),
+                'status_sub' => (string)($row['description'] ?? 'Curated Catalogue Line'),
+                'valuation' => 'Live Catalog',
+                'views' => '0',
+                'growth' => 'Live D1 Synced',
+                'image' => (string)($row['image_url'] ?? '/assets/images/product1.png'),
+            ];
+        }
+    } catch (\Throwable $e) {}
+}
+if ($coll === null) {
+    $coll = [
+        'title' => 'Curated Collection #' . $coll_id,
+        'slug' => '',
+        'skus' => '0 SKUs',
         'schedule' => 'All Season',
-        'status_sub' => 'Luxury Zardosi & Velvet Lehengas',
-        'valuation' => '₹8.40 L',
-        'views' => '14,200',
-        'growth' => '+28.0% this month',
-        'image' => '/assets/images/product6.png'
-    ],
-    3 => [
-        'title' => 'Diwali Festive Handloom Edit',
-        'slug' => 'diwali-festive-edit',
-        'skus' => '52 SKUs',
-        'schedule' => '2026/09/15 – 2026/11/15',
-        'status_sub' => 'Pure Katan & Chanderi Weaves',
-        'valuation' => '₹3.90 L',
-        'views' => '16,500',
-        'growth' => '+19.2% this month',
-        'image' => '/assets/images/product2.png'
-    ],
-    4 => [
-        'title' => 'Summer Daily Wear Kurtis',
-        'slug' => 'summer-daily-kurtis',
-        'skus' => '45 SKUs',
-        'schedule' => 'All Season',
-        'status_sub' => 'Breathable Rayon & Mulmul Sets',
-        'valuation' => '₹1.85 L',
-        'views' => '22,400',
-        'growth' => '+15.4% this month',
-        'image' => '/assets/images/product4.png'
-    ],
-    5 => [
-        'title' => 'Surat Central Depot Ready Stock',
-        'slug' => 'surat-ready-stock',
-        'skus' => '120 SKUs',
-        'schedule' => 'Priority 24h Dispatch',
-        'status_sub' => 'Fast Moving Wholesale Lots',
-        'valuation' => '₹11.20 L',
-        'views' => '29,800',
-        'growth' => '+32.1% this month',
-        'image' => '/assets/images/product5.png'
-    ],
-    6 => [
-        'title' => 'Silk Mark Certified Heritage Sarees',
-        'slug' => 'silk-mark-certified',
-        'skus' => '40 SKUs',
-        'schedule' => 'Certified Line',
-        'status_sub' => 'Govt. Certified Pure Silk Weaves',
-        'valuation' => '₹5.60 L',
-        'views' => '12,900',
-        'growth' => '+11.8% this month',
-        'image' => '/assets/images/product1.png'
-    ],
-    7 => [
-        'title' => 'Reseller Low MOQ Deals (MOQ 4)',
-        'slug' => 'reseller-low-moq',
-        'skus' => '75 SKUs',
-        'schedule' => 'Reseller Special',
-        'status_sub' => 'WhatsApp Reseller High Margin Assortment',
-        'valuation' => '₹2.90 L',
-        'views' => '34,100',
-        'growth' => '+41.0% this month',
-        'image' => '/assets/images/product3.png'
-    ],
-    8 => [
-        'title' => 'Wedding Trousseau Master Box',
-        'slug' => 'wedding-trousseau-box',
-        'skus' => '30 SKUs',
-        'schedule' => 'Wedding Season Lot',
-        'status_sub' => 'Complete Bridal & Family Sets',
-        'valuation' => '₹6.75 L',
-        'views' => '9,400',
-        'growth' => '+16.5% this month',
-        'image' => '/assets/images/product6.png'
-    ]
-];
-
-$coll = isset($collections_db[$coll_id]) ? $collections_db[$coll_id] : $collections_db[1];
+        'status_sub' => 'No active curated collection matched',
+        'valuation' => '₹0.00',
+        'views' => '0',
+        'growth' => '0%',
+        'image' => '/assets/images/product1.png',
+    ];
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">

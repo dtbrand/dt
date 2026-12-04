@@ -182,11 +182,15 @@ try {
                 </div>
 
                 <!-- Interactive Subnav Filter Pills -->
+                <?php
+                    $_refPendingCnt = count(array_filter($refundOrders, fn($ro) => strtolower((string)($ro['payment_status'] ?? '')) !== 'refunded'));
+                    $_refSettledCnt = count(array_filter($refundOrders, fn($ro) => strtolower((string)($ro['payment_status'] ?? '')) === 'refunded'));
+                ?>
                 <div class="dt-refund-subnav">
                     <button type="button" onclick="window.DT_REFUNDS.filterByStatus('all', this)" class="dt-refund-subnav-pill active">All Refunds <small><?php echo count($refundOrders); ?></small></button>
-                    <button type="button" onclick="window.DT_REFUNDS.filterByStatus('pending', this)" class="dt-refund-subnav-pill">Pending Approval <small><?php echo $pendingApproval > 0 ? 1 : 0; ?></small></button>
-                    <button type="button" onclick="window.DT_REFUNDS.filterByStatus('processing', this)" class="dt-refund-subnav-pill">Gateway Processing <small><?php echo $inGateway > 0 ? 1 : 0; ?></small></button>
-                    <button type="button" onclick="window.DT_REFUNDS.filterByStatus('settled', this)" class="dt-refund-subnav-pill">Settled &amp; Cleared <small><?php echo $totalSettled > 0 ? count($refundOrders) : 0; ?></small></button>
+                    <button type="button" onclick="window.DT_REFUNDS.filterByStatus('pending', this)" class="dt-refund-subnav-pill">Pending Approval <small><?php echo $_refPendingCnt; ?></small></button>
+                    <button type="button" onclick="window.DT_REFUNDS.filterByStatus('processing', this)" class="dt-refund-subnav-pill">Gateway Processing <small>0</small></button>
+                    <button type="button" onclick="window.DT_REFUNDS.filterByStatus('settled', this)" class="dt-refund-subnav-pill">Settled &amp; Cleared <small><?php echo $_refSettledCnt; ?></small></button>
                 </div>
 
                 <!-- Toolbar & Debounced Live Search -->

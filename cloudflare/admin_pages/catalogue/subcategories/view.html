@@ -1461,12 +1461,12 @@
     </div>
 
     <!-- ══ SIDEBAR FOOTER: ADMIN IDENTITY & LOGOUT BUTTON ══ -->
-    <div class="adm-sidebar-footer" id="admSidebarFooter">
+        <div class="adm-sidebar-footer" id="admSidebarFooter">
         <div class="adm-side-user-card" onclick="if(typeof switchAdmTab==='function'){ switchAdmTab('settings'); } else { window.location.href='/admin/settings/'; }" title="Admin Account Settings">
-            <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="Gautam Sethi" class="adm-side-user-avatar">
+            <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="DT Brand Admin" class="adm-side-user-avatar">
             <div class="adm-side-user-details">
-                <div class="adm-side-user-name">Gautam Sethi</div>
-                <div class="adm-side-user-role">Super Admin</div>
+                <div class="adm-side-user-name" id="admSbAdminName">DT Brand Admin</div>
+                <div class="adm-side-user-role" id="admSbAdminRole">Super Admin</div>
             </div>
         </div>
         <button type="button" class="adm-sidebar-logout-btn" id="admSidebarLogoutBtn" onclick="event.stopPropagation(); window.dtAdminLogout(event);" title="Sign Out of Admin Console" aria-label="Sign Out">
@@ -2273,9 +2273,9 @@
             </button>
 
             <!-- Notification Bell -->
-            <button type="button" class="adm-hdr-btn" title="Notifications" onclick="if(typeof window.showToast==='function') window.showToast('3 new wholesale orders received today!')">
+            <button type="button" class="adm-hdr-btn" id="admHeaderBellBtn" title="Notifications" onclick="if(typeof window.dtOpenHeaderAlerts==='function'){ window.dtOpenHeaderAlerts(event); } else if(typeof window.showToast==='function'){ window.showToast('All caught up — live D1 alerts synced.'); }">
                 <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-                <span class="adm-hdr-badge">3</span>
+                <span class="adm-hdr-badge" id="admHeaderBellBadge" style="display:none;">0</span>
             </button>
 
             <!-- Fast Action: + Add Product -->
@@ -2293,10 +2293,10 @@
             <!-- Admin Profile Dropdown Container -->
             <div class="adm-hdr-profile-wrap" id="admHdrProfileWrap">
                 <button type="button" class="adm-hdr-profile" id="admHdrProfileBtn" onclick="window.toggleAdmProfileDropdown(event);" title="Account & Session Menu" aria-haspopup="true" aria-expanded="false">
-                    <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="Gautam Sethi" class="adm-hdr-avatar">
+                    <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="DT Brand Admin" class="adm-hdr-avatar">
                     <div class="adm-hdr-user-text">
-                        <span class="adm-hdr-name">Gautam Sethi</span>
-                        <span class="adm-hdr-title">Super Admin</span>
+                        <span class="adm-hdr-name" id="admHdrAdminName">DT Brand Admin</span>
+                        <span class="adm-hdr-title" id="admHdrAdminRole">Super Admin</span>
                     </div>
                     <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2.2" fill="none" class="adm-hdr-caret" id="admHdrProfileCaret"><polyline points="6 9 12 15 18 9"></polyline></svg>
                 </button>
@@ -2304,11 +2304,11 @@
                 <!-- Next-Level Luxury Profile Dropdown Menu -->
                 <div class="adm-profile-dropdown-menu" id="admProfileDropdownMenu" style="display: none;">
                     <div class="adm-dd-header">
-                        <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="Gautam Sethi" class="adm-dd-avatar">
+                        <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="DT Brand Admin" class="adm-dd-avatar">
                         <div class="adm-dd-identity">
-                            <div class="adm-dd-name">Gautam Sethi</div>
-                            <div class="adm-dd-email">admin@dtbrand.in</div>
-                            <div class="adm-dd-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:middle; margin-right:4px;"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path></svg>Super Admin</div>
+                            <div class="adm-dd-name" id="admDdAdminName">DT Brand Admin</div>
+                            <div class="adm-dd-email" id="admDdAdminEmail">admin@yourdomain.com</div>
+                            <div class="adm-dd-badge" id="admDdAdminRole"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:middle; margin-right:4px;"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path></svg>Super Admin</div>
                         </div>
                     </div>
                     
@@ -2399,7 +2399,7 @@
 </div>
 
 <script>
-window.DT_ADMIN_CSRF_TOKEN = 'f3548a0f1fa278b342f8d1559aa959577f65ced5e2bc24f4f31fc7f80200a146';
+window.DT_ADMIN_CSRF_TOKEN = '9159241f0397d85d4a13145b30d8bc67c393ad8bc4f5f46b7845edffd9ae99a3';
 
 // Universal CSRF-protected admin API fetch utility
 window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
@@ -2446,7 +2446,7 @@ window.showToast = window.showToast || function(msg, type) {
     // Universal Global Search across all Admin pages — Live Database Datasets
     window.DT_GLOBAL_PRODS = [{"id":8,"sku":"GGT-SR-620","name":"Surat Viscose Georgette Bandhani Saree","category":"Georgette & Chiffon","wholesale_price":1050,"retail_price":3499,"stock":85,"image":"/assets/images/product8.png"},{"id":7,"sku":"KN-SAR-007","name":"Mustard Hand Block Print Mulmul Saree","category":"Cotton","wholesale_price":599,"retail_price":1899,"stock":130,"image":"/assets/images/product7.png"},{"id":6,"sku":"KN-LEH-006","name":"Velvet Zardozi Bridal Couture Lehenga","category":"Saree","wholesale_price":7999,"retail_price":24999,"stock":25,"image":"/assets/images/product6.png"},{"id":5,"sku":"DKR-KT-412","name":"Surat Designer Embroidered Anarkali Kurti","category":"Designer Kurtis","wholesale_price":850,"retail_price":2899,"stock":110,"image":"/assets/images/product5.png"},{"id":4,"sku":"ORG-SR-515","name":"Pastel Organza Scallop Embroidered Saree","category":"Organza Sarees","wholesale_price":1199,"retail_price":3999,"stock":75,"image":"/assets/images/product4.png"},{"id":3,"sku":"PTH-SR-308","name":"Maharani Paithani Pure Silk Saree","category":"Paithani","wholesale_price":3999,"retail_price":12999,"stock":40,"image":"/assets/images/product3.png"},{"id":2,"sku":"BNR-SR-204","name":"Royal Banarasi Meenakari Silk Saree","category":"Banarasi Silk","wholesale_price":2499,"retail_price":8499,"stock":60,"image":"/assets/images/product2.png"},{"id":1,"sku":"KLN-SR-111","name":"Nilambari Silk Saree with Rich Zari Pallu","category":"Kanjivaram Silk","wholesale_price":1399,"retail_price":4899,"stock":95,"image":"/assets/images/product1.png"}];
     window.DT_GLOBAL_ORDERS = [];
-    window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat, Gujarat","phone":"9876543210","tier":"Standard"}];
+    window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
     window.dtAutoClearCache = function() {
@@ -2982,13 +2982,15 @@ window.showToast = window.showToast || function(msg, type) {
         </h3>
         <div style="display:flex; gap:6px; align-items:center;">
             <select class="wp-select" onchange="if(this.value) window.location.href = '/admin/catalogue/categories/view.php?id=' + this.value" style="height:28px; font-size:11.5px; min-width:200px;">
-                <option value="1" >Category: Silk Sarees (420 SKUs)</option>
-                <option value="2" >Category: Bridal Lehengas (280 SKUs)</option>
-                <option value="3" >Category: Designer Kurtis (310 SKUs)</option>
-                <option value="4" >Category: Dress Materials (230 SKUs)</option>
-                <option value="5" >Category: Banarasi Brocades (185 SKUs)</option>
-                <option value="6" >Category: Festive Dupattas (95 SKUs)</option>
-            </select>
+                                                                                    <option value="0" > (0 SKUs)</option>
+                                                                    <option value="0" > (0 SKUs)</option>
+                                                                    <option value="0" > (0 SKUs)</option>
+                                                                    <option value="0" > (0 SKUs)</option>
+                                                                    <option value="0" > (0 SKUs)</option>
+                                                                    <option value="0" > (0 SKUs)</option>
+                                                                    <option value="0" > (0 SKUs)</option>
+                                                                    <option value="0" > (0 SKUs)</option>
+                                                </select>
             <button type="button" class="dt-btn-action-sm gold" onclick="window.dtSaveMerchandising('Bridal Korvai')" style="height:28px; padding:0 12px; font-size:11px;">Save Merchandising</button>
         </div>
     </div>
@@ -3019,163 +3021,200 @@ window.dtSaveMerchandising = function(catName) {
 </script>
 
     <div style="padding:16px;">
-        <div class="dt-merch-grid">
-            <!-- Product 1 (Pinned) -->
-            <div class="dt-merch-item is-pinned" id="merch-item-1">
-                <span class="dt-merch-rank-badge">#1 PINNED</span>
-                <img src="/assets/images/product1.png" onerror="this.src='/assets/images/product1.png';" class="dt-merch-img" alt="Product 1">
-                <strong style="font-size:12px; color:#181512; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Kanjivaram Gold Zari</strong>
-                <div style="font-size:11px; color:#15803D; font-weight:700; margin:2px 0;">₹2,850 <small style="color:#64748b;">(Wholesale)</small></div>
-                <div class="dt-merch-ctrls">
-                    <select class="dt-merch-pos-select" title="Change display order position" onchange="if(window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Position updated to #' + this.value)">
-                        <option value="1" selected>Pos 1</option>
-                        <option value="2">Pos 2</option>
-                        <option value="3">Pos 3</option>
-                        <option value="4">Pos 4</option>
-                        <option value="5">Pos 5</option>
-                        <option value="6">Pos 6</option>
-                        <option value="7">Pos 7</option>
-                    </select>
-                    <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.togglePin(this, 'merch-item-1', 'Kanjivaram Gold Zari')" style="height:22px; padding:0 6px; font-size:10px;">
-                        <svg viewBox="0 0 24 24" width="10" height="10" fill="#8A681F" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                        <span>Pinned</span>
-                    </button>
-                    <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.toggleHide(this, 'merch-item-1', 'Kanjivaram Gold Zari')" style="height:22px; padding:0 5px; font-size:10px;" title="Hide from shop">
-                        <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Product 2 -->
-            <div class="dt-merch-item" id="merch-item-2">
-                <span class="dt-merch-rank-badge">#2</span>
-                <img src="/assets/images/product6.png" onerror="this.src='/assets/images/product3.png';" class="dt-merch-img" alt="Product 2">
-                <strong style="font-size:12px; color:#181512; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Royal Velvet Bridal Zardosi</strong>
-                <div style="font-size:11px; color:#15803D; font-weight:700; margin:2px 0;">₹11,500 <small style="color:#64748b;">(Wholesale)</small></div>
-                <div class="dt-merch-ctrls">
-                    <select class="dt-merch-pos-select" title="Change display order position" onchange="if(window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Position updated to #' + this.value)">
-                        <option value="1">Pos 1</option>
-                        <option value="2" selected>Pos 2</option>
-                        <option value="3">Pos 3</option>
-                        <option value="4">Pos 4</option>
-                        <option value="5">Pos 5</option>
-                        <option value="6">Pos 6</option>
-                        <option value="7">Pos 7</option>
-                    </select>
-                    <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.togglePin(this, 'merch-item-2', 'Royal Velvet Bridal Zardosi')" style="height:22px; padding:0 6px; font-size:10px;">
-                        <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="17" x2="12" y2="22"></line><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"></path></svg>
-                        <span>Pin</span>
-                    </button>
-                    <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.toggleHide(this, 'merch-item-2', 'Royal Velvet Bridal Zardosi')" style="height:22px; padding:0 5px; font-size:10px;" title="Hide from shop">
-                        <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Product 3 -->
-            <div class="dt-merch-item" id="merch-item-3">
-                <span class="dt-merch-rank-badge">#3</span>
-                <img src="/assets/images/product2.png" onerror="this.src='/assets/images/product2.png';" class="dt-merch-img" alt="Product 3">
-                <strong style="font-size:12px; color:#181512; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Banarasi Kadhwa Brocade</strong>
-                <div style="font-size:11px; color:#15803D; font-weight:700; margin:2px 0;">₹3,200 <small style="color:#64748b;">(Wholesale)</small></div>
-                <div class="dt-merch-ctrls">
-                    <select class="dt-merch-pos-select" title="Change display order position" onchange="if(window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Position updated to #' + this.value)">
-                        <option value="1">Pos 1</option>
-                        <option value="2">Pos 2</option>
-                        <option value="3" selected>Pos 3</option>
-                        <option value="4">Pos 4</option>
-                        <option value="5">Pos 5</option>
-                        <option value="6">Pos 6</option>
-                        <option value="7">Pos 7</option>
-                    </select>
-                    <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.togglePin(this, 'merch-item-3', 'Banarasi Kadhwa Brocade')" style="height:22px; padding:0 6px; font-size:10px;">
-                        <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="17" x2="12" y2="22"></line><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"></path></svg>
-                        <span>Pin</span>
-                    </button>
-                    <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.toggleHide(this, 'merch-item-3', 'Banarasi Kadhwa Brocade')" style="height:22px; padding:0 5px; font-size:10px;" title="Hide from shop">
-                        <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Product 4 -->
-            <div class="dt-merch-item" id="merch-item-4">
-                <span class="dt-merch-rank-badge">#4</span>
-                <img src="/assets/images/product4.png" onerror="this.src='/assets/images/product4.png';" class="dt-merch-img" alt="Product 4">
-                <strong style="font-size:12px; color:#181512; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Anarkali Festive Kurti Set</strong>
-                <div style="font-size:11px; color:#15803D; font-weight:700; margin:2px 0;">₹1,650 <small style="color:#64748b;">(Wholesale)</small></div>
-                <div class="dt-merch-ctrls">
-                    <select class="dt-merch-pos-select" title="Change display order position" onchange="if(window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Position updated to #' + this.value)">
-                        <option value="1">Pos 1</option>
-                        <option value="2">Pos 2</option>
-                        <option value="3">Pos 3</option>
-                        <option value="4" selected>Pos 4</option>
-                        <option value="5">Pos 5</option>
-                        <option value="6">Pos 6</option>
-                        <option value="7">Pos 7</option>
-                    </select>
-                    <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.togglePin(this, 'merch-item-4', 'Anarkali Festive Kurti Set')" style="height:22px; padding:0 6px; font-size:10px;">
-                        <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="17" x2="12" y2="22"></line><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"></path></svg>
-                        <span>Pin</span>
-                    </button>
-                    <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.toggleHide(this, 'merch-item-4', 'Anarkali Festive Kurti Set')" style="height:22px; padding:0 5px; font-size:10px;" title="Hide from shop">
-                        <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Product 5 -->
-            <div class="dt-merch-item" id="merch-item-5">
-                <span class="dt-merch-rank-badge">#5</span>
-                <img src="/assets/images/product5.png" onerror="this.src='/assets/images/product5.png';" class="dt-merch-img" alt="Product 5">
-                <strong style="font-size:12px; color:#181512; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Pure Modal Silk Material</strong>
-                <div style="font-size:11px; color:#15803D; font-weight:700; margin:2px 0;">₹1,420 <small style="color:#64748b;">(Wholesale)</small></div>
-                <div class="dt-merch-ctrls">
-                    <select class="dt-merch-pos-select" title="Change display order position" onchange="if(window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Position updated to #' + this.value)">
-                        <option value="1">Pos 1</option>
-                        <option value="2">Pos 2</option>
-                        <option value="3">Pos 3</option>
-                        <option value="4">Pos 4</option>
-                        <option value="5" selected>Pos 5</option>
-                        <option value="6">Pos 6</option>
-                        <option value="7">Pos 7</option>
-                    </select>
-                    <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.togglePin(this, 'merch-item-5', 'Pure Modal Silk Material')" style="height:22px; padding:0 6px; font-size:10px;">
-                        <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="17" x2="12" y2="22"></line><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"></path></svg>
-                        <span>Pin</span>
-                    </button>
-                    <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.toggleHide(this, 'merch-item-5', 'Pure Modal Silk Material')" style="height:22px; padding:0 5px; font-size:10px;" title="Hide from shop">
-                        <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Product 6 -->
-            <div class="dt-merch-item" id="merch-item-6">
-                <span class="dt-merch-rank-badge">#6</span>
-                <img src="/assets/images/product3.png" onerror="this.src='/assets/images/product3.png';" class="dt-merch-img" alt="Product 6">
-                <strong style="font-size:12px; color:#181512; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Bandhani Festive Dupatta</strong>
-                <div style="font-size:11px; color:#15803D; font-weight:700; margin:2px 0;">₹890 <small style="color:#64748b;">(Wholesale)</small></div>
-                <div class="dt-merch-ctrls">
-                    <select class="dt-merch-pos-select" title="Change display order position" onchange="if(window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Position updated to #' + this.value)">
-                        <option value="1">Pos 1</option>
-                        <option value="2">Pos 2</option>
-                        <option value="3">Pos 3</option>
-                        <option value="4">Pos 4</option>
-                        <option value="5">Pos 5</option>
-                        <option value="6" selected>Pos 6</option>
-                        <option value="7">Pos 7</option>
-                    </select>
-                    <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.togglePin(this, 'merch-item-6', 'Bandhani Festive Dupatta')" style="height:22px; padding:0 6px; font-size:10px;">
-                        <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="17" x2="12" y2="22"></line><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"></path></svg>
-                        <span>Pin</span>
-                    </button>
-                    <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.toggleHide(this, 'merch-item-6', 'Bandhani Festive Dupatta')" style="height:22px; padding:0 5px; font-size:10px;" title="Hide from shop">
-                        <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                    </button>
-                </div>
-            </div>
-        </div>
+        <div class="dt-merch-grid" id="dtMerchGrid">
+                                                                    <div class="dt-merch-item " id="merch-item-1" data-product-id="1">
+                        <span class="dt-merch-rank-badge">#1</span>
+                        <img src="/assets/images/product1.png" onerror="this.src='/assets/images/product1.png';" class="dt-merch-img" alt="Nilambari Silk Saree with Rich Zari Pallu">
+                        <strong style="font-size:12px; color:#181512; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Nilambari Silk Saree with Rich Zari Pallu</strong>
+                        <div style="font-size:11px; color:#15803D; font-weight:700; margin:2px 0;">₹1,399 <small style="color:#64748b;">(Wholesale)</small></div>
+                        <div class="dt-merch-ctrls">
+                            <select class="dt-merch-pos-select" title="Display position">
+                                                                    <option value="1" selected>Pos 1</option>
+                                                                    <option value="2" >Pos 2</option>
+                                                                    <option value="3" >Pos 3</option>
+                                                                    <option value="4" >Pos 4</option>
+                                                                    <option value="5" >Pos 5</option>
+                                                                    <option value="6" >Pos 6</option>
+                                                                    <option value="7" >Pos 7</option>
+                                                                    <option value="8" >Pos 8</option>
+                                                            </select>
+                            <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.togglePin(this, 'merch-item-1', 'Nilambari Silk Saree with Rich Zari Pallu')" style="height:22px; padding:0 6px; font-size:10px;">
+                                <span>Pin</span>
+                            </button>
+                            <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.toggleHide(this, 'merch-item-1', 'Nilambari Silk Saree with Rich Zari Pallu')" style="height:22px; padding:0 5px; font-size:10px;" title="Toggle visibility">
+                                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </button>
+                        </div>
+                    </div>
+                                                        <div class="dt-merch-item " id="merch-item-2" data-product-id="2">
+                        <span class="dt-merch-rank-badge">#2</span>
+                        <img src="/assets/images/product1.png" onerror="this.src='/assets/images/product1.png';" class="dt-merch-img" alt="Royal Banarasi Meenakari Silk Saree">
+                        <strong style="font-size:12px; color:#181512; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Royal Banarasi Meenakari Silk Saree</strong>
+                        <div style="font-size:11px; color:#15803D; font-weight:700; margin:2px 0;">₹2,499 <small style="color:#64748b;">(Wholesale)</small></div>
+                        <div class="dt-merch-ctrls">
+                            <select class="dt-merch-pos-select" title="Display position">
+                                                                    <option value="1" >Pos 1</option>
+                                                                    <option value="2" selected>Pos 2</option>
+                                                                    <option value="3" >Pos 3</option>
+                                                                    <option value="4" >Pos 4</option>
+                                                                    <option value="5" >Pos 5</option>
+                                                                    <option value="6" >Pos 6</option>
+                                                                    <option value="7" >Pos 7</option>
+                                                                    <option value="8" >Pos 8</option>
+                                                            </select>
+                            <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.togglePin(this, 'merch-item-2', 'Royal Banarasi Meenakari Silk Saree')" style="height:22px; padding:0 6px; font-size:10px;">
+                                <span>Pin</span>
+                            </button>
+                            <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.toggleHide(this, 'merch-item-2', 'Royal Banarasi Meenakari Silk Saree')" style="height:22px; padding:0 5px; font-size:10px;" title="Toggle visibility">
+                                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </button>
+                        </div>
+                    </div>
+                                                        <div class="dt-merch-item " id="merch-item-3" data-product-id="3">
+                        <span class="dt-merch-rank-badge">#3</span>
+                        <img src="/assets/images/product1.png" onerror="this.src='/assets/images/product1.png';" class="dt-merch-img" alt="Maharani Paithani Pure Silk Saree">
+                        <strong style="font-size:12px; color:#181512; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Maharani Paithani Pure Silk Saree</strong>
+                        <div style="font-size:11px; color:#15803D; font-weight:700; margin:2px 0;">₹3,999 <small style="color:#64748b;">(Wholesale)</small></div>
+                        <div class="dt-merch-ctrls">
+                            <select class="dt-merch-pos-select" title="Display position">
+                                                                    <option value="1" >Pos 1</option>
+                                                                    <option value="2" >Pos 2</option>
+                                                                    <option value="3" selected>Pos 3</option>
+                                                                    <option value="4" >Pos 4</option>
+                                                                    <option value="5" >Pos 5</option>
+                                                                    <option value="6" >Pos 6</option>
+                                                                    <option value="7" >Pos 7</option>
+                                                                    <option value="8" >Pos 8</option>
+                                                            </select>
+                            <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.togglePin(this, 'merch-item-3', 'Maharani Paithani Pure Silk Saree')" style="height:22px; padding:0 6px; font-size:10px;">
+                                <span>Pin</span>
+                            </button>
+                            <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.toggleHide(this, 'merch-item-3', 'Maharani Paithani Pure Silk Saree')" style="height:22px; padding:0 5px; font-size:10px;" title="Toggle visibility">
+                                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </button>
+                        </div>
+                    </div>
+                                                        <div class="dt-merch-item " id="merch-item-4" data-product-id="4">
+                        <span class="dt-merch-rank-badge">#4</span>
+                        <img src="/assets/images/product1.png" onerror="this.src='/assets/images/product1.png';" class="dt-merch-img" alt="Pastel Organza Scallop Embroidered Saree">
+                        <strong style="font-size:12px; color:#181512; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Pastel Organza Scallop Embroidered Saree</strong>
+                        <div style="font-size:11px; color:#15803D; font-weight:700; margin:2px 0;">₹1,199 <small style="color:#64748b;">(Wholesale)</small></div>
+                        <div class="dt-merch-ctrls">
+                            <select class="dt-merch-pos-select" title="Display position">
+                                                                    <option value="1" >Pos 1</option>
+                                                                    <option value="2" >Pos 2</option>
+                                                                    <option value="3" >Pos 3</option>
+                                                                    <option value="4" selected>Pos 4</option>
+                                                                    <option value="5" >Pos 5</option>
+                                                                    <option value="6" >Pos 6</option>
+                                                                    <option value="7" >Pos 7</option>
+                                                                    <option value="8" >Pos 8</option>
+                                                            </select>
+                            <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.togglePin(this, 'merch-item-4', 'Pastel Organza Scallop Embroidered Saree')" style="height:22px; padding:0 6px; font-size:10px;">
+                                <span>Pin</span>
+                            </button>
+                            <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.toggleHide(this, 'merch-item-4', 'Pastel Organza Scallop Embroidered Saree')" style="height:22px; padding:0 5px; font-size:10px;" title="Toggle visibility">
+                                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </button>
+                        </div>
+                    </div>
+                                                        <div class="dt-merch-item " id="merch-item-5" data-product-id="5">
+                        <span class="dt-merch-rank-badge">#5</span>
+                        <img src="/assets/images/product1.png" onerror="this.src='/assets/images/product1.png';" class="dt-merch-img" alt="Surat Designer Embroidered Anarkali Kurti">
+                        <strong style="font-size:12px; color:#181512; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Surat Designer Embroidered Anarkali Kurti</strong>
+                        <div style="font-size:11px; color:#15803D; font-weight:700; margin:2px 0;">₹850 <small style="color:#64748b;">(Wholesale)</small></div>
+                        <div class="dt-merch-ctrls">
+                            <select class="dt-merch-pos-select" title="Display position">
+                                                                    <option value="1" >Pos 1</option>
+                                                                    <option value="2" >Pos 2</option>
+                                                                    <option value="3" >Pos 3</option>
+                                                                    <option value="4" >Pos 4</option>
+                                                                    <option value="5" selected>Pos 5</option>
+                                                                    <option value="6" >Pos 6</option>
+                                                                    <option value="7" >Pos 7</option>
+                                                                    <option value="8" >Pos 8</option>
+                                                            </select>
+                            <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.togglePin(this, 'merch-item-5', 'Surat Designer Embroidered Anarkali Kurti')" style="height:22px; padding:0 6px; font-size:10px;">
+                                <span>Pin</span>
+                            </button>
+                            <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.toggleHide(this, 'merch-item-5', 'Surat Designer Embroidered Anarkali Kurti')" style="height:22px; padding:0 5px; font-size:10px;" title="Toggle visibility">
+                                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </button>
+                        </div>
+                    </div>
+                                                        <div class="dt-merch-item " id="merch-item-6" data-product-id="6">
+                        <span class="dt-merch-rank-badge">#6</span>
+                        <img src="/assets/images/product1.png" onerror="this.src='/assets/images/product1.png';" class="dt-merch-img" alt="Velvet Zardozi Bridal Couture Lehenga">
+                        <strong style="font-size:12px; color:#181512; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Velvet Zardozi Bridal Couture Lehenga</strong>
+                        <div style="font-size:11px; color:#15803D; font-weight:700; margin:2px 0;">₹7,999 <small style="color:#64748b;">(Wholesale)</small></div>
+                        <div class="dt-merch-ctrls">
+                            <select class="dt-merch-pos-select" title="Display position">
+                                                                    <option value="1" >Pos 1</option>
+                                                                    <option value="2" >Pos 2</option>
+                                                                    <option value="3" >Pos 3</option>
+                                                                    <option value="4" >Pos 4</option>
+                                                                    <option value="5" >Pos 5</option>
+                                                                    <option value="6" selected>Pos 6</option>
+                                                                    <option value="7" >Pos 7</option>
+                                                                    <option value="8" >Pos 8</option>
+                                                            </select>
+                            <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.togglePin(this, 'merch-item-6', 'Velvet Zardozi Bridal Couture Lehenga')" style="height:22px; padding:0 6px; font-size:10px;">
+                                <span>Pin</span>
+                            </button>
+                            <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.toggleHide(this, 'merch-item-6', 'Velvet Zardozi Bridal Couture Lehenga')" style="height:22px; padding:0 5px; font-size:10px;" title="Toggle visibility">
+                                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </button>
+                        </div>
+                    </div>
+                                                        <div class="dt-merch-item " id="merch-item-7" data-product-id="7">
+                        <span class="dt-merch-rank-badge">#7</span>
+                        <img src="/assets/images/product1.png" onerror="this.src='/assets/images/product1.png';" class="dt-merch-img" alt="Mustard Hand Block Print Mulmul Saree">
+                        <strong style="font-size:12px; color:#181512; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Mustard Hand Block Print Mulmul Saree</strong>
+                        <div style="font-size:11px; color:#15803D; font-weight:700; margin:2px 0;">₹599 <small style="color:#64748b;">(Wholesale)</small></div>
+                        <div class="dt-merch-ctrls">
+                            <select class="dt-merch-pos-select" title="Display position">
+                                                                    <option value="1" >Pos 1</option>
+                                                                    <option value="2" >Pos 2</option>
+                                                                    <option value="3" >Pos 3</option>
+                                                                    <option value="4" >Pos 4</option>
+                                                                    <option value="5" >Pos 5</option>
+                                                                    <option value="6" >Pos 6</option>
+                                                                    <option value="7" selected>Pos 7</option>
+                                                                    <option value="8" >Pos 8</option>
+                                                            </select>
+                            <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.togglePin(this, 'merch-item-7', 'Mustard Hand Block Print Mulmul Saree')" style="height:22px; padding:0 6px; font-size:10px;">
+                                <span>Pin</span>
+                            </button>
+                            <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.toggleHide(this, 'merch-item-7', 'Mustard Hand Block Print Mulmul Saree')" style="height:22px; padding:0 5px; font-size:10px;" title="Toggle visibility">
+                                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </button>
+                        </div>
+                    </div>
+                                                        <div class="dt-merch-item " id="merch-item-8" data-product-id="8">
+                        <span class="dt-merch-rank-badge">#8</span>
+                        <img src="/assets/images/product1.png" onerror="this.src='/assets/images/product1.png';" class="dt-merch-img" alt="Surat Viscose Georgette Bandhani Saree">
+                        <strong style="font-size:12px; color:#181512; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Surat Viscose Georgette Bandhani Saree</strong>
+                        <div style="font-size:11px; color:#15803D; font-weight:700; margin:2px 0;">₹1,050 <small style="color:#64748b;">(Wholesale)</small></div>
+                        <div class="dt-merch-ctrls">
+                            <select class="dt-merch-pos-select" title="Display position">
+                                                                    <option value="1" >Pos 1</option>
+                                                                    <option value="2" >Pos 2</option>
+                                                                    <option value="3" >Pos 3</option>
+                                                                    <option value="4" >Pos 4</option>
+                                                                    <option value="5" >Pos 5</option>
+                                                                    <option value="6" >Pos 6</option>
+                                                                    <option value="7" >Pos 7</option>
+                                                                    <option value="8" selected>Pos 8</option>
+                                                            </select>
+                            <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.togglePin(this, 'merch-item-8', 'Surat Viscose Georgette Bandhani Saree')" style="height:22px; padding:0 6px; font-size:10px;">
+                                <span>Pin</span>
+                            </button>
+                            <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_MERCH.toggleHide(this, 'merch-item-8', 'Surat Viscose Georgette Bandhani Saree')" style="height:22px; padding:0 5px; font-size:10px;" title="Toggle visibility">
+                                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </button>
+                        </div>
+                    </div>
+                                    </div>
     </div>
 </div>
 

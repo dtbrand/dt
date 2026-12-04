@@ -11,8 +11,29 @@ elseif ($__dtg3 && is_file($__dtg3)) { require_once $__dtg3; }
  * campaigns.php - DT Brand's Admin Campaign Management Hub
  * DT Brand's & Jai Hanuman Tex
  */
+require_once __DIR__ . '/../../src/Database.php';
+use DTBrand\Database;
+
 $page_title = "Campaign Management Hub";
 $active_nav = "marketing";
+
+$campaignsList = [];
+$custStats = ['total' => 0, 'wholesale' => 0, 'resellers' => 0];
+$campAttributedRevenue = 0.0;
+$campAttributedOrders = 0;
+
+$pdoCamp = Database::getConnection();
+if ($pdoCamp !== null && !Database::isMockMode()) {
+    try {
+        $campaignsList = $pdoCamp->query("SELECT * FROM whatsapp_campaigns ORDER BY id DESC LIMIT 50")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+        $custStats['total'] = (int)$pdoCamp->query("SELECT COUNT(*) FROM customers")->fetchColumn();
+        $custStats['wholesale'] = (int)$pdoCamp->query("SELECT COUNT(*) FROM customers WHERE type IN ('wholesale','wholesaler')")->fetchColumn();
+        $custStats['resellers'] = (int)$pdoCamp->query("SELECT COUNT(*) FROM customers WHERE type = 'reseller'")->fetchColumn();
+        $campAttributedOrders = (int)$pdoCamp->query("SELECT COUNT(*) FROM orders WHERE channel IN ('whatsapp','reseller') AND COALESCE(fulfillment_status,'unfulfilled') <> 'cancelled'")->fetchColumn();
+        $campAttributedRevenue = (float)$pdoCamp->query("SELECT COALESCE(SUM(total_amount),0) FROM orders WHERE channel IN ('whatsapp','reseller') AND COALESCE(fulfillment_status,'unfulfilled') <> 'cancelled'")->fetchColumn();
+    } catch (\Throwable $e) {}
+}
+$activeCampaignCount = count(array_filter($campaignsList, fn($c) => in_array(strtolower((string)($c['status'] ?? '')), ['active', 'queued', 'sending', 'sent', 'completed'], true)));
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -68,7 +89,7 @@ $active_nav = "marketing";
                 <div class="adm-page-title-group">
                     <h1 class="adm-page-title" style="display:flex; align-items:center; gap:8px; margin:0;">
                         <span>Campaign Management Hub</span>
-                        <span class="adm-badge gold" style="font-size:0.68rem;">Festive 2026</span>
+                        <span class="adm-badge gold" id="campTotalBadge" style="font-size:0.68rem;"><?= count($campaignsList) ?> Recorded</span>
                     </h1>
                     <p class="adm-page-subtitle" style="margin:4px 0 0 0; color:#64748B; font-size:0.82rem;">Coordinate multi-channel campaigns across WhatsApp Business API, SMS broadcast, and Reseller catalogs.</p>
                 </div>
@@ -84,97 +105,77 @@ $active_nav = "marketing";
             <!-- 4-Card Campaign KPI Ribbon -->
             <div class="dt-camp-kpi-grid">
                 <div class="dt-camp-kpi-card">
-                    <div class="dt-camp-kpi-label">Audience Reach</div>
-                    <div class="dt-camp-kpi-val" style="color:#181512;">48,500 Contacts</div>
-                    <div style="font-size:0.72rem; color:#15803D; margin-top:2px; font-weight:700;">99.2% WhatsApp Delivery</div>
+                    <div class="dt-camp-kpi-label">Registered Audience</div>
+                    <div class="dt-camp-kpi-val" id="campReachKpi" style="color:#181512;"><?= number_format($custStats['total']) ?> Contacts</div>
+                    <div style="font-size:0.72rem; color:#64748B; margin-top:2px; font-weight:600;"><?= number_format($custStats['wholesale']) ?> Wholesale • <?= number_format($custStats['resellers']) ?> Resellers</div>
                 </div>
                 <div class="dt-camp-kpi-card">
-                    <div class="dt-camp-kpi-label">WhatsApp Click-Through Rate</div>
-                    <div class="dt-camp-kpi-val" style="color:#15803D;">24.8% CTR</div>
-                    <div style="font-size:0.72rem; color:#15803D; margin-top:2px; font-weight:700;">4.2x Industry Benchmark</div>
+                    <div class="dt-camp-kpi-label">Broadcast Campaigns</div>
+                    <div class="dt-camp-kpi-val" id="campCountKpi" style="color:#15803D;"><?= count($campaignsList) ?> Total</div>
+                    <div style="font-size:0.72rem; color:#15803D; margin-top:2px; font-weight:700;"><?= $activeCampaignCount ?> Active / Queued</div>
                 </div>
                 <div class="dt-camp-kpi-card">
-                    <div class="dt-camp-kpi-label">Attributed Gross Orders</div>
-                    <div class="dt-camp-kpi-val" style="color:#8A681F;">₹8,40,000</div>
-                    <div style="font-size:0.72rem; color:#64748B; margin-top:2px;">Across 342 Orders</div>
+                    <div class="dt-camp-kpi-label">Social &amp; Reseller Orders</div>
+                    <div class="dt-camp-kpi-val" id="campRevKpi" style="color:#8A681F;">₹<?= number_format($campAttributedRevenue) ?></div>
+                    <div style="font-size:0.72rem; color:#64748B; margin-top:2px;">Across <?= number_format($campAttributedOrders) ?> Order<?= $campAttributedOrders === 1 ? '' : 's' ?></div>
                 </div>
                 <div class="dt-camp-kpi-card">
-                    <div class="dt-camp-kpi-label">Active Promotions</div>
-                    <div class="dt-camp-kpi-val" style="color:#181512;">3 Live Campaigns</div>
-                    <div style="font-size:0.72rem; color:#64748B; margin-top:2px;">Surat Handloom Edit</div>
+                    <div class="dt-camp-kpi-label">Active Queue</div>
+                    <div class="dt-camp-kpi-val" id="campActiveKpi" style="color:#181512;"><?= $activeCampaignCount ?> Live</div>
+                    <div style="font-size:0.72rem; color:#64748B; margin-top:2px;">WhatsApp CRM Pipeline</div>
                 </div>
             </div>
 
             <!-- Campaigns Table Card -->
             <div class="adm-card">
                 <div class="adm-card-head" style="display:flex; justify-content:space-between; align-items:center;">
-                    <h3 class="adm-card-title" style="display:flex; align-items:center; gap:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B8860B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg><span>Active Marketing Broadcasts</span></h3>
-                    <span class="adm-badge" style="background:#DCFCE7; color:#15803D; font-weight:700; font-size:11.5px; display:inline-flex; align-items:center; gap:5px;"><span style="width:7px; height:7px; border-radius:50%; background:#16A34A; display:inline-block;"></span><span>Telemetry Connected</span></span>
+                    <h3 class="adm-card-title" style="display:flex; align-items:center; gap:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B8860B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg><span>Marketing Broadcast Campaigns</span></h3>
+                    <a href="/admin/whatsapp/broadcast.php" class="dt-btn dt-btn-pale dt-btn-sm" style="text-decoration:none;">Open Broadcast Studio</a>
                 </div>
                 <div class="adm-table-responsive">
                     <table class="adm-table">
                         <thead>
                             <tr>
                                 <th>Campaign Title</th>
-                                <th>Broadcast Channels</th>
+                                <th>Channel</th>
                                 <th>Audience Segment</th>
-                                <th>Delivered / Read</th>
-                                <th>Attributed Revenue</th>
+                                <th>Recipients</th>
+                                <th>Created</th>
                                 <th>Status</th>
                                 <th style="text-align:right;">Action</th>
                             </tr>
                         </thead>
                         <tbody id="campaignTableBody">
-                            <tr>
-                                <td>
-                                    <strong>Surat Silk Mela 2026</strong>
-                                    <div style="font-size:11px; color:#64748B;">Diwali festive silk sarees catalog launch</div>
-                                </td>
-                                <td>
-                                    <span class="adm-badge" style="background:#DCFCE7; color:#15803D; font-weight:700;">WhatsApp</span>
-                                    <span class="adm-badge" style="background:#EFF6FF; color:#1D4ED8; font-weight:700;">SMS</span>
-                                </td>
-                                <td>All Verified Shoppers</td>
-                                <td><strong>18,400</strong> (94% read)</td>
-                                <td><strong style="color:#8A681F;">₹4,20,000</strong></td>
-                                <td><span class="adm-badge success">Live Active</span></td>
-                                <td style="text-align:right;">
-                                    <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="showToastSafe('Campaign analytics are computed live in /api/orders.php?action=analytics (Super Admin or admin session).')">Analytics</button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <strong>Paithani Wholesale Master Bale Drop</strong>
-                                    <div style="font-size:11px; color:#64748B;">Direct mill pricing for 24-pc master bales</div>
-                                </td>
-                                <td>
-                                    <span class="adm-badge" style="background:#DCFCE7; color:#15803D; font-weight:700;">WhatsApp API</span>
-                                </td>
-                                <td>B2B Wholesalers &amp; Boutiques</td>
-                                <td><strong>1,240</strong> (98% read)</td>
-                                <td><strong style="color:#8A681F;">₹2,90,000</strong></td>
-                                <td><span class="adm-badge success">Live Active</span></td>
-                                <td style="text-align:right;">
-                                    <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="showToastSafe('Campaign analytics are computed live in /api/orders.php?action=analytics (Super Admin or admin session).')">Analytics</button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <strong>Reseller Monsoon Profit Surge</strong>
-                                    <div style="font-size:11px; color:#64748B;">Extra 5% commission on Designer Kurtis sets</div>
-                                </td>
-                                <td>
-                                    <span class="adm-badge" style="background:#DCFCE7; color:#15803D; font-weight:700;">WhatsApp</span>
-                                    <span class="adm-badge gold">Reseller Push</span>
-                                </td>
-                                <td>Active Resellers (392)</td>
-                                <td><strong>392</strong> (99% read)</td>
-                                <td><strong style="color:#8A681F;">₹1,30,000</strong></td>
-                                <td><span class="adm-badge success">Live Active</span></td>
-                                <td style="text-align:right;">
-                                    <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="showToastSafe('Campaign analytics are computed live in /api/orders.php?action=analytics (Super Admin or admin session).')">Analytics</button>
-                                </td>
-                            </tr>
+                            <?php if (!empty($campaignsList)): ?>
+                                <?php foreach ($campaignsList as $cmp): ?>
+                                <?php
+                                    $cTitle = htmlspecialchars((string)($cmp['title'] ?? $cmp['name'] ?? ('Campaign #' . ($cmp['id'] ?? ''))), ENT_QUOTES, 'UTF-8');
+                                    $cMsg = htmlspecialchars(mb_strimwidth((string)($cmp['message'] ?? ''), 0, 80, '...'), ENT_QUOTES, 'UTF-8');
+                                    $cAud = htmlspecialchars(ucwords(str_replace('_', ' ', (string)($cmp['audience'] ?? $cmp['target_audience'] ?? 'all'))), ENT_QUOTES, 'UTF-8');
+                                    $cCnt = (int)($cmp['recipients_count'] ?? $cmp['sent_count'] ?? 0);
+                                    $cSt = strtolower((string)($cmp['status'] ?? 'queued'));
+                                    $cDate = !empty($cmp['created_at']) ? date('d M Y, h:i A', strtotime((string)$cmp['created_at'])) : 'Recorded';
+                                ?>
+                                <tr>
+                                    <td>
+                                        <strong><?= $cTitle ?></strong>
+                                        <?php if ($cMsg !== ''): ?><div style="font-size:11px; color:#64748B;"><?= $cMsg ?></div><?php endif; ?>
+                                    </td>
+                                    <td><span class="adm-badge" style="background:#DCFCE7; color:#15803D; font-weight:700;">WhatsApp API</span></td>
+                                    <td><?= $cAud ?></td>
+                                    <td><strong><?= number_format($cCnt) ?></strong></td>
+                                    <td style="font-size:12px; color:#64748B;"><?= $cDate ?></td>
+                                    <td><span class="adm-badge <?= $cSt === 'sent' || $cSt === 'completed' ? 'success' : ($cSt === 'failed' ? 'danger' : 'gold') ?>"><?= ucfirst($cSt) ?></span></td>
+                                    <td style="text-align:right;">
+                                        <a href="/admin/whatsapp/broadcast.php" class="dt-btn dt-btn-pale dt-btn-sm" style="text-decoration:none;">Studio</a>
+                                    </td>
+                                </tr>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <tr>
+                                    <td colspan="7" style="text-align:center; padding:34px 16px; color:#64748B;">No broadcast campaigns launched yet. Click <strong>+ Launch Campaign</strong> above to start a real campaign.</td>
+                                </tr>
+                            <?php endif; ?>
                         </tbody>
                     </table>
                 </div>
@@ -199,9 +200,9 @@ $active_nav = "marketing";
                 <div>
                     <label style="font-size:0.75rem; font-weight:700; color:#181512; display:block; margin-bottom:4px;">Target Audience</label>
                     <select id="campaignAudience" style="width:100%; height:36px; border:1.5px solid #EAE5D9; border-radius:6px; padding:0 8px; font-weight:600;">
-                        <option value="all">All Verified Shoppers (48,500)</option>
-                        <option value="wholesale">B2B Wholesale Partners (412)</option>
-                        <option value="resellers">Active Resellers (392)</option>
+                        <option value="all">All Registered Contacts (<?= number_format($custStats['total']) ?>)</option>
+                        <option value="wholesale">B2B Wholesale Partners (<?= number_format($custStats['wholesale']) ?>)</option>
+                        <option value="resellers">Active Resellers (<?= number_format($custStats['resellers']) ?>)</option>
                     </select>
                 </div>
                 <div>
@@ -232,25 +233,27 @@ function handleLaunchCampaign(e) {
     e.preventDefault();
     const title = document.getElementById('campaignTitle').value.trim();
     const aud = document.getElementById('campaignAudience').value;
+    const message = (document.getElementById('campaignMsg').value || '').trim();
 
     const params = new URLSearchParams();
     params.append('action', 'broadcast');
     params.append('title', title);
     params.append('audience', aud);
+    params.append('message', message);
 
-    fetch('/api/whatsapp.php', { method: 'POST', body: params })
-        .then(res => res.json())
+    fetch('/api/whatsapp.php', { method: 'POST', credentials: 'same-origin', body: params })
+        .then(res => res.json().catch(() => ({})))
         .then(data => {
-            closeNewCampaignModal();
-            if (typeof window.showToast === 'function') {
-                window.showToast(`Campaign "${title}" broadcast dispatched via WhatsApp Business API!`);
+            if (data && data.success) {
+                closeNewCampaignModal();
+                showToastSafe(`Campaign "${title}" queued in database!`, 'success');
+                setTimeout(() => window.location.reload(), 650);
+            } else {
+                showToastSafe((data && (data.error || data.message)) || 'Failed to launch campaign.', 'error');
             }
         })
         .catch(() => {
-            closeNewCampaignModal();
-            if (typeof window.showToast === 'function') {
-                window.showToast(`Campaign "${title}" broadcast dispatched!`);
-            }
+            showToastSafe('Network error launching campaign.', 'error');
         });
 }
 </script>

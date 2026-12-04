@@ -10,114 +10,39 @@
     let currentMethodFilter = 'all';
     let currentSearchQuery = '';
 
-    const refundRecords = {
-        'REF-4012': {
-            refundId: 'REF-4012',
-            orderId: 'DTB-001612',
-            customer: 'Meenakshi Silk House',
-            contact: '+91 70463 63528',
-            location: 'Surat Depot Consignment',
-            payoutMethod: 'ICICI Direct Bank Transfer (Corporate RTGS)',
-            originalAmount: '1,12,250',
-            refundAmount: '14,940',
-            remainingBalance: '97,310',
-            status: 'settled',
-            statusText: 'Settled',
-            date: '20 Aug 2026, 04:30 PM',
-            utr: 'ICICR52026082001',
-            reason: 'Consignment returned to Surat depot intact and passed QC inspection.',
-            authorizedBy: 'Gautam Sethi (Super Admin)'
-        },
-        'REF-4011': {
-            refundId: 'REF-4011',
-            orderId: 'DTB-001609',
-            customer: 'Shweta Joshi',
-            contact: '+91 70463 63528',
-            location: 'Ahmedabad Retail Order',
-            payoutMethod: 'UPI Reversal (PhonePe Instant)',
-            originalAmount: '4,990',
-            refundAmount: '4,990',
-            remainingBalance: '0',
-            status: 'processing',
-            statusText: 'In Gateway',
-            date: '19 Aug 2026, 02:15 PM',
-            utr: 'UPI-291084-IN',
-            reason: 'Customer cancelled order prior to courier dispatch.',
-            authorizedBy: 'Auto-Gateway Trigger'
-        },
-        'REF-4010': {
-            refundId: 'REF-4010',
-            orderId: 'DTB-001605',
-            customer: 'Kalyan Sarees Wholesale',
-            contact: '+91 70463 63528',
-            location: 'Kalyan B2B Hub',
-            payoutMethod: 'B2B Wholesale Credit Ledger',
-            originalAmount: '54,490',
-            refundAmount: '4,490',
-            remainingBalance: '50,000',
-            status: 'pending',
-            statusText: 'Pending Approval',
-            date: '18 Aug 2026, 11:45 AM',
-            utr: 'Pending Admin Authorization',
-            reason: 'Loom defect claim on 2 pieces of Banarasi Katan Silk.',
-            authorizedBy: 'Awaiting Final Clearance'
-        },
-        'REF-4009': {
-            refundId: 'REF-4009',
-            orderId: 'DTB-001598',
-            customer: 'Wholesale Partner Godown',
-            contact: '+91 70463 63528',
-            location: 'Surat Central Depot',
-            payoutMethod: 'HDFC Bank Wire Transfer',
-            originalAmount: '2,22,500',
-            refundAmount: '22,500',
-            remainingBalance: '2,00,000',
-            status: 'settled',
-            statusText: 'Settled',
-            date: '17 Aug 2026, 06:10 PM',
-            utr: 'HDFCR52026081702',
-            reason: 'B2B Short Shipment adjustment against Surat Central Godown invoice.',
-            authorizedBy: 'Gautam Sethi (Super Admin)'
-        },
-        'REF-4008': {
-            refundId: 'REF-4008',
-            orderId: 'DTB-001590',
-            customer: 'Pooja Sharma',
-            contact: '+91 70463 63528',
-            location: 'Mumbai Online Shop',
-            payoutMethod: 'Razorpay Instant Reversal',
-            originalAmount: '3,850',
-            refundAmount: '3,850',
-            remainingBalance: '0',
-            status: 'processing',
-            statusText: 'In Gateway',
-            date: '16 Aug 2026, 01:20 PM',
-            utr: 'RZP-REF-771920',
-            reason: 'Duplicate payment on checkout payment gateway.',
-            authorizedBy: 'Razorpay Webhook Auto'
-        },
-        'REF-4007': {
-            refundId: 'REF-4007',
-            orderId: 'DTB-001582',
-            customer: 'Ananya Silks Bangalore',
-            contact: '+91 70463 63528',
-            location: 'Bangalore Commercial Hub',
-            payoutMethod: 'B2B Wholesale Credit Ledger',
-            originalAmount: '1,85,000',
-            refundAmount: '18,200',
-            remainingBalance: '1,66,800',
-            status: 'settled',
-            statusText: 'Settled',
-            date: '15 Aug 2026, 03:50 PM',
-            utr: 'CR-NOTE-SURAT-099',
-            reason: 'Return of 5 Handloom sets due to shade variation; credited to balance.',
-            authorizedBy: 'Gautam Sethi (Super Admin)'
+    function getRefundData(refundId, triggerRow) {
+        if (window.DT_REFUNDS_MAP && window.DT_REFUNDS_MAP[refundId]) {
+            return window.DT_REFUNDS_MAP[refundId];
         }
-    };
+        const row = triggerRow || Array.from(document.querySelectorAll('#refundTableBody tr')).find(r => r.textContent.includes(refundId));
+        if (!row) return null;
+        const cells = row.querySelectorAll('td');
+        return {
+            refundId: refundId,
+            orderId: row.dataset.orderId || (cells[1] ? cells[1].textContent.trim() : ''),
+            customer: row.dataset.customer || (cells[2] && cells[2].querySelector('div') ? cells[2].querySelector('div').textContent.trim() : 'Customer'),
+            contact: row.dataset.contact || '',
+            location: row.dataset.city || '',
+            payoutMethod: row.getAttribute('data-method') || (cells[3] ? cells[3].textContent.trim() : 'Online'),
+            originalAmount: row.dataset.originalAmount || (cells[4] ? cells[4].textContent.replace(/[^\d.,]/g, '').trim() : '0'),
+            refundAmount: row.dataset.refundAmount || (cells[4] ? cells[4].textContent.replace(/[^\d.,]/g, '').trim() : '0'),
+            remainingBalance: row.dataset.remainingBalance || '0',
+            status: row.getAttribute('data-status') || 'pending',
+            statusText: cells[5] ? cells[5].textContent.trim() : 'Pending',
+            date: cells[6] && cells[6].querySelector('div') ? cells[6].querySelector('div').textContent.trim() : '',
+            utr: row.dataset.utr || (cells[6] ? cells[6].textContent.trim() : 'Pending'),
+            reason: row.dataset.reason || 'Recorded refund / credit ledger transaction',
+            authorizedBy: row.dataset.authorizedBy || (window.DT_ADMIN_USER && window.DT_ADMIN_USER.name) || 'Admin'
+        };
+    }
 
     window.DT_REFUNDS = {
         viewRefundDetails: function(refundId) {
-            const data = refundRecords[refundId] || refundRecords['REF-4012'];
+            const data = getRefundData(refundId);
+            if (!data) {
+                this.showRefundToast('Refund record could not be loaded.');
+                return;
+            }
             const modal = document.getElementById('viewRefundModal');
             const titleEl = document.getElementById('viewRefundIdText');
             const bodyEl = document.getElementById('viewRefundModalBody');
@@ -250,12 +175,35 @@
         },
 
         confirmRefund: function() {
-            const orderId = document.getElementById('refundOrderIdText')?.textContent || '';
-            const amount = document.getElementById('refundAmountInput')?.value || '0';
+            const orderId = document.getElementById('refundOrderIdText')?.textContent?.trim() || '';
+            const amount = Number(document.getElementById('refundAmountInput')?.value || 0);
             const method = document.getElementById('refundMethodSelect')?.value || 'Original Payment Gateway';
-
-            this.closeRefundDrawer();
-            this.showRefundToast('Refund of ₹' + Number(amount).toLocaleString('en-IN') + ' authorized via ' + method + ' for ' + orderId);
+            if (!orderId || amount <= 0) {
+                this.showRefundToast('Please specify a valid order ID and refund amount.');
+                return;
+            }
+            fetch('/api/payments.php', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'issue_refund',
+                    order_number: orderId,
+                    amount: amount,
+                    method: method
+                })
+            })
+            .then(r => r.json().catch(() => ({})))
+            .then(res => {
+                if (res && res.success) {
+                    this.closeRefundDrawer();
+                    this.showRefundToast('Refund of ₹' + amount.toLocaleString('en-IN') + ' recorded in database for ' + orderId);
+                    setTimeout(() => window.location.reload(), 650);
+                } else {
+                    this.showRefundToast((res && res.message) || 'Failed to issue refund.');
+                }
+            })
+            .catch(() => this.showRefundToast('Network error recording refund.'));
         },
 
         handleSearch: function(query) {
@@ -299,23 +247,41 @@
 
         approveClaim: function(refundId, amount, customer) {
             const row = Array.from(document.querySelectorAll('#refundTableBody tr')).find(r => r.textContent.includes(refundId));
-            if (row) {
-                const statusCell = row.querySelector('.dt-status-badge');
-                if (statusCell) {
-                    statusCell.className = 'dt-status-badge delivered';
-                    statusCell.innerHTML = '<span class="dt-status-dot"></span><span>Settled</span>';
+            const orderNum = row ? (row.dataset.orderId || (row.querySelector('.dt-order-id-link')?.textContent?.trim() || '')) : '';
+            fetch('/api/payments.php', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'issue_refund',
+                    refund_id: refundId,
+                    order_number: orderNum,
+                    amount: Number(amount || 0),
+                    method: row ? (row.getAttribute('data-method') || 'UPI / Bank Transfer') : 'Bank Transfer'
+                })
+            })
+            .then(r => r.json().catch(() => ({})))
+            .then(res => {
+                if (!res || !res.success) {
+                    this.showRefundToast((res && res.message) || 'Could not settle refund in database.');
+                    return;
                 }
-                row.setAttribute('data-status', 'settled');
-            }
-
-            if (refundRecords[refundId]) {
-                refundRecords[refundId].status = 'settled';
-                refundRecords[refundId].statusText = 'Settled';
-                refundRecords[refundId].utr = 'CR-NOTE-SURAT-' + Math.floor(100 + Math.random() * 900);
-            }
-
-            const msg = `Approved claim ${refundId} (₹${Number(amount).toLocaleString('en-IN')}) for ${customer}. Credit Note Issued.`;
-            this.showRefundToast(msg);
+                if (row) {
+                    const statusCell = row.querySelector('.dt-status-badge');
+                    if (statusCell) {
+                        statusCell.className = 'dt-status-badge delivered';
+                        statusCell.innerHTML = '<span class="dt-status-dot"></span><span>Settled</span>';
+                    }
+                    row.setAttribute('data-status', 'settled');
+                }
+                if (window.DT_REFUNDS_MAP && window.DT_REFUNDS_MAP[refundId]) {
+                    window.DT_REFUNDS_MAP[refundId].status = 'settled';
+                    window.DT_REFUNDS_MAP[refundId].statusText = 'Settled';
+                    if (res.utr) window.DT_REFUNDS_MAP[refundId].utr = res.utr;
+                }
+                this.showRefundToast(`Settled refund ${refundId} (₹${Number(amount).toLocaleString('en-IN')}) for ${customer} in database.`);
+            })
+            .catch(() => this.showRefundToast('Network error approving refund claim.'));
         },
 
         shareWhatsApp: function(refundId, amount, customer) {
@@ -366,7 +332,7 @@
                         <div style="text-align:right;">
                             <span class="badge">CREDIT NOTE / VOUCHER</span>
                             <div style="font-weight:800; margin-top:4px;">${refundId}</div>
-                            <div style="font-size:11px; color:#64748B;">Date: 21 Aug 2026</div>
+                            <div style="font-size:11px; color:#64748B;">Date: ${new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</div>
                         </div>
                     </div>
                     <div class="box">

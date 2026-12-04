@@ -179,7 +179,7 @@ DT Brand's Master Concierge
                         </div>
                         <!-- Email Footer -->
                         <div style="background:#FAF5E8; padding:12px 20px; text-align:center; font-size:0.72rem; color:#705114; border-top:1px solid #EAE5D9;">
-                            Official Support: concierge@yourdomain.com &bull; +91 70463 63528 &bull; Surat, Gujarat
+                            Official Support: support@dtbrands.in &bull; +91 70463 63528 &bull; Surat, Gujarat
                         </div>
                     </div>
                 </div>
@@ -228,7 +228,7 @@ DT Brand's Master Concierge
                                             <?= htmlspecialchars(date('d M H:i', strtotime($l['sent_at']))) ?>
                                         </td>
                                         <td style="text-align:right;">
-                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="window.DTNotifications.showToast('Message verified via Hostinger SMTP relay')">Audit</button>
+                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="window.DTNotifications.showToast('Log #<?= (int)($l['id'] ?? 0) ?> • Ref: <?= htmlspecialchars($l['provider_msg_id'] ?: 'pending', ENT_QUOTES, 'UTF-8') ?>')">Inspect</button>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
@@ -258,16 +258,16 @@ function applyEmailTemplate() {
 
     const subj = opt.getAttribute('data-subject') || '';
     const cont = opt.getAttribute('data-content') || '';
-    const name = document.getElementById('emailName').value || 'Deepak Singhal';
+    const name = document.getElementById('emailName').value || 'Customer';
 
-    const renderedSubj = subj.replace(/\{\{customer_name\}\}/g, name).replace(/\{\{order_no\}\}/g, 'DT-88915');
+    const renderedSubj = subj.replace(/\{\{customer_name\}\}/g, name).replace(/\{\{order_no\}\}/g, 'DT-ORD-90281');
     const renderedCont = cont.replace(/\{\{customer_name\}\}/g, name)
-                             .replace(/\{\{order_no\}\}/g, 'DT-88915')
+                             .replace(/\{\{order_no\}\}/g, 'DT-ORD-90281')
                              .replace(/\{\{amount\}\}/g, '45,000')
                              .replace(/\{\{item_count\}\}/g, '10 Sarees B2B Bale')
                              .replace(/\{\{courier\}\}/g, 'Delhivery')
                              .replace(/\{\{tracking_no\}\}/g, 'DL8891234')
-                             .replace(/\{\{tracking_url\}\}/g, 'https://yourdomain.com/track');
+                             .replace(/\{\{tracking_url\}\}/g, (window.location.origin || '') + '/track');
 
     document.getElementById('emailSubject').value = renderedSubj;
     document.getElementById('emailContent').value = renderedCont;

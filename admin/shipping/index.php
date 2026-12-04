@@ -47,12 +47,8 @@ if ($pdo !== null && !Database::isMockMode()) {
     } catch (\Exception $e) {}
 }
 
-if (empty($shipmentsList)) {
-    $shipmentsList = OrderManager::getAll();
-    $totalDispatches = count($shipmentsList);
-    $inTransitCount = max(1, (int)($totalDispatches * 0.4));
-    $deliveredCount = max(0, $totalDispatches - $inTransitCount - 1);
-    $exceptionCount = 1;
+if ($pdo === null || Database::isMockMode()) {
+    $shipmentsList = [];
 }
 
 $rupeeSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; display:inline-block;"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg>';

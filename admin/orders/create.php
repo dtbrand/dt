@@ -207,7 +207,7 @@ $productPayload = array_map(static function (array $p): array {
                         </div>
                         <div class="dt-field">
                             <label for="customerEmail">Customer Email</label>
-                            <input id="customerEmail" name="customer_email" type="email" placeholder="billing@example.com">
+                            <input id="customerEmail" name="customer_email" type="email" placeholder="billing@dtbrands.in">
                         </div>
                         <div class="dt-field">
                             <label for="orderChannel">Channel</label>

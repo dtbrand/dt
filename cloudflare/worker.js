@@ -303,7 +303,7 @@ async function handleAdminRoutes(request, url, env, session) {
     if (html.toLowerCase().includes('</head>')) {
         html = injectBeforeFirstTag(html, '</head>', bridgeHeadScript);
     }
-    const bridgeTag = `<script src="/admin/assets/js/admin-edge-bridge.js?v=cf2"></script>\n<script src="/admin/assets/js/admin-live-hydrator.js?v=cf2"></script>`;
+    const bridgeTag = `<script src="/admin/assets/js/admin-edge-bridge.js?v=cf3"></script>\n<script src="/admin/assets/js/admin-live-hydrator.js?v=cf3"></script>`;
     html = html.toLowerCase().includes('</body>')
         ? injectBeforeLastTag(html, '</body>', bridgeTag)
         : `${bridgeHeadScript}\n${html}\n${bridgeTag}`;

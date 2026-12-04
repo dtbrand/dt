@@ -161,11 +161,11 @@ $currentAdminId = (int)($_SESSION['admin_user']['id'] ?? 1);
         <form onsubmit="dtSubmitCreateUser(event)">
             <div class="dt-form-group">
                 <label class="dt-form-label">Full Name</label>
-                <input type="text" name="name" class="dt-sec-input" placeholder="e.g., Gautam Sethi" required>
+                <input type="text" name="name" class="dt-sec-input" placeholder="e.g., Catalog Manager" required>
             </div>
             <div class="dt-form-group">
                 <label class="dt-form-label">Email Address</label>
-                <input type="email" name="email" class="dt-sec-input" placeholder="e.g., gautam@dtbrand.in" required>
+                <input type="email" name="email" class="dt-sec-input" placeholder="e.g., manager@dtbrands.in" required>
             </div>
             <div class="dt-form-group">
                 <label class="dt-form-label">Phone</label>

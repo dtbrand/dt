@@ -1,7 +1,11 @@
 <?php
 /**
- * product-activity.php — Product Audit Trail Timeline
+ * product-activity.php — Real Product Audit Trail Timeline
  */
+$pCreated = !empty($prod['created_at']) ? date('d M Y, h:i A', strtotime((string)$prod['created_at'])) : 'Database Record';
+$pUpdated = !empty($prod['updated_at']) ? date('d M Y, h:i A', strtotime((string)$prod['updated_at'])) : $pCreated;
+$pStock = isset($prod['stock_qty']) ? (int)$prod['stock_qty'] : 0;
+$pSku = htmlspecialchars((string)($prod['sku'] ?? 'SKU'), ENT_QUOTES, 'UTF-8');
 ?>
 <div class="dt-form-section">
     <div class="dt-form-sec-head">
@@ -11,21 +15,16 @@
         </h3>
     </div>
     <div class="dt-form-sec-body">
-        <div class="dt-timeline">
+        <div class="dt-timeline" id="dtProductActivityTimeline">
             <div class="dt-timeline-item">
                 <div class="dt-timeline-dot"></div>
-                <strong>Stock Dispatched (-25 pcs)</strong> for Wholesale Consignment #ORD-9842
-                <div class="dt-timeline-meta">By Gautam Sethi (Super Admin) • Today, 11:20 AM</div>
+                <strong>Current Stock Level: <?php echo number_format($pStock); ?> pcs</strong> (<?php echo $pSku; ?>)
+                <div class="dt-timeline-meta">Last synced • <?php echo htmlspecialchars($pUpdated, ENT_QUOTES, 'UTF-8'); ?></div>
             </div>
             <div class="dt-timeline-item">
                 <div class="dt-timeline-dot"></div>
-                <strong>Wholesale MOQ Price Updated</strong> from ₹2,950 to ₹2,850/pc
-                <div class="dt-timeline-meta">By Gautam Sethi (Super Admin) • Yesterday, 04:15 PM</div>
-            </div>
-            <div class="dt-timeline-item">
-                <div class="dt-timeline-dot"></div>
-                <strong>Product Created &amp; Published</strong> to Online Catalog
-                <div class="dt-timeline-meta">By Surat Catalog Team • 10 Aug 2026</div>
+                <strong>Product Record Created</strong> in Live Catalog
+                <div class="dt-timeline-meta">Recorded • <?php echo htmlspecialchars($pCreated, ENT_QUOTES, 'UTF-8'); ?></div>
             </div>
         </div>
     </div>

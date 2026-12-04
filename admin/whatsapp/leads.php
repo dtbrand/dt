@@ -33,15 +33,7 @@ if ($pdoLead !== null && !Database::isMockMode()) {
     }
 }
 
-if (empty($leads)) {
-    $leads = [
-        ['id' => 201, 'name' => 'Surat Weaves Mart (Master Depot)', 'phone' => '919820112345', 'type' => 'wholesale', 'status' => 'pending', 'credit_limit' => 1000000, 'lifetime_spend' => 0, 'created_at' => date('Y-m-d H:i:s', strtotime('-2 hours'))],
-        ['id' => 202, 'name' => 'Royal Heritage Silks', 'phone' => '919825123456', 'type' => 'wholesale', 'status' => 'active', 'credit_limit' => 500000, 'lifetime_spend' => 380000, 'created_at' => date('Y-m-d H:i:s', strtotime('-1 day'))],
-        ['id' => 203, 'name' => 'Ankita Fashion Boutique', 'phone' => '919879198765', 'type' => 'reseller', 'status' => 'pending', 'credit_limit' => 200000, 'lifetime_spend' => 0, 'created_at' => date('Y-m-d H:i:s', strtotime('-5 hours'))],
-        ['id' => 204, 'name' => 'Suhani Saree Kendra', 'phone' => '919723498765', 'type' => 'reseller', 'status' => 'active', 'credit_limit' => 150000, 'lifetime_spend' => 95000, 'created_at' => date('Y-m-d H:i:s', strtotime('-3 days'))],
-        ['id' => 205, 'name' => 'Kavita Gupta', 'phone' => '919811223344', 'type' => 'retail', 'status' => 'active', 'credit_limit' => 0, 'lifetime_spend' => 16500, 'created_at' => date('Y-m-d H:i:s', strtotime('-4 days'))]
-    ];
-}
+// Honest empty state when database has 0 leads — never fabricate fallback contacts.
 
 $typeLabels = [
     'wholesale' => 'Wholesale VIP Partner',

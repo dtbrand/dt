@@ -76,37 +76,15 @@ if ($pdo !== null && !Database::isMockMode()) {
     } catch (\Exception $e) {}
 }
 
-if (empty($couponsList)) {
-    $couponsList = [
-        [
-            'id' => 1,
-            'code' => 'FESTIVE15',
-            'discount_type' => 'percentage',
-            'discount_value' => 15.0,
-            'min_order_value' => 2999.0,
-            'times_used' => 284,
-            'status' => 'active'
-        ],
-        [
-            'id' => 2,
-            'code' => 'VIPWHOLESALE5',
-            'discount_type' => 'percentage',
-            'discount_value' => 5.0,
-            'min_order_value' => 50000.0,
-            'times_used' => 42,
-            'status' => 'active'
-        ],
-        [
-            'id' => 3,
-            'code' => 'FIRST500',
-            'discount_type' => 'fixed',
-            'discount_value' => 500.0,
-            'min_order_value' => 4990.0,
-            'times_used' => 156,
-            'status' => 'active'
-        ]
-    ];
-    $totalRedemptions = 482;
+$totalRedemptions = 0;
+foreach ($couponsList as $c) {
+    $totalRedemptions += (int)($c['times_used'] ?? 0);
+}
+$waCampaignCount = 0;
+if ($pdo !== null && !Database::isMockMode()) {
+    try {
+        $waCampaignCount = (int)$pdo->query("SELECT COUNT(*) FROM whatsapp_campaigns")->fetchColumn();
+    } catch (\Exception $e) {}
 }
 
 $activeCouponsCount = count($couponsList);
@@ -171,27 +149,27 @@ $activeCouponsCount = count($couponsList);
                 
                 <div class="adm-kpi-card">
                     <div class="adm-kpi-top">
-                        <span class="adm-kpi-label">WhatsApp Broadcasts</span>
+                        <span class="adm-kpi-label">WhatsApp Campaigns</span>
                         <div class="adm-kpi-icon-box">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                         </div>
                     </div>
-                    <div class="adm-kpi-val">100% Sent</div>
+                    <div class="adm-kpi-val" id="mktWaCampVal"><?= $waCampaignCount ?></div>
                     <div class="adm-kpi-bottom">
-                        <span class="adm-kpi-delta up">Direct Customer Delivery</span>
+                        <span class="adm-kpi-delta up">Live Broadcasts Table</span>
                     </div>
                 </div>
                 
                 <div class="adm-kpi-card">
                     <div class="adm-kpi-top">
-                        <span class="adm-kpi-label">Campaign ROI</span>
+                        <span class="adm-kpi-label">Avg Redemption</span>
                         <div class="adm-kpi-icon-box">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
                         </div>
                     </div>
-                    <div class="adm-kpi-val">6.4x</div>
+                    <div class="adm-kpi-val" id="mktAvgRedeemVal"><?= $activeCouponsCount > 0 ? round($totalRedemptions / $activeCouponsCount, 1) : 0 ?></div>
                     <div class="adm-kpi-bottom">
-                        <span class="adm-kpi-delta up">WhatsApp + Direct B2B</span>
+                        <span class="adm-kpi-delta up">Uses Per Active Code</span>
                     </div>
                 </div>
             </div>
@@ -200,7 +178,7 @@ $activeCouponsCount = count($couponsList);
             <div class="adm-card">
                 <div class="adm-card-head" style="display:flex; justify-content:space-between; align-items:center;">
                     <h3 class="adm-card-title"><span>Active Coupons &amp; Promo Codes</span></h3>
-                    <button type="button" class="adm-btn-primary dt-btn-gold" style="font-weight:800; font-size:12px; height:32px; padding:0 12px; display:inline-flex; align-items:center; gap:5px;" onclick="document.getElementById('createCouponModal').style.display='flex';">
+                    <button type="button" class="adm-btn-primary dt-btn dt-btn-gold" style="font-weight:800; font-size:12px; height:32px; padding:0 12px; display:inline-flex; align-items:center; gap:5px;" onclick="document.getElementById('createCouponModal').style.display='flex';">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#111827" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                         <span>+ Create New Coupon</span>
                     </button>
@@ -218,6 +196,9 @@ $activeCouponsCount = count($couponsList);
                             </tr>
                         </thead>
                         <tbody>
+                            <?php if (empty($couponsList)): ?>
+                                <tr><td colspan="6" style="text-align:center; padding:28px; color:#64748B;">No promo coupons configured yet. Click + Create New Coupon to launch your first code.</td></tr>
+                            <?php else: ?>
                             <?php foreach ($couponsList as $cp): ?>
                                 <?php
                                 $dVal = ($cp['discount_type'] ?? '') === 'percentage'
@@ -235,16 +216,17 @@ $activeCouponsCount = count($couponsList);
                                     <td><span class="adm-badge success"><?= ucfirst($status) ?></span></td>
                                     <td>
                                         <div style="display:flex; gap:6px;">
-                                            <button type="button" class="adm-btn-secondary adm-btn-sm" onclick="navigator.clipboard.writeText('<?= htmlspecialchars($cp['code'] ?? '') ?>'); window.showToast('Copied coupon code <?= htmlspecialchars($cp['code'] ?? '') ?>!');">Copy</button>
+                                            <button type="button" class="dt-btn dt-btn-pale adm-btn-sm" onclick="navigator.clipboard.writeText('<?= htmlspecialchars($cp['code'] ?? '') ?>'); window.showToast('Copied coupon code <?= htmlspecialchars($cp['code'] ?? '') ?>!');">Copy</button>
                                             <form method="POST" style="margin:0; display:inline;" onsubmit="return confirm('Permanently delete coupon <?= htmlspecialchars($cp['code'] ?? '') ?>?');">
                                                 <input type="hidden" name="action" value="delete_coupon">
                                                 <input type="hidden" name="id" value="<?= (int)$cp['id'] ?>">
-                                                <button type="submit" class="adm-btn-secondary adm-btn-sm" style="color:#DC2626; border-color:#FECACA; background:#FEF2F2;">Delete</button>
+                                                <button type="submit" class="dt-btn dt-btn-pale adm-btn-sm" style="color:#DC2626; border-color:#FECACA; background:#FEF2F2;">Delete</button>
                                             </form>
                                         </div>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
+                            <?php endif; ?>
                         </tbody>
                     </table>
                 </div>

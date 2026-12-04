@@ -151,7 +151,7 @@ if ($rawNotes !== '') {
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-top:1px solid #E2DFD7; padding-top:8px;">
                 <div style="display:flex; align-items:center; gap:6px; font-size:11px; color:#64748B;">
                     <div style="width:8px; height:8px; border-radius:50%; background:#16A34A;"></div>
-                    <span>Posting as <strong>Gautam Sethi (Admin)</strong></span>
+                    <span>Posting as <strong id="dtOrderNoteAuthor"><?= htmlspecialchars((string)($_SESSION['admin_user']['name'] ?? 'DT Brand Admin')) ?></strong></span>
                 </div>
                 <button type="button" class="dt-btn dt-btn-gold" onclick="window.DT_ORDER_VIEW.addNote()" style="height:32px; padding:0 16px; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; gap:6px;">
                     <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#181512" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>

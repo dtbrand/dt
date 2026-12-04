@@ -12,9 +12,13 @@ if (!headers_sent()) {
     header("Expires: Sat, 26 Jul 1997 05:00:00 GMT");
 }
 
-// CSRF Token for admin state-changing actions
+// CSRF Token & active admin identity for admin state-changing actions
 require_once __DIR__ . '/../../config/session.php';
 $adminCsrfToken = dt_csrf_token();
+$admHdrSessionUser = (isset($_SESSION['admin_user']) && is_array($_SESSION['admin_user'])) ? $_SESSION['admin_user'] : [];
+$admHdrUserName = trim((string)($admHdrSessionUser['name'] ?? '')) ?: 'DT Brand Admin';
+$admHdrUserEmail = trim((string)($admHdrSessionUser['email'] ?? '')) ?: 'gkv906@gmail.com';
+$admHdrUserRole = ucwords(str_replace('_', ' ', trim((string)($admHdrSessionUser['role'] ?? 'super_admin'))));
 ?>
 <style>
 /* ════════════════════════════════════════════════════════════════
@@ -625,9 +629,9 @@ $adminCsrfToken = dt_csrf_token();
             </button>
 
             <!-- Notification Bell -->
-            <button type="button" class="adm-hdr-btn" title="Notifications" onclick="if(typeof window.showToast==='function') window.showToast('3 new wholesale orders received today!')">
+            <button type="button" class="adm-hdr-btn" id="admHeaderBellBtn" title="Notifications" onclick="if(typeof window.dtOpenHeaderAlerts==='function'){ window.dtOpenHeaderAlerts(event); } else if(typeof window.showToast==='function'){ window.showToast('All caught up — live D1 alerts synced.'); }">
                 <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-                <span class="adm-hdr-badge">3</span>
+                <span class="adm-hdr-badge" id="admHeaderBellBadge" style="display:none;">0</span>
             </button>
 
             <!-- Fast Action: + Add Product -->
@@ -645,10 +649,10 @@ $adminCsrfToken = dt_csrf_token();
             <!-- Admin Profile Dropdown Container -->
             <div class="adm-hdr-profile-wrap" id="admHdrProfileWrap">
                 <button type="button" class="adm-hdr-profile" id="admHdrProfileBtn" onclick="window.toggleAdmProfileDropdown(event);" title="Account & Session Menu" aria-haspopup="true" aria-expanded="false">
-                    <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="Gautam Sethi" class="adm-hdr-avatar">
+                    <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="<?= htmlspecialchars($admHdrUserName) ?>" class="adm-hdr-avatar">
                     <div class="adm-hdr-user-text">
-                        <span class="adm-hdr-name">Gautam Sethi</span>
-                        <span class="adm-hdr-title">Super Admin</span>
+                        <span class="adm-hdr-name" id="admHdrAdminName"><?= htmlspecialchars($admHdrUserName) ?></span>
+                        <span class="adm-hdr-title" id="admHdrAdminRole"><?= htmlspecialchars($admHdrUserRole) ?></span>
                     </div>
                     <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2.2" fill="none" class="adm-hdr-caret" id="admHdrProfileCaret"><polyline points="6 9 12 15 18 9"></polyline></svg>
                 </button>
@@ -656,11 +660,11 @@ $adminCsrfToken = dt_csrf_token();
                 <!-- Next-Level Luxury Profile Dropdown Menu -->
                 <div class="adm-profile-dropdown-menu" id="admProfileDropdownMenu" style="display: none;">
                     <div class="adm-dd-header">
-                        <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="Gautam Sethi" class="adm-dd-avatar">
+                        <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="<?= htmlspecialchars($admHdrUserName) ?>" class="adm-dd-avatar">
                         <div class="adm-dd-identity">
-                            <div class="adm-dd-name">Gautam Sethi</div>
-                            <div class="adm-dd-email">admin@dtbrand.in</div>
-                            <div class="adm-dd-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:middle; margin-right:4px;"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path></svg>Super Admin</div>
+                            <div class="adm-dd-name" id="admDdAdminName"><?= htmlspecialchars($admHdrUserName) ?></div>
+                            <div class="adm-dd-email" id="admDdAdminEmail"><?= htmlspecialchars($admHdrUserEmail) ?></div>
+                            <div class="adm-dd-badge" id="admDdAdminRole"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:middle; margin-right:4px;"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path></svg><?= htmlspecialchars($admHdrUserRole) ?></div>
                         </div>
                     </div>
                     
@@ -766,13 +770,16 @@ if (class_exists('\DTBrand\Database')) {
     $hdrPdo = \DTBrand\Database::getConnection();
     if ($hdrPdo !== null && !\DTBrand\Database::isMockMode()) {
         try {
-            $hdrProds = \DTBrand\Database::query("SELECT id, sku, title as name, category_name as category, wholesale_price, retail_price, stock_qty as stock, primary_image as image FROM `products` WHERE `status` != 'draft' ORDER BY `id` DESC LIMIT 50") ?: [];
+            $stP = $hdrPdo->query("SELECT id, order_number, customer_name as customer, shipping_address as city, total_amount as amount, order_status as status FROM orders ORDER BY id DESC LIMIT 50");
+            $hdrOrders = $stP ? ($stP->fetchAll(\PDO::FETCH_ASSOC) ?: []) : [];
         } catch (\Throwable $e) {}
         try {
-            $hdrOrders = \DTBrand\Database::query("SELECT id, order_number, customer_name as customer, CONCAT(COALESCE(shipping_city,''), IF(shipping_state IS NOT NULL, CONCAT(', ', shipping_state), '')) as city, total_amount as amount, order_status as status FROM `orders` ORDER BY `id` DESC LIMIT 50") ?: [];
+            $stPr = $hdrPdo->query("SELECT id, sku, title as name, category_name as category, wholesale_price, retail_price, stock_qty as stock, primary_image as image FROM products WHERE status != 'draft' ORDER BY id DESC LIMIT 50");
+            $hdrProds = $stPr ? ($stPr->fetchAll(\PDO::FETCH_ASSOC) ?: []) : [];
         } catch (\Throwable $e) {}
         try {
-            $hdrPartners = \DTBrand\Database::query("SELECT name, CONCAT(COALESCE(city,''), IF(state IS NOT NULL, CONCAT(', ', state), '')) as city, phone, tier FROM `customers` WHERE `type` IN ('wholesale', 'retailer', 'reseller') ORDER BY `id` DESC LIMIT 50") ?: [];
+            $stCu = $hdrPdo->query("SELECT name, COALESCE(city, '') as city, phone, tier FROM customers WHERE type IN ('wholesale', 'retailer', 'reseller') ORDER BY id DESC LIMIT 50");
+            $hdrPartners = $stCu ? ($stCu->fetchAll(\PDO::FETCH_ASSOC) ?: []) : [];
         } catch (\Throwable $e) {}
     }
 }

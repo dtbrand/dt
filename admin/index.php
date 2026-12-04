@@ -137,15 +137,35 @@ if ($dbLive) {
     $recentOrdersList = $dtRows("SELECT * FROM `orders` ORDER BY `id` DESC LIMIT 10");
     $totalOrdersCount = (int)$dtNum("SELECT COUNT(*) FROM `orders`");
     $allReviews = $dtRows("SELECT r.*, p.title as product_title, p.sku as product_sku FROM `reviews` r LEFT JOIN `products` p ON r.product_id = p.id ORDER BY r.id DESC LIMIT 20");
+    $reviewCounts = [
+        'total'    => (int)$dtNum("SELECT COUNT(*) FROM `reviews`"),
+        'pending'  => (int)$dtNum("SELECT COUNT(*) FROM `reviews` WHERE `status` = 'pending'"),
+        'approved' => (int)$dtNum("SELECT COUNT(*) FROM `reviews` WHERE `status` = 'approved'"),
+        'rejected' => (int)$dtNum("SELECT COUNT(*) FROM `reviews` WHERE `status` = 'rejected'"),
+        'avg'      => round($dtNum("SELECT COALESCE(AVG(`rating`), 0) FROM `reviews` WHERE `status` = 'approved'"), 1),
+    ];
     $shippingOrders = $dtRows("SELECT * FROM `orders` WHERE (`awb_number` IS NOT NULL AND `awb_number` != '') OR `order_status` IN ('packed','shipped','delivered') OR `fulfillment_status` IN ('processing','dispatched','delivered') ORDER BY `id` DESC LIMIT 20");
     $paymentTransactions = $dtRows("SELECT * FROM `payment_transactions` ORDER BY `id` DESC LIMIT 20");
     if (empty($paymentTransactions)) {
         $paymentTransactions = $dtRows("SELECT id, order_number, customer_name, payment_method, total_amount as amount, payment_status as status, payment_utr as utr_reference, created_at FROM `orders` WHERE `payment_status` = 'paid' OR `payment_method` IS NOT NULL ORDER BY `id` DESC LIMIT 20");
     }
+    $allCoupons = $dtRows("SELECT * FROM `coupons` ORDER BY `id` DESC LIMIT 25");
+    $allAdminUsers = $dtRows("SELECT `id`, `name`, `email`, `phone`, `role`, `status`, `last_login`, `created_at` FROM `users` ORDER BY `id` ASC LIMIT 25");
+    $notifTemplatesList = $dtRows("SELECT * FROM `notification_templates` ORDER BY `id` DESC LIMIT 20");
+    $hsnBreakdown = $dtRows("SELECT COALESCE(NULLIF(TRIM(p.hsn_code), ''), '5007') AS hsn_code, COUNT(oi.id) AS line_count, COALESCE(SUM(oi.quantity), 0) AS qty, COALESCE(SUM(oi.subtotal), 0) AS taxable_value FROM `order_items` oi LEFT JOIN `products` p ON oi.product_id = p.id INNER JOIN `orders` o ON oi.order_id = o.id WHERE {$notCancelled} GROUP BY COALESCE(NULLIF(TRIM(p.hsn_code), ''), '5007') ORDER BY taxable_value DESC");
+    $mediaFilesCount = (int)$dtNum("SELECT COUNT(*) FROM `media_files`");
+    $brandsList = $dtRows("SELECT `id`, `name`, `slug` FROM `brands` WHERE `status` = 'active' ORDER BY `id` ASC");
 } else {
     $allReviews = [];
+    $reviewCounts = ['total' => 0, 'pending' => 0, 'approved' => 0, 'rejected' => 0, 'avg' => 0];
     $shippingOrders = [];
     $paymentTransactions = [];
+    $allCoupons = [];
+    $allAdminUsers = [];
+    $notifTemplatesList = [];
+    $hsnBreakdown = [];
+    $mediaFilesCount = 0;
+    $brandsList = [];
 }
 
 
@@ -284,17 +304,22 @@ $dtSeries = function (string $range) use ($dtRows, $notCancelled): array {
         }
     }
 
+    $periodLabel = $isYear
+        ? (date('M Y', strtotime('first day of -11 month')) . ' – ' . date('M Y'))
+        : (date('j M', strtotime('-' . ($n - 1) . ' day')) . ' – ' . date('j M Y'));
+
     return [
-        'labels'   => $labels,
-        'current'  => $current,
-        'previous' => $previous,
-        'total'    => round($total, 2),
-        'count'    => $count,
-        'peak'     => ($total > 0) ? (int)array_search(max($current), $current, true) : -1,
-        'growth'   => $prevTotal > 0
+        'labels'      => $labels,
+        'periodLabel' => $periodLabel,
+        'current'     => $current,
+        'previous'    => $previous,
+        'total'       => round($total, 2),
+        'count'       => $count,
+        'peak'        => ($total > 0) ? (int)array_search(max($current), $current, true) : -1,
+        'growth'      => $prevTotal > 0
             ? round((($total - $prevTotal) / $prevTotal) * 100, 1)
             : ($total > 0 ? 100.0 : 0.0),
-        'hasData'  => ($total > 0 || $prevTotal > 0),
+        'hasData'     => ($total > 0 || $prevTotal > 0),
     ];
 };
 
@@ -555,6 +580,15 @@ $dashPayload = [
             'tag'     => (strtolower((string)($c['status'] ?? '')) === 'pending') ? 'Pending KYC' : ucfirst((string)($c['type'] ?? 'Lead'))
         ];
     }, array_slice(array_filter($allCustomers, fn($c) => !empty($c['phone'])), 0, 8))),
+    'reviews_list' => $allReviews,
+    'review_counts' => $reviewCounts,
+    'coupons_list' => $allCoupons,
+    'users_list'   => $allAdminUsers,
+    'payment_transactions' => $paymentTransactions,
+    'hsn_breakdown' => $hsnBreakdown,
+    'notifications_list' => $notifTemplatesList,
+    'brands_list'  => $brandsList,
+    'shipping_orders' => $shippingOrders,
 ];
 ?>
 <!DOCTYPE html>
@@ -709,10 +743,10 @@ $dashPayload = [
                     <div class="adm-app-hero-card">
                         <div class="adm-app-hero-top">
                             <div class="adm-app-user-meta">
-                                <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="Gautam Sethi" class="adm-app-avatar">
+                                <img src="/assets/images/profile.png" onerror="this.src='/assets/images/product1.png';" alt="<?= htmlspecialchars((string)($_SESSION['admin_user']['name'] ?? 'DT Brand Admin'), ENT_QUOTES, 'UTF-8') ?>" class="adm-app-avatar">
                                 <div>
-                                    <div class="adm-app-greeting">Hi Gautam Sethi,</div>
-                                    <div class="adm-app-subtext">Executive Super Admin</div>
+                                    <div class="adm-app-greeting" id="admHeroAdminName">Hi <?= htmlspecialchars((string)($_SESSION['admin_user']['name'] ?? 'DT Brand Admin'), ENT_QUOTES, 'UTF-8') ?>,</div>
+                                    <div class="adm-app-subtext" id="admHeroAdminRole"><?= htmlspecialchars(ucwords(str_replace('_', ' ', (string)($_SESSION['admin_user']['role'] ?? 'Super Admin'))), ENT_QUOTES, 'UTF-8') ?></div>
                                 </div>
                             </div>
                             <div class="adm-app-status-chip">
@@ -1808,12 +1842,28 @@ $dashPayload = [
                     </div>
                 </div>
 
+                <?php
+                    $featuredProdCount = count(array_filter($allProducts, fn($p) => !empty($p['is_featured'])));
+                    $bestsellerProdCount = count(array_filter($allProducts, fn($p) => !empty($p['is_bestseller'])));
+                    $newArrivalProdCount = count(array_filter($allProducts, fn($p) => !empty($p['is_new_arrival'])));
+                    $prodMargins = [];
+                    foreach ($allProducts as $_mp) {
+                        $_rt = (float)($_mp['retail_price'] ?? 0);
+                        $_ws = (float)($_mp['wholesale_price'] ?? 0);
+                        if ($_rt > 0 && $_ws > 0 && $_rt > $_ws) {
+                            $prodMargins[] = (($_rt - $_ws) / $_rt) * 100.0;
+                        }
+                    }
+                    $avgMarginPct = !empty($prodMargins) ? round(array_sum($prodMargins) / count($prodMargins), 1) : 0.0;
+                    $prodShowingEnd = min(25, $totalProductsCount);
+                    $prodShowingStart = $totalProductsCount > 0 ? 1 : 0;
+                ?>
                 <!-- ══ PRODUCT SUB-OPTION QUICK PILLS WITH 100% REAL VECTOR SVG ICONS ══ -->
                 <div class="adm-prod-subnav-strip">
                     <a href="/admin/products/" class="adm-prod-pill active">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
                         <span>All Products</span>
-                        <span class="adm-prod-pill-badge">1,240</span>
+                        <span class="adm-prod-pill-badge" id="admProdTabTotalBadge"><?= number_format($totalProductsCount) ?></span>
                     </a>
                     <a href="/admin/products/add.php" class="adm-prod-pill">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
@@ -1822,12 +1872,12 @@ $dashPayload = [
                     <a href="/admin/products/categories/" class="adm-prod-pill">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
                         <span>Categories</span>
-                        <span class="adm-prod-pill-badge">16</span>
+                        <span class="adm-prod-pill-badge" id="admProdTabCatsBadge"><?= number_format($totalCategoriesCount) ?></span>
                     </a>
                     <a href="/admin/products/brands/" class="adm-prod-pill">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg>
                         <span>Brands</span>
-                        <span class="adm-prod-pill-badge">4</span>
+                        <span class="adm-prod-pill-badge" id="admProdTabBrandsBadge"><?= number_format(count($brandsList)) ?></span>
                     </a>
                     <a href="/admin/products/attributes/" class="adm-prod-pill">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path></svg>
@@ -1844,17 +1894,17 @@ $dashPayload = [
                     <a href="/admin/products/featured/" class="adm-prod-pill">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
                         <span>Featured</span>
-                        <span class="adm-prod-pill-badge">48</span>
+                        <span class="adm-prod-pill-badge" id="admProdTabFeatBadge"><?= number_format($featuredProdCount) ?></span>
                     </a>
                     <a href="/admin/products/best-sellers/" class="adm-prod-pill">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
                         <span>Best Sellers</span>
-                        <span class="adm-prod-pill-badge">32</span>
+                        <span class="adm-prod-pill-badge" id="admProdTabBestBadge"><?= number_format($bestsellerProdCount) ?></span>
                     </a>
                     <a href="/admin/products/new-arrivals/" class="adm-prod-pill">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15 8 21 9 17 14 18 20 12 17 6 20 7 14 3 9 9 8 12 2"></polygon></svg>
                         <span>New Arrivals</span>
-                        <span class="adm-prod-pill-badge">64</span>
+                        <span class="adm-prod-pill-badge" id="admProdTabNewBadge"><?= number_format($newArrivalProdCount) ?></span>
                     </a>
                     <a href="/admin/products/reviews/" class="adm-prod-pill">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
@@ -1878,7 +1928,7 @@ $dashPayload = [
                         </div>
                         <div class="dt-kpi-content">
                             <div class="dt-kpi-lbl">TOTAL PRODUCTS (SKUS)</div>
-                            <div class="dt-kpi-val" style="color:#181512;">1,240 Products</div>
+                            <div class="dt-kpi-val" id="admProdTabTotalKpi" style="color:#181512;"><?= number_format($totalProductsCount) ?> Products</div>
                         </div>
                     </div>
 
@@ -1888,7 +1938,7 @@ $dashPayload = [
                         </div>
                         <div class="dt-kpi-content">
                             <div class="dt-kpi-lbl">SURAT READY STOCK</div>
-                            <div class="dt-kpi-val" style="color:#15803D;"><?= number_format($totalStockQty) ?> Units</div>
+                            <div class="dt-kpi-val" id="admProdTabStockKpi" style="color:#15803D;"><?= number_format($totalStockQty) ?> Units</div>
                         </div>
                     </div>
 
@@ -1898,7 +1948,7 @@ $dashPayload = [
                         </div>
                         <div class="dt-kpi-content">
                             <div class="dt-kpi-lbl">INVENTORY VALUATION</div>
-                            <div class="dt-kpi-val" style="color:#1D4ED8;">₹<?= number_format(array_sum(array_map(fn($p) => ((int)($p['stock_qty'] ?? 0)) * ((float)($p['retail_price'] ?? 0)), $allProducts))) ?></div>
+                            <div class="dt-kpi-val" id="admProdTabValKpi" style="color:#1D4ED8;">₹<?= number_format(array_sum(array_map(fn($p) => ((int)($p['stock_qty'] ?? 0)) * ((float)($p['retail_price'] ?? 0)), $allProducts))) ?></div>
                         </div>
 
                     </div>
@@ -1908,8 +1958,8 @@ $dashPayload = [
                             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
                         </div>
                         <div class="dt-kpi-content">
-                            <div class="dt-kpi-lbl">AVG RESALE MARGIN</div>
-                            <div class="dt-kpi-val" style="color:#B45309;">+38.5% Margin</div>
+                            <div class="dt-kpi-lbl">AVG WHOLESALE MARGIN</div>
+                            <div class="dt-kpi-val" id="admProdTabMarginKpi" style="color:#B45309;"><?= $avgMarginPct > 0 ? '+' . $avgMarginPct . '% Margin' : '0% Margin' ?></div>
                         </div>
                     </div>
                 </div>
@@ -1926,18 +1976,16 @@ $dashPayload = [
                         <div class="adm-table-filters">
                             <select id="admProdCatFilter" class="adm-filter-select" onchange="filterProducts()">
                                 <option value="all">All Categories</option>
-                                <option value="Sarees">Silk &amp; Zari Sarees</option>
-                                <option value="Banarasi">Banarasi Brocade</option>
-                                <option value="Kurtis">Kurtis &amp; Sets</option>
-                                <option value="Lehengas">Bridal Lehengas</option>
-                                <option value="Dress Materials">Dress Materials</option>
+                                <?php foreach ($categoriesList as $_cat): ?>
+                                    <option value="<?= htmlspecialchars((string)($_cat['name'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string)($_cat['name'] ?? ''), ENT_QUOTES, 'UTF-8') ?></option>
+                                <?php endforeach; ?>
                             </select>
 
                             <select id="admProdBrandFilter" class="adm-filter-select" onchange="filterProducts()">
                                 <option value="all">All Brands</option>
-                                <option value="DT Signature">DT Signature</option>
-                                <option value="Arniya Heritage">Arniya Heritage</option>
-                                <option value="DT Couture">DT Couture</option>
+                                <?php foreach ($brandsList as $_br): ?>
+                                    <option value="<?= htmlspecialchars((string)($_br['name'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string)($_br['name'] ?? ''), ENT_QUOTES, 'UTF-8') ?></option>
+                                <?php endforeach; ?>
                             </select>
 
                             <select id="admProdStockFilter" class="adm-filter-select" onchange="filterProducts()">
@@ -1979,15 +2027,11 @@ $dashPayload = [
 
                     <!-- Pagination -->
                     <div class="dt-pagination">
-                        <div class="dt-page-info">
-                            Showing <strong>1 – 6</strong> of <strong>1,240</strong> products • Per page: <strong>25</strong>
+                        <div class="dt-page-info" id="admProdPageInfo">
+                            Showing <strong><?= $prodShowingStart ?> – <?= $prodShowingEnd ?></strong> of <strong><?= number_format($totalProductsCount) ?></strong> products • <a href="/admin/products/" style="color:#8A681F; font-weight:700; text-decoration:none;">Open Full Catalogue &rarr;</a>
                         </div>
                         <div class="dt-page-nav">
-                            <button type="button" class="dt-btn dt-btn-pale dt-page-btn" disabled aria-label="First page"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="11 17 6 12 11 7"></polyline><polyline points="18 17 13 12 18 7"></polyline></svg></button>
-                            <button type="button" class="dt-page-btn active">1</button>
-                            <button type="button" class="dt-page-btn">2</button>
-                            <button type="button" class="dt-page-btn">3</button>
-                            <button type="button" class="dt-btn dt-btn-pale dt-page-btn" aria-label="Last page"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 17 18 12 13 7"></polyline><polyline points="6 17 11 12 6 7"></polyline></svg></button>
+                            <a href="/admin/products/" class="dt-btn dt-btn-pale dt-page-btn" style="text-decoration:none; width:auto; padding:0 12px;">View All</a>
                         </div>
                     </div>
                 </div>
@@ -2079,7 +2123,7 @@ $dashPayload = [
                                 <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
                                 <span>Recent WhatsApp Inquiries</span>
                             </h3>
-                            <span class="adm-badge green">4 New Leads</span>
+                            <span class="adm-badge green" id="admWaTabLeadCount"><?= count($dashPayload['wa_leads'] ?? []) ?> Verified Contacts</span>
                         </div>
                         <div class="adm-wa-lead-list" id="admWaLeadsList">
                             <!-- Rendered dynamically by admin.js -->
@@ -2108,10 +2152,10 @@ $dashPayload = [
                             <div class="adm-form-group">
                                 <label class="adm-form-label">Target Audience Group</label>
                                 <select id="admBroadcastAudience" class="adm-form-select">
-                                    <option value="all">All Contacts (1,420 Verified)</option>
-                                    <option value="wholesalers">Verified Wholesalers Only (285)</option>
-                                    <option value="resellers">Active Resellers (420)</option>
-                                    <option value="vip">VIP Retail Customers (715)</option>
+                                    <option value="all">All Registered Contacts (<?= number_format($totalCustomersCount) ?>)</option>
+                                    <option value="wholesalers">Verified Wholesalers Only (<?= number_format($wholesalePartners) ?>)</option>
+                                    <option value="resellers">Active Resellers (<?= number_format($resellerPartners) ?>)</option>
+                                    <option value="vip">Retail Customers (<?= number_format(max(0, $totalCustomersCount - $wholesalePartners - $resellerPartners)) ?>)</option>
                                 </select>
                             </div>
 
@@ -2120,11 +2164,11 @@ $dashPayload = [
                                 <textarea id="admBroadcastMessage" class="adm-form-textarea" rows="4">*DT BRAND'S LUXURY ETHNIC FRESH CATALOGUE*
 
 Dear {Name},
-Explore our latest 2026 Pure Silk Sarees & Designer Lehengas crafted for premium festive collections.
+Explore our latest Pure Silk Sarees & Designer Lehengas crafted for premium festive collections.
 
-*View & Order Online:* https://jaihanumantex.in/shop
+*View & Order Online:* /shop/
 
-_Special 15% VIP Discount Applied!_</textarea>
+_Special Wholesale & VIP Member Pricing Available!_</textarea>
                             </div>
 
                             <!-- Live WhatsApp Bubble Preview -->
@@ -2132,10 +2176,10 @@ _Special 15% VIP Discount Applied!_</textarea>
                                 <label class="adm-form-label">Live WhatsApp Chat Preview</label>
                                 <div class="adm-wa-preview-bubble" id="admBroadcastPreview">
                                     <strong>DT BRAND'S LUXURY ETHNIC FRESH CATALOGUE</strong><br><br>
-                                    Dear Rajesh Kumar,<br>
-                                    Explore our latest 2026 Pure Silk Sarees &amp; Designer Lehengas crafted for premium festive collections.<br><br>
-                                    <strong>View &amp; Order Online:</strong> https://jaihanumantex.in/shop<br><br>
-                                    <em>Special 15% VIP Discount Applied!</em>
+                                    Dear Customer,<br>
+                                    Explore our latest Pure Silk Sarees &amp; Designer Lehengas crafted for premium festive collections.<br><br>
+                                    <strong>View &amp; Order Online:</strong> /shop/<br><br>
+                                    <em>Special Wholesale &amp; VIP Member Pricing Available!</em>
                                 </div>
                             </div>
 
@@ -2280,30 +2324,31 @@ _Special 15% VIP Discount Applied!_</textarea>
                             <span class="adm-kpi-label">Taxable Turnover</span>
                             <div class="adm-kpi-icon-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></div>
                         </div>
-                        <div class="adm-kpi-val">₹38,96,270</div>
-                        <div class="adm-kpi-bottom"><span class="adm-kpi-subtext">Current Fiscal Month</span></div>
+                        <div class="adm-kpi-val" id="admRepTaxableVal">₹<?= number_format($netRevenueAmount) ?></div>
+                        <div class="adm-kpi-bottom"><span class="adm-kpi-subtext"><?= number_format($liveOrdersCount) ?> verified order<?= $liveOrdersCount === 1 ? '' : 's' ?></span></div>
                     </div>
                     <div class="adm-kpi-card">
                         <div class="adm-kpi-top">
-                            <span class="adm-kpi-label">Total GST Output (5% / 12%)</span>
+                            <span class="adm-kpi-label">Total GST Output</span>
                             <div class="adm-kpi-icon-box green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></div>
                         </div>
-                        <div class="adm-kpi-val">₹2,89,630</div>
-                        <div class="adm-kpi-bottom"><span class="adm-kpi-subtext">CGST: ₹1.44L | SGST: ₹1.44L</span></div>
+                        <div class="adm-kpi-val" id="admRepGstVal">₹<?= number_format($gstCollected) ?></div>
+                        <div class="adm-kpi-bottom"><span class="adm-kpi-subtext" id="admRepCgstSgst">CGST: ₹<?= number_format($gstCollected / 2) ?> | SGST: ₹<?= number_format($gstCollected / 2) ?></span></div>
                     </div>
                     <div class="adm-kpi-card">
                         <div class="adm-kpi-top">
-                            <span class="adm-kpi-label">Integrated Tax (IGST)</span>
+                            <span class="adm-kpi-label">Total Discounts Given</span>
                             <div class="adm-kpi-icon-box blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></div>
                         </div>
-                        <div class="adm-kpi-val">₹1,00,000</div>
-                        <div class="adm-kpi-bottom"><span class="adm-kpi-subtext">Inter-state Consignments</span></div>
+                        <div class="adm-kpi-val" id="admRepDiscountVal">₹<?= number_format($discountGiven) ?></div>
+                        <div class="adm-kpi-bottom"><span class="adm-kpi-subtext">Net Billed Ex-GST + Discount Ledger</span></div>
                     </div>
                 </div>
 
                 <div class="adm-table-card" style="margin-top:16px;">
                     <div class="adm-table-toolbar">
                         <h3 style="font-family:var(--adm-font-serif); font-size:1.05rem; font-weight:800;">HSN Code Wise Tax Breakdown</h3>
+                        <a href="/admin/reports/gst.php" class="adm-btn-secondary dt-btn dt-btn-pale" style="text-decoration:none; margin-right:8px;">Open Full GST Ledger</a>
                         <button class="adm-btn-secondary" onclick="window.exportTableToCSV('orders')">
                             <span>Download Tax Audit CSV</span>
                         </button>
@@ -2313,38 +2358,37 @@ _Special 15% VIP Discount Applied!_</textarea>
                             <thead>
                                 <tr>
                                     <th>HSN Code</th>
-                                    <th>Description</th>
+                                    <th>Order Line Items</th>
                                     <th>GST Rate</th>
                                     <th>Total Quantity</th>
                                     <th>Taxable Value</th>
-                                    <th>Total Tax Amount</th>
+                                    <th>Estimated GST (5%)</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                <tr>
-                                    <td><code>5007</code></td>
-                                    <td>Pure Silk & Handloom Sarees</td>
-                                    <td>5%</td>
-                                    <td>840 pcs</td>
-                                    <td>₹24,50,000</td>
-                                    <td><strong>₹1,22,500</strong></td>
-                                </tr>
-                                <tr>
-                                    <td><code>6204</code></td>
-                                    <td>Kurtis, Sharara Sets & Lehengas</td>
-                                    <td>5% / 12%</td>
-                                    <td>620 pcs</td>
-                                    <td>₹11,46,270</td>
-                                    <td><strong>₹1,17,130</strong></td>
-                                </tr>
-                                <tr>
-                                    <td><code>5208</code></td>
-                                    <td>Cotton Dress Materials & Unstitched Suits</td>
-                                    <td>5%</td>
-                                    <td>390 pcs</td>
-                                    <td>₹3,00,000</td>
-                                    <td><strong>₹15,000</strong></td>
-                                </tr>
+                            <tbody id="admReportsHsnBody">
+                                <?php if (!empty($hsnBreakdown)): ?>
+                                    <?php foreach ($hsnBreakdown as $_hsn): ?>
+                                    <?php
+                                        $_hCode = htmlspecialchars((string)($_hsn['hsn_code'] ?? '5007'), ENT_QUOTES, 'UTF-8');
+                                        $_hLines = (int)($_hsn['line_count'] ?? 0);
+                                        $_hQty = (int)($_hsn['qty'] ?? 0);
+                                        $_hTaxable = (float)($_hsn['taxable_value'] ?? 0);
+                                        $_hTaxAmt = round($_hTaxable * 0.05, 2);
+                                    ?>
+                                    <tr>
+                                        <td><code><?= $_hCode ?></code></td>
+                                        <td><?= $_hLines ?> order item<?= $_hLines === 1 ? '' : 's' ?></td>
+                                        <td>5%</td>
+                                        <td><?= number_format($_hQty) ?> pcs</td>
+                                        <td>₹<?= number_format($_hTaxable) ?></td>
+                                        <td><strong>₹<?= number_format($_hTaxAmt) ?></strong></td>
+                                    </tr>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <tr>
+                                        <td colspan="6" style="text-align:center; padding:28px 16px; color:#64748B;">No itemized HSN tax entries recorded yet.</td>
+                                    </tr>
+                                <?php endif; ?>
                             </tbody>
                         </table>
                     </div>
@@ -2386,7 +2430,7 @@ _Special 15% VIP Discount Applied!_</textarea>
                                 </div>
                                 <div class="adm-form-group">
                                     <label class="adm-form-label">Support Email</label>
-                                    <input type="email" name="support_email" id="admSetEmail" class="adm-form-input" value="<?= htmlspecialchars($admSettings['support_email'] ?? 'support@jaihanumantex.in', ENT_QUOTES, 'UTF-8') ?>">
+                                    <input type="email" name="support_email" id="admSetEmail" class="adm-form-input" value="<?= htmlspecialchars($admSettings['support_email'] ?? 'support@dtbrands.in', ENT_QUOTES, 'UTF-8') ?>">
                                 </div>
                             </div>
                             <button type="submit" id="admSaveStoreSettingsBtn" class="adm-btn-primary" style="margin-top:10px; align-self:flex-start;">
@@ -2430,9 +2474,9 @@ _Special 15% VIP Discount Applied!_</textarea>
                         <p class="adm-page-subtitle">Configure wholesale MOQ volume tiers, reseller commission margins, and festive discount coupons.</p>
                     </div>
                     <div class="adm-page-actions">
-                        <a href="/admin/pricing/discounts.php" class="adm-btn-secondary" style="display:inline-flex; align-items:center; gap:5px;"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg><span>Manage Coupons</span></a>
-                        <button class="adm-btn-secondary" onclick="window.exportCurrentTable('pricing_matrix')" style="display:inline-flex; align-items:center; gap:5px;"><svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg><span>Export Pricing CSV</span></button>
-                        <button class="adm-btn-primary" onclick="window.showToast('Add Price Tier Rule...')">+ Add Tier Rule</button>
+                        <a href="/admin/pricing/discounts.php" class="adm-btn-secondary dt-btn dt-btn-pale" style="display:inline-flex; align-items:center; gap:5px; text-decoration:none;"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg><span>Manage Coupons</span></a>
+                        <button class="adm-btn-secondary dt-btn dt-btn-pale" onclick="window.exportCurrentTable('pricing_matrix')" style="display:inline-flex; align-items:center; gap:5px;"><svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg><span>Export Pricing CSV</span></button>
+                        <a href="/admin/pricing/wholesale.php" class="adm-btn-primary dt-btn dt-btn-gold" style="text-decoration:none;">Configure Wholesale Tiers</a>
                     </div>
                 </div>
 
@@ -2445,27 +2489,31 @@ _Special 15% VIP Discount Applied!_</textarea>
                     <a href="/admin/pricing/discounts.php" class="adm-prod-pill"><span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line></svg>Festive Discounts</span></a>
                 </div>
 
+                <?php
+                    $_activeCoupons = array_values(array_filter($allCoupons, fn($c) => strtolower((string)($c['status'] ?? '')) === 'active'));
+                    $_firstCouponCode = !empty($_activeCoupons[0]['code']) ? (string)$_activeCoupons[0]['code'] : 'None active';
+                ?>
                 <!-- 4 Pricing Summary Cards -->
                 <div class="adm-kpi-grid" style="margin-bottom:20px;">
                     <div class="adm-kpi-card">
                         <div class="adm-kpi-top"><span class="adm-kpi-label">Active Price Tiers</span><div class="adm-kpi-icon-box gold"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg></div></div>
-                        <div class="adm-kpi-val">4 Tiers</div>
-                        <div class="adm-kpi-bottom"><span class="adm-badge gold">B2C, Reseller, Wholesale, Bulk</span></div>
+                        <div class="adm-kpi-val">3 Channels</div>
+                        <div class="adm-kpi-bottom"><span class="adm-badge gold">Retail, Reseller, Wholesale</span></div>
                     </div>
                     <div class="adm-kpi-card">
-                        <div class="adm-kpi-top"><span class="adm-kpi-label">Average Wholesale Margin</span><div class="adm-kpi-icon-box green"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg></div></div>
-                        <div class="adm-kpi-val">34.8%</div>
-                        <div class="adm-kpi-bottom"><span class="adm-kpi-delta up">Healthy B2B Spread</span></div>
+                        <div class="adm-kpi-top"><span class="adm-kpi-label">Average Wholesale Spread</span><div class="adm-kpi-icon-box green"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg></div></div>
+                        <div class="adm-kpi-val" id="admPricingMarginVal"><?= number_format($avgMarginPct, 1) ?>%</div>
+                        <div class="adm-kpi-bottom"><span class="adm-kpi-delta up">Across <?= number_format($totalProductsCount) ?> SKUs</span></div>
                     </div>
                     <div class="adm-kpi-card">
                         <div class="adm-kpi-top"><span class="adm-kpi-label">Active Coupons</span><div class="adm-kpi-icon-box purple"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line></svg></div></div>
-                        <div class="adm-kpi-val">6 Codes</div>
-                        <div class="adm-kpi-bottom"><span class="adm-badge success">FESTIVE2026 Live</span></div>
+                        <div class="adm-kpi-val" id="admPricingCouponsVal"><?= count($_activeCoupons) ?> Codes</div>
+                        <div class="adm-kpi-bottom"><span class="adm-badge success" id="admPricingCouponsBadge"><?= htmlspecialchars($_firstCouponCode, ENT_QUOTES, 'UTF-8') ?></span></div>
                     </div>
                     <div class="adm-kpi-card">
                         <div class="adm-kpi-top"><span class="adm-kpi-label">GST Tax Slabs</span><div class="adm-kpi-icon-box blue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><line x1="9" y1="22" x2="9" y2="22.01"></line><line x1="15" y1="22" x2="15" y2="22.01"></line><line x1="9" y1="6" x2="9" y2="6.01"></line><line x1="15" y1="6" x2="15" y2="6.01"></line><line x1="9" y1="10" x2="9" y2="10.01"></line><line x1="15" y1="10" x2="15" y2="10.01"></line><line x1="9" y1="14" x2="9" y2="14.01"></line><line x1="15" y1="14" x2="15" y2="14.01"></line><line x1="9" y1="18" x2="9" y2="18.01"></line><line x1="15" y1="18" x2="15" y2="18.01"></line></svg></div></div>
                         <div class="adm-kpi-val">5% &amp; 12%</div>
-                        <div class="adm-kpi-bottom"><span class="adm-badge info">HSN 5007 &amp; 6204</span></div>
+                        <div class="adm-kpi-bottom"><span class="adm-badge info">HSN Apparel Ledger</span></div>
                     </div>
                 </div>
 
@@ -2484,7 +2532,7 @@ _Special 15% VIP Discount Applied!_</textarea>
                                     <th>Tier Name</th>
                                     <th>Target Channel</th>
                                     <th>MOQ Requirement</th>
-                                    <th>Discount on MRP</th>
+                                    <th>Channel Pricing Basis</th>
                                     <th>Payment Terms</th>
                                     <th>Status</th>
                                     <th>Action</th>
@@ -2495,37 +2543,37 @@ _Special 15% VIP Discount Applied!_</textarea>
                                     <td><strong>Retail Standard</strong></td>
                                     <td>Direct Consumers (B2C)</td>
                                     <td>1 Piece</td>
-                                    <td>0% – 15% (MRP Base)</td>
+                                    <td>Retail Price Column</td>
                                     <td>Prepaid / COD</td>
                                     <td><span class="adm-badge success">Active</span></td>
-                                    <td><button class="adm-btn-secondary adm-btn-sm" onclick="window.showToast('Edit Tier...')">Edit</button></td>
+                                    <td><a href="/admin/pricing/retail.php" class="adm-btn-secondary adm-btn-sm dt-btn dt-btn-pale" style="text-decoration:none;">Manage</a></td>
                                 </tr>
                                 <tr>
                                     <td><strong>Registered Reseller</strong></td>
-                                    <td>WhatsApp &amp; Instagram Resellers</td>
-                                    <td>1+ Pieces (Zero MOQ)</td>
-                                    <td>20% – 25% Off Retail</td>
-                                    <td>Instant UPI Payout</td>
+                                    <td>WhatsApp &amp; Boutique Resellers</td>
+                                    <td>1+ Pieces</td>
+                                    <td>Reseller Price Column</td>
+                                    <td>UPI / Razorpay / Cashfree</td>
                                     <td><span class="adm-badge success">Active</span></td>
-                                    <td><button class="adm-btn-secondary adm-btn-sm" onclick="window.showToast('Edit Tier...')">Edit</button></td>
+                                    <td><a href="/admin/pricing/reseller.php" class="adm-btn-secondary adm-btn-sm dt-btn dt-btn-pale" style="text-decoration:none;">Manage</a></td>
                                 </tr>
                                 <tr>
-                                    <td><strong>Wholesale Tier 1</strong></td>
+                                    <td><strong>Wholesale B2B</strong></td>
                                     <td>Verified B2B Retailers / Shops</td>
-                                    <td>8+ Pieces per Design</td>
-                                    <td>55% – 62% Off Retail</td>
-                                    <td>Bank RTGS / Net 15</td>
+                                    <td>Product MOQ</td>
+                                    <td>Wholesale Price Column</td>
+                                    <td>Bank RTGS / UPI / Trade Credit</td>
                                     <td><span class="adm-badge gold">Primary B2B</span></td>
-                                    <td><button class="adm-btn-secondary adm-btn-sm" onclick="window.showToast('Edit Tier...')">Edit</button></td>
+                                    <td><a href="/admin/pricing/wholesale.php" class="adm-btn-secondary adm-btn-sm dt-btn dt-btn-pale" style="text-decoration:none;">Manage</a></td>
                                 </tr>
                                 <tr>
-                                    <td><strong>Bulk Mill Lots</strong></td>
-                                    <td>Master Wholesalers / Distributors</td>
-                                    <td>30+ Pieces (Full Bale)</td>
-                                    <td>65% – 70% Off Retail</td>
-                                    <td>Advance Wire Transfer</td>
-                                    <td><span class="adm-badge info">VIP Only</span></td>
-                                    <td><button class="adm-btn-secondary adm-btn-sm" onclick="window.showToast('Edit Tier...')">Edit</button></td>
+                                    <td><strong>Festive &amp; Promo Coupons</strong></td>
+                                    <td>Eligible Cart &amp; Trade Orders</td>
+                                    <td>Minimum Order Rule</td>
+                                    <td>Coupon Discount Rules</td>
+                                    <td>Instant Checkout Validation</td>
+                                    <td><span class="adm-badge info"><?= count($_activeCoupons) ?> Active</span></td>
+                                    <td><a href="/admin/pricing/discounts.php" class="adm-btn-secondary adm-btn-sm dt-btn dt-btn-pale" style="text-decoration:none;">Manage</a></td>
                                 </tr>
                             </tbody>
                         </table>
@@ -2541,21 +2589,21 @@ _Special 15% VIP Discount Applied!_</textarea>
                     <div class="adm-page-title-group">
                         <h1 class="adm-page-title">
                             <span>Customer Reviews &amp; Social Proof</span>
-                            <span class="adm-badge gold" style="display:inline-flex; align-items:center; gap:4px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><span>4.9 Rating</span></span>
+                            <span class="adm-badge gold" id="admRevTabRatingBadge" style="display:inline-flex; align-items:center; gap:4px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><span><?= number_format((float)($reviewCounts['avg'] ?? 0), 1) ?> Rating</span></span>
                         </h1>
                         <p class="adm-page-subtitle">Moderate customer reviews, pin verified photo reviews to product pages, and respond to inquiries.</p>
                     </div>
                     <div class="adm-page-actions">
-                        <a href="/admin/reviews/pending.php" class="adm-btn-secondary" style="display:inline-flex; align-items:center; gap:5px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg><span>Pending Moderation (2)</span></a>
-                        <button class="adm-btn-secondary" onclick="window.exportCurrentTable('customer_reviews')" style="display:inline-flex; align-items:center; gap:5px;"><svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg><span>Export Reviews</span></button>
+                        <a href="/admin/reviews/pending.php" id="admRevTabPendingLink" class="adm-btn-secondary dt-btn dt-btn-pale" style="display:inline-flex; align-items:center; gap:5px; text-decoration:none;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg><span>Pending Moderation (<?= (int)($reviewCounts['pending'] ?? 0) ?>)</span></a>
+                        <button class="adm-btn-secondary dt-btn dt-btn-pale" onclick="window.exportCurrentTable('customer_reviews')" style="display:inline-flex; align-items:center; gap:5px;"><svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg><span>Export Reviews</span></button>
                     </div>
                 </div>
 
                 <div class="adm-prod-subnav-strip">
-                    <a href="/admin/reviews/" class="adm-prod-pill active"><span><svg viewBox="0 0 24 24" width="13" height="13" fill="#D4AF37" stroke="#8A681F" stroke-width="2" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>All Reviews (342)</span></a>
-                    <a href="/admin/reviews/pending.php" class="adm-prod-pill"><span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>Pending (2)</span></a>
-                    <a href="/admin/reviews/approved.php" class="adm-prod-pill"><span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><polyline points="20 6 9 17 4 12"></polyline></svg>Approved (338)</span></a>
-                    <a href="/admin/reviews/rejected.php" class="adm-prod-pill"><span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>Rejected (2)</span></a>
+                    <a href="/admin/reviews/" id="admRevSubAll" class="adm-prod-pill active"><span><svg viewBox="0 0 24 24" width="13" height="13" fill="#D4AF37" stroke="#8A681F" stroke-width="2" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>All Reviews (<?= (int)($reviewCounts['total'] ?? 0) ?>)</span></a>
+                    <a href="/admin/reviews/pending.php" id="admRevSubPending" class="adm-prod-pill"><span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>Pending (<?= (int)($reviewCounts['pending'] ?? 0) ?>)</span></a>
+                    <a href="/admin/reviews/approved.php" id="admRevSubApproved" class="adm-prod-pill"><span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><polyline points="20 6 9 17 4 12"></polyline></svg>Approved (<?= (int)($reviewCounts['approved'] ?? 0) ?>)</span></a>
+                    <a href="/admin/reviews/rejected.php" id="admRevSubRejected" class="adm-prod-pill"><span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>Rejected (<?= (int)($reviewCounts['rejected'] ?? 0) ?>)</span></a>
                 </div>
 
                 <div class="adm-table-card">
@@ -2572,15 +2620,16 @@ _Special 15% VIP Discount Applied!_</textarea>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody id="admReviewsTabBody">
                                 <?php if (!empty($allReviews)): ?>
                                     <?php foreach ($allReviews as $rev): ?>
                                     <?php
+                                        $revId = (int)($rev['id'] ?? 0);
                                         $rCust = htmlspecialchars($rev['customer_name'] ?: 'Verified Customer');
                                         $rProd = htmlspecialchars($rev['product_title'] ?: ('Product #' . $rev['product_id']));
                                         $rSku = htmlspecialchars($rev['product_sku'] ?: '-');
                                         $rRating = number_format((float)($rev['rating'] ?? 5), 1);
-                                        $rText = htmlspecialchars($rev['review_text'] ?: 'Authentic luxury handloom weave with fine craftsmanship.');
+                                        $rText = htmlspecialchars($rev['review_text'] ?: '');
                                         $rDate = !empty($rev['created_at']) ? date('d M Y, h:i A', strtotime($rev['created_at'])) : 'Recent';
                                         $rStatus = strtolower($rev['status'] ?? 'approved');
                                     ?>
@@ -2593,12 +2642,12 @@ _Special 15% VIP Discount Applied!_</textarea>
                                         <td><span class="adm-badge <?= ($rStatus === 'approved' ? 'success' : ($rStatus === 'pending' ? 'warning' : 'danger')) ?>"><?= ucfirst($rStatus) ?></span></td>
                                         <td>
                                             <div class="adm-action-btn-group">
-                                                <button type="button" class="adm-action-btn dt-btn dt-btn-pale" title="Approve Review" onclick="window.showToast('Review approved successfully!')">
+                                                <button type="button" class="adm-action-btn dt-btn dt-btn-pale" title="Approve Review" onclick="window.moderateTabReview(<?= $revId ?>, 'approved', this)">
                                                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
                                                 </button>
-                                                <button type="button" class="adm-action-btn wa dt-btn dt-btn-emerald" title="WhatsApp Customer" onclick="window.showToast('WhatsApp appreciation queued!')">
-                                                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                                                </button>
+                                                <a href="/admin/reviews/view.php?id=<?= $revId ?>" class="adm-action-btn dt-btn dt-btn-pale" title="View Review Details" style="text-decoration:none;">
+                                                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                                </a>
                                             </div>
                                         </td>
                                     </tr>
@@ -2705,13 +2754,13 @@ _Special 15% VIP Discount Applied!_</textarea>
                     <div class="adm-page-title-group">
                         <h1 class="adm-page-title">
                             <span>Shipping Logistics &amp; Courier Manifests</span>
-                            <span class="adm-badge gold">19,000+ Pincodes</span>
+                            <span class="adm-badge gold" id="admShippingTabCount"><?= count($shippingOrders) ?> Shipments</span>
                         </h1>
-                        <p class="adm-page-subtitle">Manage Delhivery, BlueDart &amp; TCI Freight logistics integrations and dispatch manifests.</p>
+                        <p class="adm-page-subtitle">Manage Delhivery, BlueDart &amp; VRL logistics dispatches and AWB tracking.</p>
                     </div>
                     <div class="adm-page-actions">
-                        <a href="/admin/shipping/tracking.php" class="adm-btn-secondary" style="display:inline-flex; align-items:center; gap:5px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><span>Live Tracking</span></a>
-                        <button class="adm-btn-primary" onclick="window.showToast('Generate Shipping Manifest...')">+ Create Manifest</button>
+                        <a href="/admin/shipping/tracking.php" class="adm-btn-secondary dt-btn dt-btn-pale" style="display:inline-flex; align-items:center; gap:5px; text-decoration:none;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><span>Live Tracking</span></a>
+                        <a href="/admin/shipping/labels.php" class="adm-btn-primary dt-btn dt-btn-gold" style="text-decoration:none;">Shipping Labels &amp; Manifests</a>
                     </div>
                 </div>
 
@@ -2731,30 +2780,31 @@ _Special 15% VIP Discount Applied!_</textarea>
                                     <th>Order ID</th>
                                     <th>Courier Partner</th>
                                     <th>Destination</th>
-                                    <th>Weight</th>
+                                    <th>Channel</th>
                                     <th>Status</th>
                                     <th>Action</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody id="admShippingTabBody">
                                 <?php if (!empty($shippingOrders)): ?>
                                     <?php foreach ($shippingOrders as $shp): ?>
                                     <?php
-                                        $sAwb = htmlspecialchars($shp['awb_number'] ?: ('AWB-PND-' . $shp['id']));
+                                        $sAwb = htmlspecialchars($shp['awb_number'] ?: 'Pending AWB');
                                         $sOrder = htmlspecialchars($shp['order_number'] ?: ('ORD-' . $shp['id']));
-                                        $sCourier = htmlspecialchars($shp['courier_partner'] ?: 'Delhivery Express');
-                                        $sDest = htmlspecialchars(trim(($shp['shipping_city'] ?? '') . ', ' . ($shp['shipping_state'] ?? ''), ', ') ?: 'Surat, Gujarat');
+                                        $sCourier = htmlspecialchars($shp['courier_partner'] ?: 'Unassigned');
+                                        $sDest = htmlspecialchars(trim(($shp['shipping_city'] ?? '') . ', ' . ($shp['shipping_state'] ?? ''), ', ') ?: '—');
                                         if (!empty($shp['shipping_pincode'])) $sDest .= ' (' . htmlspecialchars($shp['shipping_pincode']) . ')';
+                                        $sChan = htmlspecialchars(ucfirst((string)($shp['channel'] ?? 'Retail')));
                                         $sStatus = ucfirst($shp['fulfillment_status'] ?? ($shp['order_status'] ?? 'Processing'));
                                     ?>
                                     <tr>
                                         <td><code><?= $sAwb ?></code></td>
-                                        <td><strong><?= $sOrder ?></strong></td>
+                                        <td><strong><a href="/admin/orders/view.php?id=<?= urlencode($sOrder) ?>" style="color:#8A681F; text-decoration:none;"><?= $sOrder ?></a></strong></td>
                                         <td><?= $sCourier ?></td>
                                         <td><?= $sDest ?></td>
-                                        <td>1.2 kg</td>
+                                        <td><?= $sChan ?></td>
                                         <td><span class="adm-badge <?= ($sStatus === 'Delivered' ? 'success' : ($sStatus === 'Dispatched' || $sStatus === 'Shipped' ? 'info' : 'gold')) ?>"><?= $sStatus ?></span></td>
-                                        <td><button type="button" class="adm-btn-secondary adm-btn-sm" onclick="window.sendOrderWhatsApp('<?= $sOrder ?>')">Track</button></td>
+                                        <td><button type="button" class="adm-btn-secondary adm-btn-sm dt-btn dt-btn-pale" onclick="window.sendOrderWhatsApp('<?= $sOrder ?>')">WhatsApp Track</button></td>
                                     </tr>
                                     <?php endforeach; ?>
                                 <?php else: ?>
@@ -2879,23 +2929,35 @@ _Special 15% VIP Discount Applied!_</textarea>
                                     <th>Status</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                <tr>
-                                    <td><code style="font-weight:800; color:#8A681F; font-size:0.9rem;">FESTIVE2026</code></td>
-                                    <td>15% Off (Max ₹1,500)</td>
-                                    <td>₹2,999</td>
-                                    <td>Silk Sarees &amp; Kurtis</td>
-                                    <td>148 times</td>
-                                    <td><span class="adm-badge success">Active</span></td>
-                                </tr>
-                                <tr>
-                                    <td><code style="font-weight:800; color:#8A681F; font-size:0.9rem;">B2BVIPBULK</code></td>
-                                    <td>Flat ₹3,000 Off</td>
-                                    <td>₹25,000</td>
-                                    <td>Wholesale Catalog Lots</td>
-                                    <td>42 times</td>
-                                    <td><span class="adm-badge gold">VIP B2B</span></td>
-                                </tr>
+                            <tbody id="admMarketingTabBody">
+                                <?php if (!empty($allCoupons)): ?>
+                                    <?php foreach ($allCoupons as $_cp): ?>
+                                    <?php
+                                        $_cpCode = htmlspecialchars((string)($_cp['code'] ?? ''), ENT_QUOTES, 'UTF-8');
+                                        $_cpType = strtolower((string)($_cp['discount_type'] ?? 'percentage'));
+                                        $_cpVal = (float)($_cp['discount_value'] ?? 0);
+                                        $_cpDisc = $_cpType === 'percentage'
+                                            ? number_format($_cpVal, 0) . '% Off'
+                                            : 'Flat ₹' . number_format($_cpVal, 0) . ' Off';
+                                        $_cpMin = '₹' . number_format((float)($_cp['min_order_amount'] ?? 0));
+                                        $_cpCat = htmlspecialchars(ucfirst((string)($_cp['channel'] ?? $_cp['target_channel'] ?? 'All Channels')), ENT_QUOTES, 'UTF-8');
+                                        $_cpUsed = (int)($_cp['used_count'] ?? 0);
+                                        $_cpSt = strtolower((string)($_cp['status'] ?? 'active'));
+                                    ?>
+                                    <tr>
+                                        <td><code style="font-weight:800; color:#8A681F; font-size:0.9rem;"><?= $_cpCode ?></code></td>
+                                        <td><?= $_cpDisc ?></td>
+                                        <td><?= $_cpMin ?></td>
+                                        <td><?= $_cpCat ?></td>
+                                        <td><?= $_cpUsed ?> use<?= $_cpUsed === 1 ? '' : 's' ?></td>
+                                        <td><span class="adm-badge <?= $_cpSt === 'active' ? 'success' : 'warning' ?>"><?= ucfirst($_cpSt) ?></span></td>
+                                    </tr>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <tr>
+                                        <td colspan="6" style="text-align:center; padding:28px 16px; color:#64748B;">No promotional coupons created yet.</td>
+                                    </tr>
+                                <?php endif; ?>
                             </tbody>
                         </table>
                     </div>
@@ -2914,7 +2976,7 @@ _Special 15% VIP Discount Applied!_</textarea>
                         <p class="adm-page-subtitle">Manage homepage hero announcements, brand story, contact address, and legal policies.</p>
                     </div>
                     <div class="adm-page-actions">
-                        <a href="/admin/cms/homepage.php" class="adm-btn-primary" style="display:inline-flex; align-items:center; gap:5px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg><span>Edit Homepage Content</span></a>
+                        <a href="/admin/cms/homepage.php" class="adm-btn-primary dt-btn dt-btn-gold" style="display:inline-flex; align-items:center; gap:5px; text-decoration:none;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg><span>Edit Homepage Content</span></a>
                     </div>
                 </div>
 
@@ -2932,25 +2994,32 @@ _Special 15% VIP Discount Applied!_</textarea>
                                 <tr>
                                     <th>Page Title</th>
                                     <th>URL Route</th>
-                                    <th>Last Updated</th>
+                                    <th>Management Source</th>
                                     <th>Status</th>
                                     <th>Action</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody id="admCmsTabBody">
                                 <tr>
                                     <td><strong>Homepage &amp; Hero Sliders</strong></td>
-                                    <td><code>/index.php</code></td>
-                                    <td>Today, 02:00 PM</td>
+                                    <td><code>/</code></td>
+                                    <td>CMS Database Settings &amp; Banners</td>
                                     <td><span class="adm-badge success">Live</span></td>
-                                    <td><a href="/admin/cms/homepage.php" class="adm-btn-secondary adm-btn-sm">Edit</a></td>
+                                    <td><a href="/admin/cms/homepage.php" class="adm-btn-secondary adm-btn-sm dt-btn dt-btn-pale" style="text-decoration:none;">Edit</a></td>
                                 </tr>
                                 <tr>
                                     <td><strong>About Heritage &amp; Weaving Mills</strong></td>
-                                    <td><code>/Frontend/Home/about.php</code></td>
-                                    <td>12 Aug 2026</td>
+                                    <td><code>/about-us</code></td>
+                                    <td>CMS Brand Story Record</td>
                                     <td><span class="adm-badge success">Live</span></td>
-                                    <td><a href="/admin/cms/about.php" class="adm-btn-secondary adm-btn-sm">Edit</a></td>
+                                    <td><a href="/admin/cms/about.php" class="adm-btn-secondary adm-btn-sm dt-btn dt-btn-pale" style="text-decoration:none;">Edit</a></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Contact &amp; Wholesale Mill Office</strong></td>
+                                    <td><code>/contact</code></td>
+                                    <td>CMS Contact &amp; WhatsApp Record</td>
+                                    <td><span class="adm-badge success">Live</span></td>
+                                    <td><a href="/admin/cms/contact.php" class="adm-btn-secondary adm-btn-sm dt-btn dt-btn-pale" style="text-decoration:none;">Edit</a></td>
                                 </tr>
                             </tbody>
                         </table>
@@ -2966,12 +3035,12 @@ _Special 15% VIP Discount Applied!_</textarea>
                     <div class="adm-page-title-group">
                         <h1 class="adm-page-title">
                             <span>Media Library &amp; High-Res Assets</span>
-                            <span class="adm-badge gold">480 Photos</span>
+                            <span class="adm-badge gold" id="admMediaTabBadge"><?= $mediaFilesCount > 0 ? number_format($mediaFilesCount) . ' Vault Files' : number_format($totalProductsCount) . ' Catalog Assets' ?></span>
                         </h1>
                         <p class="adm-page-subtitle">Centralized media asset vault with WebP compression and instant CDN delivery.</p>
                     </div>
                     <div class="adm-page-actions">
-                        <a href="/admin/media/upload.php" class="adm-btn-primary" style="display:inline-flex; align-items:center; gap:5px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg><span>Upload New Media</span></a>
+                        <a href="/admin/media/upload.php" class="adm-btn-primary dt-btn dt-btn-gold" style="display:inline-flex; align-items:center; gap:5px; text-decoration:none;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg><span>Upload New Media</span></a>
                     </div>
                 </div>
 
@@ -2981,23 +3050,15 @@ _Special 15% VIP Discount Applied!_</textarea>
                     <a href="/admin/media/gallery.php" class="adm-prod-pill"><span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>Gallery Folders</span></a>
                 </div>
 
-                <div class="dt-media-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:14px;">
-                    <div class="adm-card" style="padding:8px; text-align:center;">
-                        <img src="/assets/images/product1.png" style="width:100%; height:110px; object-fit:cover; border-radius:6px;">
-                        <div style="font-size:0.7rem; font-weight:700; margin-top:6px;">product1.png</div>
-                    </div>
-                    <div class="adm-card" style="padding:8px; text-align:center;">
-                        <img src="/assets/images/product2.png" style="width:100%; height:110px; object-fit:cover; border-radius:6px;">
-                        <div style="font-size:0.7rem; font-weight:700; margin-top:6px;">product2.png</div>
-                    </div>
-                    <div class="adm-card" style="padding:8px; text-align:center;">
-                        <img src="/assets/images/product3.png" style="width:100%; height:110px; object-fit:cover; border-radius:6px;">
-                        <div style="font-size:0.7rem; font-weight:700; margin-top:6px;">product3.png</div>
-                    </div>
-                    <div class="adm-card" style="padding:8px; text-align:center;">
-                        <img src="/assets/images/product4.png" style="width:100%; height:110px; object-fit:cover; border-radius:6px;">
-                        <div style="font-size:0.7rem; font-weight:700; margin-top:6px;">product4.png</div>
-                    </div>
+                <div class="dt-media-grid" id="admMediaTabGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:14px;">
+                    <?php foreach (array_slice($allProducts, 0, 8) as $_mp): ?>
+                        <?php $_mImg = htmlspecialchars((string)($_mp['primary_image'] ?: '/assets/images/no-image.svg'), ENT_QUOTES, 'UTF-8'); ?>
+                        <?php $_mTitle = htmlspecialchars((string)($_mp['sku'] ?: $_mp['title'] ?: 'Asset'), ENT_QUOTES, 'UTF-8'); ?>
+                        <div class="adm-card" style="padding:8px; text-align:center;">
+                            <img src="<?= $_mImg ?>" onerror="this.src='/assets/images/product1.png';" style="width:100%; height:110px; object-fit:cover; border-radius:6px;" alt="<?= $_mTitle ?>">
+                            <div style="font-size:0.7rem; font-weight:700; margin-top:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><?= $_mTitle ?></div>
+                        </div>
+                    <?php endforeach; ?>
                 </div>
             </section>
 
@@ -3025,28 +3086,35 @@ _Special 15% VIP Discount Applied!_</textarea>
                         <table class="adm-table">
                             <thead>
                                 <tr>
-                                    <th>Trigger Event</th>
+                                    <th>Template / Event</th>
                                     <th>Notification Channel</th>
-                                    <th>Recipients</th>
+                                    <th>Subject / Slug</th>
                                     <th>Status</th>
                                     <th>Action</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                <tr>
-                                    <td><strong>New Order Received</strong></td>
-                                    <td>WhatsApp + Admin Audio Chime</td>
-                                    <td>Admin &amp; Customer</td>
-                                    <td><span class="adm-badge success">Active</span></td>
-                                    <td><button class="adm-btn-secondary adm-btn-sm" onclick="window.showToast('Template editor...')">Edit</button></td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Consignment Dispatched (AWB)</strong></td>
-                                    <td>WhatsApp Automated Tracking Link</td>
-                                    <td>Buyer Phone</td>
-                                    <td><span class="adm-badge success">Active</span></td>
-                                    <td><button class="adm-btn-secondary adm-btn-sm" onclick="window.showToast('Template editor...')">Edit</button></td>
-                                </tr>
+                            <tbody id="admNotifTabBody">
+                                <?php if (!empty($notifTemplatesList)): ?>
+                                    <?php foreach ($notifTemplatesList as $_nt): ?>
+                                    <?php
+                                        $_ntName = htmlspecialchars((string)($_nt['name'] ?? $_nt['slug'] ?? 'Template'), ENT_QUOTES, 'UTF-8');
+                                        $_ntChan = htmlspecialchars(strtoupper((string)($_nt['channel'] ?? 'EMAIL')), ENT_QUOTES, 'UTF-8');
+                                        $_ntSub = htmlspecialchars((string)($_nt['subject'] ?? $_nt['slug'] ?? '—'), ENT_QUOTES, 'UTF-8');
+                                        $_ntActive = !isset($_nt['is_active']) || (int)$_nt['is_active'] === 1;
+                                    ?>
+                                    <tr>
+                                        <td><strong><?= $_ntName ?></strong></td>
+                                        <td><?= $_ntChan ?></td>
+                                        <td><?= $_ntSub ?></td>
+                                        <td><span class="adm-badge <?= $_ntActive ? 'success' : 'warning' ?>"><?= $_ntActive ? 'Active' : 'Paused' ?></span></td>
+                                        <td><a href="/admin/notifications/templates.php" class="adm-btn-secondary adm-btn-sm dt-btn dt-btn-pale" style="text-decoration:none;">Configure</a></td>
+                                    </tr>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <tr>
+                                        <td colspan="5" style="text-align:center; padding:28px 16px; color:#64748B;">No notification templates saved yet. <a href="/admin/notifications/templates.php" style="color:#8A681F; font-weight:700;">Open Template Studio</a></td>
+                                    </tr>
+                                <?php endif; ?>
                             </tbody>
                         </table>
                     </div>
@@ -3065,7 +3133,7 @@ _Special 15% VIP Discount Applied!_</textarea>
                         <p class="adm-page-subtitle">Manage staff access permissions for catalog management, order processing, and accounting.</p>
                     </div>
                     <div class="adm-page-actions">
-                        <a href="/admin/users/admins.php" class="adm-btn-primary">+ Add Staff Member</a>
+                        <a href="/admin/users/admins.php" class="adm-btn-primary dt-btn dt-btn-gold" style="text-decoration:none;">+ Manage Admin Roster</a>
                     </div>
                 </div>
 
@@ -3081,27 +3149,35 @@ _Special 15% VIP Discount Applied!_</textarea>
                             <thead>
                                 <tr>
                                     <th>Staff Name</th>
-                                    <th>Email / Phone</th>
+                                    <th>Email</th>
                                     <th>Role</th>
                                     <th>Last Login</th>
                                     <th>Status</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                <tr>
-                                    <td><strong>Gautam Sethi</strong></td>
-                                    <td>gautam@jaihanumantex.in</td>
-                                    <td><span class="adm-badge gold">Super Admin</span></td>
-                                    <td>Active Now</td>
-                                    <td><span class="adm-badge success">Active</span></td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Surat Catalog Team</strong></td>
-                                    <td>catalog@jaihanumantex.in</td>
-                                    <td><span class="adm-badge info">Catalog Manager</span></td>
-                                    <td>Today, 11:15 AM</td>
-                                    <td><span class="adm-badge success">Active</span></td>
-                                </tr>
+                            <tbody id="admUsersTabBody">
+                                <?php if (!empty($allAdminUsers)): ?>
+                                    <?php foreach ($allAdminUsers as $_au): ?>
+                                    <?php
+                                        $_auName = htmlspecialchars((string)($_au['name'] ?? 'Admin'), ENT_QUOTES, 'UTF-8');
+                                        $_auEmail = htmlspecialchars((string)($_au['email'] ?? ''), ENT_QUOTES, 'UTF-8');
+                                        $_auRole = htmlspecialchars(ucwords(str_replace('_', ' ', (string)($_au['role'] ?? 'admin'))), ENT_QUOTES, 'UTF-8');
+                                        $_auLogin = !empty($_au['last_login']) ? date('d M Y, h:i A', strtotime((string)$_au['last_login'])) : 'Never';
+                                        $_auStatus = strtolower((string)($_au['status'] ?? 'active'));
+                                    ?>
+                                    <tr>
+                                        <td><strong><?= $_auName ?></strong></td>
+                                        <td><?= $_auEmail ?></td>
+                                        <td><span class="adm-badge gold"><?= $_auRole ?></span></td>
+                                        <td><?= $_auLogin ?></td>
+                                        <td><span class="adm-badge <?= $_auStatus === 'active' ? 'success' : 'warning' ?>"><?= ucfirst($_auStatus) ?></span></td>
+                                    </tr>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <tr>
+                                        <td colspan="5" style="text-align:center; padding:28px 16px; color:#64748B;">No administrator records found.</td>
+                                    </tr>
+                                <?php endif; ?>
                             </tbody>
                         </table>
                     </div>

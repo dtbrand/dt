@@ -15,27 +15,11 @@
             }
 
             const orders = (window.DT_ORDERS && window.DT_ORDERS.orders) ? window.DT_ORDERS.orders : [];
-            const order = orders.find(o => o.id === orderId) || {
-                id: orderId,
-                customer: 'Valued Client',
-                customer_type: 'Wholesale B2B',
-                phone: '+91 70463 63528',
-                email: 'client@dtbrands.in',
-                date: '21 Aug 2026 • 11:20 AM',
-                items: [{ name: 'Surat Handloom Silk Lot', sku: 'LOT-101', variant: 'Standard', qty: 10, price: 3490, img: '' }],
-                item_count: 10,
-                amount: 34900,
-                payment_method: 'Bank Wire / RTGS',
-                payment_status: 'paid',
-                payment_ref: 'UTR-' + Date.now().toString().slice(-8),
-                carrier: 'VRL Logistics',
-                tracking_id: 'VRL-' + orderId.replace('DTB-', ''),
-                status: 'shipped',
-                address: {
-                    billing: 'Textile Market, Ring Road, Surat, Gujarat - 395002',
-                    shipping: 'Godown 12, Transport Nagar, Surat, Gujarat - 395010'
-                }
-            };
+            const order = orders.find(o => o.id === orderId || o.order_number === orderId);
+            if (!order) {
+                window.location.href = '/admin/orders/view.php?id=' + encodeURIComponent(orderId);
+                return;
+            }
 
             // Populate Drawer fields
             const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
@@ -326,12 +310,12 @@
                     <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
                         <div style="display:flex; align-items:center; gap:8px;">
                             <div style="width:26px; height:26px; border-radius:50%; background:#FAF5E8; border:1px solid #D4AF37; color:#8A681F; font-weight:800; font-size:10px; display:flex; align-items:center; justify-content:center;">
-                                GS
+                                ${((window.DT_ADMIN_USER && window.DT_ADMIN_USER.name) ? window.DT_ADMIN_USER.name.slice(0, 2).toUpperCase() : 'AD')}
                             </div>
                             <div>
                                 <div style="display:flex; align-items:center; gap:6px;">
-                                    <span style="font-weight:800; font-size:12px; color:#181512;">Gautam Sethi</span>
-                                    <span style="font-size:9.5px; font-weight:700; color:#64748B; background:#FFFFFF; border:1px solid #E2DFD7; padding:1px 5px; border-radius:3px;">Super Admin</span>
+                                    <span style="font-weight:800; font-size:12px; color:#181512;">${((window.DT_ADMIN_USER && window.DT_ADMIN_USER.name) || 'DT Brand Admin')}</span>
+                                    <span style="font-size:9.5px; font-weight:700; color:#64748B; background:#FFFFFF; border:1px solid #E2DFD7; padding:1px 5px; border-radius:3px;">${((window.DT_ADMIN_USER && window.DT_ADMIN_USER.role) || 'Admin').replace(/_/g, ' ')}</span>
                                 </div>
                             </div>
                         </div>

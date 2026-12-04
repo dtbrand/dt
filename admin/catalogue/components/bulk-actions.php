@@ -13,9 +13,9 @@
             <span>Quick Bulk Batch Controller: Select items to batch activate, feature, or reassign parent hierarchy.</span>
         </div>
         <div style="display:flex; gap:6px;">
-            <button type="button" class="dt-btn-action-sm pale-gold" onclick="if(window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Selected items marked as Featured')">Bulk Feature</button>
-            <button type="button" class="dt-btn-action-sm pale-gold" onclick="if(window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Selected items activated')">Bulk Activate</button>
-            <button type="button" class="dt-btn-action-sm danger" onclick="if(window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Selected items moved to trash')">Bulk Trash</button>
+            <button type="button" class="dt-btn-action-sm pale-gold" onclick="if(window.DT_CATALOGUE && window.DT_CATALOGUE.applyBulkAction) { window.DT_CATALOGUE.applyBulkAction('feature'); } else if (document.getElementById('bulkActionSelect')) { document.getElementById('bulkActionSelect').value='feature'; window.DT_CATALOGUE.executeBulkAction(); }">Bulk Feature</button>
+            <button type="button" class="dt-btn-action-sm pale-gold" onclick="if(window.DT_CATALOGUE && window.DT_CATALOGUE.applyBulkAction) { window.DT_CATALOGUE.applyBulkAction('activate'); } else if (document.getElementById('bulkActionSelect')) { document.getElementById('bulkActionSelect').value='activate'; window.DT_CATALOGUE.executeBulkAction(); }">Bulk Activate</button>
+            <button type="button" class="dt-btn-action-sm danger" onclick="if(window.DT_CATALOGUE && window.DT_CATALOGUE.applyBulkAction) { window.DT_CATALOGUE.applyBulkAction('delete'); } else if (document.getElementById('bulkActionSelect')) { document.getElementById('bulkActionSelect').value='delete'; window.DT_CATALOGUE.executeBulkAction(); }">Bulk Remove</button>
         </div>
     </div>
 </div>

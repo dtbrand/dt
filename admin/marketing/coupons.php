@@ -42,18 +42,7 @@ if ($pdo !== null && !Database::isMockMode()) {
     } catch (\Exception $e) {}
 }
 
-if (empty($coupons)) {
-    $coupons = [
-        ['id' => 1, 'code' => 'FESTIVE25', 'title' => 'Festive Silk Promo', 'discount_type' => 'percentage', 'discount_value' => 25.00, 'min_order_value' => 1999.00, 'max_discount' => 1500.00, 'usage_limit' => 500, 'used_count' => 148, 'channel' => 'all', 'status' => 'active', 'starts_at' => '2026-01-01', 'expires_at' => '2026-12-31'],
-        ['id' => 2, 'code' => 'VIPRESELLER', 'title' => 'VIP Dropship Boost', 'discount_type' => 'percentage', 'discount_value' => 15.00, 'min_order_value' => 3000.00, 'max_discount' => 2000.00, 'usage_limit' => 200, 'used_count' => 88, 'channel' => 'reseller', 'status' => 'active', 'starts_at' => '2026-01-01', 'expires_at' => '2026-12-31'],
-        ['id' => 3, 'code' => 'B2BWHOLESALE', 'title' => 'Wholesale Depot Incentive', 'discount_type' => 'flat', 'discount_value' => 1000.00, 'min_order_value' => 15000.00, 'max_discount' => 1000.00, 'usage_limit' => 100, 'used_count' => 32, 'channel' => 'wholesaler', 'status' => 'active', 'starts_at' => '2026-01-01', 'expires_at' => '2026-12-31'],
-        ['id' => 4, 'code' => 'BOUTIQUE10', 'title' => 'Retailer Launch Voucher', 'discount_type' => 'percentage', 'discount_value' => 10.00, 'min_order_value' => 5000.00, 'max_discount' => 1500.00, 'usage_limit' => 300, 'used_count' => 64, 'channel' => 'retailer', 'status' => 'active', 'starts_at' => '2026-01-01', 'expires_at' => '2026-12-31'],
-        ['id' => 5, 'code' => 'SUMMEREXPIRED', 'title' => 'Summer Clearance', 'discount_type' => 'flat', 'discount_value' => 300.00, 'min_order_value' => 1500.00, 'max_discount' => 300.00, 'usage_limit' => 100, 'used_count' => 100, 'channel' => 'all', 'status' => 'expired', 'starts_at' => '2025-06-01', 'expires_at' => '2025-08-31']
-    ];
-    $activeCount = 4;
-    $expiredCount = 1;
-    $totalRedemptions = 432;
-}
+// Honest empty state when coupons table has 0 rows — never fabricate fallback vouchers.
 
 $rupeeSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px; display:inline-block;"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg>';
 ?>

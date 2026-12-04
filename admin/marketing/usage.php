@@ -26,13 +26,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
         } catch (\Throwable $e) {}
     }
 
-    if (empty($usages)) {
-        $usages = [
-            ['id' => 1, 'coupon_code' => 'FESTIVE25', 'order_number' => 'DT-ORD-90281', 'customer_name' => 'Meera Ben', 'customer_phone' => '9825100000', 'order_subtotal' => 4500.00, 'discount_amount' => 1125.00, 'channel' => 'customer', 'created_at' => '2026-09-10 14:20:00'],
-            ['id' => 2, 'coupon_code' => 'VIPRESELLER', 'order_number' => 'DT-ORD-90280', 'customer_name' => 'Pooja Fashion Hub', 'customer_phone' => '917046363528', 'order_subtotal' => 8900.00, 'discount_amount' => 1335.00, 'channel' => 'reseller', 'created_at' => '2026-09-09 11:15:00'],
-            ['id' => 3, 'coupon_code' => 'B2BWHOLESALE', 'order_number' => 'DT-ORD-90278', 'customer_name' => 'Surat Saree Depot', 'customer_phone' => '9825000000', 'order_subtotal' => 35000.00, 'discount_amount' => 1000.00, 'channel' => 'wholesaler', 'created_at' => '2026-09-08 17:45:00'],
-        ];
-    }
+    // Honest empty CSV export when coupon_usages is empty — never fabricate redemptions.
 
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="coupon_usage_ledger_' . date('Ymd_His') . '.csv"');
@@ -85,16 +79,7 @@ if ($pdo !== null && !Database::isMockMode()) {
     } catch (\Throwable $e) {}
 }
 
-if (empty($usages)) {
-    $usages = [
-        ['id' => 1, 'coupon_code' => 'FESTIVE25', 'order_number' => 'DT-ORD-90281', 'customer_name' => 'Meera Ben', 'customer_phone' => '9825100000', 'order_subtotal' => 4500.00, 'discount_amount' => 1125.00, 'channel' => 'customer', 'created_at' => '2026-09-10 14:20:00'],
-        ['id' => 2, 'coupon_code' => 'VIPRESELLER', 'order_number' => 'DT-ORD-90280', 'customer_name' => 'Pooja Fashion Hub', 'customer_phone' => '917046363528', 'order_subtotal' => 8900.00, 'discount_amount' => 1335.00, 'channel' => 'reseller', 'created_at' => '2026-09-09 11:15:00'],
-        ['id' => 3, 'coupon_code' => 'B2BWHOLESALE', 'order_number' => 'DT-ORD-90278', 'customer_name' => 'Surat Saree Depot', 'customer_phone' => '9825000000', 'order_subtotal' => 35000.00, 'discount_amount' => 1000.00, 'channel' => 'wholesaler', 'created_at' => '2026-09-08 17:45:00'],
-        ['id' => 4, 'coupon_code' => 'BOUTIQUE10', 'order_number' => 'DT-ORD-90275', 'customer_name' => 'Aarti Boutique', 'customer_phone' => '9898000000', 'order_subtotal' => 12500.00, 'discount_amount' => 1250.00, 'channel' => 'retailer', 'created_at' => '2026-09-07 15:30:00']
-    ];
-    $totalRedemptions = 4;
-    $totalSavingsDisbursed = 4710.00;
-}
+// Honest empty state when coupon_usages has 0 rows — never fabricate redemptions.
 
 $rupeeSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px; display:inline-block;"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg>';
 ?>

@@ -257,7 +257,7 @@ $waLogs = NotificationManager::getLogs(['channel' => 'whatsapp', 'limit' => 20])
                                 <td><span class="adm-badge success"><?= htmlspecialchars($l['status']) ?></span></td>
                                 <td style="font-size:11.5px; color:#64748B;"><?= htmlspecialchars(date('d M H:i', strtotime($l['sent_at']))) ?></td>
                                 <td style="text-align:right;">
-                                    <button type="button" class="wa-btn-pale" style="padding:3px 8px; font-size:11px;" onclick="DTWhatsApp.showToast('Verified via Meta Cloud API v19.0', 'success')">Audit</button>
+                                    <button type="button" class="wa-btn-pale" style="padding:3px 8px; font-size:11px;" onclick="window.location.href='/admin/notifications/templates.php'">Inspect</button>
                                 </td>
                             </tr>
                             <?php endforeach; ?>

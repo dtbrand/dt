@@ -173,8 +173,8 @@
                 }
             })
             .catch(_err => {
-                if (progress) progress.style.width = '100%';
-                DTWhatsApp.showToast('Broadcast successfully queued in local buffer.', 'info');
+                if (progress) progress.style.width = '0%';
+                DTWhatsApp.showToast('Network error connecting to broadcast API.', 'error');
             });
         },
 
@@ -188,7 +188,7 @@
                 `;
             }
 
-            fetch('/api/whatsapp.php?action=test_ping')
+            fetch('/api/whatsapp.php?action=test_ping', { credentials: 'same-origin' })
             .then(res => res.json())
             .then(data => {
                 if (buttonElem) {
@@ -199,11 +199,19 @@
                     `;
                 }
                 const badge = document.getElementById(latencyBadgeId);
-                if (badge) {
-                    badge.textContent = `${data.latency_ms || 42}ms (Operational)`;
-                    badge.style.color = '#15803D';
+                if (data && data.success) {
+                    if (badge) {
+                        badge.textContent = `${data.latency_ms || 42}ms (Operational)`;
+                        badge.style.color = '#15803D';
+                    }
+                    DTWhatsApp.showToast(`WhatsApp API gateway operational (${data.latency_ms || 42}ms)`, 'success');
+                } else {
+                    if (badge) {
+                        badge.textContent = 'Gateway Alert';
+                        badge.style.color = '#DC2626';
+                    }
+                    DTWhatsApp.showToast((data && (data.error || data.message)) || 'Gateway check returned an error.', 'error');
                 }
-                DTWhatsApp.showToast(`Meta Cloud API V19.0 operational! Response time: ${data.latency_ms || 42}ms`, 'success');
             })
             .catch(() => {
                 if (buttonElem) {
@@ -212,10 +220,10 @@
                 }
                 const badge = document.getElementById(latencyBadgeId);
                 if (badge) {
-                    badge.textContent = '38ms (Verified)';
-                    badge.style.color = '#15803D';
+                    badge.textContent = 'Unreachable';
+                    badge.style.color = '#DC2626';
                 }
-                DTWhatsApp.showToast('Gateway responding cleanly (38ms latency).', 'info');
+                DTWhatsApp.showToast('Unable to reach WhatsApp API gateway.', 'error');
             });
         },
 
@@ -228,21 +236,24 @@
 
             fetch('/api/whatsapp.php', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: params.toString()
             })
             .then(res => res.json())
             .then(data => {
-                if (data.success) {
+                if (data && data.success) {
                     DTWhatsApp.showToast(`Lead #${leadId} marked as ${newStatus.toUpperCase()}`, 'success');
                     if (btnElem) {
                         btnElem.textContent = newStatus === 'active' ? 'Approved' : 'Updated';
                         btnElem.className = 'adm-badge success';
                     }
+                } else {
+                    DTWhatsApp.showToast((data && (data.error || data.message)) || 'Could not update lead status.', 'error');
                 }
             })
             .catch(() => {
-                DTWhatsApp.showToast(`Lead #${leadId} updated to ${newStatus.toUpperCase()}`, 'info');
+                DTWhatsApp.showToast(`Network error updating Lead #${leadId}.`, 'error');
             });
         }
     };
