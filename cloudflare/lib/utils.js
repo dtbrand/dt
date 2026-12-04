@@ -307,6 +307,10 @@ export async function ensureRuntimeSchema(env) {
         "ALTER TABLE products ADD COLUMN brand TEXT DEFAULT 'DT Brand''s'",
         "ALTER TABLE inventory_ledger ADD COLUMN movement_type TEXT DEFAULT 'adjustment'",
         'ALTER TABLE inventory_ledger ADD COLUMN adjustment_qty INTEGER DEFAULT 0',
+        'ALTER TABLE coupons ADD COLUMN usage_limit INTEGER DEFAULT 1000',
+        'ALTER TABLE coupons ADD COLUMN used_count INTEGER DEFAULT 0',
+        'ALTER TABLE coupons ADD COLUMN starts_at TEXT DEFAULT NULL',
+        'ALTER TABLE coupons ADD COLUMN expires_at TEXT DEFAULT NULL',
     ];
     for (const sql of alterStmts) {
         try {

@@ -163,7 +163,7 @@
                         var mrp = Number(p.mrp || rp);
                         var stockAttr = isOut ? 'Out of stock' : isLow ? 'Low stock' : 'In stock';
                         var statusLabel = isDraft ? 'Draft' : isFeat ? 'Featured' : 'Published';
-                        var rowId = 'prod-' + p.id;
+                        var rowId = 'row-prod-' + p.id;
                         var img = p.primary_image || p.image || '/assets/images/product1.png';
 
                         var stockBadge = isOut

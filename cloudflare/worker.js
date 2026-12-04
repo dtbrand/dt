@@ -345,14 +345,20 @@ async function servePageTemplate(url, env, session, templateName) {
     const csrfToken = await signToken({ sid: session.sid, exp: Date.now() + 86400000 }, secret);
     const userPayload = session.user ? { id: session.user.id, name: session.user.name, type: session.userRole } : null;
 
+    const productsJson = safeJsonInline(products);
+    const categoriesJson = safeJsonInline(categories);
+    html = html
+        .replace(/window\.shopProductsData\s*=\s*\[[^\r\n]*\];/g, () => `window.shopProductsData = ${productsJson};`)
+        .replace(/window\.allProducts\s*=\s*\[[^\r\n]*\];/g, () => `window.allProducts = ${productsJson};`);
+
     const hydrationScript = `<script>
 window.DT_CSRF_TOKEN = ${JSON.stringify(csrfToken)};
 window.DT_CURRENT_USER = ${JSON.stringify(userPayload)};
-window.shopProductsData = ${JSON.stringify(products)};
+window.shopProductsData = ${productsJson};
 window.allProducts = window.shopProductsData;
 window.products = window.allProducts;
 window.catalogProducts = window.allProducts;
-window.allCategories = ${JSON.stringify(categories)};
+window.allCategories = ${categoriesJson};
 </script>`;
 
     if (html.toLowerCase().includes('</head>')) {
