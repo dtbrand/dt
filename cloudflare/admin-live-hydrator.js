@@ -801,6 +801,13 @@
         var cid = Number(cidRaw.replace(/[^0-9]/g, ''));
 
         if (path.indexOf('/admin/customers/edit') === 0 && cid > 0) {
+            var editForm = document.getElementById('dtCustEditForm');
+            if (editForm) {
+                editForm.querySelectorAll('input, select, textarea').forEach(function (f) {
+                    f.addEventListener('input', function () { f.dataset.dtDirty = '1'; }, { passive: true });
+                    f.addEventListener('change', function () { f.dataset.dtDirty = '1'; }, { passive: true });
+                });
+            }
             apiJson('/api/customers.php?id=' + cid)
                 .then(function (data) {
                     if (!data || !data.success || !data.customer) return;
@@ -810,7 +817,8 @@
                     var l = parts.slice(1).join(' ');
                     var setVal = function (id, val) {
                         var el = document.getElementById(id);
-                        if (el) el.value = val == null ? '' : String(val);
+                        if (!el || el.dataset.dtDirty === '1' || document.activeElement === el) return;
+                        el.value = val == null ? '' : String(val);
                     };
                     setVal('custEditFirstName', f);
                     setVal('custEditLastName', l);
@@ -822,6 +830,7 @@
                     setVal('custEditStatus', String(c.status || 'active').toLowerCase());
                     setVal('custEditType', String(c.type || 'retail').toLowerCase());
                     setVal('custEditTier', c.tier || 'Standard');
+                    window.__dtEditHydrated = true;
 
                     var hBadge = document.querySelector('.dt-cust-badge');
                     if (hBadge) hBadge.textContent = '#' + cid;
