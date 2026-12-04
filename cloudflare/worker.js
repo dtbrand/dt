@@ -238,7 +238,7 @@ async function handleAdminRoutes(request, url, env, session) {
         let html = rewriteOriginUrls(await assetRes.text(), url);
         const cnt = await env.DB.prepare('SELECT COUNT(*) AS c FROM users').first();
         const needsSetup = Number(cnt?.c || 0) === 0;
-        const inject = `<script>window.DT_ADMIN_NEEDS_SETUP=${needsSetup ? 'true' : 'false'};</script><script src="/admin/assets/js/admin-edge-bridge.js?v=cf"></script>`;
+        const inject = `<script>window.DT_ADMIN_NEEDS_SETUP=${needsSetup ? 'true' : 'false'};</script><script src="/admin/assets/js/admin-edge-bridge.js?v=cf2"></script>`;
         html = injectBeforeLastTag(html, '</body>', inject);
         return new Response(html, {
             status: 200,
@@ -303,7 +303,7 @@ async function handleAdminRoutes(request, url, env, session) {
     if (html.toLowerCase().includes('</head>')) {
         html = injectBeforeFirstTag(html, '</head>', bridgeHeadScript);
     }
-    const bridgeTag = `<script src="/admin/assets/js/admin-edge-bridge.js?v=cf"></script>\n<script src="/admin/assets/js/admin-live-hydrator.js?v=cf"></script>`;
+    const bridgeTag = `<script src="/admin/assets/js/admin-edge-bridge.js?v=cf2"></script>\n<script src="/admin/assets/js/admin-live-hydrator.js?v=cf2"></script>`;
     html = html.toLowerCase().includes('</body>')
         ? injectBeforeLastTag(html, '</body>', bridgeTag)
         : `${bridgeHeadScript}\n${html}\n${bridgeTag}`;

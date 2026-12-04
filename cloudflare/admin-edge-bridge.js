@@ -600,38 +600,22 @@
 
         if ((p.includes('/admin/customers/edit.php') || p.includes('/admin/customers/view.php')) && numId > 0) {
             try {
-                const listRes = await fetch('/api/customers.php');
-                const listData = await listRes.json();
-                const c = (listData?.customers || []).find((x) => Number(x.id) === numId) || null;
-                if (!c) {
+                const res = await fetch('/api/customers.php?id=' + encodeURIComponent(numId));
+                const data = await res.json();
+                if (!data || !data.customer) {
                     const hdr = document.querySelector('.adm-page-subtitle, .dt-hero-subtitle');
                     if (hdr) hdr.textContent = `Customer #${numId} is not currently in Cloudflare D1.`;
                     return;
                 }
-                const res = await fetch('/api/customers.php?id=' + encodeURIComponent(numId));
-                const data = await res.json();
-                if (!data || !data.customer) return;
-                const c = data.customer;
-                window.DT_CUSTOMER = c;
                 const cust = data.customer;
                 window.DT_CUSTOMER = cust;
                 const nameMap = {
-                    name: c.name,
-                    first_name: String(c.name || '').split(' ')[0] || '',
-                    last_name: String(c.name || '')
-                    name: cust.name,
+                    name: cust.name || '',
                     first_name: String(cust.name || '').split(' ')[0] || '',
                     last_name: String(cust.name || '')
                         .split(' ')
                         .slice(1)
                         .join(' '),
-                    email: c.email || '',
-                    phone: c.phone || '',
-                    city: c.city || '',
-                    state: c.state || '',
-                    gstin: c.gstin || '',
-                    tier: c.tier || 'Standard',
-                    status: c.status || 'active',
                     email: cust.email || '',
                     phone: cust.phone || '',
                     city: cust.city || '',
