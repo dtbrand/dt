@@ -333,20 +333,20 @@ class Auth
         require_once __DIR__ . '/RateLimiter.php';
         $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
         $adminRateKey = $ip . ':' . strtolower($email);
-        $rateCheck = \RateLimiter::check('admin_login', $adminRateKey, 5, 15);
+        $rateCheck = \RateLimiter::check('admin_login', $adminRateKey, 10, 15);
         if (!$rateCheck['allowed']) {
             return [
                 'success' => false,
                 'rate_limited' => true,
                 'retry_after' => $rateCheck['retry_after'],
-                'message' => "Too many failed login attempts. Please try again in {$rateCheck['retry_after']} minute(s)."
+                'message' => "Too many failed login attempts (10 max). Please try again in {$rateCheck['retry_after']} minute(s)."
             ];
         }
 
         // Resolve the configured master administrator credential. These are
         // overridable via environment on the server; the defaults are the owner's
         // documented console credential so a deploy is never locked out.
-        $bootstrapEmail = strtolower(trim(getenv('ADMIN_EMAIL') ?: 'admin@dtbrand.in'));
+        $bootstrapEmail = strtolower(trim(getenv('ADMIN_EMAIL') ?: 'gkv906@gmail.com'));
         $bootstrapPass  = getenv('ADMIN_PASSWORD') ?: 'Gautam@9006';
         $bootstrapName  = getenv('ADMIN_NAME') ?: 'DT Brand Admin';
 

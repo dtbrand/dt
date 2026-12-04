@@ -34,6 +34,16 @@ $success = '';
 if (isset($_GET['logged_out'])) {
     $success = 'You have successfully signed out of the Admin Console.';
 }
+if (isset($_GET['error'])) {
+    if ($_GET['error'] === 'rate_limited') {
+        $retrySec = (int)($_GET['retry'] ?? 0);
+        $error = $retrySec > 0
+            ? "Too many failed login attempts (10 max). Please wait {$retrySec}s before retrying."
+            : 'Too many failed login attempts (10 max). Please wait 5 minutes before retrying.';
+    } else {
+        $error = 'Invalid admin credentials. Please check your email and password.';
+    }
+}
 
 // Handle Form Submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

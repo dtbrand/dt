@@ -62,10 +62,37 @@
             if (!box) {
                 box = document.createElement('div');
                 box.id = 'cfLoginAlert';
+                box.setAttribute('role', 'alert');
                 loginForm.parentNode.insertBefore(box, loginForm);
             }
-            box.className = isSuccess ? 'adm-alert success' : 'adm-alert error';
-            box.textContent = msg;
+            box.className = isSuccess ? 'adm-alert success' : 'adm-alert danger';
+            const icon = isSuccess
+                ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+                : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>';
+            box.innerHTML = `${icon}<span>${escapeText(msg)}</span>`;
+        }
+
+        // Surface server redirect error/status messages from query string if present
+        try {
+            const qs = new URLSearchParams(window.location.search);
+            const errParam = qs.get('error');
+            if (errParam === 'rate_limited') {
+                const retry = qs.get('retry');
+                ensureAlert(
+                    `Too many failed login attempts (10 max). Please wait ${retry ? retry + 's' : '5 minutes'} before retrying.`,
+                    false
+                );
+            } else if (errParam === '1') {
+                const rem = qs.get('remaining');
+                ensureAlert(
+                    rem !== null && rem !== ''
+                        ? `Invalid admin credentials. (${rem} of 10 attempts remaining)`
+                        : 'Invalid admin credentials. Please check your email and password.',
+                    false
+                );
+            }
+        } catch {
+            // Ignore malformed query
         }
 
         if (needsSetup && emailGroup && !document.getElementById('adminSetupName')) {
@@ -494,12 +521,12 @@
                     const filterStatus = p.includes('pending')
                         ? 'pending'
                         : p.includes('approved')
-                          ? 'approved'
-                          : p.includes('rejected')
-                            ? 'rejected'
-                            : p.includes('flagged')
-                              ? 'flagged'
-                              : 'all';
+                            ? 'approved'
+                            : p.includes('rejected')
+                                ? 'rejected'
+                                : p.includes('flagged')
+                                    ? 'flagged'
+                                    : 'all';
                     const rows =
                         filterStatus === 'all' ? allRevs : allRevs.filter((r) => String(r.status || '') === filterStatus);
                     if (tbody) {
@@ -517,10 +544,10 @@
                                         st === 'approved'
                                             ? 'Approved & Live'
                                             : st === 'rejected'
-                                              ? 'Rejected / Hidden'
-                                              : st === 'flagged'
-                                                ? 'Flagged / Support'
-                                                : 'Pending Moderation';
+                                                ? 'Rejected / Hidden'
+                                                : st === 'flagged'
+                                                    ? 'Flagged / Support'
+                                                    : 'Pending Moderation';
                                     const rating = Math.min(5, Math.max(1, Number(rev.rating || 5)));
                                     let stars = '';
                                     for (let si = 1; si <= 5; si++) {
@@ -575,27 +602,42 @@
             try {
                 const listRes = await fetch('/api/customers.php');
                 const listData = await listRes.json();
-                const cust = (listData?.customers || []).find((x) => Number(x.id) === numId) || null;
-                if (!cust) {
+                const c = (listData?.customers || []).find((x) => Number(x.id) === numId) || null;
+                if (!c) {
                     const hdr = document.querySelector('.adm-page-subtitle, .dt-hero-subtitle');
                     if (hdr) hdr.textContent = `Customer #${numId} is not currently in Cloudflare D1.`;
                     return;
                 }
+                const res = await fetch('/api/customers.php?id=' + encodeURIComponent(numId));
+                const data = await res.json();
+                if (!data || !data.customer) return;
+                const c = data.customer;
+                window.DT_CUSTOMER = c;
+                const cust = data.customer;
                 window.DT_CUSTOMER = cust;
                 const nameMap = {
+                    name: c.name,
+                    first_name: String(c.name || '').split(' ')[0] || '',
+                    last_name: String(c.name || '')
                     name: cust.name,
                     first_name: String(cust.name || '').split(' ')[0] || '',
                     last_name: String(cust.name || '')
                         .split(' ')
                         .slice(1)
                         .join(' '),
+                    email: c.email || '',
+                    phone: c.phone || '',
+                    city: c.city || '',
+                    state: c.state || '',
+                    gstin: c.gstin || '',
+                    tier: c.tier || 'Standard',
+                    status: c.status || 'active',
                     email: cust.email || '',
                     phone: cust.phone || '',
                     city: cust.city || '',
                     state: cust.state || '',
                     gstin: cust.gstin || '',
                     tier: cust.tier || 'Standard',
-                    type: cust.type || 'customer',
                     status: cust.status || 'active',
                 };
                 Object.entries(nameMap).forEach(([fieldName, val]) => {

@@ -721,12 +721,15 @@ async function handleAuth(request, url, env, session) {
             .toLowerCase();
         const password = String(body.password || '');
         const ip = request.headers.get('cf-connecting-ip') || 'unknown';
-        const rl = await checkRateLimit(env, `admin_login:${ip}:${email}`, 5, 300);
+        const rl = await checkRateLimit(env, `admin_login:${ip}:${email}`, 10, 300);
         if (rl.limited) {
             return jsonResponse(
                 {
                     success: false,
-                    message: `Too many login attempts. Please wait ${rl.retryAfter}s before retrying.`,
+                    rate_limited: true,
+                    retry_after: rl.retryAfter,
+                    remaining: 0,
+                    message: `Too many failed login attempts (10 max). Please wait ${rl.retryAfter}s before retrying.`,
                 },
                 429,
                 { 'retry-after': String(rl.retryAfter) }
@@ -737,7 +740,17 @@ async function handleAuth(request, url, env, session) {
             .first();
         if (!userRow || !(await verifyPassword(password, userRow.password_hash))) {
             await logAudit(env, email || ip, 'admin_login_failed', 'auth', ip, 'Failed admin login attempt', request);
-            return jsonResponse({ success: false, message: 'Invalid admin credentials.' }, 401);
+            return jsonResponse(
+                {
+                    success: false,
+                    remaining: rl.remaining,
+                    message:
+                        rl.remaining > 0
+                            ? `Invalid admin credentials. (${rl.remaining} of 10 attempts remaining)`
+                            : 'Invalid admin credentials. Final warning: next attempt will trigger temporary lockout.',
+                },
+                401
+            );
         }
         await clearRateLimit(env, `admin_login:${ip}:${email}`);
         await env.DB.prepare('UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE id = ?').bind(userRow.id).run();
@@ -2546,7 +2559,7 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                             String(body.postal_code || body.pincode || '')
                         )
                         .run()
-                        .catch(() => {});
+                        .catch(() => { });
                 }
                 return jsonResponse(
                     { success: true, id: cid, message: 'Customer created cleanly in Cloudflare D1.' },
@@ -2638,8 +2651,8 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
         const rows =
             cid > 0
                 ? await env.DB.prepare('SELECT * FROM customer_notes WHERE customer_id = ? ORDER BY id DESC LIMIT 100')
-                      .bind(cid)
-                      .all()
+                    .bind(cid)
+                    .all()
                 : await env.DB.prepare('SELECT * FROM customer_notes ORDER BY id DESC LIMIT 100').all();
         return jsonResponse({ success: true, notes: rows.results || [] });
     }
@@ -4105,8 +4118,8 @@ export async function routeApiRequest(request, url, env, session) {
             const showAll = session.isAdmin && url.searchParams.get('status') === 'all';
             const rows = showAll
                 ? await env.DB.prepare(
-                      'SELECT r.*, p.title AS product_title, p.sku AS product_sku FROM reviews r LEFT JOIN products p ON p.id = r.product_id ORDER BY r.id DESC LIMIT 100'
-                  ).all()
+                    'SELECT r.*, p.title AS product_title, p.sku AS product_sku FROM reviews r LEFT JOIN products p ON p.id = r.product_id ORDER BY r.id DESC LIMIT 100'
+                ).all()
                 : pid > 0
                     ? await env.DB.prepare(
                         "SELECT * FROM reviews WHERE product_id = ? AND status = 'approved' ORDER BY id DESC LIMIT 50"
@@ -4143,12 +4156,12 @@ export async function routeApiRequest(request, url, env, session) {
                 revAct === 'approve'
                     ? 'approved'
                     : revAct === 'unpublish'
-                      ? 'pending'
-                      : revAct === 'reject'
-                        ? 'rejected'
-                        : revAct === 'flag'
-                          ? 'flagged'
-                          : String(body.status || 'approved');
+                        ? 'pending'
+                        : revAct === 'reject'
+                            ? 'rejected'
+                            : revAct === 'flag'
+                                ? 'flagged'
+                                : String(body.status || 'approved');
             const reason = String(body.reason || '').trim();
             await env.DB.prepare("UPDATE reviews SET status = ?, rejection_reason = COALESCE(NULLIF(?, ''), rejection_reason) WHERE id = ?")
                 .bind(nextStatus, reason, rid)
