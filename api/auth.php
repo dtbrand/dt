@@ -11,6 +11,7 @@ require_once __DIR__ . '/../src/Database.php';
 require_once __DIR__ . '/../src/Auth.php';
 require_once __DIR__ . '/../src/CartManager.php';
 require_once __DIR__ . '/_guard.php';
+require_once __DIR__ . '/_b2b_helpers.php';
 
 use DTBrand\Auth;
 use DTBrand\CartManager;
@@ -45,6 +46,18 @@ try {
             http_response_code(400);
         } elseif (!empty($res['user']['id'])) {
             CartManager::mergeGuestCartToCustomer($preAuthSessionId, (int)$res['user']['id']);
+            $pdoConn = Database::getConnection();
+            if ($pdoConn !== null && !Database::isMockMode()) {
+                $res['personal_link'] = dt_ensure_personal_link($pdoConn, $res['user']);
+                $refCode = trim((string)($data['invite'] ?? ($data['ref'] ?? ($_COOKIE['dt_ref'] ?? ''))));
+                if ($refCode !== '') {
+                    try {
+                        dt_b2b_ensure_extra_tables($pdoConn);
+                        $pdoConn->prepare("UPDATE `personal_links` SET signups_count = signups_count + 1 WHERE code = ? AND customer_id != ? AND status = 'active'")
+                            ->execute([$refCode, (int)$res['user']['id']]);
+                    } catch (\Throwable $e) {}
+                }
+            }
         }
         echo json_encode($res, JSON_PRETTY_PRINT);
         exit;
@@ -246,14 +259,106 @@ try {
         exit;
     }
 
+    if ($action === 'verify_personal_link') {
+        $code = trim((string)($data['code'] ?? ($_GET['code'] ?? '')));
+        $pin = trim((string)($data['pin'] ?? ''));
+        $pdoConn = Database::getConnection();
+        if ($code === '' || $pdoConn === null || Database::isMockMode()) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Personal link code required.']);
+            exit;
+        }
+        dt_b2b_ensure_extra_tables($pdoConn);
+        $stmt = $pdoConn->prepare("SELECT * FROM `personal_links` WHERE code = ? LIMIT 1");
+        $stmt->execute([$code]);
+        $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+        if (!$row || ($row['status'] ?? '') !== 'active') {
+            http_response_code(404);
+            echo json_encode(['success' => false, 'message' => 'Personal link is paused or does not exist.']);
+            exit;
+        }
+        if (!empty($row['access_pin_hash']) && !password_verify($pin, (string)$row['access_pin_hash'])) {
+            http_response_code(401);
+            echo json_encode(['success' => false, 'message' => 'Invalid private passcode.']);
+            exit;
+        }
+        $pdoConn->prepare("UPDATE `personal_links` SET clicks_count = clicks_count + 1, last_visited_at = NOW() WHERE id = ?")->execute([(int)$row['id']]);
+        $_SESSION['dt_unlocked_link_' . $row['code']] = time() + 86400;
+        setcookie('dt_ref', (string)$row['code'], time() + 86400 * 30, '/', '', false, true);
+        $dest = strtolower(trim((string)($data['target'] ?? ''))) === 'register'
+            ? '/account.php?tab=register&invite=' . rawurlencode((string)$row['code'])
+            : '/shop.php?ref=' . rawurlencode((string)$row['code']);
+        echo json_encode(['success' => true, 'redirect_url' => $dest, 'message' => 'Private access unlocked!']);
+        exit;
+    }
+
+    if ($action === 'get_personal_link') {
+        $user = Auth::getCurrentUser();
+        if (!$user || empty($user['id'])) {
+            http_response_code(401);
+            echo json_encode(['success' => false, 'message' => 'Please sign in to access your private link.']);
+            exit;
+        }
+        $pdoConn = Database::getConnection();
+        $link = ($pdoConn !== null && !Database::isMockMode()) ? dt_ensure_personal_link($pdoConn, $user) : null;
+        echo json_encode(['success' => true, 'personal_link' => $link], JSON_PRETTY_PRINT);
+        exit;
+    }
+
+    if ($action === 'update_personal_link') {
+        dt_api_require_csrf(null, $data);
+        $user = Auth::getCurrentUser();
+        $pdoConn = Database::getConnection();
+        if (!$user || empty($user['id']) || $pdoConn === null || Database::isMockMode()) {
+            http_response_code(401);
+            echo json_encode(['success' => false, 'message' => 'Please sign in to manage your private link.']);
+            exit;
+        }
+        dt_ensure_personal_link($pdoConn, $user);
+        $curStmt = $pdoConn->prepare("SELECT * FROM `personal_links` WHERE customer_id = ? LIMIT 1");
+        $curStmt->execute([(int)$user['id']]);
+        $cur = $curStmt->fetch(\PDO::FETCH_ASSOC);
+        $nextTitle = isset($data['title']) ? substr(trim((string)$data['title']), 0, 120) : ($cur['title'] ?? 'Private Collection Link');
+        $nextPriv = isset($data['is_private']) ? (!empty($data['is_private']) ? 1 : 0) : (int)($cur['is_private'] ?? 1);
+        $nextStatus = isset($data['status']) ? (strtolower((string)$data['status']) === 'paused' ? 'paused' : 'active') : ($cur['status'] ?? 'active');
+        $nextCode = !empty($data['regenerate']) ? ('dt-' . base_convert((string)$user['id'], 10, 36) . '-' . bin2hex(random_bytes(4))) : ($cur['code'] ?? '');
+        $nextPinHash = (string)($cur['access_pin_hash'] ?? '');
+        if (!empty($data['clear_pin'])) {
+            $nextPinHash = '';
+        } elseif (!empty($data['access_pin'])) {
+            $rawPin = trim((string)$data['access_pin']);
+            if (strlen($rawPin) < 4 || strlen($rawPin) > 16) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'message' => 'Passcode must be 4 to 16 characters.']);
+                exit;
+            }
+            $nextPinHash = password_hash($rawPin, PASSWORD_BCRYPT);
+        }
+        $pdoConn->prepare("UPDATE `personal_links` SET code = ?, title = ?, is_private = ?, access_pin_hash = ?, status = ? WHERE id = ? AND customer_id = ?")
+            ->execute([$nextCode, $nextTitle ?: 'Private Collection Link', $nextPriv, $nextPinHash, $nextStatus, (int)$cur['id'], (int)$user['id']]);
+        $curStmt->execute([(int)$user['id']]);
+        $fresh = $curStmt->fetch(\PDO::FETCH_ASSOC);
+        echo json_encode([
+            'success' => true,
+            'personal_link' => dt_format_personal_link($fresh),
+            'message' => !empty($data['regenerate']) ? 'Private link rotated cleanly!' : 'Personal private link updated!'
+        ], JSON_PRETTY_PRINT);
+        exit;
+    }
+
     if ($action === 'session') {
         $user = Auth::getCurrentUser();
         $isAdmin = dt_api_is_admin();
         $admin = $_SESSION['admin_user'] ?? ($_SESSION['admin'] ?? null);
         $csrfToken = Auth::generateCsrfToken();
+        $pdoConn = Database::getConnection();
+        $pLink = ($user && !empty($user['id']) && $pdoConn !== null && !Database::isMockMode())
+            ? dt_ensure_personal_link($pdoConn, $user)
+            : null;
         echo json_encode([
             'authenticated' => ($user !== null),
             'user' => $user,
+            'personal_link' => $pLink,
             'admin_authenticated' => $isAdmin,
             'admin' => $admin,
             'csrf_token' => $csrfToken

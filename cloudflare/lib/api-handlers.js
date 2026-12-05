@@ -5,22 +5,32 @@
 
 import {
     ADMIN_COOKIE,
+    LINK_UNLOCK_COOKIE,
+    REF_COOKIE,
     SESSION_COOKIE,
     buildCookieHeader,
     checkRateLimit,
     clearRateLimit,
     csvCell,
+    ensureB2bAndLinkSchema,
+    ensurePersonalLinkForUser,
     escapeHtml,
+    formatPersonalLink,
+    generatePrivateLinkCode,
     getSigningSecret,
+    getTicketsForCustomer,
+    getWalletForCustomer,
     hashPassword,
     jsonResponse,
     logAudit,
     normalizePhone10,
     normalizeProduct,
+    parseCookies,
     readRequestBody,
     safeParseJsonArray,
     signToken,
     slugify,
+    submitWalletRequest,
     toBase64Url,
     verifyHmacBase64,
     verifyHmacHex,
@@ -705,6 +715,32 @@ async function findCustomerByIdentity(env, identity) {
         .first();
 }
 
+async function resolveAttributedLink(env, request, url, body = {}) {
+    await ensureB2bAndLinkSchema(env);
+    let code = String(
+        body?.invite ||
+        body?.ref_code ||
+        body?.ref ||
+        url?.searchParams?.get('invite') ||
+        url?.searchParams?.get('ref') ||
+        ''
+    ).trim();
+    if (!code && request) {
+        const cookies = parseCookies(request);
+        if (cookies[REF_COOKIE]) {
+            const secret = await getSigningSecret(env);
+            const tok = await verifyToken(cookies[REF_COOKIE], secret);
+            if (tok && tok.code) code = String(tok.code).trim();
+        }
+    }
+    if (!code) return null;
+    const row = await env.DB.prepare("SELECT * FROM personal_links WHERE code = ? AND status = 'active' LIMIT 1")
+        .bind(code)
+        .first()
+        .catch(() => null);
+    return row || null;
+}
+
 async function handleAuth(request, url, env, session) {
     const body = await readRequestBody(request);
     const action = String(url.searchParams.get('action') || body.action || 'session').trim();
@@ -712,10 +748,12 @@ async function handleAuth(request, url, env, session) {
     if (action === 'session' || action === 'me') {
         const secret = await getSigningSecret(env);
         const csrfToken = await signToken({ sid: session.sid, exp: Date.now() + 86400000 }, secret);
+        const personalLink = session.user ? await ensurePersonalLinkForUser(env, session.user, url.origin) : null;
         return jsonResponse({
             success: true,
             authenticated: session.user !== null,
             user: session.user,
+            personal_link: personalLink,
             admin_authenticated: session.isAdmin,
             admin: session.admin,
             csrf_token: csrfToken,
@@ -936,6 +974,17 @@ async function handleAuth(request, url, env, session) {
         const user = formatAuthUser(
             createdRow || { id: uid, name, business_name: businessName, phone, email, type: reqType, city, state, gstin, pan, status: 'active' }
         );
+        const personalLink = await ensurePersonalLinkForUser(env, user, url.origin);
+        const refLink = await resolveAttributedLink(env, request, url, body);
+        if (refLink && Number(refLink.customer_id) !== uid) {
+            await env.DB.prepare(
+                'UPDATE personal_links SET signups_count = signups_count + 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?'
+            )
+                .bind(refLink.id)
+                .run()
+                .catch(() => {});
+            await logAudit(env, email || phone, 'personal_link_signup', 'personal_link', refLink.id, `Code ${refLink.code}`, request);
+        }
         if (email) {
             await sendTransactionalEmail(env, {
                 to: email,
@@ -946,7 +995,8 @@ async function handleAuth(request, url, env, session) {
         }
         const secret = await getSigningSecret(env);
         const token = await signToken({ uid, exp: Date.now() + 86400000 * 7 }, secret);
-        return jsonResponse({ success: true, user, message: 'Account created and signed in successfully.' }, 201, {
+        const csrfToken = await signToken({ sid: session.sid, exp: Date.now() + 86400000 }, secret);
+        return jsonResponse({ success: true, user, personal_link: personalLink, csrf_token: csrfToken, message: 'Account created and signed in successfully.' }, 201, {
             'set-cookie': buildCookieHeader(SESSION_COOKIE, token, 86400 * 7, true),
         });
     }
@@ -1153,6 +1203,65 @@ async function handleAuth(request, url, env, session) {
         );
     }
 
+    if (action === 'verify_personal_link') {
+        const code = String(body.code || url.searchParams.get('code') || '').trim();
+        const pin = String(body.pin || '').trim();
+        if (!code) {
+            return jsonResponse({ success: false, message: 'Personal link code is required.' }, 400);
+        }
+        const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+        const rl = await checkRateLimit(env, `plink_pin:${ip}:${code}`, 10, 300);
+        if (rl.limited) {
+            return jsonResponse(
+                {
+                    success: false,
+                    rate_limited: true,
+                    message: `Too many passcode attempts. Please wait ${rl.retryAfter}s.`,
+                },
+                429,
+                { 'retry-after': String(rl.retryAfter) }
+            );
+        }
+        await ensureB2bAndLinkSchema(env);
+        const row = await env.DB.prepare('SELECT * FROM personal_links WHERE code = ? LIMIT 1')
+            .bind(code)
+            .first();
+        if (!row || row.status !== 'active') {
+            return jsonResponse({ success: false, message: 'This personal link is paused or does not exist.' }, 404);
+        }
+        if (row.access_pin_hash && String(row.access_pin_hash).trim() !== '') {
+            if (!pin || !(await verifyPassword(pin, row.access_pin_hash))) {
+                return jsonResponse(
+                    { success: false, message: `Invalid private passcode. (${rl.remaining} attempts left)` },
+                    401
+                );
+            }
+        }
+        await clearRateLimit(env, `plink_pin:${ip}:${code}`);
+        await env.DB.prepare(
+            'UPDATE personal_links SET clicks_count = clicks_count + 1, last_visited_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = ?'
+        )
+            .bind(row.id)
+            .run();
+        const secret = await getSigningSecret(env);
+        const refTok = await signToken({ code: row.code, cid: Number(row.customer_id), exp: Date.now() + 86400000 * 30 }, secret);
+        const unlockTok = await signToken({ code: row.code, unlocked: true, exp: Date.now() + 86400000 }, secret);
+        const headers = new Headers({
+            'content-type': 'application/json; charset=utf-8',
+            'cache-control': 'no-store',
+        });
+        headers.append('set-cookie', buildCookieHeader(REF_COOKIE, refTok, 86400 * 30, true));
+        headers.append('set-cookie', buildCookieHeader(LINK_UNLOCK_COOKIE, unlockTok, 86400, true));
+        const dest =
+            String(body.target || '').toLowerCase() === 'register'
+                ? `/account.php?tab=register&invite=${encodeURIComponent(row.code)}`
+                : `/shop.php?ref=${encodeURIComponent(row.code)}`;
+        return new Response(
+            JSON.stringify({ success: true, redirect_url: dest, message: 'Private access unlocked!' }),
+            { status: 200, headers }
+        );
+    }
+
     if (!session.user) {
         return jsonResponse({ success: false, message: 'Please sign in to perform this action.' }, 401);
     }
@@ -1349,6 +1458,57 @@ async function handleAuth(request, url, env, session) {
             .bind(session.user.id)
             .all();
         return jsonResponse({ success: true, addresses: res.results || [], message: 'Address deleted.' });
+    }
+
+    if (action === 'get_personal_link') {
+        const personalLink = await ensurePersonalLinkForUser(env, session.user, url.origin);
+        return jsonResponse({ success: true, personal_link: personalLink });
+    }
+
+    if (action === 'update_personal_link') {
+        await ensurePersonalLinkForUser(env, session.user, url.origin);
+        const cur = await env.DB.prepare('SELECT * FROM personal_links WHERE customer_id = ? LIMIT 1')
+            .bind(session.user.id)
+            .first();
+        if (!cur) {
+            return jsonResponse({ success: false, message: 'Personal link unavailable.' }, 500);
+        }
+        const nextTitle = body.title !== undefined ? String(body.title).trim().slice(0, 80) : cur.title;
+        const nextPrivate =
+            body.is_private !== undefined ? (body.is_private === true || Number(body.is_private) === 1 ? 1 : 0) : cur.is_private;
+        const nextStatus =
+            body.status !== undefined
+                ? String(body.status).toLowerCase() === 'paused'
+                    ? 'paused'
+                    : 'active'
+                : cur.status;
+        const nextCode = body.regenerate === true || Number(body.regenerate) === 1 ? generatePrivateLinkCode(session.user.id) : cur.code;
+
+        let nextPinHash = cur.access_pin_hash || '';
+        if (body.clear_pin === true || Number(body.clear_pin) === 1) {
+            nextPinHash = '';
+        } else if (body.access_pin !== undefined && String(body.access_pin).trim() !== '') {
+            const rawPin = String(body.access_pin).trim();
+            if (rawPin.length < 4 || rawPin.length > 16) {
+                return jsonResponse({ success: false, message: 'Passcode must be 4 to 16 characters.' }, 400);
+            }
+            nextPinHash = await hashPassword(rawPin);
+        }
+
+        await env.DB.prepare(
+            'UPDATE personal_links SET code = ?, title = ?, is_private = ?, access_pin_hash = ?, status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND customer_id = ?'
+        )
+            .bind(nextCode, nextTitle || 'Private Collection Link', nextPrivate, nextPinHash, nextStatus, cur.id, session.user.id)
+            .run();
+        const updated = await env.DB.prepare('SELECT * FROM personal_links WHERE id = ? LIMIT 1').bind(cur.id).first();
+        return jsonResponse({
+            success: true,
+            personal_link: formatPersonalLink(updated, url.origin),
+            message:
+                body.regenerate === true || Number(body.regenerate) === 1
+                    ? 'Private link rotated! Previous link is now revoked.'
+                    : 'Personal private link settings saved.',
+        });
     }
 
     return jsonResponse({ success: false, message: 'Unsupported auth action.' }, 400);
@@ -1930,6 +2090,16 @@ async function handleOrders(request, url, env, session) {
                 request.headers.get('cf-connecting-ip') || ''
             )
             .run();
+
+        const ordRefLink = await resolveAttributedLink(env, request, url, body);
+        if (ordRefLink && Number(ordRefLink.customer_id) !== Number(session.user?.id || 0)) {
+            await env.DB.prepare(
+                'UPDATE personal_links SET orders_count = orders_count + 1, revenue_generated = revenue_generated + ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?'
+            )
+                .bind(totalAmount, ordRefLink.id)
+                .run()
+                .catch(() => {});
+        }
 
         if (customerEmail) {
             await sendTransactionalEmail(env, {
@@ -4984,21 +5154,630 @@ export async function routeApiRequest(request, url, env, session) {
         path === '/api/retailer/index.php'
     ) {
         const channel = path.includes('wholesale') ? 'wholesale' : path.includes('reseller') ? 'reseller' : 'retailer';
-        if (request.method === 'GET') {
-            const rows = await env.DB.prepare("SELECT * FROM products WHERE status != 'draft' ORDER BY id ASC").all();
-            return jsonResponse({
-                success: true,
-                channel,
-                is_logged_in: session.user !== null,
-                products: (rows.results || []).map((r) => normalizeProduct(r, channel)),
-                user: session.user,
-            });
-        }
-        if (!session.user && !session.isAdmin) {
-            return jsonResponse({ success: false, message: 'Authentication required.' }, 401);
-        }
-        return jsonResponse({ success: true, channel, message: 'Action recorded.' });
+        return handleB2bPortalApi(request, url, env, session, channel);
     }
 
     return handleReportsAndAdmin(request, url, env, session, path);
+}
+
+function checkB2bChannelRole(session, channel) {
+    if (session.isAdmin) return { allowed: true, targetUserId: Number(session.user?.id || 0) };
+    if (!session.user) return { allowed: false, status: 401, message: 'Authentication required. Please sign in.' };
+    const t = normalizeCustomerType(session.user.type);
+    const ok =
+        (channel === 'wholesale' && t === 'wholesale') ||
+        (channel === 'retailer' && t === 'retailer') ||
+        (channel === 'reseller' && t === 'reseller');
+    if (!ok) {
+        return {
+            allowed: false,
+            status: 403,
+            message: `Access restricted: your account (${t}) does not match the ${channel} B2B portal.`,
+        };
+    }
+    return { allowed: true, targetUserId: Number(session.user.id) };
+}
+
+function authorizeB2bOrderView(action, rawOrderKey, ord, session, inputPhone) {
+    if (session.isAdmin) return true;
+    const uid = Number(session.user?.id || 0);
+    if (uid > 0 && Number(ord.customer_id || 0) === uid) return true;
+    const authPhone = normalizePhone10(session.user?.phone || '');
+    const ordPhone = normalizePhone10(ord.customer_phone || '');
+    if (uid > 0 && authPhone.length === 10 && ordPhone === authPhone) return true;
+    if (action === 'track_order' && rawOrderKey && !/^\d+$/.test(rawOrderKey)) {
+        const inDigits = normalizePhone10(inputPhone);
+        if (inDigits.length === 10 && ordPhone === inDigits) return true;
+    }
+    return false;
+}
+
+async function handleB2bPortalApi(request, url, env, session, channel) {
+    await ensureB2bAndLinkSchema(env);
+    const body = request.method === 'GET' ? {} : await readRequestBody(request);
+    const action = String(url.searchParams.get('action') || body.action || 'get_dashboard').trim();
+
+    if (action === 'check_status' && channel === 'retailer') {
+        const phone = normalizePhone10(body.phone || url.searchParams.get('phone') || '');
+        if (!phone) {
+            return jsonResponse({ success: true, kyc_status: 'unverified', is_verified: false, tier: null });
+        }
+        const cust = await env.DB.prepare('SELECT id, kyc_status, status, tier FROM customers WHERE phone = ? LIMIT 1')
+            .bind(phone)
+            .first();
+        return jsonResponse({
+            success: true,
+            kyc_status: cust?.kyc_status || 'unverified',
+            is_verified: Boolean(cust && (cust.kyc_status === 'verified' || cust.status === 'active')),
+            tier: cust?.tier || null,
+        });
+    }
+
+    if (action === 'calculate_lot' && channel === 'wholesale') {
+        const productId = Number(body.product_id || url.searchParams.get('product_id') || 0);
+        const lotType = String(body.lot_type || url.searchParams.get('lot_type') || 'half_set');
+        if (productId <= 0) return jsonResponse({ success: false, message: 'Product ID is required' }, 400);
+        const row = await env.DB.prepare('SELECT * FROM products WHERE id = ? LIMIT 1').bind(productId).first();
+        if (!row) return jsonResponse({ success: false, message: 'Product not found' }, 404);
+        const prod = normalizeProduct(row, 'wholesale');
+        const qtyMap = {
+            single: Number(row.moq_single || 1),
+            half_set: Number(row.moq_half_set || 4),
+            full_set: Number(row.moq_full_set || 8),
+            master_bale: Number(row.moq_master_bale || 24),
+        };
+        const pcs = qtyMap[lotType] || 4;
+        const unit = Number(prod.wholesale_price || prod.effective_price || 0);
+        const total = Math.round(unit * pcs * 100) / 100;
+        const gst = Math.round(total * 0.05 * 100) / 100;
+        return jsonResponse({
+            success: true,
+            product_id: productId,
+            lot_type: lotType,
+            pieces: pcs,
+            unit_rate: unit,
+            subtotal: total,
+            gst_amount: gst,
+            grand_total: Math.round((total + gst) * 100) / 100,
+        });
+    }
+
+    if ((action === 'calculate' || action === 'calculate_margin') && channel === 'reseller') {
+        const productId = Number(body.product_id || url.searchParams.get('product_id') || 0);
+        const marginPct = Math.max(5, Math.min(50, Number(body.margin_percent || url.searchParams.get('margin_percent') || 15)));
+        if (productId <= 0) return jsonResponse({ success: false, message: 'Product ID is required' }, 400);
+        const row = await env.DB.prepare('SELECT * FROM products WHERE id = ? LIMIT 1').bind(productId).first();
+        if (!row) return jsonResponse({ success: false, message: 'Product not found' }, 404);
+        if (String(row.selling_type || 'single_piece') === 'full_set') {
+            return jsonResponse(
+                {
+                    success: false,
+                    message:
+                        'Full Set products are exclusive to Wholesale & Retail trade channels. Resellers can only share single-piece catalog items.',
+                },
+                403
+            );
+        }
+        const prod = normalizeProduct(row, 'reseller');
+        const base = Number(prod.reseller_price || prod.retail_price || 0);
+        const profit = Math.round(base * (marginPct / 100) * 100) / 100;
+        const finalPrice = Math.round((base + profit) * 100) / 100;
+        const pLink = session.user ? await ensurePersonalLinkForUser(env, session.user, url.origin) : null;
+        const refQuery = pLink ? `&ref=${encodeURIComponent(pLink.code)}` : '';
+        const shareUrl = `${url.origin}/product.php?id=${prod.id}${refQuery}`;
+        const userName = session.user?.name || 'Reseller Partner';
+        return jsonResponse({
+            success: true,
+            product: {
+                id: prod.id,
+                name: prod.title,
+                reseller_base_price: base,
+                margin_percent: marginPct,
+                reseller_profit: profit,
+                final_customer_price: finalPrice,
+                smart_share_url: shareUrl,
+                personal_link_url: pLink?.url || shareUrl,
+                whatsapp_share_text: `*Exclusive Pure Silk Handloom Collection*\n\n*Product:* ${prod.title}\n*Fabric:* ${prod.fabric || 'Pure Silk'}\n*Special Boutique Price:* ₹${finalPrice.toLocaleString('en-IN')} / pc\n\nShop privately via: ${pLink?.url || shareUrl}\n— ${userName} (DT Brand's Verified Partner)`,
+            },
+        });
+    }
+
+    if (action === 'get_order_details' || action === 'track_order') {
+        const orderKey = String(
+            body.order_id || body.id || url.searchParams.get('id') || url.searchParams.get('order_id') || url.searchParams.get('order_number') || ''
+        ).trim();
+        if (!orderKey) return jsonResponse({ success: false, error: 'Order ID or order number required' }, 400);
+        const ord = await env.DB.prepare('SELECT * FROM orders WHERE id = ? OR UPPER(order_number) = UPPER(?) LIMIT 1')
+            .bind(Number(orderKey) || -1, orderKey)
+            .first();
+        if (!ord) return jsonResponse({ success: false, error: 'Order not found' }, 404);
+        const inputPhone = String(body.phone || url.searchParams.get('phone') || '').trim();
+        if (!authorizeB2bOrderView(action, orderKey, ord, session, inputPhone)) {
+            return jsonResponse({ success: false, error: 'Access denied. Order details are restricted to the verified owner.' }, 403);
+        }
+        const itemsRes = await env.DB.prepare(
+            'SELECT oi.*, p.primary_image FROM order_items oi LEFT JOIN products p ON p.id = oi.product_id WHERE oi.order_id = ?'
+        )
+            .bind(ord.id)
+            .all();
+        return jsonResponse({
+            success: true,
+            order: {
+                ...ord,
+                items: (itemsRes.results || []).map((it) => ({
+                    ...it,
+                    product_name: it.product_title || it.name || 'Handloom Silk Saree',
+                    image: it.primary_image || it.image || '',
+                })),
+            },
+        });
+    }
+
+    if (action === 'apply_kyc' && channel === 'retailer') {
+        const name = String(body.name || session.user?.name || '').trim();
+        const shopName = String(body.shop_name || body.business_name || '').trim();
+        const phone = normalizePhone10(body.phone || session.user?.phone || '');
+        const email = String(body.email || session.user?.email || '').trim().toLowerCase();
+        const gstin = String(body.gstin || '').trim().toUpperCase();
+        const pan = String(body.pan || '').trim().toUpperCase();
+        const city = String(body.city || '').trim();
+        const state = String(body.state || '').trim();
+        if (!name || phone.length < 10) {
+            return jsonResponse({ success: false, error: 'Customer name and valid 10-digit phone required' }, 400);
+        }
+        if (gstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(gstin)) {
+            return jsonResponse({ success: false, error: 'Invalid GSTIN format (e.g. 24AAAAA0000A1Z5)' }, 400);
+        }
+        const existing = await env.DB.prepare('SELECT id FROM customers WHERE phone = ? LIMIT 1').bind(phone).first();
+        if (existing) {
+            if (!session.isAdmin && Number(existing.id) !== Number(session.user?.id || 0)) {
+                return jsonResponse({ success: false, error: 'This phone is already registered. Please sign in to submit KYC.' }, 401);
+            }
+            await env.DB.prepare(
+                "UPDATE customers SET name = ?, business_name = COALESCE(NULLIF(?, ''), business_name), email = COALESCE(NULLIF(?, ''), email), gstin = COALESCE(NULLIF(?, ''), gstin), pan = COALESCE(NULLIF(?, ''), pan), city = COALESCE(NULLIF(?, ''), city), state = COALESCE(NULLIF(?, ''), state), kyc_status = 'pending' WHERE id = ?"
+            )
+                .bind(name, shopName, email, gstin, pan, city, state, existing.id)
+                .run();
+        } else {
+            return jsonResponse({ success: false, error: 'Please create and sign in to your account before submitting KYC.' }, 401);
+        }
+        return jsonResponse({ success: true, message: 'B2B Retailer KYC submitted for verification.', status: 'pending', phone });
+    }
+
+    const roleGate = checkB2bChannelRole(session, channel);
+    if (!roleGate.allowed) {
+        return jsonResponse({ success: false, error: roleGate.message, message: roleGate.message }, roleGate.status);
+    }
+    let userId = Number(roleGate.targetUserId || 0);
+    if (session.isAdmin && (body.user_id || url.searchParams.get('user_id'))) {
+        userId = Number(body.user_id || url.searchParams.get('user_id'));
+    }
+
+    if (action === 'get_dashboard') {
+        const cust = userId > 0 ? await env.DB.prepare('SELECT * FROM customers WHERE id = ? LIMIT 1').bind(userId).first() : null;
+        const phone10 = normalizePhone10(cust?.phone || '');
+        const [ordRes, addrRes, wallet, tickets, personalLink] = await Promise.all([
+            userId > 0
+                ? env.DB.prepare("SELECT * FROM orders WHERE customer_id = ? OR (customer_phone != '' AND customer_phone LIKE ?) ORDER BY id DESC LIMIT 50")
+                      .bind(userId, `%${phone10 || '___'}`)
+                      .all()
+                : Promise.resolve({ results: [] }),
+            userId > 0
+                ? env.DB.prepare('SELECT * FROM addresses WHERE customer_id = ? ORDER BY is_default DESC, id DESC').bind(userId).all()
+                : Promise.resolve({ results: [] }),
+            getWalletForCustomer(env, userId),
+            getTicketsForCustomer(env, userId, channel),
+            cust ? ensurePersonalLinkForUser(env, cust, url.origin) : Promise.resolve(null),
+        ]);
+        const orders = ordRes.results || [];
+        let crmCustomers = [];
+        if (channel === 'reseller' && userId > 0) {
+            const crmRes = await env.DB.prepare(
+                'SELECT id, name, phone AS mobile, phone AS whatsapp, email, city, state, pincode, address, notes, status, created_at, updated_at FROM reseller_customers WHERE reseller_id = ? ORDER BY updated_at DESC, id DESC LIMIT 200'
+            )
+                .bind(userId)
+                .all()
+                .catch(() => ({ results: [] }));
+            crmCustomers = (crmRes.results || []).map((c) => {
+                let parsed = null;
+                try { parsed = JSON.parse(c.notes || '{}'); } catch { parsed = null; }
+                return {
+                    ...c,
+                    id: Number(c.id),
+                    notes: Array.isArray(parsed?.notes) ? parsed.notes : [],
+                    followups: Array.isArray(parsed?.followups) ? parsed.followups : [],
+                    tags: Array.isArray(parsed?.tags) ? parsed.tags : ['Regular'],
+                };
+            });
+        }
+        let spend = 0;
+        let pending = 0;
+        for (const o of orders) {
+            spend += Number(o.total_amount || 0);
+            if (['pending', 'processing', 'unfulfilled', 'in_transit', 'dispatched', 'shipped'].includes(String(o.fulfillment_status || '').toLowerCase())) {
+                pending++;
+            }
+        }
+        const roundedSpend = Math.round(spend * 100) / 100;
+        const commRate = Number(cust?.commission_rate || 15);
+        return jsonResponse({
+            success: true,
+            channel,
+            is_logged_in: Boolean(cust),
+            user: cust ? formatAuthUser(cust) : null,
+            kpis: {
+                total_orders: orders.length,
+                lifetime_spend: roundedSpend,
+                total_earnings: Math.round(roundedSpend * (commRate / 100) * 100) / 100,
+                pending_orders: pending,
+                tier: cust?.tier || 'Standard',
+                credit_limit: Number(cust?.credit_limit || 0),
+                outstanding_balance: Number(cust?.outstanding_balance || 0),
+                commission_rate: commRate,
+            },
+            orders,
+            addresses: addrRes.results || [],
+            wallet,
+            tickets,
+            personal_link: personalLink,
+            crm_customers: crmCustomers,
+        });
+    }
+
+    if (action === 'get_orders') {
+        if (userId <= 0) return jsonResponse({ success: true, count: 0, orders: [] });
+        const cust = await env.DB.prepare('SELECT phone FROM customers WHERE id = ? LIMIT 1').bind(userId).first();
+        const phone10 = normalizePhone10(cust?.phone || '');
+        const ordRes = await env.DB.prepare(
+            "SELECT * FROM orders WHERE customer_id = ? OR (customer_phone != '' AND customer_phone LIKE ?) ORDER BY id DESC LIMIT 50"
+        )
+            .bind(userId, `%${phone10 || '___'}`)
+            .all();
+        return jsonResponse({ success: true, count: (ordRes.results || []).length, orders: ordRes.results || [] });
+    }
+
+    if (action === 'get_profile') {
+        const cust = userId > 0 ? await env.DB.prepare('SELECT * FROM customers WHERE id = ? LIMIT 1').bind(userId).first() : null;
+        const addrRes = userId > 0
+            ? await env.DB.prepare('SELECT * FROM addresses WHERE customer_id = ? ORDER BY is_default DESC, id DESC').bind(userId).all()
+            : { results: [] };
+        return jsonResponse({
+            success: true,
+            user: cust ? formatAuthUser(cust) : null,
+            addresses: addrRes.results || [],
+        });
+    }
+
+    if (action === 'update_profile') {
+        if (userId <= 0) return jsonResponse({ success: false, error: 'Authenticated session required.' }, 401);
+        const cur = await env.DB.prepare('SELECT * FROM customers WHERE id = ? LIMIT 1').bind(userId).first();
+        if (!cur) return jsonResponse({ success: false, error: 'Account not found.' }, 404);
+        const name = String(body.name || cur.name || '').trim();
+        const email = String(body.email ?? cur.email ?? '').trim().toLowerCase();
+        const phone = normalizePhone10(body.phone || cur.phone || '') || cur.phone;
+        const city = String(body.city ?? cur.city ?? '').trim();
+        const state = String(body.state ?? cur.state ?? '').trim();
+        if (!name) return jsonResponse({ success: false, error: 'Full name is required.' }, 400);
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return jsonResponse({ success: false, error: 'Please enter a valid email address.' }, 400);
+        }
+        if (email) {
+            const dup = await env.DB.prepare("SELECT id FROM customers WHERE LOWER(email) = ? AND email != '' AND id != ? LIMIT 1")
+                .bind(email, userId)
+                .first();
+            if (dup) return jsonResponse({ success: false, error: 'Email already used by another account.' }, 409);
+        }
+        const curPw = String(body.current_password || '');
+        const newPw = String(body.new_password || '');
+        if (newPw) {
+            if (newPw.length < 6) return jsonResponse({ success: false, error: 'New password must be 6+ characters.' }, 400);
+            if (cur.password_hash && !(await verifyPassword(curPw, cur.password_hash))) {
+                return jsonResponse({ success: false, error: 'Current password is incorrect.' }, 400);
+            }
+            await env.DB.prepare('UPDATE customers SET password_hash = ? WHERE id = ?').bind(await hashPassword(newPw), userId).run();
+        }
+        await env.DB.prepare('UPDATE customers SET name = ?, phone = ?, email = ?, city = ?, state = ? WHERE id = ?')
+            .bind(name, phone, email, city, state, userId)
+            .run();
+        const fresh = await env.DB.prepare('SELECT * FROM customers WHERE id = ? LIMIT 1').bind(userId).first();
+        return jsonResponse({
+            success: true,
+            user: formatAuthUser(fresh || cur),
+            message: 'Profile updated in live D1 database.',
+        });
+    }
+
+    if (action === 'update_gst' || action === 'save_tax_profile') {
+        if (userId <= 0) return jsonResponse({ success: false, error: 'Authenticated session required.' }, 401);
+        const gstType = String(body.gst_type || 'gst').toLowerCase();
+        const compName = String(body.company_name || body.business_name || '').trim();
+        const gstin = gstType === 'gst' ? String(body.gstin || '').trim().toUpperCase() : '';
+        if (gstType === 'gst' && (!gstin || !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(gstin))) {
+            return jsonResponse({ success: false, error: 'Valid 15-character GSTIN required (e.g. 24AAAAA0000A1Z5).' }, 400);
+        }
+        await env.DB.prepare(
+            "UPDATE customers SET business_name = COALESCE(NULLIF(?, ''), business_name), gstin = ?, gst_verified = 0, kyc_status = CASE WHEN ? != '' THEN 'pending' ELSE kyc_status END WHERE id = ?"
+        )
+            .bind(compName, gstin, gstin, userId)
+            .run();
+        const fresh = await env.DB.prepare('SELECT * FROM customers WHERE id = ? LIMIT 1').bind(userId).first();
+        return jsonResponse({
+            success: true,
+            user: formatAuthUser(fresh),
+            message: gstin ? 'GST tax profile saved and queued for verification.' : 'Non-GST profile updated cleanly.',
+        });
+    }
+
+    if (action === 'get_addresses') {
+        const res = userId > 0
+            ? await env.DB.prepare('SELECT * FROM addresses WHERE customer_id = ? ORDER BY is_default DESC, id DESC').bind(userId).all()
+            : { results: [] };
+        return jsonResponse({ success: true, addresses: res.results || [] });
+    }
+
+    if (action === 'save_address') {
+        if (userId <= 0) return jsonResponse({ success: false, error: 'Authenticated session required.' }, 401);
+        const addrLine1 = String(body.address_line1 || body.address || '').trim();
+        const addrLine2 = String(body.address_line2 || body.landmark || '').trim();
+        const city = String(body.city || '').trim();
+        const state = String(body.state || '').trim();
+        const pincode = String(body.pincode || body.postal_code || '').trim();
+        const recName = String(body.recipient_name || body.company_name || session.user?.name || '').trim();
+        const phone = normalizePhone10(body.phone || session.user?.phone || '') || String(session.user?.phone || '');
+        const rawType = String(body.address_type || (Number(body.is_billing) === 1 ? 'billing' : 'shipping')).trim().toLowerCase();
+        const addrType = rawType === 'billing' ? 'billing' : rawType === 'warehouse' ? 'warehouse' : 'shipping';
+        const editId = Number(body.id || body.address_id || 0);
+        if (!addrLine1 || !city || !pincode) {
+            return jsonResponse({ success: false, error: 'Address line, city, and PIN code are required.' }, 400);
+        }
+        const gstin = String(body.gstin || '').trim().toUpperCase();
+        const compName = String(body.company_name || '').trim();
+        if (addrType === 'billing' && (compName || gstin)) {
+            await env.DB.prepare(
+                "UPDATE customers SET business_name = COALESCE(NULLIF(?, ''), business_name), gstin = COALESCE(NULLIF(?, ''), gstin), city = ?, state = COALESCE(NULLIF(?, ''), state) WHERE id = ?"
+            )
+                .bind(compName, gstin, city, state, userId)
+                .run()
+                .catch(() => {});
+        }
+        const cntRow = await env.DB.prepare('SELECT COUNT(*) AS c FROM addresses WHERE customer_id = ?').bind(userId).first();
+        const makeDef = Number(body.is_default) === 1 || body.is_default === true || Number(cntRow?.c || 0) === 0 ? 1 : 0;
+        if (makeDef === 1 && addrType !== 'billing') {
+            await env.DB.prepare("UPDATE addresses SET is_default = 0 WHERE customer_id = ? AND address_type != 'billing'").bind(userId).run();
+        }
+        if (editId > 0) {
+            await env.DB.prepare(
+                'UPDATE addresses SET recipient_name = ?, phone = ?, address_line1 = ?, address_line2 = ?, city = ?, state = ?, pincode = ?, address_type = ?, is_default = ? WHERE id = ? AND customer_id = ?'
+            )
+                .bind(recName, phone, addrLine1, addrLine2, city, state || 'Gujarat', pincode, addrType, makeDef, editId, userId)
+                .run();
+        } else {
+            await env.DB.prepare(
+                'INSERT INTO addresses (customer_id, recipient_name, phone, address_line1, address_line2, city, state, pincode, address_type, is_default) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+            )
+                .bind(userId, recName, phone, addrLine1, addrLine2, city, state || 'Gujarat', pincode, addrType, makeDef)
+                .run();
+        }
+        const listRes = await env.DB.prepare('SELECT * FROM addresses WHERE customer_id = ? ORDER BY is_default DESC, id DESC')
+            .bind(userId)
+            .all();
+        return jsonResponse({ success: true, addresses: listRes.results || [], message: 'Address saved to live D1 database.' });
+    }
+
+    if (action === 'set_default_shipping' || action === 'set_default_address') {
+        const addressId = Number(body.address_id || body.id || 0);
+        if (userId <= 0 || addressId <= 0) return jsonResponse({ success: false, message: 'Valid address ID required.' }, 400);
+        await env.DB.prepare("UPDATE addresses SET is_default = 0 WHERE customer_id = ? AND address_type != 'billing'").bind(userId).run();
+        await env.DB.prepare('UPDATE addresses SET is_default = 1 WHERE id = ? AND customer_id = ?').bind(addressId, userId).run();
+        const listRes = await env.DB.prepare('SELECT * FROM addresses WHERE customer_id = ? ORDER BY is_default DESC, id DESC').bind(userId).all();
+        return jsonResponse({ success: true, addresses: listRes.results || [], message: 'Default shipping destination updated!' });
+    }
+
+    if (action === 'delete_address' || action === 'delete') {
+        const addressId = Number(body.address_id || body.id || 0);
+        if (userId <= 0 || addressId <= 0) return jsonResponse({ success: false, message: 'Valid address ID required.' }, 400);
+        const row = await env.DB.prepare('SELECT id, address_type FROM addresses WHERE id = ? AND customer_id = ? LIMIT 1')
+            .bind(addressId, userId)
+            .first();
+        if (!row) return jsonResponse({ success: false, message: 'Address not found.' }, 404);
+        if (String(row.address_type || '').toLowerCase() !== 'billing') {
+            const cntRes = await env.DB.prepare("SELECT COUNT(*) AS c FROM addresses WHERE customer_id = ? AND address_type != 'billing'")
+                .bind(userId)
+                .first();
+            if (Number(cntRes?.c || 0) <= 1) {
+                return jsonResponse({ success: false, message: 'At least one delivery address is required.' }, 400);
+            }
+        }
+        await env.DB.prepare('DELETE FROM addresses WHERE id = ? AND customer_id = ?').bind(addressId, userId).run();
+        const listRes = await env.DB.prepare('SELECT * FROM addresses WHERE customer_id = ? ORDER BY is_default DESC, id DESC').bind(userId).all();
+        return jsonResponse({ success: true, addresses: listRes.results || [], message: 'Address removed from Address Book.' });
+    }
+
+    if (action === 'get_wallet') {
+        return jsonResponse({ success: true, wallet: await getWalletForCustomer(env, userId) });
+    }
+
+    if (action === 'wallet_topup_request' || action === 'wallet_withdraw_request') {
+        if (userId <= 0) return jsonResponse({ success: false, error: 'Wallet requires an active partner account.' }, 401);
+        const amount = Number(body.amount || 0);
+        const kind = action === 'wallet_withdraw_request' ? 'withdraw' : 'topup';
+        const note = String(
+            body.note ||
+                (kind === 'topup'
+                    ? `${channel.toUpperCase()} wallet top-up via ${String(body.channel || 'UPI/RTGS').toUpperCase()}`
+                    : `${channel.toUpperCase()} bank payout withdrawal request`)
+        ).trim();
+        const wRes = await submitWalletRequest(env, userId, kind, amount, note);
+        if (!wRes.success) return jsonResponse(wRes, 400);
+        return jsonResponse({
+            success: true,
+            wallet: wRes.wallet,
+            message:
+                kind === 'topup'
+                    ? `Wallet top-up request ₹${amount.toLocaleString('en-IN')} recorded for verification.`
+                    : `Payout withdrawal request ₹${amount.toLocaleString('en-IN')} submitted cleanly.`,
+        });
+    }
+
+    if (action === 'get_tickets') {
+        return jsonResponse({ success: true, tickets: await getTicketsForCustomer(env, userId, channel) });
+    }
+
+    if (action === 'create_ticket' || action === 'credit_limit_boost') {
+        if (userId <= 0) return jsonResponse({ success: false, error: 'Authenticated partner session required.' }, 401);
+        const isBoost = action === 'credit_limit_boost';
+        const orderNumber = String(body.order_id || body.order_number || (isBoost ? 'CREDIT-BOOST' : 'General')).trim();
+        const category = String(body.category || (isBoost ? 'Credit Limit Boost' : 'General Query')).trim();
+        const message = String(
+            body.message || (isBoost ? `Partner requested B2B credit limit review/boost on ${channel} portal.` : '')
+        ).trim();
+        if (!message) return jsonResponse({ success: false, message: 'Ticket message is required.' }, 400);
+        const tempCode = `TCK-TMP-${Date.now().toString(36).toUpperCase()}`;
+        const ins = await env.DB.prepare(
+            "INSERT INTO support_tickets (ticket_code, customer_id, channel, order_number, category, message, status) VALUES (?, ?, ?, ?, ?, ?, 'In Progress')"
+        )
+            .bind(tempCode, userId, channel, orderNumber, category, message)
+            .run();
+        const tid = Number(ins.meta?.last_row_id || 0);
+        const code = `TCK-${1000 + tid}`;
+        await env.DB.prepare('UPDATE support_tickets SET ticket_code = ? WHERE id = ?').bind(code, tid).run();
+        await logAudit(env, session.user?.email || session.user?.phone || 'partner', action, 'support_ticket', tid, message, request);
+        const tickets = await getTicketsForCustomer(env, userId, channel);
+        return jsonResponse(
+            {
+                success: true,
+                ticket: tickets.find((t) => t.db_id === tid) || tickets[0] || { id: code, orderId: orderNumber, category, message, status: 'In Progress' },
+                tickets,
+                message: isBoost
+                    ? `Credit limit boost ticket #${code} logged for finance review!`
+                    : `Support ticket #${code} created cleanly!`,
+            },
+            201
+        );
+    }
+
+    if (action === 'get_crm_customers' && channel === 'reseller') {
+        const crmRes = userId > 0
+            ? await env.DB.prepare(
+                  'SELECT id, name, phone AS mobile, phone AS whatsapp, email, city, state, pincode, address, notes, status, created_at, updated_at FROM reseller_customers WHERE reseller_id = ? ORDER BY updated_at DESC, id DESC LIMIT 200'
+              )
+                  .bind(userId)
+                  .all()
+            : { results: [] };
+        const customers = (crmRes.results || []).map((c) => {
+            let parsed = null;
+            try { parsed = JSON.parse(c.notes || '{}'); } catch { parsed = null; }
+            return {
+                ...c,
+                id: Number(c.id),
+                notes: Array.isArray(parsed?.notes) ? parsed.notes : [],
+                followups: Array.isArray(parsed?.followups) ? parsed.followups : [],
+                tags: Array.isArray(parsed?.tags) ? parsed.tags : ['Regular'],
+            };
+        });
+        return jsonResponse({ success: true, customers });
+    }
+
+    if (action === 'save_crm_customer' && channel === 'reseller') {
+        if (userId <= 0) return jsonResponse({ success: false, error: 'Authenticated reseller session required.' }, 401);
+        const custId = Number(body.id || 0);
+        const cName = String(body.name || '').trim();
+        const cPhone = String(body.whatsapp || body.phone || body.mobile || '').trim();
+        if (!cName || !cPhone) return jsonResponse({ success: false, error: 'Customer name and WhatsApp phone required.' }, 400);
+        const metaJson = JSON.stringify({
+            tags: Array.isArray(body.tags) ? body.tags : ['Regular'],
+            notes: Array.isArray(body.notes) ? body.notes : [],
+            followups: Array.isArray(body.followups) ? body.followups : [],
+        });
+        if (custId > 0) {
+            await env.DB.prepare(
+                'UPDATE reseller_customers SET name = ?, phone = ?, email = ?, city = ?, state = ?, pincode = ?, address = ?, notes = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND reseller_id = ?'
+            )
+                .bind(
+                    cName,
+                    cPhone,
+                    String(body.email || ''),
+                    String(body.city || ''),
+                    String(body.state || ''),
+                    String(body.pincode || ''),
+                    String(body.address || ''),
+                    metaJson,
+                    custId,
+                    userId
+                )
+                .run();
+            return jsonResponse({ success: true, id: custId, message: 'CRM customer updated cleanly in D1.' });
+        }
+        const ins = await env.DB.prepare(
+            'INSERT INTO reseller_customers (reseller_id, name, phone, email, city, state, pincode, address, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        )
+            .bind(
+                userId,
+                cName,
+                cPhone,
+                String(body.email || ''),
+                String(body.city || ''),
+                String(body.state || ''),
+                String(body.pincode || ''),
+                String(body.address || ''),
+                metaJson
+            )
+            .run();
+        return jsonResponse({ success: true, id: Number(ins.meta?.last_row_id || 0), message: 'CRM customer saved in D1.' }, 201);
+    }
+
+    if (action === 'delete_crm_customer' && channel === 'reseller') {
+        const custId = Number(body.id || 0);
+        if (userId <= 0 || custId <= 0) return jsonResponse({ success: false, error: 'Valid CRM customer ID required.' }, 400);
+        await env.DB.prepare('DELETE FROM reseller_customers WHERE id = ? AND reseller_id = ?').bind(custId, userId).run();
+        return jsonResponse({ success: true, message: 'CRM contact deleted.' });
+    }
+
+    if (action === 'export_catalog') {
+        const format = String(body.format || url.searchParams.get('format') || 'json').toLowerCase();
+        const prods = (await env.DB.prepare("SELECT * FROM products WHERE status != 'draft' ORDER BY id ASC").all()).results || [];
+        const catalog = prods.map((r) => {
+            const p = normalizeProduct(r, channel);
+            return {
+                id: p.id,
+                sku: p.sku,
+                name: p.title,
+                category: p.category,
+                fabric: p.fabric,
+                price: p.effective_price,
+                stock_qty: p.stock_qty,
+            };
+        });
+        if (format === 'csv') {
+            const lines = ['\uFEFFID,SKU,Product Name,Category,Fabric,Trade Price (INR),Stock Qty'];
+            for (const row of catalog) {
+                lines.push(
+                    [row.id, row.sku, row.name, row.category, row.fabric, row.price, row.stock_qty]
+                        .map((v) => csvCell(v))
+                        .join(',')
+                );
+            }
+            return new Response(lines.join('\r\n'), {
+                status: 200,
+                headers: {
+                    'content-type': 'text/csv; charset=utf-8',
+                    'content-disposition': `attachment; filename="DT_Brands_${channel}_Catalog.csv"`,
+                },
+            });
+        }
+        return jsonResponse({ success: true, channel, total_products: catalog.length, catalog });
+    }
+
+    if (request.method === 'GET') {
+        const prods = (await env.DB.prepare("SELECT * FROM products WHERE status != 'draft' ORDER BY id ASC").all()).results || [];
+        return jsonResponse({
+            success: true,
+            channel,
+            is_logged_in: session.user !== null,
+            products: prods.map((r) => normalizeProduct(r, channel)),
+            user: session.user,
+        });
+    }
+
+    return jsonResponse({ success: false, message: `Unsupported ${channel} action: ${action}` }, 400);
 }

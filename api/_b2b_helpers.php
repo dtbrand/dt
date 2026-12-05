@@ -158,3 +158,166 @@ if (!function_exists('dt_b2b_authorize_order_view')) {
         return false;
     }
 }
+
+if (!function_exists('dt_b2b_ensure_extra_tables')) {
+    function dt_b2b_ensure_extra_tables(?\PDO $pdo): void
+    {
+        static $ready = false;
+        if ($ready || $pdo === null) {
+            return;
+        }
+        $ready = true;
+        $queries = [
+            "CREATE TABLE IF NOT EXISTS `personal_links` (
+                `id` INT AUTO_INCREMENT PRIMARY KEY,
+                `customer_id` INT NOT NULL UNIQUE,
+                `code` VARCHAR(64) NOT NULL UNIQUE,
+                `title` VARCHAR(120) DEFAULT 'Private Collection & Invite Link',
+                `channel` VARCHAR(32) DEFAULT 'customer',
+                `is_private` TINYINT(1) DEFAULT 1,
+                `access_pin_hash` VARCHAR(255) DEFAULT '',
+                `status` VARCHAR(24) DEFAULT 'active',
+                `clicks_count` INT DEFAULT 0,
+                `signups_count` INT DEFAULT 0,
+                `orders_count` INT DEFAULT 0,
+                `revenue_generated` DECIMAL(12,2) DEFAULT 0.00,
+                `last_visited_at` DATETIME NULL,
+                `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+            "CREATE TABLE IF NOT EXISTS `support_tickets` (
+                `id` INT AUTO_INCREMENT PRIMARY KEY,
+                `ticket_code` VARCHAR(48) NOT NULL UNIQUE,
+                `customer_id` INT NOT NULL,
+                `channel` VARCHAR(32) DEFAULT 'wholesale',
+                `order_number` VARCHAR(64) DEFAULT '',
+                `category` VARCHAR(80) DEFAULT 'General Query',
+                `message` TEXT NOT NULL,
+                `status` VARCHAR(32) DEFAULT 'In Progress',
+                `admin_reply` TEXT NULL,
+                `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+        ];
+        foreach ($queries as $sql) {
+            try {
+                $pdo->exec($sql);
+            } catch (\Throwable $e) {
+                error_log('dt_b2b_ensure_extra_tables warning: ' . $e->getMessage());
+            }
+        }
+    }
+}
+
+if (!function_exists('dt_site_origin')) {
+    function dt_site_origin(): string
+    {
+        $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['SERVER_PORT'] ?? '') === '443');
+        $scheme = $https ? 'https' : 'http';
+        $host = trim((string)($_SERVER['HTTP_HOST'] ?? ''));
+        if ($host !== '') {
+            return $scheme . '://' . $host;
+        }
+        return rtrim((string)(getenv('APP_URL') ?: ''), '/');
+    }
+}
+
+if (!function_exists('dt_format_personal_link')) {
+    function dt_format_personal_link(?array $row, string $origin = ''): ?array
+    {
+        if (!$row) {
+            return null;
+        }
+        $base = $origin !== '' ? rtrim($origin, '/') : dt_site_origin();
+        $code = (string)($row['code'] ?? '');
+        $pSlug = rawurlencode($code);
+        return [
+            'id' => (int)($row['id'] ?? 0),
+            'customer_id' => (int)($row['customer_id'] ?? 0),
+            'code' => $code,
+            'url' => ($base !== '' ? $base : '') . '/s.php?code=' . $pSlug,
+            'invite_url' => ($base !== '' ? $base : '') . '/account.php?tab=register&invite=' . $pSlug,
+            'title' => (string)($row['title'] ?? 'Private Collection & Invite Link'),
+            'channel' => (string)($row['channel'] ?? 'customer'),
+            'is_private' => ((int)($row['is_private'] ?? 1)) === 1,
+            'has_pin' => trim((string)($row['access_pin_hash'] ?? '')) !== '',
+            'status' => (string)($row['status'] ?? 'active'),
+            'clicks_count' => (int)($row['clicks_count'] ?? 0),
+            'signups_count' => (int)($row['signups_count'] ?? 0),
+            'orders_count' => (int)($row['orders_count'] ?? 0),
+            'revenue_generated' => round((float)($row['revenue_generated'] ?? 0), 2),
+            'last_visited_at' => $row['last_visited_at'] ?? null,
+            'created_at' => (string)($row['created_at'] ?? ''),
+            'updated_at' => (string)($row['updated_at'] ?? ''),
+        ];
+    }
+}
+
+if (!function_exists('dt_ensure_personal_link')) {
+    function dt_ensure_personal_link(?\PDO $pdo, array $user, string $origin = ''): ?array
+    {
+        $cid = (int)($user['id'] ?? 0);
+        if ($pdo === null || $cid <= 0) {
+            return null;
+        }
+        dt_b2b_ensure_extra_tables($pdo);
+        $stmt = $pdo->prepare("SELECT * FROM `personal_links` WHERE customer_id = ? LIMIT 1");
+        $stmt->execute([$cid]);
+        $row = $stmt->fetch(\PDO::FETCH_ASSOC) ?: null;
+        if (!$row) {
+            $code = 'dt-' . base_convert((string)$cid, 10, 36) . '-' . bin2hex(random_bytes(4));
+            $channel = strtolower(trim((string)($user['type'] ?? 'customer')));
+            $name = trim((string)($user['name'] ?? 'Partner'));
+            $title = $name . "'s Private Collection Link";
+            $ins = $pdo->prepare("INSERT IGNORE INTO `personal_links` (customer_id, code, title, channel, is_private, status) VALUES (?, ?, ?, ?, 1, 'active')");
+            $ins->execute([$cid, $code, $title, $channel]);
+            $stmt->execute([$cid]);
+            $row = $stmt->fetch(\PDO::FETCH_ASSOC) ?: null;
+        }
+        return dt_format_personal_link($row, $origin);
+    }
+}
+
+if (!function_exists('dt_b2b_get_tickets')) {
+    function dt_b2b_get_tickets(?\PDO $pdo, int $customerId, string $channel = ''): array
+    {
+        if ($pdo === null || $customerId <= 0) {
+            return [];
+        }
+        dt_b2b_ensure_extra_tables($pdo);
+        $sql = $channel !== ''
+            ? "SELECT * FROM `support_tickets` WHERE customer_id = ? AND channel = ? ORDER BY id DESC LIMIT 50"
+            : "SELECT * FROM `support_tickets` WHERE customer_id = ? ORDER BY id DESC LIMIT 50";
+        $stmt = $pdo->prepare($sql);
+        $channel !== '' ? $stmt->execute([$customerId, $channel]) : $stmt->execute([$customerId]);
+        $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+        return array_map(static fn($r) => [
+            'id' => (string)($r['ticket_code'] ?? ('TCK-' . $r['id'])),
+            'db_id' => (int)$r['id'],
+            'orderId' => (string)($r['order_number'] ?: 'General'),
+            'category' => (string)($r['category'] ?: 'General Query'),
+            'message' => (string)($r['message'] ?? ''),
+            'status' => (string)($r['status'] ?: 'In Progress'),
+            'admin_reply' => (string)($r['admin_reply'] ?? ''),
+            'date' => (string)($r['created_at'] ?? ''),
+        ], $rows);
+    }
+}
+
+if (!function_exists('dt_b2b_create_ticket')) {
+    function dt_b2b_create_ticket(?\PDO $pdo, int $customerId, string $channel, string $orderNumber, string $category, string $message): array
+    {
+        if ($pdo === null || $customerId <= 0 || trim($message) === '') {
+            return ['success' => false, 'message' => 'Ticket message and active session are required.'];
+        }
+        dt_b2b_ensure_extra_tables($pdo);
+        $tmpCode = 'TCK-TMP-' . strtoupper(bin2hex(random_bytes(4)));
+        $stmt = $pdo->prepare("INSERT INTO `support_tickets` (ticket_code, customer_id, channel, order_number, category, message, status) VALUES (?, ?, ?, ?, ?, ?, 'In Progress')");
+        $stmt->execute([$tmpCode, $customerId, $channel, trim($orderNumber) ?: 'General', trim($category) ?: 'General Query', trim($message)]);
+        $tid = (int)$pdo->lastInsertId();
+        $code = 'TCK-' . (1000 + $tid);
+        $pdo->prepare("UPDATE `support_tickets` SET ticket_code = ? WHERE id = ?")->execute([$code, $tid]);
+        $tickets = dt_b2b_get_tickets($pdo, $customerId, $channel);
+        return ['success' => true, 'id' => $code, 'tickets' => $tickets, 'message' => "Support ticket #{$code} created cleanly."];
+    }
+}

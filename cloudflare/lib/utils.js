@@ -5,6 +5,8 @@
 export const SESSION_COOKIE = 'dt_cf_session';
 export const ADMIN_COOKIE = 'dt_cf_admin';
 export const SID_COOKIE = 'dt_cf_sid';
+export const REF_COOKIE = 'dt_cf_ref';
+export const LINK_UNLOCK_COOKIE = 'dt_cf_link_unlock';
 
 export function jsonResponse(payload, status = 200, extraHeaders = {}) {
     return new Response(JSON.stringify(payload), {
@@ -558,4 +560,237 @@ export async function logAudit(env, actor, action, entityType, entityId, details
     } catch {
         // Non-blocking audit logging
     }
+}
+
+let _b2bExtendedSchemaReady = false;
+
+export async function ensureB2bAndLinkSchema(env) {
+    if (_b2bExtendedSchemaReady) return;
+    const stmts = [
+        `CREATE TABLE IF NOT EXISTS personal_links (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            customer_id INTEGER NOT NULL UNIQUE,
+            code TEXT NOT NULL UNIQUE,
+            title TEXT DEFAULT 'Private Collection & Invite Link',
+            channel TEXT DEFAULT 'customer',
+            is_private INTEGER DEFAULT 1,
+            access_pin_hash TEXT DEFAULT '',
+            status TEXT DEFAULT 'active',
+            clicks_count INTEGER DEFAULT 0,
+            signups_count INTEGER DEFAULT 0,
+            orders_count INTEGER DEFAULT 0,
+            revenue_generated REAL DEFAULT 0,
+            last_visited_at TEXT DEFAULT NULL,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )`,
+        `CREATE TABLE IF NOT EXISTS wallets (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            customer_id INTEGER NOT NULL UNIQUE,
+            balance REAL DEFAULT 0,
+            pending_payout REAL DEFAULT 0,
+            lifetime_earned REAL DEFAULT 0,
+            updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )`,
+        `CREATE TABLE IF NOT EXISTS support_tickets (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            ticket_code TEXT NOT NULL UNIQUE,
+            customer_id INTEGER NOT NULL,
+            channel TEXT DEFAULT 'wholesale',
+            order_number TEXT DEFAULT '',
+            category TEXT DEFAULT 'General Query',
+            message TEXT NOT NULL,
+            status TEXT DEFAULT 'In Progress',
+            admin_reply TEXT DEFAULT '',
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )`,
+        "ALTER TABLE wallet_transactions ADD COLUMN status TEXT DEFAULT 'completed'",
+        'ALTER TABLE wallet_transactions ADD COLUMN balance_after REAL DEFAULT 0',
+        "ALTER TABLE wallet_transactions ADD COLUMN reference_note TEXT DEFAULT ''",
+        'ALTER TABLE wallet_transactions ADD COLUMN order_id INTEGER DEFAULT NULL',
+        "ALTER TABLE wallet_transactions ADD COLUMN transaction_type TEXT DEFAULT 'credit'",
+    ];
+    for (const sql of stmts) {
+        try {
+            await env.DB.prepare(sql).run();
+        } catch {
+            // Table or column already exists
+        }
+    }
+    _b2bExtendedSchemaReady = true;
+}
+
+export function generatePrivateLinkCode(customerId) {
+    const rnd = new Uint8Array(4);
+    crypto.getRandomValues(rnd);
+    const hex = Array.from(rnd)
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+    const uidPart = Math.max(1, Number(customerId || 1)).toString(36);
+    return `dt-${uidPart}-${hex}`;
+}
+
+export function formatPersonalLink(row, origin = '') {
+    if (!row) return null;
+    const base = String(origin || '').replace(/\/+$/, '');
+    const code = String(row.code || '');
+    return {
+        id: Number(row.id || 0),
+        customer_id: Number(row.customer_id || 0),
+        code,
+        url: base ? `${base}/s/${encodeURIComponent(code)}` : `/s/${encodeURIComponent(code)}`,
+        invite_url: base
+            ? `${base}/account.php?tab=register&invite=${encodeURIComponent(code)}`
+            : `/account.php?tab=register&invite=${encodeURIComponent(code)}`,
+        title: row.title || 'Private Collection & Invite Link',
+        channel: row.channel || 'customer',
+        is_private: Number(row.is_private ?? 1) === 1,
+        has_pin: Boolean(row.access_pin_hash && String(row.access_pin_hash).trim().length > 0),
+        status: row.status || 'active',
+        clicks_count: Number(row.clicks_count || 0),
+        signups_count: Number(row.signups_count || 0),
+        orders_count: Number(row.orders_count || 0),
+        revenue_generated: Math.round(Number(row.revenue_generated || 0) * 100) / 100,
+        last_visited_at: row.last_visited_at || null,
+        created_at: row.created_at || '',
+        updated_at: row.updated_at || '',
+    };
+}
+
+export async function ensurePersonalLinkForUser(env, userRow, origin = '') {
+    const cid = Number(userRow?.id || 0);
+    if (cid <= 0) return null;
+    await ensureB2bAndLinkSchema(env);
+    let existing = await env.DB.prepare('SELECT * FROM personal_links WHERE customer_id = ? LIMIT 1')
+        .bind(cid)
+        .first();
+    if (!existing) {
+        const code = generatePrivateLinkCode(cid);
+        const channel = String(userRow?.type || 'customer').toLowerCase();
+        const defaultTitle =
+            channel === 'reseller'
+                ? `${userRow?.name || 'Reseller'}'s Private Boutique Link`
+                : channel === 'wholesale' || channel === 'wholesaler'
+                  ? `${userRow?.name || 'Wholesale'}'s Private Trade Link`
+                  : channel === 'retailer'
+                    ? `${userRow?.name || 'Retailer'}'s Private Showroom Link`
+                    : `${userRow?.name || 'Member'}'s Private VIP Invite`;
+        await env.DB.prepare(
+            "INSERT OR IGNORE INTO personal_links (customer_id, code, title, channel, is_private, status) VALUES (?, ?, ?, ?, 1, 'active')"
+        )
+            .bind(cid, code, defaultTitle, channel)
+            .run();
+        existing = await env.DB.prepare('SELECT * FROM personal_links WHERE customer_id = ? LIMIT 1')
+            .bind(cid)
+            .first();
+    }
+    return formatPersonalLink(existing, origin);
+}
+
+export async function getWalletForCustomer(env, customerId) {
+    const cid = Number(customerId || 0);
+    const empty = { balance: 0, pending_payout: 0, lifetime_earned: 0, transactions: [] };
+    if (cid <= 0) return empty;
+    await ensureB2bAndLinkSchema(env);
+    const w = await env.DB.prepare('SELECT balance, pending_payout, lifetime_earned FROM wallets WHERE customer_id = ? LIMIT 1')
+        .bind(cid)
+        .first();
+    const txRes = await env.DB.prepare(
+        'SELECT id, order_id, type, transaction_type, amount, balance_after, reference, reference_note, description, status, created_at FROM wallet_transactions WHERE customer_id = ? ORDER BY id DESC LIMIT 25'
+    )
+        .bind(cid)
+        .all()
+        .catch(() => ({ results: [] }));
+    const txRows = (txRes.results || []).map((r) => ({
+        id: Number(r.id),
+        order_id: r.order_id ? Number(r.order_id) : null,
+        transaction_type: r.transaction_type || r.type || 'credit',
+        amount: Number(r.amount || 0),
+        balance_after: Number(r.balance_after || 0),
+        reference_note: r.reference_note || r.description || r.reference || 'Wallet Ledger Entry',
+        status: r.status || 'completed',
+        created_at: r.created_at || '',
+    }));
+    return {
+        balance: Number(w?.balance || 0),
+        pending_payout: Number(w?.pending_payout || 0),
+        lifetime_earned: Number(w?.lifetime_earned || 0),
+        transactions: txRows,
+    };
+}
+
+export async function submitWalletRequest(env, customerId, kind, amount, note = '') {
+    const cid = Number(customerId || 0);
+    const amt = Math.round(Number(amount || 0) * 100) / 100;
+    if (cid <= 0 || !Number.isFinite(amt) || amt <= 0) {
+        return { success: false, error: 'Valid customer and positive amount are required.' };
+    }
+    await ensureB2bAndLinkSchema(env);
+    await env.DB.prepare(
+        'INSERT OR IGNORE INTO wallets (customer_id, balance, pending_payout, lifetime_earned) VALUES (?, 0, 0, 0)'
+    )
+        .bind(cid)
+        .run();
+    const w = await env.DB.prepare('SELECT balance, pending_payout FROM wallets WHERE customer_id = ? LIMIT 1')
+        .bind(cid)
+        .first();
+    const balance = Number(w?.balance || 0);
+    const pending = Number(w?.pending_payout || 0);
+
+    let txType = 'credit';
+    let refNote = String(note || '').trim();
+    if (kind === 'withdraw') {
+        const withdrawable = Math.max(0, balance - pending);
+        if (amt > withdrawable) {
+            return {
+                success: false,
+                error: `Requested payout exceeds available withdrawable balance (₹${withdrawable.toLocaleString('en-IN')}).`,
+            };
+        }
+        const upd = await env.DB.prepare(
+            'UPDATE wallets SET pending_payout = pending_payout + ?, updated_at = CURRENT_TIMESTAMP WHERE customer_id = ? AND (balance - pending_payout) >= ?'
+        )
+            .bind(amt, cid, amt)
+            .run();
+        if (!upd.meta || Number(upd.meta.changes || 0) === 0) {
+            return { success: false, error: 'Withdrawal failed balance lock check. Please retry.' };
+        }
+        txType = 'payout';
+        if (!refNote) refNote = 'Bank payout withdrawal request';
+    } else {
+        if (!refNote) refNote = 'Prepaid wallet recharge request (awaiting payment verification)';
+    }
+
+    const refCode = `WLT-${Date.now().toString(36).toUpperCase()}`;
+    await env.DB.prepare(
+        "INSERT INTO wallet_transactions (customer_id, type, transaction_type, amount, balance_after, reference, reference_note, description, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending')"
+    )
+        .bind(cid, txType, txType, amt, balance, refCode, refNote, refNote)
+        .run();
+
+    return { success: true, wallet: await getWalletForCustomer(env, cid) };
+}
+
+export async function getTicketsForCustomer(env, customerId, channel = '') {
+    const cid = Number(customerId || 0);
+    if (cid <= 0) return [];
+    await ensureB2bAndLinkSchema(env);
+    const sql = channel
+        ? 'SELECT * FROM support_tickets WHERE customer_id = ? AND channel = ? ORDER BY id DESC LIMIT 50'
+        : 'SELECT * FROM support_tickets WHERE customer_id = ? ORDER BY id DESC LIMIT 50';
+    const res = channel
+        ? await env.DB.prepare(sql).bind(cid, channel).all()
+        : await env.DB.prepare(sql).bind(cid).all();
+    return (res.results || []).map((t) => ({
+        id: t.ticket_code || `TCK-${t.id}`,
+        db_id: Number(t.id),
+        orderId: t.order_number || 'General',
+        category: t.category || 'General Query',
+        message: t.message || '',
+        status: t.status || 'In Progress',
+        admin_reply: t.admin_reply || '',
+        date: t.created_at || '',
+    }));
 }

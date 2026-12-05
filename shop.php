@@ -104,7 +104,7 @@ $total_products = count($products);
                 <span style="color: #5A4210; font-size: 0.82rem; font-family: 'Inter', sans-serif;">Full Set catalog lots are exclusively available to verified Retail &amp; Wholesale partners. Please sign in with a wholesale account to access lot orders.</span>
             </div>
         </div>
-        <a href="/login.php" class="dt-btn dt-btn-gold" style="padding: 8px 18px; font-size: 0.8rem; text-decoration: none; white-space: nowrap;">Partner Sign In</a>
+        <a href="/account.php?tab=login" class="dt-btn dt-btn-gold" style="padding: 8px 18px; font-size: 0.8rem; text-decoration: none; white-space: nowrap;">Partner Sign In</a>
     </div>
     <?php endif; ?>
 

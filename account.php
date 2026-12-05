@@ -2980,6 +2980,9 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
                     </div>
                 </div>
 
+                <!-- My Personal Private Link & Storefront Pass -->
+                <div id="dtPersonalLinkAccountSlot" data-dt-personal-link-root="account" style="margin-top: 20px;"></div>
+
             </div>
 
         </main>
@@ -3421,6 +3424,9 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
                 if (profGstin) profGstin.value = user.gstin || '';
                 window.loadCustomerLiveOrders(user.phone || user.rawPhone || '');
                 window.loadCustomerAddresses();
+                if (typeof window.dtInitPersonalLinkWidget === 'function') {
+                    window.dtInitPersonalLinkWidget();
+                }
             } else {
                 if (authWrap) authWrap.style.display = 'grid';
                 if (dashWrap) {
@@ -3615,6 +3621,10 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
                     var userData = acFormatUserRecord(data.user, '');
                     localStorage.setItem('dtbrands_user', JSON.stringify(userData));
                     window.DT_CURRENT_USER = userData;
+                    if (data.personal_link) {
+                        window.DT_PERSONAL_LINK = data.personal_link;
+                        window.dtPersonalLink = data.personal_link;
+                    }
                     showAccountNotice(data.message || 'Signed in successfully!', 'success');
 
                     var lType = userData.type;
@@ -3680,6 +3690,11 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
             params.append('type', typeCode);
             params.append('city', city || 'Surat');
             params.append('state', selectedState);
+            try {
+                var regQs = new URLSearchParams(window.location.search || '');
+                var invCode = regQs.get('invite') || regQs.get('ref') || '';
+                if (invCode) params.append('referral_code', invCode);
+            } catch (e) {}
 
             var regBtn = document.getElementById('regSubmitBtn');
             var submitSpan = document.getElementById('regSubmitBtnSpan');
@@ -3701,6 +3716,10 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
                     var userData = acFormatUserRecord(data.user, phone);
                     localStorage.setItem('dtbrands_user', JSON.stringify(userData));
                     window.DT_CURRENT_USER = userData;
+                    if (data.personal_link) {
+                        window.DT_PERSONAL_LINK = data.personal_link;
+                        window.dtPersonalLink = data.personal_link;
+                    }
                     showAccountNotice(data.message || 'Account created successfully!', 'success');
 
                     var srvType = userData.type;
@@ -4155,6 +4174,10 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
                         var formatted = acFormatUserRecord(data.user, '');
                         localStorage.setItem('dtbrands_user', JSON.stringify(formatted));
                         window.DT_CURRENT_USER = formatted;
+                        if (data.personal_link) {
+                            window.DT_PERSONAL_LINK = data.personal_link;
+                            window.dtPersonalLink = data.personal_link;
+                        }
                         checkUserAuth();
                     } else if (localStorage.getItem('dtbrands_user')) {
                         localStorage.removeItem('dtbrands_user');
@@ -4206,5 +4229,6 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
     <!-- ════════════ MASTER LUXURY FOOTER ════════════ -->
     <?php include_once __DIR__ . '/includes/footer.php'; ?>
     <script src="/assets/js/dt-cart-sync.js?v=<?= @filemtime(__DIR__ . '/assets/js/dt-cart-sync.js') ?: '1' ?>"></script>
+    <script src="/assets/js/dt-personal-link.js?v=<?= @filemtime(__DIR__ . '/assets/js/dt-personal-link.js') ?: '1' ?>"></script>
 </body>
 </html>

@@ -616,6 +616,9 @@ $catalogHasProducts = $catalogProducts !== [];
                     </div>
                 </div>
 
+                <!-- My Private Personal Link & Storefront Pass -->
+                <div id="dtPersonalLinkB2bSlot" data-dt-personal-link-root="b2b" style="margin: 14px 0 18px;"></div>
+
                 <!-- Middle Analytics Grid (Monthly Sales Bar Chart + Target Gauge) -->
                 <div class="ws-analytics-grid">
                     
@@ -2697,7 +2700,7 @@ $catalogHasProducts = $catalogProducts !== [];
                         <span>Recent Passbook Transactions</span>
                     </h4>
                 </div>
-                <div style="border:1.5px solid var(--ws-border); border-radius:10px; overflow:hidden; background:#FFFFFF; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
+                <div id="wsFullWalletTxnList" style="border:1.5px solid var(--ws-border); border-radius:10px; overflow:hidden; background:#FFFFFF; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
                     <?php if (empty($b2bOrders)): ?>
                         <div style="text-align:center; padding:24px 12px; font-size:0.82rem; color:var(--ws-text-muted);">
                             No wallet ledger deductions recorded yet. Available credit limit: ₹<?= number_format($availableBalance) ?>.
@@ -2756,20 +2759,24 @@ $catalogHasProducts = $catalogProducts !== [];
                 <div style="background:linear-gradient(135deg, #FFFFFF 0%, #FEFAF0 100%); border:1.5px solid rgba(212,175,55,0.55); border-radius:12px; padding:12px 14px; margin-bottom:12px; box-shadow:0 4px 14px rgba(180,140,40,0.08);">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                         <span style="font-size:0.65rem; font-weight:800; text-transform:uppercase; color:#8A681F; letter-spacing:0.5px;">Current Active Tier</span>
-                        <span class="ws-txn-badge green" style="font-size:0.58rem; font-weight:800;">6 / 50 Orders Completed</span>
+                        <span class="ws-txn-badge green" id="vipTierOrdersBadge" style="font-size:0.58rem; font-weight:800;"><?= $totalOrders ?> / 50 Orders Completed</span>
                     </div>
                     <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
                         <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><circle cx="12" cy="12" r="9" fill="#10B981" fill-opacity="0.15" stroke="#10B981" stroke-width="1.5"></circle><path d="M9 12l2 2 4-4" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-                        <div style="font-size:1.15rem; font-weight:900; color:#16130F; letter-spacing:0.2px;">
-                            Tier 1: Non-VIP
+                        <div id="vipTierActiveTitle" style="font-size:1.15rem; font-weight:900; color:#16130F; letter-spacing:0.2px;">
+                            <?= htmlspecialchars($tierName) ?>
                         </div>
                     </div>
-                    <div style="font-size:0.72rem; color:#57534E; margin-bottom:8px; line-height:1.3;">
-                        Complete <strong>44 more orders</strong> to automatically unlock <strong>Tier 2: Silver</strong> with a extra margin rebate!
+                    <div id="vipTierProgressMsg" style="font-size:0.72rem; color:#57534E; margin-bottom:8px; line-height:1.3;">
+                        <?php if ($tierRemaining > 0): ?>
+                        Complete <strong><?= $tierRemaining ?> more <?= $tierRemaining === 1 ? 'order' : 'orders' ?></strong> to automatically unlock <strong>Tier 2: Silver</strong> with an extra margin rebate!
+                        <?php else: ?>
+                        Unlocked <strong>Tier 2: Silver</strong> benefits with extra wholesale margin rebate!
+                        <?php endif; ?>
                     </div>
                     <!-- Progress Bar -->
                     <div style="height:6px; background:#F1ECE1; border-radius:4px; overflow:hidden;">
-                        <div style="height:100%; width:12%; background:linear-gradient(90deg, #10B981, #059669); border-radius:4px;"></div>
+                        <div id="vipTierProgressBar" style="height:100%; width:<?= min(100, round(($totalOrders / 50) * 100)) ?>%; background:linear-gradient(90deg, #10B981, #059669); border-radius:4px;"></div>
                     </div>
                 </div>
 
@@ -3075,13 +3082,33 @@ $catalogHasProducts = $catalogProducts !== [];
         'raw_val' => $val,
         'raw_qty' => $qty
     ], $monthLabels, $monthlySales, $monthlyUnits), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;
+<?php
+    $b2bTicketsBoot = [];
+    $dtPersonalLinkBoot = null;
+    if (!empty($currentUser['id']) && !$b2bRoleMismatch) {
+        $pdoBoot = Database::getConnection();
+        if ($pdoBoot !== null && !Database::isMockMode()) {
+            try {
+                $b2bTicketsBoot = dt_b2b_get_tickets($pdoBoot, (int)$currentUser['id']);
+                $dtPersonalLinkBoot = dt_ensure_personal_link($pdoBoot, (int)$currentUser['id'], (string)($dbUser['type'] ?? ($currentUser['type'] ?? 'wholesale')), (string)($activeUserName ?? ''));
+            } catch (\Throwable $e) {}
+        }
+    }
+?>
+    window.b2bWallet = <?= json_encode($walletData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;
+    window.b2bAddresses = <?= json_encode(array_values($userSavedAddresses ?? []), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;
+    window.b2bTickets = <?= json_encode($b2bTicketsBoot, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;
+    window.dtPersonalLink = <?= json_encode($dtPersonalLinkBoot, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;
+    window.DT_PERSONAL_LINK = window.dtPersonalLink;
     </script>
 
     <!-- ═══════════════════════════════════════════
          JAVASCRIPT CONTROLLER & STATE ENGINE
     ═══════════════════════════════════════════ -->
+    <script src="/assets/js/dt-b2b-core.js?v=<?= @filemtime(__DIR__ . '/assets/js/dt-b2b-core.js') ?: '1' ?>"></script>
     <script src="/assets/js/wholesale.js?v=<?= @filemtime(__DIR__ . '/assets/js/wholesale.js') ?: '1' ?>"></script>
     <script src="/assets/js/profile-save.js?v=<?= @filemtime(__DIR__ . '/assets/js/profile-save.js') ?: '1' ?>"></script>
+    <script src="/assets/js/dt-personal-link.js?v=<?= @filemtime(__DIR__ . '/assets/js/dt-personal-link.js') ?: '1' ?>"></script>
 
     <!-- ════════════ CART DRAWER PARTIAL ════════════ -->
     <?php include_once __DIR__ . '/Shared/cart.php'; ?>

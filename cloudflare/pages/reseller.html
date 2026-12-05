@@ -8,7 +8,7 @@
     
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#8A681F">
-    <meta name="csrf-token" content="e954bf7d987bbcff8913c7061b216951e806dbcead01e05cccd76ffed29e2f20">
+    <meta name="csrf-token" content="59e95276f9545856257e6ed344d2e74accbc6a43d7b2303dd03e93e12e6bac48">
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,7 +19,7 @@
 
     <!-- ════════════ GLOBAL PRODUCTS & REAL USER BOOTSTRAP ════════════ -->
     <script>
-        window.DT_CSRF_TOKEN = "e954bf7d987bbcff8913c7061b216951e806dbcead01e05cccd76ffed29e2f20";
+        window.DT_CSRF_TOKEN = "59e95276f9545856257e6ed344d2e74accbc6a43d7b2303dd03e93e12e6bac48";
         window.b2bRoleMismatch = false;
         window.b2bWallet = {"balance":0,"pending_payout":0,"lifetime_earned":0,"transactions":[]};
         window.resellerCrmContacts = [];
@@ -240,7 +240,7 @@
                         <a class="ws-nav-item" onclick="switchWsTab('orders')">
                             <svg viewBox="0 0 24 24"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                             <span>Orders</span>
-                            <span class="ws-nav-badge" id="navOrdersCount">6</span>
+                            <span class="ws-nav-badge" id="navOrdersCount">0</span>
                         </a>
                     </li>
                     <li>
@@ -277,7 +277,7 @@
                         <a class="ws-nav-item" onclick="switchWsTab('customers')">
                             <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                             <span>Customers</span>
-                            <span class="ws-nav-badge gold" id="navCustomersCount">12</span>
+                            <span class="ws-nav-badge gold" id="navCustomersCount">0</span>
                         </a>
                     </li>
                     <li>
@@ -498,6 +498,9 @@
                         </button>
                     </div>
                 </div>
+
+                <!-- My Private Personal Link & Storefront Pass -->
+                <div id="dtPersonalLinkB2bSlot" data-dt-personal-link-root="b2b" style="margin: 14px 0 18px;"></div>
 
                 <!-- Middle Analytics Grid (Monthly Sales Bar Chart + Target Gauge) -->
                 <div class="ws-analytics-grid">
@@ -3584,7 +3587,7 @@
                         <span>Recent Passbook Transactions</span>
                     </h4>
                 </div>
-                <div style="border:1.5px solid var(--ws-border); border-radius:10px; overflow:hidden; background:#FFFFFF; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
+                <div id="wsFullWalletTxnList" style="border:1.5px solid var(--ws-border); border-radius:10px; overflow:hidden; background:#FFFFFF; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
                                             <div style="text-align:center; padding:24px 12px; font-size:0.82rem; color:var(--ws-text-muted);">
                             No wallet ledger deductions recorded yet. Available balance: ₹0.
                         </div>
@@ -3625,20 +3628,19 @@
                 <div style="background:linear-gradient(135deg, #FFFFFF 0%, #FEFAF0 100%); border:1.5px solid rgba(212,175,55,0.55); border-radius:12px; padding:12px 14px; margin-bottom:12px; box-shadow:0 4px 14px rgba(180,140,40,0.08);">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                         <span style="font-size:0.65rem; font-weight:800; text-transform:uppercase; color:#8A681F; letter-spacing:0.5px;">Current Active Tier</span>
-                        <span class="ws-txn-badge green" style="font-size:0.58rem; font-weight:800;">6 / 50 Orders Completed</span>
+                        <span class="ws-txn-badge green" id="vipTierOrdersBadge" style="font-size:0.58rem; font-weight:800;">0 / 50 Orders Completed</span>
                     </div>
                     <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
                         <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><circle cx="12" cy="12" r="9" fill="#10B981" fill-opacity="0.15" stroke="#10B981" stroke-width="1.5"></circle><path d="M9 12l2 2 4-4" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-                        <div style="font-size:1.15rem; font-weight:900; color:#16130F; letter-spacing:0.2px;">
-                            Tier 1: Non-VIP
-                        </div>
+                        <div id="vipTierActiveTitle" style="font-size:1.15rem; font-weight:900; color:#16130F; letter-spacing:0.2px;">
+                            Tier 1: Active Reseller                        </div>
                     </div>
-                    <div style="font-size:0.72rem; color:#57534E; margin-bottom:8px; line-height:1.3;">
-                        Complete <strong>44 more orders</strong> to automatically unlock <strong>Tier 2: Silver</strong> with a extra margin rebate!
-                    </div>
+                    <div id="vipTierProgressMsg" style="font-size:0.72rem; color:#57534E; margin-bottom:8px; line-height:1.3;">
+                                                Complete <strong>50 more orders</strong> to automatically unlock <strong>Tier 2: Silver</strong> with an extra margin rebate!
+                                            </div>
                     <!-- Progress Bar -->
                     <div style="height:6px; background:#F1ECE1; border-radius:4px; overflow:hidden;">
-                        <div style="height:100%; width:12%; background:linear-gradient(90deg, #10B981, #059669); border-radius:4px;"></div>
+                        <div id="vipTierProgressBar" style="height:100%; width:0%; background:linear-gradient(90deg, #10B981, #059669); border-radius:4px;"></div>
                     </div>
                 </div>
 
@@ -10998,13 +11000,21 @@ body.qv-modal-open #dtMobileBottomNav {
     window.b2bUser = null;
     window.b2bKpis = {"total_orders":0,"lifetime_spend":0,"pending_orders":0,"credit_limit":0,"outstanding_balance":0,"available_balance":0,"total_coins":0,"total_units":0,"tier":"Tier 1: Active Reseller","gauge_percent":0,"gauge_offset":251};
     window.b2bMonthlyData = {"labels":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],"sales":[0,0,0,0,0,0,0,0,0,0,0,0],"units":[0,0,0,0,0,0,0,0,0,0,0,0]};
+    window.b2bWallet = {"balance":0,"pending_payout":0,"lifetime_earned":0,"transactions":[]};
+    window.b2bAddresses = [];
+    window.b2bTickets = [];
+    window.resellerCrmContacts = [];
+    window.dtPersonalLink = null;
+    window.DT_PERSONAL_LINK = window.dtPersonalLink;
     </script>
 
     <!-- ═══════════════════════════════════════════
          JAVASCRIPT CONTROLLER & STATE ENGINE (END OF BODY)
     ═══════════════════════════════════════════ -->
-    <script src="/assets/js/reseller.js?v=1796497827"></script>
+    <script src="/assets/js/dt-b2b-core.js?v=1796501819"></script>
+    <script src="/assets/js/reseller.js?v=1796502079"></script>
     <script src="/assets/js/profile-save.js?v=1795716299"></script>
+    <script src="/assets/js/dt-personal-link.js?v=1796501448"></script>
 
 <style>
 /* ════════════════════════════════════════════════════

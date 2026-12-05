@@ -230,6 +230,9 @@ window.animateTargetGauge = animateTargetGauge;
 
         /* ── Reseller Wallet Controller ── */
         function openFullWalletModal() {
+            if (window.DT_B2B && typeof window.DT_B2B.renderFullWalletPassbook === 'function') {
+                window.DT_B2B.renderFullWalletPassbook();
+            }
             showModal('wsFullWalletModal');
             var availEl = document.getElementById('walletAvailableBalance');
             var coinsEl = document.getElementById('walletTotalCoins');
@@ -369,7 +372,7 @@ window.animateTargetGauge = animateTargetGauge;
             })
             .catch(function() {
                 if (btn) { btn.disabled = false; btn.textContent = 'Save Profile Changes'; }
-                window.showWsToast('Profile saved locally.', 'success');
+                window.showWsToast('Network error saving profile changes. Please try again.', 'error');
             });
 
             return false;
@@ -427,7 +430,7 @@ window.animateTargetGauge = animateTargetGauge;
             })
             .catch(function() {
                 if (btn) { btn.disabled = false; btn.textContent = 'Save Tax Profile'; }
-                window.showWsToast('GST profile saved.', 'success');
+                window.showWsToast('Network error saving GST tax profile. Please try again.', 'error');
             });
 
             return false;
@@ -760,14 +763,18 @@ window.animateTargetGauge = animateTargetGauge;
             .then(function(res) {
                 restoreBtn();
                 if (res && res.success) {
+                    if (Array.isArray(res.addresses)) {
+                        window.b2bAddresses = res.addresses;
+                        if (window.DT_B2B) window.DT_B2B.renderSavedAddressesGrid(res.addresses, window.b2bUser);
+                    }
                     updateUIAndClose(res.message || 'Address saved to live database!');
                 } else {
-                    updateUIAndClose((res && res.error) ? res.error : 'Address updated.');
+                    window.showWsToast((res && (res.error || res.message)) || 'Could not save address.', 'error');
                 }
             })
-            .catch(function(err) {
+            .catch(function() {
                 restoreBtn();
-                updateUIAndClose('Address updated locally.');
+                window.showWsToast('Network error saving address. Please try again.', 'error');
             });
 
             return false;
@@ -1650,6 +1657,10 @@ window.animateTargetGauge = animateTargetGauge;
 
         /* ── Render Support Tickets ── */
         function renderTicketsView() {
+            if (window.DT_B2B && typeof window.DT_B2B.renderTickets === 'function') {
+                window.DT_B2B.renderTickets(activeTicketsList, 'reseller');
+                return;
+            }
             var list = document.getElementById('wsTicketList');
             if (!list) return;
             list.innerHTML = '';
@@ -1694,19 +1705,24 @@ window.animateTargetGauge = animateTargetGauge;
 
             if (!message) { showWsToast('Please enter issue narrative.', 'error'); return; }
 
-            var newTicket = {
-                id: 'TCK-' + Math.floor(100 + Math.random() * 900),
-                orderId: orderId,
-                category: category,
-                status: 'In Progress',
-                message: message,
-                date: 'Today, ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
-            };
-
-            activeTicketsList.unshift(newTicket);
-            renderTicketsView();
-            document.getElementById('wsTicketForm').reset();
-            showWsToast(' Support ticket created! Concierge assigned.');
+            if (window.DT_B2B && typeof window.DT_B2B.submitTicket === 'function') {
+                window.DT_B2B.submitTicket('reseller', {
+                    order_id: orderId,
+                    category: category,
+                    message: message
+                }, {
+                    onSuccess: function(res) {
+                        if (Array.isArray(res.tickets)) activeTicketsList = res.tickets.slice();
+                        renderTicketsView();
+                        var form = document.getElementById('wsTicketForm');
+                        if (form) form.reset();
+                        showWsToast(res.message || 'Support ticket created!', 'success');
+                    },
+                    onError: function(errMsg) {
+                        showWsToast(errMsg || 'Could not create support ticket.', 'error');
+                    }
+                });
+            }
         };
 
         /* ── Order Details Modal ── */
@@ -2878,9 +2894,14 @@ window.animateTargetGauge = animateTargetGauge;
             window.allProducts = Array.isArray(products) ? products : [];
 
             activeOrdersList = Array.isArray(window.b2bOrders) ? window.b2bOrders.slice() : [];
-            activeTicketsList = [];
+            activeTicketsList = Array.isArray(window.b2bTickets) ? window.b2bTickets.slice() : [];
 
             loadSavedResellerData();
+            if (window.DT_B2B && typeof window.DT_B2B.hydrateDashboard === 'function') {
+                window.DT_B2B.hydrateDashboard('reseller', activeOrdersList, window.resellerCrmContacts);
+            }
+            if (typeof updateCrmCounts === 'function') updateCrmCounts();
+            if (typeof renderCrmCustomers === 'function') renderCrmCustomers();
             renderOrdersView(activeOrdersList);
             renderReportsView(activeOrdersList);
             renderTrackingTab(activeOrdersList);
@@ -3237,6 +3258,10 @@ window.animateTargetGauge = animateTargetGauge;
                     btn.disabled = false;
                     btn.innerHTML = oldHtml || '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#111827" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg> <span>Save Billing Address</span>';
                 }
+                if (!res || !res.success) {
+                    (window.showWsToast || showWsToast)((res && (res.message || res.error)) || 'Could not update billing address.', 'error');
+                    return;
+                }
 
                 var userRaw = localStorage.getItem('dtbrands_user');
                 var user = userRaw ? JSON.parse(userRaw) : {};
@@ -3274,14 +3299,12 @@ window.animateTargetGauge = animateTargetGauge;
                 (window.showWsToast || showWsToast)((res && res.message) ? res.message : 'Registered GST Billing Address updated successfully in live database!', 'success');
                 setTimeout(function() { window.location.reload(); }, 700);
             })
-            .catch(function(err) {
+            .catch(function() {
                 if (btn) {
                     btn.disabled = false;
                     btn.innerHTML = oldHtml;
                 }
-                if (typeof closeEditMainAddressModal === 'function') closeEditMainAddressModal();
-                (window.showWsToast || showWsToast)('Billing address updated locally.', 'success');
-                setTimeout(function() { window.location.reload(); }, 700);
+                (window.showWsToast || showWsToast)('Network error updating billing address. Please try again.', 'error');
             });
         };
 
@@ -3413,22 +3436,20 @@ window.animateTargetGauge = animateTargetGauge;
                     btn.disabled = false;
                     btn.innerHTML = oldHtml || '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#111827" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg> <span>Save Address</span>';
                 }
-                window.closeUserAddressModal();
                 if (res && res.success) {
+                    window.closeUserAddressModal();
                     (window.showWsToast || showWsToast)(res.message || 'Address saved to database successfully!', 'success');
                     setTimeout(function() { window.location.reload(); }, 600);
                 } else {
-                    (window.showWsToast || showWsToast)((res && res.message) ? res.message : 'Could not save address.', 'error');
+                    (window.showWsToast || showWsToast)((res && (res.message || res.error)) || 'Could not save address.', 'error');
                 }
             })
-            .catch(function(err) {
+            .catch(function() {
                 if (btn) {
                     btn.disabled = false;
                     btn.innerHTML = oldHtml;
                 }
-                window.closeUserAddressModal();
-                (window.showWsToast || showWsToast)('Saved locally. Refreshing Address Book...', 'success');
-                setTimeout(function() { window.location.reload(); }, 600);
+                (window.showWsToast || showWsToast)('Network error saving address. Please try again.', 'error');
             });
 
             return false;
@@ -3458,8 +3479,7 @@ window.animateTargetGauge = animateTargetGauge;
                 }
             })
             .catch(function() {
-                (window.showWsToast || showWsToast)('Updated default shipping destination.', 'success');
-                setTimeout(function() { window.location.reload(); }, 500);
+                (window.showWsToast || showWsToast)('Network error updating default shipping destination.', 'error');
             });
         };
 
@@ -3552,7 +3572,9 @@ window.animateTargetGauge = animateTargetGauge;
         };
 
         function requestCreditLimitBoost() {
-            showWsToast('Credit Limit Boost Request submitted to DT Brand\'s Credit Desk!');
+            if (window.DT_B2B && typeof window.DT_B2B.submitCreditBoost === 'function') {
+                window.DT_B2B.submitCreditBoost('reseller');
+            }
         };
 
         function requestWalletWithdrawal() {
@@ -3646,6 +3668,8 @@ window.animateTargetGauge = animateTargetGauge;
                 if (res && res.success && res.id) {
                     custObj._dbId = res.id;
                     custObj.id = res.id;
+                    if (typeof renderCrmCustomers === 'function') renderCrmCustomers();
+                    if (typeof updateCrmCounts === 'function') updateCrmCounts();
                 }
                 return res;
             }).catch(function() { return null; });

@@ -628,6 +628,33 @@ try {
         exit;
     }
 
+    if ($action === 'get_tickets') {
+        $roleUser = dt_api_require_role($allowedPortalRoles, 'view Wholesale support tickets');
+        $userId = (int)($roleUser['id'] ?? 0);
+        echo json_encode(['success' => true, 'tickets' => dt_b2b_get_tickets($pdo, $userId, 'wholesale')]);
+        exit;
+    }
+
+    if ($action === 'create_ticket' || $action === 'credit_limit_boost') {
+        $roleUser = dt_api_require_role($allowedPortalRoles, 'create Wholesale support ticket');
+        dt_api_require_csrf(null, $data);
+        $userId = (int)($roleUser['id'] ?? 0);
+        $isBoost = ($action === 'credit_limit_boost');
+        $resT = dt_b2b_create_ticket(
+            $pdo,
+            $userId,
+            'wholesale',
+            (string)($data['order_id'] ?? ($isBoost ? 'CREDIT-BOOST' : 'General')),
+            (string)($data['category'] ?? ($isBoost ? 'Credit Limit Boost' : 'General Query')),
+            (string)($data['message'] ?? ($isBoost ? 'Partner requested B2B credit limit review/boost on wholesale portal.' : ''))
+        );
+        if (empty($resT['success'])) {
+            http_response_code(400);
+        }
+        echo json_encode($resT);
+        exit;
+    }
+
     http_response_code(400);
     echo json_encode(['success' => false, 'error' => 'Invalid wholesale action specified']);
     exit;

@@ -248,8 +248,12 @@ try {
         $finalSellingPrice = $resellerBase + $marginAmount;
         $userName = $currentUser['name'] ?? 'Reseller Partner';
 
-        $siteHost = !empty($_SERVER['HTTP_HOST']) ? (($_SERVER['HTTPS'] ?? 'off') !== 'off' ? 'https://' : 'http://') . $_SERVER['HTTP_HOST'] : (getenv('APP_URL') ?: 'https://yourdomain.com');
-        $shareUrl = rtrim($siteHost, '/') . "/product.php?id={$product['id']}&ref=reseller_" . ($currentUser['id'] ?? 'vip');
+        $pLink = ($currentUser && !empty($currentUser['id']) && $pdo !== null && !Database::isMockMode())
+            ? dt_ensure_personal_link($pdo, $currentUser)
+            : null;
+        $refParam = $pLink ? $pLink['code'] : ('reseller_' . ($currentUser['id'] ?? 'vip'));
+        $siteHost = dt_site_origin() ?: 'https://yourdomain.com';
+        $shareUrl = rtrim($siteHost, '/') . "/product.php?id={$product['id']}&ref=" . rawurlencode($refParam);
 
         echo json_encode([
             'success' => true,
@@ -672,6 +676,32 @@ try {
             exit;
         }
         echo json_encode(['success' => true, 'message' => 'Wallet request recorded in live ledger.', 'wallet' => $wRes['wallet']]);
+        exit;
+    }
+
+    if ($action === 'get_tickets') {
+        $roleUser = dt_api_require_role($allowedPortalRoles, 'view Reseller support tickets');
+        $userId = (int)($roleUser['id'] ?? 0);
+        echo json_encode(['success' => true, 'tickets' => dt_b2b_get_tickets($pdo, $userId, 'reseller')]);
+        exit;
+    }
+
+    if ($action === 'create_ticket') {
+        $roleUser = dt_api_require_role($allowedPortalRoles, 'create Reseller support ticket');
+        dt_api_require_csrf(null, $data);
+        $userId = (int)($roleUser['id'] ?? 0);
+        $resT = dt_b2b_create_ticket(
+            $pdo,
+            $userId,
+            'reseller',
+            (string)($data['order_id'] ?? 'General'),
+            (string)($data['category'] ?? 'General Query'),
+            (string)($data['message'] ?? '')
+        );
+        if (empty($resT['success'])) {
+            http_response_code(400);
+        }
+        echo json_encode($resT);
         exit;
     }
 

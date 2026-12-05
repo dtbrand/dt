@@ -8,21 +8,29 @@ import { routeApiRequest } from './lib/api-handlers.js';
 import { getStorageStatus, readCloudObject, sendTransactionalEmail } from './lib/storage.js';
 import {
     ADMIN_COOKIE,
+    LINK_UNLOCK_COOKIE,
+    REF_COOKIE,
     SESSION_COOKIE,
     SID_COOKIE,
     buildCookieHeader,
     checkRateLimit,
     clearRateLimit,
+    ensureB2bAndLinkSchema,
+    ensurePersonalLinkForUser,
     ensureRuntimeSchema,
     escapeHtml,
     getSessionContext,
     getSigningSecret,
+    getTicketsForCustomer,
+    getWalletForCustomer,
     jsonResponse,
     normalizePhone10,
     normalizeProduct,
+    parseCookies,
     readRequestBody,
     signToken,
     verifyPassword,
+    verifyToken,
 } from './lib/utils.js';
 
 const PAGE_ROUTES = {
@@ -323,11 +331,125 @@ async function handleAdminRoutes(request, url, env, session) {
     });
 }
 
-async function buildB2bHydrationScript(env, session, templateName, savedAddresses) {
+async function handlePersonalLinkRoute(request, url, env, code) {
+    const cleanCode = String(code || '').trim();
+    if (!cleanCode) {
+        return Response.redirect(new URL('/shop.php', url.origin).toString(), 302);
+    }
+    await ensureB2bAndLinkSchema(env);
+    const row = await env.DB.prepare('SELECT * FROM personal_links WHERE code = ? LIMIT 1')
+        .bind(cleanCode)
+        .first();
+
+    const baseHead = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="robots" content="noindex,nofollow"><title>Private Access — DT Brand's</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"><style>
+    @property --dt-border-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
+    @keyframes dtBorderRotate{to{--dt-border-angle:360deg}}
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:#FAF5E8;font-family:'Inter','Plus Jakarta Sans',sans-serif;-webkit-font-smoothing:antialiased;color:#111827}
+    .pl-card{width:100%;max-width:440px;background:#FFFFFF;border:1.5px solid #E5DEC9;border-radius:18px;padding:28px 24px;box-shadow:0 16px 40px rgba(24,21,18,0.12)}
+    .pl-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#FAF5E8;border:1px solid #D4AF37;color:#705114;font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:0.04em}
+    .pl-input{width:100%;height:44px;padding:0 14px;border:1.5px solid #E2DFD7;border-radius:10px;font-family:inherit;font-size:0.95rem;font-weight:700;letter-spacing:2px;box-sizing:border-box;color:#111827;background:#FAF8F4}
+    .pl-input:focus{outline:none;border:2px solid transparent;background:linear-gradient(#FFF,#FFF) padding-box,conic-gradient(from var(--dt-border-angle),#D4AF37 0deg,#FFF 90deg,#B8860B 210deg,#D4AF37 360deg) border-box;animation:dtBorderRotate 2s linear infinite}
+    .dt-btn-gold{width:100%;height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#B8860B 0%,#D4AF37 50%,#E6CA65 100%);border:1px solid #8A681F;color:#111827;font-weight:800;font-size:0.88rem;border-radius:10px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,0.4),0 2px 8px rgba(184,134,11,0.35)}
+    </style></head><body>`;
+
+    if (!row || row.status !== 'active') {
+        return new Response(
+            `${baseHead}<div class="pl-card" style="text-align:center;">
+                <span class="pl-badge"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>Private Link</span>
+                <h1 style="font-size:1.25rem;margin:14px 0 8px;">Private Link Unavailable</h1>
+                <p style="font-size:0.86rem;color:#64748B;line-height:1.5;margin:0 0 18px;">This personal invite or boutique link has been paused, rotated, or revoked by its owner.</p>
+                <a href="/shop.php" class="dt-btn-gold" style="text-decoration:none;">Explore DT Brand's Storefront</a>
+            </div></body></html>`,
+            { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' } }
+        );
+    }
+
+    const cookies = parseCookies(request);
+    const secret = await getSigningSecret(env);
+    let alreadyUnlocked = false;
+    if (cookies[LINK_UNLOCK_COOKIE]) {
+        const tok = await verifyToken(cookies[LINK_UNLOCK_COOKIE], secret);
+        if (tok && tok.unlocked === true && tok.code === row.code) {
+            alreadyUnlocked = true;
+        }
+    }
+
+    const requiresPin = Boolean(row.access_pin_hash && String(row.access_pin_hash).trim() !== '');
+    if (requiresPin && !alreadyUnlocked) {
+        const targetMode = String(url.searchParams.get('mode') || 'shop').toLowerCase() === 'invite' ? 'register' : 'shop';
+        return new Response(
+            `${baseHead}<div class="pl-card">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+                    <span class="pl-badge"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>Private Access Pass</span>
+                    <span style="font-size:0.72rem;font-weight:700;color:#64748B;">Protected Link</span>
+                </div>
+                <h1 style="font-size:1.2rem;margin:0 0 6px;">${escapeHtml(row.title || 'Private Personal Collection')}</h1>
+                <p style="font-size:0.84rem;color:#64748B;margin:0 0 16px;line-height:1.5;">Enter the private passcode shared with you to unlock this curated collection and partner pricing.</p>
+                <div id="plErr" style="display:none;background:#FEF2F2;color:#991B1B;border:1.5px solid #FECACA;border-radius:8px;padding:9px 12px;font-size:0.8rem;font-weight:700;margin-bottom:12px;"></div>
+                <form id="plForm" style="display:flex;flex-direction:column;gap:12px;">
+                    <input type="password" id="plPin" class="pl-input" placeholder="Enter private passcode" required autofocus>
+                    <button type="submit" id="plBtn" class="dt-btn-gold">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>
+                        <span>Unlock Private Storefront</span>
+                    </button>
+                </form>
+                <div style="margin-top:14px;text-align:center;font-size:0.76rem;color:#64748B;">Secured by DT Brand's &amp; Jai Hanuman Tex</div>
+            </div>
+            <script>
+            document.getElementById('plForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                var btn = document.getElementById('plBtn');
+                var err = document.getElementById('plErr');
+                if (err) err.style.display = 'none';
+                if (btn) btn.disabled = true;
+                fetch('/api/auth.php?action=verify_personal_link', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code: ${JSON.stringify(row.code)}, pin: document.getElementById('plPin').value.trim(), target: ${JSON.stringify(targetMode)} })
+                }).then(function(r){ return r.json(); }).then(function(d){
+                    if (d && d.success && d.redirect_url) {
+                        window.location.href = d.redirect_url;
+                    } else {
+                        if (btn) btn.disabled = false;
+                        if (err) { err.textContent = (d && d.message) || 'Invalid passcode.'; err.style.display = 'block'; }
+                    }
+                }).catch(function(){
+                    if (btn) btn.disabled = false;
+                    if (err) { err.textContent = 'Network error. Please retry.'; err.style.display = 'block'; }
+                });
+            });
+            </script></body></html>`,
+            { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' } }
+        );
+    }
+
+    await env.DB.prepare(
+        'UPDATE personal_links SET clicks_count = clicks_count + 1, last_visited_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = ?'
+    )
+        .bind(row.id)
+        .run()
+        .catch(() => {});
+
+    const refTok = await signToken({ code: row.code, cid: Number(row.customer_id), exp: Date.now() + 86400000 * 30 }, secret);
+    const destPath =
+        String(url.searchParams.get('mode') || '').toLowerCase() === 'invite'
+            ? `/account.php?tab=register&invite=${encodeURIComponent(row.code)}`
+            : `/shop.php?ref=${encodeURIComponent(row.code)}`;
+    const headers = new Headers({
+        location: new URL(destPath, url.origin).toString(),
+        'cache-control': 'no-store',
+        'x-robots-tag': 'noindex, nofollow',
+    });
+    headers.append('set-cookie', buildCookieHeader(REF_COOKIE, refTok, 86400 * 30, true));
+    return new Response(null, { status: 302, headers });
+}
+
+async function buildB2bHydrationScript(url, env, session, templateName, savedAddresses, personalLink) {
     const portalMap = {
-        'wholesale.html': { allowed: ['wholesale', 'wholesaler'], defaultTier: 'Wholesale Gold Partner', defaultType: 'wholesale' },
-        'retailer.html': { allowed: ['retailer', 'retail'], defaultTier: 'Verified Retailer (Tier 1)', defaultType: 'retailer' },
-        'reseller.html': { allowed: ['reseller'], defaultTier: 'Verified Reseller Partner', defaultType: 'reseller' },
+        'wholesale.html': { allowed: ['wholesale', 'wholesaler'], defaultTier: 'Wholesale Gold Partner', defaultType: 'wholesale', channel: 'wholesale' },
+        'retailer.html': { allowed: ['retailer', 'retail'], defaultTier: 'Verified Retailer (Tier 1)', defaultType: 'retailer', channel: 'retailer' },
+        'reseller.html': { allowed: ['reseller'], defaultTier: 'Verified Reseller Partner', defaultType: 'reseller', channel: 'reseller' },
     };
     const cfg = portalMap[templateName];
     if (!cfg) return '';
@@ -338,6 +460,9 @@ async function buildB2bHydrationScript(env, session, templateName, savedAddresse
 
     let b2bUser = null;
     let b2bOrders = [];
+    let b2bWallet = { balance: 0, pending_payout: 0, lifetime_earned: 0, transactions: [] };
+    let b2bTickets = [];
+    let resellerCrmContacts = [];
     let b2bKpis = {
         total_orders: 0,
         lifetime_spend: 0,
@@ -356,13 +481,39 @@ async function buildB2bHydrationScript(env, session, templateName, savedAddresse
         const defAddr = savedAddresses.find((a) => Number(a.is_default) === 1) || savedAddresses[0] || null;
         if (session.user) {
             const phone10 = normalizePhone10(session.user.phone);
-            const ordRes = await env.DB.prepare(
-                "SELECT * FROM orders WHERE customer_id = ? OR (customer_phone != '' AND customer_phone LIKE ?) ORDER BY id DESC LIMIT 50"
-            )
-                .bind(session.user.id, `%${phone10 || '___'}`)
-                .all()
-                .catch(() => ({ results: [] }));
+            const [ordRes, walletData, ticketsData, crmData] = await Promise.all([
+                env.DB.prepare(
+                    "SELECT * FROM orders WHERE customer_id = ? OR (customer_phone != '' AND customer_phone LIKE ?) ORDER BY id DESC LIMIT 50"
+                )
+                    .bind(session.user.id, `%${phone10 || '___'}`)
+                    .all()
+                    .catch(() => ({ results: [] })),
+                getWalletForCustomer(env, session.user.id),
+                getTicketsForCustomer(env, session.user.id, cfg.channel),
+                cfg.channel === 'reseller'
+                    ? env.DB.prepare(
+                          'SELECT id, name, phone AS mobile, phone AS whatsapp, email, city, state, pincode, address, notes, status, created_at, updated_at FROM reseller_customers WHERE reseller_id = ? ORDER BY updated_at DESC, id DESC LIMIT 200'
+                      )
+                          .bind(session.user.id)
+                          .all()
+                          .catch(() => ({ results: [] }))
+                    : Promise.resolve({ results: [] }),
+            ]);
             b2bOrders = ordRes.results || [];
+            b2bWallet = walletData;
+            b2bTickets = ticketsData;
+            resellerCrmContacts = (crmData.results || []).map((c) => {
+                let parsed = null;
+                try { parsed = JSON.parse(c.notes || '{}'); } catch { parsed = null; }
+                return {
+                    ...c,
+                    id: Number(c.id),
+                    notes: Array.isArray(parsed?.notes) ? parsed.notes : [],
+                    followups: Array.isArray(parsed?.followups) ? parsed.followups : [],
+                    tags: Array.isArray(parsed?.tags) ? parsed.tags : ['Regular'],
+                };
+            });
+
             let spend = 0;
             let pending = 0;
             let units = 0;
@@ -405,10 +556,11 @@ async function buildB2bHydrationScript(env, session, templateName, savedAddresse
                 ...b2bKpis,
                 total_orders: b2bOrders.length,
                 lifetime_spend: roundedSpend,
+                total_earnings: Math.round(roundedSpend * 0.15 * 100) / 100,
                 pending_orders: pending,
                 credit_limit: creditLimit,
                 outstanding_balance: outstandingBalance,
-                available_balance: Math.max(0, creditLimit - outstandingBalance),
+                available_balance: Math.max(0, creditLimit - outstandingBalance) + Number(b2bWallet.balance || 0),
                 total_coins: Math.floor(roundedSpend / 100),
                 total_units: units,
                 tier: b2bUser.tier,
@@ -439,6 +591,11 @@ async function buildB2bHydrationScript(env, session, templateName, savedAddresse
 window.b2bOrders = ${JSON.stringify(b2bOrders)};
 window.b2bUser = ${JSON.stringify(b2bUser)};
 window.b2bKpis = ${JSON.stringify(b2bKpis)};
+window.b2bWallet = ${JSON.stringify(b2bWallet)};
+window.b2bAddresses = ${JSON.stringify(savedAddresses)};
+window.b2bTickets = ${JSON.stringify(b2bTickets)};
+window.resellerCrmContacts = ${JSON.stringify(resellerCrmContacts)};
+window.dtPersonalLink = ${JSON.stringify(personalLink || null)};
 window.b2bRoleMismatch = ${JSON.stringify(roleMismatch)};
 </script>`;
 }
@@ -462,10 +619,15 @@ async function servePageTemplate(url, env, session, templateName) {
               .catch(() => ({ results: [] }))
         : Promise.resolve({ results: [] });
 
-    const [prodRes, catRes, addrRes] = await Promise.all([
+    const pLinkPromise = session.user
+        ? ensurePersonalLinkForUser(env, session.user, url.origin).catch(() => null)
+        : Promise.resolve(null);
+
+    const [prodRes, catRes, addrRes, personalLink] = await Promise.all([
         env.DB.prepare("SELECT * FROM products WHERE status != 'draft' ORDER BY id ASC").all(),
         env.DB.prepare("SELECT * FROM categories WHERE status = 'active' ORDER BY display_order ASC").all(),
         addrPromise,
+        pLinkPromise,
     ]);
     const savedAddresses = addrRes.results || [];
     const products = (prodRes.results || []).map((r) => normalizeProduct(r, session.userRole));
@@ -488,6 +650,7 @@ window.DT_CURRENT_USER = ${JSON.stringify(userPayload)};
 window.DT_LOGGED_USER = ${JSON.stringify(userPayload)};
 window.DT_CUSTOMER_PROFILE = ${JSON.stringify(userPayload)};
 window.DT_SAVED_ADDRESSES = ${JSON.stringify(savedAddresses)};
+window.DT_PERSONAL_LINK = ${JSON.stringify(personalLink)};
 try {
     if (window.DT_CURRENT_USER) {
         localStorage.setItem('dtbrands_user', JSON.stringify(window.DT_CURRENT_USER));
@@ -513,7 +676,7 @@ window.allCategories = ${JSON.stringify(categories)};
         .replaceAll('window.DT_SAVED_ADDRESSES = [];', `window.DT_SAVED_ADDRESSES = ${JSON.stringify(savedAddresses)};`);
 
     // Inject live D1 B2B portal data immediately before portal JS controllers load
-    const b2bScript = await buildB2bHydrationScript(env, session, templateName, savedAddresses);
+    const b2bScript = await buildB2bHydrationScript(url, env, session, templateName, savedAddresses, personalLink);
     if (b2bScript) {
         const b2bScriptMarker =
             templateName === 'wholesale.html'
@@ -707,7 +870,7 @@ export default {
                 return routeApiRequest(request, url, env, session);
             }
 
-            // 5.5 Clean Server-Side Logout Route (/logout, /logout.php)
+            // 5.5 Clean Server-Side Logout & Login Redirect Routes
             if (path === '/logout' || path === '/logout.php') {
                 const reqType = String(url.searchParams.get('type') || '').toLowerCase();
                 let redirectTo = String(url.searchParams.get('redirect') || '').trim();
@@ -723,6 +886,13 @@ export default {
                     logoutHeaders.append('set-cookie', buildCookieHeader(ADMIN_COOKIE, '', 0, true));
                 }
                 return new Response(null, { status: 302, headers: logoutHeaders });
+            }
+            if (path === '/login' || path === '/login.php') {
+                return Response.redirect(new URL('/account.php?tab=login', url.origin).toString(), 302);
+            }
+            if (path.startsWith('/s/') || path === '/s.php') {
+                const codeParam = path === '/s.php' ? (url.searchParams.get('code') || '') : path.slice(3).split('/')[0];
+                return handlePersonalLinkRoute(request, url, env, decodeURIComponent(codeParam));
             }
 
             // 6. Real Enterprise Admin Panel (/admin/*, /admin.php, /adminlogin.php)
