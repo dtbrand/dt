@@ -321,3 +321,92 @@ if (!function_exists('dt_b2b_create_ticket')) {
         return ['success' => true, 'id' => $code, 'tickets' => $tickets, 'message' => "Support ticket #{$code} created cleanly."];
     }
 }
+
+if (!function_exists('dt_b2b_enrich_orders')) {
+    /**
+     * Ensure every PHP order array exposes consistent normalized B2B/PDF billing fields.
+     */
+    function dt_b2b_enrich_orders(array $orders): array
+    {
+        foreach ($orders as &$ord) {
+            $items = is_array($ord['items'] ?? null) ? $ord['items'] : [];
+            $qtySum = 0;
+            $itemsSub = 0.0;
+            foreach ($items as &$it) {
+                $q = max(1, (int)($it['quantity'] ?? ($it['qty'] ?? 1)));
+                $uPrice = (float)($it['unit_price'] ?? ($it['price'] ?? 0));
+                $tPrice = (float)($it['total_price'] ?? ($it['amount'] ?? ($uPrice * $q)));
+                $it['qty'] = $q;
+                $it['quantity'] = $q;
+                $it['unit_price'] = $uPrice;
+                $it['price'] = $uPrice;
+                $it['unitPrice'] = $uPrice;
+                $it['total_price'] = round($tPrice, 2);
+                $it['amount'] = round($tPrice, 2);
+                if (empty($it['hsn'])) {
+                    $it['hsn'] = '5407';
+                }
+                if (empty($it['product_name']) && !empty($it['product_title'])) {
+                    $it['product_name'] = $it['product_title'];
+                }
+                $qtySum += $q;
+                $itemsSub += $tPrice;
+            }
+            unset($it);
+
+            $first = $items[0] ?? [];
+            $qty = !empty($items) ? $qtySum : max(1, (int)($ord['qty'] ?? ($ord['items_count'] ?? 1)));
+            $total = (float)($ord['total_amount'] ?? ($ord['total'] ?? 0));
+            $tax = (float)($ord['gst_amount'] ?? ($ord['tax_amount'] ?? ($ord['tax'] ?? 0)));
+            $discount = (float)($ord['discount_amount'] ?? ($ord['discount'] ?? 0));
+            $shipping = (float)($ord['shipping_fee'] ?? 0);
+            $subtotal = (float)($ord['subtotal'] ?? ($ord['sub_total'] ?? 0));
+            if ($subtotal <= 0 && $itemsSub > 0) {
+                $subtotal = round($itemsSub, 2);
+            }
+            if ($subtotal <= 0 && $total > 0) {
+                $subtotal = max(0.0, round($total - $tax - $shipping + $discount, 2));
+            }
+            $unitPrice = !empty($first['unit_price'])
+                ? (float)$first['unit_price']
+                : (($qty > 0 && $subtotal > 0) ? round($subtotal / $qty, 2) : 0.0);
+
+            $rawStatus = strtolower(trim((string)($ord['fulfillment_status'] ?? ($ord['order_status'] ?? ($ord['status'] ?? 'processing')))));
+            $statusDisplay = 'Processing';
+            if (in_array($rawStatus, ['delivered', 'completed', 'fulfilled'], true)) {
+                $statusDisplay = 'Delivered';
+            } elseif (in_array($rawStatus, ['shipped', 'in_transit', 'in transit', 'dispatched', 'out_for_delivery'], true)) {
+                $statusDisplay = 'In Transit';
+            } elseif (in_array($rawStatus, ['cancelled', 'canceled', 'refunded', 'failed'], true)) {
+                $statusDisplay = 'Cancelled';
+            } elseif ($rawStatus === 'pending') {
+                $statusDisplay = 'Pending';
+            }
+
+            $ordNum = (string)($ord['order_number'] ?? ($ord['id'] ?? ''));
+            $ord['db_id'] = (int)($ord['id'] ?? 0);
+            $ord['id'] = $ordNum !== '' ? $ordNum : (string)($ord['db_id'] ?? '');
+            $ord['order_number'] = $ordNum;
+            $ord['items'] = $items;
+            $ord['qty'] = $qty;
+            $ord['items_count'] = $qty;
+            $ord['unitPrice'] = $unitPrice;
+            $ord['unit_price'] = $unitPrice;
+            $ord['subtotal'] = $subtotal;
+            $ord['tax'] = $tax;
+            $ord['gst_amount'] = $tax;
+            $ord['discount'] = $discount;
+            $ord['discount_amount'] = $discount;
+            $ord['shipping_fee'] = $shipping;
+            $ord['total'] = $total;
+            $ord['total_amount'] = $total;
+            $ord['hsn'] = (string)($first['hsn'] ?? ($ord['hsn'] ?? '5407'));
+            $ord['category'] = (string)($first['category_name'] ?? ($ord['category'] ?? 'Ethnic Wear'));
+            $ord['payment'] = (string)($ord['payment_method'] ?? ($ord['payment'] ?? 'Online Payment'));
+            $ord['payment_status'] = (string)($ord['payment_status'] ?? 'pending');
+            $ord['status'] = $statusDisplay;
+        }
+        unset($ord);
+        return $orders;
+    }
+}

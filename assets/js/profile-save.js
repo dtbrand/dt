@@ -91,6 +91,9 @@
                 try { window[fn](); } catch (e) {}
             }
         });
+        if (window.DT_B2B && typeof window.DT_B2B.refreshDashboardLive === 'function') {
+            try { window.DT_B2B.refreshDashboardLive(); } catch (e) {}
+        }
     }
 
     function post(action, fields) {

@@ -15,6 +15,8 @@ import {
     buildCookieHeader,
     checkRateLimit,
     clearRateLimit,
+    computeB2bDashboardSummary,
+    enrichB2bOrders,
     ensureB2bAndLinkSchema,
     ensurePersonalLinkForUser,
     ensureRuntimeSchema,
@@ -505,7 +507,14 @@ async function buildB2bHydrationScript(url, env, session, templateName, savedAdd
                           .catch(() => ({ results: [] }))
                     : Promise.resolve({ results: [] }),
             ]);
-            b2bOrders = ordRes.results || [];
+            b2bOrders = await enrichB2bOrders(env, ordRes.results || []);
+            const commRate = Number(session.user.commission_rate || 15) || 15;
+            if (cfg.channel === 'reseller') {
+                for (const o of b2bOrders) {
+                    o.channel = 'reseller';
+                    o.estimated_margin = Math.round(Number(o.total_amount || 0) * (commRate / 100) * 100) / 100;
+                }
+            }
             b2bWallet = walletData;
             b2bTickets = ticketsData;
             resellerCrmContacts = (crmData.results || []).map((c) => {
@@ -520,19 +529,7 @@ async function buildB2bHydrationScript(url, env, session, templateName, savedAdd
                 };
             });
 
-            let spend = 0;
-            let pending = 0;
-            let units = 0;
-            for (const o of b2bOrders) {
-                spend += Number(o.total_amount || 0);
-                const st = String(o.fulfillment_status || o.status || '').toLowerCase();
-                if (['pending', 'processing', 'unfulfilled', 'in_transit', 'dispatched', 'shipped'].includes(st)) {
-                    pending += 1;
-                }
-                units += Number(o.items_count || 1);
-            }
-            const creditLimit = Number(session.user.credit_limit || 0);
-            const outstandingBalance = Number(session.user.outstanding_balance || 0);
+            const summary = computeB2bDashboardSummary(b2bOrders, session.user, b2bWallet, cfg.channel);
             b2bUser = {
                 id: session.user.id,
                 type: session.user.type || cfg.defaultType,
@@ -553,24 +550,14 @@ async function buildB2bHydrationScript(url, env, session, templateName, savedAdd
                 pincode: defAddr?.pincode || '395002',
                 shipping_same_as_billing: true,
                 tier: session.user.tier || cfg.defaultTier,
-                credit_limit: creditLimit,
-                outstanding_balance: outstandingBalance,
-                commission_rate: 15,
+                credit_limit: summary.kpis.credit_limit,
+                outstanding_balance: summary.kpis.outstanding_balance,
+                commission_rate: commRate,
             };
-            const roundedSpend = Math.round(spend * 100) / 100;
             b2bKpis = {
                 ...b2bKpis,
-                total_orders: b2bOrders.length,
-                lifetime_spend: roundedSpend,
-                total_earnings: Math.round(roundedSpend * 0.15 * 100) / 100,
-                pending_orders: pending,
-                credit_limit: creditLimit,
-                outstanding_balance: outstandingBalance,
-                available_balance: Math.max(0, creditLimit - outstandingBalance) + Number(b2bWallet.balance || 0),
-                total_coins: Math.floor(roundedSpend / 100),
-                total_units: units,
-                tier: b2bUser.tier,
-                gauge_percent: Math.min(100, Math.round((roundedSpend / 500000) * 100)),
+                ...summary.kpis,
+                monthly: summary.monthly,
             };
         } else if (session.isAdmin && session.admin) {
             b2bUser = {
@@ -594,15 +581,16 @@ async function buildB2bHydrationScript(url, env, session, templateName, savedAdd
     }
 
     return `<script>
-window.b2bOrders = ${JSON.stringify(b2bOrders)};
-window.b2bUser = ${JSON.stringify(b2bUser)};
-window.b2bKpis = ${JSON.stringify(b2bKpis)};
-window.b2bWallet = ${JSON.stringify(b2bWallet)};
-window.b2bAddresses = ${JSON.stringify(savedAddresses)};
-window.b2bTickets = ${JSON.stringify(b2bTickets)};
-window.resellerCrmContacts = ${JSON.stringify(resellerCrmContacts)};
-window.dtPersonalLink = ${JSON.stringify(personalLink || null)};
-window.b2bRoleMismatch = ${JSON.stringify(roleMismatch)};
+window.b2bOrders = ${safeJsonInline(b2bOrders)};
+window.b2bUser = ${safeJsonInline(b2bUser)};
+window.b2bKpis = ${safeJsonInline(b2bKpis)};
+window.b2bMonthlyData = ${safeJsonInline(b2bKpis.monthly || { labels: [], sales: [], units: [] })};
+window.b2bWallet = ${safeJsonInline(b2bWallet)};
+window.b2bAddresses = ${safeJsonInline(savedAddresses)};
+window.b2bTickets = ${safeJsonInline(b2bTickets)};
+window.resellerCrmContacts = ${safeJsonInline(resellerCrmContacts)};
+window.dtPersonalLink = ${safeJsonInline(personalLink || null)};
+window.b2bRoleMismatch = ${safeJsonInline(roleMismatch)};
 </script>`;
 }
 
@@ -682,11 +670,20 @@ window.allCategories = ${JSON.stringify(categories)};
         html = injectBeforeFirstTag(html, '</head>', hydrationScript);
     }
 
-    // Replace static exported Shared/checkout.php nulls so checkout never wipes head hydration
+    // Replace static exported Shared/checkout.php nulls & build-time catalogs with live D1 data
+    const liveCatalogJson = safeJsonInline(products);
     html = html
         .replaceAll('window.DT_LOGGED_USER = null;', `window.DT_LOGGED_USER = ${JSON.stringify(userPayload)};`)
         .replaceAll('window.DT_CUSTOMER_PROFILE = null;', `window.DT_CUSTOMER_PROFILE = ${JSON.stringify(userPayload)};`)
-        .replaceAll('window.DT_SAVED_ADDRESSES = [];', `window.DT_SAVED_ADDRESSES = ${JSON.stringify(savedAddresses)};`);
+        .replaceAll('window.DT_SAVED_ADDRESSES = [];', `window.DT_SAVED_ADDRESSES = ${JSON.stringify(savedAddresses)};`)
+        .replace(
+            /<script\b[^>]*id=["']ws-catalog-data["'][^>]*>[\s\S]*?<\/script>/gi,
+            () => `<script type="application/json" id="ws-catalog-data">${liveCatalogJson}</script>`
+        )
+        .replace(
+            /<script>\s*window\.shopProductsData\s*=\s*\[[\s\S]*?<\/script>/gi,
+            () => `<script>window.shopProductsData = ${liveCatalogJson};</script>`
+        );
 
     // Inject live D1 B2B portal data immediately before portal JS controllers load
     const b2bScript = await buildB2bHydrationScript(url, env, session, templateName, savedAddresses, personalLink);

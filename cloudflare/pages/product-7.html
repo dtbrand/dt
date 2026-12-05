@@ -4,7 +4,7 @@
     
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="csrf-token" content="67de83fe844f5985dbacff9e7f9056a50d94e3ca28ca515cbb03de09ad7f29c5" />
+<meta name="csrf-token" content="3c1ff7947de5b58ff9c87c0f97c2a50f136b87581ff78ad238a735c9fdf04227" />
 <title>Mustard Hand Block Print Mulmul Saree — DT Brand's | Ethnic Luxury</title>
 <meta name="description" content="Airy hand block printed pure mulmul cotton saree using natural vegetable dyes for all-day comfort." />
 <link rel="canonical" href="https://yourdomain.com/product/mustard-hand-block-print-mulmul-saree" />
@@ -7086,6 +7086,20 @@ window.DT_SAVED_ADDRESSES = [];
         if (typeof window.renderCart === 'function') window.renderCart();
         if (typeof window.renderCartPage === 'function') window.renderCartPage();
 
+        // Non-refresh live portal & order list sync right after checkout succeeds
+        try {
+            if (window.DT_B2B && typeof window.DT_B2B.refreshDashboardLive === 'function') {
+                window.DT_B2B.refreshDashboardLive();
+            }
+            if (typeof window.loadCustomerLiveOrders === 'function') {
+                var uLive = window.DT_LOGGED_USER || window.DT_CURRENT_USER || {};
+                window.loadCustomerLiveOrders(uLive.phone || uLive.rawPhone || '');
+            }
+            if (typeof window.dtInitPersonalLinkWidget === 'function') {
+                window.dtInitPersonalLinkWidget(true);
+            }
+        } catch (e) {}
+
         if (activePaymentMethod === 'whatsapp') {
             window.open(waUrl, '_blank');
         }
@@ -7181,7 +7195,7 @@ window.DT_SAVED_ADDRESSES = [];
 
 <!-- ════════════ SCRIPT ENGINE ════════════ -->
 <script>
-        window.DT_CSRF_TOKEN = "67de83fe844f5985dbacff9e7f9056a50d94e3ca28ca515cbb03de09ad7f29c5";
+        window.DT_CSRF_TOKEN = "3c1ff7947de5b58ff9c87c0f97c2a50f136b87581ff78ad238a735c9fdf04227";
         window.DT_CURRENT_USER = null;
         window.totalSlidesCount = 1;
         window.pdpVideosData = [];

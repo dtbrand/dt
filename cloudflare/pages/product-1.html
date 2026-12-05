@@ -4,7 +4,7 @@
     
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="csrf-token" content="62d8616d636b855de342ba04e97ec084b023579b95f6924b52793d88bd1dbd0f" />
+<meta name="csrf-token" content="bd7b20665fa79246384ddd943c390d4008432a9804f084648e5411ae0eefb701" />
 <title>Nilambari Silk Saree with Rich Zari Pallu — DT Brand's | Ethnic Luxury</title>
 <meta name="description" content="Authentic handwoven Kanjivaram pure silk saree featuring pure tested gold zari pallu and contrast korvai border." />
 <link rel="canonical" href="https://yourdomain.com/product/nilambari-silk-saree-rich-zari-pallu" />
@@ -7196,6 +7196,20 @@ window.DT_SAVED_ADDRESSES = [];
         if (typeof window.renderCart === 'function') window.renderCart();
         if (typeof window.renderCartPage === 'function') window.renderCartPage();
 
+        // Non-refresh live portal & order list sync right after checkout succeeds
+        try {
+            if (window.DT_B2B && typeof window.DT_B2B.refreshDashboardLive === 'function') {
+                window.DT_B2B.refreshDashboardLive();
+            }
+            if (typeof window.loadCustomerLiveOrders === 'function') {
+                var uLive = window.DT_LOGGED_USER || window.DT_CURRENT_USER || {};
+                window.loadCustomerLiveOrders(uLive.phone || uLive.rawPhone || '');
+            }
+            if (typeof window.dtInitPersonalLinkWidget === 'function') {
+                window.dtInitPersonalLinkWidget(true);
+            }
+        } catch (e) {}
+
         if (activePaymentMethod === 'whatsapp') {
             window.open(waUrl, '_blank');
         }
@@ -7291,7 +7305,7 @@ window.DT_SAVED_ADDRESSES = [];
 
 <!-- ════════════ SCRIPT ENGINE ════════════ -->
 <script>
-        window.DT_CSRF_TOKEN = "62d8616d636b855de342ba04e97ec084b023579b95f6924b52793d88bd1dbd0f";
+        window.DT_CSRF_TOKEN = "bd7b20665fa79246384ddd943c390d4008432a9804f084648e5411ae0eefb701";
         window.DT_CURRENT_USER = null;
         window.totalSlidesCount = 1;
         window.pdpVideosData = [];

@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="028d1dacd76b488fc6099b64ff17bdfa8e569434dae013932e8fe2bc113fc74c">
+    <meta name="csrf-token" content="6b88ea5d83a95b459703d12dd0c1f9f29a3c30d9e07b0b9b1072a6197374119a">
     <script>
-        window.DT_CSRF_TOKEN = "028d1dacd76b488fc6099b64ff17bdfa8e569434dae013932e8fe2bc113fc74c";
+        window.DT_CSRF_TOKEN = "6b88ea5d83a95b459703d12dd0c1f9f29a3c30d9e07b0b9b1072a6197374119a";
         window.DT_CURRENT_USER = null;
     </script>
     <title>My Wishlist & Saved Weaves — DT Brand's Pure Silk</title>
@@ -4182,6 +4182,20 @@ window.DT_SAVED_ADDRESSES = [];
         if (typeof window.updateGlobalBadges === 'function') window.updateGlobalBadges();
         if (typeof window.renderCart === 'function') window.renderCart();
         if (typeof window.renderCartPage === 'function') window.renderCartPage();
+
+        // Non-refresh live portal & order list sync right after checkout succeeds
+        try {
+            if (window.DT_B2B && typeof window.DT_B2B.refreshDashboardLive === 'function') {
+                window.DT_B2B.refreshDashboardLive();
+            }
+            if (typeof window.loadCustomerLiveOrders === 'function') {
+                var uLive = window.DT_LOGGED_USER || window.DT_CURRENT_USER || {};
+                window.loadCustomerLiveOrders(uLive.phone || uLive.rawPhone || '');
+            }
+            if (typeof window.dtInitPersonalLinkWidget === 'function') {
+                window.dtInitPersonalLinkWidget(true);
+            }
+        } catch (e) {}
 
         if (activePaymentMethod === 'whatsapp') {
             window.open(waUrl, '_blank');

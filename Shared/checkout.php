@@ -2417,6 +2417,20 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
         if (typeof window.renderCart === 'function') window.renderCart();
         if (typeof window.renderCartPage === 'function') window.renderCartPage();
 
+        // Non-refresh live portal & order list sync right after checkout succeeds
+        try {
+            if (window.DT_B2B && typeof window.DT_B2B.refreshDashboardLive === 'function') {
+                window.DT_B2B.refreshDashboardLive();
+            }
+            if (typeof window.loadCustomerLiveOrders === 'function') {
+                var uLive = window.DT_LOGGED_USER || window.DT_CURRENT_USER || {};
+                window.loadCustomerLiveOrders(uLive.phone || uLive.rawPhone || '');
+            }
+            if (typeof window.dtInitPersonalLinkWidget === 'function') {
+                window.dtInitPersonalLinkWidget(true);
+            }
+        } catch (e) {}
+
         if (activePaymentMethod === 'whatsapp') {
             window.open(waUrl, '_blank');
         }

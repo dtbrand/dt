@@ -54,7 +54,7 @@ if ($currentUser && !empty($currentUser['id'])) {
         if ($pdo !== null && !Database::isMockMode()) {
             try {
                 $userPhone = $currentUser['phone'] ?? ($dbUser['phone'] ?? '');
-                $realOrders = OrderManager::getByCustomerOrPhone((int)$currentUser['id'], (string)$userPhone);
+                $realOrders = dt_b2b_enrich_orders(OrderManager::getByCustomerOrPhone((int)$currentUser['id'], (string)$userPhone));
                 $walletData = dt_b2b_get_wallet($pdo, (int)$currentUser['id']);
 
                 try {
@@ -263,6 +263,7 @@ foreach (ProductCatalog::getAll() as $dp) {
         'slug'            => (string)($dp['slug'] ?? ''),
         'category'        => (string)($dp['category'] ?? ''),
         'retail_price'    => $resellerPrice,
+        'wholesale_price' => $resellerPrice,
         'trade_price'     => $resellerPrice,
         'customer_price'  => $custPrice,
         'reseller_price'  => $resellerPrice,
@@ -922,7 +923,7 @@ $catalogHasProducts = $catalogProducts !== [];
                             <div class="ws-gauge-center-text" id="targetGaugeVal"><?= $gaugePercent ?>%</div>
                             <div class="ws-gauge-badge" id="targetGaugeBadge">
                                 <svg style="width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.5;" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
-                                <span><?= $totalOrders > 0 ? '+10.4% vs Target' : 'Target Tracking' ?></span>
+                                <span><?= $totalOrders > 0 ? ($totalOrders . ' Verified Orders') : 'Target Tracking' ?></span>
                             </div>
                             <p class="ws-gauge-desc" id="targetGaugeDesc">
                                 <?= $totalOrders > 0 ? ('You achieved <strong>₹' . number_format($targetAchieved) . '</strong> in resale orders. Just <strong>₹' . number_format($targetRemaining) . '</strong> left to complete ' . htmlspecialchars($tierName) . ' quota!') : 'You have not placed any orders yet. Place your first order to start target tracking!' ?>
@@ -980,41 +981,11 @@ $catalogHasProducts = $catalogProducts !== [];
                             <div class="ws-cat-prog-list" id="catProgList">
                                 <div class="ws-cat-prog-item">
                                     <div class="ws-cat-prog-header">
-                                        <span class="ws-cat-prog-name">Pure Silk & Zari Sarees</span>
-                                        <span class="ws-cat-prog-val"><?= $totalOrders > 0 ? ('₹' . number_format(round($lifetimeSpend * 0.56)) . ' (56%)') : '₹0 (0%)' ?></span>
+                                        <span class="ws-cat-prog-name"><?= $totalOrders > 0 ? 'All Recorded Categories' : 'No Category Orders Yet' ?></span>
+                                        <span class="ws-cat-prog-val">₹<?= number_format($lifetimeSpend) ?> (<?= $totalOrders > 0 ? '100%' : '0%' ?>)</span>
                                     </div>
                                     <div class="ws-cat-prog-track">
-                                        <div class="ws-cat-prog-fill" style="--prog-w: <?= $totalOrders > 0 ? '88%' : '0%' ?>; animation-delay: 0.6s;"></div>
-                                    </div>
-                                </div>
-
-                                <div class="ws-cat-prog-item">
-                                    <div class="ws-cat-prog-header">
-                                        <span class="ws-cat-prog-name">Bridal Velvet & Zardosi Lehengas</span>
-                                        <span class="ws-cat-prog-val"><?= $totalOrders > 0 ? ('₹' . number_format(round($lifetimeSpend * 0.24)) . ' (24%)') : '₹0 (0%)' ?></span>
-                                    </div>
-                                    <div class="ws-cat-prog-track">
-                                        <div class="ws-cat-prog-fill" style="--prog-w: <?= $totalOrders > 0 ? '72%' : '0%' ?>; animation-delay: 0.75s;"></div>
-                                    </div>
-                                </div>
-
-                                <div class="ws-cat-prog-item">
-                                    <div class="ws-cat-prog-header">
-                                        <span class="ws-cat-prog-name">Royal Anarkali Kurti Sets</span>
-                                        <span class="ws-cat-prog-val"><?= $totalOrders > 0 ? ('₹' . number_format(round($lifetimeSpend * 0.13)) . ' (13%)') : '₹0 (0%)' ?></span>
-                                    </div>
-                                    <div class="ws-cat-prog-track">
-                                        <div class="ws-cat-prog-fill" style="width: <?= $totalOrders > 0 ? '95%' : '0%' ?>;"></div>
-                                    </div>
-                                </div>
-
-                                <div class="ws-cat-prog-item">
-                                    <div class="ws-cat-prog-header">
-                                        <span class="ws-cat-prog-name">Georgette & Chanderi Fabrics</span>
-                                        <span class="ws-cat-prog-val"><?= $totalOrders > 0 ? ('₹' . number_format(round($lifetimeSpend * 0.07)) . ' (7%)') : '₹0 (0%)' ?></span>
-                                    </div>
-                                    <div class="ws-cat-prog-track">
-                                        <div class="ws-cat-prog-fill" style="width: <?= $totalOrders > 0 ? '60%' : '0%' ?>;"></div>
+                                        <div class="ws-cat-prog-fill" style="width: <?= $totalOrders > 0 ? '100%' : '0%' ?>;"></div>
                                     </div>
                                 </div>
                             </div>
@@ -1032,8 +1003,8 @@ $catalogHasProducts = $catalogProducts !== [];
                                     <div class="ws-kpi-sub"><?= $totalOrders > 0 ? '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg> Direct Atelier Margins' : '15% Standard Margin' ?></div>
                                 </div>
                                 <div class="ws-kpi-box">
-                                    <div class="ws-kpi-label">Customer Delivery TAT</div>
-                                    <div class="ws-kpi-num"><?= $totalOrders > 0 ? '1.8 Days' : '0 Days' ?></div>
+                                    <div class="ws-kpi-label">Orders Dispatched</div>
+                                    <div class="ws-kpi-num"><?= $totalOrders > 0 ? (($deliveredCount + $shippedCount) . ' / ' . $totalOrders) : '0 Dispatched' ?></div>
                                     <div class="ws-kpi-sub"><svg class="ws-ico gold ws-ico-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg> Express Customer Dispatch</div>
                                 </div>
                                 <div class="ws-kpi-box">
@@ -1042,9 +1013,9 @@ $catalogHasProducts = $catalogProducts !== [];
                                     <div class="ws-kpi-sub"><svg class="ws-ico gold ws-ico-sm" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg> <?= $totalOrders ?> Orders Realized</div>
                                 </div>
                                 <div class="ws-kpi-box">
-                                    <div class="ws-kpi-label">Customer Repeat Rate</div>
-                                    <div class="ws-kpi-num"><?= $totalOrders > 0 ? '88.5%' : '0%' ?></div>
-                                    <div class="ws-kpi-sub"><svg class="ws-ico gold ws-ico-sm" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg> 5.0 Buyer Rating</div>
+                                    <div class="ws-kpi-label">Fulfillment Rate</div>
+                                    <div class="ws-kpi-num"><?= $totalOrders > 0 ? (round((($deliveredCount + $shippedCount) / $totalOrders) * 100, 1) . '%') : '0%' ?></div>
+                                    <div class="ws-kpi-sub"><svg class="ws-ico gold ws-ico-sm" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg> <?= $totalOrders ?> Consignments Recorded</div>
                                 </div>
                             </div>
                         </div>
@@ -2976,9 +2947,13 @@ $catalogHasProducts = $catalogProducts !== [];
                     </h3>
                 </div>
                 <div style="display:flex; gap:10px; align-items:center;">
-                    <button class="ws-btn ws-btn-primary ws-btn-sm" onclick="printInvoiceSheet()" style="display:inline-flex; align-items:center; gap:6px; font-weight:700; padding:6px 14px; font-size:0.76rem;">
+                    <button class="ws-btn ws-btn-primary ws-btn-sm" onclick="downloadCurrentInvoicePdf()" style="display:inline-flex; align-items:center; gap:6px; font-weight:700; padding:6px 14px; font-size:0.76rem;">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        <span>Download PDF</span>
+                    </button>
+                    <button class="ws-btn ws-btn-secondary ws-btn-sm" onclick="printInvoiceSheet()" style="display:inline-flex; align-items:center; gap:6px; font-weight:700; padding:6px 14px; font-size:0.76rem;">
                         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-                        <span>Print / Save PDF</span>
+                        <span>Print A4</span>
                     </button>
                     <button class="ws-modal-close-btn" onclick="closeBillInvoiceModal()" aria-label="Close Modal" style="font-size: 1.4rem; color: #6B7280; width: 28px; height: 28px;">&times;</button>
                 </div>
@@ -3190,14 +3165,17 @@ $catalogHasProducts = $catalogProducts !== [];
                     <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px; margin-right:4px;"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>Reseller B2B Sales & Procurement Audit Statement</span>
                 </h3>
                 <div style="display:flex; gap:8px; align-items:center;">
-                    <button class="ws-btn ws-btn-primary ws-btn-sm" onclick="window.print()">
+                    <button class="ws-btn ws-btn-primary ws-btn-sm" onclick="downloadAuditReportPdf()" style="display:inline-flex; align-items:center; gap:6px;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span>Download PDF</span>
+                    </button>
+                    <button class="ws-btn ws-btn-secondary ws-btn-sm" onclick="printAuditReportClean()">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px; margin-right:4px;"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>Print Statement
                     </button>
                     <button class="ws-modal-close-btn" onclick="closePrintableAuditReportModal()" aria-label="Close Modal">&times;</button>
                 </div>
             </div>
             <div class="ws-modal-body">
-                <div class="ws-invoice-sheet">
+                <div class="ws-invoice-sheet" id="wsPrintableAuditSheet">
                     <div class="ws-inv-header">
                         <div class="ws-inv-brand">
                             <h2>DT BRAND'S B2B</h2>
@@ -3579,25 +3557,25 @@ $catalogHasProducts = $catalogProducts !== [];
                     Quick Presets:
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 8px;" id="datePresetButtons">
-                    <button class="ws-btn ws-btn-secondary" style="justify-content: space-between; padding: 10px 14px; font-size: 0.84rem;" onclick="applyDatePreset('today', 'Today (16 Aug)')">
+                    <button class="ws-btn ws-btn-secondary" style="justify-content: space-between; padding: 10px 14px; font-size: 0.84rem;" onclick="applyDatePreset('today', 'Today')">
                         <span><svg class="ws-ico gold ws-ico-sm" style="margin-right:5px;" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg> <strong>Today</strong></span>
-                        <span style="font-size:0.74rem; color:var(--ws-text-muted);">16 Aug 2026</span>
+                        <span style="font-size:0.74rem; color:var(--ws-text-muted);"><?= date('d M Y') ?></span>
                     </button>
-                    <button class="ws-btn ws-btn-primary" style="justify-content: space-between; padding: 10px 14px; font-size: 0.84rem;" onclick="applyDatePreset('week', 'Aug 10 - Aug 16')">
+                    <button class="ws-btn ws-btn-secondary" style="justify-content: space-between; padding: 10px 14px; font-size: 0.84rem;" onclick="applyDatePreset('week', 'Last 7 Days')">
                         <span><svg class="ws-ico gold ws-ico-sm" style="margin-right:5px;" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> <strong>This Week</strong></span>
-                        <span style="font-size:0.74rem; color:var(--ws-gold-light);">10 Aug – 16 Aug 2026 (Live)</span>
+                        <span style="font-size:0.74rem; color:var(--ws-text-muted);"><?= date('d M', strtotime('-6 days')) ?> – <?= date('d M Y') ?></span>
                     </button>
-                    <button class="ws-btn ws-btn-secondary" style="justify-content: space-between; padding: 10px 14px; font-size: 0.84rem;" onclick="applyDatePreset('month', 'Aug 01 - Aug 31')">
+                    <button class="ws-btn ws-btn-secondary" style="justify-content: space-between; padding: 10px 14px; font-size: 0.84rem;" onclick="applyDatePreset('month', 'This Month')">
                         <span><svg class="ws-ico gold ws-ico-sm" style="margin-right:5px;" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg> <strong>This Month</strong></span>
-                        <span style="font-size:0.74rem; color:var(--ws-text-muted);">August 2026 (Full Month)</span>
+                        <span style="font-size:0.74rem; color:var(--ws-text-muted);"><?= date('F Y') ?> (Live)</span>
                     </button>
-                    <button class="ws-btn ws-btn-secondary" style="justify-content: space-between; padding: 10px 14px; font-size: 0.84rem;" onclick="applyDatePreset('last_month', 'Jul 01 - Jul 31')">
+                    <button class="ws-btn ws-btn-secondary" style="justify-content: space-between; padding: 10px 14px; font-size: 0.84rem;" onclick="applyDatePreset('last_month', 'Last Month')">
                         <span><svg class="ws-ico gold ws-ico-sm" style="margin-right:5px;" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg> <strong>Last Month</strong></span>
-                        <span style="font-size:0.74rem; color:var(--ws-text-muted);">July 2026 (Reconciled)</span>
+                        <span style="font-size:0.74rem; color:var(--ws-text-muted);"><?= date('F Y', strtotime('first day of last month')) ?></span>
                     </button>
-                    <button class="ws-btn ws-btn-secondary" style="justify-content: space-between; padding: 10px 14px; font-size: 0.84rem;" onclick="applyDatePreset('year', 'FY 2026-27')">
-                        <span><svg class="ws-ico gold ws-ico-sm" style="margin-right:5px;" viewBox="0 0 24 24"><polygon points="2 4 5 18 19 18 22 4 16 11 12 2 8 11 2 4"></polygon></svg> <strong>Financial Year</strong></span>
-                        <span style="font-size:0.74rem; color:var(--ws-text-muted);">FY 2026-27 (Q1 & Q2)</span>
+                    <button class="ws-btn ws-btn-primary" style="justify-content: space-between; padding: 10px 14px; font-size: 0.84rem;" onclick="applyDatePreset('all', 'Current Cycle')">
+                        <span><svg class="ws-ico gold ws-ico-sm" style="margin-right:5px;" viewBox="0 0 24 24"><polygon points="2 4 5 18 19 18 22 4 16 11 12 2 8 11 2 4"></polygon></svg> <strong>All Live Cycle</strong></span>
+                        <span style="font-size:0.74rem; color:var(--ws-gold-light);">FY <?= date('Y') ?>-<?= ((int)date('y') + 1) ?></span>
                     </button>
                 </div>
 
@@ -4550,7 +4528,7 @@ $catalogHasProducts = $catalogProducts !== [];
         if ($pdoBoot !== null && !Database::isMockMode()) {
             try {
                 $b2bTicketsBoot = dt_b2b_get_tickets($pdoBoot, (int)$currentUser['id']);
-                $dtPersonalLinkBoot = dt_ensure_personal_link($pdoBoot, (int)$currentUser['id'], (string)($dbUser['type'] ?? ($currentUser['type'] ?? 'reseller')), (string)($activeUserName ?? ''));
+                $dtPersonalLinkBoot = dt_ensure_personal_link($pdoBoot, is_array($dbUser) ? $dbUser : (is_array($currentUser) ? $currentUser : []));
             } catch (\Throwable $e) {}
         }
     }
@@ -4566,6 +4544,7 @@ $catalogHasProducts = $catalogProducts !== [];
     <!-- ═══════════════════════════════════════════
          JAVASCRIPT CONTROLLER & STATE ENGINE (END OF BODY)
     ═══════════════════════════════════════════ -->
+    <script src="/assets/js/dt-pdf-invoice.js?v=<?= @filemtime(__DIR__ . '/assets/js/dt-pdf-invoice.js') ?: '1' ?>"></script>
     <script src="/assets/js/dt-b2b-core.js?v=<?= @filemtime(__DIR__ . '/assets/js/dt-b2b-core.js') ?: '1' ?>"></script>
     <script src="/assets/js/reseller.js?v=<?= @filemtime(__DIR__ . '/assets/js/reseller.js') ?: '1' ?>"></script>
     <script src="/assets/js/profile-save.js?v=<?= @filemtime(__DIR__ . '/assets/js/profile-save.js') ?: '1' ?>"></script>

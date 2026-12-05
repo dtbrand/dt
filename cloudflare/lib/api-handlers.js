@@ -11,7 +11,9 @@ import {
     buildCookieHeader,
     checkRateLimit,
     clearRateLimit,
+    computeB2bDashboardSummary,
     csvCell,
+    enrichB2bOrders,
     ensureB2bAndLinkSchema,
     ensurePersonalLinkForUser,
     escapeHtml,
@@ -1590,33 +1592,7 @@ async function handleOrders(request, url, env, session) {
             )
                 .bind(session.user.id, `%${phone10 || '___'}`)
                 .all();
-            const orders = ordersRes.results || [];
-            if (orders.length > 0) {
-                const ids = orders.map((o) => Number(o.id)).filter((oid) => oid > 0);
-                const itemsByOrder = new Map();
-                if (ids.length > 0) {
-                    const placeholders = ids.map(() => '?').join(',');
-                    const itemsRes = await env.DB.prepare(
-                        `SELECT oi.*, p.primary_image FROM order_items oi LEFT JOIN products p ON p.id = oi.product_id WHERE oi.order_id IN (${placeholders})`
-                    )
-                        .bind(...ids)
-                        .all()
-                        .catch(() => ({ results: [] }));
-                    for (const it of itemsRes.results || []) {
-                        const oid = Number(it.order_id);
-                        if (!itemsByOrder.has(oid)) itemsByOrder.set(oid, []);
-                        itemsByOrder.get(oid).push({
-                            ...it,
-                            product_title: it.title || it.product_title || it.name || 'Silk Saree',
-                            product_name: it.title || it.product_name || it.name || 'Silk Saree',
-                            image: it.primary_image || it.image || '',
-                        });
-                    }
-                }
-                for (const ord of orders) {
-                    ord.items = itemsByOrder.get(Number(ord.id)) || [];
-                }
-            }
+            const orders = await enrichB2bOrders(env, ordersRes.results || []);
             return jsonResponse({
                 success: true,
                 count: orders.length,
@@ -5396,7 +5372,14 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
             getTicketsForCustomer(env, userId, channel),
             cust ? ensurePersonalLinkForUser(env, cust, url.origin) : Promise.resolve(null),
         ]);
-        const orders = ordRes.results || [];
+        const orders = await enrichB2bOrders(env, ordRes.results || []);
+        const commRate = Number(cust?.commission_rate || 15) || 15;
+        if (channel === 'reseller') {
+            for (const o of orders) {
+                o.channel = 'reseller';
+                o.estimated_margin = Math.round(Number(o.total_amount || 0) * (commRate / 100) * 100) / 100;
+            }
+        }
         let crmCustomers = [];
         if (channel === 'reseller' && userId > 0) {
             const crmRes = await env.DB.prepare(
@@ -5417,31 +5400,14 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
                 };
             });
         }
-        let spend = 0;
-        let pending = 0;
-        for (const o of orders) {
-            spend += Number(o.total_amount || 0);
-            if (['pending', 'processing', 'unfulfilled', 'in_transit', 'dispatched', 'shipped'].includes(String(o.fulfillment_status || '').toLowerCase())) {
-                pending++;
-            }
-        }
-        const roundedSpend = Math.round(spend * 100) / 100;
-        const commRate = Number(cust?.commission_rate || 15);
+        const summary = computeB2bDashboardSummary(orders, cust, wallet, channel);
         return jsonResponse({
             success: true,
             channel,
             is_logged_in: Boolean(cust),
             user: cust ? formatAuthUser(cust) : null,
-            kpis: {
-                total_orders: orders.length,
-                lifetime_spend: roundedSpend,
-                total_earnings: Math.round(roundedSpend * (commRate / 100) * 100) / 100,
-                pending_orders: pending,
-                tier: cust?.tier || 'Standard',
-                credit_limit: Number(cust?.credit_limit || 0),
-                outstanding_balance: Number(cust?.outstanding_balance || 0),
-                commission_rate: commRate,
-            },
+            kpis: summary.kpis,
+            monthly: summary.monthly,
             orders,
             addresses: addrRes.results || [],
             wallet,
@@ -5453,14 +5419,22 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
 
     if (action === 'get_orders') {
         if (userId <= 0) return jsonResponse({ success: true, count: 0, orders: [] });
-        const cust = await env.DB.prepare('SELECT phone FROM customers WHERE id = ? LIMIT 1').bind(userId).first();
+        const cust = await env.DB.prepare('SELECT phone, commission_rate FROM customers WHERE id = ? LIMIT 1').bind(userId).first();
         const phone10 = normalizePhone10(cust?.phone || '');
         const ordRes = await env.DB.prepare(
             "SELECT * FROM orders WHERE customer_id = ? OR (customer_phone != '' AND customer_phone LIKE ?) ORDER BY id DESC LIMIT 50"
         )
             .bind(userId, `%${phone10 || '___'}`)
             .all();
-        return jsonResponse({ success: true, count: (ordRes.results || []).length, orders: ordRes.results || [] });
+        const orders = await enrichB2bOrders(env, ordRes.results || []);
+        const commRate = Number(cust?.commission_rate || 15) || 15;
+        if (channel === 'reseller') {
+            for (const o of orders) {
+                o.channel = 'reseller';
+                o.estimated_margin = Math.round(Number(o.total_amount || 0) * (commRate / 100) * 100) / 100;
+            }
+        }
+        return jsonResponse({ success: true, count: orders.length, orders });
     }
 
     if (action === 'get_profile') {

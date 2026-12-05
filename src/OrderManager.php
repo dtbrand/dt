@@ -969,16 +969,45 @@ class OrderManager
 
                     $ord['items'] = $items;
                     $firstItem = $items[0] ?? [];
-                    $itemCount = count($items) > 0 ? count($items) : (int)($ord['items_count'] ?? 1);
+                    $qtySum = 0;
+                    $itemsSub = 0.0;
+                    foreach ($items as $itRow) {
+                        $qtySum += max(1, (int)($itRow['quantity'] ?? ($itRow['qty'] ?? 1)));
+                        $itemsSub += (float)($itRow['total_price'] ?? ((float)($itRow['unit_price'] ?? 0) * max(1, (int)($itRow['quantity'] ?? 1))));
+                    }
+                    $lineCount = count($items);
+                    $totalUnits = $lineCount > 0 ? $qtySum : max(1, (int)($ord['items_count'] ?? 1));
+                    $totalVal = (float)($ord['total_amount'] ?? 0);
+                    $taxVal = (float)($ord['gst_amount'] ?? ($ord['tax_amount'] ?? 0));
+                    $discVal = (float)($ord['discount_amount'] ?? 0);
+                    $shipVal = (float)($ord['shipping_fee'] ?? 0);
+                    $subVal = (float)($ord['subtotal'] ?? 0);
+                    if ($subVal <= 0 && $itemsSub > 0) {
+                        $subVal = round($itemsSub, 2);
+                    }
+                    if ($subVal <= 0 && $totalVal > 0) {
+                        $subVal = max(0.0, round($totalVal - $taxVal - $shipVal + $discVal, 2));
+                    }
+                    $ord['db_id'] = $orderId;
+                    $ord['items_count'] = $totalUnits;
                     $ord['productName'] = !empty($firstItem['product_title'])
-                        ? ($firstItem['product_title'] . ($itemCount > 1 ? " (+".($itemCount-1)." more)" : ""))
+                        ? ($firstItem['product_title'] . ($lineCount > 1 ? " (+".($lineCount-1)." more)" : ""))
                         : ('Order #' . ($ord['order_number'] ?? $orderId));
                     $ord['sku'] = (string)($firstItem['sku'] ?? ('SKU-' . $orderId));
+                    $ord['hsn'] = (string)($firstItem['hsn'] ?? '5407');
                     $ord['image'] = (string)($firstItem['img'] ?? '/assets/images/placeholder-product.svg');
                     $ord['color'] = (string)($firstItem['variant_color'] ?? 'Standard');
-                    $ord['qty'] = $itemCount;
-                    $ord['total'] = (float)($ord['total_amount'] ?? 0);
-                    $ord['payment'] = (string)($ord['payment_method'] ?? 'Bank Transfer');
+                    $ord['qty'] = $totalUnits;
+                    $ord['unitPrice'] = !empty($firstItem['unit_price'])
+                        ? (float)$firstItem['unit_price']
+                        : (($totalUnits > 0 && $subVal > 0) ? round($subVal / $totalUnits, 2) : 0.0);
+                    $ord['subtotal'] = $subVal;
+                    $ord['tax'] = $taxVal;
+                    $ord['gst_amount'] = $taxVal;
+                    $ord['discount'] = $discVal;
+                    $ord['shipping_fee'] = $shipVal;
+                    $ord['total'] = $totalVal;
+                    $ord['payment'] = (string)($ord['payment_method'] ?? 'Online Payment');
                     $ord['date'] = date('d M Y, h:i A', strtotime($ord['created_at'] ?? 'now'));
                 }
                 unset($ord);

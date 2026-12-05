@@ -4,7 +4,7 @@
     
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="csrf-token" content="b787b07fdfe600aec5fb512dff8a4c34dbeb86a6781585831e951fb5c0463589" />
+<meta name="csrf-token" content="fe0bab81d5a76dd88e117a05c789989b56e2b98ea9335eaee1c34abd3d657b23" />
 <title>Surat Designer Embroidered Anarkali Kurti — DT Brand's | Ethnic Luxury</title>
 <meta name="description" content="Designer 3-piece Chanderi silk Anarkali Kurti set with intricate gota patti and sequin work." />
 <link rel="canonical" href="https://yourdomain.com/product/surat-designer-embroidered-anarkali-kurti" />
@@ -7192,6 +7192,20 @@ window.DT_SAVED_ADDRESSES = [];
         if (typeof window.renderCart === 'function') window.renderCart();
         if (typeof window.renderCartPage === 'function') window.renderCartPage();
 
+        // Non-refresh live portal & order list sync right after checkout succeeds
+        try {
+            if (window.DT_B2B && typeof window.DT_B2B.refreshDashboardLive === 'function') {
+                window.DT_B2B.refreshDashboardLive();
+            }
+            if (typeof window.loadCustomerLiveOrders === 'function') {
+                var uLive = window.DT_LOGGED_USER || window.DT_CURRENT_USER || {};
+                window.loadCustomerLiveOrders(uLive.phone || uLive.rawPhone || '');
+            }
+            if (typeof window.dtInitPersonalLinkWidget === 'function') {
+                window.dtInitPersonalLinkWidget(true);
+            }
+        } catch (e) {}
+
         if (activePaymentMethod === 'whatsapp') {
             window.open(waUrl, '_blank');
         }
@@ -7287,7 +7301,7 @@ window.DT_SAVED_ADDRESSES = [];
 
 <!-- ════════════ SCRIPT ENGINE ════════════ -->
 <script>
-        window.DT_CSRF_TOKEN = "b787b07fdfe600aec5fb512dff8a4c34dbeb86a6781585831e951fb5c0463589";
+        window.DT_CSRF_TOKEN = "fe0bab81d5a76dd88e117a05c789989b56e2b98ea9335eaee1c34abd3d657b23";
         window.DT_CURRENT_USER = null;
         window.totalSlidesCount = 1;
         window.pdpVideosData = [];

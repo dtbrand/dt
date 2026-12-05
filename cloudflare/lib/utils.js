@@ -409,9 +409,32 @@ export function normalizeProduct(row, userRole = 'guest') {
     const colors = safeParseJsonArray(row.colors_json, ['Signature Gold']);
     const sizes = safeParseJsonArray(row.sizes_json, ['Free Size']);
 
+    const isWholesaleRole = userRole === 'wholesale' || userRole === 'retailer' || userRole === 'admin';
+    const tradePrice =
+        userRole === 'wholesale'
+            ? wholesale
+            : userRole === 'reseller'
+              ? reseller
+              : retail;
+    const lotParts = [];
+    const lotDefs = [
+        ['single', 'Single', Number(row.moq_single || 1)],
+        ['half_set', 'Half set', Number(row.moq_half_set || 4)],
+        ['full_set', 'Full set', Number(row.moq_full_set || 8)],
+        ['master_bale', 'Master bale', Number(row.moq_master_bale || 24)],
+    ];
+    for (const [, lbl, qty] of lotDefs) {
+        if (qty > 0 && tradePrice > 0) {
+            lotParts.push(`${lbl}: ${qty} pcs @ Rs ${Math.round(tradePrice).toLocaleString('en-IN')}/pc`);
+        }
+    }
+    const imgStr = String(row.primary_image || '');
+    const hasPhoto = Boolean(imgStr && !imgStr.includes('no-image') && !imgStr.includes('placeholder'));
+
     const out = {
         id: Number(row.id),
         sku: row.sku,
+        hsn: row.hsn || '',
         title: row.title,
         name: row.title,
         slug: row.slug,
@@ -426,8 +449,12 @@ export function normalizeProduct(row, userRole = 'guest') {
         blouse_piece: row.blouse_piece || '',
         occasion: row.occasion || '',
         mrp,
-        old_price: mrp,
+        old_price: mrp > 0 ? mrp : retail,
         retail_price: retail,
+        trade_price: tradePrice,
+        customer_price: retail,
+        boutique_margin: Math.max(0, retail - tradePrice),
+        reseller_margin: Math.max(0, retail - reseller),
         price: effectivePrice,
         base_price: mrp,
         sale_price: effectivePrice,
@@ -435,19 +462,29 @@ export function normalizeProduct(row, userRole = 'guest') {
         show_sale: mrp > effectivePrice,
         price_label: priceLabel,
         discount,
+        moq: Number(row.moq_single || 1),
         moq_single: Number(row.moq_single || 1),
         moq_half_set: Number(row.moq_half_set || 4),
         moq_full_set: Number(row.moq_full_set || 8),
         moq_master_bale: Number(row.moq_master_bale || 24),
+        moq_lots: {
+            single: Number(row.moq_single || 1),
+            half_set: Number(row.moq_half_set || 4),
+            full_set: Number(row.moq_full_set || 8),
+            master_bale: Number(row.moq_master_bale || 24),
+        },
+        tier_prices: lotParts.join(' | '),
         stock_qty: Number(row.stock_qty || 0),
+        in_stock: Number(row.stock_qty || 0) > 0 && row.status !== 'out_of_stock',
         rating: Number(row.rating || 4.9),
         reviews_count: Number(row.reviews_count || 0),
         image: row.primary_image,
         primary_image: row.primary_image,
+        has_photo: hasPhoto,
         images: gallery,
         gallery,
         colors,
-        color: colors[0] || '',
+        color: colors.join(', ') || 'Standard',
         size: sizes,
         sizes,
         badge: row.badge || '',
@@ -462,11 +499,14 @@ export function normalizeProduct(row, userRole = 'guest') {
     if (userRole === 'guest' || userRole === 'customer') {
         delete out.wholesale_price;
         delete out.reseller_price;
+        delete out.trade_price;
+        delete out.boutique_margin;
+        delete out.reseller_margin;
     } else if (userRole === 'reseller') {
         out.reseller_price = reseller;
-        delete out.wholesale_price;
-    } else if (userRole === 'wholesale' || userRole === 'retailer' || userRole === 'admin') {
-        out.wholesale_price = wholesale;
+        out.wholesale_price = reseller;
+    } else if (isWholesaleRole) {
+        out.wholesale_price = userRole === 'retailer' ? retail : wholesale;
         out.reseller_price = reseller;
     }
 
@@ -796,4 +836,208 @@ export async function getTicketsForCustomer(env, customerId, channel = '') {
         admin_reply: t.admin_reply || '',
         date: t.created_at || '',
     }));
+}
+
+export function formatReadableOrderDate(rawDate) {
+    if (!rawDate) return '';
+    const d = new Date(String(rawDate).replace(' ', 'T'));
+    if (Number.isNaN(d.getTime())) return String(rawDate);
+    try {
+        return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    } catch {
+        return String(rawDate).slice(0, 10);
+    }
+}
+
+export function mapOrderDisplayStatus(rawStatus) {
+    const st = String(rawStatus || 'processing').toLowerCase().trim();
+    if (['delivered', 'completed', 'fulfilled'].includes(st)) return 'Delivered';
+    if (['shipped', 'in_transit', 'in transit', 'dispatched', 'out_for_delivery'].includes(st)) return 'In Transit';
+    if (['cancelled', 'canceled', 'refunded', 'failed'].includes(st)) return 'Cancelled';
+    if (['pending'].includes(st)) return 'Pending';
+    return 'Processing';
+}
+
+export async function enrichB2bOrders(env, rawOrders) {
+    const orders = Array.isArray(rawOrders) ? rawOrders : [];
+    if (orders.length === 0) return [];
+
+    const ids = orders.map((o) => Number(o.id)).filter((oid) => Number.isFinite(oid) && oid > 0);
+    const itemsByOrder = new Map();
+
+    for (let i = 0; i < ids.length; i += 45) {
+        const chunk = ids.slice(i, i + 45);
+        const placeholders = chunk.map(() => '?').join(',');
+        const itemsRes = await env.DB.prepare(
+            `SELECT oi.*, p.primary_image, p.category_name, p.fabric, p.sku AS prod_sku
+             FROM order_items oi
+             LEFT JOIN products p ON p.id = oi.product_id
+             WHERE oi.order_id IN (${placeholders})
+             ORDER BY oi.id ASC`
+        )
+            .bind(...chunk)
+            .all()
+            .catch(() => ({ results: [] }));
+
+        for (const it of itemsRes.results || []) {
+            const oid = Number(it.order_id);
+            if (!itemsByOrder.has(oid)) itemsByOrder.set(oid, []);
+            const q = Math.max(1, Number(it.quantity || it.qty || 1));
+            const uPrice = Number(it.unit_price ?? it.price ?? 0);
+            const tPrice = Number(it.total_price ?? it.amount ?? (uPrice * q));
+            const img = it.primary_image || it.image || '/assets/images/placeholder-product.svg';
+            const title = it.product_title || it.title || it.name || 'Designer Ethnic Garment';
+            itemsByOrder.get(oid).push({
+                ...it,
+                id: Number(it.id || 0),
+                order_id: oid,
+                product_id: Number(it.product_id || 0),
+                product_title: title,
+                product_name: title,
+                name: title,
+                sku: it.sku || it.prod_sku || `SKU-${it.product_id || oid}`,
+                hsn: it.hsn || '5407',
+                qty: q,
+                quantity: q,
+                unit_price: uPrice,
+                price: uPrice,
+                unitPrice: uPrice,
+                total_price: Math.round(tPrice * 100) / 100,
+                amount: Math.round(tPrice * 100) / 100,
+                variant_color: it.variant_color || it.color || 'Standard',
+                variant_size: it.variant_size || it.size || 'Free Size',
+                category: it.category_name || 'Ethnic Wear',
+                fabric: it.fabric || '',
+                primary_image: img,
+                img,
+                image: img,
+            });
+        }
+    }
+
+    return orders.map((ord) => {
+        const oid = Number(ord.id || 0);
+        const items = itemsByOrder.get(oid) || [];
+        const first = items[0] || null;
+        const itemQtySum = items.reduce((s, it) => s + Math.max(1, Number(it.quantity || 1)), 0);
+        const qty = items.length > 0 ? itemQtySum : Math.max(1, Number(ord.items_count || ord.qty || 1));
+        const total = Number(ord.total_amount ?? ord.total ?? 0);
+        const tax = Number(ord.gst_amount ?? ord.tax_amount ?? ord.tax ?? 0);
+        const discount = Number(ord.discount_amount ?? ord.discount ?? 0);
+        const shippingFee = Number(ord.shipping_fee ?? 0);
+        let subtotal = Number(ord.subtotal ?? ord.sub_total ?? 0);
+        if (subtotal <= 0 && items.length > 0) {
+            subtotal = Math.round(items.reduce((s, it) => s + Number(it.total_price || 0), 0) * 100) / 100;
+        }
+        if (subtotal <= 0 && total > 0) {
+            subtotal = Math.max(0, Math.round((total - tax - shippingFee + discount) * 100) / 100);
+        }
+        const unitPrice =
+            first && Number(first.unit_price) > 0
+                ? Number(first.unit_price)
+                : qty > 0 && subtotal > 0
+                  ? Math.round((subtotal / qty) * 100) / 100
+                  : 0;
+        const orderNumber = ord.order_number || `ORD-${oid}`;
+        const productName = first
+            ? `${first.product_title}${items.length > 1 ? ` (+${items.length - 1} more)` : ''}`
+            : ord.productName || ord.product_name || `Order #${orderNumber}`;
+        const rawStatus = ord.fulfillment_status || ord.order_status || ord.status || 'processing';
+        const statusDisplay = mapOrderDisplayStatus(rawStatus);
+
+        return {
+            ...ord,
+            db_id: oid,
+            id: orderNumber,
+            order_number: orderNumber,
+            created_at: ord.created_at || '',
+            date: formatReadableOrderDate(ord.created_at || ord.date || ''),
+            productName,
+            category: first?.category || ord.category || 'Ethnic Wear',
+            sku: first?.sku || ord.sku || `LOT-${oid}`,
+            hsn: first?.hsn || '5407',
+            qty,
+            items_count: qty,
+            unitPrice,
+            unit_price: unitPrice,
+            subtotal,
+            tax,
+            gst_amount: tax,
+            discount,
+            discount_amount: discount,
+            shipping_fee: shippingFee,
+            total,
+            total_amount: total,
+            payment: ord.payment_method || ord.payment || 'Online Payment',
+            payment_method: ord.payment_method || ord.payment || 'Online Payment',
+            payment_status: ord.payment_status || 'pending',
+            status: statusDisplay,
+            fulfillment_status: ord.fulfillment_status || rawStatus,
+            order_status: ord.order_status || rawStatus,
+            awb: ord.tracking_number || ord.awb || '',
+            tracking_number: ord.tracking_number || ord.awb || '',
+            courier: ord.courier_name || ord.courier || 'DT Express Logistics',
+            courier_name: ord.courier_name || ord.courier || 'DT Express Logistics',
+            image: first?.image || ord.image || '/assets/images/placeholder-product.svg',
+            items,
+        };
+    });
+}
+
+export function computeB2bDashboardSummary(orders, cust, wallet, channel = 'wholesale') {
+    const list = Array.isArray(orders) ? orders : [];
+    const monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const sales = Array(12).fill(0);
+    const units = Array(12).fill(0);
+    const curYear = new Date().getFullYear();
+
+    let spend = 0;
+    let pending = 0;
+    let totalUnits = 0;
+    for (const o of list) {
+        const amt = Number(o.total_amount ?? o.total ?? 0);
+        const q = Number(o.qty ?? o.items_count ?? 1);
+        spend += amt;
+        totalUnits += q;
+        const st = String(o.fulfillment_status || o.status || '').toLowerCase();
+        if (['pending', 'processing', 'unfulfilled', 'in_transit', 'in transit', 'dispatched', 'shipped'].includes(st)) {
+            pending += 1;
+        }
+        const dt = new Date(String(o.created_at || o.date || '').replace(' ', 'T'));
+        if (!Number.isNaN(dt.getTime()) && dt.getFullYear() === curYear) {
+            const m = dt.getMonth();
+            sales[m] += amt;
+            units[m] += q;
+        }
+    }
+    const roundedSpend = Math.round(spend * 100) / 100;
+    const creditLimit = Number(cust?.credit_limit || 0);
+    const outstandingBalance = Number(cust?.outstanding_balance || 0);
+    const commRate = Number(cust?.commission_rate || 15) || 15;
+    const targetQuota = 250000;
+    const gaugePercent = Math.min(100, Math.round((roundedSpend / targetQuota) * 1000) / 10);
+    const gaugeOffset = Math.round(251 - 251 * (gaugePercent / 100));
+
+    return {
+        kpis: {
+            total_orders: list.length,
+            lifetime_spend: roundedSpend,
+            total_earnings: Math.round(roundedSpend * (commRate / 100) * 100) / 100,
+            pending_orders: pending,
+            credit_limit: creditLimit,
+            outstanding_balance: outstandingBalance,
+            available_balance: Math.max(0, creditLimit - outstandingBalance) + Number(wallet?.balance || 0),
+            total_coins: Math.floor(roundedSpend / 100),
+            total_units: totalUnits,
+            tier: cust?.tier || (channel === 'reseller' ? 'Verified Reseller Partner' : channel === 'retailer' ? 'Verified Retailer (Tier 1)' : 'Wholesale Gold Partner'),
+            commission_rate: commRate,
+            gauge_percent: gaugePercent,
+            gauge_offset: gaugeOffset,
+        },
+        monthly: {
+            labels: monthLabels,
+            sales: sales.map((v) => Math.round(v * 100) / 100),
+            units,
+        },
+    };
 }

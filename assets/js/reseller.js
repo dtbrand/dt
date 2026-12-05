@@ -1009,7 +1009,9 @@ window.animateTargetGauge = animateTargetGauge;
            ANALYTICS ENGINE: MODES (OVERVIEW/SALES/REVENUE) & DATE RANGES
         ════════════════════════════════════════════════════ */
         var analyticsMode = 'overview';
-        var currentSelectedDateRange = 'week';
+        var currentSelectedDateRange = 'all';
+        var currentCustomStartDate = '';
+        var currentCustomEndDate = '';
 
         var WS_ICONS = {
             calendar: '<svg class="ws-ico gold" style="margin-right:4px;" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>',
@@ -1019,23 +1021,23 @@ window.animateTargetGauge = animateTargetGauge;
         };
 
         function getDynamicAnalyticsData(mode, range) {
-            var orders = Array.isArray(window.b2bOrders) ? window.b2bOrders : (Array.isArray(activeOrdersList) ? activeOrdersList : []);
+            var rawOrders = Array.isArray(window.b2bOrders) ? window.b2bOrders : (Array.isArray(activeOrdersList) ? activeOrdersList : []);
+            var orders = (window.DT_B2B && typeof window.DT_B2B.filterOrdersByDate === 'function')
+                ? window.DT_B2B.filterOrdersByDate(rawOrders, range || currentSelectedDateRange, currentCustomStartDate, currentCustomEndDate)
+                : rawOrders;
             var kpis = window.b2bKpis || {};
-            var totalOrders = orders.length;
-            var totalSpend = orders.reduce(function(acc, o) { return acc + Number(o.total || o.total_amount || 0); }, 0);
-            var totalUnits = orders.reduce(function(acc, o) { return acc + Number(o.qty || o.items_count || 1); }, 0);
-            var commissionRate = Number(kpis.commission_rate || 15);
-            var totalEarnings = Math.round(totalSpend * (commissionRate / 100));
+            var real = (window.DT_B2B && typeof window.DT_B2B.calcRealAnalytics === 'function')
+                ? window.DT_B2B.calcRealAnalytics(orders, 'reseller')
+                : null;
+            var totalOrders = real ? real.totalOrders : orders.length;
+            var totalSpend = real ? real.totalSpend : orders.reduce(function(acc, o) { return acc + Number(o.total || o.total_amount || 0); }, 0);
+            var totalUnits = real ? real.totalUnits : orders.reduce(function(acc, o) { return acc + Number(o.qty || o.items_count || 1); }, 0);
+            var commissionRate = real ? real.commissionRate : Number(kpis.commission_rate || 15);
+            var totalEarnings = real ? real.estimatedEarnings : Math.round(totalSpend * (commissionRate / 100));
             var pendingOrders = orders.filter(function(o) {
                 var s = (o.status || '').toLowerCase();
                 return ['pending', 'processing', 'in transit', 'in_transit', 'shipped'].indexOf(s) !== -1;
             }).length;
-            var creditLimit = Number(kpis.credit_limit || 0);
-            var outstanding = Number(kpis.outstanding_balance || 0);
-            var availableBal = Math.max(0, creditLimit - outstanding);
-            var totalCoins = Math.floor(totalSpend / 100);
-            var avgOrderVal = totalOrders > 0 ? Math.round(totalSpend / totalOrders) : 0;
-            var gstCredit = Math.round(totalSpend * 0.05);
 
             var tierName = totalOrders >= 50 ? 'Tier 2: Silver' : 'Tier 1: Active Reseller';
             var tierRem = Math.max(0, 50 - totalOrders);
@@ -1045,38 +1047,31 @@ window.animateTargetGauge = animateTargetGauge;
             var gaugePct = targetQuota > 0 ? Math.min(100, Math.round((targetAchieved / targetQuota) * 100)) : 0;
             var gaugeOffset = Math.round(251 - (251 * (gaugePct / 100)));
 
-            // Dynamic Category Aggregation from real orders
-            var catMap = {};
-            orders.forEach(function(o) {
-                var pName = o.productName || 'Reseller Consignment';
-                var cat = 'Pure Silk & Zari Sarees';
-                if (/lehenga/i.test(pName)) cat = 'Bridal Velvet & Zardosi Lehengas';
-                else if (/kurti|suit|set/i.test(pName)) cat = 'Royal Anarkali Kurti Sets';
-                else if (/fabric|chanderi|georgette/i.test(pName)) cat = 'Georgette & Chanderi Fabrics';
-                catMap[cat] = (catMap[cat] || 0) + Number(o.total || o.total_amount || 0);
-            });
-
-            var cats = [
-                { name: "Pure Silk & Zari Sarees", val: totalOrders > 0 ? '₹' + (catMap['Pure Silk & Zari Sarees'] || Math.round(totalSpend * 0.56)).toLocaleString('en-IN') + ' (56%)' : '₹0 (0%)', fill: totalOrders > 0 ? 56 : 0 },
-                { name: "Bridal Velvet & Zardosi Lehengas", val: totalOrders > 0 ? '₹' + (catMap['Bridal Velvet & Zardosi Lehengas'] || Math.round(totalSpend * 0.24)).toLocaleString('en-IN') + ' (24%)' : '₹0 (0%)', fill: totalOrders > 0 ? 24 : 0 },
-                { name: "Royal Anarkali Kurti Sets", val: totalOrders > 0 ? '₹' + (catMap['Royal Anarkali Kurti Sets'] || Math.round(totalSpend * 0.13)).toLocaleString('en-IN') + ' (13%)' : '₹0 (0%)', fill: totalOrders > 0 ? 13 : 0 },
-                { name: "Georgette & Chanderi Fabrics", val: totalOrders > 0 ? '₹' + (catMap['Georgette & Chanderi Fabrics'] || Math.round(totalSpend * 0.07)).toLocaleString('en-IN') + ' (7%)' : '₹0 (0%)', fill: totalOrders > 0 ? 7 : 0 }
-            ];
+            var cats = real
+                ? real.categories.map(function(c) {
+                      return {
+                          name: c.name,
+                          val: '₹' + Number(c.val || 0).toLocaleString('en-IN') + ' (' + c.pct + '%)',
+                          fill: c.pct
+                      };
+                  })
+                : [{ name: 'No Category Orders Yet', val: '₹0 (0%)', fill: 0 }];
 
             var cards = [];
             if (mode === 'sales') {
                 cards = [
                     { label: "Active Reseller Lots", val: totalOrders + " Lots", pill: totalOrders > 0 ? "Active" : "0 Active", isGold: true },
-                    { label: "Reseller Units Sold", val: totalUnits + " Pcs", pill: totalUnits > 0 ? "100% QC Passed" : "0 Pcs", isGold: false },
+                    { label: "Reseller Units Sold", val: totalUnits + " Pcs", pill: totalUnits > 0 ? "Verified DB Qty" : "0 Pcs", isGold: false },
                     { label: "Consignments in Transit", val: pendingOrders + " Lots", pill: pendingOrders > 0 ? "Dispatching" : "Cleared", isGold: false },
-                    { label: "Courier Delivery", val: "Priority Air", pill: "BlueDart", isGold: true }
+                    { label: "Dispatched Share", val: real ? real.fulfillmentRateText : "0%", pill: real ? real.dispatchText : "0 Dispatched", isGold: true }
                 ];
             } else if (mode === 'revenue') {
+                var gstCredit = real ? real.gstInputCredit : 0;
                 cards = [
                     { label: "Resale Revenue", val: "₹" + totalSpend.toLocaleString('en-IN'), pill: "Gross Volume", isGold: true },
                     { label: "Reseller Earnings", val: "₹" + totalEarnings.toLocaleString('en-IN'), pill: commissionRate + "% Commission", isGold: false },
-                    { label: "VIP Rebate Bonus", val: "₹" + Math.round(totalSpend * 0.03).toLocaleString('en-IN'), pill: "Tier Bonus", isGold: false },
-                    { label: "Total Net Inflow", val: "₹" + (totalEarnings + Math.round(totalSpend * 0.03)).toLocaleString('en-IN'), pill: "100% Cleared", isGold: true }
+                    { label: "GST Recorded", val: "₹" + gstCredit.toLocaleString('en-IN'), pill: gstCredit > 0 ? "GSTR-1 Match" : "Price Incl.", isGold: false },
+                    { label: "Avg. Order Value", val: "₹" + (real ? real.avgOrderValue : 0).toLocaleString('en-IN'), pill: totalOrders + " Orders", isGold: true }
                 ];
             } else {
                 cards = [
@@ -1088,26 +1083,26 @@ window.animateTargetGauge = animateTargetGauge;
             }
 
             return {
-                sub: totalOrders > 0 ? "Live Reseller Sales, Margin Growth & Order Delivery Performance" : "Zero active reseller consignments recorded. Place stock orders from the live catalog.",
+                sub: totalOrders > 0 ? "Live Database Reseller Sales, Margin Growth & Delivery Performance" : "Zero active reseller consignments recorded. Place stock orders from the live catalog.",
                 cards: cards,
                 chartTitle: mode === 'sales' ? "Reseller Unit Volume (Pcs)" : (mode === 'revenue' ? "Resale Revenue Flow (₹)" : "Monthly Sales Trend"),
-                barActive: 7,
+                barActive: new Date().getMonth(),
                 gauge: {
                     pct: gaugePct + "%",
                     offset: gaugeOffset,
-                    badge: totalOrders > 0 ? "+10.4% vs Target" : "Target Tracking",
+                    badge: real ? real.growthText : (totalOrders > 0 ? (totalOrders + " Orders") : "Target Tracking"),
                     desc: totalOrders > 0 ? ("You achieved <strong>₹" + totalSpend.toLocaleString('en-IN') + "</strong> in resale orders. Just <strong>₹" + targetRemaining.toLocaleString('en-IN') + "</strong> left to complete " + tierName + " quota!") : "You have not placed any orders yet. Place your first order to start target tracking!",
                     target: "₹2.50L",
                     rev: "₹" + totalSpend.toLocaleString('en-IN'),
-                    today: "₹" + (totalOrders > 0 ? Math.round(totalSpend / 30).toLocaleString('en-IN') : '0') + "/d"
+                    today: "₹" + (real ? real.todaySpend.toLocaleString('en-IN') : '0')
                 },
                 catTitle: WS_ICONS.dress + " Category Resale Breakdown",
                 cats: cats,
                 kpis: [
-                    { label: "Avg. Reseller Margin", num: commissionRate + "%", sub: totalOrders > 0 ? "Direct Atelier Margins" : "15% Standard Margin" },
-                    { label: "Customer Delivery TAT", num: totalOrders > 0 ? "1.8 Days" : "0 Days", sub: WS_ICONS.lightning + " Express Customer Dispatch" },
+                    { label: "Avg. Reseller Margin", num: commissionRate + "%", sub: totalOrders > 0 ? "Direct Atelier Margins" : (commissionRate + "% Standard Margin") },
+                    { label: "Orders Dispatched", num: real ? real.dispatchText : "0 Dispatched", sub: WS_ICONS.lightning + " Express Customer Dispatch" },
                     { label: "Total Resale Earned", num: "₹" + totalEarnings.toLocaleString('en-IN'), sub: " " + totalOrders + " Orders Realized" },
-                    { label: "Customer Repeat Rate", num: totalOrders > 0 ? "88.5%" : "0%", sub: " 5.0 / 5.0 Buyer Rating" }
+                    { label: "Fulfillment Rate", num: real ? real.fulfillmentRateText : "0%", sub: " " + totalOrders + " Consignments Recorded" }
                 ],
                 milestoneBadge: tierName + " (Active)",
                 milestoneVal: tierName + " Member",
@@ -1300,6 +1295,9 @@ window.animateTargetGauge = animateTargetGauge;
             };
 
             var label = formatD(s) + ' - ' + formatD(e);
+            currentSelectedDateRange = 'custom';
+            currentCustomStartDate = s;
+            currentCustomEndDate = e;
             var labelEl = document.getElementById('selectedDateRangeLabel');
             if (labelEl) labelEl.textContent = label;
 
@@ -1616,42 +1614,9 @@ window.animateTargetGauge = animateTargetGauge;
 
         /* ── Export Wallet Statement to CSV ── */
         function downloadWalletStatement() {
-            var availBal = (window.b2bKpis && window.b2bKpis.credit_limit) ? window.b2bKpis.credit_limit : 200000;
-            var headers = ["Txn Reference", "Date", "Particulars", "Type", "Amount (INR)", "Status"];
-            var rows = [];
-
-            // Allocation row
-            rows.push([
-                `"TXN-CREDIT-ALLOCATION"`,
-                `"${new Date().toLocaleDateString('en-IN')}"`,
-                `"Verified Reseller Credit Line Allocation"`,
-                `"Credit"`,
-                Number(availBal).toFixed(2),
-                `"Active / Available"`
-            ]);
-
-            if (activeOrdersList && activeOrdersList.length > 0) {
-                activeOrdersList.forEach(function(o) {
-                    rows.push([
-                        `"TXN-${o.id}"`,
-                        `"${o.date}"`,
-                        `"Consignment Debit - ${o.productName.replace(/"/g, '""')} (${o.qty} Pcs)"`,
-                        `"Debit"`,
-                        (-Number(o.total || 0)).toFixed(2),
-                        `"Debited / Fulfilled"`
-                    ]);
-                });
+            if (window.DT_B2B && typeof window.DT_B2B.exportRealWalletCsv === 'function') {
+                return window.DT_B2B.exportRealWalletCsv('reseller');
             }
-
-            var csvContent = "data:text/csv;charset=utf-8," + [headers.join(",")].concat(rows.map(function(e){ return e.join(","); })).join("\n");
-            var encodedUri = encodeURI(csvContent);
-            var link = document.createElement("a");
-            link.setAttribute("href", encodedUri);
-            link.setAttribute("download", `DT_Brands_Wallet_Passbook_${new Date().toISOString().slice(0,10)}.csv`);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            showWsToast('Full Wallet Passbook Statement downloaded successfully (CSV).');
         };
         window.downloadWalletStatement = downloadWalletStatement;
 
@@ -1962,159 +1927,50 @@ window.animateTargetGauge = animateTargetGauge;
             if (typeof closeOrderDetailsModal === 'function') {
                 closeOrderDetailsModal();
             }
-            var modal = document.getElementById('wsBillInvoiceModal');
-            if (!modal) return;
-
-            var b2b = window.b2bUser || {};
-            var userRaw = localStorage.getItem('dtbrands_user');
-            var localUser = userRaw ? JSON.parse(userRaw) : {};
-            var user = Object.assign({}, localUser, b2b);
-
-            // 1. Invoice Meta
-            var cleanId = String(o.order_number || o.id || '1001').replace(/[^0-9]/g, '');
-            if (!cleanId) cleanId = '1001';
-            var invDate = o.date || new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-            
-            var buyerName = user.name || (o.customer_name || 'Valued Reseller Partner');
-            var buyerComp = user.companyName || user.company_name || user.name || 'Registered Reseller Enterprise';
-            var buyerAddr = user.address || (o.shipping_address || 'Registered Business Address');
-            var buyerCity = user.city || 'Surat';
-            var buyerState = user.state || 'Gujarat';
-            var buyerPin = user.pincode || '';
-            var buyerPhone = user.phone || '917046363528';
-            var buyerAltPhone = user.alt_phone || buyerPhone;
-            var buyerGst = user.gstin || user.gst_number || 'N/A (Unregistered)';
-            var stateCode = user.state_code || (buyerState ? buyerState : '24-Gujarat');
-
-            if (document.getElementById('invNum')) document.getElementById('invNum').textContent = cleanId;
-            if (document.getElementById('invDate')) document.getElementById('invDate').textContent = invDate;
-            if (document.getElementById('invPlaceOfSupply')) document.getElementById('invPlaceOfSupply').textContent = stateCode;
-
-            // 2. Bill To
-            if (document.getElementById('invBuyerName')) document.getElementById('invBuyerName').textContent = buyerName;
-            if (document.getElementById('invBuyerCompany')) document.getElementById('invBuyerCompany').textContent = buyerComp;
-            if (document.getElementById('invBuyerAddress')) document.getElementById('invBuyerAddress').textContent = buyerAddr;
-            if (document.getElementById('invBuyerCity')) document.getElementById('invBuyerCity').textContent = buyerCity;
-            if (document.getElementById('invBuyerState')) document.getElementById('invBuyerState').textContent = buyerState;
-            if (document.getElementById('invBuyerPin')) document.getElementById('invBuyerPin').textContent = buyerPin;
-            if (document.getElementById('invBuyerAltPhone')) document.getElementById('invBuyerAltPhone').textContent = buyerAltPhone;
-            if (document.getElementById('invBuyerPhone')) document.getElementById('invBuyerPhone').textContent = buyerPhone;
-            if (document.getElementById('invBuyerGst')) document.getElementById('invBuyerGst').textContent = buyerGst;
-            if (document.getElementById('invBuyerStateCode')) document.getElementById('invBuyerStateCode').textContent = stateCode;
-
-            // 3. Ship To
-            if (document.getElementById('invShipCompany')) document.getElementById('invShipCompany').textContent = buyerComp;
-            if (document.getElementById('invShipAddress')) document.getElementById('invShipAddress').textContent = o.shipping_address || o.delivery_point || buyerAddr;
-            if (document.getElementById('invShipCityPin')) document.getElementById('invShipCityPin').textContent = buyerCity + (buyerPin ? ' - ' + buyerPin : '');
-            if (document.getElementById('invShipPhone')) document.getElementById('invShipPhone').textContent = buyerPhone;
-
-            // 4. Calculate Items & Taxes
-            var items = o.items || [];
-            if (!items.length) {
-                // If single product order object
-                var unitPrice = Number(o.unitPrice || o.price || 0);
-                var qty = Number(o.qty || 1);
-                var subtotal = Number(o.subtotal || (unitPrice * qty));
-                var tax = Number(o.tax || Math.round(subtotal * 0.05));
-                var total = Number(o.total || (subtotal + tax));
-
-                items = [
-                    {
-                        name: o.productName || 'Reseller Catalog Lot',
-                        hsn: o.hsn || '5407',
-                        qty: qty,
-                        price: unitPrice,
-                        gst: tax,
-                        amount: total
-                    }
-                ];
+            if (window.DT_B2B && typeof window.DT_B2B.openRealInvoiceModal === 'function') {
+                window.DT_B2B.openRealInvoiceModal(o, 'reseller');
+                return;
             }
-
-            var tbody = document.getElementById('invItemsTbody');
-            var totQty = 0;
-            var totGst = 0;
-            var totAmount = 0;
-            var totTaxable = 0;
-
-            if (tbody) {
-                tbody.innerHTML = '';
-                items.forEach(function(it, idx) {
-                    var iQty = Number(it.qty || 1);
-                    var iPrice = Number(it.price || it.unitPrice || 75);
-                    var iTaxable = iQty * iPrice;
-                    var iGst = Number(it.gst || (iTaxable * 0.05));
-                    var iAmount = Number(it.amount || (iTaxable + iGst));
-
-                    totQty += iQty;
-                    totTaxable += iTaxable;
-                    totGst += iGst;
-                    totAmount += iAmount;
-
-                    var tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <td style="text-align:center;">${idx + 1}</td>
-                        <td style="font-weight:700;">${it.name || it.productName || 'Silk Fabric Assorted'}</td>
-                        <td style="text-align:center;">${it.hsn || '5407'}</td>
-                        <td style="text-align:right;">${iQty}</td>
-                        <td style="text-align:right;">₹ ${iPrice.toFixed(2)}</td>
-                        <td style="text-align:right;">₹ ${iGst.toFixed(2)} (5.0%)</td>
-                        <td style="text-align:right; font-weight:700;">₹ ${iAmount.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
-                    `;
-                    tbody.appendChild(tr);
-                });
-            }
-
-            // Table Footers
-            if (document.getElementById('invTableTotalQty')) document.getElementById('invTableTotalQty').textContent = totQty;
-            if (document.getElementById('invTableTotalGst')) document.getElementById('invTableTotalGst').textContent = '₹ ' + totGst.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-            if (document.getElementById('invTableTotalAmount')) document.getElementById('invTableTotalAmount').textContent = '₹ ' + totAmount.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-
-            // 5. Tax Summary Sub-table
-            var taxSummaryTbody = document.getElementById('invTaxSummaryTbody');
-            if (taxSummaryTbody) {
-                taxSummaryTbody.innerHTML = `
-                    <tr>
-                        <td style="text-align:left;">${items[0] ? (items[0].hsn || '5407') : '5407'}</td>
-                        <td style="text-align:right;">${totTaxable.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
-                        <td style="text-align:center;">5.0</td>
-                        <td style="text-align:right;">${totGst.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
-                        <td style="text-align:right;">${totGst.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
-                    </tr>
-                `;
-            }
-            if (document.getElementById('invTaxableTotalVal')) document.getElementById('invTaxableTotalVal').textContent = totTaxable.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-            if (document.getElementById('invTaxIgstAmt')) document.getElementById('invTaxIgstAmt').textContent = totGst.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-            if (document.getElementById('invTaxGrandTotal')) document.getElementById('invTaxGrandTotal').textContent = totGst.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-
-            // 6. Right Net Calculations
-            var formattedGrand = '₹ ' + totAmount.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-            if (document.getElementById('invSubTotalRight')) document.getElementById('invSubTotalRight').textContent = formattedGrand;
-            if (document.getElementById('invTotalRight')) document.getElementById('invTotalRight').textContent = formattedGrand;
-            if (document.getElementById('invBalance')) document.getElementById('invBalance').textContent = formattedGrand;
-            if (document.getElementById('invReceived')) document.getElementById('invReceived').textContent = '₹ 0.00';
-
-            // 7. Amount in Words
-            if (document.getElementById('invAmountInWords')) {
-                document.getElementById('invAmountInWords').textContent = convertNumberToIndianWords(totAmount);
-            }
-
-            showModal('wsBillInvoiceModal');
-            var wrapper = modal.querySelector('.ws-tax-invoice-wrapper');
-            if (wrapper) wrapper.scrollTop = 0;
-        }
+        };
 
         function closeBillInvoiceModal() {
             hideModal('wsBillInvoiceModal');
         }
+        window.closeBillInvoiceModal = closeBillInvoiceModal;
+
+        function downloadCurrentInvoicePdf() {
+            if (window.DT_PDF && window.DT_PDF.currentOrder) {
+                window.DT_PDF.downloadTaxInvoicePdf(window.DT_PDF.currentOrder, window.b2bUser);
+            }
+        }
+        window.downloadCurrentInvoicePdf = downloadCurrentInvoicePdf;
 
         function printInvoiceSheet() {
-            var modal = document.getElementById('wsBillInvoiceModal');
-            if (modal) {
-                var wrapper = modal.querySelector('.ws-tax-invoice-wrapper');
-                if (wrapper) wrapper.scrollTop = 0;
+            if (window.DT_PDF && typeof window.DT_PDF.printElementClean === 'function') {
+                var cur = window.DT_PDF.currentOrder || window._dtActiveInvoiceOrder || {};
+                window.DT_PDF.printElementClean('invoicePrintArea', 'DT Brands Tax Invoice #' + (cur.id || cur.order_number || ''));
+            } else {
+                window.print();
             }
-            window.print();
         }
+        window.printInvoiceSheet = printInvoiceSheet;
+
+        function downloadAuditReportPdf() {
+            if (window.DT_PDF && typeof window.DT_PDF.downloadReportPdf === 'function') {
+                var lbl = document.getElementById('selectedDateRangeLabel');
+                window.DT_PDF.downloadReportPdf(activeOrdersList, window.b2bUser, 'DT BRANDS RESELLER AUDIT STATEMENT', lbl ? lbl.textContent : '');
+            }
+        }
+        window.downloadAuditReportPdf = downloadAuditReportPdf;
+
+        function printAuditReportClean() {
+            if (window.DT_PDF && typeof window.DT_PDF.printElementClean === 'function') {
+                window.DT_PDF.printElementClean('wsPrintableAuditSheet', 'Reseller Procurement Audit Statement');
+            } else {
+                window.print();
+            }
+        }
+        window.printAuditReportClean = printAuditReportClean;
 
         /* ── Trending & For You Products Slider Scrolling ── */
         function slideTrendingProducts(dir) {
@@ -2898,10 +2754,32 @@ window.animateTargetGauge = animateTargetGauge;
 
             loadSavedResellerData();
             if (window.DT_B2B && typeof window.DT_B2B.hydrateDashboard === 'function') {
+                if (typeof window.DT_B2B.syncCatalogDomIfStale === 'function') {
+                    window.DT_B2B.syncCatalogDomIfStale();
+                }
+                if (typeof window.DT_B2B.setPortalSync === 'function') {
+                    window.DT_B2B.setPortalSync(function() {
+                        activeOrdersList = Array.isArray(window.b2bOrders) ? window.b2bOrders.slice() : [];
+                        activeTicketsList = Array.isArray(window.b2bTickets) ? window.b2bTickets.slice() : [];
+                        loadSavedResellerData();
+                        if (typeof updateCrmCounts === 'function') updateCrmCounts();
+                        if (typeof renderCrmCustomers === 'function') renderCrmCustomers();
+                        if (typeof renderDashboardCrmWidgets === 'function') renderDashboardCrmWidgets();
+                        updateDashboardAnalytics();
+                        renderOrdersView(activeOrdersList);
+                        renderReportsView(activeOrdersList);
+                        renderTrackingTab(activeOrdersList);
+                        renderTicketsView();
+                        window.renderRealSalesChart('zigzag');
+                        var rGauge = (window.b2bKpis && typeof window.b2bKpis.gauge_percent === 'number') ? window.b2bKpis.gauge_percent : 0;
+                        animateTargetGauge(rGauge);
+                    });
+                }
                 window.DT_B2B.hydrateDashboard('reseller', activeOrdersList, window.resellerCrmContacts);
             }
             if (typeof updateCrmCounts === 'function') updateCrmCounts();
             if (typeof renderCrmCustomers === 'function') renderCrmCustomers();
+            updateDashboardAnalytics();
             renderOrdersView(activeOrdersList);
             renderReportsView(activeOrdersList);
             renderTrackingTab(activeOrdersList);
@@ -3297,7 +3175,9 @@ window.animateTargetGauge = animateTargetGauge;
                 if (bAttnEl) bAttnEl.textContent = 'Attn: ' + (comp || user.name || 'Authorized Reseller') + ' (+91 ' + (phone || user.phone || '') + ')';
 
                 (window.showWsToast || showWsToast)((res && res.message) ? res.message : 'Registered GST Billing Address updated successfully in live database!', 'success');
-                setTimeout(function() { window.location.reload(); }, 700);
+                if (window.DT_B2B && typeof window.DT_B2B.refreshDashboardLive === 'function') {
+                    window.DT_B2B.refreshDashboardLive('reseller');
+                }
             })
             .catch(function() {
                 if (btn) {
@@ -3439,7 +3319,9 @@ window.animateTargetGauge = animateTargetGauge;
                 if (res && res.success) {
                     window.closeUserAddressModal();
                     (window.showWsToast || showWsToast)(res.message || 'Address saved to database successfully!', 'success');
-                    setTimeout(function() { window.location.reload(); }, 600);
+                    if (window.DT_B2B && typeof window.DT_B2B.refreshDashboardLive === 'function') {
+                        window.DT_B2B.refreshDashboardLive('reseller');
+                    }
                 } else {
                     (window.showWsToast || showWsToast)((res && (res.message || res.error)) || 'Could not save address.', 'error');
                 }
@@ -3473,7 +3355,9 @@ window.animateTargetGauge = animateTargetGauge;
             .then(function(res) {
                 if (res && res.success) {
                     (window.showWsToast || showWsToast)(res.message || 'Default shipping destination updated successfully!', 'success');
-                    setTimeout(function() { window.location.reload(); }, 500);
+                    if (window.DT_B2B && typeof window.DT_B2B.refreshDashboardLive === 'function') {
+                        window.DT_B2B.refreshDashboardLive('reseller');
+                    }
                 } else {
                     (window.showWsToast || showWsToast)((res && res.message) ? res.message : 'Failed to update default shipping.', 'error');
                 }
@@ -3502,14 +3386,8 @@ window.animateTargetGauge = animateTargetGauge;
                 .then(function(res) {
                     if (res && res.success) {
                         (window.showWsToast || showWsToast)(res.message || 'Address removed from Address Book.', 'success');
-                        var card = document.getElementById('wsUserAddrCard-' + addrId);
-                        if (card) {
-                            card.style.transition = 'all 0.3s ease';
-                            card.style.opacity = '0';
-                            card.style.transform = 'scale(0.95)';
-                            setTimeout(function() { if (card) card.remove(); }, 300);
-                        } else {
-                            setTimeout(function() { window.location.reload(); }, 500);
+                        if (window.DT_B2B && typeof window.DT_B2B.refreshDashboardLive === 'function') {
+                            window.DT_B2B.refreshDashboardLive('reseller');
                         }
                     } else {
                         (window.showWsToast || showWsToast)((res && res.message) ? res.message : 'Could not delete address.', 'error');
@@ -3561,6 +3439,9 @@ window.animateTargetGauge = animateTargetGauge;
             .then(function(res) {
                 if (res && res.success) {
                     if (res.wallet) window.b2bWallet = res.wallet;
+                    if (window.DT_B2B && typeof window.DT_B2B.refreshDashboardLive === 'function') {
+                        window.DT_B2B.refreshDashboardLive('reseller');
+                    }
                     showWsToast(res.message || ('Reseller wallet recharge request ₹' + amount.toLocaleString('en-IN') + ' logged.'), 'success');
                 } else {
                     showWsToast((res && (res.error || res.message)) || 'Could not log recharge request.', 'error');
@@ -3597,6 +3478,9 @@ window.animateTargetGauge = animateTargetGauge;
             .then(function(res) {
                 if (res && res.success) {
                     if (res.wallet) window.b2bWallet = res.wallet;
+                    if (window.DT_B2B && typeof window.DT_B2B.refreshDashboardLive === 'function') {
+                        window.DT_B2B.refreshDashboardLive('reseller');
+                    }
                     showWsToast(res.message || 'Payout withdrawal request submitted!', 'success');
                 } else {
                     showWsToast((res && (res.error || res.message)) || 'Withdrawal request could not be processed.', 'error');
@@ -6228,7 +6112,10 @@ ${senderName} (Reseller Partner)`;
         'saveCurrentFilterPreset', 'renderOrdersView', 'renderReportsView', 'renderTrackingTab',
         'renderTicketsView', 'renderAddressBookData',
         'directAddWholesaleToCart', 'toggleWholesaleWishlist', 'openQuickOrderModal',
-        'shareWholesaleProduct', 'shareProductCard', 'openWishlistDrawer'
+        'shareWholesaleProduct', 'shareProductCard', 'openWishlistDrawer',
+        'openBillInvoiceModal', 'closeBillInvoiceModal', 'downloadCurrentInvoicePdf',
+        'printInvoiceSheet', 'printWholesaleReport', 'openPrintableAuditReportModal',
+        'closePrintableAuditReportModal', 'downloadAuditReportPdf', 'printAuditReportClean'
     ];
 
     exposedList.forEach(function(name) {

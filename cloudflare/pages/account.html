@@ -6960,7 +6960,7 @@ input[type=range].mf-range::-moz-range-thumb {
 
             var url = '/api/orders.php?action=my_orders' + (phone ? ('&phone=' + encodeURIComponent(phone)) : '');
 
-            fetch(url, { credentials: 'same-origin' })
+            fetch(url, { credentials: 'same-origin', cache: 'no-store' })
                 .then(function(res) {
                     if (res.status === 401) {
                         localStorage.removeItem('dtbrands_user');
@@ -6972,18 +6972,21 @@ input[type=range].mf-range::-moz-range-thumb {
                 .then(function(data) {
                     if (!data) return;
                     if (!data.success || !Array.isArray(data.orders) || data.orders.length === 0) {
+                        window.DT_CUSTOMER_ORDERS = [];
                         listEl.innerHTML = '<div style="padding: 32px 16px; text-align: center; background: #FAF8F4; border: 1.5px dashed #D4AF37; border-radius: 12px;"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="#8A681F" stroke-width="2" style="margin-bottom: 10px;"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg><h4 style="margin: 0 0 6px 0; font-size: 1.05rem; font-weight: 800; color: #181512;">No orders placed yet</h4><p style="margin: 0 0 16px 0; font-size: 0.82rem; color: #64748B;">Explore our pure handloom silk sarees, bridal lehengas, and designer fabrics.</p><a href="/shop.php" class="dt-btn-gold" style="display: inline-flex; width: auto; padding: 10px 24px; font-size: 0.84rem; text-decoration: none; margin: 0 auto;">Explore Luxury Collection <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left:4px;"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></div>';
                         return;
                     }
 
+                    window.DT_CUSTOMER_ORDERS = data.orders;
                     var html = '';
-                    data.orders.forEach(function(ord) {
+                    data.orders.forEach(function(ord, idx) {
                         var st = (ord.fulfillment_status || ord.status || 'processing').toLowerCase();
-                        var stClass = 'status-' + st.replace(/_/g, '-');
+                        var stClass = 'status-' + st.replace(/[^a-z0-9]+/g, '-');
                         var stLabel = st.replace(/_/g, ' ').toUpperCase();
                         var ordNum = ord.order_number || ('DTB-' + ord.id);
-                        var created = ord.created_at ? new Date(ord.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Recent';
-                        var amount = parseFloat(ord.total_amount || ord.amount || 0).toLocaleString('en-IN');
+                        var created = ord.created_at ? new Date(String(ord.created_at).replace(' ', 'T')).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : (ord.date || 'Recent');
+                        var amount = parseFloat(ord.total_amount || ord.total || ord.amount || 0).toLocaleString('en-IN');
+                        var payLabel = (ord.payment_method || ord.payment || 'Online') + ' • ' + String(ord.payment_status || 'pending').toUpperCase();
                         var waMsg = encodeURIComponent("Namaste DT Brand's, please share tracking update for Order #" + ordNum);
                         var waUrl = "https://api.whatsapp.com/send?phone=917046363528&text=" + waMsg;
 
@@ -6992,39 +6995,47 @@ input[type=range].mf-range::-moz-range-thumb {
 
                         if (items.length > 0) {
                             items.forEach(function(it) {
-                                var title = it.product_title || it.name || 'Handloom Ethnic Silk Saree';
-                                var thumb = it.img || it.primary_image || '/assets/images/product1.png';
+                                var title = String(it.product_title || it.product_name || it.name || 'Handloom Ethnic Silk Saree').replace(/</g, '&lt;');
+                                var thumb = it.img || it.image || it.primary_image || '/assets/images/placeholder-product.svg';
                                 var varText = [];
+                                if (it.sku) varText.push('SKU: ' + it.sku);
                                 if (it.variant_color) varText.push('Color: ' + it.variant_color);
                                 if (it.variant_size) varText.push('Size: ' + it.variant_size);
-                                if (it.selling_type === 'full_set') varText.push('Catalogue Set (Full)');
                                 var qty = it.quantity || it.qty || 1;
                                 var price = parseFloat(it.unit_price || it.price || 0).toLocaleString('en-IN');
 
-                                itemsHtml += '<div style="display:flex; align-items:center; gap:12px; margin-bottom:8px; border-bottom:1px dashed rgba(0,0,0,0.06); padding-bottom:8px;"><img src="' + thumb + '" alt="' + title + '" class="order-thumb" onerror="this.src=\'/assets/images/product1.png\';"><div style="flex:1;"><div style="font-weight:800; color:#111827; font-size:0.88rem;">' + title + '</div><div style="font-size:0.75rem; color:#64748B; margin-top:2px;">' + (varText.length ? varText.join(' • ') + ' • ' : '') + 'Qty: ' + qty + ' • ₹' + price + '</div></div></div>';
+                                itemsHtml += '<div style="display:flex; align-items:center; gap:12px; margin-bottom:8px; border-bottom:1px dashed rgba(0,0,0,0.06); padding-bottom:8px;"><img src="' + thumb + '" alt="' + title + '" class="order-thumb" onerror="this.src=\'/assets/images/placeholder-product.svg\';"><div style="flex:1;"><div style="font-weight:800; color:#111827; font-size:0.88rem;">' + title + '</div><div style="font-size:0.75rem; color:#64748B; margin-top:2px;">' + (varText.length ? varText.join(' • ') + ' • ' : '') + 'Qty: ' + qty + ' • ₹' + price + '</div></div></div>';
                             });
                         } else {
-                            itemsHtml = '<div style="display:flex; align-items:center; gap:12px;"><img src="/assets/images/product1.png" alt="Saree" class="order-thumb"><div><div style="font-weight:800; color:#111827;">Luxury Silk Handloom Lot</div><div style="font-size:0.75rem; color:#64748B; margin-top:2px;">Authentic Zari Craft • Qty: 1</div></div></div>';
+                            itemsHtml = '<div style="display:flex; align-items:center; gap:12px;"><img src="/assets/images/placeholder-product.svg" alt="Order Item" class="order-thumb"><div><div style="font-weight:800; color:#111827;">' + String(ord.productName || ('Order #' + ordNum)).replace(/</g, '&lt;') + '</div><div style="font-size:0.75rem; color:#64748B; margin-top:2px;">Qty: ' + (ord.qty || 1) + '</div></div></div>';
                         }
 
                         html += '<div class="order-box">' +
                             '<div class="order-top">' +
                                 '<div>' +
-                                    '<span class="order-id">Order #' + ordNum + '</span>' +
-                                    '<div style="font-size:0.74rem; color:#64748B; margin-top:2px;">Placed on ' + created + '</div>' +
+                                    '<span class="order-id">Order #' + String(ordNum).replace(/</g, '&lt;') + '</span>' +
+                                    '<div style="font-size:0.74rem; color:#64748B; margin-top:2px;">Placed on ' + created + ' • ' + String(payLabel).replace(/</g, '&lt;') + '</div>' +
                                 '</div>' +
                                 '<span class="order-status-badge ' + stClass + '">' + stLabel + '</span>' +
                             '</div>' +
                             '<div>' + itemsHtml + '</div>' +
-                            (ord.tracking_number ? ('<div style="background:#FAF8F4; border:1px solid #E2DFD7; border-radius:6px; padding:6px 10px; font-size:0.75rem; display:flex; justify-content:space-between; align-items:center; margin:8px 0;"><span style="color:#64748B;">Courier: <strong style="color:#181512;">' + (ord.courier_name || 'VRL Logistics / Delhivery') + '</strong></span><span style="font-family:monospace; font-weight:700; color:#8A681F;">AWB: ' + ord.tracking_number + '</span></div>') : '') +
+                            (ord.tracking_number ? ('<div style="background:#FAF8F4; border:1px solid #E2DFD7; border-radius:6px; padding:6px 10px; font-size:0.75rem; display:flex; justify-content:space-between; align-items:center; margin:8px 0;"><span style="color:#64748B;">Courier: <strong style="color:#181512;">' + (ord.courier_name || 'DT Express Logistics') + '</strong></span><span style="font-family:monospace; font-weight:700; color:#8A681F;">AWB: ' + ord.tracking_number + '</span></div>') : '') +
                             '<div style="margin-top:10px; padding-top:10px; border-top:1.5px solid #F1ECE1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
                                 '<div style="font-size:0.88rem; font-weight:700; color:#111827;">' +
                                     'Total: <span style="color:#8A681F; font-size:1.05rem; font-weight:800;">₹' + amount + '</span>' +
                                 '</div>' +
-                                '<div style="display:flex; gap:8px;">' +
-                                    '<a href="' + waUrl + '" target="_blank" class="dt-btn-emerald" style="display:inline-flex; width:auto; padding:6px 14px; font-size:0.75rem; height:auto; text-decoration:none;">' +
-                                        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>' +
-                                        '<span>Track on WhatsApp</span>' +
+                                '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+                                    '<button type="button" onclick="window.openCustomerOrderInvoice(' + idx + ', false)" class="dt-btn-pale" style="display:inline-flex; align-items:center; gap:5px; padding:6px 12px; font-size:0.75rem; font-weight:700; border-radius:8px; cursor:pointer;">' +
+                                        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>' +
+                                        '<span>Invoice Details</span>' +
+                                    '</button>' +
+                                    '<button type="button" onclick="window.openCustomerOrderInvoice(' + idx + ', true)" class="dt-btn-gold" style="display:inline-flex; align-items:center; gap:5px; width:auto; padding:6px 12px; font-size:0.75rem; font-weight:800; border-radius:8px; cursor:pointer; height:auto;">' +
+                                        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>' +
+                                        '<span>PDF Bill</span>' +
+                                    '</button>' +
+                                    '<a href="' + waUrl + '" target="_blank" class="dt-btn-emerald" style="display:inline-flex; align-items:center; gap:5px; width:auto; padding:6px 12px; font-size:0.75rem; height:auto; text-decoration:none; border-radius:8px;">' +
+                                        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>' +
+                                        '<span>Track</span>' +
                                     '</a>' +
                                 '</div>' +
                             '</div>' +
@@ -15007,6 +15018,20 @@ window.DT_SAVED_ADDRESSES = [];
         if (typeof window.renderCart === 'function') window.renderCart();
         if (typeof window.renderCartPage === 'function') window.renderCartPage();
 
+        // Non-refresh live portal & order list sync right after checkout succeeds
+        try {
+            if (window.DT_B2B && typeof window.DT_B2B.refreshDashboardLive === 'function') {
+                window.DT_B2B.refreshDashboardLive();
+            }
+            if (typeof window.loadCustomerLiveOrders === 'function') {
+                var uLive = window.DT_LOGGED_USER || window.DT_CURRENT_USER || {};
+                window.loadCustomerLiveOrders(uLive.phone || uLive.rawPhone || '');
+            }
+            if (typeof window.dtInitPersonalLinkWidget === 'function') {
+                window.dtInitPersonalLinkWidget(true);
+            }
+        } catch (e) {}
+
         if (activePaymentMethod === 'whatsapp') {
             window.open(waUrl, '_blank');
         }
@@ -15473,6 +15498,20 @@ window.DT_SAVED_ADDRESSES = [];
     }
     </script>
 </footer>
+    <script src="/assets/js/dt-pdf-invoice.js?v=1796506132"></script>
+    <script>
+    window.openCustomerOrderInvoice = function(idx, directPdf) {
+        var list = Array.isArray(window.DT_CUSTOMER_ORDERS) ? window.DT_CUSTOMER_ORDERS : [];
+        var o = list[idx];
+        if (!o || !window.DT_PDF) return;
+        var user = window.DT_CURRENT_USER || window.DT_LOGGED_USER || {};
+        if (directPdf) {
+            window.DT_PDF.downloadTaxInvoicePdf(o, user);
+        } else {
+            window.DT_PDF.openCustomerInvoiceModal(o, user);
+        }
+    };
+    </script>
     <script src="/assets/js/dt-cart-sync.js?v=1796504284"></script>
     <script src="/assets/js/dt-personal-link.js?v=1796502534"></script>
 </body>

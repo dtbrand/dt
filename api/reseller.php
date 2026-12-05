@@ -85,7 +85,7 @@ try {
                 $cust = $stmt->fetch(\PDO::FETCH_ASSOC);
 
                 if ($cust) {
-                    $orders = OrderManager::getByCustomerOrPhone($userId, $cust['phone'] ?? '');
+                    $orders = dt_b2b_enrich_orders(OrderManager::getByCustomerOrPhone($userId, $cust['phone'] ?? ''));
                     $wallet = dt_b2b_get_wallet($pdo, $userId);
 
                     $crmStmt = $pdo->prepare("SELECT id, name, phone AS mobile, phone AS whatsapp, email, city, state, pincode, address, notes, next_followup_at, status, created_at, updated_at FROM reseller_customers WHERE reseller_id = ? ORDER BY updated_at DESC, id DESC LIMIT 200");
@@ -135,6 +135,10 @@ try {
             }
         }
 
+        $personalLink = ($cust && $pdo !== null && !Database::isMockMode())
+            ? dt_ensure_personal_link($pdo, $cust)
+            : null;
+
         echo json_encode([
             'success' => true,
             'is_logged_in' => ($cust !== null),
@@ -142,6 +146,7 @@ try {
             'kpis' => $kpis,
             'orders' => $orders,
             'wallet' => $wallet,
+            'personal_link' => $personalLink,
             'crm_customers' => $crmContacts
         ]);
         exit;
@@ -164,7 +169,7 @@ try {
         $userId = $isAdmin ? (int)($data['user_id'] ?? ($_GET['user_id'] ?? $authUserId)) : $authUserId;
         $userPhone = $isAdmin ? (string)($data['phone'] ?? ($_GET['phone'] ?? ($currentUser['phone'] ?? ''))) : (string)($roleUser['phone'] ?? '');
 
-        $orders = OrderManager::getByCustomerOrPhone($userId, $userPhone);
+        $orders = dt_b2b_enrich_orders(OrderManager::getByCustomerOrPhone($userId, $userPhone));
         $commRate = (float)($roleUser['commission_rate'] ?? 15.0);
         if ($commRate <= 0) $commRate = 15.0;
         foreach ($orders as &$ro) {

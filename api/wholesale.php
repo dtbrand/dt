@@ -84,7 +84,7 @@ try {
                 $cust = $stmt->fetch(\PDO::FETCH_ASSOC);
 
                 if ($cust) {
-                    $orders = OrderManager::getByCustomerOrPhone($userId, $cust['phone'] ?? '');
+                    $orders = dt_b2b_enrich_orders(OrderManager::getByCustomerOrPhone($userId, $cust['phone'] ?? ''));
                     $wallet = dt_b2b_get_wallet($pdo, $userId);
 
                     $spend = 0.0;
@@ -110,13 +110,18 @@ try {
             }
         }
 
+        $personalLink = ($cust && $pdo !== null && !Database::isMockMode())
+            ? dt_ensure_personal_link($pdo, $cust)
+            : null;
+
         echo json_encode([
             'success' => true,
             'is_logged_in' => ($cust !== null),
             'user' => $cust,
             'kpis' => $kpis,
             'orders' => $orders,
-            'wallet' => $wallet
+            'wallet' => $wallet,
+            'personal_link' => $personalLink
         ]);
         exit;
     }
@@ -138,7 +143,7 @@ try {
         $userId = $isAdmin ? (int)($data['user_id'] ?? ($_GET['user_id'] ?? $authUserId)) : $authUserId;
         $userPhone = $isAdmin ? (string)($data['phone'] ?? ($_GET['phone'] ?? ($currentUser['phone'] ?? ''))) : (string)($roleUser['phone'] ?? '');
 
-        $orders = OrderManager::getByCustomerOrPhone($userId, $userPhone);
+        $orders = dt_b2b_enrich_orders(OrderManager::getByCustomerOrPhone($userId, $userPhone));
         echo json_encode([
             'success' => true,
             'count' => count($orders),
