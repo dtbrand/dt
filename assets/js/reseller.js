@@ -227,6 +227,8 @@ window.animateTargetGauge = animateTargetGauge;
             modal.style.removeProperty('pointer-events');
             modal.style.removeProperty('z-index');
         };
+        window.showModal = showModal;
+        window.hideModal = hideModal;
 
         /* ── Reseller Wallet Controller ── */
         function openFullWalletModal() {

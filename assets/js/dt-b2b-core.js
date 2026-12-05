@@ -611,11 +611,21 @@
         setText('invReceived', '₹ ' + fmt(paidAmount) + (norm && norm.isPaid ? ' (Paid via ' + norm.paymentMethod + ')' : ' (Unpaid / COD)'));
         setText('invBalance', '₹ ' + fmt(balanceAmount));
 
-        if (typeof window.showModal === 'function') window.showModal('wsBillInvoiceModal');
-        else {
+        if (typeof window.showModal === 'function') {
+            window.showModal('wsBillInvoiceModal');
+        } else {
             var ov = document.getElementById('wsBillInvoiceModal');
-            if (ov) ov.classList.add('open');
+            if (ov) {
+                ov.classList.add('active');
+                ov.style.setProperty('display', 'flex', 'important');
+                ov.style.setProperty('opacity', '1', 'important');
+                ov.style.setProperty('visibility', 'visible', 'important');
+                ov.style.setProperty('pointer-events', 'auto', 'important');
+                ov.style.setProperty('z-index', '2500000', 'important');
+            }
         }
+        var invWrap = document.querySelector('#wsBillInvoiceModal .ws-tax-invoice-wrapper');
+        if (invWrap) invWrap.scrollTop = 0;
     }
 
     function exportRealWalletCsv(channel) {
