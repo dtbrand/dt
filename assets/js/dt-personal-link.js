@@ -284,11 +284,43 @@
 
     function renderAll(link, configOpen) {
         var roots = document.querySelectorAll('[data-dt-personal-link-root]');
+        var fp = [link.code, link.title, link.is_private, link.status, link.has_pin ? '1' : '0'].join('|');
         for (var i = 0; i < roots.length; i++) {
-            renderIntoRoot(roots[i], link, Boolean(configOpen));
+            var root = roots[i];
+            var cfgEl = root.querySelector('#dtPlConfigWrap');
+            var currentlyOpen = Boolean(cfgEl && cfgEl.classList.contains('open'));
+            var sameFp = root.getAttribute('data-dt-pl-fp') === fp;
+            if (typeof configOpen === 'boolean') {
+                renderIntoRoot(root, link, configOpen);
+                root.setAttribute('data-dt-pl-fp', fp);
+            } else if (currentlyOpen || sameFp) {
+                updateLiveSummaryInPlace(root, link);
+            } else {
+                renderIntoRoot(root, link, false);
+                root.setAttribute('data-dt-pl-fp', fp);
+            }
         }
     }
 
+    function updateLiveSummaryInPlace(root, link) {
+        if (!root || !link) return;
+        var url = link.url || (window.location.origin + '/s/' + link.code);
+        var inviteUrl = link.invite_url || (window.location.origin + '/account.php?tab=register&invite=' + encodeURIComponent(link.code));
+        var setTxt = function (sel, txt) { var el = root.querySelector(sel); if (el) el.textContent = txt; };
+        setTxt('#dtPlClicksCount', Number(link.clicks_count || 0).toLocaleString('en-IN'));
+        setTxt('#dtPlSignupsCount', Number(link.signups_count || 0).toLocaleString('en-IN'));
+        setTxt('#dtPlOrdersCount', Number(link.orders_count || 0).toLocaleString('en-IN'));
+        var revEl = root.querySelector('#dtPlRevenueCount span');
+        if (revEl) revEl.textContent = Math.round(Number(link.revenue_generated || 0)).toLocaleString('en-IN');
+        var uInp = root.querySelector('#dtPlUrlInput');
+        if (uInp) uInp.value = url;
+        var iInp = root.querySelector('#dtPlInviteInput');
+        if (iInp) iInp.value = inviteUrl;
+        var openBtn = root.querySelector('#dtPlOpenBtn');
+        if (openBtn) openBtn.setAttribute('href', url);
+    }
+
+    var _plFetching = false;
     window.dtInitPersonalLinkWidget = function (forceRefresh) {
         injectStyles();
         var roots = document.querySelectorAll('[data-dt-personal-link-root]');
@@ -296,22 +328,27 @@
 
         var cached = window.DT_PERSONAL_LINK || window.dtPersonalLink || null;
         if (cached && cached.code && !forceRefresh) {
-            renderAll(cached, false);
+            renderAll(cached, null);
         }
 
+        if (_plFetching && !forceRefresh) return;
+        _plFetching = true;
         fetch('/api/auth.php?action=get_personal_link', { credentials: 'same-origin' })
             .then(function (r) {
                 if (!r.ok) return null;
                 return r.json();
             })
             .then(function (res) {
+                _plFetching = false;
                 if (res && res.success && res.personal_link) {
                     window.DT_PERSONAL_LINK = res.personal_link;
                     window.dtPersonalLink = res.personal_link;
-                    renderAll(res.personal_link, false);
+                    renderAll(res.personal_link, null);
                 }
             })
-            .catch(function () {});
+            .catch(function () {
+                _plFetching = false;
+            });
     };
 
     if (document.readyState === 'loading') {
