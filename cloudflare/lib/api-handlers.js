@@ -1231,8 +1231,9 @@ async function handleAuth(request, url, env, session) {
         const recipientName = String(body.recipient_name || session.user.name || '').trim();
         const phone = normalizePhone10(body.phone || session.user.phone || '') || String(session.user.phone || '');
         const addressLine2 = String(body.address_line2 || body.landmark || '').trim();
-        const addressType = String(body.address_type || 'shipping').trim().toLowerCase();
-        const label = String(body.label || (addressType === 'billing' ? 'Billing' : 'Home')).trim();
+        const rawType = String(body.address_type || 'shipping').trim().toLowerCase();
+        const labelVal = String(body.label || '').trim();
+        const addressType = rawType === 'billing' ? 'billing' : (labelVal || rawType || 'home');
         const editId = Number(body.id || 0);
         if (!line1 || !city || !state || !pincode) {
             return jsonResponse({ success: false, message: 'Address, city, state, and pincode are required.' }, 400);
@@ -1249,15 +1250,15 @@ async function handleAuth(request, url, env, session) {
         }
         if (editId > 0) {
             await env.DB.prepare(
-                'UPDATE addresses SET label = ?, recipient_name = ?, phone = ?, address_line1 = ?, address_line2 = ?, city = ?, state = ?, pincode = ?, address_type = ?, is_default = ? WHERE id = ? AND customer_id = ?'
+                'UPDATE addresses SET recipient_name = ?, phone = ?, address_line1 = ?, address_line2 = ?, city = ?, state = ?, pincode = ?, address_type = ?, is_default = ? WHERE id = ? AND customer_id = ?'
             )
-                .bind(label, recipientName, phone, line1, addressLine2, city, state, pincode, addressType, makeDefault, editId, session.user.id)
+                .bind(recipientName, phone, line1, addressLine2, city, state, pincode, addressType, makeDefault, editId, session.user.id)
                 .run();
         } else {
             await env.DB.prepare(
-                'INSERT INTO addresses (customer_id, label, recipient_name, phone, address_line1, address_line2, city, state, pincode, address_type, is_default) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                'INSERT INTO addresses (customer_id, recipient_name, phone, address_line1, address_line2, city, state, pincode, address_type, is_default) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
             )
-                .bind(session.user.id, label, recipientName, phone, line1, addressLine2, city, state, pincode, addressType, makeDefault)
+                .bind(session.user.id, recipientName, phone, line1, addressLine2, city, state, pincode, addressType, makeDefault)
                 .run();
         }
         const res = await env.DB.prepare(
@@ -3225,7 +3226,7 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                 const addrLine = String(body.address || body.address_line1 || '').trim();
                 if (cid > 0 && addrLine) {
                     await env.DB.prepare(
-                        'INSERT INTO addresses (customer_id, label, recipient_name, phone, address_line1, address_line2, city, state, pincode, is_default) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)'
+                        'INSERT INTO addresses (customer_id, address_type, recipient_name, phone, address_line1, address_line2, city, state, pincode, is_default) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)'
                     )
                         .bind(
                             cid,
