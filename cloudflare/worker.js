@@ -341,10 +341,10 @@ async function handlePersonalLinkRoute(request, url, env, code) {
         .bind(cleanCode)
         .first();
 
-    const baseHead = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="robots" content="noindex,nofollow"><title>Private Access — DT Brand's</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"><style>
+    const baseHead = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="robots" content="noindex,nofollow"><title>Private Access — DT Brand's</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><style>
     @property --dt-border-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
     @keyframes dtBorderRotate{to{--dt-border-angle:360deg}}
-    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:#FAF5E8;font-family:'Inter','Plus Jakarta Sans',sans-serif;-webkit-font-smoothing:antialiased;color:#111827}
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:#FAF5E8;font-family:'Inter','Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;color:#111827}
     .pl-card{width:100%;max-width:440px;background:#FFFFFF;border:1.5px solid #E5DEC9;border-radius:18px;padding:28px 24px;box-shadow:0 16px 40px rgba(24,21,18,0.12)}
     .pl-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#FAF5E8;border:1px solid #D4AF37;color:#705114;font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:0.04em}
     .pl-input{width:100%;height:44px;padding:0 14px;border:1.5px solid #E2DFD7;border-radius:10px;font-family:inherit;font-size:0.95rem;font-weight:700;letter-spacing:2px;box-sizing:border-box;color:#111827;background:#FAF8F4}
