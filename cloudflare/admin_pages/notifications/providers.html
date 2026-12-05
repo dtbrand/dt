@@ -2395,12 +2395,39 @@
     </div>
 </div>
 
+<meta name="csrf-token" content="8c32a23eb4e21f12758a192632e9e3139dc4bb9f14f38de8f2f6a85a70f82114" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '04025425c18016d3d3661ed505d41171dd583b71a25e241d8b1860b6188f66d1';
+window.DT_ADMIN_CSRF_TOKEN = '8c32a23eb4e21f12758a192632e9e3139dc4bb9f14f38de8f2f6a85a70f82114';
+window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
+
+// Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
+(function () {
+    var origFetch = window.fetch;
+    if (!origFetch || origFetch.__dtCsrfPatched || origFetch.__dtBridgePatched) return;
+    var wrapped = function (input, init) {
+        var isReq = typeof Request !== 'undefined' && input instanceof Request;
+        var urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+        var method = String((init && init.method) || (isReq && input.method) || 'GET').toUpperCase();
+        if (urlStr.indexOf('/api/') !== -1 && method !== 'GET' && method !== 'HEAD') {
+            var nextInit = Object.assign({}, init || {});
+            var headers = new Headers(nextInit.headers || (isReq ? input.headers : {}));
+            var tk = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+            if (!headers.has('X-CSRF-Token') && tk) {
+                headers.set('X-CSRF-Token', tk);
+            }
+            nextInit.headers = headers;
+            if (!nextInit.credentials) nextInit.credentials = 'same-origin';
+            return origFetch.call(this, input, nextInit);
+        }
+        return origFetch.call(this, input, init);
+    };
+    wrapped.__dtCsrfPatched = true;
+    window.fetch = wrapped;
+})();
 
 // Universal CSRF-protected admin API fetch utility
 window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
-    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || '';
+    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || '';
     const headers = new Headers(options.headers || {});
     if (csrfToken) {
         headers.set('X-CSRF-Token', csrfToken);
@@ -2408,6 +2435,7 @@ window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
     if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
         headers.set('Content-Type', 'application/x-www-form-urlencoded');
     }
+    if (!options.credentials) options = { ...options, credentials: 'same-origin' };
     return fetch(url, { ...options, headers });
 };
 
@@ -3005,7 +3033,7 @@ window.showToast = window.showToast || function(msg, type) {
                                     Ping Latency: <strong id="latency-whatsapp_cloud" style="color:#15803D;">42ms</strong>
                                 </div>
                                 <div>
-                                    Last Ping: <span style="color:#111827; font-weight:600;">19:10:22</span>
+                                    Last Ping: <span style="color:#111827; font-weight:600;">20:55:56</span>
                                 </div>
                             </div>
                         </div>
@@ -3074,7 +3102,7 @@ window.showToast = window.showToast || function(msg, type) {
                                     Ping Latency: <strong id="latency-smtp_mail" style="color:#1D4ED8;">58ms</strong>
                                 </div>
                                 <div>
-                                    Last Ping: <span style="color:#111827; font-weight:600;">19:05:22</span>
+                                    Last Ping: <span style="color:#111827; font-weight:600;">20:50:56</span>
                                 </div>
                             </div>
                         </div>
@@ -3131,7 +3159,7 @@ window.showToast = window.showToast || function(msg, type) {
                                     Ping Latency: <strong id="latency-msg91_sms" style="color:#8A681F;">35ms</strong>
                                 </div>
                                 <div>
-                                    Last Ping: <span style="color:#111827; font-weight:600;">19:00:22</span>
+                                    Last Ping: <span style="color:#111827; font-weight:600;">20:45:56</span>
                                 </div>
                             </div>
                         </div>
@@ -3182,7 +3210,7 @@ window.showToast = window.showToast || function(msg, type) {
                                     Ping Latency: <strong id="latency-fcm_push" style="color:#9333EA;">28ms</strong>
                                 </div>
                                 <div>
-                                    Last Ping: <span style="color:#111827; font-weight:600;">18:55:22</span>
+                                    Last Ping: <span style="color:#111827; font-weight:600;">20:40:56</span>
                                 </div>
                             </div>
                         </div>

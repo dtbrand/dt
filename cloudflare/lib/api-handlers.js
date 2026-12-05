@@ -3972,7 +3972,7 @@ const CSRF_EXEMPT_PATHS = new Set([
 async function verifyAdminCsrf(request, url, env, session) {
     if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method)) return null;
     const p = url.pathname;
-    if (p.startsWith('/api/webhooks/') || p.includes('_webhook.php') || CSRF_EXEMPT_PATHS.has(p)) {
+    if (p.startsWith('/api/webhooks/') || p.includes('_webhook.php')) {
         return null;
     }
 
@@ -3993,20 +3993,47 @@ async function verifyAdminCsrf(request, url, env, session) {
         return jsonResponse({ success: false, error: 'csrf_cross_site', message: 'Forbidden: Cross-site request blocked.' }, 403);
     }
 
-    if (!session.isAdmin) return null;
+    if (CSRF_EXEMPT_PATHS.has(p) || !session.isAdmin) return null;
 
-    let token = request.headers.get('x-csrf-token') || request.headers.get('x-xsrf-token') || '';
-    if (!token) {
-        const ct = (request.headers.get('content-type') || '').toLowerCase();
-        if (ct.includes('application/json') || ct.includes('application/x-www-form-urlencoded')) {
-            try {
-                const cloned = request.clone();
-                const parsed = await readRequestBody(cloned);
-                token = String(parsed.csrf_token || parsed._csrf || '');
-            } catch {
-                token = '';
-            }
+    let parsedBody = null;
+    const readParsed = async () => {
+        if (parsedBody !== null) return parsedBody;
+        try {
+            parsedBody = await readRequestBody(request.clone());
+        } catch {
+            parsedBody = {};
         }
+        return parsedBody;
+    };
+
+    // Allow public storefront/checkout actions on shared routes even when browser also holds an admin session cookie.
+    const qpAction = String(url.searchParams.get('action') || '').trim().toLowerCase();
+    const resolveAction = async () => {
+        if (qpAction) return qpAction;
+        const b = await readParsed();
+        return String(b.action || '').trim().toLowerCase();
+    };
+    if (p === '/api/orders.php' || p === '/api/orders' || p === '/api/orders/index.php') {
+        const act = await resolveAction();
+        if (act === '' || act === 'create') return null;
+    }
+    if (p === '/api/reviews.php' || p === '/api/reviews') {
+        const act = await resolveAction();
+        if (act === '' || act === 'submit' || act === 'create') return null;
+    }
+    if (p === '/api/coupons.php' || p === '/api/coupons') {
+        const act = await resolveAction();
+        if (act === 'validate' || act === 'apply') return null;
+    }
+
+    let token =
+        request.headers.get('x-csrf-token') ||
+        request.headers.get('x-xsrf-token') ||
+        url.searchParams.get('csrf_token') ||
+        '';
+    if (!token) {
+        const parsed = await readParsed();
+        token = String(parsed.csrf_token || parsed._csrf || '');
     }
     if (!token) {
         return jsonResponse(

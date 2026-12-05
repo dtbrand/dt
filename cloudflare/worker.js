@@ -309,7 +309,9 @@ async function handleAdminRoutes(request, url, env, session) {
         )
         .replace(/window\.dbCustomersData\s*=\s*\[[^\r\n]*\];/g, () => `window.dbCustomersData = ${customersRawJson};`);
 
-    const bridgeHeadScript = `<script>window.DT_ADMIN_USER=${safeJsonInline(session.admin)};window.DT_ADMIN_CSRF_TOKEN=${csrfJson};window.DT_DASH=window.DT_DASH||${dashJson};(function(){var f=window.fetch;if(!f||f.__dtCsrfPatched)return;var w=function(u,o){var s=typeof u==="string"?u:(u&&u.url)||"";var m=((o&&o.method)||"GET").toUpperCase();if(s.indexOf("/api/")!==-1&&m!=="GET"&&m!=="HEAD"){o=Object.assign({},o||{});var h=new Headers(o.headers||{});if(!h.has("X-CSRF-Token")&&window.DT_ADMIN_CSRF_TOKEN)h.set("X-CSRF-Token",window.DT_ADMIN_CSRF_TOKEN);o.headers=h;if(!o.credentials)o.credentials="same-origin";}return f.call(this,u,o);};w.__dtCsrfPatched=true;window.fetch=w;})();</script>`;
+    const bridgeHeadScript = `<meta name="csrf-token" content="${escapeHtml(adminCsrf)}" />
+<script>window.DT_ADMIN_USER=${safeJsonInline(session.admin)};window.DT_ADMIN_CSRF_TOKEN=${csrfJson};window.DT_CSRF_TOKEN=${csrfJson};window.DT_DASH=window.DT_DASH||${dashJson};(function(){var f=window.fetch;if(!f||f.__dtCsrfPatched)return;var w=function(u,o){var isReq=typeof Request!=="undefined"&&u instanceof Request;var s=typeof u==="string"?u:(u&&u.url)||"";var m=String((o&&o.method)||(isReq&&u.method)||"GET").toUpperCase();if(s.indexOf("/api/")!==-1&&m!=="GET"&&m!=="HEAD"){o=Object.assign({},o||{});var h=new Headers(o.headers||(isReq?u.headers:{}));var tk=window.DT_ADMIN_CSRF_TOKEN||window.DT_CSRF_TOKEN||(document.querySelector('meta[name="csrf-token"]')||{}).content||"";if(!h.has("X-CSRF-Token")&&tk)h.set("X-CSRF-Token",tk);o.headers=h;if(!o.credentials)o.credentials="same-origin";}return f.call(this,u,o);};w.__dtCsrfPatched=true;window.fetch=w;})();</script>`;
+    html = html.replace(/<meta\s+name=["']csrf-token["'][^>]*>/gi, () => `<meta name="csrf-token" content="${escapeHtml(adminCsrf)}" />`);
     if (html.toLowerCase().includes('</head>')) {
         html = injectBeforeFirstTag(html, '</head>', bridgeHeadScript);
     }
@@ -318,16 +320,20 @@ async function handleAdminRoutes(request, url, env, session) {
         ? injectBeforeLastTag(html, '</body>', bridgeTag)
         : `${bridgeHeadScript}\n${html}\n${bridgeTag}`;
 
+    const adminHeaders = new Headers({
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'no-store',
+        'x-content-type-options': 'nosniff',
+        'x-frame-options': 'SAMEORIGIN',
+        'referrer-policy': 'strict-origin-when-cross-origin',
+        'x-dt-edge': 'cloudflare-workers-admin-d1',
+    });
+    if (session.sidNew) {
+        adminHeaders.append('set-cookie', buildCookieHeader(SID_COOKIE, session.sid, 86400 * 30, true));
+    }
     return new Response(html, {
         status: 200,
-        headers: {
-            'content-type': 'text/html; charset=utf-8',
-            'cache-control': 'no-store',
-            'x-content-type-options': 'nosniff',
-            'x-frame-options': 'SAMEORIGIN',
-            'referrer-policy': 'strict-origin-when-cross-origin',
-            'x-dt-edge': 'cloudflare-workers-admin-d1',
-        },
+        headers: adminHeaders,
     });
 }
 
@@ -644,13 +650,20 @@ async function servePageTemplate(url, env, session, templateName) {
     const csrfToken = await signToken({ sid: session.sid, exp: Date.now() + 86400000 }, secret);
     const userPayload = session.user ? { ...session.user, role: session.userRole } : null;
 
-    const hydrationScript = `<script>
+    const hasMetaCsrf = /<meta\s+name=["']csrf-token["'][^>]*>/i.test(html);
+    if (hasMetaCsrf) {
+        html = html.replace(/<meta\s+name=["']csrf-token["'][^>]*>/gi, () => `<meta name="csrf-token" content="${escapeHtml(csrfToken)}" />`);
+    }
+    html = html.replace(/window\.DT_CSRF_TOKEN\s*=\s*['"][^'"]*['"];/g, () => `window.DT_CSRF_TOKEN = ${JSON.stringify(csrfToken)};`);
+
+    const hydrationScript = `${hasMetaCsrf ? '' : `<meta name="csrf-token" content="${escapeHtml(csrfToken)}" />\n`}<script>
 window.DT_CSRF_TOKEN = ${JSON.stringify(csrfToken)};
 window.DT_CURRENT_USER = ${JSON.stringify(userPayload)};
 window.DT_LOGGED_USER = ${JSON.stringify(userPayload)};
 window.DT_CUSTOMER_PROFILE = ${JSON.stringify(userPayload)};
 window.DT_SAVED_ADDRESSES = ${JSON.stringify(savedAddresses)};
 window.DT_PERSONAL_LINK = ${JSON.stringify(personalLink)};
+(function(){var f=window.fetch;if(!f||f.__dtStoreCsrfPatched)return;var w=function(u,o){var isReq=typeof Request!=="undefined"&&u instanceof Request;var s=typeof u==="string"?u:(u&&u.url)||"";var m=String((o&&o.method)||(isReq&&u.method)||"GET").toUpperCase();if(s.indexOf("/api/")!==-1&&m!=="GET"&&m!=="HEAD"){o=Object.assign({},o||{});var h=new Headers(o.headers||(isReq?u.headers:{}));var tk=window.DT_CSRF_TOKEN||(document.querySelector('meta[name="csrf-token"]')||{}).content||window.DT_ADMIN_CSRF_TOKEN||"";if(!h.has("X-CSRF-Token")&&tk)h.set("X-CSRF-Token",tk);o.headers=h;if(!o.credentials)o.credentials="same-origin";}return f.call(this,u,o);};w.__dtStoreCsrfPatched=true;window.fetch=w;})();
 try {
     if (window.DT_CURRENT_USER) {
         localStorage.setItem('dtbrands_user', JSON.stringify(window.DT_CURRENT_USER));

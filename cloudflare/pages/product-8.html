@@ -4,7 +4,7 @@
     
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="csrf-token" content="14a0b55cc180c278c346422af590be3d373f4c0faab6544d4c74f80fdcaa7071" />
+<meta name="csrf-token" content="442bab8ba933d203f8c589b66b6906621fa1ad7c94a84a9d243d5bcac3935777" />
 <title>Surat Viscose Georgette Bandhani Saree — DT Brand's | Ethnic Luxury</title>
 <meta name="description" content="Pure 60-gram georgette saree crafted with authentic Bandhej dots and shimmering hand-stitched gota patti." />
 <link rel="canonical" href="https://yourdomain.com/product/surat-viscose-georgette-bandhani-saree" />
@@ -6706,20 +6706,22 @@ window.DT_SAVED_ADDRESSES = [];
             placeBtn.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px;"><svg class="dt-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path></svg>Securing Order...</span>';
         }
 
+        var coCsrfTok = (document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')) || window.DT_CSRF_TOKEN || window.DT_ADMIN_CSRF_TOKEN || '';
+
         // Auto-save delivery address to customer profile if enabled
         var saveRow = document.getElementById('coSaveAddressRow');
         var saveCheckbox = document.getElementById('coSaveAddressCheckbox');
         if (saveRow && saveRow.style.display !== 'none' && saveCheckbox && saveCheckbox.checked && window.DT_LOGGED_USER) {
-            var csrfTok = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || window.DT_CSRF_TOKEN || '';
             fetch('/api/auth.php', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRF-Token': csrfTok
+                    'X-CSRF-Token': coCsrfTok
                 },
                 body: JSON.stringify({
                     action: 'save_address',
-                    csrf_token: csrfTok,
+                    csrf_token: coCsrfTok,
                     is_new: 1,
                     recipient_name: fullName,
                     phone: whatsApp,
@@ -6741,6 +6743,7 @@ window.DT_SAVED_ADDRESSES = [];
         // 1. Save or Reuse Base Order in MySQL with full Idempotency
         var orderFormData = new URLSearchParams();
         orderFormData.append('action', 'create');
+        orderFormData.append('csrf_token', coCsrfTok);
         orderFormData.append('order_number', orderNum);
         orderFormData.append('customer_name', fullName);
         orderFormData.append('customer_phone', whatsApp);
@@ -6765,7 +6768,12 @@ window.DT_SAVED_ADDRESSES = [];
         orderFormData.append('shipping_pincode', pincode);
         orderFormData.append('items', JSON.stringify(cart));
 
-        fetch('/api/orders.php', { method: 'POST', body: orderFormData })
+        fetch('/api/orders.php', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'X-CSRF-Token': coCsrfTok },
+            body: orderFormData
+        })
         .then(function(r) {
             return r.json().catch(function() { return {}; }).then(function(res) {
                 if (!r.ok || !res || !res.success) {
@@ -6784,9 +6792,11 @@ window.DT_SAVED_ADDRESSES = [];
             if (activePaymentMethod === 'cod' || activePaymentMethod === 'whatsapp') {
                 return { success: true, gateway: activePaymentMethod, order_created: true };
             }
+            orderPayload.csrf_token = coCsrfTok;
             return fetch('/api/payment/create_order.php', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': coCsrfTok },
                 body: JSON.stringify(orderPayload)
             }).then(function(r) {
                 return r.json().catch(function() { return {}; }).then(function(data) {
@@ -6925,11 +6935,14 @@ window.DT_SAVED_ADDRESSES = [];
         btn.innerText = 'Verifying...';
         btn.disabled = true;
 
+        var coVerifyCsrf = (document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')) || window.DT_CSRF_TOKEN || window.DT_ADMIN_CSRF_TOKEN || '';
         fetch('/api/payment/verify.php', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': coVerifyCsrf },
             body: JSON.stringify({
                 gateway: 'direct_upi',
+                csrf_token: coVerifyCsrf,
                 order_number: currentOrderData.order_number,
                 utr_reference: utr
             })
@@ -6982,11 +6995,14 @@ window.DT_SAVED_ADDRESSES = [];
                     }
                 },
                 handler: function(response) {
+                    var rzpVerifyCsrf = (document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')) || window.DT_CSRF_TOKEN || window.DT_ADMIN_CSRF_TOKEN || '';
                     fetch('/api/payment/verify.php', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'same-origin',
+                        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': rzpVerifyCsrf },
                         body: JSON.stringify({
                             gateway: 'razorpay',
+                            csrf_token: rzpVerifyCsrf,
                             order_number: order.order_number,
                             razorpay_order_id: response.razorpay_order_id,
                             razorpay_payment_id: response.razorpay_payment_id,
@@ -7165,13 +7181,13 @@ window.DT_SAVED_ADDRESSES = [];
 
 <!-- ════════════ SCRIPT ENGINE ════════════ -->
 <script>
-        window.DT_CSRF_TOKEN = "14a0b55cc180c278c346422af590be3d373f4c0faab6544d4c74f80fdcaa7071";
+        window.DT_CSRF_TOKEN = "442bab8ba933d203f8c589b66b6906621fa1ad7c94a84a9d243d5bcac3935777";
         window.DT_CURRENT_USER = null;
         window.totalSlidesCount = 1;
         window.pdpVideosData = [];
         window.pdpWhatsAppNumber = "917046363528";
     </script>
-    <script src="/assets/js/singleproduct.js?v=1795716299"></script>
+    <script src="/assets/js/singleproduct.js?v=1796504285"></script>
 
 <!-- ════════════ SMART WHATSAPP SHARE MODAL (Meesho-Grade Flow) ════════════ -->
 <!-- Include JSZip for optional Archive Packaging -->
@@ -9123,7 +9139,7 @@ body.reels-open #dtMobileBottomNav {
 </script>
 
 <!-- ════ GLOBAL REAL-TIME CART & WISHLIST SYNC ENGINE ════ -->
-<script src="/assets/js/dt-cart-sync.js?v=1795804638"></script>
+<script src="/assets/js/dt-cart-sync.js?v=1796504284"></script>
 
 <!-- ════════════ MASTER LUXURY FOOTER ════════════ -->
 <link rel="stylesheet" href="/assets/css/footer.css?v=1795716299">

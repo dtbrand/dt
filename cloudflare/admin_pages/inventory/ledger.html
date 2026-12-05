@@ -2400,12 +2400,39 @@
     </div>
 </div>
 
+<meta name="csrf-token" content="c64f86e0931f44abd7c72adb0fd5cb3c5219054a2770380cef3739ae8ff7a759" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '6b4e10dfc1e30c15beab62f033cb6bc6d031da5e73d6c2b638845dc7ca894b4d';
+window.DT_ADMIN_CSRF_TOKEN = 'c64f86e0931f44abd7c72adb0fd5cb3c5219054a2770380cef3739ae8ff7a759';
+window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
+
+// Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
+(function () {
+    var origFetch = window.fetch;
+    if (!origFetch || origFetch.__dtCsrfPatched || origFetch.__dtBridgePatched) return;
+    var wrapped = function (input, init) {
+        var isReq = typeof Request !== 'undefined' && input instanceof Request;
+        var urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+        var method = String((init && init.method) || (isReq && input.method) || 'GET').toUpperCase();
+        if (urlStr.indexOf('/api/') !== -1 && method !== 'GET' && method !== 'HEAD') {
+            var nextInit = Object.assign({}, init || {});
+            var headers = new Headers(nextInit.headers || (isReq ? input.headers : {}));
+            var tk = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+            if (!headers.has('X-CSRF-Token') && tk) {
+                headers.set('X-CSRF-Token', tk);
+            }
+            nextInit.headers = headers;
+            if (!nextInit.credentials) nextInit.credentials = 'same-origin';
+            return origFetch.call(this, input, nextInit);
+        }
+        return origFetch.call(this, input, init);
+    };
+    wrapped.__dtCsrfPatched = true;
+    window.fetch = wrapped;
+})();
 
 // Universal CSRF-protected admin API fetch utility
 window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
-    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || '';
+    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || '';
     const headers = new Headers(options.headers || {});
     if (csrfToken) {
         headers.set('X-CSRF-Token', csrfToken);
@@ -2413,6 +2440,7 @@ window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
     if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
         headers.set('Content-Type', 'application/x-www-form-urlencoded');
     }
+    if (!options.credentials) options = { ...options, credentials: 'same-origin' };
     return fetch(url, { ...options, headers });
 };
 

@@ -2395,12 +2395,39 @@
     </div>
 </div>
 
+<meta name="csrf-token" content="b8aa2d6e0d237ed104966bb2031ba75d5405570814736191758d4ec255e19068" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '33951823a0ea24302ba62b664c3b21dbcfe26ade5378b05787ffbea4af5ad35b';
+window.DT_ADMIN_CSRF_TOKEN = 'b8aa2d6e0d237ed104966bb2031ba75d5405570814736191758d4ec255e19068';
+window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
+
+// Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
+(function () {
+    var origFetch = window.fetch;
+    if (!origFetch || origFetch.__dtCsrfPatched || origFetch.__dtBridgePatched) return;
+    var wrapped = function (input, init) {
+        var isReq = typeof Request !== 'undefined' && input instanceof Request;
+        var urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+        var method = String((init && init.method) || (isReq && input.method) || 'GET').toUpperCase();
+        if (urlStr.indexOf('/api/') !== -1 && method !== 'GET' && method !== 'HEAD') {
+            var nextInit = Object.assign({}, init || {});
+            var headers = new Headers(nextInit.headers || (isReq ? input.headers : {}));
+            var tk = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+            if (!headers.has('X-CSRF-Token') && tk) {
+                headers.set('X-CSRF-Token', tk);
+            }
+            nextInit.headers = headers;
+            if (!nextInit.credentials) nextInit.credentials = 'same-origin';
+            return origFetch.call(this, input, nextInit);
+        }
+        return origFetch.call(this, input, init);
+    };
+    wrapped.__dtCsrfPatched = true;
+    window.fetch = wrapped;
+})();
 
 // Universal CSRF-protected admin API fetch utility
 window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
-    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || '';
+    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || '';
     const headers = new Headers(options.headers || {});
     if (csrfToken) {
         headers.set('X-CSRF-Token', csrfToken);
@@ -2408,6 +2435,7 @@ window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
     if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
         headers.set('Content-Type', 'application/x-www-form-urlencoded');
     }
+    if (!options.credentials) options = { ...options, credentials: 'same-origin' };
     return fetch(url, { ...options, headers });
 };
 
@@ -3014,7 +3042,7 @@ window.showToast = window.showToast || function(msg, type) {
                                                                                                 <tr style="border-bottom:1px solid #F1F5F9; font-size:0.82rem;">
                                         <td style="padding:12px 18px; color:#64748B; font-weight:700;">#1</td>
                                         <td style="padding:12px 18px; color:#475569; font-size:0.75rem;">
-                                            19:14:03, 05 Dec                                        </td>
+                                            20:59:35, 05 Dec                                        </td>
                                         <td style="padding:12px 18px; font-weight:800; color:#111827; text-transform:uppercase;">
                                             whatsapp                                        </td>
                                         <td style="padding:12px 18px; font-weight:600; color:#0F172A;">
@@ -3036,7 +3064,7 @@ window.showToast = window.showToast || function(msg, type) {
                                                                     <tr style="border-bottom:1px solid #F1F5F9; font-size:0.82rem;">
                                         <td style="padding:12px 18px; color:#64748B; font-weight:700;">#2</td>
                                         <td style="padding:12px 18px; color:#475569; font-size:0.75rem;">
-                                            19:11:03, 05 Dec                                        </td>
+                                            20:56:35, 05 Dec                                        </td>
                                         <td style="padding:12px 18px; font-weight:800; color:#111827; text-transform:uppercase;">
                                             razorpay                                        </td>
                                         <td style="padding:12px 18px; font-weight:600; color:#0F172A;">
@@ -3058,7 +3086,7 @@ window.showToast = window.showToast || function(msg, type) {
                                                                     <tr style="border-bottom:1px solid #F1F5F9; font-size:0.82rem;">
                                         <td style="padding:12px 18px; color:#64748B; font-weight:700;">#3</td>
                                         <td style="padding:12px 18px; color:#475569; font-size:0.75rem;">
-                                            19:07:03, 05 Dec                                        </td>
+                                            20:52:35, 05 Dec                                        </td>
                                         <td style="padding:12px 18px; font-weight:800; color:#111827; text-transform:uppercase;">
                                             email                                        </td>
                                         <td style="padding:12px 18px; font-weight:600; color:#0F172A;">
@@ -3080,7 +3108,7 @@ window.showToast = window.showToast || function(msg, type) {
                                                                     <tr style="border-bottom:1px solid #F1F5F9; font-size:0.82rem;">
                                         <td style="padding:12px 18px; color:#64748B; font-weight:700;">#4</td>
                                         <td style="padding:12px 18px; color:#475569; font-size:0.75rem;">
-                                            19:03:03, 05 Dec                                        </td>
+                                            20:48:35, 05 Dec                                        </td>
                                         <td style="padding:12px 18px; font-weight:800; color:#111827; text-transform:uppercase;">
                                             delhivery                                        </td>
                                         <td style="padding:12px 18px; font-weight:600; color:#0F172A;">
@@ -3102,7 +3130,7 @@ window.showToast = window.showToast || function(msg, type) {
                                                                     <tr style="border-bottom:1px solid #F1F5F9; font-size:0.82rem;">
                                         <td style="padding:12px 18px; color:#64748B; font-weight:700;">#5</td>
                                         <td style="padding:12px 18px; color:#475569; font-size:0.75rem;">
-                                            19:00:03, 05 Dec                                        </td>
+                                            20:45:35, 05 Dec                                        </td>
                                         <td style="padding:12px 18px; font-weight:800; color:#111827; text-transform:uppercase;">
                                             sms                                        </td>
                                         <td style="padding:12px 18px; font-weight:600; color:#0F172A;">

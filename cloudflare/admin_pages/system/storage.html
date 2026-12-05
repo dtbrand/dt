@@ -2393,12 +2393,39 @@
     </div>
 </div>
 
+<meta name="csrf-token" content="c218c3ab34b74fc00861a9ab804e61945d78d01a82a2ea10d823764ae3aee1b2" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '544fb75a1f99145e91c8b14bc0b277d2078e18f3a2834c020eace7d43ff96a2a';
+window.DT_ADMIN_CSRF_TOKEN = 'c218c3ab34b74fc00861a9ab804e61945d78d01a82a2ea10d823764ae3aee1b2';
+window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
+
+// Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
+(function () {
+    var origFetch = window.fetch;
+    if (!origFetch || origFetch.__dtCsrfPatched || origFetch.__dtBridgePatched) return;
+    var wrapped = function (input, init) {
+        var isReq = typeof Request !== 'undefined' && input instanceof Request;
+        var urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+        var method = String((init && init.method) || (isReq && input.method) || 'GET').toUpperCase();
+        if (urlStr.indexOf('/api/') !== -1 && method !== 'GET' && method !== 'HEAD') {
+            var nextInit = Object.assign({}, init || {});
+            var headers = new Headers(nextInit.headers || (isReq ? input.headers : {}));
+            var tk = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+            if (!headers.has('X-CSRF-Token') && tk) {
+                headers.set('X-CSRF-Token', tk);
+            }
+            nextInit.headers = headers;
+            if (!nextInit.credentials) nextInit.credentials = 'same-origin';
+            return origFetch.call(this, input, nextInit);
+        }
+        return origFetch.call(this, input, init);
+    };
+    wrapped.__dtCsrfPatched = true;
+    window.fetch = wrapped;
+})();
 
 // Universal CSRF-protected admin API fetch utility
 window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
-    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || '';
+    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || '';
     const headers = new Headers(options.headers || {});
     if (csrfToken) {
         headers.set('X-CSRF-Token', csrfToken);
@@ -2406,6 +2433,7 @@ window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
     if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
         headers.set('Content-Type', 'application/x-www-form-urlencoded');
     }
+    if (!options.credentials) options = { ...options, credentials: 'same-origin' };
     return fetch(url, { ...options, headers });
 };
 
@@ -2946,8 +2974,8 @@ window.showToast = window.showToast || function(msg, type) {
                         <div class="sys-storage-bar warn" data-pct="84"></div>
                     </div>
                     <div style="display:flex;justify-content:space-between;font-size:12px;color:#64748B;font-weight:600;flex-wrap:wrap;gap:8px;">
-                        <span>Used: <strong style="color:#111827;">274.91 GB</strong></span>
-                        <span>Free: <strong style="color:#15803D;">53.92 GB</strong></span>
+                        <span>Used: <strong style="color:#111827;">276.72 GB</strong></span>
+                        <span>Free: <strong style="color:#15803D;">52.1 GB</strong></span>
                         <span>Total: <strong style="color:#111827;">328.83 GB</strong></span>
                     </div>
                 </div>

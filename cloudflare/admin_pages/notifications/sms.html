@@ -2395,12 +2395,39 @@
     </div>
 </div>
 
+<meta name="csrf-token" content="673caf49448be8eaf5aa3cc5ba214405332b4ec418b3b29a295e484d1fa4cc40" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '4b8bb4bb42db288bac9e0f500babd2751308819f80bc823483bc695ae3908f6c';
+window.DT_ADMIN_CSRF_TOKEN = '673caf49448be8eaf5aa3cc5ba214405332b4ec418b3b29a295e484d1fa4cc40';
+window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
+
+// Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
+(function () {
+    var origFetch = window.fetch;
+    if (!origFetch || origFetch.__dtCsrfPatched || origFetch.__dtBridgePatched) return;
+    var wrapped = function (input, init) {
+        var isReq = typeof Request !== 'undefined' && input instanceof Request;
+        var urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+        var method = String((init && init.method) || (isReq && input.method) || 'GET').toUpperCase();
+        if (urlStr.indexOf('/api/') !== -1 && method !== 'GET' && method !== 'HEAD') {
+            var nextInit = Object.assign({}, init || {});
+            var headers = new Headers(nextInit.headers || (isReq ? input.headers : {}));
+            var tk = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+            if (!headers.has('X-CSRF-Token') && tk) {
+                headers.set('X-CSRF-Token', tk);
+            }
+            nextInit.headers = headers;
+            if (!nextInit.credentials) nextInit.credentials = 'same-origin';
+            return origFetch.call(this, input, nextInit);
+        }
+        return origFetch.call(this, input, init);
+    };
+    wrapped.__dtCsrfPatched = true;
+    window.fetch = wrapped;
+})();
 
 // Universal CSRF-protected admin API fetch utility
 window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
-    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || '';
+    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || '';
     const headers = new Headers(options.headers || {});
     if (csrfToken) {
         headers.set('X-CSRF-Token', csrfToken);
@@ -2408,6 +2435,7 @@ window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
     if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
         headers.set('Content-Type', 'application/x-www-form-urlencoded');
     }
+    if (!options.credentials) options = { ...options, credentials: 'same-origin' };
     return fetch(url, { ...options, headers });
 };
 
@@ -3065,7 +3093,7 @@ DT Brand order #DT-88902 dispatched via Delhivery AWB DL98234112. Track at https
                                             <span class="dt-status-badge delivered">delivered</span>
                                         </td>
                                         <td style="font-size:0.78rem; color:#64748B;">
-                                            05 Dec 02:15                                        </td>
+                                            05 Dec 04:01                                        </td>
                                         <td style="text-align:right;">
                                                                                             <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="window.DTNotifications.showToast('SMS #18 • Ref: msg91_9733344556')">Inspect</button>
                                                                                     </td>
@@ -3085,7 +3113,7 @@ DT Brand order #DT-88902 dispatched via Delhivery AWB DL98234112. Track at https
                                             <span class="dt-status-badge delivered">delivered</span>
                                         </td>
                                         <td style="font-size:0.78rem; color:#64748B;">
-                                            05 Dec 07:15                                        </td>
+                                            05 Dec 09:01                                        </td>
                                         <td style="text-align:right;">
                                                                                             <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="window.DTNotifications.showToast('SMS #13 • Ref: msg91_9845012345')">Inspect</button>
                                                                                     </td>
@@ -3105,7 +3133,7 @@ DT Brand order #DT-88902 dispatched via Delhivery AWB DL98234112. Track at https
                                             <span class="dt-status-badge delivered">delivered</span>
                                         </td>
                                         <td style="font-size:0.78rem; color:#64748B;">
-                                            05 Dec 11:15                                        </td>
+                                            05 Dec 13:01                                        </td>
                                         <td style="text-align:right;">
                                                                                             <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="window.DTNotifications.showToast('SMS #9 • Ref: msg91_77a1122334')">Inspect</button>
                                                                                     </td>
@@ -3125,7 +3153,7 @@ DT Brand order #DT-88902 dispatched via Delhivery AWB DL98234112. Track at https
                                             <span class="dt-status-badge failed">failed</span>
                                         </td>
                                         <td style="font-size:0.78rem; color:#64748B;">
-                                            05 Dec 15:15                                        </td>
+                                            05 Dec 17:01                                        </td>
                                         <td style="text-align:right;">
                                                                                             <button type="button" class="dt-btn dt-btn-gold dt-btn-sm" onclick="window.DTNotifications.retryMessage(5, this)">Retry</button>
                                                                                     </td>
@@ -3145,7 +3173,7 @@ DT Brand order #DT-88902 dispatched via Delhivery AWB DL98234112. Track at https
                                             <span class="dt-status-badge delivered">delivered</span>
                                         </td>
                                         <td style="font-size:0.78rem; color:#64748B;">
-                                            05 Dec 17:15                                        </td>
+                                            05 Dec 19:01                                        </td>
                                         <td style="text-align:right;">
                                                                                             <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="window.DTNotifications.showToast('SMS #3 • Ref: msg91_64f128c9a3b2')">Inspect</button>
                                                                                     </td>

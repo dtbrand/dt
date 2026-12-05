@@ -2401,12 +2401,39 @@
     </div>
 </div>
 
+<meta name="csrf-token" content="83c1168b10258f9b4d2e3ecf6db33461af0953bb27932a93df23dad3764fc586" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '17f1e9a94ca6c1459f62f4528d513c24900d77466fc61d1bdf58b05671efcc3b';
+window.DT_ADMIN_CSRF_TOKEN = '83c1168b10258f9b4d2e3ecf6db33461af0953bb27932a93df23dad3764fc586';
+window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
+
+// Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
+(function () {
+    var origFetch = window.fetch;
+    if (!origFetch || origFetch.__dtCsrfPatched || origFetch.__dtBridgePatched) return;
+    var wrapped = function (input, init) {
+        var isReq = typeof Request !== 'undefined' && input instanceof Request;
+        var urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+        var method = String((init && init.method) || (isReq && input.method) || 'GET').toUpperCase();
+        if (urlStr.indexOf('/api/') !== -1 && method !== 'GET' && method !== 'HEAD') {
+            var nextInit = Object.assign({}, init || {});
+            var headers = new Headers(nextInit.headers || (isReq ? input.headers : {}));
+            var tk = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+            if (!headers.has('X-CSRF-Token') && tk) {
+                headers.set('X-CSRF-Token', tk);
+            }
+            nextInit.headers = headers;
+            if (!nextInit.credentials) nextInit.credentials = 'same-origin';
+            return origFetch.call(this, input, nextInit);
+        }
+        return origFetch.call(this, input, init);
+    };
+    wrapped.__dtCsrfPatched = true;
+    window.fetch = wrapped;
+})();
 
 // Universal CSRF-protected admin API fetch utility
 window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
-    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || '';
+    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || '';
     const headers = new Headers(options.headers || {});
     if (csrfToken) {
         headers.set('X-CSRF-Token', csrfToken);
@@ -2414,6 +2441,7 @@ window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
     if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
         headers.set('Content-Type', 'application/x-www-form-urlencoded');
     }
+    if (!options.credentials) options = { ...options, credentials: 'same-origin' };
     return fetch(url, { ...options, headers });
 };
 
@@ -2956,7 +2984,7 @@ window.showToast = window.showToast || function(msg, type) {
                     <div style="font-size:17px;font-weight:900;color:#111827;letter-spacing:-.02em;margin-bottom:4px;">
                         CRITICAL FAILURE — Immediate Action Required                    </div>
                     <div style="font-size:12px;color:#475569;font-weight:500;">
-                        Last checked: 2026-12-05 19:16:31                        &nbsp;|&nbsp;
+                        Last checked: 2026-12-05 21:02:00                        &nbsp;|&nbsp;
                         <span style="color:#15803D;font-weight:700;">6 Passed</span>
                         &nbsp;|&nbsp;<span style="color:#B45309;font-weight:700;">1 Warning</span>                        &nbsp;|&nbsp;<span style="color:#DC2626;font-weight:700;">1 Failed</span>                    </div>
                 </div>
@@ -3033,7 +3061,7 @@ window.showToast = window.showToast || function(msg, type) {
                         <span class="sys-health-badge pass" style="flex-shrink:0;">PASS</span>
                     </div>
 
-                    <div style="font-size:22px;font-weight:900;color:#111827;font-family:monospace;margin-bottom:4px;">53.92 GB Free (16.4%)</div>
+                    <div style="font-size:22px;font-weight:900;color:#111827;font-family:monospace;margin-bottom:4px;">52.11 GB Free (15.8%)</div>
                                         <div style="font-size:11px;color:#64748B;margin-bottom:4px;">Threshold: &gt; 15% available space</div>
                     
                     <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;">

@@ -2395,12 +2395,39 @@
     </div>
 </div>
 
+<meta name="csrf-token" content="a08d6b8c0a7c8a5367283b618c64550e332e004ab3413415555733e056b70402" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '7215cda34bf2a0922841c10832a774e79e6e2ba23884b7303eab351415fbfd2a';
+window.DT_ADMIN_CSRF_TOKEN = 'a08d6b8c0a7c8a5367283b618c64550e332e004ab3413415555733e056b70402';
+window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
+
+// Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
+(function () {
+    var origFetch = window.fetch;
+    if (!origFetch || origFetch.__dtCsrfPatched || origFetch.__dtBridgePatched) return;
+    var wrapped = function (input, init) {
+        var isReq = typeof Request !== 'undefined' && input instanceof Request;
+        var urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+        var method = String((init && init.method) || (isReq && input.method) || 'GET').toUpperCase();
+        if (urlStr.indexOf('/api/') !== -1 && method !== 'GET' && method !== 'HEAD') {
+            var nextInit = Object.assign({}, init || {});
+            var headers = new Headers(nextInit.headers || (isReq ? input.headers : {}));
+            var tk = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+            if (!headers.has('X-CSRF-Token') && tk) {
+                headers.set('X-CSRF-Token', tk);
+            }
+            nextInit.headers = headers;
+            if (!nextInit.credentials) nextInit.credentials = 'same-origin';
+            return origFetch.call(this, input, nextInit);
+        }
+        return origFetch.call(this, input, init);
+    };
+    wrapped.__dtCsrfPatched = true;
+    window.fetch = wrapped;
+})();
 
 // Universal CSRF-protected admin API fetch utility
 window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
-    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || '';
+    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || '';
     const headers = new Headers(options.headers || {});
     if (csrfToken) {
         headers.set('X-CSRF-Token', csrfToken);
@@ -2408,6 +2435,7 @@ window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
     if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
         headers.set('Content-Type', 'application/x-www-form-urlencoded');
     }
+    if (!options.credentials) options = { ...options, credentials: 'same-origin' };
     return fetch(url, { ...options, headers });
 };
 
@@ -2964,7 +2992,7 @@ window.showToast = window.showToast || function(msg, type) {
                         <tbody>
                                                             <tr style="border-bottom:1px solid #F1F5F9; font-size:0.84rem;">
                                     <td style="padding:14px 18px; font-weight:700; color:#111827;">
-                                        Razorpay Payment Capture Webhook                                        <div style="font-size:0.72rem; color:#64748B; font-weight:500;">Last payload: 19:11, 05 Dec</div>
+                                        Razorpay Payment Capture Webhook                                        <div style="font-size:0.72rem; color:#64748B; font-weight:500;">Last payload: 20:56, 05 Dec</div>
                                     </td>
                                     <td style="padding:14px 18px; font-family:monospace; font-size:0.78rem; color:#1D4ED8;">
                                         https://yourdomain.com/api/webhooks/razorpay.php                                    </td>
@@ -2990,7 +3018,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 </tr>
                                                             <tr style="border-bottom:1px solid #F1F5F9; font-size:0.84rem;">
                                     <td style="padding:14px 18px; font-weight:700; color:#111827;">
-                                        Delhivery Shipment Status Webhook                                        <div style="font-size:0.72rem; color:#64748B; font-weight:500;">Last payload: 19:03, 05 Dec</div>
+                                        Delhivery Shipment Status Webhook                                        <div style="font-size:0.72rem; color:#64748B; font-weight:500;">Last payload: 20:48, 05 Dec</div>
                                     </td>
                                     <td style="padding:14px 18px; font-family:monospace; font-size:0.78rem; color:#1D4ED8;">
                                         https://yourdomain.com/api/webhooks/delhivery.php                                    </td>
@@ -3017,7 +3045,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 </tr>
                                                             <tr style="border-bottom:1px solid #F1F5F9; font-size:0.84rem;">
                                     <td style="padding:14px 18px; font-weight:700; color:#111827;">
-                                        WhatsApp Cloud API Status Webhook                                        <div style="font-size:0.72rem; color:#64748B; font-weight:500;">Last payload: 19:14, 05 Dec</div>
+                                        WhatsApp Cloud API Status Webhook                                        <div style="font-size:0.72rem; color:#64748B; font-weight:500;">Last payload: 20:59, 05 Dec</div>
                                     </td>
                                     <td style="padding:14px 18px; font-family:monospace; font-size:0.78rem; color:#1D4ED8;">
                                         https://yourdomain.com/api/webhooks/whatsapp.php                                    </td>
@@ -3043,7 +3071,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 </tr>
                                                             <tr style="border-bottom:1px solid #F1F5F9; font-size:0.84rem;">
                                     <td style="padding:14px 18px; font-weight:700; color:#111827;">
-                                        Cashfree Drop PG Payment Webhook                                        <div style="font-size:0.72rem; color:#64748B; font-weight:500;">Last payload: 18:57, 05 Dec</div>
+                                        Cashfree Drop PG Payment Webhook                                        <div style="font-size:0.72rem; color:#64748B; font-weight:500;">Last payload: 20:42, 05 Dec</div>
                                     </td>
                                     <td style="padding:14px 18px; font-family:monospace; font-size:0.78rem; color:#1D4ED8;">
                                         https://yourdomain.com/api/webhooks/cashfree.php                                    </td>
@@ -3098,7 +3126,7 @@ window.showToast = window.showToast || function(msg, type) {
                         <tbody>
                                                             <tr style="border-bottom:1px solid #F1F5F9; font-size:0.82rem;">
                                     <td style="padding:12px 18px; color:#64748B; font-size:0.75rem;">
-                                        19:14:03, 05 Dec                                    </td>
+                                        20:59:39, 05 Dec                                    </td>
                                     <td style="padding:12px 18px; font-weight:800; text-transform:uppercase; color:#111827;">
                                         whatsapp                                    </td>
                                     <td style="padding:12px 18px; font-weight:600; color:#0F172A;">
@@ -3115,7 +3143,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 </tr>
                                                             <tr style="border-bottom:1px solid #F1F5F9; font-size:0.82rem;">
                                     <td style="padding:12px 18px; color:#64748B; font-size:0.75rem;">
-                                        19:11:03, 05 Dec                                    </td>
+                                        20:56:39, 05 Dec                                    </td>
                                     <td style="padding:12px 18px; font-weight:800; text-transform:uppercase; color:#111827;">
                                         razorpay                                    </td>
                                     <td style="padding:12px 18px; font-weight:600; color:#0F172A;">
@@ -3132,7 +3160,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 </tr>
                                                             <tr style="border-bottom:1px solid #F1F5F9; font-size:0.82rem;">
                                     <td style="padding:12px 18px; color:#64748B; font-size:0.75rem;">
-                                        19:07:03, 05 Dec                                    </td>
+                                        20:52:39, 05 Dec                                    </td>
                                     <td style="padding:12px 18px; font-weight:800; text-transform:uppercase; color:#111827;">
                                         email                                    </td>
                                     <td style="padding:12px 18px; font-weight:600; color:#0F172A;">
@@ -3149,7 +3177,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 </tr>
                                                             <tr style="border-bottom:1px solid #F1F5F9; font-size:0.82rem;">
                                     <td style="padding:12px 18px; color:#64748B; font-size:0.75rem;">
-                                        19:03:03, 05 Dec                                    </td>
+                                        20:48:39, 05 Dec                                    </td>
                                     <td style="padding:12px 18px; font-weight:800; text-transform:uppercase; color:#111827;">
                                         delhivery                                    </td>
                                     <td style="padding:12px 18px; font-weight:600; color:#0F172A;">
@@ -3166,7 +3194,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 </tr>
                                                             <tr style="border-bottom:1px solid #F1F5F9; font-size:0.82rem;">
                                     <td style="padding:12px 18px; color:#64748B; font-size:0.75rem;">
-                                        19:00:03, 05 Dec                                    </td>
+                                        20:45:39, 05 Dec                                    </td>
                                     <td style="padding:12px 18px; font-weight:800; text-transform:uppercase; color:#111827;">
                                         sms                                    </td>
                                     <td style="padding:12px 18px; font-weight:600; color:#0F172A;">

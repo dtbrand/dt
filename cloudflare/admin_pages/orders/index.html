@@ -2399,12 +2399,39 @@
     </div>
 </div>
 
+<meta name="csrf-token" content="0ed2cc107f098e30d2a1050c40368228d3a39392bbc48b68fe69d14136c77bef" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '2918a9d62508431bf677d293e17a1a06e7a80ce1a85a6399fd258f060592308a';
+window.DT_ADMIN_CSRF_TOKEN = '0ed2cc107f098e30d2a1050c40368228d3a39392bbc48b68fe69d14136c77bef';
+window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
+
+// Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
+(function () {
+    var origFetch = window.fetch;
+    if (!origFetch || origFetch.__dtCsrfPatched || origFetch.__dtBridgePatched) return;
+    var wrapped = function (input, init) {
+        var isReq = typeof Request !== 'undefined' && input instanceof Request;
+        var urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+        var method = String((init && init.method) || (isReq && input.method) || 'GET').toUpperCase();
+        if (urlStr.indexOf('/api/') !== -1 && method !== 'GET' && method !== 'HEAD') {
+            var nextInit = Object.assign({}, init || {});
+            var headers = new Headers(nextInit.headers || (isReq ? input.headers : {}));
+            var tk = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+            if (!headers.has('X-CSRF-Token') && tk) {
+                headers.set('X-CSRF-Token', tk);
+            }
+            nextInit.headers = headers;
+            if (!nextInit.credentials) nextInit.credentials = 'same-origin';
+            return origFetch.call(this, input, nextInit);
+        }
+        return origFetch.call(this, input, init);
+    };
+    wrapped.__dtCsrfPatched = true;
+    window.fetch = wrapped;
+})();
 
 // Universal CSRF-protected admin API fetch utility
 window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
-    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || '';
+    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || '';
     const headers = new Headers(options.headers || {});
     if (csrfToken) {
         headers.set('X-CSRF-Token', csrfToken);
@@ -2412,6 +2439,7 @@ window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
     if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
         headers.set('Content-Type', 'application/x-www-form-urlencoded');
     }
+    if (!options.credentials) options = { ...options, credentials: 'same-origin' };
     return fetch(url, { ...options, headers });
 };
 
@@ -3276,7 +3304,7 @@ window.showToast = window.showToast || function(msg, type) {
                         </div>
                     </td>
                     <td class="col-date" style="white-space:nowrap; font-size:11px; color:#64748B;">
-                        05 Dec, 07:15 PM                    </td>
+                        05 Dec, 09:01 PM                    </td>
                     <td class="col-customer">
                         <div class="dt-customer-cell">
                             <span class="dt-customer-name" title="Pooja Sharma">Pooja Sharma</span>
@@ -3381,7 +3409,7 @@ window.showToast = window.showToast || function(msg, type) {
                         </div>
                     </td>
                     <td class="col-date" style="white-space:nowrap; font-size:11px; color:#64748B;">
-                        05 Dec, 07:15 PM                    </td>
+                        05 Dec, 09:01 PM                    </td>
                     <td class="col-customer">
                         <div class="dt-customer-cell">
                             <span class="dt-customer-name" title="Radhika Sarees Emporium">Radhika Sarees Emporium</span>
@@ -4327,7 +4355,7 @@ window.showToast = window.showToast || function(msg, type) {
 </div>
 
 <script>
-window.SERVER_ORDERS = [{"id":"DT-ORD-89412","db_id":2,"customer":"Pooja Sharma","customer_type":"Reseller","phone":"9823456789","date":"05 Dec 2026, 07:15 PM","items_count":"1 item","items_summary":"Royal Banarasi Meenakari Silk Saree","amount":8399,"payment":"upi","payment_status":"paid","shipping":"Blue Dart Aviation","tracking":"BD-84920194","status":"delivered","source":"Reseller","updated":"Just now"},{"id":"DT-ORD-90281","db_id":1,"customer":"Radhika Sarees Emporium","customer_type":"Wholesale","phone":"9876543210","date":"05 Dec 2026, 07:15 PM","items_count":"2 items","items_summary":"Nilambari Silk Saree with Rich Zari Pallu (+1 more)","amount":44688,"payment":"upi","payment_status":"paid","shipping":"Delhivery Express","tracking":"DEL-94028491","status":"dispatched","source":"Wholesale","updated":"Just now"}];
+window.SERVER_ORDERS = [{"id":"DT-ORD-89412","db_id":2,"customer":"Pooja Sharma","customer_type":"Reseller","phone":"9823456789","date":"05 Dec 2026, 09:01 PM","items_count":"1 item","items_summary":"Royal Banarasi Meenakari Silk Saree","amount":8399,"payment":"upi","payment_status":"paid","shipping":"Blue Dart Aviation","tracking":"BD-84920194","status":"delivered","source":"Reseller","updated":"Just now"},{"id":"DT-ORD-90281","db_id":1,"customer":"Radhika Sarees Emporium","customer_type":"Wholesale","phone":"9876543210","date":"05 Dec 2026, 09:01 PM","items_count":"2 items","items_summary":"Nilambari Silk Saree with Rich Zari Pallu (+1 more)","amount":44688,"payment":"upi","payment_status":"paid","shipping":"Delhivery Express","tracking":"DEL-94028491","status":"dispatched","source":"Wholesale","updated":"Just now"}];
 
 // Global fetch wrapper with CSRF token for admin actions
 window.dtAdminFetch = async function(url, options = {}) {

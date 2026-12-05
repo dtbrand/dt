@@ -2397,12 +2397,39 @@
     </div>
 </div>
 
+<meta name="csrf-token" content="a388fc438afe7474bb9728de50085e57c6fe414daf86e538791804abfd3236b4" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = 'b8658bb319325b5e7ebe20960e1ca7c67107cecbf497f5782d13b758b08fb291';
+window.DT_ADMIN_CSRF_TOKEN = 'a388fc438afe7474bb9728de50085e57c6fe414daf86e538791804abfd3236b4';
+window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
+
+// Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
+(function () {
+    var origFetch = window.fetch;
+    if (!origFetch || origFetch.__dtCsrfPatched || origFetch.__dtBridgePatched) return;
+    var wrapped = function (input, init) {
+        var isReq = typeof Request !== 'undefined' && input instanceof Request;
+        var urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+        var method = String((init && init.method) || (isReq && input.method) || 'GET').toUpperCase();
+        if (urlStr.indexOf('/api/') !== -1 && method !== 'GET' && method !== 'HEAD') {
+            var nextInit = Object.assign({}, init || {});
+            var headers = new Headers(nextInit.headers || (isReq ? input.headers : {}));
+            var tk = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+            if (!headers.has('X-CSRF-Token') && tk) {
+                headers.set('X-CSRF-Token', tk);
+            }
+            nextInit.headers = headers;
+            if (!nextInit.credentials) nextInit.credentials = 'same-origin';
+            return origFetch.call(this, input, nextInit);
+        }
+        return origFetch.call(this, input, init);
+    };
+    wrapped.__dtCsrfPatched = true;
+    window.fetch = wrapped;
+})();
 
 // Universal CSRF-protected admin API fetch utility
 window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
-    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || '';
+    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || '';
     const headers = new Headers(options.headers || {});
     if (csrfToken) {
         headers.set('X-CSRF-Token', csrfToken);
@@ -2410,6 +2437,7 @@ window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
     if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
         headers.set('Content-Type', 'application/x-www-form-urlencoded');
     }
+    if (!options.credentials) options = { ...options, credentials: 'same-origin' };
     return fetch(url, { ...options, headers });
 };
 
@@ -3038,7 +3066,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 </td>
                                 <td style="text-align:center; font-weight:800;">14</td>
                                 <td style="text-align:right; font-weight:800; color:#15803D;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px; display:inline-block;"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg> 245,000</td>
-                                <td style="text-align:right; color:#64748B; font-size:0.78rem;">2026-12-04 19:16:10</td>
+                                <td style="text-align:right; color:#64748B; font-size:0.78rem;">2026-12-04 21:01:40</td>
                             </tr>
                                                         <tr>
                                 <td>
@@ -3054,7 +3082,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 </td>
                                 <td style="text-align:center; font-weight:800;">9</td>
                                 <td style="text-align:right; font-weight:800; color:#15803D;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px; display:inline-block;"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg> 98,500</td>
-                                <td style="text-align:right; color:#64748B; font-size:0.78rem;">2026-12-02 19:16:10</td>
+                                <td style="text-align:right; color:#64748B; font-size:0.78rem;">2026-12-02 21:01:40</td>
                             </tr>
                                                         <tr>
                                 <td>
@@ -3070,7 +3098,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 </td>
                                 <td style="text-align:center; font-weight:800;">18</td>
                                 <td style="text-align:right; font-weight:800; color:#15803D;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px; display:inline-block;"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg> 84,200</td>
-                                <td style="text-align:right; color:#64748B; font-size:0.78rem;">2026-12-03 19:16:10</td>
+                                <td style="text-align:right; color:#64748B; font-size:0.78rem;">2026-12-03 21:01:40</td>
                             </tr>
                                                         <tr>
                                 <td>
@@ -3086,7 +3114,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 </td>
                                 <td style="text-align:center; font-weight:800;">3</td>
                                 <td style="text-align:right; font-weight:800; color:#15803D;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px; display:inline-block;"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg> 14,850</td>
-                                <td style="text-align:right; color:#64748B; font-size:0.78rem;">2026-11-30 19:16:10</td>
+                                <td style="text-align:right; color:#64748B; font-size:0.78rem;">2026-11-30 21:01:40</td>
                             </tr>
                                                     </tbody>
                     </table>

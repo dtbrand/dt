@@ -2397,12 +2397,39 @@
     </div>
 </div>
 
+<meta name="csrf-token" content="4cbbf65006e297c64be84bbdf3dc2cd863bc4a7df54cf3548002622d0c719cf3" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '018adf8a171a5716b64250b50cfa4fe6c24928147fb4b53073636060c072ac6a';
+window.DT_ADMIN_CSRF_TOKEN = '4cbbf65006e297c64be84bbdf3dc2cd863bc4a7df54cf3548002622d0c719cf3';
+window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
+
+// Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
+(function () {
+    var origFetch = window.fetch;
+    if (!origFetch || origFetch.__dtCsrfPatched || origFetch.__dtBridgePatched) return;
+    var wrapped = function (input, init) {
+        var isReq = typeof Request !== 'undefined' && input instanceof Request;
+        var urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+        var method = String((init && init.method) || (isReq && input.method) || 'GET').toUpperCase();
+        if (urlStr.indexOf('/api/') !== -1 && method !== 'GET' && method !== 'HEAD') {
+            var nextInit = Object.assign({}, init || {});
+            var headers = new Headers(nextInit.headers || (isReq ? input.headers : {}));
+            var tk = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+            if (!headers.has('X-CSRF-Token') && tk) {
+                headers.set('X-CSRF-Token', tk);
+            }
+            nextInit.headers = headers;
+            if (!nextInit.credentials) nextInit.credentials = 'same-origin';
+            return origFetch.call(this, input, nextInit);
+        }
+        return origFetch.call(this, input, init);
+    };
+    wrapped.__dtCsrfPatched = true;
+    window.fetch = wrapped;
+})();
 
 // Universal CSRF-protected admin API fetch utility
 window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
-    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || '';
+    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || '';
     const headers = new Headers(options.headers || {});
     if (csrfToken) {
         headers.set('X-CSRF-Token', csrfToken);
@@ -2410,6 +2437,7 @@ window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
     if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
         headers.set('Content-Type', 'application/x-www-form-urlencoded');
     }
+    if (!options.credentials) options = { ...options, credentials: 'same-origin' };
     return fetch(url, { ...options, headers });
 };
 
@@ -3014,7 +3042,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 </td>
                                 <td style="text-align:right;">
                                     <div style="font-weight:600; font-size:0.82rem; color:#1F2937;">15 min ago</div>
-                                    <div style="font-size:0.72rem; color:#94A3B8;">05 Dec 2026, 07:01 PM</div>
+                                    <div style="font-size:0.72rem; color:#94A3B8;">05 Dec 2026, 08:47 PM</div>
                                 </td>
                             </tr>
                                                         <tr>
@@ -3044,7 +3072,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 </td>
                                 <td style="text-align:right;">
                                     <div style="font-weight:600; font-size:0.82rem; color:#1F2937;">1 hour ago</div>
-                                    <div style="font-size:0.72rem; color:#94A3B8;">05 Dec 2026, 06:16 PM</div>
+                                    <div style="font-size:0.72rem; color:#94A3B8;">05 Dec 2026, 08:02 PM</div>
                                 </td>
                             </tr>
                                                         <tr>
@@ -3073,7 +3101,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 </td>
                                 <td style="text-align:right;">
                                     <div style="font-weight:600; font-size:0.82rem; color:#1F2937;">6 hours ago</div>
-                                    <div style="font-size:0.72rem; color:#94A3B8;">05 Dec 2026, 01:16 PM</div>
+                                    <div style="font-size:0.72rem; color:#94A3B8;">05 Dec 2026, 03:02 PM</div>
                                 </td>
                             </tr>
                                                                                 </tbody>

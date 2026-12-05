@@ -2397,12 +2397,39 @@
     </div>
 </div>
 
+<meta name="csrf-token" content="5ddb788a325e5d853456d6d7ccda4666bff901f4551d8de6fc3774e7fd168a89" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '8ae5dbb37f9928bf6030e8a8e23f56c5a64b625f5f1b6d238f6ef5189a966fc2';
+window.DT_ADMIN_CSRF_TOKEN = '5ddb788a325e5d853456d6d7ccda4666bff901f4551d8de6fc3774e7fd168a89';
+window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
+
+// Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
+(function () {
+    var origFetch = window.fetch;
+    if (!origFetch || origFetch.__dtCsrfPatched || origFetch.__dtBridgePatched) return;
+    var wrapped = function (input, init) {
+        var isReq = typeof Request !== 'undefined' && input instanceof Request;
+        var urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+        var method = String((init && init.method) || (isReq && input.method) || 'GET').toUpperCase();
+        if (urlStr.indexOf('/api/') !== -1 && method !== 'GET' && method !== 'HEAD') {
+            var nextInit = Object.assign({}, init || {});
+            var headers = new Headers(nextInit.headers || (isReq ? input.headers : {}));
+            var tk = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+            if (!headers.has('X-CSRF-Token') && tk) {
+                headers.set('X-CSRF-Token', tk);
+            }
+            nextInit.headers = headers;
+            if (!nextInit.credentials) nextInit.credentials = 'same-origin';
+            return origFetch.call(this, input, nextInit);
+        }
+        return origFetch.call(this, input, init);
+    };
+    wrapped.__dtCsrfPatched = true;
+    window.fetch = wrapped;
+})();
 
 // Universal CSRF-protected admin API fetch utility
 window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
-    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || '';
+    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || '';
     const headers = new Headers(options.headers || {});
     if (csrfToken) {
         headers.set('X-CSRF-Token', csrfToken);
@@ -2410,6 +2437,7 @@ window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
     if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
         headers.set('Content-Type', 'application/x-www-form-urlencoded');
     }
+    if (!options.credentials) options = { ...options, credentials: 'same-origin' };
     return fetch(url, { ...options, headers });
 };
 
@@ -2984,7 +3012,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <span>Average Latency</span>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                         </div>
-                        <div class="dev-kpi-value">36ms</div>
+                        <div class="dev-kpi-value">33ms</div>
                         <div class="dev-kpi-sub" style="color:#15803D;">Ultra-Fast Execution</div>
                     </div>
                     <div class="dev-kpi-card">
@@ -3027,7 +3055,7 @@ window.showToast = window.showToast || function(msg, type) {
                                         <td><span class="dev-method dev-method-get">GET</span></td>
                                         <td id="quick-ping-0">
                                             <span class="dev-status dev-status-success">200 OK</span>
-                                            <span style="font-weight:700; margin-left:6px; color:#15803D;">15ms</span>
+                                            <span style="font-weight:700; margin-left:6px; color:#15803D;">18ms</span>
                                         </td>
                                         <td>
                                             <button class="dt-btn-pale" onclick="DevStudio.pingEndpoint('/api/health.php', 'GET', 'quick-ping-0')">
@@ -3043,7 +3071,7 @@ window.showToast = window.showToast || function(msg, type) {
                                         <td><span class="dev-method dev-method-get">GET</span></td>
                                         <td id="quick-ping-1">
                                             <span class="dev-status dev-status-success">200 OK</span>
-                                            <span style="font-weight:700; margin-left:6px; color:#15803D;">38ms</span>
+                                            <span style="font-weight:700; margin-left:6px; color:#15803D;">39ms</span>
                                         </td>
                                         <td>
                                             <button class="dt-btn-pale" onclick="DevStudio.pingEndpoint('/api/products.php', 'GET', 'quick-ping-1')">
@@ -3059,7 +3087,7 @@ window.showToast = window.showToast || function(msg, type) {
                                         <td><span class="dev-method dev-method-get">GET</span></td>
                                         <td id="quick-ping-2">
                                             <span class="dev-status dev-status-success">200 OK</span>
-                                            <span style="font-weight:700; margin-left:6px; color:#15803D;">43ms</span>
+                                            <span style="font-weight:700; margin-left:6px; color:#15803D;">44ms</span>
                                         </td>
                                         <td>
                                             <button class="dt-btn-pale" onclick="DevStudio.pingEndpoint('/api/orders.php', 'GET', 'quick-ping-2')">

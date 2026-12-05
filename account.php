@@ -3618,6 +3618,11 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
                 }
 
                 if (data.success && data.user) {
+                    if (data.csrf_token) {
+                        window.DT_CSRF_TOKEN = data.csrf_token;
+                        var mc1 = document.querySelector('meta[name="csrf-token"]');
+                        if (mc1) mc1.setAttribute('content', data.csrf_token);
+                    }
                     var userData = acFormatUserRecord(data.user, '');
                     localStorage.setItem('dtbrands_user', JSON.stringify(userData));
                     window.DT_CURRENT_USER = userData;
@@ -3713,6 +3718,11 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
                     submitSpan.textContent = (window.currentRegFlow === 'customer') ? 'Create Customer Account' : 'Create Business Account';
                 }
                 if (data && data.success && data.user) {
+                    if (data.csrf_token) {
+                        window.DT_CSRF_TOKEN = data.csrf_token;
+                        var mc2 = document.querySelector('meta[name="csrf-token"]');
+                        if (mc2) mc2.setAttribute('content', data.csrf_token);
+                    }
                     var userData = acFormatUserRecord(data.user, phone);
                     localStorage.setItem('dtbrands_user', JSON.stringify(userData));
                     window.DT_CURRENT_USER = userData;
@@ -4169,7 +4179,11 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
             fetch('/api/auth.php?action=session', { credentials: 'same-origin' })
                 .then(function(res) { return res.json(); })
                 .then(function(data) {
-                    if (data && data.csrf_token) window.DT_CSRF_TOKEN = data.csrf_token;
+                    if (data && data.csrf_token) {
+                        window.DT_CSRF_TOKEN = data.csrf_token;
+                        var mcSess = document.querySelector('meta[name="csrf-token"]');
+                        if (mcSess) mcSess.setAttribute('content', data.csrf_token);
+                    }
                     if (data && data.authenticated && data.user) {
                         var formatted = acFormatUserRecord(data.user, '');
                         localStorage.setItem('dtbrands_user', JSON.stringify(formatted));

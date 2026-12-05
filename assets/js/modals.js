@@ -417,9 +417,13 @@
         var btn = document.getElementById('dtPlaceOrderBtn');
         if (btn) { btn.disabled = true; btn.innerHTML = '<span>Processing Order...</span>'; }
 
+        var modalCsrf = (document.querySelector('meta[name="csrf-token"]') && document.querySelector('meta[name="csrf-token"]').getAttribute('content')) || window.DT_CSRF_TOKEN || window.DT_ADMIN_CSRF_TOKEN || '';
+        payload.csrf_token = modalCsrf;
+
         fetch('/api/orders.php', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': modalCsrf },
             body: JSON.stringify(payload)
         })
             .then(function (r) { return r.json(); })
@@ -495,6 +499,11 @@
         })
             .then(function (r) { return r.json(); })
             .then(function (res) {
+                if (res && res.csrf_token) {
+                    window.DT_CSRF_TOKEN = res.csrf_token;
+                    var mc = document.querySelector('meta[name="csrf-token"]');
+                    if (mc) mc.setAttribute('content', res.csrf_token);
+                }
                 if (res.success && res.user) {
                     localStorage.setItem('dtbrands_user', JSON.stringify(res.user));
                     window.showToast('Welcome back, ' + res.user.name + '!', 'success');
@@ -554,6 +563,11 @@
         })
             .then(function (r) { return r.json(); })
             .then(function (res) {
+                if (res && res.csrf_token) {
+                    window.DT_CSRF_TOKEN = res.csrf_token;
+                    var mc = document.querySelector('meta[name="csrf-token"]');
+                    if (mc) mc.setAttribute('content', res.csrf_token);
+                }
                 if (res.success && res.pending_approval) {
                     window.closeAuthModal();
                     window.showToast(res.message || 'Trade account application received — we will confirm on WhatsApp.', 'success');

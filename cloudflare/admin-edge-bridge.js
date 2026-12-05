@@ -12,13 +12,19 @@
         const origFetch = window.fetch;
         if (!origFetch || origFetch.__dtBridgePatched) return;
         const wrapped = function (input, init) {
+            const isReq = typeof Request !== 'undefined' && input instanceof Request;
             const urlStr = typeof input === 'string' ? input : (input && input.url) || '';
-            const method = String((init && init.method) || 'GET').toUpperCase();
+            const method = String((init && init.method) || (isReq && input.method) || 'GET').toUpperCase();
             if (urlStr.indexOf('/api/') !== -1 && method !== 'GET' && method !== 'HEAD') {
                 const nextInit = Object.assign({}, init || {});
-                const headers = new Headers(nextInit.headers || {});
-                if (!headers.has('X-CSRF-Token') && window.DT_ADMIN_CSRF_TOKEN) {
-                    headers.set('X-CSRF-Token', window.DT_ADMIN_CSRF_TOKEN);
+                const headers = new Headers(nextInit.headers || (isReq ? input.headers : {}));
+                const tk =
+                    window.DT_ADMIN_CSRF_TOKEN ||
+                    window.DT_CSRF_TOKEN ||
+                    (document.querySelector('meta[name="csrf-token"]') || {}).content ||
+                    '';
+                if (!headers.has('X-CSRF-Token') && tk) {
+                    headers.set('X-CSRF-Token', tk);
                 }
                 nextInit.headers = headers;
                 if (!nextInit.credentials) nextInit.credentials = 'same-origin';

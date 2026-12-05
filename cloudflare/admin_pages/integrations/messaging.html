@@ -2395,12 +2395,39 @@
     </div>
 </div>
 
+<meta name="csrf-token" content="7e22796bafac32a54bd7490f3190d1ba6753a8a7438a2ffd5e279c3f091f0834" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '78ae5fdbfacb318439e59a8a3edc0d476863562c6812c3c5a84e4b3e9befb7c3';
+window.DT_ADMIN_CSRF_TOKEN = '7e22796bafac32a54bd7490f3190d1ba6753a8a7438a2ffd5e279c3f091f0834';
+window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
+
+// Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
+(function () {
+    var origFetch = window.fetch;
+    if (!origFetch || origFetch.__dtCsrfPatched || origFetch.__dtBridgePatched) return;
+    var wrapped = function (input, init) {
+        var isReq = typeof Request !== 'undefined' && input instanceof Request;
+        var urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+        var method = String((init && init.method) || (isReq && input.method) || 'GET').toUpperCase();
+        if (urlStr.indexOf('/api/') !== -1 && method !== 'GET' && method !== 'HEAD') {
+            var nextInit = Object.assign({}, init || {});
+            var headers = new Headers(nextInit.headers || (isReq ? input.headers : {}));
+            var tk = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+            if (!headers.has('X-CSRF-Token') && tk) {
+                headers.set('X-CSRF-Token', tk);
+            }
+            nextInit.headers = headers;
+            if (!nextInit.credentials) nextInit.credentials = 'same-origin';
+            return origFetch.call(this, input, nextInit);
+        }
+        return origFetch.call(this, input, init);
+    };
+    wrapped.__dtCsrfPatched = true;
+    window.fetch = wrapped;
+})();
 
 // Universal CSRF-protected admin API fetch utility
 window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
-    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || '';
+    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || '';
     const headers = new Headers(options.headers || {});
     if (csrfToken) {
         headers.set('X-CSRF-Token', csrfToken);
@@ -2408,6 +2435,7 @@ window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
     if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
         headers.set('Content-Type', 'application/x-www-form-urlencoded');
     }
+    if (!options.credentials) options = { ...options, credentials: 'same-origin' };
     return fetch(url, { ...options, headers });
 };
 
@@ -2983,7 +3011,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 </div>
                                 <div class="itg-metric-item">
                                     <span class="itg-metric-label">Last Dispatch</span>
-                                    <span class="itg-metric-val">Dec 5, 19:14</span>
+                                    <span class="itg-metric-val">Dec 5, 20:59</span>
                                 </div>
                                 <div class="itg-metric-item">
                                     <span class="itg-metric-label">Status</span>
@@ -3042,7 +3070,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 </div>
                                 <div class="itg-metric-item">
                                     <span class="itg-metric-label">Last Dispatch</span>
-                                    <span class="itg-metric-val">Dec 5, 19:07</span>
+                                    <span class="itg-metric-val">Dec 5, 20:52</span>
                                 </div>
                                 <div class="itg-metric-item">
                                     <span class="itg-metric-label">Status</span>
@@ -3101,7 +3129,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 </div>
                                 <div class="itg-metric-item">
                                     <span class="itg-metric-label">Last Dispatch</span>
-                                    <span class="itg-metric-val">Dec 5, 19:00</span>
+                                    <span class="itg-metric-val">Dec 5, 20:45</span>
                                 </div>
                                 <div class="itg-metric-item">
                                     <span class="itg-metric-label">Status</span>

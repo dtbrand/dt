@@ -2037,20 +2037,22 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
             placeBtn.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px;"><svg class="dt-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path></svg>Securing Order...</span>';
         }
 
+        var coCsrfTok = (document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')) || window.DT_CSRF_TOKEN || window.DT_ADMIN_CSRF_TOKEN || '';
+
         // Auto-save delivery address to customer profile if enabled
         var saveRow = document.getElementById('coSaveAddressRow');
         var saveCheckbox = document.getElementById('coSaveAddressCheckbox');
         if (saveRow && saveRow.style.display !== 'none' && saveCheckbox && saveCheckbox.checked && window.DT_LOGGED_USER) {
-            var csrfTok = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || window.DT_CSRF_TOKEN || '';
             fetch('/api/auth.php', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRF-Token': csrfTok
+                    'X-CSRF-Token': coCsrfTok
                 },
                 body: JSON.stringify({
                     action: 'save_address',
-                    csrf_token: csrfTok,
+                    csrf_token: coCsrfTok,
                     is_new: 1,
                     recipient_name: fullName,
                     phone: whatsApp,
@@ -2072,6 +2074,7 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
         // 1. Save or Reuse Base Order in MySQL with full Idempotency
         var orderFormData = new URLSearchParams();
         orderFormData.append('action', 'create');
+        orderFormData.append('csrf_token', coCsrfTok);
         orderFormData.append('order_number', orderNum);
         orderFormData.append('customer_name', fullName);
         orderFormData.append('customer_phone', whatsApp);
@@ -2096,7 +2099,12 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
         orderFormData.append('shipping_pincode', pincode);
         orderFormData.append('items', JSON.stringify(cart));
 
-        fetch('/api/orders.php', { method: 'POST', body: orderFormData })
+        fetch('/api/orders.php', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'X-CSRF-Token': coCsrfTok },
+            body: orderFormData
+        })
         .then(function(r) {
             return r.json().catch(function() { return {}; }).then(function(res) {
                 if (!r.ok || !res || !res.success) {
@@ -2115,9 +2123,11 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
             if (activePaymentMethod === 'cod' || activePaymentMethod === 'whatsapp') {
                 return { success: true, gateway: activePaymentMethod, order_created: true };
             }
+            orderPayload.csrf_token = coCsrfTok;
             return fetch('/api/payment/create_order.php', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': coCsrfTok },
                 body: JSON.stringify(orderPayload)
             }).then(function(r) {
                 return r.json().catch(function() { return {}; }).then(function(data) {
@@ -2256,11 +2266,14 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
         btn.innerText = 'Verifying...';
         btn.disabled = true;
 
+        var coVerifyCsrf = (document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')) || window.DT_CSRF_TOKEN || window.DT_ADMIN_CSRF_TOKEN || '';
         fetch('/api/payment/verify.php', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': coVerifyCsrf },
             body: JSON.stringify({
                 gateway: 'direct_upi',
+                csrf_token: coVerifyCsrf,
                 order_number: currentOrderData.order_number,
                 utr_reference: utr
             })
@@ -2313,11 +2326,14 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
                     }
                 },
                 handler: function(response) {
+                    var rzpVerifyCsrf = (document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')) || window.DT_CSRF_TOKEN || window.DT_ADMIN_CSRF_TOKEN || '';
                     fetch('/api/payment/verify.php', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'same-origin',
+                        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': rzpVerifyCsrf },
                         body: JSON.stringify({
                             gateway: 'razorpay',
+                            csrf_token: rzpVerifyCsrf,
                             order_number: order.order_number,
                             razorpay_order_id: response.razorpay_order_id,
                             razorpay_payment_id: response.razorpay_payment_id,

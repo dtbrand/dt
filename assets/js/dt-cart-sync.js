@@ -12,8 +12,32 @@
 
     function getCsrfToken() {
         var meta = document.querySelector('meta[name="csrf-token"]');
-        return (meta && meta.getAttribute('content')) || window.DT_CSRF_TOKEN || '';
+        return (meta && meta.getAttribute('content')) || window.DT_CSRF_TOKEN || window.DT_ADMIN_CSRF_TOKEN || '';
     }
+
+    (function patchStorefrontFetchCsrf() {
+        var origFetch = window.fetch;
+        if (!origFetch || origFetch.__dtStoreCsrfPatched || origFetch.__dtCsrfPatched || origFetch.__dtBridgePatched) return;
+        var wrapped = function(input, init) {
+            var isReq = typeof Request !== 'undefined' && input instanceof Request;
+            var urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+            var method = String((init && init.method) || (isReq && input.method) || 'GET').toUpperCase();
+            if (urlStr.indexOf('/api/') !== -1 && method !== 'GET' && method !== 'HEAD') {
+                var nextInit = Object.assign({}, init || {});
+                var headers = new Headers(nextInit.headers || (isReq ? input.headers : {}));
+                var tk = getCsrfToken();
+                if (!headers.has('X-CSRF-Token') && tk) {
+                    headers.set('X-CSRF-Token', tk);
+                }
+                nextInit.headers = headers;
+                if (!nextInit.credentials) nextInit.credentials = 'same-origin';
+                return origFetch.call(this, input, nextInit);
+            }
+            return origFetch.call(this, input, init);
+        };
+        wrapped.__dtStoreCsrfPatched = true;
+        window.fetch = wrapped;
+    })();
 
     function parsePriceNum(val) {
         if (typeof val === 'number') return isFinite(val) ? val : 0;

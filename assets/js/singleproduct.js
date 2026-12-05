@@ -1280,10 +1280,13 @@
             else btn.textContent = 'Submitting...';
         }
 
+        var revCsrf = (document.querySelector('meta[name="csrf-token"]') && document.querySelector('meta[name="csrf-token"]').getAttribute('content')) || window.DT_CSRF_TOKEN || window.DT_ADMIN_CSRF_TOKEN || '';
         fetch('/api/reviews.php', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': revCsrf },
             body: JSON.stringify({
+                csrf_token: revCsrf,
                 product_id: productId,
                 name: name,
                 rating: currentSelectedRating,

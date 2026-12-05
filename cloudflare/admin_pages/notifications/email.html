@@ -2395,12 +2395,39 @@
     </div>
 </div>
 
+<meta name="csrf-token" content="033204248229572146a9e803e87f4a339ed71aa853edb7397e9c16782c23342c" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '9ea72b69ed1194867cbb9e20d98d29bd0b3f6be47af598badd9b33fa1e9ba0ee';
+window.DT_ADMIN_CSRF_TOKEN = '033204248229572146a9e803e87f4a339ed71aa853edb7397e9c16782c23342c';
+window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
+
+// Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
+(function () {
+    var origFetch = window.fetch;
+    if (!origFetch || origFetch.__dtCsrfPatched || origFetch.__dtBridgePatched) return;
+    var wrapped = function (input, init) {
+        var isReq = typeof Request !== 'undefined' && input instanceof Request;
+        var urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+        var method = String((init && init.method) || (isReq && input.method) || 'GET').toUpperCase();
+        if (urlStr.indexOf('/api/') !== -1 && method !== 'GET' && method !== 'HEAD') {
+            var nextInit = Object.assign({}, init || {});
+            var headers = new Headers(nextInit.headers || (isReq ? input.headers : {}));
+            var tk = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+            if (!headers.has('X-CSRF-Token') && tk) {
+                headers.set('X-CSRF-Token', tk);
+            }
+            nextInit.headers = headers;
+            if (!nextInit.credentials) nextInit.credentials = 'same-origin';
+            return origFetch.call(this, input, nextInit);
+        }
+        return origFetch.call(this, input, init);
+    };
+    wrapped.__dtCsrfPatched = true;
+    window.fetch = wrapped;
+})();
 
 // Universal CSRF-protected admin API fetch utility
 window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
-    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || '';
+    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || '';
     const headers = new Headers(options.headers || {});
     if (csrfToken) {
         headers.set('X-CSRF-Token', csrfToken);
@@ -2408,6 +2435,7 @@ window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
     if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
         headers.set('Content-Type', 'application/x-www-form-urlencoded');
     }
+    if (!options.credentials) options = { ...options, credentials: 'same-origin' };
     return fetch(url, { ...options, headers });
 };
 
@@ -3101,7 +3129,7 @@ DT Brand's Master Concierge
                                             <span class="dt-status-badge delivered">delivered</span>
                                         </td>
                                         <td style="font-size:0.78rem; color:#64748B;">
-                                            05 Dec 03:15                                        </td>
+                                            05 Dec 05:00                                        </td>
                                         <td style="text-align:right;">
                                             <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="window.DTNotifications.showToast('Log #17 • Ref: &lt;msg-88950@yourdomain.com&gt;')">Inspect</button>
                                         </td>
@@ -3121,7 +3149,7 @@ DT Brand's Master Concierge
                                             <span class="dt-status-badge delivered">delivered</span>
                                         </td>
                                         <td style="font-size:0.78rem; color:#64748B;">
-                                            05 Dec 08:15                                        </td>
+                                            05 Dec 10:00                                        </td>
                                         <td style="text-align:right;">
                                             <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="window.DTNotifications.showToast('Log #12 • Ref: &lt;msg-88940@yourdomain.com&gt;')">Inspect</button>
                                         </td>
@@ -3141,7 +3169,7 @@ DT Brand's Master Concierge
                                             <span class="dt-status-badge delivered">delivered</span>
                                         </td>
                                         <td style="font-size:0.78rem; color:#64748B;">
-                                            05 Dec 12:15                                        </td>
+                                            05 Dec 14:00                                        </td>
                                         <td style="text-align:right;">
                                             <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="window.DTNotifications.showToast('Log #8 • Ref: &lt;msg-quote-902@yourdomain.com&gt;')">Inspect</button>
                                         </td>
@@ -3161,7 +3189,7 @@ DT Brand's Master Concierge
                                             <span class="dt-status-badge delivered">delivered</span>
                                         </td>
                                         <td style="font-size:0.78rem; color:#64748B;">
-                                            05 Dec 18:30                                        </td>
+                                            05 Dec 20:15                                        </td>
                                         <td style="text-align:right;">
                                             <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="window.DTNotifications.showToast('Log #2 • Ref: &lt;msg-88915-smtp@yourdomain.com&gt;')">Inspect</button>
                                         </td>

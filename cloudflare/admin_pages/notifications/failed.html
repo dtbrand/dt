@@ -2395,12 +2395,39 @@
     </div>
 </div>
 
+<meta name="csrf-token" content="47c939e16088e8bfc396776d978fcd79e0af3f50781910620e2bf24ec05c318a" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '44ec476518162673b87e7ae9508a7f12fe5c0d71d749e99854bd3f1f2bd452bd';
+window.DT_ADMIN_CSRF_TOKEN = '47c939e16088e8bfc396776d978fcd79e0af3f50781910620e2bf24ec05c318a';
+window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
+
+// Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
+(function () {
+    var origFetch = window.fetch;
+    if (!origFetch || origFetch.__dtCsrfPatched || origFetch.__dtBridgePatched) return;
+    var wrapped = function (input, init) {
+        var isReq = typeof Request !== 'undefined' && input instanceof Request;
+        var urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+        var method = String((init && init.method) || (isReq && input.method) || 'GET').toUpperCase();
+        if (urlStr.indexOf('/api/') !== -1 && method !== 'GET' && method !== 'HEAD') {
+            var nextInit = Object.assign({}, init || {});
+            var headers = new Headers(nextInit.headers || (isReq ? input.headers : {}));
+            var tk = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+            if (!headers.has('X-CSRF-Token') && tk) {
+                headers.set('X-CSRF-Token', tk);
+            }
+            nextInit.headers = headers;
+            if (!nextInit.credentials) nextInit.credentials = 'same-origin';
+            return origFetch.call(this, input, nextInit);
+        }
+        return origFetch.call(this, input, init);
+    };
+    wrapped.__dtCsrfPatched = true;
+    window.fetch = wrapped;
+})();
 
 // Universal CSRF-protected admin API fetch utility
 window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
-    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || '';
+    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || '';
     const headers = new Headers(options.headers || {});
     if (csrfToken) {
         headers.set('X-CSRF-Token', csrfToken);
@@ -2408,6 +2435,7 @@ window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
     if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
         headers.set('Content-Type', 'application/x-www-form-urlencoded');
     }
+    if (!options.credentials) options = { ...options, credentials: 'same-origin' };
     return fetch(url, { ...options, headers });
 };
 
@@ -2996,7 +3024,7 @@ window.showToast = window.showToast || function(msg, type) {
                                             <strong>0</strong> tries
                                                                                     </td>
                                         <td style="font-size:0.78rem; color:#64748B;">
-                                            05 Dec 14:15                                        </td>
+                                            05 Dec 16:00                                        </td>
                                         <td style="text-align:right;">
                                             <button type="button" class="dt-btn dt-btn-gold dt-btn-sm" style="display:inline-flex; align-items:center; gap:4px;" onclick="window.DTNotifications.retryMessage(6, this)">
                                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.5"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
@@ -3022,10 +3050,10 @@ window.showToast = window.showToast || function(msg, type) {
                                         </td>
                                         <td style="font-size:0.78rem; color:#64748B;">
                                             <strong>1</strong> tries
-                                                                                            <div style="font-size:0.7rem; color:#94A3B8;">(Last: 18:15)</div>
+                                                                                            <div style="font-size:0.7rem; color:#94A3B8;">(Last: 20:00)</div>
                                                                                     </td>
                                         <td style="font-size:0.78rem; color:#64748B;">
-                                            05 Dec 15:15                                        </td>
+                                            05 Dec 17:00                                        </td>
                                         <td style="text-align:right;">
                                             <button type="button" class="dt-btn dt-btn-gold dt-btn-sm" style="display:inline-flex; align-items:center; gap:4px;" onclick="window.DTNotifications.retryMessage(5, this)">
                                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.5"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>

@@ -2403,12 +2403,39 @@
     </div>
 </div>
 
+<meta name="csrf-token" content="bbb4a5daa75fe28c429467ea18ff65f92ae826fe93125b6239516b5856c15bf6" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '0c1438050a559a5f6431ac93a64ae8ca20739aff106ad46c9e5fbce935fb8665';
+window.DT_ADMIN_CSRF_TOKEN = 'bbb4a5daa75fe28c429467ea18ff65f92ae826fe93125b6239516b5856c15bf6';
+window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
+
+// Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
+(function () {
+    var origFetch = window.fetch;
+    if (!origFetch || origFetch.__dtCsrfPatched || origFetch.__dtBridgePatched) return;
+    var wrapped = function (input, init) {
+        var isReq = typeof Request !== 'undefined' && input instanceof Request;
+        var urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+        var method = String((init && init.method) || (isReq && input.method) || 'GET').toUpperCase();
+        if (urlStr.indexOf('/api/') !== -1 && method !== 'GET' && method !== 'HEAD') {
+            var nextInit = Object.assign({}, init || {});
+            var headers = new Headers(nextInit.headers || (isReq ? input.headers : {}));
+            var tk = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+            if (!headers.has('X-CSRF-Token') && tk) {
+                headers.set('X-CSRF-Token', tk);
+            }
+            nextInit.headers = headers;
+            if (!nextInit.credentials) nextInit.credentials = 'same-origin';
+            return origFetch.call(this, input, nextInit);
+        }
+        return origFetch.call(this, input, init);
+    };
+    wrapped.__dtCsrfPatched = true;
+    window.fetch = wrapped;
+})();
 
 // Universal CSRF-protected admin API fetch utility
 window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
-    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || '';
+    const csrfToken = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || '';
     const headers = new Headers(options.headers || {});
     if (csrfToken) {
         headers.set('X-CSRF-Token', csrfToken);
@@ -2416,6 +2443,7 @@ window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
     if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
         headers.set('Content-Type', 'application/x-www-form-urlencoded');
     }
+    if (!options.credentials) options = { ...options, credentials: 'same-origin' };
     return fetch(url, { ...options, headers });
 };
 
@@ -2983,7 +3011,7 @@ window.showToast = window.showToast || function(msg, type) {
                                     <td>
                                         <div style="font-weight:700; color:#181512;">Vikram Joshi</div>
                                         <div style="font-size:11px; color:#64748B; margin-top:2px;">
-                                            Pune, MH &bull; 03 Dec 2026, 07:16 PM                                        </div>
+                                            Pune, MH &bull; 03 Dec 2026, 09:01 PM                                        </div>
                                     </td>
                                     <td>
                                         <div style="font-weight:600; color:#1F2937; font-size:12.5px;">
@@ -3041,7 +3069,7 @@ window.showToast = window.showToast || function(msg, type) {
                                     <td>
                                         <div style="font-weight:700; color:#181512;">Spam Bot 99</div>
                                         <div style="font-size:11px; color:#64748B; margin-top:2px;">
-                                            Unknown &bull; 30 Nov 2026, 07:16 PM                                        </div>
+                                            Unknown &bull; 30 Nov 2026, 09:01 PM                                        </div>
                                     </td>
                                     <td>
                                         <div style="font-weight:600; color:#1F2937; font-size:12.5px;">
