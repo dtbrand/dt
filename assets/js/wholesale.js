@@ -98,7 +98,7 @@
 
         function checkWholesalerSecurity() {
             var gateModal = document.getElementById('wsRoleGateModal');
-            if (window.b2bRoleMismatch || !window.b2bUser || !window.b2bUser.id) {
+            if (window.b2bRoleMismatch || !window.b2bUser || (Number(window.b2bUser.id || 0) <= 0 && !window.b2bUser.email)) {
                 try { localStorage.removeItem('dtbrands_user'); } catch(e) {}
                 if (gateModal) gateModal.classList.add('active');
                 return false;
@@ -2928,11 +2928,8 @@
         /* ── Wholesaler Logout ── */
         window.handleWholesalerLogout = function() {
             var doLogout = function() {
-                try {
-                    fetch('/api/auth.php?action=logout', { method: 'POST', credentials: 'same-origin', headers: dtJsonHeaders(), body: JSON.stringify({ csrf_token: dtGetCsrfToken() }) }).catch(function(){});
-                } catch(e) {}
-                localStorage.removeItem('dtbrands_user');
-                window.location.href = '/account.php';
+                try { localStorage.removeItem('dtbrands_user'); } catch(e) {}
+                window.location.href = '/logout.php?redirect=' + encodeURIComponent('/account.php?tab=login&logged_out=1');
             };
             if (typeof window.dtShowConfirmModal === 'function') {
                 window.dtShowConfirmModal('Are you sure you want to log out of the Wholesaler Portal?', doLogout, { title: 'Confirm Logout', okText: 'Log Out' });

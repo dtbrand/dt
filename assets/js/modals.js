@@ -489,16 +489,26 @@
 
         fetch('/api/auth.php?action=login', {
             method: 'POST',
+            credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ phone: id, password: pass })
+            body: JSON.stringify({ identity: id, phone: id, password: pass })
         })
             .then(function (r) { return r.json(); })
             .then(function (res) {
-                if (res.success) {
+                if (res.success && res.user) {
                     localStorage.setItem('dtbrands_user', JSON.stringify(res.user));
                     window.showToast('Welcome back, ' + res.user.name + '!', 'success');
                     window.closeAuthModal();
-                    setTimeout(function () { window.location.reload(); }, 600);
+                    var uType = String(res.user.type || '').toLowerCase();
+                    if (uType === 'wholesale' || uType === 'wholesaler') {
+                        window.location.href = '/wholesale.php';
+                    } else if (uType === 'retailer') {
+                        window.location.href = '/retailer.php';
+                    } else if (uType === 'reseller') {
+                        window.location.href = '/reseller.php';
+                    } else {
+                        setTimeout(function () { window.location.reload(); }, 450);
+                    }
                 } else {
                     window.showToast(res.message || 'Invalid login details', 'error');
                 }
@@ -538,16 +548,12 @@
 
         fetch('/api/auth.php?action=register', {
             method: 'POST',
+            credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
         })
             .then(function (r) { return r.json(); })
             .then(function (res) {
-                /* A trade application is accepted but not signed in until an admin
-                   approves it, so there is no res.user to store. Without this
-                   branch the line below wrote the string "undefined" into
-                   localStorage and the header rendered a logged-in shell for an
-                   account that cannot log in. */
                 if (res.success && res.pending_approval) {
                     window.closeAuthModal();
                     window.showToast(res.message || 'Trade account application received — we will confirm on WhatsApp.', 'success');
@@ -557,7 +563,16 @@
                     localStorage.setItem('dtbrands_user', JSON.stringify(res.user));
                     window.showToast('Account created successfully!', 'success');
                     window.closeAuthModal();
-                    setTimeout(function () { window.location.reload(); }, 600);
+                    var rType = String(res.user.type || '').toLowerCase();
+                    if (rType === 'wholesale' || rType === 'wholesaler') {
+                        window.location.href = '/wholesale.php';
+                    } else if (rType === 'retailer') {
+                        window.location.href = '/retailer.php';
+                    } else if (rType === 'reseller') {
+                        window.location.href = '/reseller.php';
+                    } else {
+                        setTimeout(function () { window.location.reload(); }, 450);
+                    }
                 } else {
                     window.showToast(res.message || 'Registration failed', 'error');
                 }

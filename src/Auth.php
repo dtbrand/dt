@@ -231,7 +231,7 @@ class Auth
         require_once __DIR__ . '/RateLimiter.php';
         $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
         $rateKey = $ip . ':' . strtolower($identity);
-        $rateCheck = \RateLimiter::check('login', $rateKey, 5, 15);
+        $rateCheck = \RateLimiter::check('login', $rateKey, 10, 5);
         if (!$rateCheck['allowed']) {
             return [
                 'success' => false,
@@ -1087,17 +1087,28 @@ class Auth
             return ['success' => false, 'message' => 'Phone or email is required.'];
         }
 
-        $token = bin2hex(random_bytes(16));
+        $digits = preg_replace('/[^\d]/', '', $identity);
+        $last10 = strlen($digits) >= 10 ? substr($digits, -10) : $digits;
+        $code = (string)random_int(100000, 999999);
         $pdo = Database::getConnection();
 
         if ($pdo !== null && !Database::isMockMode()) {
             try {
-                $stmt = $pdo->prepare("
-                    UPDATE customers 
-                    SET reset_token = ?, reset_expires = DATE_ADD(NOW(), INTERVAL 1 HOUR)
-                    WHERE phone = ? OR email = ?
-                ");
-                $stmt->execute([$token, $identity, $identity]);
+                if ($last10 !== '' && strpos($identity, '@') === false) {
+                    $stmt = $pdo->prepare("
+                        UPDATE customers 
+                        SET reset_token = ?, reset_expires = DATE_ADD(NOW(), INTERVAL 15 MINUTE)
+                        WHERE phone = ? OR phone LIKE ?
+                    ");
+                    $stmt->execute([$code, $identity, '%' . $last10]);
+                } else {
+                    $stmt = $pdo->prepare("
+                        UPDATE customers 
+                        SET reset_token = ?, reset_expires = DATE_ADD(NOW(), INTERVAL 15 MINUTE)
+                        WHERE phone = ? OR LOWER(email) = LOWER(?)
+                    ");
+                    $stmt->execute([$code, $identity, $identity]);
+                }
 
                 // Do NOT return the raw token in the response — it would let anyone
                 // reset any account's password. The token is stored for delivery via
@@ -1124,13 +1135,14 @@ class Auth
     }
 
     /**
-     * Reset Password using Token
+     * Reset Password using Token or 6-Digit Code
      */
-    public static function resetPassword(string $token, string $newPassword): array
+    public static function resetPassword(string $token, string $newPassword, string $identity = ''): array
     {
         $token = trim($token);
+        $identity = trim($identity);
         if (empty($token)) {
-            return ['success' => false, 'message' => 'Invalid reset token.'];
+            return ['success' => false, 'message' => 'Invalid reset code or token.'];
         }
         
         if (strlen($newPassword) < 6) {
@@ -1140,13 +1152,32 @@ class Auth
         $pdo = Database::getConnection();
         if ($pdo !== null && !Database::isMockMode()) {
             try {
-                // Find user with valid token
-                $stmt = $pdo->prepare("
-                    SELECT id FROM customers 
-                    WHERE reset_token = ? AND reset_expires > NOW()
-                    LIMIT 1
-                ");
-                $stmt->execute([$token]);
+                if ($identity !== '') {
+                    $digits = preg_replace('/[^\d]/', '', $identity);
+                    $last10 = strlen($digits) >= 10 ? substr($digits, -10) : $digits;
+                    if ($last10 !== '' && strpos($identity, '@') === false) {
+                        $stmt = $pdo->prepare("
+                            SELECT id FROM customers 
+                            WHERE (phone = ? OR phone LIKE ?) AND reset_token = ? AND reset_expires > NOW()
+                            LIMIT 1
+                        ");
+                        $stmt->execute([$identity, '%' . $last10, $token]);
+                    } else {
+                        $stmt = $pdo->prepare("
+                            SELECT id FROM customers 
+                            WHERE (phone = ? OR LOWER(email) = LOWER(?)) AND reset_token = ? AND reset_expires > NOW()
+                            LIMIT 1
+                        ");
+                        $stmt->execute([$identity, $identity, $token]);
+                    }
+                } else {
+                    $stmt = $pdo->prepare("
+                        SELECT id FROM customers 
+                        WHERE reset_token = ? AND reset_expires > NOW()
+                        LIMIT 1
+                    ");
+                    $stmt->execute([$token]);
+                }
                 $user = $stmt->fetch(\PDO::FETCH_ASSOC);
 
                 if (!$user) {

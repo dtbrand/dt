@@ -8,6 +8,7 @@ import { routeApiRequest } from './lib/api-handlers.js';
 import { getStorageStatus, readCloudObject, sendTransactionalEmail } from './lib/storage.js';
 import {
     ADMIN_COOKIE,
+    SESSION_COOKIE,
     SID_COOKIE,
     buildCookieHeader,
     checkRateLimit,
@@ -17,6 +18,7 @@ import {
     getSessionContext,
     getSigningSecret,
     jsonResponse,
+    normalizePhone10,
     normalizeProduct,
     readRequestBody,
     signToken,
@@ -321,6 +323,126 @@ async function handleAdminRoutes(request, url, env, session) {
     });
 }
 
+async function buildB2bHydrationScript(env, session, templateName, savedAddresses) {
+    const portalMap = {
+        'wholesale.html': { allowed: ['wholesale', 'wholesaler'], defaultTier: 'Wholesale Gold Partner', defaultType: 'wholesale' },
+        'retailer.html': { allowed: ['retailer', 'retail'], defaultTier: 'Verified Retailer (Tier 1)', defaultType: 'retailer' },
+        'reseller.html': { allowed: ['reseller'], defaultTier: 'Verified Reseller Partner', defaultType: 'reseller' },
+    };
+    const cfg = portalMap[templateName];
+    if (!cfg) return '';
+
+    const rawType = String(session.user?.type || '').trim().toLowerCase();
+    const isAllowed = Boolean(session.isAdmin || (session.user && cfg.allowed.includes(rawType)));
+    const roleMismatch = Boolean(!session.isAdmin && session.user && !cfg.allowed.includes(rawType));
+
+    let b2bUser = null;
+    let b2bOrders = [];
+    let b2bKpis = {
+        total_orders: 0,
+        lifetime_spend: 0,
+        pending_orders: 0,
+        credit_limit: 0,
+        outstanding_balance: 0,
+        available_balance: 0,
+        total_coins: 0,
+        total_units: 0,
+        tier: cfg.defaultTier,
+        gauge_percent: 0,
+        gauge_offset: 364.4,
+    };
+
+    if (isAllowed && (session.user || session.admin)) {
+        const defAddr = savedAddresses.find((a) => Number(a.is_default) === 1) || savedAddresses[0] || null;
+        if (session.user) {
+            const phone10 = normalizePhone10(session.user.phone);
+            const ordRes = await env.DB.prepare(
+                "SELECT * FROM orders WHERE customer_id = ? OR (customer_phone != '' AND customer_phone LIKE ?) ORDER BY id DESC LIMIT 50"
+            )
+                .bind(session.user.id, `%${phone10 || '___'}`)
+                .all()
+                .catch(() => ({ results: [] }));
+            b2bOrders = ordRes.results || [];
+            let spend = 0;
+            let pending = 0;
+            let units = 0;
+            for (const o of b2bOrders) {
+                spend += Number(o.total_amount || 0);
+                const st = String(o.fulfillment_status || o.status || '').toLowerCase();
+                if (['pending', 'processing', 'unfulfilled', 'in_transit', 'dispatched', 'shipped'].includes(st)) {
+                    pending += 1;
+                }
+                units += Number(o.items_count || 1);
+            }
+            const creditLimit = Number(session.user.credit_limit || 0);
+            const outstandingBalance = Number(session.user.outstanding_balance || 0);
+            b2bUser = {
+                id: session.user.id,
+                type: session.user.type || cfg.defaultType,
+                name: session.user.name,
+                email: session.user.email || '',
+                phone: session.user.phone || '',
+                rawPhone: phone10,
+                companyName: session.user.business_name || session.user.name,
+                company_name: session.user.business_name || session.user.name,
+                business_name: session.user.business_name || session.user.name,
+                gst_number: session.user.gstin || '',
+                gstin: session.user.gstin || '',
+                pan: session.user.pan || '',
+                address: defAddr?.address_line1 || '',
+                address_line1: defAddr?.address_line1 || '',
+                city: session.user.city || defAddr?.city || 'Surat',
+                state: session.user.state || defAddr?.state || 'Gujarat',
+                pincode: defAddr?.pincode || '395002',
+                shipping_same_as_billing: true,
+                tier: session.user.tier || cfg.defaultTier,
+                credit_limit: creditLimit,
+                outstanding_balance: outstandingBalance,
+                commission_rate: 15,
+            };
+            const roundedSpend = Math.round(spend * 100) / 100;
+            b2bKpis = {
+                ...b2bKpis,
+                total_orders: b2bOrders.length,
+                lifetime_spend: roundedSpend,
+                pending_orders: pending,
+                credit_limit: creditLimit,
+                outstanding_balance: outstandingBalance,
+                available_balance: Math.max(0, creditLimit - outstandingBalance),
+                total_coins: Math.floor(roundedSpend / 100),
+                total_units: units,
+                tier: b2bUser.tier,
+                gauge_percent: Math.min(100, Math.round((roundedSpend / 500000) * 100)),
+            };
+        } else if (session.isAdmin && session.admin) {
+            b2bUser = {
+                id: 0,
+                type: cfg.defaultType,
+                name: session.admin.name || 'DT Admin Preview',
+                email: session.admin.email || '',
+                phone: '7046363528',
+                rawPhone: '7046363528',
+                companyName: "DT Brand's & Jai Hanuman Tex",
+                company_name: "DT Brand's & Jai Hanuman Tex",
+                business_name: "DT Brand's & Jai Hanuman Tex",
+                gstin: '',
+                city: 'Surat',
+                state: 'Gujarat',
+                pincode: '395002',
+                tier: cfg.defaultTier,
+                commission_rate: 15,
+            };
+        }
+    }
+
+    return `<script>
+window.b2bOrders = ${JSON.stringify(b2bOrders)};
+window.b2bUser = ${JSON.stringify(b2bUser)};
+window.b2bKpis = ${JSON.stringify(b2bKpis)};
+window.b2bRoleMismatch = ${JSON.stringify(roleMismatch)};
+</script>`;
+}
+
 async function servePageTemplate(url, env, session, templateName) {
     const assetReq = new Request(new URL(`/_pages/${templateName}`, url.origin), {
         method: 'GET',
@@ -333,10 +455,19 @@ async function servePageTemplate(url, env, session, templateName) {
 
     let html = rewriteOriginUrls(await assetRes.text(), url);
 
-    const [prodRes, catRes] = await Promise.all([
+    const addrPromise = session.user
+        ? env.DB.prepare('SELECT * FROM addresses WHERE customer_id = ? ORDER BY is_default DESC, id DESC')
+              .bind(session.user.id)
+              .all()
+              .catch(() => ({ results: [] }))
+        : Promise.resolve({ results: [] });
+
+    const [prodRes, catRes, addrRes] = await Promise.all([
         env.DB.prepare("SELECT * FROM products WHERE status != 'draft' ORDER BY id ASC").all(),
         env.DB.prepare("SELECT * FROM categories WHERE status = 'active' ORDER BY display_order ASC").all(),
+        addrPromise,
     ]);
+    const savedAddresses = addrRes.results || [];
     const products = (prodRes.results || []).map((r) => normalizeProduct(r, session.userRole));
     const categories = (catRes.results || []).map((c) => ({
         id: Number(c.id),
@@ -349,11 +480,21 @@ async function servePageTemplate(url, env, session, templateName) {
 
     const secret = await getSigningSecret(env);
     const csrfToken = await signToken({ sid: session.sid, exp: Date.now() + 86400000 }, secret);
-    const userPayload = session.user ? { id: session.user.id, name: session.user.name, type: session.userRole } : null;
+    const userPayload = session.user ? { ...session.user, role: session.userRole } : null;
 
     const hydrationScript = `<script>
 window.DT_CSRF_TOKEN = ${JSON.stringify(csrfToken)};
 window.DT_CURRENT_USER = ${JSON.stringify(userPayload)};
+window.DT_LOGGED_USER = ${JSON.stringify(userPayload)};
+window.DT_CUSTOMER_PROFILE = ${JSON.stringify(userPayload)};
+window.DT_SAVED_ADDRESSES = ${JSON.stringify(savedAddresses)};
+try {
+    if (window.DT_CURRENT_USER) {
+        localStorage.setItem('dtbrands_user', JSON.stringify(window.DT_CURRENT_USER));
+    } else {
+        localStorage.removeItem('dtbrands_user');
+    }
+} catch (e) {}
 window.shopProductsData = ${JSON.stringify(products)};
 window.allProducts = window.shopProductsData;
 window.products = window.allProducts;
@@ -363,6 +504,28 @@ window.allCategories = ${JSON.stringify(categories)};
 
     if (html.toLowerCase().includes('</head>')) {
         html = injectBeforeFirstTag(html, '</head>', hydrationScript);
+    }
+
+    // Replace static exported Shared/checkout.php nulls so checkout never wipes head hydration
+    html = html
+        .replaceAll('window.DT_LOGGED_USER = null;', `window.DT_LOGGED_USER = ${JSON.stringify(userPayload)};`)
+        .replaceAll('window.DT_CUSTOMER_PROFILE = null;', `window.DT_CUSTOMER_PROFILE = ${JSON.stringify(userPayload)};`)
+        .replaceAll('window.DT_SAVED_ADDRESSES = [];', `window.DT_SAVED_ADDRESSES = ${JSON.stringify(savedAddresses)};`);
+
+    // Inject live D1 B2B portal data immediately before portal JS controllers load
+    const b2bScript = await buildB2bHydrationScript(env, session, templateName, savedAddresses);
+    if (b2bScript) {
+        const b2bScriptMarker =
+            templateName === 'wholesale.html'
+                ? '<script src="/assets/js/wholesale.js'
+                : templateName === 'retailer.html'
+                  ? '<script src="/assets/js/retailer.js'
+                  : '<script src="/assets/js/reseller.js';
+        if (html.includes(b2bScriptMarker)) {
+            html = injectBeforeFirstTag(html, b2bScriptMarker, b2bScript);
+        } else if (html.toLowerCase().includes('</body>')) {
+            html = injectBeforeFirstTag(html, '</body>', b2bScript);
+        }
     }
 
     const headers = new Headers(assetRes.headers);
@@ -542,6 +705,24 @@ export default {
             // 5. Complete REST & Legacy API Mapping (/api & /api/*)
             if (path === '/api' || path.startsWith('/api/')) {
                 return routeApiRequest(request, url, env, session);
+            }
+
+            // 5.5 Clean Server-Side Logout Route (/logout, /logout.php)
+            if (path === '/logout' || path === '/logout.php') {
+                const reqType = String(url.searchParams.get('type') || '').toLowerCase();
+                let redirectTo = String(url.searchParams.get('redirect') || '').trim();
+                if (!redirectTo || !redirectTo.startsWith('/') || redirectTo.startsWith('//')) {
+                    redirectTo =
+                        reqType === 'admin'
+                            ? '/admin/login.php?logged_out=1'
+                            : '/account.php?tab=login&logged_out=1';
+                }
+                const logoutHeaders = new Headers({ location: redirectTo, 'cache-control': 'no-store' });
+                logoutHeaders.append('set-cookie', buildCookieHeader(SESSION_COOKIE, '', 0, true));
+                if (reqType === 'admin' || reqType === 'all') {
+                    logoutHeaders.append('set-cookie', buildCookieHeader(ADMIN_COOKIE, '', 0, true));
+                }
+                return new Response(null, { status: 302, headers: logoutHeaders });
             }
 
             // 6. Real Enterprise Admin Panel (/admin/*, /admin.php, /adminlogin.php)

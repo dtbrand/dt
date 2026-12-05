@@ -1383,6 +1383,23 @@ $currentSubParam = $_GET['subcategory'] ?? ($_GET['sub'] ?? '');
         var tierEl = document.getElementById('homeMenuUserTier');
         var badgeEl = document.getElementById('homeMenuTierBadge');
         var avatarWrap = document.querySelector('.home-menu-user-avatar-wrap');
+        var deskLabel = document.getElementById('dtAccountLabel');
+        var deskLogin = document.getElementById('dtDropLogin');
+        var deskLogout = document.getElementById('dtDropLogout');
+        var deskDivider = document.getElementById('dtDropDivider');
+        if (deskLabel) {
+            if (userObj) {
+                deskLabel.textContent = String(userObj.name || 'Member').split(' ')[0];
+                if (deskLogin) deskLogin.style.display = 'none';
+                if (deskDivider) deskDivider.style.display = 'block';
+                if (deskLogout) deskLogout.style.display = 'flex';
+            } else {
+                deskLabel.textContent = 'Account';
+                if (deskLogin) deskLogin.style.display = 'flex';
+                if (deskDivider) deskDivider.style.display = 'none';
+                if (deskLogout) deskLogout.style.display = 'none';
+            }
+        }
         if (userObj && nameEl) {
             var uName = userObj.name || userObj.full_name || 'VIP Member';
             nameEl.textContent = uName;

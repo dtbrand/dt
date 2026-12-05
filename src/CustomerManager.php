@@ -312,11 +312,19 @@ class CustomerManager
 
             $fields = [];
             $params = [];
-            foreach (['name', 'phone', 'email', 'gstin', 'pan', 'type', 'tier', 'city', 'state', 'credit_limit', 'outstanding_balance', 'commission_rate', 'status'] as $f) {
+            foreach (['name', 'business_name', 'phone', 'email', 'gstin', 'pan', 'type', 'tier', 'city', 'state', 'credit_limit', 'outstanding_balance', 'commission_rate', 'status'] as $f) {
                 if (isset($data[$f])) {
                     $fields[] = "`{$f}` = ?";
                     $params[] = $data[$f];
                 }
+            }
+            $suppliedPw = trim((string)($data['new_password'] ?? ($data['password'] ?? '')));
+            if ($suppliedPw !== '') {
+                if (strlen($suppliedPw) < 6) {
+                    return ['success' => false, 'message' => 'Portal password must be at least 6 characters.'];
+                }
+                $fields[] = "`password_hash` = ?";
+                $params[] = password_hash($suppliedPw, PASSWORD_BCRYPT);
             }
             if (empty($fields)) {
                 return ['success' => false, 'message' => 'There was nothing to update.'];
@@ -336,6 +344,27 @@ class CustomerManager
                 }
             }
             return ['success' => true, 'id' => $id, 'message' => 'Customer updated successfully!'];
+        } catch (\Exception $e) {
+            return ['success' => false, 'message' => $e->getMessage()];
+        }
+    }
+
+    public static function setPassword(int $id, string $newPassword): array
+    {
+        if ($id <= 0) return ['success' => false, 'message' => 'Customer ID required.'];
+        $pw = trim($newPassword);
+        if (strlen($pw) < 6) {
+            return ['success' => false, 'message' => 'Portal password must be at least 6 characters.'];
+        }
+        $pdo = Database::getConnection();
+        if ($pdo === null || Database::isMockMode()) {
+            return ['success' => false, 'message' => 'Database unavailable.'];
+        }
+        try {
+            $hash = password_hash($pw, PASSWORD_BCRYPT);
+            $stmt = $pdo->prepare("UPDATE customers SET password_hash = ? WHERE id = ?");
+            $stmt->execute([$hash, $id]);
+            return ['success' => true, 'id' => $id, 'message' => 'Customer portal password updated successfully.'];
         } catch (\Exception $e) {
             return ['success' => false, 'message' => $e->getMessage()];
         }

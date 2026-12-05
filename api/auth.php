@@ -222,6 +222,18 @@ try {
         exit;
     }
 
+    if ($action === 'reset_password') {
+        $identity = trim($data['identity'] ?? ($data['phone'] ?? ($data['email'] ?? '')));
+        $code = trim($data['code'] ?? ($data['token'] ?? ''));
+        $newPw = (string)($data['new_password'] ?? ($data['password'] ?? ''));
+        $res = Auth::resetPassword($code, $newPw, $identity);
+        if (!$res['success']) {
+            http_response_code(400);
+        }
+        echo json_encode($res, JSON_PRETTY_PRINT);
+        exit;
+    }
+
     if ($action === 'admin_login') {
         $email = trim($data['email'] ?? ($data['username'] ?? ($data['phone'] ?? ($data['identity'] ?? ''))));
         $password = $data['password'] ?? '';

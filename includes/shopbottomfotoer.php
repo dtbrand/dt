@@ -1334,14 +1334,21 @@ input[type=range].mf-range::-moz-range-thumb {
     var adviceItem   = document.getElementById('moreAdviceAction');
 
     function syncMobileMoreAccountState() {
-        var userRaw = localStorage.getItem('dtbrands_user');
+        var user = (window.DT_CURRENT_USER && window.DT_CURRENT_USER.id) ? window.DT_CURRENT_USER : null;
+        if (!user) {
+            try {
+                var userRaw = localStorage.getItem('dtbrands_user');
+                if (userRaw) user = JSON.parse(userRaw);
+            } catch(e) { user = null; }
+        }
         var accountLabel = document.getElementById('moreAccountLabel');
         var accountSub = document.getElementById('moreAccountSub');
 
-        if (userRaw) {
-            var user = JSON.parse(userRaw);
+        if (user) {
+            var rLabel = user.role || user.type || 'Customer';
+            rLabel = String(rLabel).charAt(0).toUpperCase() + String(rLabel).slice(1);
             if (accountLabel) accountLabel.textContent = `${user.name || 'My Account'}`;
-            if (accountSub) accountSub.textContent = `Role: ${user.role || 'Retailer'} • View Profile & Orders`;
+            if (accountSub) accountSub.textContent = `Role: ${rLabel} • View Profile & Orders`;
 
             if (accountItem) accountItem.style.display = 'flex';
             if (logoutItem) logoutItem.style.display = 'flex';
@@ -1362,10 +1369,8 @@ input[type=range].mf-range::-moz-range-thumb {
     if (accountItem) accountItem.addEventListener('click', function(){ closeMore(); window.location.href='/account.php'; });
     if (logoutItem) logoutItem.addEventListener('click', function(){ 
         closeMore(); 
-        localStorage.removeItem('dtbrands_user');
-        if (typeof window.showToast==='function') window.showToast('You have been logged out.');
-        syncMobileMoreAccountState();
-        if (typeof window.syncHeaderAccountState === 'function') window.syncHeaderAccountState();
+        try { localStorage.removeItem('dtbrands_user'); } catch(e) {}
+        window.location.href = '/logout.php?redirect=' + encodeURIComponent('/account.php?tab=login&logged_out=1');
     });
     if (loginItem) loginItem.addEventListener('click', function(){ closeMore(); window.location.href='/account.php?tab=login'; });
     if (registerItem) registerItem.addEventListener('click', function(){ closeMore(); window.location.href='/account.php?tab=register'; });

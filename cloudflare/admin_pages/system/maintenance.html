@@ -2394,7 +2394,7 @@
 </div>
 
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '861c6f1bd2f4a92e0ad18d10e87f38b1';
+window.DT_ADMIN_CSRF_TOKEN = '6289d6e78c7a99fbd5bbd28b8511ca1e';
 
 // Universal CSRF-protected admin API fetch utility
 window.dtAdminFetch = window.dtAdminFetch || async function(url, options = {}) {
@@ -3108,7 +3108,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     action: 'maintenance_toggle',
                     enable: pendingMaintenanceEnable ? 1 : 0,
                     password: pwd,
-                    _csrf: '861c6f1bd2f4a92e0ad18d10e87f38b1'
+                    _csrf: '6289d6e78c7a99fbd5bbd28b8511ca1e'
                 });
                 sysToast(data.message || 'Done.', data.success ? 'success' : 'error');
                 if (data.success) setTimeout(() => location.reload(), 1400);
@@ -3124,7 +3124,7 @@ async function saveMaintConfig() {
         maintenance_message:  document.getElementById('maintMessage').value,
         maintenance_eta:      document.getElementById('maintEta').value,
         maintenance_bypass:   document.getElementById('maintBypassIps').value,
-        _csrf: '861c6f1bd2f4a92e0ad18d10e87f38b1'
+        _csrf: '6289d6e78c7a99fbd5bbd28b8511ca1e'
     });
     sysToast(data.message || 'Saved.', data.success ? 'success' : 'error');
 }

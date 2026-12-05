@@ -1795,20 +1795,23 @@
             params.append('identity', input);
             params.append('password', pass);
 
-            fetch('/api/auth/index.php', {
+            fetch('/api/auth.php', {
                 method: 'POST',
+                credentials: 'same-origin',
                 body: params
             })
             .then(function(res) { return res.json(); })
             .then(function(data) {
                 if (data.success && data.user) {
                     var u = data.user;
-                    var roleName = u.type === 'wholesale' ? 'Wholesaler' : (u.type === 'reseller' ? 'Reseller' : 'Retailer');
+                    var uType = String(u.type || 'customer').toLowerCase();
+                    var roleName = uType === 'wholesale' ? 'Wholesaler' : (uType === 'reseller' ? 'Reseller' : (uType === 'retailer' ? 'Retailer' : 'Customer'));
                     var userData = {
                         id: u.id,
                         name: u.name,
                         phone: u.phone,
-                        email: u.email || 'member@dtbrands.com',
+                        email: u.email || '',
+                        type: uType,
                         role: roleName,
                         tier: u.tier || 'Standard',
                         credit_limit: u.credit_limit || 0,
@@ -1819,23 +1822,11 @@
                     localStorage.setItem('dtbrands_user', JSON.stringify(userData));
                     checkUserAuth();
                 } else {
-                    showAuthNotice(data.message || 'Login failed.', false);
+                    showAuthNotice(data.message || 'Login failed. Please check your credentials.', false);
                 }
             })
             .catch(function(_err) {
-                var name = input.includes('@') ? input.split('@')[0] : 'Luxury Member';
-                name = name.charAt(0).toUpperCase() + name.slice(1);
-                var userData = {
-                    name: name,
-                    phone: input.includes('@') ? '+91 98765 43210' : '+91 ' + input,
-                    email: input.includes('@') ? input : 'member@dtbrands.com',
-                    role: 'Retailer',
-                    country: 'India',
-                    state: 'Gujarat',
-                    city: 'Surat'
-                };
-                localStorage.setItem('dtbrands_user', JSON.stringify(userData));
-                checkUserAuth();
+                showAuthNotice('Unable to reach the authentication server. Please try again.', false);
             });
         };
 
@@ -1844,10 +1835,14 @@
             var phone = document.getElementById('regPhone').value.trim();
             var city = document.getElementById('regCity').value.trim();
             var passEl = document.getElementById('regPass');
-            var pass = passEl ? passEl.value.trim() : '123456';
+            var pass = passEl ? passEl.value.trim() : '';
 
             if (!name) {
                 showAuthNotice('Please enter your Full Name.', false);
+                return;
+            }
+            if (pass.length < 6) {
+                showAuthNotice('Password must be at least 6 characters.', false);
                 return;
             }
 
@@ -1858,38 +1853,42 @@
                 return;
             }
 
-            var typeCode = selectedRole === 'Wholesaler' ? 'wholesale' : (selectedRole === 'Reseller' ? 'reseller' : 'retail');
+            var typeCode = selectedRole === 'Wholesaler' ? 'wholesale' : (selectedRole === 'Reseller' ? 'reseller' : (selectedRole === 'Retailer' ? 'retailer' : 'customer'));
             var fullPhone = selectedCountry.dial + ' ' + phone;
 
             var params = new URLSearchParams();
             params.append('action', 'register');
             params.append('name', name);
             params.append('phone', fullPhone);
-            params.append('email', phone + '@dtbrands.in');
             params.append('password', pass);
             params.append('type', typeCode);
             params.append('city', city || 'Surat');
             params.append('state', selectedState);
 
-            fetch('/api/auth/index.php', {
+            fetch('/api/auth.php', {
                 method: 'POST',
+                credentials: 'same-origin',
                 body: params
             })
             .then(function(res) { return res.json(); })
             .then(function(data) {
                 if (data.success && data.user) {
                     var u = data.user;
+                    var sType = String(u.type || typeCode).toLowerCase();
+                    var sRole = sType === 'wholesale' ? 'Wholesaler' : (sType === 'reseller' ? 'Reseller' : (sType === 'retailer' ? 'Retailer' : 'Customer'));
                     var userData = {
                         id: u.id,
                         name: u.name,
                         phone: u.phone,
+                        email: u.email || '',
                         rawPhone: phone,
-                        role: selectedRole,
+                        type: sType,
+                        role: sRole,
                         country: selectedCountry.name,
                         countryCode: selectedCountry.code,
                         dial: selectedCountry.dial,
-                        state: selectedState,
-                        city: city || 'Surat'
+                        state: u.state || selectedState,
+                        city: u.city || city || 'Surat'
                     };
                     localStorage.setItem('dtbrands_user', JSON.stringify(userData));
                     checkUserAuth();
@@ -1898,34 +1897,32 @@
                 }
             })
             .catch(function(_err) {
-                var userData = {
-                    name: name,
-                    phone: selectedCountry.dial + ' ' + phone,
-                    rawPhone: phone,
-                    role: selectedRole,
-                    country: selectedCountry.name,
-                    countryCode: selectedCountry.code,
-                    dial: selectedCountry.dial,
-                    state: selectedState,
-                    city: city || 'Surat'
-                };
-                localStorage.setItem('dtbrands_user', JSON.stringify(userData));
-                checkUserAuth();
+                showAuthNotice('Unable to reach the registration server. Please try again.', false);
             });
         };
 
         window.handleForgotSubmit = function() {
             var input = document.getElementById('forgotInput').value.trim();
-            if (!input) return;
-
-            var waUrl = `https://api.whatsapp.com/send?phone=917046363528&text=Hi%2C%20I%20need%20a%20password%20reset%20link%20for%20my%20DT Brand's%20account%20(${encodeURIComponent(input)})`;
-            window.open(waUrl, '_blank');
-            showAuthNotice('Password reset request initiated. Redirecting to WhatsApp Concierge.', true);
+            if (!input) {
+                showAuthNotice('Please enter your registered WhatsApp number or email.', false);
+                return;
+            }
+            var params = new URLSearchParams();
+            params.append('action', 'forgot_password');
+            params.append('identity', input);
+            fetch('/api/auth.php', { method: 'POST', credentials: 'same-origin', body: params })
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    showAuthNotice(data.message || 'Password reset instructions sent.', Boolean(data.success));
+                })
+                .catch(function() {
+                    showAuthNotice('Unable to send reset request right now.', false);
+                });
         };
 
         window.handleLogoutClick = function() {
             localStorage.removeItem('dtbrands_user');
-            window.location.href = '/shop.php';
+            window.location.href = '/logout.php?redirect=' + encodeURIComponent('/account.php?tab=login&logged_out=1');
         };
 
         /* Run on Page Load */

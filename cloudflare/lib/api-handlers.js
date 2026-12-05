@@ -656,6 +656,55 @@ async function handleProducts(request, url, env, session, path) {
     return jsonResponse({ success: true, count: list.length, products: list });
 }
 
+function normalizeCustomerType(raw) {
+    const t = String(raw || 'customer').trim().toLowerCase();
+    if (t === 'retail') return 'customer';
+    if (t === 'wholesaler') return 'wholesale';
+    if (['customer', 'wholesale', 'reseller', 'retailer'].includes(t)) return t;
+    return 'customer';
+}
+
+function formatAuthUser(row) {
+    const normType = normalizeCustomerType(row?.type);
+    return {
+        id: Number(row.id),
+        name: row.name || '',
+        business_name: row.business_name || '',
+        phone: row.phone || '',
+        email: row.email || '',
+        type: normType,
+        role: normType,
+        city: row.city || '',
+        state: row.state || '',
+        gstin: row.gstin || '',
+        pan: row.pan || '',
+        tier: row.tier || 'Standard',
+        credit_limit: Number(row.credit_limit || 0),
+        outstanding_balance: Number(row.outstanding_balance || 0),
+        status: row.status || 'active',
+    };
+}
+
+async function findCustomerByIdentity(env, identity) {
+    const clean = String(identity || '').trim();
+    if (!clean) return null;
+    const emailLower = clean.toLowerCase();
+    if (clean.includes('@')) {
+        return env.DB.prepare("SELECT * FROM customers WHERE email != '' AND LOWER(email) = ? LIMIT 1")
+            .bind(emailLower)
+            .first();
+    }
+    const phone10 = normalizePhone10(clean);
+    if (phone10.length >= 10) {
+        return env.DB.prepare('SELECT * FROM customers WHERE phone = ? OR phone LIKE ? LIMIT 1')
+            .bind(phone10, `%${phone10}`)
+            .first();
+    }
+    return env.DB.prepare("SELECT * FROM customers WHERE (phone != '' AND phone = ?) OR (email != '' AND LOWER(email) = ?) LIMIT 1")
+        .bind(clean, emailLower)
+        .first();
+}
+
 async function handleAuth(request, url, env, session) {
     const body = await readRequestBody(request);
     const action = String(url.searchParams.get('action') || body.action || 'session').trim();
@@ -781,68 +830,123 @@ async function handleAuth(request, url, env, session) {
         const email = String(body.email || '')
             .trim()
             .toLowerCase();
+        const businessName = String(body.business_name || '').trim();
+        const city = String(body.city || '').trim();
+        const state = String(body.state || '').trim();
+        const gstin = String(body.gstin || '').trim().toUpperCase();
+        const pan = String(body.pan || '').trim().toUpperCase();
         const password = String(body.password || '');
-        let reqType = String(body.type || 'customer')
-            .trim()
-            .toLowerCase();
-        if (!['customer', 'retail', 'wholesale', 'reseller', 'retailer'].includes(reqType)) reqType = 'customer';
-        if (reqType === 'retail') reqType = 'customer';
+        const reqType = normalizeCustomerType(body.type || 'customer');
+
         if (!name || phone.length < 10 || password.length < 6) {
             return jsonResponse(
-                { success: false, message: 'Name, valid 10-digit phone, and password (6+ chars) required.' },
+                { success: false, message: 'Full name, valid 10-digit WhatsApp number, and password (6+ chars) are required.' },
                 400
             );
         }
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return jsonResponse({ success: false, message: 'Please enter a valid email address.' }, 400);
+        }
+
         const existing = await env.DB.prepare(
-            "SELECT id FROM customers WHERE phone = ? OR (email != '' AND email = ?) LIMIT 1"
+            "SELECT * FROM customers WHERE (phone != '' AND phone = ?) OR (? != '' AND email != '' AND LOWER(email) = ?) LIMIT 1"
         )
-            .bind(phone, email)
+            .bind(phone, email, email)
             .first();
+
         if (existing) {
+            if (existing.password_hash) {
+                if (await verifyPassword(password, existing.password_hash)) {
+                    if (existing.status && existing.status !== 'active') {
+                        return jsonResponse(
+                            {
+                                success: false,
+                                message: `Your account is currently ${existing.status}. Please contact DT Brand's support on WhatsApp.`,
+                            },
+                            403
+                        );
+                    }
+                    await env.DB.prepare(
+                        "UPDATE customers SET city = COALESCE(NULLIF(?, ''), city), state = COALESCE(NULLIF(?, ''), state), business_name = COALESCE(NULLIF(?, ''), business_name) WHERE id = ?"
+                    )
+                        .bind(city, state, businessName, existing.id)
+                        .run()
+                        .catch(() => {});
+                    const fresh = await env.DB.prepare('SELECT * FROM customers WHERE id = ? LIMIT 1')
+                        .bind(existing.id)
+                        .first();
+                    const user = formatAuthUser(fresh || existing);
+                    const secret = await getSigningSecret(env);
+                    const token = await signToken({ uid: user.id, exp: Date.now() + 86400000 * 7 }, secret);
+                    return jsonResponse(
+                        {
+                            success: true,
+                            already_registered: true,
+                            user,
+                            message: "Welcome back! You have successfully signed in to your DT Brand's account.",
+                        },
+                        200,
+                        { 'set-cookie': buildCookieHeader(SESSION_COOKIE, token, 86400 * 7, true) }
+                    );
+                }
+                return jsonResponse(
+                    {
+                        success: false,
+                        already_registered: true,
+                        message:
+                            'An account with this phone or email already exists. Please sign in with your password, or use Forgot Password.',
+                    },
+                    409
+                );
+            }
+
+            // Activate passwordless account (e.g. guest checkout or admin stub)
+            const passwordHash = await hashPassword(password);
+            await env.DB.prepare(
+                "UPDATE customers SET name = COALESCE(NULLIF(?, ''), name), business_name = COALESCE(NULLIF(?, ''), business_name), email = COALESCE(NULLIF(?, ''), email), password_hash = ?, type = ?, status = 'active', city = COALESCE(NULLIF(?, ''), city), state = COALESCE(NULLIF(?, ''), state), gstin = COALESCE(NULLIF(?, ''), gstin), pan = COALESCE(NULLIF(?, ''), pan) WHERE id = ?"
+            )
+                .bind(name, businessName, email, passwordHash, reqType, city, state, gstin, pan, existing.id)
+                .run();
+            const activatedRow = await env.DB.prepare('SELECT * FROM customers WHERE id = ? LIMIT 1')
+                .bind(existing.id)
+                .first();
+            const user = formatAuthUser(activatedRow || existing);
+            const secret = await getSigningSecret(env);
+            const token = await signToken({ uid: user.id, exp: Date.now() + 86400000 * 7 }, secret);
             return jsonResponse(
-                { success: false, message: 'An account with this phone or email already exists.' },
-                400
+                {
+                    success: true,
+                    user,
+                    message: "Account activated and signed in cleanly! Welcome to DT Brand's.",
+                },
+                200,
+                { 'set-cookie': buildCookieHeader(SESSION_COOKIE, token, 86400 * 7, true) }
             );
         }
-        const isTrade = reqType === 'wholesale' || reqType === 'reseller' || reqType === 'retailer';
-        const status = isTrade ? 'pending' : 'active';
+
+        // Direct Approved Protocol: all 4 account tiers get immediate active access
         const passwordHash = await hashPassword(password);
         const ins = await env.DB.prepare(
-            'INSERT INTO customers (name, phone, email, password_hash, type, city, state, gstin, pan, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+            "INSERT INTO customers (name, business_name, phone, email, password_hash, type, city, state, gstin, pan, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')"
         )
-            .bind(
-                name,
-                phone,
-                email,
-                passwordHash,
-                reqType,
-                String(body.city || '').trim(),
-                String(body.state || '').trim(),
-                String(body.gstin || '').trim(),
-                String(body.pan || '').trim(),
-                status
-            )
+            .bind(name, businessName, phone, email, passwordHash, reqType, city, state, gstin, pan)
             .run();
+        const uid = Number(ins.meta?.last_row_id || 0);
+        const createdRow = await env.DB.prepare('SELECT * FROM customers WHERE id = ? LIMIT 1').bind(uid).first();
+        const user = formatAuthUser(
+            createdRow || { id: uid, name, business_name: businessName, phone, email, type: reqType, city, state, gstin, pan, status: 'active' }
+        );
         if (email) {
             await sendTransactionalEmail(env, {
                 to: email,
                 subject: `Welcome to DT Brand's — ${escapeHtml(name)}`,
-                html: `<p>Namaste ${escapeHtml(name)},</p><p>Your ${escapeHtml(isTrade ? reqType + ' application' : 'account')} has been registered with DT Brand's.</p>`,
+                html: `<p>Namaste ${escapeHtml(name)},</p><p>Your <strong>${escapeHtml(reqType.toUpperCase())}</strong> account is now active on DT Brand's &amp; Jai Hanuman Tex.</p>`,
                 eventType: 'customer_welcome',
             });
         }
-        if (isTrade) {
-            return jsonResponse({
-                success: true,
-                pending_approval: true,
-                message: 'Trade account application received — our team will verify and confirm on WhatsApp.',
-            });
-        }
-        const uid = Number(ins.meta?.last_row_id || 0);
-        const user = { id: uid, name, phone, email, type: reqType, city: '', state: '' };
         const secret = await getSigningSecret(env);
         const token = await signToken({ uid, exp: Date.now() + 86400000 * 7 }, secret);
-        return jsonResponse({ success: true, user, message: 'Account created successfully.' }, 201, {
+        return jsonResponse({ success: true, user, message: 'Account created and signed in successfully.' }, 201, {
             'set-cookie': buildCookieHeader(SESSION_COOKIE, token, 86400 * 7, true),
         });
     }
@@ -850,41 +954,73 @@ async function handleAuth(request, url, env, session) {
     if (action === 'login') {
         const identity = String(body.identity || body.phone || body.email || '').trim();
         const password = String(body.password || '');
+        if (!identity || !password) {
+            return jsonResponse({ success: false, message: 'WhatsApp number or email and password are required.' }, 400);
+        }
         const ip = request.headers.get('cf-connecting-ip') || 'unknown';
         const rl = await checkRateLimit(env, `user_login:${ip}:${identity.toLowerCase()}`, 10, 300);
         if (rl.limited) {
             return jsonResponse(
                 {
                     success: false,
-                    message: `Too many sign-in attempts. Please wait ${rl.retryAfter}s before retrying.`,
+                    rate_limited: true,
+                    retry_after: rl.retryAfter,
+                    remaining: 0,
+                    message: `Too many failed sign-in attempts (10 max). Please wait ${rl.retryAfter}s before retrying.`,
                 },
                 429,
                 { 'retry-after': String(rl.retryAfter) }
             );
         }
-        const row = await env.DB.prepare(
-            "SELECT * FROM customers WHERE (phone = ? AND phone != '') OR (LOWER(email) = ? AND email != '') LIMIT 1"
-        )
-            .bind(normalizePhone10(identity), identity.toLowerCase())
-            .first();
-        if (!row || !(await verifyPassword(password, row.password_hash))) {
-            return jsonResponse({ success: false, message: 'Invalid phone/email or password.' }, 401);
+        const row = await findCustomerByIdentity(env, identity);
+        if (!row) {
+            return jsonResponse(
+                {
+                    success: false,
+                    remaining: rl.remaining,
+                    message:
+                        rl.remaining > 0
+                            ? `Invalid WhatsApp number/email or password. (${rl.remaining} of 10 attempts remaining)`
+                            : 'Invalid credentials. Final warning before temporary lockout.',
+                },
+                401
+            );
+        }
+        if (!row.password_hash) {
+            return jsonResponse(
+                {
+                    success: false,
+                    needs_password_setup: true,
+                    message:
+                        'No portal password is set for this account yet. Use Forgot Password to create a password, or contact DT Brand\'s admin.',
+                },
+                401
+            );
+        }
+        if (!(await verifyPassword(password, row.password_hash))) {
+            return jsonResponse(
+                {
+                    success: false,
+                    remaining: rl.remaining,
+                    message:
+                        rl.remaining > 0
+                            ? `Invalid WhatsApp number/email or password. (${rl.remaining} of 10 attempts remaining)`
+                            : 'Invalid credentials. Final warning before temporary lockout.',
+                },
+                401
+            );
         }
         await clearRateLimit(env, `user_login:${ip}:${identity.toLowerCase()}`);
-        if (row.status !== 'active') {
-            return jsonResponse({ success: false, message: 'Your trade account is pending verification.' }, 401);
+        if (row.status && row.status !== 'active') {
+            return jsonResponse(
+                {
+                    success: false,
+                    message: `Your account is currently ${row.status}. Please contact DT Brand's concierge on WhatsApp.`,
+                },
+                403
+            );
         }
-        const user = {
-            id: Number(row.id),
-            name: row.name,
-            phone: row.phone,
-            email: row.email || '',
-            type: row.type || 'customer',
-            city: row.city || '',
-            state: row.state || '',
-            gstin: row.gstin || '',
-            pan: row.pan || '',
-        };
+        const user = formatAuthUser(row);
         const secret = await getSigningSecret(env);
         const token = await signToken({ uid: user.id, exp: Date.now() + 86400000 * 7 }, secret);
         return jsonResponse({ success: true, user, message: 'Signed in successfully.' }, 200, {
@@ -893,11 +1029,128 @@ async function handleAuth(request, url, env, session) {
     }
 
     if (action === 'forgot_password') {
+        const identity = String(body.identity || body.phone || body.email || '').trim();
+        if (!identity) {
+            return jsonResponse({ success: false, message: 'Please enter your registered WhatsApp number or email.' }, 400);
+        }
+        const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+        const rl = await checkRateLimit(env, `pw_forgot:${ip}:${identity.toLowerCase()}`, 10, 300);
+        if (rl.limited) {
+            return jsonResponse(
+                {
+                    success: false,
+                    rate_limited: true,
+                    retry_after: rl.retryAfter,
+                    message: `Too many reset requests. Please wait ${rl.retryAfter}s before retrying.`,
+                },
+                429,
+                { 'retry-after': String(rl.retryAfter) }
+            );
+        }
+        const row = await findCustomerByIdentity(env, identity);
+        if (row && (!row.status || row.status === 'active')) {
+            const randArr = new Uint32Array(1);
+            crypto.getRandomValues(randArr);
+            const code = String(100000 + (randArr[0] % 900000));
+            const codeHash = await hashPassword(code);
+            await env.DB.prepare('CREATE TABLE IF NOT EXISTS app_config (key TEXT PRIMARY KEY, value TEXT NOT NULL)').run();
+            await env.DB.prepare(
+                'INSERT INTO app_config (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
+            )
+                .bind(`pw_reset:${row.id}`, JSON.stringify({ codeHash, exp: Date.now() + 900000, attempts: 0 }))
+                .run();
+            if (row.email && String(row.email).includes('@')) {
+                await sendTransactionalEmail(env, {
+                    to: row.email,
+                    subject: "DT Brand's Password Reset Verification Code",
+                    html: `<p>Namaste ${escapeHtml(row.name || 'Member')},</p><p>Your 6-digit verification code to reset your DT Brand's account password is: <strong style="font-size:18px;letter-spacing:3px;">${code}</strong></p><p>This code expires in 15 minutes.</p>`,
+                    eventType: 'password_reset',
+                });
+            }
+        }
         return jsonResponse({
             success: true,
             message:
-                'If an account matches those details, our concierge desk will assist with password reset on WhatsApp.',
+                'If an account matches those details, a 6-digit password reset code has been dispatched to your registered email (valid for 15 minutes).',
         });
+    }
+
+    if (action === 'reset_password') {
+        const identity = String(body.identity || body.phone || body.email || '').trim();
+        const code = String(body.code || body.token || '').trim();
+        const newPw = String(body.new_password || body.password || '');
+        if (!identity || !code) {
+            return jsonResponse({ success: false, message: 'Account email/phone and 6-digit verification code are required.' }, 400);
+        }
+        if (newPw.length < 6) {
+            return jsonResponse({ success: false, message: 'New password must be at least 6 characters.' }, 400);
+        }
+        const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+        const rl = await checkRateLimit(env, `pw_reset:${ip}:${identity.toLowerCase()}`, 10, 300);
+        if (rl.limited) {
+            return jsonResponse(
+                {
+                    success: false,
+                    rate_limited: true,
+                    retry_after: rl.retryAfter,
+                    message: `Too many reset verification attempts. Please wait ${rl.retryAfter}s.`,
+                },
+                429,
+                { 'retry-after': String(rl.retryAfter) }
+            );
+        }
+        const row = await findCustomerByIdentity(env, identity);
+        if (!row) {
+            return jsonResponse({ success: false, message: 'Invalid or expired reset code.' }, 400);
+        }
+        await env.DB.prepare('CREATE TABLE IF NOT EXISTS app_config (key TEXT PRIMARY KEY, value TEXT NOT NULL)').run();
+        const cfg = await env.DB.prepare('SELECT value FROM app_config WHERE key = ? LIMIT 1')
+            .bind(`pw_reset:${row.id}`)
+            .first();
+        let parsed = null;
+        try {
+            parsed = cfg && cfg.value ? JSON.parse(cfg.value) : null;
+        } catch {
+            parsed = null;
+        }
+        if (!parsed || !parsed.codeHash || Date.now() > Number(parsed.exp || 0) || Number(parsed.attempts || 0) >= 5) {
+            return jsonResponse(
+                { success: false, message: 'Verification code is invalid or expired. Please request a fresh code.' },
+                400
+            );
+        }
+        const ok = await verifyPassword(code, parsed.codeHash);
+        if (!ok) {
+            await env.DB.prepare(
+                'INSERT INTO app_config (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
+            )
+                .bind(
+                    `pw_reset:${row.id}`,
+                    JSON.stringify({ ...parsed, attempts: Number(parsed.attempts || 0) + 1 })
+                )
+                .run();
+            return jsonResponse({ success: false, message: 'Incorrect verification code. Please check and try again.' }, 400);
+        }
+        await env.DB.prepare("UPDATE customers SET password_hash = ?, status = CASE WHEN status = '' THEN 'active' ELSE status END WHERE id = ?")
+            .bind(await hashPassword(newPw), row.id)
+            .run();
+        await env.DB.prepare('DELETE FROM app_config WHERE key = ?').bind(`pw_reset:${row.id}`).run();
+        await clearRateLimit(env, `pw_reset:${ip}:${identity.toLowerCase()}`);
+        await clearRateLimit(env, `user_login:${ip}:${identity.toLowerCase()}`);
+
+        const fresh = await env.DB.prepare('SELECT * FROM customers WHERE id = ? LIMIT 1').bind(row.id).first();
+        const user = formatAuthUser(fresh || row);
+        const secret = await getSigningSecret(env);
+        const token = await signToken({ uid: user.id, exp: Date.now() + 86400000 * 7 }, secret);
+        return jsonResponse(
+            {
+                success: true,
+                user,
+                message: 'Password updated successfully! You are now signed in.',
+            },
+            200,
+            { 'set-cookie': buildCookieHeader(SESSION_COOKIE, token, 86400 * 7, true) }
+        );
     }
 
     if (!session.user) {
@@ -905,19 +1158,43 @@ async function handleAuth(request, url, env, session) {
     }
 
     if (action === 'update_profile') {
-        const name = String(body.name || session.user.name).trim();
-        const email = String(body.email || session.user.email)
+        const name = String(body.name || session.user.name || '').trim();
+        const email = String(body.email ?? session.user.email ?? '')
             .trim()
             .toLowerCase();
-        const city = String(body.city || session.user.city).trim();
-        const state = String(body.state || session.user.state).trim();
-        await env.DB.prepare('UPDATE customers SET name = ?, email = ?, city = ?, state = ? WHERE id = ?')
-            .bind(name, email, city, state, session.user.id)
+        const businessName = String(body.business_name ?? session.user.business_name ?? '').trim();
+        const city = String(body.city ?? session.user.city ?? '').trim();
+        const state = String(body.state ?? session.user.state ?? '').trim();
+        const gstin = String(body.gstin ?? session.user.gstin ?? '').trim().toUpperCase();
+        const pan = String(body.pan ?? session.user.pan ?? '').trim().toUpperCase();
+        if (!name) {
+            return jsonResponse({ success: false, message: 'Full name is required.' }, 400);
+        }
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return jsonResponse({ success: false, message: 'Please enter a valid email address.' }, 400);
+        }
+        if (email) {
+            const dupEmail = await env.DB.prepare(
+                "SELECT id FROM customers WHERE LOWER(email) = ? AND email != '' AND id != ? LIMIT 1"
+            )
+                .bind(email, session.user.id)
+                .first();
+            if (dupEmail) {
+                return jsonResponse({ success: false, message: 'That email address is already linked to another account.' }, 409);
+            }
+        }
+        await env.DB.prepare(
+            'UPDATE customers SET name = ?, business_name = ?, email = ?, city = ?, state = ?, gstin = ?, pan = ? WHERE id = ?'
+        )
+            .bind(name, businessName, email, city, state, gstin, pan, session.user.id)
             .run();
+        const fresh = await env.DB.prepare('SELECT * FROM customers WHERE id = ? LIMIT 1')
+            .bind(session.user.id)
+            .first();
         return jsonResponse({
             success: true,
-            user: { ...session.user, name, email, city, state },
-            message: 'Profile updated.',
+            user: formatAuthUser(fresh || { ...session.user, name, business_name: businessName, email, city, state, gstin, pan }),
+            message: 'Profile updated cleanly.',
         });
     }
 
@@ -928,7 +1205,7 @@ async function handleAuth(request, url, env, session) {
         const row = await env.DB.prepare('SELECT password_hash FROM customers WHERE id = ? LIMIT 1')
             .bind(session.user.id)
             .first();
-        if (!row || !(await verifyPassword(currentPw, row.password_hash))) {
+        if (!row || (row.password_hash && !(await verifyPassword(currentPw, row.password_hash)))) {
             return jsonResponse({ success: false, message: 'Current password is incorrect.' }, 400);
         }
         await env.DB.prepare('UPDATE customers SET password_hash = ? WHERE id = ?')
@@ -950,31 +1227,127 @@ async function handleAuth(request, url, env, session) {
         const line1 = String(body.address_line1 || body.address || '').trim();
         const city = String(body.city || '').trim();
         const state = String(body.state || '').trim();
-        const pincode = String(body.pincode || '').trim();
+        const pincode = String(body.pincode || body.postal_code || '').trim();
+        const recipientName = String(body.recipient_name || session.user.name || '').trim();
+        const phone = normalizePhone10(body.phone || session.user.phone || '') || String(session.user.phone || '');
+        const addressLine2 = String(body.address_line2 || body.landmark || '').trim();
+        const addressType = String(body.address_type || 'shipping').trim().toLowerCase();
+        const label = String(body.label || (addressType === 'billing' ? 'Billing' : 'Home')).trim();
+        const editId = Number(body.id || 0);
         if (!line1 || !city || !state || !pincode) {
-            return jsonResponse({ success: false, message: 'Address, city, state, and pincode required.' }, 400);
+            return jsonResponse({ success: false, message: 'Address, city, state, and pincode are required.' }, 400);
         }
-        await env.DB.prepare(
-            'INSERT INTO addresses (customer_id, recipient_name, phone, address_line1, address_line2, city, state, pincode, address_type, is_default) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)'
-        )
-            .bind(
-                session.user.id,
-                String(body.recipient_name || session.user.name),
-                String(body.phone || session.user.phone),
-                line1,
-                String(body.address_line2 || ''),
-                city,
-                state,
-                pincode,
-                String(body.address_type || 'home')
+        const existingCnt = await env.DB.prepare('SELECT COUNT(*) AS c FROM addresses WHERE customer_id = ?')
+            .bind(session.user.id)
+            .first();
+        const makeDefault =
+            Number(body.is_default) === 1 || body.is_default === true || Number(existingCnt?.c || 0) === 0 ? 1 : 0;
+        if (makeDefault === 1 && addressType !== 'billing') {
+            await env.DB.prepare("UPDATE addresses SET is_default = 0 WHERE customer_id = ? AND address_type != 'billing'")
+                .bind(session.user.id)
+                .run();
+        }
+        if (editId > 0) {
+            await env.DB.prepare(
+                'UPDATE addresses SET label = ?, recipient_name = ?, phone = ?, address_line1 = ?, address_line2 = ?, city = ?, state = ?, pincode = ?, address_type = ?, is_default = ? WHERE id = ? AND customer_id = ?'
             )
-            .run();
+                .bind(label, recipientName, phone, line1, addressLine2, city, state, pincode, addressType, makeDefault, editId, session.user.id)
+                .run();
+        } else {
+            await env.DB.prepare(
+                'INSERT INTO addresses (customer_id, label, recipient_name, phone, address_line1, address_line2, city, state, pincode, address_type, is_default) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+            )
+                .bind(session.user.id, label, recipientName, phone, line1, addressLine2, city, state, pincode, addressType, makeDefault)
+                .run();
+        }
         const res = await env.DB.prepare(
             'SELECT * FROM addresses WHERE customer_id = ? ORDER BY is_default DESC, id DESC'
         )
             .bind(session.user.id)
             .all();
         return jsonResponse({ success: true, addresses: res.results || [], message: 'Address saved.' });
+    }
+
+    if (action === 'set_default_address') {
+        const addressId = Number(body.address_id || body.id || 0);
+        const type = String(body.type || 'shipping').trim().toLowerCase();
+        if (addressId <= 0) {
+            return jsonResponse({ success: false, message: 'Address ID required.' }, 400);
+        }
+        if (type === 'billing') {
+            await env.DB.prepare('UPDATE addresses SET is_billing_default = 0 WHERE customer_id = ?')
+                .bind(session.user.id)
+                .run();
+            await env.DB.prepare('UPDATE addresses SET is_billing_default = 1 WHERE id = ? AND customer_id = ?')
+                .bind(addressId, session.user.id)
+                .run();
+        } else {
+            await env.DB.prepare("UPDATE addresses SET is_default = 0 WHERE customer_id = ? AND address_type != 'billing'")
+                .bind(session.user.id)
+                .run();
+            await env.DB.prepare('UPDATE addresses SET is_default = 1 WHERE id = ? AND customer_id = ?')
+                .bind(addressId, session.user.id)
+                .run();
+        }
+        const res = await env.DB.prepare(
+            'SELECT * FROM addresses WHERE customer_id = ? ORDER BY is_default DESC, id DESC'
+        )
+            .bind(session.user.id)
+            .all();
+        return jsonResponse({ success: true, addresses: res.results || [], message: 'Default address updated.' });
+    }
+
+    if (action === 'delete_address') {
+        const addressId = Number(body.address_id || body.id || 0);
+        if (addressId <= 0) {
+            return jsonResponse({ success: false, message: 'Address ID required.' }, 400);
+        }
+        const row = await env.DB.prepare('SELECT id, address_type FROM addresses WHERE id = ? AND customer_id = ? LIMIT 1')
+            .bind(addressId, session.user.id)
+            .first();
+        if (!row) {
+            return jsonResponse({ success: false, message: 'Address not found.' }, 404);
+        }
+        if (String(row.address_type || 'shipping').toLowerCase() === 'billing') {
+            await env.DB.prepare('DELETE FROM addresses WHERE id = ? AND customer_id = ?').bind(addressId, session.user.id).run();
+        } else {
+            const cntRes = await env.DB.prepare(
+                "SELECT COUNT(*) AS c FROM addresses WHERE customer_id = ? AND address_type != 'billing'"
+            )
+                .bind(session.user.id)
+                .first();
+            if (Number(cntRes?.c || 0) <= 1) {
+                return jsonResponse(
+                    {
+                        success: false,
+                        message:
+                            'Cannot delete your only saved shipping address. A customer must have at least one registered address.',
+                    },
+                    400
+                );
+            }
+            await env.DB.prepare("DELETE FROM addresses WHERE id = ? AND customer_id = ? AND address_type != 'billing'")
+                .bind(addressId, session.user.id)
+                .run();
+            const defCheck = await env.DB.prepare(
+                "SELECT COUNT(*) AS c FROM addresses WHERE customer_id = ? AND is_default = 1 AND address_type != 'billing'"
+            )
+                .bind(session.user.id)
+                .first();
+            if (Number(defCheck?.c || 0) === 0) {
+                await env.DB.prepare(
+                    "UPDATE addresses SET is_default = 1 WHERE id = (SELECT id FROM addresses WHERE customer_id = ? AND address_type != 'billing' ORDER BY id DESC LIMIT 1)"
+                )
+                    .bind(session.user.id)
+                    .run();
+            }
+        }
+        const res = await env.DB.prepare(
+            'SELECT * FROM addresses WHERE customer_id = ? ORDER BY is_default DESC, id DESC'
+        )
+            .bind(session.user.id)
+            .all();
+        return jsonResponse({ success: true, addresses: res.results || [], message: 'Address deleted.' });
     }
 
     return jsonResponse({ success: false, message: 'Unsupported auth action.' }, 400);
@@ -1052,14 +1425,41 @@ async function handleOrders(request, url, env, session) {
             }
             const phone10 = normalizePhone10(session.user.phone);
             const ordersRes = await env.DB.prepare(
-                'SELECT * FROM orders WHERE customer_id = ? OR customer_phone LIKE ? ORDER BY id DESC LIMIT 50'
+                "SELECT * FROM orders WHERE customer_id = ? OR (customer_phone != '' AND customer_phone LIKE ?) ORDER BY id DESC LIMIT 50"
             )
                 .bind(session.user.id, `%${phone10 || '___'}`)
                 .all();
+            const orders = ordersRes.results || [];
+            if (orders.length > 0) {
+                const ids = orders.map((o) => Number(o.id)).filter((oid) => oid > 0);
+                const itemsByOrder = new Map();
+                if (ids.length > 0) {
+                    const placeholders = ids.map(() => '?').join(',');
+                    const itemsRes = await env.DB.prepare(
+                        `SELECT oi.*, p.primary_image FROM order_items oi LEFT JOIN products p ON p.id = oi.product_id WHERE oi.order_id IN (${placeholders})`
+                    )
+                        .bind(...ids)
+                        .all()
+                        .catch(() => ({ results: [] }));
+                    for (const it of itemsRes.results || []) {
+                        const oid = Number(it.order_id);
+                        if (!itemsByOrder.has(oid)) itemsByOrder.set(oid, []);
+                        itemsByOrder.get(oid).push({
+                            ...it,
+                            product_title: it.title || it.product_title || it.name || 'Silk Saree',
+                            product_name: it.title || it.product_name || it.name || 'Silk Saree',
+                            image: it.primary_image || it.image || '',
+                        });
+                    }
+                }
+                for (const ord of orders) {
+                    ord.items = itemsByOrder.get(Number(ord.id)) || [];
+                }
+            }
             return jsonResponse({
                 success: true,
-                count: (ordersRes.results || []).length,
-                orders: ordersRes.results || [],
+                count: orders.length,
+                orders,
             });
         }
         if (action === 'details' || action === 'get_order_details') {
@@ -2797,7 +3197,11 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                         400
                     );
                 }
-                const hash = await hashPassword(String(body.password || 'DtCustomer@2026'));
+                const suppliedPw = String(body.password || body.new_password || '').trim();
+                if (suppliedPw !== '' && suppliedPw.length < 6) {
+                    return jsonResponse({ success: false, message: 'Portal password must be at least 6 characters.' }, 400);
+                }
+                const hash = await hashPassword(suppliedPw || 'DtCustomer@2026');
                 const ins = await env.DB.prepare(
                     'INSERT INTO customers (name, business_name, phone, email, password_hash, type, city, state, tier, credit_limit, gstin, pan, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
                 )
@@ -2845,6 +3249,10 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
             if ((action === 'update' || action === 'edit') && id > 0) {
                 const cur = await env.DB.prepare('SELECT * FROM customers WHERE id = ? LIMIT 1').bind(id).first();
                 if (!cur) return jsonResponse({ success: false, message: 'Customer not found.' }, 404);
+                const newPw = String(body.new_password || body.password || '').trim();
+                if (newPw !== '' && newPw.length < 6) {
+                    return jsonResponse({ success: false, message: 'Portal password must be at least 6 characters.' }, 400);
+                }
                 await env.DB.prepare(
                     'UPDATE customers SET name = ?, business_name = ?, email = ?, phone = ?, type = ?, city = ?, state = ?, tier = ?, credit_limit = ?, gstin = ?, pan = ?, status = ? WHERE id = ?'
                 )
@@ -2864,7 +3272,30 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                         id
                     )
                     .run();
-                return jsonResponse({ success: true, id, message: 'Customer updated in D1.' });
+                if (newPw !== '') {
+                    await env.DB.prepare('UPDATE customers SET password_hash = ? WHERE id = ?')
+                        .bind(await hashPassword(newPw), id)
+                        .run();
+                    await logAudit(env, session.admin?.email || 'admin', 'customer_password_set', 'customer', id, 'Admin set customer portal password', request);
+                }
+                return jsonResponse({
+                    success: true,
+                    id,
+                    message: newPw !== '' ? 'Customer profile and portal password saved in D1.' : 'Customer updated in D1.',
+                });
+            }
+            if (action === 'set_password' && id > 0) {
+                const newPw = String(body.new_password || body.password || '').trim();
+                if (newPw.length < 6) {
+                    return jsonResponse({ success: false, message: 'Portal password must be at least 6 characters.' }, 400);
+                }
+                const cur = await env.DB.prepare('SELECT id, name FROM customers WHERE id = ? LIMIT 1').bind(id).first();
+                if (!cur) return jsonResponse({ success: false, message: 'Customer not found.' }, 404);
+                await env.DB.prepare('UPDATE customers SET password_hash = ? WHERE id = ?')
+                    .bind(await hashPassword(newPw), id)
+                    .run();
+                await logAudit(env, session.admin?.email || 'admin', 'customer_password_set', 'customer', id, 'Admin reset customer portal password', request);
+                return jsonResponse({ success: true, id, message: `Portal password updated for ${cur.name}.` });
             }
             if (action === 'delete' && id > 0) {
                 await env.DB.prepare('DELETE FROM customers WHERE id = ?').bind(id).run();

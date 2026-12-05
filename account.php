@@ -2310,7 +2310,8 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
                     </div>
 
                     <div class="ac-auth-card-body">
-                        
+                        <div id="acInlineAlert" role="alert" style="display:none; padding:11px 14px; border-radius:10px; font-size:0.82rem; font-weight:700; margin-bottom:14px; align-items:flex-start; gap:8px; line-height:1.45;"></div>
+
                         <!-- 1. SIGN IN FORM -->
                         <form id="loginForm" class="ac-form-pane active" onsubmit="event.preventDefault(); handleLoginSubmit();">
                             <div class="ac-field-group">
@@ -2450,6 +2451,18 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
                                 </div>
                             </div>
 
+                            <!-- Email Address (Optional for receipts & password recovery) -->
+                            <div class="ac-field-group">
+                                <label class="ac-field-label" for="regEmail">
+                                    <span class="ac-field-label-text">Email Address</span>
+                                    <span style="font-size:0.7rem; color:var(--dt-text-muted); font-weight:600;">Recommended for password reset</span>
+                                </label>
+                                <div class="ac-input-wrapper">
+                                    <svg class="ac-input-icon" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                                    <input type="email" id="regEmail" class="ac-text-input" placeholder="e.g. client@example.com (optional)" autocomplete="email">
+                                </div>
+                            </div>
+
                             <!-- Country Selection Dropdown -->
                             <div class="ac-field-group">
                                 <label class="ac-field-label">
@@ -2554,6 +2567,20 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
                                     </div>
 
                                 </div>
+                                <div id="regBusinessFields" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
+                                    <div class="ac-field-group" style="margin-bottom:0;">
+                                        <label class="ac-field-label" for="regBusinessName">
+                                            <span class="ac-field-label-text">Firm / Boutique Name</span>
+                                        </label>
+                                        <input type="text" id="regBusinessName" class="ac-text-input no-icon" placeholder="e.g. Shree Laxmi Silks">
+                                    </div>
+                                    <div class="ac-field-group" style="margin-bottom:0;">
+                                        <label class="ac-field-label" for="regGstin">
+                                            <span class="ac-field-label-text">GSTIN (Optional)</span>
+                                        </label>
+                                        <input type="text" id="regGstin" class="ac-text-input no-icon" placeholder="e.g. 24AABCU9603R1ZM" maxlength="15" style="text-transform:uppercase;">
+                                    </div>
+                                </div>
                             </div>
 
                             <!-- Mobile / WhatsApp Number Input (Positioned before Password) -->
@@ -2598,7 +2625,7 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
                         <!-- 3. FORGOT PASSWORD PANE -->
                         <form id="forgotForm" class="ac-form-pane" onsubmit="event.preventDefault(); handleForgotSubmit();">
                             <p style="font-size:0.84rem; color:var(--dt-text-sub); margin:0 0 10px 0; line-height:1.45;">
-                                Enter your registered WhatsApp Number or Email and our Concierge will instantly send you an authenticated password recovery link.
+                                Enter your registered WhatsApp Number or Email to receive a 6-digit verification code on your registered email, or reset instantly below.
                             </p>
                             <div class="ac-field-group">
                                 <label class="ac-field-label" for="forgotInput">
@@ -2609,10 +2636,40 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
                                     <input type="text" id="forgotInput" class="ac-text-input" placeholder="e.g. 70463***** or client@example.com" required>
                                 </div>
                             </div>
-                            <button type="submit" class="dt-btn dt-btn-gold">
+                            <button type="submit" class="dt-btn dt-btn-gold" id="forgotSendBtn">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 2L11 13"></path><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-                                <span>Send Recovery via WhatsApp</span>
+                                <span>Send 6-Digit Reset Code</span>
                             </button>
+
+                            <div id="forgotResetStep" style="display:none; flex-direction:column; gap:10px; margin-top:6px; padding:14px; background:#FAF8F4; border:1px solid #E5DEC9; border-radius:10px;">
+                                <div class="ac-field-group" style="margin-bottom:0;">
+                                    <label class="ac-field-label" for="forgotResetCode">
+                                        <span class="ac-field-label-text">6-Digit Verification Code <span class="req">*</span></span>
+                                    </label>
+                                    <input type="text" id="forgotResetCode" class="ac-text-input no-icon" placeholder="Enter 6-digit code from email" maxlength="10" style="letter-spacing:2px; font-weight:800;">
+                                </div>
+                                <div class="ac-field-group" style="margin-bottom:0;">
+                                    <label class="ac-field-label" for="forgotResetNewPass">
+                                        <span class="ac-field-label-text">New Password (6+ chars) <span class="req">*</span></span>
+                                    </label>
+                                    <div class="ac-input-wrapper">
+                                        <svg class="ac-input-icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                        <input type="password" id="forgotResetNewPass" class="ac-text-input has-toggle" placeholder="Minimum 6 characters">
+                                        <button type="button" class="ac-pwd-toggle" onclick="togglePwdVisibility('forgotResetNewPass', this)" aria-label="Show or hide password">
+                                            <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                        </button>
+                                    </div>
+                                </div>
+                                <button type="button" class="dt-btn dt-btn-gold" id="forgotResetBtn" onclick="handleResetPasswordSubmit()">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                    <span>Verify Code &amp; Sign In</span>
+                                </button>
+                            </div>
+
+                            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:4px;">
+                                <a href="javascript:void(0)" onclick="toggleForgotResetStep()" style="color:#5A4210; font-size:0.78rem; font-weight:700; text-decoration:underline;">Already have a reset code?</a>
+                                <a href="https://api.whatsapp.com/send?phone=917046363528&text=Hi%20DT%20Brand%27s%2C%20I%20need%20help%20resetting%20my%20account%20password" target="_blank" style="color:#15803D; font-size:0.78rem; font-weight:700; text-decoration:none;">WhatsApp Support</a>
+                            </div>
                             <div style="text-align:center;">
                                 <a href="javascript:void(0)" onclick="switchAuthTab('login')" style="color:var(--dt-gold); font-size:0.8rem; font-weight:700; text-decoration:none;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:4px;"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>Back to Sign In</a>
                             </div>
@@ -2779,6 +2836,148 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
 
                     </div>
 
+                </div>
+
+                <!-- Account Settings: Profile, Address Book & Security -->
+                <div class="ac-dash-grid" style="margin-top:20px;">
+                    <div style="display:flex; flex-direction:column; gap:20px;">
+                        <!-- Saved Delivery Addresses -->
+                        <div class="ac-card-panel">
+                            <div class="ac-card-header">
+                                <h3 class="ac-card-title">
+                                    <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                                    <span>Saved Delivery Addresses</span>
+                                </h3>
+                                <button type="button" class="dt-btn dt-btn-pale" style="padding:6px 12px; font-size:0.75rem;" id="dashToggleAddAddrBtn" onclick="toggleAddAddressForm()">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                    <span>Add Address</span>
+                                </button>
+                            </div>
+
+                            <form id="dashAddressForm" style="display:none; flex-direction:column; gap:10px; background:#FAF8F4; border:1px solid #E5DEC9; border-radius:10px; padding:14px; margin-bottom:14px;" onsubmit="event.preventDefault(); handleSaveAddressSubmit();">
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                                    <div>
+                                        <label class="ac-field-label" for="addrLabel"><span class="ac-field-label-text">Address Label</span></label>
+                                        <input type="text" id="addrLabel" class="ac-text-input no-icon" value="Home" placeholder="Home / Shop / Office">
+                                    </div>
+                                    <div>
+                                        <label class="ac-field-label" for="addrRecipient"><span class="ac-field-label-text">Recipient Name *</span></label>
+                                        <input type="text" id="addrRecipient" class="ac-text-input no-icon" required placeholder="Full Name">
+                                    </div>
+                                </div>
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                                    <div>
+                                        <label class="ac-field-label" for="addrPhone"><span class="ac-field-label-text">Contact Phone *</span></label>
+                                        <input type="tel" id="addrPhone" class="ac-text-input no-icon" required placeholder="10-digit number">
+                                    </div>
+                                    <div>
+                                        <label class="ac-field-label" for="addrPincode"><span class="ac-field-label-text">PIN Code *</span></label>
+                                        <input type="text" id="addrPincode" class="ac-text-input no-icon" required maxlength="10" placeholder="e.g. 395002">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="ac-field-label" for="addrLine1"><span class="ac-field-label-text">Street Address / Market / Floor *</span></label>
+                                    <input type="text" id="addrLine1" class="ac-text-input no-icon" required placeholder="House / Shop no., Building, Road">
+                                </div>
+                                <div>
+                                    <label class="ac-field-label" for="addrLine2"><span class="ac-field-label-text">Landmark (Optional)</span></label>
+                                    <input type="text" id="addrLine2" class="ac-text-input no-icon" placeholder="Near Textile Market">
+                                </div>
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                                    <div>
+                                        <label class="ac-field-label" for="addrCity"><span class="ac-field-label-text">City *</span></label>
+                                        <input type="text" id="addrCity" class="ac-text-input no-icon" required placeholder="Surat">
+                                    </div>
+                                    <div>
+                                        <label class="ac-field-label" for="addrState"><span class="ac-field-label-text">State *</span></label>
+                                        <input type="text" id="addrState" class="ac-text-input no-icon" required placeholder="Gujarat">
+                                    </div>
+                                </div>
+                                <label style="display:flex; align-items:center; gap:8px; font-size:0.78rem; font-weight:600; color:#334155; cursor:pointer;">
+                                    <input type="checkbox" id="addrIsDefault" checked>
+                                    <span>Set as my primary delivery address</span>
+                                </label>
+                                <div style="display:flex; gap:8px; justify-content:flex-end;">
+                                    <button type="button" class="dt-btn dt-btn-pale" style="padding:8px 14px; font-size:0.78rem;" onclick="toggleAddAddressForm(false)">Cancel</button>
+                                    <button type="submit" class="dt-btn dt-btn-gold" id="addrSaveBtn" style="padding:8px 18px; font-size:0.78rem;">Save Address</button>
+                                </div>
+                            </form>
+
+                            <div id="dashAddressesList" style="display:flex; flex-direction:column; gap:10px;">
+                                <div style="padding:18px; text-align:center; color:#64748B; font-size:0.82rem;">Loading saved addresses...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:20px;">
+                        <!-- Member Profile Edit -->
+                        <div class="ac-card-panel">
+                            <div class="ac-card-header">
+                                <h3 class="ac-card-title">
+                                    <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                    <span>Profile &amp; Account Details</span>
+                                </h3>
+                            </div>
+                            <form id="dashProfileForm" style="display:flex; flex-direction:column; gap:10px;" onsubmit="event.preventDefault(); handleProfileSaveSubmit();">
+                                <div>
+                                    <label class="ac-field-label" for="dashProfName"><span class="ac-field-label-text">Full Name *</span></label>
+                                    <input type="text" id="dashProfName" class="ac-text-input no-icon" required>
+                                </div>
+                                <div>
+                                    <label class="ac-field-label" for="dashProfEmail"><span class="ac-field-label-text">Email Address</span></label>
+                                    <input type="email" id="dashProfEmail" class="ac-text-input no-icon" placeholder="email@example.com">
+                                </div>
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                                    <div>
+                                        <label class="ac-field-label" for="dashProfCity"><span class="ac-field-label-text">City</span></label>
+                                        <input type="text" id="dashProfCity" class="ac-text-input no-icon">
+                                    </div>
+                                    <div>
+                                        <label class="ac-field-label" for="dashProfState"><span class="ac-field-label-text">State</span></label>
+                                        <input type="text" id="dashProfState" class="ac-text-input no-icon">
+                                    </div>
+                                </div>
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                                    <div>
+                                        <label class="ac-field-label" for="dashProfBusiness"><span class="ac-field-label-text">Business / Firm Name</span></label>
+                                        <input type="text" id="dashProfBusiness" class="ac-text-input no-icon" placeholder="Optional">
+                                    </div>
+                                    <div>
+                                        <label class="ac-field-label" for="dashProfGstin"><span class="ac-field-label-text">GSTIN</span></label>
+                                        <input type="text" id="dashProfGstin" class="ac-text-input no-icon" placeholder="Optional" maxlength="15" style="text-transform:uppercase;">
+                                    </div>
+                                </div>
+                                <button type="submit" class="dt-btn dt-btn-gold" id="dashProfSaveBtn">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline></svg>
+                                    <span>Save Profile Details</span>
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Change Password -->
+                        <div class="ac-card-panel">
+                            <div class="ac-card-header">
+                                <h3 class="ac-card-title">
+                                    <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                    <span>Security &amp; Password</span>
+                                </h3>
+                            </div>
+                            <form id="dashPasswordForm" style="display:flex; flex-direction:column; gap:10px;" onsubmit="event.preventDefault(); handleChangePasswordSubmit();">
+                                <div>
+                                    <label class="ac-field-label" for="dashCurPass"><span class="ac-field-label-text">Current Password *</span></label>
+                                    <input type="password" id="dashCurPass" class="ac-text-input no-icon" required autocomplete="current-password">
+                                </div>
+                                <div>
+                                    <label class="ac-field-label" for="dashNewPass"><span class="ac-field-label-text">New Password (6+ chars) *</span></label>
+                                    <input type="password" id="dashNewPass" class="ac-text-input no-icon" required autocomplete="new-password" minlength="6">
+                                </div>
+                                <button type="submit" class="dt-btn dt-btn-pale" id="dashPassSaveBtn">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                    <span>Update Password</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
                 </div>
 
             </div>
@@ -3020,7 +3219,7 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
 
         window.currentRegFlow = null;
 
-        window.selectRegFlow = function(flow) {
+        window.selectRegFlow = function(flow, presetRole) {
             window.currentRegFlow = flow;
             var choicePane = document.getElementById('regProfileChoicePane');
             var regForm = document.getElementById('registerForm');
@@ -3045,13 +3244,14 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
                 if (submitSpan) submitSpan.textContent = 'Create Customer Account';
                 var regRole = document.getElementById('regRole');
                 if (regRole) regRole.value = 'Customer';
+                selectedRole = 'Customer';
                 window.selectedRole = 'Customer';
             } else {
                 if (roleGroup) roleGroup.style.display = 'block';
                 if (tagEl) tagEl.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align: -2px; margin-right: 4px;"><path d="M3 21h18M3 7v14M21 7v14M6 11h4M6 15h4M14 11h4M14 15h4M9 21v-4h6v4M12 3l9 4H3l9-4z"></path></svg>Business Trade Account';
                 if (subEl) subEl.textContent = 'Wholesale, B2B retailer & reseller portal';
                 if (submitSpan) submitSpan.textContent = 'Create Business Account';
-                selectRole('Retailer');
+                selectRole(presetRole || 'Retailer');
             }
         };
 
@@ -3070,6 +3270,8 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
         };
 
         window.switchAuthTab = function(tab) {
+            var alertBox = document.getElementById('acInlineAlert');
+            if (alertBox) alertBox.style.display = 'none';
             var btnLogin = document.getElementById('tabBtnLogin');
             var btnReg = document.getElementById('tabBtnRegister');
             var loginForm = document.getElementById('loginForm');
@@ -3204,8 +3406,21 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
                     }
                 }
 
-                // Load real-time orders dynamically from database
+                // Load real-time orders & addresses dynamically from database
+                var profName = document.getElementById('dashProfName');
+                var profEmail = document.getElementById('dashProfEmail');
+                var profCity = document.getElementById('dashProfCity');
+                var profState = document.getElementById('dashProfState');
+                var profBiz = document.getElementById('dashProfBusiness');
+                var profGstin = document.getElementById('dashProfGstin');
+                if (profName) profName.value = user.name || '';
+                if (profEmail) profEmail.value = user.email || '';
+                if (profCity) profCity.value = user.city || '';
+                if (profState) profState.value = user.state || '';
+                if (profBiz) profBiz.value = user.business_name || '';
+                if (profGstin) profGstin.value = user.gstin || '';
                 window.loadCustomerLiveOrders(user.phone || user.rawPhone || '');
+                window.loadCustomerAddresses();
             } else {
                 if (authWrap) authWrap.style.display = 'grid';
                 if (dashWrap) {
@@ -3305,6 +3520,19 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
         };
 
         function showAccountNotice(msg, type) {
+            var isErr = (type === 'error' || !type);
+            var alertBox = document.getElementById('acInlineAlert');
+            if (alertBox) {
+                alertBox.style.display = 'flex';
+                alertBox.style.background = isErr ? '#FEF2F2' : '#DCFCE7';
+                alertBox.style.color = isErr ? '#991B1B' : '#166534';
+                alertBox.style.border = isErr ? '1.5px solid #FECACA' : '1.5px solid #BBF7D0';
+                alertBox.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0; margin-top:1px;">' +
+                    (isErr
+                        ? '<circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>'
+                        : '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline>') +
+                    '</svg><span>' + String(msg || '').replace(/</g, '&lt;') + '</span>';
+            }
             if (typeof window.showToast === 'function') {
                 window.showToast(msg, type || 'error');
             } else {
@@ -3318,7 +3546,7 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
                 var t = document.createElement('div');
                 t.className = 'dt-toast';
                 t.style.cssText = 'padding:12px 18px; background:#181512; color:#FAF5E8; border:1px solid #D4AF37; border-radius:10px; margin-bottom:10px; font-size:0.88rem; font-weight:600; box-shadow:0 8px 24px rgba(0,0,0,0.3); display:flex; align-items:center; gap:8px;';
-                t.innerHTML = '<span>' + msg + '</span>';
+                t.innerHTML = '<span>' + String(msg || '').replace(/</g, '&lt;') + '</span>';
                 container.appendChild(t);
                 setTimeout(function() {
                     t.style.opacity = '0';
@@ -3328,17 +3556,43 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
             }
         }
 
+        function acFormatUserRecord(u, fallbackPhone) {
+            var lType = String(u.type || 'customer').toLowerCase();
+            if (lType === 'wholesaler') lType = 'wholesale';
+            if (lType === 'retail') lType = 'customer';
+            var roleName = lType === 'wholesale' ? 'Wholesaler' : (lType === 'reseller' ? 'Reseller' : (lType === 'retailer' ? 'Retailer' : 'Customer'));
+            return {
+                id: u.id,
+                name: u.name || 'Valued Member',
+                business_name: u.business_name || '',
+                phone: u.phone || fallbackPhone || '',
+                rawPhone: String(u.phone || fallbackPhone || '').replace(/\D/g, '').slice(-10),
+                email: u.email || '',
+                role: roleName,
+                type: lType,
+                tier: u.tier || 'Standard',
+                country: 'India',
+                state: u.state || 'Gujarat',
+                city: u.city || 'Surat',
+                gstin: u.gstin || '',
+                pan: u.pan || ''
+            };
+        }
+
         window.handleLoginSubmit = function() {
             var input = document.getElementById('loginPhone').value.trim();
             var passEl = document.getElementById('loginPass');
             var pass = passEl ? passEl.value.trim() : '';
             if (!input || !pass) {
-                showAccountNotice('Please enter your phone/email and password.', 'error');
+                showAccountNotice('Please enter your WhatsApp number/email and password.', 'error');
                 return;
             }
 
             var btn = document.getElementById('loginSubmitBtn');
-            if (btn) btn.innerHTML = '<span>Verifying credentials...</span>';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span>Verifying credentials...</span>';
+            }
 
             var params = new URLSearchParams();
             params.append('action', 'login');
@@ -3347,31 +3601,23 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
 
             fetch('/api/auth.php', {
                 method: 'POST',
+                credentials: 'same-origin',
                 body: params
             })
             .then(function(res) { return res.json(); })
             .then(function(data) {
-                if (btn) btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg><span>Sign In to Account</span>';
-                
-                if (data.success && data.user) {
-                    var u = data.user;
-                    var lType = (u.type || 'customer').toLowerCase();
-                    var roleName = lType === 'wholesale' ? 'Wholesaler' : (lType === 'reseller' ? 'Reseller' : (lType === 'retailer' ? 'Retailer' : 'Customer'));
-                    var userData = {
-                        id: u.id,
-                        name: u.name,
-                        phone: u.phone,
-                        email: u.email || 'member@dtbrands.in',
-                        role: roleName,
-                        type: lType,
-                        tier: u.tier || 'Standard',
-                        country: 'India',
-                        state: u.state || 'Gujarat',
-                        city: u.city || 'Surat'
-                    };
-                    localStorage.setItem('dtbrands_user', JSON.stringify(userData));
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg><span>Sign In to Account</span>';
+                }
 
-                    // Smart Redirection based on role
+                if (data.success && data.user) {
+                    var userData = acFormatUserRecord(data.user, '');
+                    localStorage.setItem('dtbrands_user', JSON.stringify(userData));
+                    window.DT_CURRENT_USER = userData;
+                    showAccountNotice(data.message || 'Signed in successfully!', 'success');
+
+                    var lType = userData.type;
                     if (lType === 'wholesale') {
                         window.location.href = '/wholesale.php';
                     } else if (lType === 'retailer') {
@@ -3386,19 +3632,30 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
                 }
             })
             .catch(function() {
-                if (btn) btn.innerHTML = '<span>Sign In to Account</span>';
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg><span>Sign In to Account</span>';
+                }
                 showAccountNotice('Unable to reach server. Please check your connection.', 'error');
             });
         };
 
         window.handleRegisterSubmit = function() {
             var name = document.getElementById('regName').value.trim();
+            var emailEl = document.getElementById('regEmail');
+            var email = emailEl ? emailEl.value.trim() : '';
+            var bizEl = document.getElementById('regBusinessName');
+            var gstEl = document.getElementById('regGstin');
             var phone = document.getElementById('regPhone').value.trim();
             var city = document.getElementById('regCity').value.trim();
             var passEl = document.getElementById('regPass');
             var pass = passEl ? passEl.value.trim() : '';
 
             if (!name) { showAccountNotice('Please enter your full name.', 'error'); return; }
+            if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                showAccountNotice('Please enter a valid email address.', 'error');
+                return;
+            }
             if (pass.length < 6) { showAccountNotice('Password must be at least 6 characters.', 'error'); return; }
             var expected = selectedCountry.digits || 10;
             if (!phone || phone.length !== expected) {
@@ -3416,7 +3673,9 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
             params.append('action', 'register');
             params.append('name', name);
             params.append('phone', fullPhone);
-            params.append('email', phone + '@dtbrands.in');
+            if (email) params.append('email', email);
+            if (bizEl && bizEl.value.trim()) params.append('business_name', bizEl.value.trim());
+            if (gstEl && gstEl.value.trim()) params.append('gstin', gstEl.value.trim().toUpperCase());
             params.append('password', pass);
             params.append('type', typeCode);
             params.append('city', city || 'Surat');
@@ -3429,6 +3688,7 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
 
             fetch('/api/auth.php', {
                 method: 'POST',
+                credentials: 'same-origin',
                 body: params
             })
             .then(function(res) { return res.json(); })
@@ -3438,24 +3698,12 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
                     submitSpan.textContent = (window.currentRegFlow === 'customer') ? 'Create Customer Account' : 'Create Business Account';
                 }
                 if (data && data.success && data.user) {
-                    var u = data.user;
-                    var srvType = (u.type || typeCode).toLowerCase();
-                    var srvRole = srvType === 'wholesale' ? 'Wholesaler' : (srvType === 'reseller' ? 'Reseller' : (srvType === 'retailer' ? 'Retailer' : 'Customer'));
-                    var userData = {
-                        id: u.id,
-                        name: u.name,
-                        phone: u.phone,
-                        rawPhone: phone,
-                        role: srvRole,
-                        type: srvType,
-                        tier: u.tier || 'Standard',
-                        country: selectedCountry.name,
-                        state: selectedState,
-                        city: city || 'Surat'
-                    };
+                    var userData = acFormatUserRecord(data.user, phone);
                     localStorage.setItem('dtbrands_user', JSON.stringify(userData));
+                    window.DT_CURRENT_USER = userData;
+                    showAccountNotice(data.message || 'Account created successfully!', 'success');
 
-                    // Smart Instant Direct-Approved Redirection
+                    var srvType = userData.type;
                     if (srvType === 'wholesale') {
                         window.location.href = '/wholesale.php';
                     } else if (srvType === 'retailer') {
@@ -3463,15 +3711,14 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
                     } else if (srvType === 'reseller') {
                         window.location.href = '/reseller.php';
                     } else {
-                        // Customer -> Show member dashboard on account.php
                         checkUserAuth();
                     }
                 } else if (data && data.already_registered && !data.success) {
-                    showAccountNotice(data.message || 'This WhatsApp number is already registered. Switching to Sign In.', 'error');
                     switchAuthTab('login');
+                    showAccountNotice(data.message || 'This WhatsApp number or email is already registered. Please sign in.', 'error');
                     var loginInput = document.getElementById('loginPhone');
                     var loginPassInput = document.getElementById('loginPass');
-                    if (loginInput) loginInput.value = phone;
+                    if (loginInput) loginInput.value = email || phone;
                     if (loginPassInput && pass) loginPassInput.value = pass;
                 } else {
                     showAccountNotice((data && data.message) ? data.message : 'Registration failed. Please check your details.', 'error');
@@ -3486,25 +3733,304 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
             });
         };
 
+        window.toggleForgotResetStep = function(show) {
+            var box = document.getElementById('forgotResetStep');
+            if (!box) return;
+            var next = typeof show === 'boolean' ? show : box.style.display === 'none';
+            box.style.display = next ? 'flex' : 'none';
+        };
 
         window.handleForgotSubmit = function() {
             var input = document.getElementById('forgotInput').value.trim();
-            if (!input) return;
-            var waUrl = "https://api.whatsapp.com/send?phone=917046363528&text=" + encodeURIComponent("Hi DT Brand's, I need a password reset link for account: " + input);
-            window.open(waUrl, '_blank');
-            showAccountNotice('Password reset request sent to WhatsApp Concierge.', 'success');
+            if (!input) {
+                showAccountNotice('Please enter your WhatsApp number or email address.', 'error');
+                return;
+            }
+            var btn = document.getElementById('forgotSendBtn');
+            if (btn) btn.disabled = true;
+            var params = new URLSearchParams();
+            params.append('action', 'forgot_password');
+            params.append('identity', input);
+            fetch('/api/auth.php', {
+                method: 'POST',
+                credentials: 'same-origin',
+                body: params
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                if (btn) btn.disabled = false;
+                showAccountNotice(data.message || 'Verification code requested.', data && data.success ? 'success' : 'error');
+                if (data && data.success) {
+                    toggleForgotResetStep(true);
+                }
+            })
+            .catch(function() {
+                if (btn) btn.disabled = false;
+                showAccountNotice('Unable to reach password recovery service.', 'error');
+            });
+        };
+
+        window.handleResetPasswordSubmit = function() {
+            var identity = document.getElementById('forgotInput').value.trim();
+            var code = (document.getElementById('forgotResetCode') || {}).value ? document.getElementById('forgotResetCode').value.trim() : '';
+            var newPw = (document.getElementById('forgotResetNewPass') || {}).value ? document.getElementById('forgotResetNewPass').value.trim() : '';
+            if (!identity || !code || newPw.length < 6) {
+                showAccountNotice('Enter your email/phone, 6-digit reset code, and a 6+ char new password.', 'error');
+                return;
+            }
+            var btn = document.getElementById('forgotResetBtn');
+            if (btn) btn.disabled = true;
+            var params = new URLSearchParams();
+            params.append('action', 'reset_password');
+            params.append('identity', identity);
+            params.append('code', code);
+            params.append('new_password', newPw);
+            fetch('/api/auth.php', {
+                method: 'POST',
+                credentials: 'same-origin',
+                body: params
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                if (btn) btn.disabled = false;
+                if (data && data.success) {
+                    if (data.user) {
+                        var u = acFormatUserRecord(data.user, '');
+                        localStorage.setItem('dtbrands_user', JSON.stringify(u));
+                        window.DT_CURRENT_USER = u;
+                        showAccountNotice(data.message || 'Password updated and signed in!', 'success');
+                        if (u.type === 'wholesale') window.location.href = '/wholesale.php';
+                        else if (u.type === 'retailer') window.location.href = '/retailer.php';
+                        else if (u.type === 'reseller') window.location.href = '/reseller.php';
+                        else checkUserAuth();
+                    } else {
+                        switchAuthTab('login');
+                        showAccountNotice(data.message || 'Password reset complete. Please sign in.', 'success');
+                    }
+                } else {
+                    showAccountNotice((data && data.message) || 'Verification code invalid or expired.', 'error');
+                }
+            })
+            .catch(function() {
+                if (btn) btn.disabled = false;
+                showAccountNotice('Network error verifying reset code.', 'error');
+            });
+        };
+
+        window.handleProfileSaveSubmit = function() {
+            var name = document.getElementById('dashProfName').value.trim();
+            var email = document.getElementById('dashProfEmail').value.trim();
+            var city = document.getElementById('dashProfCity').value.trim();
+            var state = document.getElementById('dashProfState').value.trim();
+            var businessName = document.getElementById('dashProfBusiness').value.trim();
+            var gstin = document.getElementById('dashProfGstin').value.trim().toUpperCase();
+            if (!name) { showAccountNotice('Full name is required.', 'error'); return; }
+            var btn = document.getElementById('dashProfSaveBtn');
+            if (btn) btn.disabled = true;
+            fetch('/api/auth.php?action=update_profile', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': window.DT_CSRF_TOKEN || '' },
+                body: JSON.stringify({
+                    action: 'update_profile',
+                    csrf_token: window.DT_CSRF_TOKEN || '',
+                    name: name,
+                    email: email,
+                    city: city,
+                    state: state,
+                    business_name: businessName,
+                    gstin: gstin
+                })
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                if (btn) btn.disabled = false;
+                if (data && data.success && data.user) {
+                    var u = acFormatUserRecord(data.user, '');
+                    localStorage.setItem('dtbrands_user', JSON.stringify(u));
+                    window.DT_CURRENT_USER = u;
+                    checkUserAuth();
+                    showAccountNotice(data.message || 'Profile saved!', 'success');
+                } else {
+                    showAccountNotice((data && data.message) || 'Profile update failed.', 'error');
+                }
+            })
+            .catch(function() {
+                if (btn) btn.disabled = false;
+                showAccountNotice('Unable to save profile right now.', 'error');
+            });
+        };
+
+        window.handleChangePasswordSubmit = function() {
+            var cur = document.getElementById('dashCurPass').value;
+            var nw = document.getElementById('dashNewPass').value;
+            if (nw.length < 6) {
+                showAccountNotice('New password must be at least 6 characters.', 'error');
+                return;
+            }
+            var btn = document.getElementById('dashPassSaveBtn');
+            if (btn) btn.disabled = true;
+            fetch('/api/auth.php?action=change_password', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': window.DT_CSRF_TOKEN || '' },
+                body: JSON.stringify({
+                    action: 'change_password',
+                    csrf_token: window.DT_CSRF_TOKEN || '',
+                    current_password: cur,
+                    new_password: nw
+                })
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                if (btn) btn.disabled = false;
+                if (data && data.success) {
+                    document.getElementById('dashCurPass').value = '';
+                    document.getElementById('dashNewPass').value = '';
+                    showAccountNotice(data.message || 'Password updated!', 'success');
+                } else {
+                    showAccountNotice((data && data.message) || 'Could not update password.', 'error');
+                }
+            })
+            .catch(function() {
+                if (btn) btn.disabled = false;
+                showAccountNotice('Network error updating password.', 'error');
+            });
+        };
+
+        window.toggleAddAddressForm = function(force) {
+            var f = document.getElementById('dashAddressForm');
+            if (!f) return;
+            var show = typeof force === 'boolean' ? force : f.style.display === 'none';
+            f.style.display = show ? 'flex' : 'none';
+            if (show) {
+                try {
+                    var u = JSON.parse(localStorage.getItem('dtbrands_user') || '{}');
+                    if (u.name && !document.getElementById('addrRecipient').value) document.getElementById('addrRecipient').value = u.name;
+                    if (u.phone && !document.getElementById('addrPhone').value) document.getElementById('addrPhone').value = u.phone;
+                    if (u.city && !document.getElementById('addrCity').value) document.getElementById('addrCity').value = u.city;
+                    if (u.state && !document.getElementById('addrState').value) document.getElementById('addrState').value = u.state;
+                } catch(e) {}
+            }
+        };
+
+        window.loadCustomerAddresses = function() {
+            var box = document.getElementById('dashAddressesList');
+            if (!box) return;
+            fetch('/api/auth.php?action=get_addresses', { credentials: 'same-origin' })
+                .then(function(res) { return res.json(); })
+                .then(function(data) {
+                    if (!data || !data.success) {
+                        box.innerHTML = '<div style="padding:16px; text-align:center; color:#64748B; font-size:0.82rem;">Sign in to manage delivery addresses.</div>';
+                        return;
+                    }
+                    var list = Array.isArray(data.addresses) ? data.addresses : [];
+                    window.DT_SAVED_ADDRESSES = list;
+                    if (list.length === 0) {
+                        box.innerHTML = '<div style="padding:18px; text-align:center; background:#FAF8F4; border:1px dashed #D4AF37; border-radius:10px; color:#64748B; font-size:0.82rem;">No saved addresses yet. Add your first delivery address above for faster checkout.</div>';
+                        return;
+                    }
+                    box.innerHTML = list.map(function(a) {
+                        var isDef = Number(a.is_default) === 1;
+                        return '<div style="background:#FAF8F4; border:1.5px solid ' + (isDef ? '#D4AF37' : '#EAE5D9') + '; border-radius:10px; padding:12px 14px;">' +
+                            '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">' +
+                                '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
+                                    '<strong style="font-size:0.86rem; color:#111827;">' + String(a.recipient_name || 'Recipient').replace(/</g, '&lt;') + '</strong>' +
+                                    '<span style="font-size:0.68rem; font-weight:700; padding:2px 8px; border-radius:999px; background:#F5ECCE; color:#705114; text-transform:uppercase;">' + String(a.label || a.address_type || 'Shipping').replace(/</g, '&lt;') + '</span>' +
+                                    (isDef ? '<span style="font-size:0.68rem; font-weight:800; padding:2px 8px; border-radius:999px; background:#DCFCE7; color:#15803D;">DEFAULT</span>' : '') +
+                                '</div>' +
+                                '<div style="display:flex; gap:6px;">' +
+                                    (!isDef ? '<button type="button" class="dt-btn dt-btn-pale" style="padding:4px 10px; font-size:0.7rem;" onclick="handleSetDefaultAddress(' + Number(a.id) + ')">Set Default</button>' : '') +
+                                    (list.length > 1 ? '<button type="button" class="dt-btn dt-btn-pale" style="padding:4px 10px; font-size:0.7rem; color:#DC2626; border-color:#FECACA;" onclick="handleDeleteAddress(' + Number(a.id) + ')">Delete</button>' : '') +
+                                '</div>' +
+                            '</div>' +
+                            '<div style="font-size:0.78rem; color:#334155; line-height:1.45;">' +
+                                String(a.address_line1 || '').replace(/</g, '&lt;') +
+                                (a.address_line2 ? ', ' + String(a.address_line2).replace(/</g, '&lt;') : '') +
+                                '<br>' + String(a.city || '').replace(/</g, '&lt;') + ', ' + String(a.state || '').replace(/</g, '&lt;') + ' - ' + String(a.pincode || '').replace(/</g, '&lt;') +
+                                (a.phone ? ' • Phone: ' + String(a.phone).replace(/</g, '&lt;') : '') +
+                            '</div>' +
+                        '</div>';
+                    }).join('');
+                })
+                .catch(function() {
+                    box.innerHTML = '<div style="padding:14px; text-align:center; color:#DC2626; font-size:0.8rem;">Could not load addresses.</div>';
+                });
+        };
+
+        window.handleSaveAddressSubmit = function() {
+            var payload = {
+                action: 'save_address',
+                csrf_token: window.DT_CSRF_TOKEN || '',
+                label: document.getElementById('addrLabel').value.trim() || 'Home',
+                recipient_name: document.getElementById('addrRecipient').value.trim(),
+                phone: document.getElementById('addrPhone').value.trim(),
+                address_line1: document.getElementById('addrLine1').value.trim(),
+                address_line2: document.getElementById('addrLine2').value.trim(),
+                city: document.getElementById('addrCity').value.trim(),
+                state: document.getElementById('addrState').value.trim(),
+                pincode: document.getElementById('addrPincode').value.trim(),
+                address_type: 'shipping',
+                is_default: document.getElementById('addrIsDefault').checked ? 1 : 0
+            };
+            var btn = document.getElementById('addrSaveBtn');
+            if (btn) btn.disabled = true;
+            fetch('/api/auth.php?action=save_address', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': window.DT_CSRF_TOKEN || '' },
+                body: JSON.stringify(payload)
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                if (btn) btn.disabled = false;
+                if (data && data.success) {
+                    toggleAddAddressForm(false);
+                    document.getElementById('addrLine1').value = '';
+                    document.getElementById('addrLine2').value = '';
+                    loadCustomerAddresses();
+                    showAccountNotice(data.message || 'Address saved!', 'success');
+                } else {
+                    showAccountNotice((data && data.message) || 'Could not save address.', 'error');
+                }
+            })
+            .catch(function() {
+                if (btn) btn.disabled = false;
+                showAccountNotice('Network error saving address.', 'error');
+            });
+        };
+
+        window.handleSetDefaultAddress = function(id) {
+            fetch('/api/auth.php?action=set_default_address', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': window.DT_CSRF_TOKEN || '' },
+                body: JSON.stringify({ action: 'set_default_address', address_id: id, type: 'shipping', csrf_token: window.DT_CSRF_TOKEN || '' })
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                loadCustomerAddresses();
+                showAccountNotice((data && data.message) || 'Default address updated.', data && data.success ? 'success' : 'error');
+            });
+        };
+
+        window.handleDeleteAddress = function(id) {
+            fetch('/api/auth.php?action=delete_address', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': window.DT_CSRF_TOKEN || '' },
+                body: JSON.stringify({ action: 'delete_address', address_id: id, csrf_token: window.DT_CSRF_TOKEN || '' })
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                loadCustomerAddresses();
+                showAccountNotice((data && data.message) || 'Address removed.', data && data.success ? 'success' : 'error');
+            });
         };
 
         window.handleLogoutClick = function() {
-            fetch('/api/auth.php?action=logout', {
-                method: 'POST',
-                credentials: 'same-origin'
-            })
-            .catch(function(){})
-            .then(function() {
-                localStorage.removeItem('dtbrands_user');
-                checkUserAuth();
-            });
+            try { localStorage.removeItem('dtbrands_user'); } catch(e) {}
+            window.location.href = '/logout.php?redirect=' + encodeURIComponent('/account.php?tab=login&logged_out=1');
         };
 
         // ── Interactive Quick Policy Modal System ──
@@ -3595,22 +4121,40 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
         document.addEventListener('DOMContentLoaded', function() {
             renderCountryDropdown(ALL_WORLD_COUNTRIES);
             renderStatesDropdown(selectedCountry);
+
+            var qs = new URLSearchParams(window.location.search);
+            var urlTab = (qs.get('tab') || '').toLowerCase();
+            var urlRole = (qs.get('role') || '').toLowerCase();
+            if (urlTab === 'register') {
+                switchAuthTab('register');
+                if (urlRole === 'wholesale' || urlRole === 'wholesaler') {
+                    selectRegFlow('business', 'Wholesaler');
+                } else if (urlRole === 'reseller') {
+                    selectRegFlow('business', 'Reseller');
+                } else if (urlRole === 'retailer') {
+                    selectRegFlow('business', 'Retailer');
+                } else if (urlRole === 'customer') {
+                    selectRegFlow('customer');
+                }
+            } else if (urlTab === 'forgot') {
+                switchAuthTab('forgot');
+            } else if (urlTab === 'login') {
+                switchAuthTab('login');
+            }
+            if (qs.get('logged_out') === '1') {
+                showAccountNotice('You have signed out cleanly.', 'success');
+            }
+
             checkUserAuth();
 
             fetch('/api/auth.php?action=session', { credentials: 'same-origin' })
                 .then(function(res) { return res.json(); })
                 .then(function(data) {
+                    if (data && data.csrf_token) window.DT_CSRF_TOKEN = data.csrf_token;
                     if (data && data.authenticated && data.user) {
-                        var u = data.user;
-                        var t = (u.type || 'retail').toLowerCase();
-                        var stored = {};
-                        try { stored = JSON.parse(localStorage.getItem('dtbrands_user')) || {}; } catch(e){}
-                        stored.id = u.id;
-                        stored.name = u.name || stored.name;
-                        stored.phone = u.phone || stored.phone;
-                        stored.role = t === 'wholesale' ? 'Wholesaler' : (t === 'reseller' ? 'Reseller' : 'Retailer');
-                        stored.tier = u.tier || stored.tier || 'Standard';
-                        localStorage.setItem('dtbrands_user', JSON.stringify(stored));
+                        var formatted = acFormatUserRecord(data.user, '');
+                        localStorage.setItem('dtbrands_user', JSON.stringify(formatted));
+                        window.DT_CURRENT_USER = formatted;
                         checkUserAuth();
                     } else if (localStorage.getItem('dtbrands_user')) {
                         localStorage.removeItem('dtbrands_user');

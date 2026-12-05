@@ -64,6 +64,20 @@ try {
             exit;
         }
 
+        if ($action === 'set_password') {
+            if ($targetId <= 0) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'message' => 'Customer ID required.'], JSON_PRETTY_PRINT);
+                exit;
+            }
+            $res = CustomerManager::setPassword($targetId, (string)($data['new_password'] ?? ($data['password'] ?? '')));
+            if (empty($res['success'])) {
+                http_response_code(400);
+            }
+            echo json_encode($res, JSON_PRETTY_PRINT);
+            exit;
+        }
+
         if ($action === 'delete') {
             if ($targetId <= 0) {
                 http_response_code(400);

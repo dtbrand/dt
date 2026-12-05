@@ -2051,7 +2051,13 @@ if (typeof window.closeWishlistDrawer !== 'function') {
 
     /* Sync Desktop Account Button with Logged In User State */
     function syncHeaderAccountState() {
-        var userRaw = localStorage.getItem('dtbrands_user');
+        var user = (window.DT_CURRENT_USER && window.DT_CURRENT_USER.id) ? window.DT_CURRENT_USER : null;
+        if (!user) {
+            try {
+                var userRaw = localStorage.getItem('dtbrands_user');
+                if (userRaw) user = JSON.parse(userRaw);
+            } catch(e) { user = null; }
+        }
         var label = document.getElementById('headerAccountLabel');
         var dropLogin = document.getElementById('acDropLogin');
         var dropRegister = document.getElementById('acDropRegister');
@@ -2060,13 +2066,12 @@ if (typeof window.closeWishlistDrawer !== 'function') {
         var dropDivider = document.getElementById('acDropDivider');
         var dropLogout = document.getElementById('acDropLogout');
 
-        if (userRaw && label) {
-            var user = JSON.parse(userRaw);
+        if (user && label) {
             var firstName = (user.name || 'Member').split(' ')[0];
-            var role = (user.role || '').toLowerCase();
+            var role = String(user.type || user.role || '').toLowerCase();
             label.textContent = firstName;
             if (dropWholesaler) {
-                if (role === 'wholesaler') {
+                if (role === 'wholesale' || role === 'wholesaler') {
                     dropWholesaler.style.display = 'flex';
                     dropWholesaler.href = '/wholesale.php';
                     var span = dropWholesaler.querySelector('span');

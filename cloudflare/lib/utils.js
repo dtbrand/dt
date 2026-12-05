@@ -490,21 +490,28 @@ export async function getSessionContext(request, env) {
         const tokenData = await verifyToken(cookies[SESSION_COOKIE], secret);
         if (tokenData && tokenData.uid) {
             const dbUser = await env.DB.prepare(
-                'SELECT id, name, phone, email, type, city, state, gstin, pan, status FROM customers WHERE id = ? LIMIT 1'
+                'SELECT id, name, business_name, phone, email, type, city, state, gstin, pan, tier, credit_limit, outstanding_balance, status FROM customers WHERE id = ? LIMIT 1'
             )
                 .bind(Number(tokenData.uid))
                 .first();
             if (dbUser && dbUser.status === 'active') {
+                const rawType = String(dbUser.type || 'customer').trim().toLowerCase();
+                const normType = rawType === 'wholesaler' ? 'wholesale' : rawType === 'retail' ? 'customer' : rawType;
                 user = {
                     id: Number(dbUser.id),
                     name: dbUser.name,
+                    business_name: dbUser.business_name || '',
                     phone: dbUser.phone,
                     email: dbUser.email || '',
-                    type: dbUser.type || 'customer',
+                    type: normType || 'customer',
+                    role: normType || 'customer',
                     city: dbUser.city || '',
                     state: dbUser.state || '',
                     gstin: dbUser.gstin || '',
                     pan: dbUser.pan || '',
+                    tier: dbUser.tier || 'Standard',
+                    credit_limit: Number(dbUser.credit_limit || 0),
+                    outstanding_balance: Number(dbUser.outstanding_balance || 0),
                 };
             }
         }

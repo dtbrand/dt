@@ -682,15 +682,31 @@ $cust = [
                                 <span>Security, Password &amp; Internal Staff Memo</span>
                             </h3>
 
-                            <div style="background:#FAF8F4; border:1px solid #EAE5D9; border-radius:10px; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-                                <div>
-                                    <strong style="font-size:0.8rem; color:#181512; display:block;">Secure Password Reset</strong>
-                                    <span style="font-size:0.72rem; color:#78716C;">No automated SMS/email sender is configured. This opens WhatsApp so you can help the customer reset their password.</span>
+                            <div style="background:#FAF8F4; border:1px solid #EAE5D9; border-radius:10px; padding:14px 16px; margin-bottom:14px;">
+                                <div style="display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:12px; padding-bottom:12px; border-bottom:1px dashed #E5DEC9;">
+                                    <div style="flex:1; min-width:220px;">
+                                        <label class="dt-form-label" for="custEditPassword" style="margin-bottom:5px;">Set / Reset Customer Portal Password (Optional)</label>
+                                        <div class="dt-input-icon-wrap">
+                                            <svg class="dt-input-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                            <input type="text" id="custEditPassword" name="new_password" class="dt-input-field" placeholder="Enter new 6+ char password to allow portal login">
+                                        </div>
+                                        <span style="font-size:0.68rem; color:#78716C; display:block; margin-top:4px;">Allows this member to sign in at /account.php with their email or phone and this password.</span>
+                                    </div>
+                                    <button type="button" class="dt-btn dt-btn-gold dt-btn-sm" style="display:inline-flex; align-items:center; gap:6px; height:38px;" onclick="dtSetCustomerPassword(<?php echo (int)$customer_id; ?>)">
+                                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline></svg>
+                                        <span>Update Password</span>
+                                    </button>
                                 </div>
-                                <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" style="display:inline-flex; align-items:center; gap:6px;" onclick="dtSendResetLink('<?php echo htmlspecialchars($cust['phone'], ENT_QUOTES); ?>', '<?php echo htmlspecialchars(addslashes($cust['first_name'] ?? ''), ENT_QUOTES); ?>')">
-                                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                                    <span>Reset via WhatsApp</span>
-                                </button>
+                                <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+                                    <div>
+                                        <strong style="font-size:0.8rem; color:#181512; display:block;">Concierge Password Assistance</strong>
+                                        <span style="font-size:0.72rem; color:#78716C;">Message this customer directly on WhatsApp after setting or resetting their credentials.</span>
+                                    </div>
+                                    <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" style="display:inline-flex; align-items:center; gap:6px;" onclick="dtSendResetLink('<?php echo htmlspecialchars($cust['phone'], ENT_QUOTES); ?>', '<?php echo htmlspecialchars(addslashes($cust['first_name'] ?? ''), ENT_QUOTES); ?>')">
+                                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                                        <span>Notify via WhatsApp</span>
+                                    </button>
+                                </div>
                             </div>
 
                             <div class="dt-form-group">
@@ -768,6 +784,34 @@ function dtDeactivateCustomer(id) {
 /* There is no automated SMS/email sender wired up in this project, so this
    cannot silently claim a link was dispatched. Auth::requestPasswordReset
    stores the token; delivery is done by hand over WhatsApp. */
+function dtSetCustomerPassword(id) {
+    var pwEl = document.getElementById('custEditPassword');
+    var pw = pwEl ? String(pwEl.value).trim() : '';
+    if (pw.length < 6) {
+        dtCustomerToast('Enter a new password of at least 6 characters first.', 'error');
+        if (pwEl) pwEl.focus();
+        return;
+    }
+    var params = new URLSearchParams();
+    params.append('action', 'set_password');
+    params.append('id', id);
+    params.append('new_password', pw);
+
+    fetch('/api/customers.php', { method: 'POST', body: params, credentials: 'same-origin' })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+            if (data && data.success) {
+                dtCustomerToast(data.message || 'Portal password updated!', 'success');
+                if (pwEl) pwEl.value = '';
+            } else {
+                dtCustomerToast((data && data.message) || 'Failed to update customer password.', 'error');
+            }
+        })
+        .catch(function () {
+            dtCustomerToast('Network error updating portal password.', 'error');
+        });
+}
+
 function dtSendResetLink(phone, name) {
     var digits = String(phone || '').replace(/\D+/g, '');
     if (digits.length === 10) { digits = '91' + digits; }
@@ -824,6 +868,14 @@ document.addEventListener('DOMContentLoaded', function() {
             params.append('city',  val('input[name="city"]'));
             params.append('state', val('select[name="state"]'));
             params.append('gstin', val('input[name="gstin"]').toUpperCase());
+            const newPw = val('input[name="new_password"]');
+            if (newPw) {
+                if (newPw.length < 6) {
+                    dtCustomerToast('Portal password must be at least 6 characters.', 'error');
+                    return;
+                }
+                params.append('new_password', newPw);
+            }
 
             const memo = val('textarea[name="staff_memo"]');
             const saveBtn = editForm.querySelector('button[type="submit"]');
