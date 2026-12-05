@@ -706,10 +706,13 @@ export async function getWalletForCustomer(env, customerId) {
     const txRows = (txRes.results || []).map((r) => ({
         id: Number(r.id),
         order_id: r.order_id ? Number(r.order_id) : null,
+        type: r.type || r.transaction_type || 'credit',
         transaction_type: r.transaction_type || r.type || 'credit',
         amount: Number(r.amount || 0),
         balance_after: Number(r.balance_after || 0),
+        reference: r.reference || '',
         reference_note: r.reference_note || r.description || r.reference || 'Wallet Ledger Entry',
+        description: r.description || r.reference_note || r.reference || 'Wallet Ledger Entry',
         status: r.status || 'completed',
         created_at: r.created_at || '',
     }));

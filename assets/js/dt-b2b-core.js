@@ -45,15 +45,17 @@
             return;
         }
         var rows = txns.map(function (t) {
-            var type = String(t.type || '').toLowerCase();
+            var type = String(t.transaction_type || t.type || '').toLowerCase();
             var isCredit = type === 'credit' || type === 'topup_credit' || type === 'refund';
             var amt = Number(t.amount || 0);
             var dt = t.created_at ? new Date(t.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Recent';
-            var badgeBg = isCredit ? '#DCFCE7' : '#FEF3C7';
-            var badgeColor = isCredit ? '#15803D' : '#B45309';
+            var stText = String(t.status || 'completed').toLowerCase();
+            var badgeBg = isCredit ? '#DCFCE7' : (stText === 'pending' ? '#FEF3C7' : '#F1F5F9');
+            var badgeColor = isCredit ? '#15803D' : (stText === 'pending' ? '#B45309' : '#334155');
             var sign = isCredit ? '+' : '';
+            var particulars = t.reference_note || t.description || t.reference || 'Wallet Ledger Entry';
             return '<tr style="border-bottom:1px solid #F1ECE1;">' +
-                '<td style="padding:10px 12px;font-size:0.78rem;color:#111827;font-weight:700;">' + esc(t.description || t.reference || 'Wallet Entry') + '<div style="font-size:0.68rem;color:#64748B;font-weight:500;">' + esc(dt) + (t.reference ? ' • Ref: ' + esc(t.reference) : '') + '</div></td>' +
+                '<td style="padding:10px 12px;font-size:0.78rem;color:#111827;font-weight:700;">' + esc(particulars) + '<div style="font-size:0.68rem;color:#64748B;font-weight:500;">' + esc(dt) + (t.reference ? ' • Ref: ' + esc(t.reference) : '') + (t.status ? ' • ' + esc(t.status) : '') + '</div></td>' +
                 '<td style="padding:10px 12px;text-align:center;"><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:0.68rem;font-weight:800;text-transform:uppercase;background:' + badgeBg + ';color:' + badgeColor + ';">' + esc(type.replace(/_/g, ' ') || 'entry') + '</span></td>' +
                 '<td style="padding:10px 12px;text-align:right;font-size:0.82rem;font-weight:800;color:' + (isCredit ? '#15803D' : '#111827') + ';">' + sign + '₹' + amt.toLocaleString('en-IN') + '</td>' +
             '</tr>';

@@ -5601,12 +5601,14 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
         if (userId <= 0) return jsonResponse({ success: false, error: 'Wallet requires an active partner account.' }, 401);
         const amount = Number(body.amount || 0);
         const kind = action === 'wallet_withdraw_request' ? 'withdraw' : 'topup';
-        const note = String(
+        const extRef = String(body.reference || body.utr || body.transaction_id || '').trim();
+        const baseNote = String(
             body.note ||
                 (kind === 'topup'
                     ? `${channel.toUpperCase()} wallet top-up via ${String(body.channel || 'UPI/RTGS').toUpperCase()}`
                     : `${channel.toUpperCase()} bank payout withdrawal request`)
         ).trim();
+        const note = extRef && !baseNote.includes(extRef) ? `${baseNote} (${extRef})` : baseNote;
         const wRes = await submitWalletRequest(env, userId, kind, amount, note);
         if (!wRes.success) return jsonResponse(wRes, 400);
         return jsonResponse({
