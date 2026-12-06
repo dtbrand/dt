@@ -118,6 +118,202 @@
         }).join('');
     }
 
+    function getOrderByKey(key) {
+        var target = String(key == null ? '' : key).trim();
+        var getters = [];
+        try {
+            if (typeof window.DT_ORDER_LIST_GETTER === 'function') {
+                var own = window.DT_ORDER_LIST_GETTER();
+                if (Array.isArray(own)) getters = getters.concat(own);
+            }
+        } catch (e) {}
+        if (Array.isArray(window.b2bOrders)) getters = getters.concat(window.b2bOrders);
+        if (!target) return getters[0] || null;
+        return getters.find(function (o) {
+            return o && (String(o.id || '') === target || String(o.order_number || '') === target);
+        }) || getters[0] || null;
+    }
+
+    window.dtOpenOrderDetails = function (elOrKey) {
+        var key = (elOrKey && typeof elOrKey === 'object' && elOrKey.getAttribute)
+            ? elOrKey.getAttribute('data-order-key')
+            : elOrKey;
+        var ord = getOrderByKey(key);
+        if (!ord) return;
+        if (typeof window.viewOrderDetails === 'function') {
+            window.viewOrderDetails(ord);
+        }
+    };
+
+    window.dtOpenOrderInvoice = function (elOrKey) {
+        var key = (elOrKey && typeof elOrKey === 'object' && elOrKey.getAttribute)
+            ? elOrKey.getAttribute('data-order-key')
+            : elOrKey;
+        var ord = getOrderByKey(key);
+        if (!ord) return;
+        if (typeof window.openBillInvoiceModal === 'function') {
+            window.openBillInvoiceModal(ord);
+        } else {
+            openRealInvoiceModal(ord, detectChannel());
+        }
+    };
+
+    window.dtRepeatOrderById = function (elOrKey) {
+        var key = (elOrKey && typeof elOrKey === 'object' && elOrKey.getAttribute)
+            ? elOrKey.getAttribute('data-order-key')
+            : elOrKey;
+        var ord = getOrderByKey(key);
+        if (!ord) return;
+        if (typeof window.repeatWholesaleOrder === 'function') {
+            window.repeatWholesaleOrder(ord);
+        }
+    };
+
+    function syncOrderAndTrackingFilterCounts(orders) {
+        var list = Array.isArray(orders) ? orders : (Array.isArray(window.b2bOrders) ? window.b2bOrders : []);
+        var cAll = list.length;
+        var cTransit = 0;
+        var cDelivered = 0;
+        var cProcessing = 0;
+        list.forEach(function (o) {
+            var b = classifyOrderBucket(o);
+            if (b === 'delivered') cDelivered++;
+            else if (b === 'in_transit') cTransit++;
+            else if (b === 'processing') cProcessing++;
+        });
+
+        var orderBtns = document.querySelectorAll('#tabPaneOrders .ws-orders-filter-btns .ws-rep-filter-btn, #tabPaneOrders .ws-filter-pill-group .ws-rep-filter-btn');
+        orderBtns.forEach(function (btn) {
+            var oc = String(btn.getAttribute('onclick') || '').toLowerCase();
+            if (oc.indexOf("'all'") !== -1) btn.textContent = 'All Orders (' + cAll + ')';
+            else if (oc.indexOf("'shipped'") !== -1 || oc.indexOf("'in_transit'") !== -1) btn.textContent = 'Shipped (' + cTransit + ')';
+            else if (oc.indexOf("'delivered'") !== -1) btn.textContent = 'Delivered (' + cDelivered + ')';
+            else if (oc.indexOf("'processing'") !== -1) btn.textContent = 'Processing (' + cProcessing + ')';
+        });
+
+        var trackBtns = document.querySelectorAll('#tabPaneTracking .ws-filter-pill-group .ws-rep-filter-btn');
+        trackBtns.forEach(function (btn) {
+            var oc = String(btn.getAttribute('onclick') || '').toLowerCase();
+            if (oc.indexOf("'all'") !== -1) btn.textContent = 'All (' + cAll + ')';
+            else if (oc.indexOf("'shipped'") !== -1 || oc.indexOf("'in_transit'") !== -1) btn.textContent = 'In Transit (' + cTransit + ')';
+            else if (oc.indexOf("'delivered'") !== -1) btn.textContent = 'Delivered (' + cDelivered + ')';
+            else if (oc.indexOf("'processing'") !== -1) btn.textContent = 'Processing (' + cProcessing + ')';
+        });
+    }
+
+    function extractOrderCategoryNames(o) {
+        var names = [];
+        if (!o) return names;
+        if (o.category) names.push(String(o.category).trim());
+        if (o.category_name) names.push(String(o.category_name).trim());
+        if (Array.isArray(o.items)) {
+            o.items.forEach(function (it) {
+                if (it && it.category) names.push(String(it.category).trim());
+                if (it && it.category_name) names.push(String(it.category_name).trim());
+            });
+        }
+        return names.filter(function (v, idx, arr) {
+            return v && arr.indexOf(v) === idx;
+        });
+    }
+
+    function syncReportCategoryPills(orders, activeCategory) {
+        var wrap = document.querySelector('#tabPaneReports .ws-filter-pill-group');
+        if (!wrap) return;
+        var list = Array.isArray(orders) ? orders : (Array.isArray(window.b2bOrders) ? window.b2bOrders : []);
+        var counts = {};
+        var displayNames = {};
+        list.forEach(function (o) {
+            var cats = extractOrderCategoryNames(o);
+            if (cats.length === 0 && o.productName) {
+                var matched = (window.allProducts || []).find(function (p) {
+                    return p && (String(p.sku || '') === String(o.sku || '') || String(p.name || p.title || '').toLowerCase() === String(o.productName || '').toLowerCase());
+                });
+                if (matched && (matched.category || matched.category_name)) {
+                    cats.push(String(matched.category || matched.category_name).trim());
+                }
+            }
+            cats.forEach(function (cn) {
+                var k = cn.toLowerCase();
+                if (!displayNames[k]) displayNames[k] = cn;
+                counts[k] = (counts[k] || 0) + 1;
+            });
+        });
+
+        var curFilter = String(activeCategory || 'all').toLowerCase().trim();
+        var catKeys = Object.keys(displayNames);
+        if (catKeys.length === 0 && Array.isArray(window.allAvailableCategories)) {
+            window.allAvailableCategories.forEach(function (c) {
+                if (!c || !c.name) return;
+                var k = String(c.name).trim().toLowerCase();
+                if (!displayNames[k]) {
+                    displayNames[k] = String(c.name).trim();
+                    counts[k] = 0;
+                }
+            });
+            catKeys = Object.keys(displayNames);
+        }
+
+        var html = '<button type="button" class="ws-rep-filter-btn' + (curFilter === 'all' ? ' active' : '') + '" data-report-cat="all" onclick="if(typeof filterReportsByCategory===\'function\'){filterReportsByCategory(\'all\', this);}">All Categories (' + list.length + ')</button>';
+        catKeys.forEach(function (k) {
+            var lbl = displayNames[k];
+            var cnt = counts[k] || 0;
+            var isAct = curFilter === k;
+            html += '<button type="button" class="ws-rep-filter-btn' + (isAct ? ' active' : '') + '" data-report-cat="' + esc(lbl) + '" onclick="if(typeof filterReportsByCategory===\'function\'){filterReportsByCategory(this.getAttribute(\'data-report-cat\'), this);}">' + esc(lbl) + (cnt > 0 ? ' (' + cnt + ')' : '') + '</button>';
+        });
+        wrap.innerHTML = html;
+    }
+
+    function matchOrderByStatusAndQuery(o, statusFilter, searchQuery) {
+        if (!o) return false;
+        var sf = String(statusFilter || 'all').toLowerCase().trim();
+        var matchStatus = true;
+        if (sf && sf !== 'all') {
+            var b = classifyOrderBucket(o);
+            if (sf === 'shipped' || sf === 'in_transit' || sf === 'dispatched') matchStatus = (b === 'in_transit');
+            else if (sf === 'delivered' || sf === 'completed') matchStatus = (b === 'delivered');
+            else if (sf === 'processing' || sf === 'pending' || sf === 'confirmed') matchStatus = (b === 'processing');
+            else matchStatus = String(o.status || o.fulfillment_status || '').toLowerCase() === sf;
+        }
+        var q = String(searchQuery || '').toLowerCase().trim();
+        if (!q) return matchStatus;
+        var hay = [
+            o.id,
+            o.order_number,
+            o.productName,
+            o.sku,
+            o.courier,
+            o.courier_name,
+            o.awb,
+            o.tracking_number,
+            o.category
+        ].map(function (v) { return String(v || '').toLowerCase(); }).join(' ');
+        return matchStatus && hay.indexOf(q) !== -1;
+    }
+
+    function matchReportOrderByCategoryAndQuery(o, catFilter, searchQuery) {
+        if (!o) return false;
+        var cf = String(catFilter || 'all').toLowerCase().trim();
+        var matchCat = true;
+        if (cf && cf !== 'all') {
+            var cats = extractOrderCategoryNames(o).map(function (c) { return c.toLowerCase(); });
+            if (cats.indexOf(cf) !== -1 || cats.some(function (c) { return c.indexOf(cf) !== -1 || cf.indexOf(c) !== -1; })) {
+                matchCat = true;
+            } else {
+                var matched = (window.allProducts || []).find(function (p) {
+                    return p && (String(p.sku || '') === String(o.sku || '') || String(p.name || p.title || '').toLowerCase() === String(o.productName || '').toLowerCase());
+                });
+                var pCat = matched ? String(matched.category || matched.category_name || '').toLowerCase() : '';
+                matchCat = (pCat && (pCat === cf || pCat.indexOf(cf) !== -1)) || String(o.productName || '').toLowerCase().indexOf(cf) !== -1;
+            }
+        }
+        var q = String(searchQuery || '').toLowerCase().trim();
+        if (!q) return matchCat;
+        var hay = [o.id, o.order_number, o.productName, o.sku, o.hsn, o.payment, o.category]
+            .map(function (v) { return String(v || '').toLowerCase(); }).join(' ');
+        return matchCat && hay.indexOf(q) !== -1;
+    }
+
     function hydrateDashboard(channel, orders, crmContacts) {
         orders = Array.isArray(orders) ? orders : (Array.isArray(window.b2bOrders) ? window.b2bOrders : []);
         var kpis = window.b2bKpis || {};
@@ -185,6 +381,8 @@
 
         renderFullWalletPassbook();
         renderSavedAddressesGrid(window.b2bAddresses, user);
+        syncOrderAndTrackingFilterCounts(orders);
+        syncReportCategoryPills(orders, 'all');
         updateNotificationBellState(orders, window.b2bTickets);
         if (typeof window.dtInitPersonalLinkWidget === 'function') {
             window.dtInitPersonalLinkWidget(false);
@@ -317,25 +515,7 @@
         if (!heroContainer || !gridContainer) return opts.selectedId || null;
 
         // 1. Update live SQL filter counts across All / In Transit / Delivered / Processing
-        var cAll = list.length;
-        var cTransit = 0;
-        var cDelivered = 0;
-        var cProcessing = 0;
-        list.forEach(function (o) {
-            var b = classifyOrderBucket(o);
-            if (b === 'delivered') cDelivered++;
-            else if (b === 'in_transit') cTransit++;
-            else if (b === 'processing') cProcessing++;
-        });
-
-        var filterBtns = document.querySelectorAll('#tabPaneTracking .ws-filter-pill-group .ws-rep-filter-btn');
-        filterBtns.forEach(function (btn) {
-            var oc = String(btn.getAttribute('onclick') || '').toLowerCase();
-            if (oc.indexOf("'all'") !== -1) btn.textContent = 'All (' + cAll + ')';
-            else if (oc.indexOf("'shipped'") !== -1 || oc.indexOf("'in_transit'") !== -1) btn.textContent = 'In Transit (' + cTransit + ')';
-            else if (oc.indexOf("'delivered'") !== -1) btn.textContent = 'Delivered (' + cDelivered + ')';
-            else if (oc.indexOf("'processing'") !== -1) btn.textContent = 'Processing (' + cProcessing + ')';
-        });
+        syncOrderAndTrackingFilterCounts(list);
 
         var currentOrder = list.find(function (o) {
             return String(o.order_number || o.id) === String(opts.selectedId || '');
@@ -502,11 +682,11 @@
             timelineHtml +
             auditTrailHtml +
             '<div class="ws-dual-action-grid">' +
-                '<button type="button" class="ws-btn ws-btn-primary dt-btn-gold" onclick="openBillInvoiceModal(window.b2bOrders.find(function(x){return (x.order_number||x.id)===\'' + esc(ordId) + '\';}) || window.b2bOrders[0])">' +
+                '<button type="button" class="ws-btn ws-btn-primary dt-btn-gold" data-order-key="' + esc(ordId) + '" onclick="dtOpenOrderInvoice(this)">' +
                     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>' +
                     '<span>GST Invoice</span>' +
                 '</button>' +
-                '<button type="button" class="ws-btn ws-btn-secondary dt-btn-pale" onclick="viewOrderDetails(window.b2bOrders.find(function(x){return (x.order_number||x.id)===\'' + esc(ordId) + '\';}) || window.b2bOrders[0])">' +
+                '<button type="button" class="ws-btn ws-btn-secondary dt-btn-pale" data-order-key="' + esc(ordId) + '" onclick="dtOpenOrderDetails(this)">' +
                     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>' +
                     '<span>Order Details</span>' +
                 '</button>' +
@@ -1688,6 +1868,11 @@
         syncCatalogDomIfStale: syncCatalogDomIfStale,
         renderTrackingView: renderTrackingView,
         classifyOrderBucket: classifyOrderBucket,
+        syncOrderAndTrackingFilterCounts: syncOrderAndTrackingFilterCounts,
+        syncReportCategoryPills: syncReportCategoryPills,
+        matchOrderByStatusAndQuery: matchOrderByStatusAndQuery,
+        matchReportOrderByCategoryAndQuery: matchReportOrderByCategoryAndQuery,
+        getOrderByKey: getOrderByKey,
         showRealNotifications: showRealNotifications,
         updateNotificationBellState: updateNotificationBellState,
         startLiveSync: startLiveSync,

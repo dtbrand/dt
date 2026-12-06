@@ -862,7 +862,12 @@
             return `<span class="ws-status-badge ${s}">${status}</span>`;
         }
 
+        window.DT_ORDER_LIST_GETTER = function() { return activeOrdersList; };
+
         function renderOrdersView(orders) {
+            if (window.DT_B2B && typeof window.DT_B2B.syncOrderAndTrackingFilterCounts === 'function') {
+                window.DT_B2B.syncOrderAndTrackingFilterCounts(activeOrdersList);
+            }
             var tbody = document.getElementById('wsOrdersTbody');
             var mobContainer = document.getElementById('wsMobileOrdersCards');
             var overviewContainer = document.getElementById('overviewOrdersContainer');
@@ -873,19 +878,20 @@
             mobContainer.innerHTML = '';
 
             if (orders.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:30px; color:#6B6358;">No matching wholesale orders found.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:30px; color:#6B6358;">No matching retail orders found.</td></tr>';
                 mobContainer.innerHTML = '<div style="text-align:center; padding:30px; color:#6B6358; font-weight:600;">No matching orders found.</div>';
                 return;
             }
 
             orders.forEach(function(o) {
                 var badgeHtml = getWsStatusBadgeHtml(o.status);
+                var oKeyAttr = String(o.order_number || o.id || '').replace(/"/g, '&quot;');
 
                 // 1. Desktop Row
                 var tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td class="ws-order-id-cell"><span style="font-weight:800; padding:2px 7px; background:#FAF8F4; border:1px solid rgba(212,175,55,0.3); border-radius:6px;">${o.id}</span></td>
-                    <td style="color:#6B6358; font-weight:600; font-size:0.78rem;">${o.date}</td>
+                    <td class="ws-order-id-cell" style="white-space:nowrap;"><span style="font-weight:800; padding:3px 9px; background:#FAF8F4; border:1px solid rgba(212,175,55,0.35); border-radius:6px; white-space:nowrap; display:inline-block;">${o.id}</span></td>
+                    <td style="color:#6B6358; font-weight:600; font-size:0.78rem; white-space:nowrap;">${o.date}</td>
                     <td>
                         <div class="ws-prod-mini-cell">
                             <img src="${o.image}" alt="${o.productName}" class="ws-prod-mini-img" onerror="this.onerror=null;this.src='/assets/images/no-image.svg';">
@@ -895,15 +901,15 @@
                             </div>
                         </div>
                     </td>
-                    <td><strong style="font-size:0.84rem;">${o.qty} Pcs</strong></td>
-                    <td><strong style="color:var(--ws-gold-primary); font-size:0.92rem;">₹${Number(o.total).toLocaleString('en-IN')}</strong></td>
-                    <td>${badgeHtml}</td>
-                    <td>
-                        <div style="display:flex; gap:6px;">
-                            <button class="ws-btn ws-btn-secondary ws-btn-sm" style="font-weight:700;" onclick='viewOrderDetails(${JSON.stringify(o)})'>
+                    <td style="white-space:nowrap;"><strong style="font-size:0.84rem;">${o.qty} Pcs</strong></td>
+                    <td style="white-space:nowrap;"><strong style="color:var(--ws-gold-primary); font-size:0.92rem;">₹${Number(o.total).toLocaleString('en-IN')}</strong></td>
+                    <td style="white-space:nowrap;">${badgeHtml}</td>
+                    <td style="white-space:nowrap;">
+                        <div style="display:flex; gap:6px; white-space:nowrap;">
+                            <button type="button" class="ws-btn ws-btn-secondary ws-btn-sm dt-btn-pale" style="font-weight:700;" data-order-key="${oKeyAttr}" onclick="dtOpenOrderDetails(this)">
                                 Details
                             </button>
-                            <button class="ws-btn ws-btn-primary ws-btn-sm" style="font-weight:700;" onclick='openBillInvoiceModal(${JSON.stringify(o)})'>
+                            <button type="button" class="ws-btn ws-btn-primary ws-btn-sm" style="font-weight:700;" data-order-key="${oKeyAttr}" onclick="dtOpenOrderInvoice(this)">
                                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block; vertical-align:middle;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg> <span>Invoice</span>
                             </button>
                         </div>
@@ -931,10 +937,10 @@
                         </div>
                     </div>
                     <div class="ws-mob-order-actions">
-                        <button class="ws-btn ws-btn-secondary ws-btn-sm" style="font-weight:700; display:inline-flex; align-items:center; justify-content:center; gap:4px;" onclick='viewOrderDetails(${JSON.stringify(o)})'>
+                        <button type="button" class="ws-btn ws-btn-secondary ws-btn-sm dt-btn-pale" style="font-weight:700; display:inline-flex; align-items:center; justify-content:center; gap:4px;" data-order-key="${oKeyAttr}" onclick="dtOpenOrderDetails(this)">
                             <svg style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg> Details
                         </button>
-                        <button class="ws-btn ws-btn-primary ws-btn-sm" style="font-weight:700; display:inline-flex; align-items:center; justify-content:center; gap:4px;" onclick='openBillInvoiceModal(${JSON.stringify(o)})'>
+                        <button type="button" class="ws-btn ws-btn-primary ws-btn-sm" style="font-weight:700; display:inline-flex; align-items:center; justify-content:center; gap:4px;" data-order-key="${oKeyAttr}" onclick="dtOpenOrderInvoice(this)">
                             <svg style="width:13px;height:13px;stroke:#FFFFFF;fill:none;stroke-width:2;" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg> GST Invoice
                         </button>
                     </div>
@@ -951,6 +957,7 @@
                 overList.style.display = 'flex';
                 recent3.forEach(function(o) {
                     var badgeHtml = getWsStatusBadgeHtml(o.status);
+                    var oKeyAttr = String(o.order_number || o.id || '').replace(/"/g, '&quot;');
                     var card = document.createElement('div');
                     card.className = 'ws-mob-order-card';
                     card.innerHTML = `
@@ -966,7 +973,7 @@
                                 <div class="ws-mob-order-meta">${o.courier} (AWB: ${o.awb})</div>
                                 <div class="ws-mob-order-price-row" style="margin-top:6px; display:flex; justify-content:space-between; align-items:center;">
                                     <span class="ws-mob-order-price">₹${Number(o.total).toLocaleString('en-IN')}</span>
-                                    <button class="ws-btn ws-btn-primary ws-btn-sm" style="font-weight:700; display:inline-flex; align-items:center; gap:4px;" onclick='openBillInvoiceModal(${JSON.stringify(o)})'>
+                                    <button type="button" class="ws-btn ws-btn-primary ws-btn-sm" style="font-weight:700; display:inline-flex; align-items:center; gap:4px;" data-order-key="${oKeyAttr}" onclick="dtOpenOrderInvoice(this)">
                                         <svg style="width:12px;height:12px;stroke:#FFFFFF;fill:none;stroke-width:2;" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg> GST Invoice
                                     </button>
                                 </div>
@@ -1002,12 +1009,15 @@
             if (clearBtn) clearBtn.style.display = search ? 'flex' : 'none';
 
             var filtered = activeOrdersList.filter(function(o) {
-                var matchStatus = (currentOrderStatusFilter === 'all') || (o.status.toLowerCase() === currentOrderStatusFilter.toLowerCase());
-                var matchSearch = !search || 
-                    o.id.toLowerCase().includes(search) || 
-                    o.productName.toLowerCase().includes(search) || 
-                    o.courier.toLowerCase().includes(search) || 
-                    o.awb.toLowerCase().includes(search);
+                if (window.DT_B2B && typeof window.DT_B2B.matchOrderByStatusAndQuery === 'function') {
+                    return window.DT_B2B.matchOrderByStatusAndQuery(o, currentOrderStatusFilter, search);
+                }
+                var matchStatus = (currentOrderStatusFilter === 'all') || (String(o.status || '').toLowerCase() === String(currentOrderStatusFilter || '').toLowerCase());
+                var matchSearch = !search ||
+                    String(o.id || '').toLowerCase().includes(search) ||
+                    String(o.productName || '').toLowerCase().includes(search) ||
+                    String(o.courier || '').toLowerCase().includes(search) ||
+                    String(o.awb || '').toLowerCase().includes(search);
                 return matchStatus && matchSearch;
             });
             renderOrdersView(filtered);
@@ -1026,10 +1036,12 @@
 
         window.setOrderStatusFilter = function(status, btn) {
             currentOrderStatusFilter = status;
-            btn.parentElement.querySelectorAll('button').forEach(function(b) {
-                b.classList.remove('active');
-            });
-            if (btn) btn.classList.add('active');
+            if (btn && btn.parentElement) {
+                btn.parentElement.querySelectorAll('button').forEach(function(b) {
+                    b.classList.remove('active');
+                });
+                btn.classList.add('active');
+            }
             filterOrdersTable();
         };
 
@@ -1361,6 +1373,10 @@
         var currentReportSearchQuery = '';
 
         function renderReportsView(orders) {
+            var sourceList = Array.isArray(orders) ? orders : activeOrdersList;
+            if (window.DT_B2B && typeof window.DT_B2B.syncReportCategoryPills === 'function') {
+                window.DT_B2B.syncReportCategoryPills(sourceList, currentReportCategoryFilter);
+            }
             var tbody = document.getElementById('wsReportsTbody');
             var mobContainer = document.getElementById('wsMobileReportsCards');
             if (!tbody || !mobContainer) return;
@@ -1368,11 +1384,14 @@
             tbody.innerHTML = '';
             mobContainer.innerHTML = '';
 
-            var filtered = (orders || activeOrdersList).filter(function(o) {
+            var filtered = sourceList.filter(function(o) {
+                if (window.DT_B2B && typeof window.DT_B2B.matchReportOrderByCategoryAndQuery === 'function') {
+                    return window.DT_B2B.matchReportOrderByCategoryAndQuery(o, currentReportCategoryFilter, currentReportSearchQuery);
+                }
                 var matchCat = true;
                 if (currentReportCategoryFilter !== 'all') {
                     var prodLow = (o.productName || '').toLowerCase();
-                    matchCat = prodLow.includes(currentReportCategoryFilter);
+                    matchCat = prodLow.includes(String(currentReportCategoryFilter).toLowerCase());
                 }
                 var matchSearch = true;
                 if (currentReportSearchQuery) {
@@ -1409,12 +1428,13 @@
             }
 
             filtered.forEach(function(o) {
+                var oKeyAttr = String(o.order_number || o.id || '').replace(/"/g, '&quot;');
                 // 1. Desktop Table Row
                 var tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td class="ws-order-id-cell">${o.id}</td>
+                    <td class="ws-order-id-cell" style="white-space:nowrap;">${o.id}</td>
                     <td style="font-size:0.78rem; color:#6B6358; white-space:nowrap;">${o.date}</td>
-                    <td><span style="font-family:monospace; background:var(--ws-gold-light); color:var(--ws-gold-primary); padding:2px 6px; border-radius:4px; font-weight:700;">${o.hsn}</span></td>
+                    <td style="white-space:nowrap;"><span style="font-family:monospace; background:var(--ws-gold-light); color:var(--ws-gold-primary); padding:2px 6px; border-radius:4px; font-weight:700;">${o.hsn}</span></td>
                     <td>
                         <div class="ws-prod-mini-cell">
                             <img src="${o.image}" alt="${o.productName}" class="ws-prod-mini-img" onerror="this.onerror=null;this.src='/assets/images/no-image.svg';">
@@ -1424,17 +1444,17 @@
                             </div>
                         </div>
                     </td>
-                    <td><strong style="font-size:0.84rem;">${o.qty}</strong></td>
-                    <td>₹${Number(o.subtotal).toLocaleString('en-IN')}</td>
-                    <td style="color:#10B981; font-weight:700;">₹${Number(o.tax).toLocaleString('en-IN')}</td>
-                    <td><strong style="color:var(--ws-gold-primary); font-size:0.90rem;">₹${Number(o.total).toLocaleString('en-IN')}</strong></td>
-                    <td style="font-size:0.76rem; color:var(--ws-text-muted);">${o.payment}</td>
-                    <td>
-                        <div style="display:flex; gap:6px;">
-                            <button class="ws-btn ws-btn-primary ws-btn-sm" onclick='openBillInvoiceModal(${JSON.stringify(o)})' title="Download GST Tax Invoice PDF">
+                    <td style="white-space:nowrap;"><strong style="font-size:0.84rem;">${o.qty}</strong></td>
+                    <td style="white-space:nowrap;">₹${Number(o.subtotal).toLocaleString('en-IN')}</td>
+                    <td style="color:#10B981; font-weight:700; white-space:nowrap;">₹${Number(o.tax).toLocaleString('en-IN')}</td>
+                    <td style="white-space:nowrap;"><strong style="color:var(--ws-gold-primary); font-size:0.90rem;">₹${Number(o.total).toLocaleString('en-IN')}</strong></td>
+                    <td style="font-size:0.76rem; color:var(--ws-text-muted); white-space:nowrap;">${o.payment}</td>
+                    <td style="white-space:nowrap;">
+                        <div style="display:flex; gap:6px; white-space:nowrap;">
+                            <button type="button" class="ws-btn ws-btn-primary ws-btn-sm" data-order-key="${oKeyAttr}" onclick="dtOpenOrderInvoice(this)" title="Download GST Tax Invoice PDF">
                                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block; vertical-align:middle;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg> <span>Bill</span>
                             </button>
-                            <button class="ws-btn ws-btn-secondary ws-btn-sm" onclick='viewOrderDetails(${JSON.stringify(o)})' title="View Details" style="display:inline-flex; align-items:center; justify-content:center; padding:4px 8px;">
+                            <button type="button" class="ws-btn ws-btn-secondary ws-btn-sm dt-btn-pale" data-order-key="${oKeyAttr}" onclick="dtOpenOrderDetails(this)" title="View Details" style="display:inline-flex; align-items:center; justify-content:center; padding:4px 8px;">
                                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                             </button>
                         </div>
@@ -1493,10 +1513,10 @@
                     </div>
 
                     <div class="ws-mob-rep-actions">
-                        <button class="ws-btn ws-btn-primary ws-btn-sm" style="width:100%; justify-content:center;" onclick='openBillInvoiceModal(${JSON.stringify(o)})'>
+                        <button type="button" class="ws-btn ws-btn-primary ws-btn-sm" style="width:100%; justify-content:center;" data-order-key="${oKeyAttr}" onclick="dtOpenOrderInvoice(this)">
                             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block; vertical-align:middle;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg> <span>Download GST Bill PDF</span>
                         </button>
-                        <button class="ws-btn ws-btn-secondary ws-btn-sm" style="width:100%; justify-content:center;" onclick='viewOrderDetails(${JSON.stringify(o)})'>
+                        <button type="button" class="ws-btn ws-btn-secondary ws-btn-sm dt-btn-pale" style="width:100%; justify-content:center;" data-order-key="${oKeyAttr}" onclick="dtOpenOrderDetails(this)">
                             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block; vertical-align:middle;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg> <span>View Details</span>
                         </button>
                     </div>
@@ -1821,13 +1841,14 @@
             `;
 
             if (footer) {
+                var oDetKeyAttr = String(o.order_number || o.id || '').replace(/"/g, '&quot;');
                 footer.innerHTML = `
                     <div class="ws-dual-action-grid" style="margin-top:0; padding-top:0; border-top:none;">
-                        <button class="ws-btn ws-btn-primary" onclick='openBillInvoiceModal(${JSON.stringify(o)})'>
+                        <button type="button" class="ws-btn ws-btn-primary" data-order-key="${oDetKeyAttr}" onclick="dtOpenOrderInvoice(this)">
                             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
                             <span>GST Bill PDF</span>
                         </button>
-                        <button class="ws-btn ws-btn-secondary" onclick='repeatWholesaleOrder(${JSON.stringify(o)})'>
+                        <button type="button" class="ws-btn ws-btn-secondary dt-btn-pale" data-order-key="${oDetKeyAttr}" onclick="dtRepeatOrderById(this)">
                             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="10 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
                             <span>Re-Order Lot</span>
                         </button>
