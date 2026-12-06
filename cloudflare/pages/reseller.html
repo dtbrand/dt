@@ -8,18 +8,18 @@
     
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#8A681F">
-    <meta name="csrf-token" content="5b831e7855c51828342feb217964db68c66722b65bbc3c5de29490f74197f7eb">
+    <meta name="csrf-token" content="50ac640d8feaeef07d86895d7d94ecf46b88c39370ec8482e3ee1b30e21b977a">
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
-    <link rel="stylesheet" href="/assets/css/reseller.css?v=1795716299">
+    <link rel="stylesheet" href="/assets/css/reseller.css?v=1796578478">
 
     <!-- ════════════ GLOBAL PRODUCTS & REAL USER BOOTSTRAP ════════════ -->
     <script>
-        window.DT_CSRF_TOKEN = "5b831e7855c51828342feb217964db68c66722b65bbc3c5de29490f74197f7eb";
+        window.DT_CSRF_TOKEN = "50ac640d8feaeef07d86895d7d94ecf46b88c39370ec8482e3ee1b30e21b977a";
         window.b2bRoleMismatch = false;
         window.b2bWallet = {"balance":0,"pending_payout":0,"lifetime_earned":0,"transactions":[]};
         window.resellerCrmContacts = [];
@@ -158,7 +158,7 @@
                 <!-- Notifications Bell -->
                 <button class="ws-hdr-icon-btn" title="Notifications" onclick="openResellerNotificationsModal()">
                     <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-                    <span class="ws-notif-dot"></span>
+                    <span class="ws-notif-dot" style="display:none;"></span>
                 </button>
 
                 <!-- User Profile Pill -->
@@ -215,18 +215,19 @@
                 <button class="ws-sidebar-close-btn" onclick="toggleSidebar(false)" aria-label="Close Menu"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
             </div>
 
-            <div class="ws-sidebar-scroll">
-                <!-- VIP Reseller User Card in Sidebar -->
-                <div class="ws-side-user-card" onclick="switchWsTab('details'); toggleSidebar(false);" style="margin: 8px 8px 4px; padding: 7px 9px; background: linear-gradient(135deg, #FAF5E8 0%, #FFFFFF 100%); border: 1.2px solid rgba(212,175,55,0.35); border-radius: 9px; display: flex; align-items: center; gap: 8px; cursor: pointer; box-shadow: 0 2px 6px rgba(138,104,31,0.06);">
-                    <img src="/assets/images/profile.png" alt="User" style="width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--ws-gold-primary); object-fit: cover; flex-shrink: 0;" loading="lazy" decoding="async">
-                    <div style="flex: 1; min-width: 0;">
-                        <div style="font-size: 0.76rem; font-weight: 800; color: #1C1917; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="sideUserName">Reseller Partner</div>
-                        <div style="font-size: 0.60rem; font-weight: 700; color: #8A681F; display: flex; align-items: center; gap: 2px;">
-                            <span><svg width="12" height="12" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="2" style="vertical-align:-1px; margin-right:3px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>Verified Reseller</span>
-                        </div>
+            <!-- VIP Reseller User Card in Sidebar (Pinned, never clips under brand bar) -->
+            <div class="ws-side-user-card" onclick="switchWsTab('details'); toggleSidebar(false);" style="margin: 8px 8px 4px; padding: 7px 9px; background: linear-gradient(135deg, #FAF5E8 0%, #FFFFFF 100%); border: 1.2px solid rgba(212,175,55,0.35); border-radius: 9px; display: flex; align-items: center; gap: 8px; cursor: pointer; box-shadow: 0 2px 6px rgba(138,104,31,0.06); flex-shrink: 0;">
+                <img src="/assets/images/profile.png" alt="User" style="width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--ws-gold-primary); object-fit: cover; flex-shrink: 0;" loading="lazy" decoding="async">
+                <div style="flex: 1; min-width: 0;">
+                    <div style="font-size: 0.76rem; font-weight: 800; color: #1C1917; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="sideUserName">Reseller Partner</div>
+                    <div style="font-size: 0.60rem; font-weight: 700; color: #8A681F; display: flex; align-items: center; gap: 2px;">
+                        <span><svg width="12" height="12" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="2" style="vertical-align:-1px; margin-right:3px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>Verified Reseller</span>
                     </div>
-                    <span style="font-size: 0.58rem; font-weight: 800; background: #DCFCE7; color: #15803D; padding: 2px 5px; border-radius: 6px; border: 1px solid #BBF7D0; flex-shrink: 0;">Tier 1</span>
                 </div>
+                <span style="font-size: 0.58rem; font-weight: 800; background: #DCFCE7; color: #15803D; padding: 2px 5px; border-radius: 6px; border: 1px solid #BBF7D0; flex-shrink: 0;">Tier 1</span>
+            </div>
+
+            <div class="ws-sidebar-scroll">
 
                 <div class="ws-nav-category">MENU</div>
                 <ul class="ws-nav-list">
@@ -329,13 +330,13 @@
                         </a>
                     </li>
                 </ul>
+            </div>
 
-                <div class="ws-sidebar-footer">
-                    <button class="ws-logout-btn" onclick="handleWholesalerLogout()">
-                        <svg style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-                        <span>Sign Out</span>
-                    </button>
-                </div>
+            <div class="ws-sidebar-footer">
+                <button class="ws-logout-btn" onclick="handleWholesalerLogout()">
+                    <svg style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                    <span>Sign Out</span>
+                </button>
             </div>
         </aside>
 
@@ -1730,11 +1731,11 @@
             ═══════════════════════════════════════ -->
             <section class="ws-tab-pane" id="tabPaneTracking">
                 <div class="ws-card">
-                    <div class="ws-card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:10px;">
+                    <div class="ws-card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
                         <div class="ws-card-title-group">
                             <h3 style="margin:0; font-size:1.05rem;">Live Consignment Tracking</h3>
                         </div>
-                        <span class="ws-status-badge shipped" id="trackHeaderBadge" style="white-space:nowrap; font-size:0.75rem;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-1px; margin-right:3px;"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>BlueDart Express</span>
+                        <span class="ws-status-badge" id="trackHeaderBadge" style="white-space:nowrap; font-size:0.75rem;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-1px; margin-right:4px;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>Live SQL Sync</span>
                     </div>
 
                     <!-- Active Tracking Hero Visual Card -->
@@ -3270,7 +3271,7 @@
                             <div class="ws-ti-cell-header">Invoice Details:</div>
                             <div style="line-height:1.5;">
                                 No: <strong id="invNum">-</strong><br>
-                                Date: <strong id="invDate">05-12-2026</strong><br>
+                                Date: <strong id="invDate">06-12-2026</strong><br>
                                 Place of Supply: <strong id="invPlaceOfSupply">Gujarat</strong>
                             </div>
                         </div>
@@ -3781,11 +3782,11 @@
                 <div style="display: flex; flex-direction: column; gap: 8px;" id="datePresetButtons">
                     <button class="ws-btn ws-btn-secondary" style="justify-content: space-between; padding: 10px 14px; font-size: 0.84rem;" onclick="applyDatePreset('today', 'Today')">
                         <span><svg class="ws-ico gold ws-ico-sm" style="margin-right:5px;" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg> <strong>Today</strong></span>
-                        <span style="font-size:0.74rem; color:var(--ws-text-muted);">05 Dec 2026</span>
+                        <span style="font-size:0.74rem; color:var(--ws-text-muted);">06 Dec 2026</span>
                     </button>
                     <button class="ws-btn ws-btn-secondary" style="justify-content: space-between; padding: 10px 14px; font-size: 0.84rem;" onclick="applyDatePreset('week', 'Last 7 Days')">
                         <span><svg class="ws-ico gold ws-ico-sm" style="margin-right:5px;" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> <strong>This Week</strong></span>
-                        <span style="font-size:0.74rem; color:var(--ws-text-muted);">29 Nov – 05 Dec 2026</span>
+                        <span style="font-size:0.74rem; color:var(--ws-text-muted);">30 Nov – 06 Dec 2026</span>
                     </button>
                     <button class="ws-btn ws-btn-secondary" style="justify-content: space-between; padding: 10px 14px; font-size: 0.84rem;" onclick="applyDatePreset('month', 'This Month')">
                         <span><svg class="ws-ico gold ws-ico-sm" style="margin-right:5px;" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg> <strong>This Month</strong></span>
@@ -3809,11 +3810,11 @@
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
                         <div>
                             <label style="font-size: 0.70rem; font-weight:600; color: var(--ws-text-muted); display: block; margin-bottom: 3px;">Start Date</label>
-                            <input type="date" id="customStartDate" value="2026-11-05" class="ws-input" style="height: 38px; font-size: 0.80rem;">
+                            <input type="date" id="customStartDate" value="2026-11-06" class="ws-input" style="height: 38px; font-size: 0.80rem;">
                         </div>
                         <div>
                             <label style="font-size: 0.70rem; font-weight:600; color: var(--ws-text-muted); display: block; margin-bottom: 3px;">End Date</label>
-                            <input type="date" id="customEndDate" value="2026-12-05" class="ws-input" style="height: 38px; font-size: 0.80rem;">
+                            <input type="date" id="customEndDate" value="2026-12-06" class="ws-input" style="height: 38px; font-size: 0.80rem;">
                         </div>
                     </div>
                     <button class="ws-btn ws-btn-primary" style="width: 100%; margin-top: 10px; height: 38px; font-size: 0.82rem;" onclick="applyCustomDateRange()">
@@ -11003,8 +11004,8 @@ body.qv-modal-open #dtMobileBottomNav {
          JAVASCRIPT CONTROLLER & STATE ENGINE (END OF BODY)
     ═══════════════════════════════════════════ -->
     <script src="/assets/js/dt-pdf-invoice.js?v=1796506132"></script>
-    <script src="/assets/js/dt-b2b-core.js?v=1796506755"></script>
-    <script src="/assets/js/reseller.js?v=1796506784"></script>
+    <script src="/assets/js/dt-b2b-core.js?v=1796578205"></script>
+    <script src="/assets/js/reseller.js?v=1796578308"></script>
     <script src="/assets/js/profile-save.js?v=1796506587"></script>
     <script src="/assets/js/dt-personal-link.js?v=1796502534"></script>
 

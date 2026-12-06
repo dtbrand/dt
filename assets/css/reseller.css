@@ -643,10 +643,19 @@
         }
         .ws-sidebar-scroll {
             flex: 1;
+            min-height: 0;
             overflow-y: auto;
-display: flex;
+            overflow-x: hidden;
+            display: flex;
             flex-direction: column;
             scrollbar-width: thin;
+        }
+        @media (min-width: 1025px) and (max-height: 780px) {
+            .ws-sidebar-brand-box { height: 42px; padding: 6px 14px; }
+            .ws-side-user-card { margin: 6px 8px 2px !important; padding: 6px 8px !important; }
+            .ws-nav-category { padding: 6px 14px 2px; }
+            .ws-nav-item { padding: 6px 10px; font-size: 0.79rem; }
+            .ws-sidebar-footer { padding: 10px 14px; }
         }
         .ws-side-logo-icon {
             width: 28px;
@@ -746,8 +755,10 @@ display: flex;
         }
 
         .ws-sidebar-footer {
-            padding: 14px 16px;
+            padding: 12px 16px;
             border-top: 1px solid var(--ws-border);
+            flex-shrink: 0;
+            background: #FFFFFF;
         }
         .ws-logout-btn {
             width: 100%;
@@ -3191,8 +3202,22 @@ padding: 4px 2px 6px;
         }
         .ws-track-orders-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(clamp(260px, 45vw, 360px), 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
             gap: 12px;
+        }
+        #tabPaneTracking .ws-filter-pill-group {
+            flex-wrap: wrap !important;
+        }
+        @media (max-width: 600px) {
+            #wsActiveTrackHero {
+                padding: 12px !important;
+            }
+            .ws-track-timeline {
+                padding-left: 24px;
+            }
+            .ws-timeline-dot {
+                left: -24px;
+            }
         }
 
         /* ── Auto-Responsive Dual Action Button Grid ── */
@@ -4567,7 +4592,10 @@ padding: 10px 12px !important;
                 pointer-events: auto;
             }
             .ws-sidebar-scroll {
-                padding-bottom: calc(60px + env(safe-area-inset-bottom));
+                padding-bottom: 12px;
+            }
+            .ws-sidebar-footer {
+                padding-bottom: calc(68px + env(safe-area-inset-bottom));
             }
             .ws-mobile-dock {
                 display: flex;
@@ -4626,7 +4654,7 @@ padding: 10px 12px !important;
                 height: 28px;
             }
             .ws-main-content {
-                padding: 10px 8px calc(52px + env(safe-area-inset-bottom));
+                padding: 12px 10px calc(82px + env(safe-area-inset-bottom));
             }
             .ws-section-header {
                 flex-direction: column;

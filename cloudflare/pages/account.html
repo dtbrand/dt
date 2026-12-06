@@ -6952,13 +6952,36 @@ input[type=range].mf-range::-moz-range-thumb {
             }
         };
 
-        window.loadCustomerLiveOrders = function(phone) {
+        var dtCustOrderPollTimer = null;
+        var dtCustOrderSig = '';
+        var dtCustPollInFlight = false;
+        function startCustomerLiveOrderPolling(phone) {
+            if (dtCustOrderPollTimer) return;
+            dtCustOrderPollTimer = setInterval(function () {
+                if (dtCustPollInFlight || document.visibilityState === 'hidden') return;
+                var u = window.DT_CURRENT_USER || window.DT_LOGGED_USER;
+                if (!u || !u.id) return;
+                dtCustPollInFlight = true;
+                window.loadCustomerLiveOrders(phone || u.phone || u.rawPhone || '', { quiet: true });
+            }, 15000);
+            document.addEventListener('visibilitychange', function () {
+                if (document.visibilityState === 'visible') {
+                    var u = window.DT_CURRENT_USER || window.DT_LOGGED_USER;
+                    if (u && u.id) window.loadCustomerLiveOrders(phone || u.phone || u.rawPhone || '', { quiet: true });
+                }
+            });
+        }
+
+        window.loadCustomerLiveOrders = function(phone, opts) {
+            opts = opts || {};
             var listEl = document.getElementById('dashOrdersList');
             if (!listEl) return;
 
-            listEl.innerHTML = '<div style="padding: 24px; text-align: center; color: #8A681F; font-weight: 700;"><div style="display:inline-block; width:20px; height:20px; border:2px solid #8A681F; border-top-color:transparent; border-radius:50%; animation:dtSpin 0.8s linear infinite; margin-bottom:8px;"></div><div>Loading your live orders...</div></div><style>@keyframes dtSpin{to{transform:rotate(360deg);}}</style>';
+            if (!opts.quiet) {
+                listEl.innerHTML = '<div style="padding: 24px; text-align: center; color: #8A681F; font-weight: 700;"><div style="display:inline-block; width:20px; height:20px; border:2px solid #8A681F; border-top-color:transparent; border-radius:50%; animation:dtSpin 0.8s linear infinite; margin-bottom:8px;"></div><div>Loading your live orders...</div></div><style>@keyframes dtSpin{to{transform:rotate(360deg);}}</style>';
+            }
 
-            var url = '/api/orders.php?action=my_orders' + (phone ? ('&phone=' + encodeURIComponent(phone)) : '');
+            var url = '/api/orders.php?action=my_orders&_t=' + Date.now() + (phone ? ('&phone=' + encodeURIComponent(phone)) : '');
 
             fetch(url, { credentials: 'same-origin', cache: 'no-store' })
                 .then(function(res) {
@@ -6970,12 +6993,23 @@ input[type=range].mf-range::-moz-range-thumb {
                     return res.json();
                 })
                 .then(function(data) {
+                    dtCustPollInFlight = false;
                     if (!data) return;
+                    startCustomerLiveOrderPolling(phone);
                     if (!data.success || !Array.isArray(data.orders) || data.orders.length === 0) {
+                        dtCustOrderSig = '0';
                         window.DT_CUSTOMER_ORDERS = [];
                         listEl.innerHTML = '<div style="padding: 32px 16px; text-align: center; background: #FAF8F4; border: 1.5px dashed #D4AF37; border-radius: 12px;"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="#8A681F" stroke-width="2" style="margin-bottom: 10px;"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg><h4 style="margin: 0 0 6px 0; font-size: 1.05rem; font-weight: 800; color: #181512;">No orders placed yet</h4><p style="margin: 0 0 16px 0; font-size: 0.82rem; color: #64748B;">Explore our pure handloom silk sarees, bridal lehengas, and designer fabrics.</p><a href="/shop.php" class="dt-btn-gold" style="display: inline-flex; width: auto; padding: 10px 24px; font-size: 0.84rem; text-decoration: none; margin: 0 auto;">Explore Luxury Collection <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left:4px;"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></div>';
                         return;
                     }
+
+                    var nextSig = data.orders.map(function (o) {
+                        return [o.order_number || o.id, o.fulfillment_status || o.status || '', o.tracking_number || '', o.courier_name || '', o.payment_status || ''].join(':');
+                    }).join('|');
+                    if (opts.quiet && dtCustOrderSig && nextSig === dtCustOrderSig) {
+                        return;
+                    }
+                    dtCustOrderSig = nextSig;
 
                     window.DT_CUSTOMER_ORDERS = data.orders;
                     var html = '';
@@ -7019,7 +7053,7 @@ input[type=range].mf-range::-moz-range-thumb {
                                 '<span class="order-status-badge ' + stClass + '">' + stLabel + '</span>' +
                             '</div>' +
                             '<div>' + itemsHtml + '</div>' +
-                            (ord.tracking_number ? ('<div style="background:#FAF8F4; border:1px solid #E2DFD7; border-radius:6px; padding:6px 10px; font-size:0.75rem; display:flex; justify-content:space-between; align-items:center; margin:8px 0;"><span style="color:#64748B;">Courier: <strong style="color:#181512;">' + (ord.courier_name || 'DT Express Logistics') + '</strong></span><span style="font-family:monospace; font-weight:700; color:#8A681F;">AWB: ' + ord.tracking_number + '</span></div>') : '') +
+                            (ord.tracking_number ? ('<div style="background:#FAF8F4; border:1px solid #E2DFD7; border-radius:6px; padding:6px 10px; font-size:0.75rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin:8px 0;"><span style="color:#64748B;">Courier: <strong style="color:#181512;">' + String(ord.courier_name || ord.courier || 'Courier Partner').replace(/</g, '&lt;') + '</strong></span><span style="font-family:monospace; font-weight:700; color:#8A681F;">AWB: ' + String(ord.tracking_number).replace(/</g, '&lt;') + '</span></div>') : '') +
                             '<div style="margin-top:10px; padding-top:10px; border-top:1.5px solid #F1ECE1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
                                 '<div style="font-size:0.88rem; font-weight:700; color:#111827;">' +
                                     'Total: <span style="color:#8A681F; font-size:1.05rem; font-weight:800;">₹' + amount + '</span>' +
@@ -7033,9 +7067,13 @@ input[type=range].mf-range::-moz-range-thumb {
                                         '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>' +
                                         '<span>PDF Bill</span>' +
                                     '</button>' +
+                                    '<a href="/track.php?order_number=' + encodeURIComponent(ordNum) + '&phone=' + encodeURIComponent(ord.customer_phone || phone || '') + '" class="dt-btn-pale" style="display:inline-flex; align-items:center; gap:5px; padding:6px 12px; font-size:0.75rem; font-weight:700; text-decoration:none; border-radius:8px;">' +
+                                        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>' +
+                                        '<span>Live Track</span>' +
+                                    '</a>' +
                                     '<a href="' + waUrl + '" target="_blank" class="dt-btn-emerald" style="display:inline-flex; align-items:center; gap:5px; width:auto; padding:6px 12px; font-size:0.75rem; height:auto; text-decoration:none; border-radius:8px;">' +
                                         '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>' +
-                                        '<span>Track</span>' +
+                                        '<span>WhatsApp</span>' +
                                     '</a>' +
                                 '</div>' +
                             '</div>' +
@@ -7045,8 +7083,11 @@ input[type=range].mf-range::-moz-range-thumb {
                     listEl.innerHTML = html;
                 })
                 .catch(function(err) {
+                    dtCustPollInFlight = false;
                     console.error("Orders load error:", err);
-                    listEl.innerHTML = '<div style="padding:20px; text-align:center; color:#DC2626; font-size:0.85rem;">Could not load live order history. Please check your network connection.</div>';
+                    if (!opts.quiet) {
+                        listEl.innerHTML = '<div style="padding:20px; text-align:center; color:#DC2626; font-size:0.85rem;">Could not load live order history. Please check your network connection.</div>';
+                    }
                 });
         };
 

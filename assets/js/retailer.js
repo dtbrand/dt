@@ -205,6 +205,12 @@
             // Auto close mobile drawer
             toggleSidebar(false);
 
+            // Live SQL sync when entering dynamic data tabs
+            if (window.DT_B2B && typeof window.DT_B2B.refreshDashboardLive === 'function' &&
+                (tabName === 'tracking' || tabName === 'orders' || tabName === 'reports' || tabName === 'support' || tabName === 'overview')) {
+                window.DT_B2B.refreshDashboardLive('retailer', { quiet: true });
+            }
+
             // Scroll to top
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
@@ -2829,6 +2835,9 @@
                 : 0;
             window.animateTargetGauge(realGaugeVal);
             window.updateWholesaleCartBadge();
+            if (window.DT_B2B && typeof window.DT_B2B.startLiveSync === 'function') {
+                window.DT_B2B.startLiveSync('retailer');
+            }
         }
 
         /* ── Live Shipment Tracking Controller ── */
@@ -2837,160 +2846,13 @@
 
         function renderTrackingTab(orders, selectedId) {
             if (selectedId) activeTrackOrderId = selectedId;
-            var heroContainer = document.getElementById('wsActiveTrackHero');
-            var gridContainer = document.getElementById('wsTrackingOrdersGrid');
-            var headerBadge = document.getElementById('trackHeaderBadge');
-            if (!heroContainer || !gridContainer) return;
-
-            var list = orders || activeOrdersList;
-            if (!list || list.length === 0) {
-                if (headerBadge) {
-                    headerBadge.className = 'ws-status-badge';
-                    headerBadge.innerHTML = 'No Active Shipments';
-                }
-                heroContainer.innerHTML = `
-                    <div style="text-align:center; padding:32px 20px;">
-                        <div style="width:54px; height:54px; border-radius:50%; background:#FAF5E8; border:1px solid #D4AF37; display:flex; align-items:center; justify-content:center; margin:0 auto 14px;">
-                            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#8A681F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="1" y="3" width="15" height="13"></rect>
-                                <polygon points="16 8 20 8 23 11 23 16 16 16 8"></polygon>
-                                <circle cx="5.5" cy="18.5" r="2.5"></circle>
-                                <circle cx="18.5" cy="18.5" r="2.5"></circle>
-                            </svg>
-                        </div>
-                        <h4 style="font-size:1.05rem; font-weight:800; color:var(--ws-text-main); margin-bottom:6px;">No Active Consignments to Track</h4>
-                        <p style="font-size:0.82rem; color:var(--ws-text-muted); max-width:400px; margin:0 auto 16px;">
-                            Once you place a consignment order from the B2B catalog, live GPS courier tracking, AWB details, and step-by-step dispatch milestones will appear here in real-time.
-                        </p>
-                        <button class="ws-btn ws-btn-primary ws-btn-sm" onclick="switchWsTab('catalog')" style="margin:0 auto;">
-                            Browse Retail Catalog &rsaquo;
-                        </button>
-                    </div>
-                `;
-                gridContainer.innerHTML = `
-                    <div style="grid-column: 1 / -1; text-align:center; padding:24px; color:var(--ws-text-muted); font-size:0.85rem;">
-                        No shipments available under current filter.
-                    </div>
-                `;
-                return;
+            var list = Array.isArray(orders) ? orders : activeOrdersList;
+            if (window.DT_B2B && typeof window.DT_B2B.renderTrackingView === 'function') {
+                activeTrackOrderId = window.DT_B2B.renderTrackingView(list, {
+                    selectedId: activeTrackOrderId,
+                    filter: currentTrackFilter
+                });
             }
-
-            var currentOrder = list.find(function(o){ return o.id === activeTrackOrderId; }) || list[0];
-            if (!currentOrder) return;
-            activeTrackOrderId = currentOrder.id;
-
-            if (headerBadge) {
-                headerBadge.className = 'ws-status-badge ' + currentOrder.status.toLowerCase();
-                headerBadge.innerHTML = currentOrder.courier;
-            }
-
-            // 1. Render Active Hero Card
-            var isDelivered = currentOrder.status.toLowerCase() === 'delivered';
-            var isProcessing = currentOrder.status.toLowerCase() === 'processing';
-
-            var etaText = isDelivered ? 'Delivered on ' + currentOrder.date : (isProcessing ? 'Dispatching from Atelier' : 'In Transit — Live Courier Tracking');
-            var etaColor = isDelivered ? '#15803D' : (isProcessing ? '#B45309' : 'var(--ws-gold-primary)');
-
-            heroContainer.innerHTML = `
-                <!-- Top Header: Consignment ID + Status Pill + ETA -->
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; padding-bottom:10px; border-bottom:1px dashed var(--ws-border);">
-                    <div style="display:flex; align-items:center; gap:8px;">
-                        <span class="ws-order-id-cell" style="font-size:1.05rem; font-weight:800;">${currentOrder.id}</span>
-                        <span class="ws-status-badge ${currentOrder.status.toLowerCase()}" style="font-size:0.75rem; padding:3px 8px;">${currentOrder.status}</span>
-                    </div>
-                    <div style="font-size:0.80rem; font-weight:800; color:${etaColor};">
-                        ${etaText}
-                    </div>
-                </div>
-
-                <!-- Product & Courier Info Strip -->
-                <div style="display:flex; gap:12px; align-items:center; margin-bottom:14px; background:#FFFFFF; border:1px solid var(--ws-border); border-radius:8px; padding:10px 12px; box-shadow:0 1px 3px rgba(0,0,0,0.02);">
-                    <img src="${currentOrder.image}" alt="${currentOrder.productName}" style="width:54px; height:68px; border-radius:6px; object-fit:cover; border:1px solid var(--ws-border); flex-shrink:0; background:#FAF8F4;" onerror="this.onerror=null;this.src='/assets/images/no-image.svg';">
-                    <div style="flex:1; min-width:0;">
-                        <h4 style="font-size:0.92rem; font-weight:800; color:var(--ws-text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:2px;">${currentOrder.productName}</h4>
-                        <div style="font-size:0.74rem; color:var(--ws-text-muted); margin-bottom:4px;">
-                            Consignment Lot: <strong>${currentOrder.qty} Pcs</strong> • ${currentOrder.color || 'Standard'}
-                        </div>
-                        <div style="font-size:0.74rem; color:var(--ws-text-sub); display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                            <span>${currentOrder.courier}</span>
-                            <span style="font-family:monospace; background:#FAF8F4; padding:1px 6px; border-radius:4px; border:1px solid var(--ws-border); font-weight:700;">${currentOrder.awb}</span>
-                            <button onclick="copyAwbNumber('${currentOrder.awb}')" style="background:transparent; border:none; color:var(--ws-gold-primary); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; padding:2px;" title="Copy AWB">
-                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Step-by-Step Logistics Milestones Timeline -->
-                <div class="ws-track-timeline">
-                    <div class="ws-timeline-step completed">
-                        <div class="ws-timeline-dot"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
-                        <div class="ws-timeline-title">Order Confirmed & Proforma Invoiced</div>
-                        <div class="ws-timeline-date">DT Brand's Head Atelier, Surat • ${currentOrder.date}, 10:30 AM</div>
-                    </div>
-                    <div class="ws-timeline-step ${isProcessing ? 'active' : 'completed'}">
-                        <div class="ws-timeline-dot"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
-                        <div class="ws-timeline-title">QC Inspection & Sealed Bale Packaging Completed</div>
-                        <div class="ws-timeline-date">Zari & Silk Logistics Warehouse • Verified for Transit</div>
-                    </div>
-                    <div class="ws-timeline-step ${isDelivered ? 'completed' : (isProcessing ? '' : 'active')}">
-                        <div class="ws-timeline-dot"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
-                        <div class="ws-timeline-title">${isDelivered ? 'Transit Completed — Received at Warehouse Godown' : 'In Transit — Dispatched via Priority Air Cargo'}</div>
-                        <div class="ws-timeline-date">${currentOrder.courier} (AWB: ${currentOrder.awb}) • Live GPS Tracking Active</div>
-                    </div>
-                    <div class="ws-timeline-step ${isDelivered ? 'completed' : ''}">
-                        <div class="ws-timeline-dot"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
-                        <div class="ws-timeline-title">${isDelivered ? 'Delivered & Consignment Accepted' : 'Out for Final Delivery'}</div>
-                        <div class="ws-timeline-date">${isDelivered ? 'Delivered on ' + currentOrder.date + ' with OTP Verification' : 'Expected delivery window: 10:00 AM - 04:00 PM'}</div>
-                    </div>
-                </div>
-
-                <!-- Action Buttons: Clean Dual Grid with Auto Sizes -->
-                <div class="ws-dual-action-grid">
-                    <button class="ws-btn ws-btn-primary" onclick='openBillInvoiceModal(${JSON.stringify(currentOrder)})'>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                        <span>GST Invoice</span>
-                    </button>
-                    <button class="ws-btn ws-btn-secondary" onclick='viewOrderDetails(${JSON.stringify(currentOrder)})'>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                        <span>Order Details</span>
-                    </button>
-                </div>
-            `;
-
-            // 2. Render All Consignments List
-            gridContainer.innerHTML = '';
-            var filteredList = list.filter(function(o) {
-                if (currentTrackFilter === 'all') return true;
-                return o.status.toLowerCase() === currentTrackFilter.toLowerCase();
-            });
-
-            filteredList.forEach(function(o) {
-                var isSelected = o.id === activeTrackOrderId;
-                var card = document.createElement('div');
-                var trackStatusLabel = isSelected ? 'Currently Tracking' : 'Track Consignment &rsaquo;';
-                card.className = 'ws-track-order-card' + (isSelected ? ' selected' : '');
-                card.onclick = function() {
-                    selectTrackingOrder(o.id);
-                };
-                card.innerHTML = `
-                    <img src="${o.image}" alt="${o.productName}" class="ws-track-order-img" onerror="this.onerror=null;this.src='/assets/images/no-image.svg';">
-                    <div class="ws-track-order-info">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                            <strong class="ws-order-id-cell" style="font-size:0.86rem;">${o.id}</strong>
-                            <span class="ws-status-badge ${o.status.toLowerCase()}" style="font-size:0.65rem;">${o.status}</span>
-                        </div>
-                        <div class="ws-track-order-title">${o.productName}</div>
-                        <div style="font-size:0.74rem; color:var(--ws-text-muted);">
-                            ${o.date} • <strong>${o.qty} Pcs</strong> • ${o.courier}
-                        </div>
-                        <div style="font-size:0.72rem; color:var(--ws-gold-primary); font-weight:700; margin-top:2px;">
-                            ${trackStatusLabel}
-                        </div>
-                    </div>
-                `;
-                gridContainer.appendChild(card);
-            });
         }
 
         window.selectTrackingOrder = function(orderId) {
@@ -3000,7 +2862,7 @@
             if (hero) {
                 hero.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
-            window.showWsToast(' Loaded tracking timeline for ' + orderId);
+            window.showWsToast('Loaded tracking timeline for ' + orderId, 'order');
         };
 
         window.filterTrackingOrders = function(status, btn) {

@@ -1653,7 +1653,9 @@ async function handleOrders(request, url, env, session) {
                 .first()
                 .catch(() => ({ cnt: 1 }));
             const parsedNotes = safeParseJsonArray(ord.notes, []);
-            const enrichedItems = (itemsRes.results || []).map((it) => ({
+            const enrichedList = await enrichB2bOrders(env, [ord]);
+            const enrichedOrd = enrichedList[0] || ord;
+            const enrichedItems = (enrichedOrd.items || itemsRes.results || []).map((it) => ({
                 ...it,
                 primary_image: it.primary_image || it.image || '/assets/images/product1.png',
                 image: it.image || it.primary_image || '/assets/images/product1.png',
@@ -1661,7 +1663,7 @@ async function handleOrders(request, url, env, session) {
             return jsonResponse({
                 success: true,
                 order: {
-                    ...ord,
+                    ...enrichedOrd,
                     customer_email: ord.customer_email || customerMeta?.email || '',
                     customer_gstin: customerMeta?.gstin || '',
                     customer_type: customerMeta?.type || ord.channel || 'retail',
@@ -1684,12 +1686,8 @@ async function handleOrders(request, url, env, session) {
                     404
                 );
             }
-            const itemsRes = await env.DB.prepare(
-                'SELECT oi.*, p.primary_image FROM order_items oi LEFT JOIN products p ON p.id = oi.product_id WHERE oi.order_id = ?'
-            )
-                .bind(ord.id)
-                .all();
-            return jsonResponse({ success: true, order: { ...ord, items: itemsRes.results || [] } });
+            const enrichedList = await enrichB2bOrders(env, [ord]);
+            return jsonResponse({ success: true, order: enrichedList[0] || ord });
         }
 
         if (action === 'returns_list') {
@@ -1744,7 +1742,7 @@ async function handleOrders(request, url, env, session) {
             const key = String(body.order_id || body.id || body.order_number || '').trim();
             const status = String(body.status || 'processing').trim();
             const tracking = String(body.tracking_number ?? '').trim();
-            const courier = String(body.courier_name || 'Delhivery Express').trim();
+            const courier = String(body.courier_name ?? '').trim();
             const payStatus = body.payment_status ? String(body.payment_status).trim() : null;
             const ord = await env.DB.prepare(
                 'SELECT * FROM orders WHERE id = ? OR UPPER(order_number) = UPPER(?) LIMIT 1'
@@ -1752,16 +1750,55 @@ async function handleOrders(request, url, env, session) {
                 .bind(Number(key) || -1, key)
                 .first();
             if (!ord) return jsonResponse({ success: false, message: 'Order not found.' }, 404);
+            const effCourier = courier || String(ord.courier_name || '').trim() || (tracking ? 'Delhivery Express' : '');
+            const effAwb = tracking || String(ord.tracking_number || '').trim();
             await env.DB.prepare(
-                "UPDATE orders SET fulfillment_status = ?, tracking_number = COALESCE(NULLIF(?, ''), tracking_number), courier_name = ?, payment_status = COALESCE(?, payment_status) WHERE id = ?"
+                "UPDATE orders SET fulfillment_status = ?, tracking_number = COALESCE(NULLIF(?, ''), tracking_number), courier_name = COALESCE(NULLIF(?, ''), courier_name), payment_status = COALESCE(?, payment_status) WHERE id = ?"
             )
-                .bind(status, tracking, courier, payStatus, ord.id)
+                .bind(status, tracking, courier || (tracking ? 'Delhivery Express' : ''), payStatus, ord.id)
                 .run();
+            if (effAwb || ['packed', 'dispatched', 'shipped', 'in_transit', 'out_for_delivery', 'delivered'].includes(status.toLowerCase())) {
+                const existingShip = await env.DB.prepare(
+                    'SELECT id FROM shipments WHERE UPPER(order_number) = UPPER(?) ORDER BY id DESC LIMIT 1'
+                )
+                    .bind(ord.order_number)
+                    .first()
+                    .catch(() => null);
+                const shipSt = status.toLowerCase();
+                if (existingShip) {
+                    await env.DB.prepare(
+                        "UPDATE shipments SET status = ?, carrier = COALESCE(NULLIF(?, ''), carrier), awb_number = COALESCE(NULLIF(?, ''), awb_number) WHERE id = ?"
+                    )
+                        .bind(shipSt, effCourier, effAwb, existingShip.id)
+                        .run()
+                        .catch(() => null);
+                } else if (effAwb) {
+                    await env.DB.prepare(
+                        'INSERT INTO shipments (order_number, carrier, awb_number, status) VALUES (?, ?, ?, ?)'
+                    )
+                        .bind(ord.order_number, effCourier || 'Delhivery Express', effAwb, shipSt)
+                        .run()
+                        .catch(() => null);
+                }
+            }
+            await env.DB.prepare(
+                'INSERT INTO shipping_audit_logs (event_type, carrier, awb_number, order_number, admin_user, details, status_code) VALUES (?, ?, ?, ?, ?, ?, 200)'
+            )
+                .bind(
+                    status.toLowerCase(),
+                    effCourier || 'DT Brands Atelier',
+                    effAwb,
+                    ord.order_number,
+                    session.admin?.email || 'Admin',
+                    `Order status updated to ${status.toUpperCase()}${effAwb ? ` (AWB: ${effAwb})` : ''}`
+                )
+                .run()
+                .catch(() => null);
             if (ord.customer_email && (status === 'dispatched' || status === 'shipped')) {
                 await sendTransactionalEmail(env, {
                     to: ord.customer_email,
                     subject: `Order Dispatched: ${ord.order_number}`,
-                    html: `<p>Namaste ${escapeHtml(ord.customer_name)},</p><p>Your order <strong>${escapeHtml(ord.order_number)}</strong> has been dispatched via ${escapeHtml(courier)}${tracking ? ` (AWB: ${escapeHtml(tracking)})` : ''}.</p>`,
+                    html: `<p>Namaste ${escapeHtml(ord.customer_name)},</p><p>Your order <strong>${escapeHtml(ord.order_number)}</strong> has been dispatched via ${escapeHtml(effCourier || 'Courier Partner')}${effAwb ? ` (AWB: ${escapeHtml(effAwb)})` : ''}.</p>`,
                     eventType: 'order_dispatched',
                     orderNumber: ord.order_number,
                 });
@@ -1775,7 +1812,7 @@ async function handleOrders(request, url, env, session) {
                 `Status -> ${status}`,
                 request
             );
-            return jsonResponse({ success: true, order_number: ord.order_number, status, message: 'Order updated.' });
+            return jsonResponse({ success: true, order_number: ord.order_number, status, tracking_number: effAwb, courier_name: effCourier, message: 'Order updated.' });
         }
 
         if (action === 'save_notes') {
@@ -2050,6 +2087,13 @@ async function handleOrders(request, url, env, session) {
                 .bind(couponCode.toUpperCase(), orderNumber, customerName, customerPhone, subtotal, discount)
                 .run();
         }
+
+        await env.DB.prepare(
+            'INSERT INTO shipping_audit_logs (event_type, carrier, awb_number, order_number, admin_user, details, status_code) VALUES (?, ?, ?, ?, ?, ?, 200)'
+        )
+            .bind('order_placed', '', '', orderNumber, customerName, `Order confirmed (${channel}) — awaiting mill QC & dispatch`)
+            .run()
+            .catch(() => null);
 
         await env.DB.prepare(
             'INSERT INTO payment_transactions (order_id, order_number, customer_name, customer_phone, gateway, payment_method, amount, status, ip_address) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
@@ -2817,15 +2861,21 @@ async function handleShipping(request, url, env, session, path) {
         const carrier = String(body.carrier || 'Delhivery Express').trim();
         const awb = String(body.awb_number || `DT-AWB-${Date.now().toString().slice(-6)}`).trim();
         await env.DB.prepare('INSERT INTO shipments (order_number, carrier, awb_number, status) VALUES (?, ?, ?, ?)')
-            .bind(orderNumber, carrier, awb, 'manifested')
+            .bind(orderNumber, carrier, awb, 'dispatched')
             .run();
         if (orderNumber) {
             await env.DB.prepare(
-                "UPDATE orders SET tracking_number = ?, courier_name = ?, fulfillment_status = 'dispatched' WHERE order_number = ?"
+                "UPDATE orders SET tracking_number = ?, courier_name = ?, fulfillment_status = 'dispatched' WHERE UPPER(order_number) = UPPER(?)"
             )
                 .bind(awb, carrier, orderNumber)
                 .run();
         }
+        await env.DB.prepare(
+            'INSERT INTO shipping_audit_logs (event_type, carrier, awb_number, order_number, admin_user, details, status_code) VALUES (?, ?, ?, ?, ?, ?, 200)'
+        )
+            .bind('dispatched', carrier, awb, orderNumber, session.admin?.email || 'Admin', `Shipment manifested & handed over to ${carrier} (AWB: ${awb})`)
+            .run()
+            .catch(() => null);
         return jsonResponse({ success: true, order_number: orderNumber, awb_number: awb, carrier });
     }
     if (action === 'delete_zone' && (body.id || body.zone_id)) {
@@ -5298,16 +5348,13 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
         if (!authorizeB2bOrderView(action, orderKey, ord, session, inputPhone)) {
             return jsonResponse({ success: false, error: 'Access denied. Order details are restricted to the verified owner.' }, 403);
         }
-        const itemsRes = await env.DB.prepare(
-            'SELECT oi.*, p.primary_image FROM order_items oi LEFT JOIN products p ON p.id = oi.product_id WHERE oi.order_id = ?'
-        )
-            .bind(ord.id)
-            .all();
+        const enriched = await enrichB2bOrders(env, [ord]);
+        const enrichedOrd = enriched[0] || ord;
         return jsonResponse({
             success: true,
             order: {
-                ...ord,
-                items: (itemsRes.results || []).map((it) => ({
+                ...enrichedOrd,
+                items: (enrichedOrd.items || []).map((it) => ({
                     ...it,
                     product_name: it.product_title || it.name || 'Handloom Silk Saree',
                     image: it.primary_image || it.image || '',

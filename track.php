@@ -333,9 +333,30 @@ $curStage = $statusPipeline[$curStatus] ?? 2;
         }
 
         @media (max-width: 600px) {
-            .step-label { font-size: 0.68rem; }
-            .step-circle { width: 32px; height: 32px; font-size: 0.75rem; }
-            .track-timeline::before { top: 15px; }
+            .track-hero { padding: 28px 16px; }
+            .track-hero h1 { font-size: 1.38rem; }
+            .track-card { padding: 16px; }
+            .track-timeline {
+                flex-direction: column;
+                gap: 16px;
+                padding: 0 0 0 10px;
+                margin: 20px 0 16px;
+            }
+            .track-timeline::before {
+                top: 16px;
+                bottom: 16px;
+                left: 25px;
+                right: auto;
+                width: 3px;
+                height: auto;
+            }
+            .timeline-step {
+                flex-direction: row;
+                text-align: left;
+                gap: 12px;
+            }
+            .step-circle { width: 32px; height: 32px; flex-shrink: 0; font-size: 0.75rem; }
+            .step-label { margin-top: 0; font-size: 0.82rem; }
         }
 
         /* Items Section */
@@ -689,9 +710,22 @@ $curStage = $statusPipeline[$curStatus] ?? 2;
         var ordNo = order.order_number || ('#' + (order.id || ''));
         var totalAmt = Number(order.total_amount || order.total || 0);
         var payLabel = String(order.payment_method || 'Prepaid').replace(/_/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
-        var dateLabel = order.created_at ? new Date(String(order.created_at).replace(' ', 'T')).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Recent';
-        var courierName = order.courier_name || 'Delhivery Logistics';
-        var awb = order.tracking_number || order.awb_number || '';
+        var dateLabel = order.created_at_display || (order.created_at ? new Date(String(order.created_at).replace(' ', 'T')).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Recent');
+        var courierName = order.courier_name || order.courier || '';
+        var awb = order.tracking_number || order.awb_number || order.awb || '';
+        var trackingUrl = order.tracking_url || (awb ? ('https://www.delhivery.com/track/package/' + encodeURIComponent(awb)) : '');
+        var shipEvents = Array.isArray(order.shipment_events) ? order.shipment_events : [];
+        var eventsHtml = shipEvents.length > 0
+            ? ('<div style="margin-top:16px;background:#FAF8F4;border:1px solid #E5E7EB;border-radius:8px;padding:12px 14px;">' +
+                '<div style="font-size:0.74rem;font-weight:800;color:#8A681F;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px;">Live SQL Shipment Log (' + shipEvents.length + ')</div>' +
+                shipEvents.slice(-5).reverse().map(function (ev) {
+                    return '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:6px 0;border-top:1px dashed #E5E7EB;font-size:0.8rem;">' +
+                        '<span style="color:#111827;font-weight:600;">' + esc(ev.details || ev.event_type) + '</span>' +
+                        '<span style="color:#64748B;">' + esc(ev.created_at_display || ev.created_at || '') + '</span>' +
+                    '</div>';
+                }).join('') +
+               '</div>')
+            : '';
         var items = Array.isArray(order.items) ? order.items : [];
         var itemsRows = items.length ? items.map(function (it) {
             var img = it.image || it.img || it.primary_image || '/assets/images/no-image.svg';
@@ -709,6 +743,7 @@ $curStage = $statusPipeline[$curStatus] ?? 2;
         }).join('') : '<tr><td colspan="5" style="text-align:center;color:#6B7280;padding:20px;">Order items verified and packed in mill dispatch.</td></tr>';
 
         var customerLine = order.customer_name ? (' &bull; Buyer: <strong>' + esc(order.customer_name) + '</strong>' + (order.city ? ' (' + esc(order.city) + ')' : '')) : '';
+        var courierHeading = courierName ? (esc(courierName) + (awb ? (' — AWB: ' + esc(awb)) : ' — Waybill Queued')) : (awb ? ('Express Carrier — AWB: ' + esc(awb)) : 'Surat Atelier Dispatch Queue — Awaiting Courier AWB');
         cardWrap.innerHTML =
             '<div class="track-card">' +
             '  <div class="order-meta-ribbon">' +
@@ -718,16 +753,17 @@ $curStage = $statusPipeline[$curStatus] ?? 2;
             '    <div class="order-meta-item"><div class="label">Payment</div><div class="value">' + esc(payLabel) + '</div></div>' +
             '  </div>' +
             '  <h3 style="margin:0 0 6px;font-size:1.05rem;font-weight:800;color:#181512;">Shipment Status Pipeline — ' + esc(String(order.fulfillment_status || 'Processing').toUpperCase()) + '</h3>' +
-            '  <div style="font-size:0.84rem;color:#64748B;margin-bottom:14px;">Customer verified' + customerLine + '</div>' +
+            '  <div style="font-size:0.84rem;color:#64748B;margin-bottom:14px;">Customer verified' + customerLine + ' &bull; Auto-synced with SQL database</div>' +
             '  <div class="track-timeline">' + timelineHtml + '</div>' +
             '  <div class="courier-box">' +
             '    <div class="courier-left">' +
             '      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>' +
-            '      <div><div style="font-size:0.78rem;font-weight:700;color:#1E40AF;">COURIER &amp; WAYBILL</div><div style="font-size:0.95rem;font-weight:800;color:#1E3A8A;">' + esc(courierName) + (awb ? (' — AWB: ' + esc(awb)) : ' — Generating Waybill') + '</div></div>' +
+            '      <div><div style="font-size:0.78rem;font-weight:700;color:#1E40AF;">COURIER &amp; WAYBILL</div><div style="font-size:0.95rem;font-weight:800;color:#1E3A8A;">' + courierHeading + '</div></div>' +
             '    </div>' +
-            (awb ? ('<a href="https://www.delhivery.com/track/package/' + encodeURIComponent(awb) + '" target="_blank" rel="noopener noreferrer" class="courier-btn"><span>Direct Courier Tracking</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></a>') : '') +
+            (trackingUrl ? ('<a href="' + esc(trackingUrl) + '" target="_blank" rel="noopener noreferrer" class="courier-btn"><span>Direct Courier Tracking</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></a>') : '') +
             '  </div>' +
-            '  <h4 style="margin:28px 0 10px;font-size:0.95rem;font-weight:800;color:#181512;">Items in this Package</h4>' +
+            eventsHtml +
+            '  <h4 style="margin:24px 0 10px;font-size:0.95rem;font-weight:800;color:#181512;">Items in this Package</h4>' +
             '  <div style="overflow-x:auto;"><table class="track-items-table"><thead><tr><th style="width:60px;">Image</th><th>Product Details</th><th>Color / Size</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Price</th></tr></thead><tbody>' + itemsRows + '</tbody></table></div>' +
             '  <div class="wa-concierge-card">' +
             '    <div style="display:flex;align-items:center;gap:12px;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"></path></svg><div><div style="font-size:0.78rem;font-weight:700;color:#166534;">DEDICATED CONCIERGE</div><div style="font-size:0.88rem;font-weight:700;color:#14532D;">Need priority dispatch or delivery instructions?</div></div></div>' +
@@ -736,22 +772,35 @@ $curStage = $statusPipeline[$curStatus] ?? 2;
             '</div>';
     }
 
-    async function lookupOrder(ordNo, phone) {
+    var activeLookupOrd = '';
+    var activeLookupPhone = '';
+    var trackPollTimer = null;
+
+    async function lookupOrder(ordNo, phone, quiet) {
         var alertEl = document.getElementById('dtTrackDynamicAlert');
         var cardWrap = document.getElementById('dtTrackDynamicCard');
-        if (cardWrap) cardWrap.innerHTML = '';
+        if (!quiet && cardWrap) cardWrap.innerHTML = '';
         if (!ordNo || !phone) return;
+        activeLookupOrd = ordNo;
+        activeLookupPhone = phone;
         try {
-            var res = await fetch('/api/orders.php?order_number=' + encodeURIComponent(ordNo) + '&phone=' + encodeURIComponent(phone));
+            var res = await fetch('/api/orders.php?order_number=' + encodeURIComponent(ordNo) + '&phone=' + encodeURIComponent(phone) + '&_t=' + Date.now(), { cache: 'no-store' });
             var data = await res.json();
             if (data && data.success && data.order) {
                 renderDynamicOrder(data.order);
-            } else if (alertEl) {
+                if (!trackPollTimer) {
+                    trackPollTimer = setInterval(function () {
+                        if (document.visibilityState === 'visible' && activeLookupOrd && activeLookupPhone) {
+                            lookupOrder(activeLookupOrd, activeLookupPhone, true);
+                        }
+                    }, 15000);
+                }
+            } else if (!quiet && alertEl) {
                 alertEl.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg><span>' + esc((data && data.message) || 'No order found matching that Order Number and Mobile Number.') + '</span>';
                 alertEl.style.display = 'flex';
             }
         } catch (err) {
-            if (alertEl) {
+            if (!quiet && alertEl) {
                 alertEl.textContent = 'Unable to connect to tracking server. Please try again.';
                 alertEl.style.display = 'flex';
             }

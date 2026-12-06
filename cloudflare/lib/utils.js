@@ -849,6 +849,46 @@ export function formatReadableOrderDate(rawDate) {
     }
 }
 
+export function formatReadableOrderDateTime(rawDate) {
+    if (!rawDate) return '';
+    const s = String(rawDate).trim();
+    const iso = s.includes('T') ? s : s.replace(' ', 'T') + (s.endsWith('Z') || /[+-]\d{2}:?\d{2}$/.test(s) ? '' : 'Z');
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return formatReadableOrderDate(rawDate);
+    try {
+        return d.toLocaleString('en-IN', {
+            timeZone: 'Asia/Kolkata',
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true,
+        });
+    } catch {
+        return formatReadableOrderDate(rawDate);
+    }
+}
+
+export function buildCarrierTrackingUrl(carrier, awb, explicitUrl = '') {
+    if (explicitUrl && /^https?:\/\//i.test(String(explicitUrl).trim())) {
+        return String(explicitUrl).trim();
+    }
+    const cleanAwb = String(awb || '').trim();
+    if (!cleanAwb) return '';
+    const c = String(carrier || '').toLowerCase();
+    if (c.includes('bluedart') || c.includes('blue dart')) {
+        return `https://www.bluedart.com/tracking?trackFor=0&trackNo=${encodeURIComponent(cleanAwb)}`;
+    }
+    if (c.includes('dtdc')) {
+        return `https://www.dtdc.in/tracking/shipment-tracking.asp?strCnno=${encodeURIComponent(cleanAwb)}`;
+    }
+    if (c.includes('xpressbees')) {
+        return `https://www.xpressbees.com/track?awb=${encodeURIComponent(cleanAwb)}`;
+    }
+    return `https://www.delhivery.com/track/package/${encodeURIComponent(cleanAwb)}`;
+}
+
 export function mapOrderDisplayStatus(rawStatus) {
     const st = String(rawStatus || 'processing').toLowerCase().trim();
     if (['delivered', 'completed', 'fulfilled'].includes(st)) return 'Delivered';
@@ -915,6 +955,48 @@ export async function enrichB2bOrders(env, rawOrders) {
         }
     }
 
+    const shipmentsByOrd = new Map();
+    const shipLogsByOrd = new Map();
+    const orderNums = Array.from(
+        new Set(orders.map((o) => String(o.order_number || '').trim().toUpperCase()).filter(Boolean))
+    );
+    for (let i = 0; i < orderNums.length; i += 40) {
+        const chunk = orderNums.slice(i, i + 40);
+        const ph = chunk.map(() => '?').join(',');
+        const [shipRes, logRes] = await Promise.all([
+            env.DB.prepare(
+                `SELECT * FROM shipments WHERE UPPER(order_number) IN (${ph}) ORDER BY id DESC`
+            )
+                .bind(...chunk)
+                .all()
+                .catch(() => ({ results: [] })),
+            env.DB.prepare(
+                `SELECT * FROM shipping_audit_logs WHERE UPPER(order_number) IN (${ph}) ORDER BY id ASC`
+            )
+                .bind(...chunk)
+                .all()
+                .catch(() => ({ results: [] })),
+        ]);
+        for (const sh of shipRes.results || []) {
+            const key = String(sh.order_number || '').trim().toUpperCase();
+            if (key && !shipmentsByOrd.has(key)) shipmentsByOrd.set(key, sh);
+        }
+        for (const lg of logRes.results || []) {
+            const key = String(lg.order_number || '').trim().toUpperCase();
+            if (!key) continue;
+            if (!shipLogsByOrd.has(key)) shipLogsByOrd.set(key, []);
+            shipLogsByOrd.get(key).push({
+                id: Number(lg.id || 0),
+                event_type: lg.event_type || '',
+                carrier: lg.carrier || '',
+                awb_number: lg.awb_number || '',
+                details: lg.details || '',
+                created_at: lg.created_at || '',
+                created_at_display: formatReadableOrderDateTime(lg.created_at || ''),
+            });
+        }
+    }
+
     return orders.map((ord) => {
         const oid = Number(ord.id || 0);
         const items = itemsByOrder.get(oid) || [];
@@ -939,6 +1021,12 @@ export async function enrichB2bOrders(env, rawOrders) {
                   ? Math.round((subtotal / qty) * 100) / 100
                   : 0;
         const orderNumber = ord.order_number || `ORD-${oid}`;
+        const ordNumKey = String(orderNumber).trim().toUpperCase();
+        const latestShip = shipmentsByOrd.get(ordNumKey) || null;
+        const shipmentEvents = shipLogsByOrd.get(ordNumKey) || [];
+        const realAwb = String(ord.tracking_number || latestShip?.awb_number || ord.awb || '').trim();
+        const realCourier = String(ord.courier_name || latestShip?.carrier || ord.courier || '').trim();
+        const trackingUrl = buildCarrierTrackingUrl(realCourier, realAwb, latestShip?.tracking_url || ord.tracking_url || '');
         const productName = first
             ? `${first.product_title}${items.length > 1 ? ` (+${items.length - 1} more)` : ''}`
             : ord.productName || ord.product_name || `Order #${orderNumber}`;
@@ -951,6 +1039,7 @@ export async function enrichB2bOrders(env, rawOrders) {
             id: orderNumber,
             order_number: orderNumber,
             created_at: ord.created_at || '',
+            created_at_display: formatReadableOrderDateTime(ord.created_at || ord.date || ''),
             date: formatReadableOrderDate(ord.created_at || ord.date || ''),
             productName,
             category: first?.category || ord.category || 'Ethnic Wear',
@@ -974,10 +1063,14 @@ export async function enrichB2bOrders(env, rawOrders) {
             status: statusDisplay,
             fulfillment_status: ord.fulfillment_status || rawStatus,
             order_status: ord.order_status || rawStatus,
-            awb: ord.tracking_number || ord.awb || '',
-            tracking_number: ord.tracking_number || ord.awb || '',
-            courier: ord.courier_name || ord.courier || 'DT Express Logistics',
-            courier_name: ord.courier_name || ord.courier || 'DT Express Logistics',
+            awb: realAwb,
+            tracking_number: realAwb,
+            courier: realCourier,
+            courier_name: realCourier,
+            tracking_url: trackingUrl,
+            shipment_status: latestShip?.status || ord.fulfillment_status || rawStatus,
+            shipment_created_at: latestShip?.created_at_display || formatReadableOrderDateTime(latestShip?.created_at || ''),
+            shipment_events: shipmentEvents,
             image: first?.image || ord.image || '/assets/images/placeholder-product.svg',
             items,
         };

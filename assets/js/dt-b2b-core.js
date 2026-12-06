@@ -185,9 +185,398 @@
 
         renderFullWalletPassbook();
         renderSavedAddressesGrid(window.b2bAddresses, user);
+        updateNotificationBellState(orders, window.b2bTickets);
         if (typeof window.dtInitPersonalLinkWidget === 'function') {
             window.dtInitPersonalLinkWidget(false);
         }
+    }
+
+    function detectChannel() {
+        var p = String(window.location.pathname || '').toLowerCase();
+        if (p.indexOf('retailer') !== -1) return 'retailer';
+        if (p.indexOf('reseller') !== -1) return 'reseller';
+        return 'wholesale';
+    }
+
+    function classifyOrderBucket(o) {
+        var st = String((o && (o.fulfillment_status || o.order_status || o.status)) || 'processing').toLowerCase().trim();
+        if (st.indexOf('cancel') !== -1 || st.indexOf('return') !== -1 || st.indexOf('refund') !== -1 || st.indexOf('fail') !== -1) {
+            return 'cancelled';
+        }
+        if (st.indexOf('deliver') !== -1 || st === 'completed' || st === 'fulfilled') {
+            return 'delivered';
+        }
+        if (st.indexOf('ship') !== -1 || st.indexOf('transit') !== -1 || st.indexOf('dispatch') !== -1 || st.indexOf('out_for') !== -1 || st.indexOf('out for') !== -1 || st === 'manifested') {
+            return 'in_transit';
+        }
+        return 'processing';
+    }
+
+    function statusStageIndex(o) {
+        var st = String((o && (o.fulfillment_status || o.order_status || o.status)) || 'processing').toLowerCase().trim();
+        if (st.indexOf('cancel') !== -1 || st.indexOf('return') !== -1 || st.indexOf('refund') !== -1) return 0;
+        if (st.indexOf('deliver') !== -1 || st === 'completed' || st === 'fulfilled') return 5;
+        if (st.indexOf('out_for') !== -1 || st.indexOf('out for') !== -1) return 4;
+        if (st.indexOf('dispatch') !== -1 || st.indexOf('ship') !== -1 || st.indexOf('transit') !== -1 || st === 'manifested') return 3;
+        if (st.indexOf('pack') !== -1) return 2;
+        return 1;
+    }
+
+    function badgeClassForOrder(o) {
+        var b = classifyOrderBucket(o);
+        if (b === 'delivered') return 'delivered';
+        if (b === 'in_transit') return 'shipped';
+        if (b === 'cancelled') return 'cancelled';
+        return 'processing';
+    }
+
+    function updateNotificationBellState(orders, tickets) {
+        orders = Array.isArray(orders) ? orders : (Array.isArray(window.b2bOrders) ? window.b2bOrders : []);
+        tickets = Array.isArray(tickets) ? tickets : (Array.isArray(window.b2bTickets) ? window.b2bTickets : []);
+        var activeShipCount = orders.filter(function (o) {
+            var b = classifyOrderBucket(o);
+            return b === 'in_transit' || b === 'processing';
+        }).length;
+        var replyCount = tickets.filter(function (t) {
+            return Boolean(String(t.admin_reply || '').trim());
+        }).length;
+        var totalAlerts = activeShipCount + replyCount;
+
+        var dots = document.querySelectorAll('.ws-notif-dot');
+        dots.forEach(function (dot) {
+            dot.style.display = totalAlerts > 0 ? 'block' : 'none';
+        });
+        var btns = document.querySelectorAll('.ws-hdr-icon-btn[title*="Notification"]');
+        btns.forEach(function (btn) {
+            btn.setAttribute('aria-label', totalAlerts > 0 ? (totalAlerts + ' live updates') : 'No new notifications');
+        });
+    }
+
+    function showRealNotifications() {
+        var orders = Array.isArray(window.b2bOrders) ? window.b2bOrders : [];
+        var tickets = Array.isArray(window.b2bTickets) ? window.b2bTickets : [];
+        var transit = orders.filter(function (o) { return classifyOrderBucket(o) === 'in_transit'; });
+        var processing = orders.filter(function (o) { return classifyOrderBucket(o) === 'processing'; });
+        var replied = tickets.filter(function (t) { return Boolean(String(t.admin_reply || '').trim()); });
+
+        var parts = [];
+        if (transit.length > 0) parts.push(transit.length + ' in transit' + (transit[0].awb ? ' (AWB ' + transit[0].awb + ')' : ''));
+        if (processing.length > 0) parts.push(processing.length + ' in mill processing');
+        if (replied.length > 0) parts.push(replied.length + ' support reply ready');
+
+        var msg = parts.length > 0
+            ? 'Live SQL Status: ' + parts.join(' • ')
+            : 'All caught up — no pending dispatches or replies.';
+        if (typeof window.showWsToast === 'function') {
+            window.showWsToast(msg, parts.length > 0 ? 'order' : 'info');
+        }
+    }
+
+    var liveSyncTimer = null;
+    var liveSyncInFlight = false;
+    var lastDataSignature = '';
+    var lastSyncedLabel = '';
+
+    function computeStateSignature(data) {
+        if (!data) return '';
+        var ords = Array.isArray(data.orders) ? data.orders : [];
+        var ordSig = ords.map(function (o) {
+            var evLen = Array.isArray(o.shipment_events) ? o.shipment_events.length : 0;
+            return [
+                o.order_number || o.id,
+                o.fulfillment_status || o.status || '',
+                o.tracking_number || o.awb || '',
+                o.courier_name || o.courier || '',
+                o.payment_status || '',
+                evLen
+            ].join(':');
+        }).join('|');
+        var tcks = Array.isArray(data.tickets) ? data.tickets : [];
+        var tckSig = tcks.map(function (t) {
+            return [t.id, t.status || '', t.admin_reply || ''].join(':');
+        }).join('|');
+        var wBal = data.wallet ? Number(data.wallet.balance || 0) : 0;
+        var tier = data.user ? String(data.user.tier || '') : '';
+        return [ords.length, ordSig, tcks.length, tckSig, wBal, tier].join('||');
+    }
+
+    function renderTrackingView(orders, opts) {
+        opts = opts || {};
+        var list = Array.isArray(orders) ? orders : (Array.isArray(window.b2bOrders) ? window.b2bOrders : []);
+        var heroContainer = document.getElementById('wsActiveTrackHero');
+        var gridContainer = document.getElementById('wsTrackingOrdersGrid');
+        var headerBadge = document.getElementById('trackHeaderBadge');
+        if (!heroContainer || !gridContainer) return opts.selectedId || null;
+
+        // 1. Update live SQL filter counts across All / In Transit / Delivered / Processing
+        var cAll = list.length;
+        var cTransit = 0;
+        var cDelivered = 0;
+        var cProcessing = 0;
+        list.forEach(function (o) {
+            var b = classifyOrderBucket(o);
+            if (b === 'delivered') cDelivered++;
+            else if (b === 'in_transit') cTransit++;
+            else if (b === 'processing') cProcessing++;
+        });
+
+        var filterBtns = document.querySelectorAll('#tabPaneTracking .ws-filter-pill-group .ws-rep-filter-btn');
+        filterBtns.forEach(function (btn) {
+            var oc = String(btn.getAttribute('onclick') || '').toLowerCase();
+            if (oc.indexOf("'all'") !== -1) btn.textContent = 'All (' + cAll + ')';
+            else if (oc.indexOf("'shipped'") !== -1 || oc.indexOf("'in_transit'") !== -1) btn.textContent = 'In Transit (' + cTransit + ')';
+            else if (oc.indexOf("'delivered'") !== -1) btn.textContent = 'Delivered (' + cDelivered + ')';
+            else if (oc.indexOf("'processing'") !== -1) btn.textContent = 'Processing (' + cProcessing + ')';
+        });
+
+        var currentOrder = list.find(function (o) {
+            return String(o.order_number || o.id) === String(opts.selectedId || '');
+        }) || list[0];
+
+        if (!currentOrder) {
+            if (headerBadge) {
+                headerBadge.className = 'ws-status-badge';
+                headerBadge.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-1px;margin-right:4px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Live SQL Ready';
+            }
+            heroContainer.innerHTML =
+                '<div style="text-align:center;padding:30px 16px;">' +
+                    '<div style="width:52px;height:52px;border-radius:50%;background:#FAF5E8;border:1.5px solid #D4AF37;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">' +
+                        '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#8A681F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>' +
+                    '</div>' +
+                    '<h4 style="font-size:1.02rem;font-weight:800;color:#111827;margin-bottom:6px;">No Active Consignments to Track</h4>' +
+                    '<p style="font-size:0.82rem;color:#64748B;max-width:420px;margin:0 auto 16px;">Place an order from the live catalog to view real-time SQL dispatch milestones, courier assignments, and AWB tracking updates here.</p>' +
+                    '<button type="button" class="dt-btn-gold" style="display:inline-flex;width:auto;padding:9px 18px;border-radius:8px;font-size:0.82rem;cursor:pointer;" onclick="if(typeof openWsCatalogCategoryModal===\'function\'){openWsCatalogCategoryModal();}else if(typeof switchWsTab===\'function\'){switchWsTab(\'trending\');}">Browse Live Catalog</button>' +
+                '</div>';
+            gridContainer.innerHTML =
+                '<div style="grid-column:1/-1;text-align:center;padding:22px;color:#64748B;font-size:0.84rem;">No consignments found in your account yet.</div>';
+            return null;
+        }
+
+        var ordId = currentOrder.order_number || currentOrder.id;
+        var bucket = classifyOrderBucket(currentOrder);
+        var stage = statusStageIndex(currentOrder);
+        var badgeCls = badgeClassForOrder(currentOrder);
+        var realAwb = String(currentOrder.tracking_number || currentOrder.awb || '').trim();
+        var realCourier = String(currentOrder.courier_name || currentOrder.courier || '').trim();
+        var courierLabel = realCourier || (stage >= 3 ? 'Express Logistics' : 'DT Mill Dispatch Queue');
+        var trackUrl = String(currentOrder.tracking_url || '').trim();
+        var createdDisplay = currentOrder.created_at_display || currentOrder.date || 'Recorded';
+        var destText = [currentOrder.city || currentOrder.shipping_city, currentOrder.state || currentOrder.shipping_state].filter(Boolean).join(', ');
+        var syncClock = lastSyncedLabel || new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+        if (headerBadge) {
+            headerBadge.className = 'ws-status-badge ' + badgeCls;
+            headerBadge.innerHTML =
+                '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-1px;margin-right:4px;"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>' +
+                esc(realAwb ? (courierLabel + ' • ' + realAwb) : courierLabel);
+        }
+
+        var etaText = bucket === 'delivered'
+            ? ('Delivered' + (currentOrder.date ? ' • ' + currentOrder.date : ''))
+            : (bucket === 'cancelled'
+                ? 'Order ' + esc(currentOrder.status || 'Cancelled')
+                : (stage >= 4
+                    ? 'Out for Final Delivery'
+                    : (stage >= 3
+                        ? 'In Transit via ' + courierLabel
+                        : (stage === 2 ? 'Packed & Ready for Pickup' : 'Order Queued at Surat Mill'))));
+        var etaColor = bucket === 'delivered' ? '#15803D' : (bucket === 'cancelled' ? '#DC2626' : (bucket === 'in_transit' ? '#1D4ED8' : '#8A681F'));
+
+        var awbRowHtml = realAwb
+            ? '<span style="font-weight:700;color:#111827;">' + esc(courierLabel) + '</span>' +
+              '<span style="font-family:monospace;background:#FAF5E8;padding:2px 8px;border-radius:6px;border:1px solid rgba(212,175,55,0.45);font-weight:800;color:#8A681F;">AWB: ' + esc(realAwb) + '</span>' +
+              '<button type="button" onclick="copyAwbNumber(\'' + esc(realAwb) + '\')" class="dt-btn-pale" style="padding:3px 8px;border-radius:6px;font-size:0.70rem;display:inline-flex;align-items:center;gap:4px;cursor:pointer;" title="Copy AWB">' +
+                  '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>' +
+                  '<span>Copy</span>' +
+              '</button>' +
+              (trackUrl ? ('<a href="' + esc(trackUrl) + '" target="_blank" rel="noopener noreferrer" class="dt-btn-gold" style="padding:3px 10px;border-radius:6px;font-size:0.70rem;text-decoration:none;display:inline-flex;align-items:center;gap:4px;"><span>Live Courier</span><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>') : '')
+            : '<span style="font-weight:700;color:#334155;">' + esc(courierLabel) + '</span>' +
+              '<span style="background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;padding:2px 8px;border-radius:999px;font-size:0.70rem;font-weight:700;">Awaiting AWB Assignment</span>';
+
+        var checkIcon = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+        var events = Array.isArray(currentOrder.shipment_events) ? currentOrder.shipment_events : [];
+        var findEvent = function (types) {
+            for (var i = events.length - 1; i >= 0; i--) {
+                var et = String(events[i].event_type || '').toLowerCase();
+                if (types.some(function (t) { return et.indexOf(t) !== -1; })) return events[i];
+            }
+            return null;
+        };
+        var evPlaced = findEvent(['order_placed', 'confirm']);
+        var evPacked = findEvent(['pack', 'processing']);
+        var evDispatched = findEvent(['dispatch', 'ship', 'manifest', 'transit']);
+        var evDelivered = findEvent(['deliver']);
+
+        var timelineHtml = '';
+        if (bucket === 'cancelled') {
+            timelineHtml =
+                '<div class="ws-track-timeline">' +
+                    '<div class="ws-timeline-step completed">' +
+                        '<div class="ws-timeline-dot">' + checkIcon + '</div>' +
+                        '<div class="ws-timeline-title">Order Recorded in Database</div>' +
+                        '<div class="ws-timeline-date">' + esc(createdDisplay) + (destText ? ' • Destination: ' + esc(destText) : '') + '</div>' +
+                    '</div>' +
+                    '<div class="ws-timeline-step active">' +
+                        '<div class="ws-timeline-dot" style="background:#DC2626;box-shadow:0 0 0 4px rgba(220,38,38,0.18);">' + checkIcon + '</div>' +
+                        '<div class="ws-timeline-title" style="color:#DC2626;">Order ' + esc(currentOrder.status || 'Cancelled') + '</div>' +
+                        '<div class="ws-timeline-date">Updated in live SQL order ledger</div>' +
+                    '</div>' +
+                '</div>';
+        } else {
+            var s2Class = stage >= 2 ? 'completed' : 'active';
+            var s3Class = stage >= 4 ? 'completed' : (stage >= 3 ? 'active' : '');
+            var s4Class = stage >= 5 ? 'completed' : (stage === 4 ? 'active' : '');
+            timelineHtml =
+                '<div class="ws-track-timeline">' +
+                    '<div class="ws-timeline-step completed">' +
+                        '<div class="ws-timeline-dot">' + checkIcon + '</div>' +
+                        '<div class="ws-timeline-title">Order Confirmed &amp; Proforma Recorded</div>' +
+                        '<div class="ws-timeline-date">' + esc((evPlaced && evPlaced.created_at_display) || createdDisplay) + (destText ? ' • Destination: ' + esc(destText) : '') + '</div>' +
+                    '</div>' +
+                    '<div class="ws-timeline-step ' + s2Class + '">' +
+                        '<div class="ws-timeline-dot">' + checkIcon + '</div>' +
+                        '<div class="ws-timeline-title">' + (stage >= 2 ? 'QC Inspection &amp; Sealed Packaging Completed' : 'Mill QC &amp; Packaging in Progress') + '</div>' +
+                        '<div class="ws-timeline-date">' + esc((evPacked && evPacked.details) || (stage >= 2 ? ('Verified & sealed at Surat Mill' + (evPacked && evPacked.created_at_display ? ' • ' + evPacked.created_at_display : '')) : 'Quality inspection & bale preparation queued in SQL')) + '</div>' +
+                    '</div>' +
+                    '<div class="ws-timeline-step ' + s3Class + '">' +
+                        '<div class="ws-timeline-dot">' + checkIcon + '</div>' +
+                        '<div class="ws-timeline-title">' + (stage >= 3 ? ('Dispatched via ' + esc(courierLabel)) : 'Courier Dispatch &amp; Waybill Handover') + '</div>' +
+                        '<div class="ws-timeline-date">' + (realAwb
+                            ? (esc(courierLabel) + ' (AWB: ' + esc(realAwb) + ')' + (evDispatched && evDispatched.created_at_display ? ' • ' + esc(evDispatched.created_at_display) : ''))
+                            : (stage >= 3 ? 'Dispatched from Surat Mill' : 'Awaiting courier assignment & AWB generation')) + '</div>' +
+                    '</div>' +
+                    '<div class="ws-timeline-step ' + s4Class + '">' +
+                        '<div class="ws-timeline-dot">' + checkIcon + '</div>' +
+                        '<div class="ws-timeline-title">' + (stage >= 5 ? 'Delivered &amp; Consignment Accepted' : (stage === 4 ? 'Out for Final Delivery' : 'Final Delivery')) + '</div>' +
+                        '<div class="ws-timeline-date">' + (stage >= 5
+                            ? esc((evDelivered && evDelivered.created_at_display) || ('Delivered' + (currentOrder.date ? ' on ' + currentOrder.date : '')))
+                            : (destText ? 'Delivery destination: ' + esc(destText) : 'Awaiting dispatch scan')) + '</div>' +
+                    '</div>' +
+                '</div>';
+        }
+
+        var auditTrailHtml = '';
+        if (events.length > 0) {
+            auditTrailHtml =
+                '<div style="margin:12px 0 4px;background:#FFFFFF;border:1px solid var(--ws-border);border-radius:8px;padding:10px 12px;">' +
+                    '<div style="font-size:0.72rem;font-weight:800;color:#8A681F;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">Verified SQL Shipment Log (' + events.length + ')</div>' +
+                    events.slice(-4).reverse().map(function (ev) {
+                        return '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:6px;padding:5px 0;border-top:1px dashed #EAE5D9;font-size:0.74rem;">' +
+                            '<span style="color:#111827;font-weight:600;">' + esc(ev.details || ev.event_type) + '</span>' +
+                            '<span style="color:#64748B;white-space:nowrap;">' + esc(ev.created_at_display || ev.created_at || '') + '</span>' +
+                        '</div>';
+                    }).join('') +
+                '</div>';
+        }
+
+        heroContainer.innerHTML =
+            '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px dashed var(--ws-border);">' +
+                '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                    '<span class="ws-order-id-cell" style="font-size:1.05rem;font-weight:800;">' + esc(ordId) + '</span>' +
+                    '<span class="ws-status-badge ' + badgeCls + '" style="font-size:0.74rem;padding:3px 9px;">' + esc(currentOrder.status || 'Processing') + '</span>' +
+                '</div>' +
+                '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                    '<span style="font-size:0.78rem;font-weight:800;color:' + etaColor + ';">' + esc(etaText) + '</span>' +
+                    '<button type="button" onclick="window.DT_B2B && window.DT_B2B.refreshDashboardLive && window.DT_B2B.refreshDashboardLive(\'' + esc(detectChannel()) + '\')" class="dt-btn-pale" style="padding:3px 9px;border-radius:999px;font-size:0.68rem;font-weight:800;display:inline-flex;align-items:center;gap:4px;cursor:pointer;" title="Sync latest SQL tracking status">' +
+                        '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>' +
+                        '<span>Live SQL • ' + esc(syncClock) + '</span>' +
+                    '</button>' +
+                '</div>' +
+            '</div>' +
+            '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px;background:#FFFFFF;border:1px solid var(--ws-border);border-radius:10px;padding:10px 12px;box-shadow:0 1px 3px rgba(0,0,0,0.02);">' +
+                '<img src="' + esc(currentOrder.image || '/assets/images/no-image.svg') + '" alt="' + esc(currentOrder.productName) + '" style="width:54px;height:68px;border-radius:6px;object-fit:cover;border:1px solid var(--ws-border);flex-shrink:0;background:#FAF8F4;" onerror="this.onerror=null;this.src=\'/assets/images/no-image.svg\';">' +
+                '<div style="flex:1;min-width:190px;">' +
+                    '<h4 style="font-size:0.92rem;font-weight:800;color:#111827;margin:0 0 3px;line-height:1.3;">' + esc(currentOrder.productName) + '</h4>' +
+                    '<div style="font-size:0.75rem;color:#64748B;margin-bottom:6px;">Consignment Lot: <strong>' + Number(currentOrder.qty || 1) + ' Pcs</strong>' + (destText ? ' • To: <strong>' + esc(destText) + '</strong>' : '') + '</div>' +
+                    '<div style="font-size:0.74rem;color:#334155;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' + awbRowHtml + '</div>' +
+                '</div>' +
+            '</div>' +
+            timelineHtml +
+            auditTrailHtml +
+            '<div class="ws-dual-action-grid">' +
+                '<button type="button" class="ws-btn ws-btn-primary dt-btn-gold" onclick="openBillInvoiceModal(window.b2bOrders.find(function(x){return (x.order_number||x.id)===\'' + esc(ordId) + '\';}) || window.b2bOrders[0])">' +
+                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>' +
+                    '<span>GST Invoice</span>' +
+                '</button>' +
+                '<button type="button" class="ws-btn ws-btn-secondary dt-btn-pale" onclick="viewOrderDetails(window.b2bOrders.find(function(x){return (x.order_number||x.id)===\'' + esc(ordId) + '\';}) || window.b2bOrders[0])">' +
+                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>' +
+                    '<span>Order Details</span>' +
+                '</button>' +
+            '</div>';
+
+        // 2. Render filterable Consignment Cards
+        var filterKey = String(opts.filter || 'all').toLowerCase();
+        var filteredList = list.filter(function (o) {
+            if (filterKey === 'all') return true;
+            var b = classifyOrderBucket(o);
+            if (filterKey === 'shipped' || filterKey === 'in_transit' || filterKey === 'dispatched') return b === 'in_transit';
+            if (filterKey === 'delivered') return b === 'delivered';
+            if (filterKey === 'processing' || filterKey === 'pending') return b === 'processing';
+            return b === filterKey;
+        });
+
+        gridContainer.innerHTML = '';
+        if (filteredList.length === 0) {
+            gridContainer.innerHTML =
+                '<div style="grid-column:1/-1;text-align:center;padding:22px;background:#FAF8F4;border:1.5px dashed #D4AF37;border-radius:10px;color:#64748B;font-size:0.82rem;">' +
+                'No consignments currently match this filter.' +
+                '</div>';
+            return ordId;
+        }
+
+        filteredList.forEach(function (o) {
+            var oid = o.order_number || o.id;
+            var isSelected = String(oid) === String(ordId);
+            var oBadgeCls = badgeClassForOrder(o);
+            var oAwb = String(o.tracking_number || o.awb || '').trim();
+            var oCourier = String(o.courier_name || o.courier || '').trim() || (oAwb ? 'Express Courier' : 'Atelier Queue');
+            var card = document.createElement('div');
+            card.className = 'ws-track-order-card' + (isSelected ? ' selected' : '');
+            card.onclick = function () {
+                if (typeof window.selectTrackingOrder === 'function') window.selectTrackingOrder(oid);
+            };
+            card.innerHTML =
+                '<img src="' + esc(o.image || '/assets/images/no-image.svg') + '" alt="' + esc(o.productName) + '" class="ws-track-order-img" onerror="this.onerror=null;this.src=\'/assets/images/no-image.svg\';">' +
+                '<div class="ws-track-order-info">' +
+                    '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+                        '<strong class="ws-order-id-cell" style="font-size:0.86rem;">' + esc(oid) + '</strong>' +
+                        '<span class="ws-status-badge ' + oBadgeCls + '" style="font-size:0.65rem;">' + esc(o.status || 'Processing') + '</span>' +
+                    '</div>' +
+                    '<div class="ws-track-order-title">' + esc(o.productName) + '</div>' +
+                    '<div style="font-size:0.74rem;color:var(--ws-text-muted);">' +
+                        esc(o.date || '') + ' • <strong>' + Number(o.qty || 1) + ' Pcs</strong> • ' + esc(oCourier) + (oAwb ? (' • ' + esc(oAwb)) : '') +
+                    '</div>' +
+                    '<div style="font-size:0.72rem;color:var(--ws-gold-primary);font-weight:700;margin-top:2px;">' +
+                        (isSelected ? 'Currently Tracking' : 'Track Consignment ›') +
+                    '</div>' +
+                '</div>';
+            gridContainer.appendChild(card);
+        });
+
+        return ordId;
+    }
+
+    function startLiveSync(channel) {
+        channel = channel || detectChannel();
+        if (liveSyncTimer) return;
+        lastDataSignature = computeStateSignature({
+            orders: window.b2bOrders,
+            tickets: window.b2bTickets,
+            wallet: window.b2bWallet,
+            user: window.b2bUser
+        });
+        var runCheck = function (quiet) {
+            if (liveSyncInFlight || document.visibilityState === 'hidden') return;
+            liveSyncInFlight = true;
+            refreshDashboardLive(channel, { quiet: quiet }).finally(function () {
+                liveSyncInFlight = false;
+            });
+        };
+        liveSyncTimer = setInterval(function () { runCheck(true); }, 15000);
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') runCheck(true);
+        });
+        window.addEventListener('focus', function () { runCheck(true); });
     }
 
     function renderTickets(tickets, channel) {
@@ -680,9 +1069,9 @@
         }
     }
 
-    function refreshDashboardLive(channel) {
-        channel = channel || (window.location.pathname.indexOf('retailer') !== -1 ? 'retailer'
-            : (window.location.pathname.indexOf('reseller') !== -1 ? 'reseller' : 'wholesale'));
+    function refreshDashboardLive(channel, opts) {
+        opts = opts || {};
+        channel = channel || detectChannel();
         return fetch(getEndpoint(channel) + '?action=get_dashboard&_t=' + Date.now(), {
             method: 'GET',
             credentials: 'same-origin',
@@ -691,6 +1080,15 @@
         .then(function (r) { return r.json(); })
         .then(function (res) {
             if (!res || !res.success) return res;
+            var nextSig = computeStateSignature(res);
+            lastSyncedLabel = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+            if (opts.quiet && lastDataSignature && nextSig === lastDataSignature) {
+                return res;
+            }
+            var hadPriorSig = Boolean(lastDataSignature);
+            var changed = hadPriorSig && nextSig !== lastDataSignature;
+            lastDataSignature = nextSig;
+
             if (Array.isArray(res.orders)) window.b2bOrders = res.orders;
             if (res.user) {
                 window.b2bUser = Object.assign({}, window.b2bUser || {}, res.user, {
@@ -732,8 +1130,11 @@
             if (portalSyncFn) {
                 try { portalSyncFn(res); } catch (e) {}
             }
+            if (changed && opts.quiet && typeof window.showWsToast === 'function') {
+                window.showWsToast('Live SQL update synced with latest order & tracking data.', 'success');
+            }
             try {
-                window.dispatchEvent(new CustomEvent('dt:dashboard:refreshed', { detail: { channel: channel, data: res } }));
+                window.dispatchEvent(new CustomEvent('dt:dashboard:refreshed', { detail: { channel: channel, data: res, changed: changed } }));
             } catch (e) {}
             return res;
         })
@@ -884,6 +1285,11 @@
         refreshDashboardLive: refreshDashboardLive,
         setPortalSync: setPortalSync,
         filterOrdersByDate: filterOrdersByDate,
-        syncCatalogDomIfStale: syncCatalogDomIfStale
+        syncCatalogDomIfStale: syncCatalogDomIfStale,
+        renderTrackingView: renderTrackingView,
+        classifyOrderBucket: classifyOrderBucket,
+        showRealNotifications: showRealNotifications,
+        updateNotificationBellState: updateNotificationBellState,
+        startLiveSync: startLiveSync
     };
 })();
