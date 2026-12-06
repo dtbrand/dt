@@ -2007,70 +2007,7 @@ window.animateTargetGauge = animateTargetGauge;
         var activeCatalogSubCategory = 'all_sub';
         var activeCatalogSubCategoryLabel = '';
 
-        var svgStar = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>';
-        var svgFire = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>';
-        var svgDiamond = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 12L2 9z"></path></svg>';
-        var svgCrown = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z"></path></svg>';
-        var svgTag = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>';
-        var svgLayers = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>';
-
-        var wsCategoryTaxonomy = {
-            'Kurtis': {
-                title: 'Kurtis & Sets',
-                icon: '<svg viewBox="0 0 24 24"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>',
-                subcategories: [
-                    { name: 'All Kurtis & Sets', filter: 'all_sub', icon: svgStar },
-                    { name: 'Sharara & Anarkali Sets', filter: 'sharara', icon: svgFire },
-                    { name: 'Straight Cut Kurtis', filter: 'straight', icon: svgTag },
-                    { name: 'Lakhnavi Chikan Work', filter: 'chikan', icon: svgDiamond },
-                    { name: 'Printed Cotton Kurtis', filter: 'cotton', icon: svgLayers },
-                    { name: 'Rayon Everyday Sets', filter: 'rayon', icon: svgStar }
-                ]
-            },
-            'Sarees': {
-                title: 'Sarees',
-                icon: '<svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>',
-                subcategories: [
-                    { name: 'All Sarees', filter: 'all_sub', icon: svgLayers },
-                    { name: 'Kanjivaram Silk', filter: 'kanjivaram', icon: svgCrown },
-                    { name: 'Dola & Paithani Silk', filter: 'dola', icon: svgStar },
-                    { name: 'Georgette & Chiffon', filter: 'georgette', icon: svgFire },
-                    { name: 'Chanderi Festive', filter: 'chanderi', icon: svgDiamond },
-                    { name: 'Bandhani Art Silk', filter: 'bandhani', icon: svgTag }
-                ]
-            },
-            'Lehengas': {
-                title: 'Lehengas',
-                icon: '<svg viewBox="0 0 24 24"><polygon points="12 2 2 22 22 22 12 2"/><line x1="12" y1="2" x2="12" y2="22"/></svg>',
-                subcategories: [
-                    { name: 'All Lehengas', filter: 'all_sub', icon: svgCrown },
-                    { name: 'Bridal Velvet', filter: 'velvet', icon: svgDiamond },
-                    { name: 'Zardosi Heavy Work', filter: 'zardosi', icon: svgStar },
-                    { name: 'Semi-Bridal Art Silk', filter: 'silk', icon: svgFire },
-                    { name: 'Festive Georgette', filter: 'georgette', icon: svgLayers }
-                ]
-            },
-            'Gowns': {
-                title: 'Gowns & Indo-Western',
-                icon: '<svg viewBox="0 0 24 24"><path d="M12 2a4 4 0 0 0-4 4c0 3 4 8 4 8s4-5 4-8a4 4 0 0 0-4-4z"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7"/></svg>',
-                subcategories: [
-                    { name: 'All Gowns', filter: 'all_sub', icon: svgCrown },
-                    { name: 'Flared Designer Gowns', filter: 'flared', icon: svgStar },
-                    { name: 'Indo-Western Fusion', filter: 'indo', icon: svgFire },
-                    { name: 'Embroidered Festive', filter: 'embroidered', icon: svgDiamond }
-                ]
-            },
-            'Dress Materials': {
-                title: 'Dress Materials',
-                icon: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>',
-                subcategories: [
-                    { name: 'All Dress Materials', filter: 'all_sub', icon: svgLayers },
-                    { name: 'Pure Cotton Suit Lots', filter: 'cotton', icon: svgStar },
-                    { name: 'Chanderi Jacquard Suits', filter: 'chanderi', icon: svgDiamond },
-                    { name: 'Silk Touch Unstitched', filter: 'silk', icon: svgCrown }
-                ]
-            }
-        };
+        /* ── SQL-Driven Category & Sub-Category Taxonomy (No Hardcoded Static Map) ── */
 
         function filterByPriceTier(maxPrice, cardElem) {
             var cards = document.querySelectorAll('.ws-price-box-card');
@@ -2157,76 +2094,23 @@ window.animateTargetGauge = animateTargetGauge;
         };
 
         function renderMainCategoriesInModal() {
-            var backBtn = document.getElementById('wsCatModalBackBtn');
-            var titleElem = document.getElementById('wsCatModalHeaderTitle');
-            var grid = document.getElementById('wsCatModalDynamicGrid');
-
-            if (backBtn) backBtn.style.display = 'none';
-            if (titleElem) titleElem.textContent = 'Select Category';
-            if (!grid) return;
-
-            var cats = [
-                { id: 'Sarees', title: 'Sarees', icon: '<svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>' },
-                { id: 'Kurtis', title: 'Kurtis & Sets', icon: '<svg viewBox="0 0 24 24"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>' },
-                { id: 'Lehengas', title: 'Lehengas', icon: '<svg viewBox="0 0 24 24"><polygon points="12 2 2 22 22 22 12 2"/><line x1="12" y1="2" x2="12" y2="22"/></svg>' },
-                { id: 'Gowns', title: 'Gowns & Indo-Western', icon: '<svg viewBox="0 0 24 24"><path d="M12 2a4 4 0 0 0-4 4c0 3 4 8 4 8s4-5 4-8a4 4 0 0 0-4-4z"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7"/></svg>' },
-                { id: 'Dress Materials', title: 'Dress Materials', icon: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>' },
-                { id: 'All', title: 'All Collections', isAll: true, icon: '<svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' }
-            ];
-
-            var html = '';
-            cats.forEach(function(c) {
-                html += `
-                    <div class="ws-cat-tile-card ${c.isAll ? 'all-cat' : ''}" onclick="selectWsCategory('${c.id}')">
-                        <div class="ws-cat-tile-icon-wrap">
-                            ${c.icon}
-                        </div>
-                        <div class="ws-cat-tile-content">
-                            <div class="ws-cat-tile-title">${c.title}</div>
-                        </div>
-                        <div class="ws-cat-tile-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg></div>
-                    </div>
-                `;
-            });
-
-            grid.innerHTML = html;
+            if (window.DT_B2B && typeof window.DT_B2B.renderMainCategoriesModal === 'function') {
+                window.DT_B2B.renderMainCategoriesModal();
+            }
         }
+        window.renderMainCategoriesInModal = renderMainCategoriesInModal;
 
         function renderSubCategoriesInModal(catName) {
-            var backBtn = document.getElementById('wsCatModalBackBtn');
-            var titleElem = document.getElementById('wsCatModalHeaderTitle');
-            var grid = document.getElementById('wsCatModalDynamicGrid');
-
-            var catData = wsCategoryTaxonomy[catName];
-            if (!catData || !catData.subcategories) {
-                // If no subcategories, filter directly
-                selectWsSubCategory(catName, 'all_sub', '');
-                return;
+            if (window.DT_B2B && typeof window.DT_B2B.renderSubCategoriesModal === 'function') {
+                window.DT_B2B.renderSubCategoriesModal(catName);
             }
-
-            if (backBtn) backBtn.style.display = 'inline-block';
-            if (titleElem) titleElem.textContent = catData.title + ' Sub-Categories';
-            if (!grid) return;
-
-            var html = '';
-            catData.subcategories.forEach(function(sub) {
-                html += `
-                    <div class="ws-cat-tile-card" onclick="selectWsSubCategory('${catName}', '${sub.filter}', '${sub.name}')">
-                        <div class="ws-cat-tile-icon-wrap">
-                            <span style="font-size:1.15rem; line-height:1;">${sub.icon}</span>
-                        </div>
-                        <div class="ws-cat-tile-content">
-                            <div class="ws-cat-tile-title">${sub.name}</div>
-                        </div>
-                        <div class="ws-cat-tile-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg></div>
-                    </div>
-                `;
-            });
-
-            grid.innerHTML = html;
         }
+        window.renderSubCategoriesInModal = renderSubCategoriesInModal;
+        window.selectWsCategory = selectWsCategory;
+        window.selectWsSubCategory = selectWsSubCategory;
 
         function applyUnifiedCatalogFilterEngine(showToast) {
+            window.applyUnifiedCatalogFilterEngine = applyUnifiedCatalogFilterEngine;
             var btnLabel = document.getElementById('wsCatPickerBtnLabel');
             var titleElem = document.getElementById('wsCatalogMainTitle');
             var filterBar = document.getElementById('wsActiveCategoryFilterBar');
@@ -2266,51 +2150,15 @@ window.animateTargetGauge = animateTargetGauge;
                 }
             }
 
-            // Filter products matching category, sub-category and price
+            // Filter products matching real SQL category, sub-category and price
             productCards.forEach(function(card) {
                 var prodId = card.getAttribute('data-product-id');
                 var pData = (window.allProducts || []).find(function(item) { return Number(item.id) === Number(prodId); });
-                var pCat = pData ? (pData.category || '').toLowerCase() : '';
-                var cardCat = card.querySelector('.card-cat-photo-tag') ? card.querySelector('.card-cat-photo-tag').textContent.trim().toLowerCase() : '';
-                var pName = pData ? (pData.name || '').toLowerCase() : '';
-                var pFabric = pData ? (pData.fabric || '').toLowerCase() : '';
-                var price = pData ? (Number(pData.wholesale_price) || Number(pData.price) || 0) : 0;
+                var matched = (window.DT_B2B && typeof window.DT_B2B.matchProductWithFilters === 'function')
+                    ? window.DT_B2B.matchProductWithFilters(pData, card, activeCatalogCategory, activeCatalogSubCategory, activePriceTier)
+                    : true;
 
-                // 1. Main Category Check
-                var isCatMatch = false;
-                if (activeCatalogCategory === 'All') {
-                    isCatMatch = true;
-                } else if (activeCatalogCategory === 'Sarees' && (pCat.indexOf('saree') !== -1 || cardCat.indexOf('saree') !== -1)) {
-                    isCatMatch = true;
-                } else if (activeCatalogCategory === 'Kurtis' && (pCat.indexOf('kurti') !== -1 || cardCat.indexOf('kurti') !== -1)) {
-                    isCatMatch = true;
-                } else if (activeCatalogCategory === 'Lehengas' && (pCat.indexOf('lehenga') !== -1 || cardCat.indexOf('lehenga') !== -1)) {
-                    isCatMatch = true;
-                } else if (activeCatalogCategory === 'Gowns' && (pCat.indexOf('gown') !== -1 || cardCat.indexOf('gown') !== -1)) {
-                    isCatMatch = true;
-                } else if (activeCatalogCategory === 'Dress Materials' && (pCat.indexOf('dress') !== -1 || pCat.indexOf('dupatta') !== -1 || cardCat.indexOf('dress') !== -1 || cardCat.indexOf('dupatta') !== -1)) {
-                    isCatMatch = true;
-                } else if (pCat === activeCatalogCategory.toLowerCase() || cardCat === activeCatalogCategory.toLowerCase()) {
-                    isCatMatch = true;
-                }
-
-                // 2. Sub-Category Check
-                var isSubMatch = true;
-                if (activeCatalogSubCategory && activeCatalogSubCategory !== 'all_sub') {
-                    var kw = activeCatalogSubCategory.toLowerCase();
-                    var combinedText = pName + ' ' + pFabric + ' ' + pCat;
-                    if (combinedText.indexOf(kw) === -1) {
-                        isSubMatch = false;
-                    }
-                }
-
-                // 3. Price Check
-                var isPriceMatch = true;
-                if (activePriceTier !== null) {
-                    isPriceMatch = (price > 0 && price <= activePriceTier);
-                }
-
-                if (isCatMatch && isSubMatch && isPriceMatch) {
+                if (matched) {
                     card.style.display = 'flex';
                     matchingCards.push(card);
                     matchCount++;
@@ -2392,18 +2240,14 @@ window.animateTargetGauge = animateTargetGauge;
         }
 
         function openWsCatalogCategoryModal() {
-            var modal = document.getElementById('wsCatalogCategoryModal');
-            if (!modal) return;
-
-            // If a specific category like Kurtis or Sarees is already active, open its sub-categories directly!
-            if (activeCatalogCategory && activeCatalogCategory !== 'All' && wsCategoryTaxonomy[activeCatalogCategory]) {
-                renderSubCategoriesInModal(activeCatalogCategory);
-            } else {
-                renderMainCategoriesInModal();
+            if (window.DT_B2B && typeof window.DT_B2B.openCategoryModal === 'function') {
+                window.DT_B2B.openCategoryModal(activeCatalogCategory);
+                return;
             }
-
-            showModal('wsCatalogCategoryModal');
+            var modal = document.getElementById('wsCatalogCategoryModal');
+            if (modal) showModal('wsCatalogCategoryModal');
         };
+        window.openWsCatalogCategoryModal = openWsCatalogCategoryModal;
 
         function closeWsCatalogCategoryModal() {
             hideModal('wsCatalogCategoryModal');

@@ -13,6 +13,7 @@ import {
     SESSION_COOKIE,
     SID_COOKIE,
     buildCookieHeader,
+    buildLiveCatalogTaxonomy,
     checkRateLimit,
     clearRateLimit,
     computeB2bDashboardSummary,
@@ -617,22 +618,20 @@ async function servePageTemplate(url, env, session, templateName) {
         ? ensurePersonalLinkForUser(env, session.user, url.origin).catch(() => null)
         : Promise.resolve(null);
 
-    const [prodRes, catRes, addrRes, personalLink] = await Promise.all([
+    const activeCatChannel = templateName === 'reseller.html' || session.userRole === 'reseller' ? 'reseller' : 'all';
+    const [prodRes, taxonomy, addrRes, personalLink] = await Promise.all([
         env.DB.prepare("SELECT * FROM products WHERE status != 'draft' ORDER BY id ASC").all(),
-        env.DB.prepare("SELECT * FROM categories WHERE status = 'active' ORDER BY display_order ASC").all(),
+        buildLiveCatalogTaxonomy(env, { channel: activeCatChannel }),
         addrPromise,
         pLinkPromise,
     ]);
     const savedAddresses = addrRes.results || [];
-    const products = (prodRes.results || []).map((r) => normalizeProduct(r, session.userRole));
-    const categories = (catRes.results || []).map((c) => ({
-        id: Number(c.id),
-        name: c.name,
-        slug: c.slug,
-        image: c.image,
-        description: c.description,
-        count: Number(c.products_count || 0),
-    }));
+    const products = (prodRes.results || [])
+        .filter((r) => !(activeCatChannel === 'reseller' && String(r.selling_type || '').toLowerCase() === 'full_set'))
+        .map((r) => normalizeProduct(r, session.userRole));
+    const categories = taxonomy.categories;
+    const availableCategories = taxonomy.available_categories;
+    const availableSubCategories = taxonomy.available_subcategories;
 
     const secret = await getSigningSecret(env);
     const csrfToken = await signToken({ sid: session.sid, exp: Date.now() + 86400000 }, secret);
@@ -664,6 +663,8 @@ window.allProducts = window.shopProductsData;
 window.products = window.allProducts;
 window.catalogProducts = window.allProducts;
 window.allCategories = ${JSON.stringify(categories)};
+window.allAvailableCategories = ${JSON.stringify(availableCategories)};
+window.allSubCategories = ${JSON.stringify(availableSubCategories)};
 </script>`;
 
     if (html.toLowerCase().includes('</head>')) {
@@ -672,10 +673,14 @@ window.allCategories = ${JSON.stringify(categories)};
 
     // Replace static exported Shared/checkout.php nulls & build-time catalogs with live D1 data
     const liveCatalogJson = safeJsonInline(products);
+    const liveCatsJson = safeJsonInline(categories);
+    const liveSubsJson = safeJsonInline(availableSubCategories);
     html = html
         .replaceAll('window.DT_LOGGED_USER = null;', `window.DT_LOGGED_USER = ${JSON.stringify(userPayload)};`)
         .replaceAll('window.DT_CUSTOMER_PROFILE = null;', `window.DT_CUSTOMER_PROFILE = ${JSON.stringify(userPayload)};`)
         .replaceAll('window.DT_SAVED_ADDRESSES = [];', `window.DT_SAVED_ADDRESSES = ${JSON.stringify(savedAddresses)};`)
+        .replace(/window\.allCategories\s*=\s*\[[^\r\n]*\];/g, () => `window.allCategories = ${liveCatsJson};`)
+        .replace(/window\.allSubCategories\s*=\s*\[[^\r\n]*\];/g, () => `window.allSubCategories = ${liveSubsJson};`)
         .replace(
             /<script\b[^>]*id=["']ws-catalog-data["'][^>]*>[\s\S]*?<\/script>/gi,
             () => `<script type="application/json" id="ws-catalog-data">${liveCatalogJson}</script>`

@@ -9,6 +9,7 @@ import {
     REF_COOKIE,
     SESSION_COOKIE,
     buildCookieHeader,
+    buildLiveCatalogTaxonomy,
     checkRateLimit,
     clearRateLimit,
     computeB2bDashboardSummary,
@@ -4294,20 +4295,21 @@ export async function routeApiRequest(request, url, env, session) {
         }
 
         const showAll = session.isAdmin || url.searchParams.has('all') || url.searchParams.has('include_inactive');
-        const [cats, subs] = await Promise.all([
-            showAll
-                ? env.DB.prepare('SELECT * FROM categories ORDER BY display_order ASC, id ASC').all()
-                : env.DB.prepare("SELECT * FROM categories WHERE status = 'active' ORDER BY display_order ASC, id ASC").all(),
-            env.DB.prepare('SELECT * FROM subcategories ORDER BY id ASC').all(),
-        ]);
-        const list = cats.results || [];
+        const reqChannel = String(url.searchParams.get('channel') || 'all').trim();
+        const taxonomy = await buildLiveCatalogTaxonomy(env, {
+            channel: reqChannel,
+            includeInactive: showAll,
+        });
         return jsonResponse({
             success: true,
-            count: list.length,
-            categories: list,
-            raw_categories: list,
-            category_names: list.map((c) => c.name),
-            subcategories: subs.results || [],
+            count: taxonomy.categories.length,
+            categories: taxonomy.categories,
+            available_categories: taxonomy.available_categories,
+            raw_categories: taxonomy.categories,
+            category_names: taxonomy.categories.map((c) => c.name),
+            subcategories: taxonomy.subcategories,
+            available_subcategories: taxonomy.available_subcategories,
+            total_available_products: taxonomy.total_available_products,
         });
     }
 
@@ -5406,7 +5408,7 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
     if (action === 'get_dashboard') {
         const cust = userId > 0 ? await env.DB.prepare('SELECT * FROM customers WHERE id = ? LIMIT 1').bind(userId).first() : null;
         const phone10 = normalizePhone10(cust?.phone || '');
-        const [ordRes, addrRes, wallet, tickets, personalLink] = await Promise.all([
+        const [ordRes, addrRes, wallet, tickets, personalLink, taxonomy, prodRows] = await Promise.all([
             userId > 0
                 ? env.DB.prepare("SELECT * FROM orders WHERE customer_id = ? OR (customer_phone != '' AND customer_phone LIKE ?) ORDER BY id DESC LIMIT 50")
                       .bind(userId, `%${phone10 || '___'}`)
@@ -5418,8 +5420,13 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
             getWalletForCustomer(env, userId),
             getTicketsForCustomer(env, userId, channel),
             cust ? ensurePersonalLinkForUser(env, cust, url.origin) : Promise.resolve(null),
+            buildLiveCatalogTaxonomy(env, { channel }),
+            env.DB.prepare("SELECT * FROM products WHERE status != 'draft' ORDER BY id ASC").all().catch(() => ({ results: [] })),
         ]);
         const orders = await enrichB2bOrders(env, ordRes.results || []);
+        const liveProducts = (prodRows.results || [])
+            .filter((r) => !(channel === 'reseller' && String(r.selling_type || '').toLowerCase() === 'full_set'))
+            .map((r) => normalizeProduct(r, channel));
         const commRate = Number(cust?.commission_rate || 15) || 15;
         if (channel === 'reseller') {
             for (const o of orders) {
@@ -5461,6 +5468,11 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
             tickets,
             personal_link: personalLink,
             crm_customers: crmCustomers,
+            categories: taxonomy.categories,
+            available_categories: taxonomy.available_categories,
+            subcategories: taxonomy.subcategories,
+            available_subcategories: taxonomy.available_subcategories,
+            products: liveProducts,
         });
     }
 

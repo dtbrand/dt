@@ -1134,3 +1134,174 @@ export function computeB2bDashboardSummary(orders, cust, wallet, channel = 'whol
         },
     };
 }
+
+export async function buildLiveCatalogTaxonomy(env, options = {}) {
+    const channel = String(options.channel || 'all').toLowerCase().trim();
+    const includeInactive = Boolean(options.includeInactive);
+
+    const [catRes, subRes, prodRes] = await Promise.all([
+        (includeInactive
+            ? env.DB.prepare('SELECT * FROM categories ORDER BY display_order ASC, id ASC')
+            : env.DB.prepare("SELECT * FROM categories WHERE status = 'active' ORDER BY display_order ASC, id ASC")
+        ).all().catch(() => ({ results: [] })),
+        (includeInactive
+            ? env.DB.prepare('SELECT * FROM subcategories ORDER BY id ASC')
+            : env.DB.prepare("SELECT * FROM subcategories WHERE status = 'active' ORDER BY id ASC")
+        ).all().catch(() => ({ results: [] })),
+        env.DB.prepare(
+            "SELECT id, title, category_id, category_name, subcategory, fabric, primary_image, selling_type, stock_qty, status FROM products WHERE status != 'draft' ORDER BY id ASC"
+        ).all().catch(() => ({ results: [] })),
+    ]);
+
+    const rawCats = catRes.results || [];
+    const rawSubs = subRes.results || [];
+    const visibleProds = (prodRes.results || []).filter((p) => {
+        const st = String(p.status || 'in_stock').toLowerCase();
+        if (!includeInactive && (st === 'out_of_stock' || Number(p.stock_qty ?? 1) <= 0)) return false;
+        if (channel === 'reseller' && String(p.selling_type || '').toLowerCase() === 'full_set') return false;
+        return true;
+    });
+
+    const catById = new Map();
+    const catByNameLower = new Map();
+    const catList = rawCats.map((c) => {
+        const cid = Number(c.id || 0);
+        const cname = String(c.name || '').trim();
+        const obj = {
+            id: cid,
+            name: cname,
+            slug: c.slug || slugify(cname),
+            description: c.description || '',
+            image: c.image || '/assets/images/placeholder-product.svg',
+            banner_image: c.banner_image || c.image || '/assets/images/placeholder-product.svg',
+            display_order: Number(c.display_order || 0),
+            status: c.status || 'active',
+            subcategories_json: c.subcategories_json || '[]',
+            _prods: [],
+        };
+        if (cid > 0) catById.set(cid, obj);
+        if (cname) catByNameLower.set(cname.toLowerCase(), obj);
+        return obj;
+    });
+
+    for (const p of visibleProds) {
+        const pid = Number(p.category_id || 0);
+        const pname = String(p.category_name || '').trim();
+        let targetCat = (pid > 0 && catById.get(pid)) || (pname && catByNameLower.get(pname.toLowerCase())) || null;
+        if (!targetCat && pname) {
+            targetCat = {
+                id: pid || 0,
+                name: pname,
+                slug: slugify(pname),
+                description: '',
+                image: p.primary_image || '/assets/images/placeholder-product.svg',
+                banner_image: p.primary_image || '/assets/images/placeholder-product.svg',
+                display_order: catList.length + 1,
+                status: 'active',
+                subcategories_json: '[]',
+                _prods: [],
+            };
+            catList.push(targetCat);
+            if (pid > 0) catById.set(pid, targetCat);
+            catByNameLower.set(pname.toLowerCase(), targetCat);
+        }
+        if (targetCat) targetCat._prods.push(p);
+    }
+
+    const flatSubcategories = [];
+    const enrichedCategories = catList.map((c) => {
+        const liveCount = c._prods.length;
+        const subMap = new Map();
+
+        // 1. Explicit SQL subcategories linked by category_id
+        for (const s of rawSubs) {
+            if (Number(s.category_id || 0) !== c.id) continue;
+            const sName = String(s.name || '').trim();
+            if (!sName) continue;
+            const key = sName.toLowerCase();
+            if (!subMap.has(key)) {
+                subMap.set(key, {
+                    id: Number(s.id || 0),
+                    category_id: c.id,
+                    category_name: c.name,
+                    name: sName,
+                    slug: s.slug || slugify(sName),
+                    description: s.description || '',
+                    status: s.status || 'active',
+                    live_product_count: 0,
+                    count: 0,
+                });
+            }
+        }
+
+        // 2. Discover distinct SQL products.subcategory values mapped under this category
+        for (const p of c._prods) {
+            const pSub = String(p.subcategory || '').trim();
+            if (!pSub) continue;
+            const key = pSub.toLowerCase();
+            let entry = subMap.get(key);
+            if (!entry) {
+                entry = {
+                    id: 0,
+                    category_id: c.id,
+                    category_name: c.name,
+                    name: pSub,
+                    slug: slugify(pSub),
+                    description: '',
+                    status: 'active',
+                    live_product_count: 0,
+                    count: 0,
+                };
+                subMap.set(key, entry);
+            }
+            entry.live_product_count += 1;
+            entry.count = entry.live_product_count;
+        }
+
+        // Also match explicit subcategories whose name appears in product fabric/title/subcategory if 0 exact
+        for (const sub of subMap.values()) {
+            if (sub.live_product_count === 0 && c._prods.length > 0) {
+                const kw = sub.name.toLowerCase();
+                let matched = 0;
+                for (const p of c._prods) {
+                    const hay = `${p.subcategory || ''} ${p.title || ''} ${p.fabric || ''}`.toLowerCase();
+                    if (hay.includes(kw)) matched += 1;
+                }
+                sub.live_product_count = matched;
+                sub.count = matched;
+            }
+        }
+
+        const subsForCat = Array.from(subMap.values());
+        const availSubsForCat = subsForCat.filter((s) => s.live_product_count > 0);
+        for (const s of subsForCat) flatSubcategories.push(s);
+
+        return {
+            id: c.id,
+            name: c.name,
+            slug: c.slug,
+            description: c.description,
+            image: c.image,
+            banner_image: c.banner_image,
+            products_count: liveCount,
+            live_product_count: liveCount,
+            count: liveCount,
+            display_order: c.display_order,
+            status: c.status,
+            subcategories_json: JSON.stringify(availSubsForCat.map((s) => s.name)),
+            subcategories: subsForCat,
+            available_subcategories: availSubsForCat,
+        };
+    });
+
+    const availableCategories = enrichedCategories.filter((c) => c.live_product_count > 0);
+    const availableSubcategories = flatSubcategories.filter((s) => s.live_product_count > 0);
+
+    return {
+        categories: enrichedCategories,
+        available_categories: availableCategories,
+        subcategories: flatSubcategories,
+        available_subcategories: availableSubcategories,
+        total_available_products: visibleProds.length,
+    };
+}

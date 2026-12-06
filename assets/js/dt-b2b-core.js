@@ -297,7 +297,15 @@
         }).join('|');
         var wBal = data.wallet ? Number(data.wallet.balance || 0) : 0;
         var tier = data.user ? String(data.user.tier || '') : '';
-        return [ords.length, ordSig, tcks.length, tckSig, wBal, tier].join('||');
+        var cats = Array.isArray(data.available_categories) ? data.available_categories : (Array.isArray(data.categories) ? data.categories : []);
+        var catSig = cats.map(function (c) {
+            return [c.id || '', c.name || '', c.live_product_count || c.count || 0, (c.available_subcategories || c.subcategories || []).length].join(':');
+        }).join('|');
+        var prods = Array.isArray(data.products) ? data.products : [];
+        var prodSig = prods.map(function (p) {
+            return [p.id, p.category_id || '', p.category || p.category_name || '', p.subcategory || '', p.price || p.wholesale_price || 0, p.stock_qty || 0].join(':');
+        }).join('|');
+        return [ords.length, ordSig, tcks.length, tckSig, wBal, tier, cats.length, catSig, prods.length, prodSig].join('||');
     }
 
     function renderTrackingView(orders, opts) {
@@ -1124,14 +1132,37 @@
             if (channel === 'reseller' && Array.isArray(res.crm_customers)) {
                 window.resellerCrmContacts = res.crm_customers;
             }
+            if (Array.isArray(res.products) && res.products.length > 0) {
+                window.allProducts = res.products;
+                window.shopProductsData = res.products;
+                window.catalogProducts = res.products;
+                window.products = res.products;
+            }
+            if (Array.isArray(res.categories)) {
+                window.allCategories = res.categories;
+            }
+            if (Array.isArray(res.available_categories)) {
+                window.allAvailableCategories = res.available_categories;
+            }
+            if (Array.isArray(res.available_subcategories || res.subcategories)) {
+                window.allSubCategories = res.available_subcategories || res.subcategories;
+            }
 
+            syncCatalogDomIfStale();
             hydrateDashboard(channel, window.b2bOrders, window.resellerCrmContacts);
             renderTickets(window.b2bTickets, channel);
             if (portalSyncFn) {
                 try { portalSyncFn(res); } catch (e) {}
             }
+            var catModal = document.getElementById('wsCatalogCategoryModal');
+            if (catModal && catModal.classList.contains('active')) {
+                refreshActiveCategoryModalView();
+            }
+            if (typeof window.applyUnifiedCatalogFilterEngine === 'function') {
+                try { window.applyUnifiedCatalogFilterEngine(false); } catch (e) {}
+            }
             if (changed && opts.quiet && typeof window.showWsToast === 'function') {
-                window.showWsToast('Live SQL update synced with latest order & tracking data.', 'success');
+                window.showWsToast('Live SQL update synced with latest catalog, orders & tracking data.', 'success');
             }
             try {
                 window.dispatchEvent(new CustomEvent('dt:dashboard:refreshed', { detail: { channel: channel, data: res, changed: changed } }));
@@ -1183,21 +1214,20 @@
     function syncCatalogDomIfStale() {
         var prods = Array.isArray(window.allProducts) ? window.allProducts : [];
         if (prods.length === 0) return;
-        var validIds = new Set(prods.map(function (p) { return Number(p.id); }));
+        var expectedSig = prods.map(function (p) {
+            return [Number(p.id), String(p.category || p.category_name || ''), String(p.subcategory || ''), Math.round(Number(p.wholesale_price || p.trade_price || p.price || 0)), String(p.name || p.title || '')].join('|');
+        }).join(';;');
         var containers = ['wsTrendingSliderTrack', 'wsForYouSliderTrack'];
         var needsRebuild = false;
         containers.forEach(function (cid) {
             var el = document.getElementById(cid);
             if (!el) return;
             var cards = el.querySelectorAll('.product-card[data-product-id], .product-card[data-id]');
-            if (cards.length === 0) {
+            if (cards.length !== prods.length || el.dataset.dtProdSig && el.dataset.dtProdSig !== expectedSig) {
                 needsRebuild = true;
                 return;
             }
-            if (cards.length !== prods.length) {
-                needsRebuild = true;
-                return;
-            }
+            var validIds = new Set(prods.map(function (p) { return Number(p.id); }));
             for (var i = 0; i < cards.length; i++) {
                 var idAttr = Number(cards[i].getAttribute('data-product-id') || cards[i].getAttribute('data-id') || 0);
                 if (!validIds.has(idAttr)) {
@@ -1216,6 +1246,7 @@
             var hasPhoto = typeof p.has_photo === 'boolean' ? p.has_photo : Boolean(img && img.indexOf('no-image') === -1 && img.indexOf('placeholder') === -1);
             var title = esc(p.name || p.title || 'Luxury Handloom Lot');
             var cat = esc(p.category || p.category_name || '');
+            var subcat = esc(p.subcategory || '');
             var color = esc(p.color || '');
             var moqVal = Number(p.moq || p.moq_single || 1);
             var moqTxt = moqVal > 0 ? ('MOQ: ' + moqVal + ' Pcs') : '';
@@ -1229,7 +1260,7 @@
                 ? ('<span class="card-old-price">₹' + Math.round(oldP).toLocaleString('en-IN') + '</span>')
                 : '';
 
-            return '<article class="product-card" data-product-id="' + pid + '" data-price="' + price + '" role="listitem">' +
+            return '<article class="product-card" data-product-id="' + pid + '" data-category="' + cat + '" data-subcategory="' + subcat + '" data-price="' + price + '" role="listitem">' +
                 '<div class="card-image-wrap">' +
                     '<a href="/product.php?id=' + pid + '" style="display:block;width:100%;height:100%;">' +
                         '<img src="' + esc(img) + '" alt="' + title + '" class="card-img' + (hasPhoto ? '' : ' card-img-empty') + '" loading="lazy" onerror="this.src=\'/assets/images/placeholder-product.svg\'">' +
@@ -1268,8 +1299,377 @@
         var html = prods.map(renderCardHtml).join('');
         containers.forEach(function (cid) {
             var el = document.getElementById(cid);
-            if (el) el.innerHTML = html;
+            if (el) {
+                el.innerHTML = html;
+                el.dataset.dtProdSig = expectedSig;
+            }
         });
+    }
+
+    function getCategoryVectorSvg(name) {
+        var lower = String(name || '').toLowerCase();
+        if (lower.indexOf('kurti') !== -1 || lower.indexOf('suit') !== -1 || lower.indexOf('dress') !== -1) {
+            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>';
+        }
+        if (lower.indexOf('lehenga') !== -1 || lower.indexOf('bridal') !== -1 || lower.indexOf('gown') !== -1) {
+            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>';
+        }
+        if (lower.indexOf('cotton') !== -1 || lower.indexOf('organza') !== -1) {
+            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 12L2 9z"/></svg>';
+        }
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>';
+    }
+
+    function getRealCatalogTaxonomy() {
+        var channel = detectChannel();
+        var prods = (Array.isArray(window.allProducts) ? window.allProducts : []).filter(function (p) {
+            var st = String((p && p.status) || 'in_stock').toLowerCase();
+            if (st === 'draft' || st === 'out_of_stock') return false;
+            if (p.in_stock === false || Number(p.stock_qty ?? 1) <= 0) return false;
+            if (channel === 'reseller' && String(p.selling_type || '').toLowerCase() === 'full_set') return false;
+            return true;
+        });
+
+        var metaCats = Array.isArray(window.allAvailableCategories) && window.allAvailableCategories.length > 0
+            ? window.allAvailableCategories
+            : (Array.isArray(window.allCategories) ? window.allCategories : []);
+        var metaSubs = Array.isArray(window.allSubCategories) ? window.allSubCategories : [];
+
+        var catMap = {};
+        var catOrder = [];
+
+        metaCats.forEach(function (c) {
+            var cname = String((c && c.name) || '').trim();
+            if (!cname) return;
+            var key = cname.toLowerCase();
+            if (!catMap[key]) {
+                catMap[key] = {
+                    id: Number(c.id || 0),
+                    name: cname,
+                    slug: c.slug || '',
+                    image: c.image || '',
+                    prods: [],
+                    subsByKey: {},
+                    subOrder: []
+                };
+                catOrder.push(catMap[key]);
+            }
+        });
+
+        prods.forEach(function (p) {
+            var cname = String(p.category || p.category_name || '').trim();
+            var cid = Number(p.category_id || 0);
+            if (!cname && cid <= 0) return;
+            var key = cname.toLowerCase();
+            var target = (key && catMap[key]) || (cid > 0 ? catOrder.find(function (c) { return c.id === cid; }) : null);
+            if (!target && cname) {
+                target = {
+                    id: cid,
+                    name: cname,
+                    slug: '',
+                    image: p.image || p.primary_image || '',
+                    prods: [],
+                    subsByKey: {},
+                    subOrder: []
+                };
+                catMap[key] = target;
+                catOrder.push(target);
+            }
+            if (!target) return;
+            if (!target.image && (p.image || p.primary_image)) {
+                target.image = p.image || p.primary_image;
+            }
+            target.prods.push(p);
+
+            var subName = String(p.subcategory || '').trim();
+            if (subName) {
+                var sk = subName.toLowerCase();
+                if (!target.subsByKey[sk]) {
+                    target.subsByKey[sk] = { id: 0, name: subName, filter: subName, count: 0 };
+                    target.subOrder.push(target.subsByKey[sk]);
+                }
+                target.subsByKey[sk].count += 1;
+            }
+        });
+
+        // Merge explicit SQL subcategories rows (e.g. from subcategories table) that have >=1 matching product
+        metaSubs.forEach(function (s) {
+            var sName = String((s && s.name) || '').trim();
+            if (!sName) return;
+            var sCatId = Number(s.category_id || 0);
+            var sCatName = String(s.category_name || '').trim().toLowerCase();
+            var target = (sCatName && catMap[sCatName]) || (sCatId > 0 ? catOrder.find(function (c) { return c.id === sCatId; }) : null);
+            if (!target || target.prods.length === 0) return;
+            var sk = sName.toLowerCase();
+            if (!target.subsByKey[sk]) {
+                var matchedCount = target.prods.filter(function (p) {
+                    var hay = (String(p.subcategory || '') + ' ' + String(p.title || p.name || '') + ' ' + String(p.fabric || '')).toLowerCase();
+                    return hay.indexOf(sk) !== -1;
+                }).length;
+                if (matchedCount > 0) {
+                    target.subsByKey[sk] = { id: Number(s.id || 0), name: sName, filter: sName, count: matchedCount };
+                    target.subOrder.push(target.subsByKey[sk]);
+                }
+            }
+        });
+
+        var available = catOrder
+            .filter(function (c) { return c.prods.length > 0; })
+            .map(function (c) {
+                return {
+                    id: c.id,
+                    name: c.name,
+                    title: c.name,
+                    slug: c.slug,
+                    image: c.image,
+                    count: c.prods.length,
+                    subcategories: c.subOrder.filter(function (s) { return s.count > 0; })
+                };
+            });
+
+        return {
+            categories: available,
+            byName: catMap,
+            totalProducts: prods.length
+        };
+    }
+
+    var currentCategoryModalParent = null;
+
+    function fetchLiveCategoriesNow(channel) {
+        channel = channel || detectChannel();
+        return fetch('/api/categories.php?channel=' + encodeURIComponent(channel) + '&_t=' + Date.now(), {
+            method: 'GET',
+            credentials: 'same-origin',
+            cache: 'no-store'
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+            if (!res || !res.success) return res;
+            if (Array.isArray(res.categories)) window.allCategories = res.categories;
+            if (Array.isArray(res.available_categories)) window.allAvailableCategories = res.available_categories;
+            if (Array.isArray(res.available_subcategories || res.subcategories)) {
+                window.allSubCategories = res.available_subcategories || res.subcategories;
+            }
+            var catModal = document.getElementById('wsCatalogCategoryModal');
+            if (catModal && catModal.classList.contains('active')) {
+                refreshActiveCategoryModalView();
+            }
+            return res;
+        })
+        .catch(function () { return null; });
+    }
+
+    function refreshActiveCategoryModalView() {
+        if (currentCategoryModalParent) {
+            renderSubCategoriesModal(currentCategoryModalParent);
+        } else {
+            renderMainCategoriesModal();
+        }
+    }
+
+    function renderMainCategoriesModal() {
+        currentCategoryModalParent = null;
+        var backBtn = document.getElementById('wsCatModalBackBtn');
+        var titleElem = document.getElementById('wsCatModalHeaderTitle');
+        var grid = document.getElementById('wsCatModalDynamicGrid');
+        if (backBtn) backBtn.style.display = 'none';
+        if (titleElem) titleElem.textContent = 'Available Categories';
+        if (!grid) return;
+
+        var tax = getRealCatalogTaxonomy();
+        var cats = tax.categories;
+
+        if (cats.length === 0) {
+            grid.innerHTML =
+                '<div style="grid-column:1/-1;text-align:center;padding:26px 14px;color:#64748B;">' +
+                    '<div style="font-weight:800;color:#111827;font-size:0.95rem;margin-bottom:4px;">No Available Categories in Stock</div>' +
+                    '<div style="font-size:0.78rem;">Active main categories will appear here automatically when inventory is available.</div>' +
+                '</div>';
+            return;
+        }
+
+        grid.innerHTML = '';
+        cats.forEach(function (c) {
+            var card = document.createElement('div');
+            card.className = 'ws-cat-tile-card';
+            card.setAttribute('role', 'button');
+            card.setAttribute('tabindex', '0');
+            card.dataset.catName = c.name;
+            var subPreview = c.subcategories.length > 0
+                ? c.subcategories.slice(0, 2).map(function (s) { return s.name; }).join(', ')
+                : 'Direct Category Lots';
+            var lotWord = c.count === 1 ? 'Lot' : 'Lots';
+            card.innerHTML =
+                '<div class="ws-cat-tile-icon-wrap">' +
+                    (c.image && c.image.indexOf('no-image') === -1 && c.image.indexOf('placeholder') === -1
+                        ? '<img src="' + esc(c.image) + '" alt="' + esc(c.name) + '" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" onerror="this.style.display=\'none\'">'
+                        : getCategoryVectorSvg(c.name)) +
+                '</div>' +
+                '<div class="ws-cat-tile-content">' +
+                    '<div class="ws-cat-tile-title">' + esc(c.name) + '</div>' +
+                    '<div class="ws-cat-tile-meta">' +
+                        '<span class="ws-cat-count-pill">' + c.count + ' ' + lotWord + '</span>' +
+                        '<span class="ws-cat-sub-hint">' + esc(subPreview) + '</span>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="ws-cat-tile-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg></div>';
+            card.onclick = function () {
+                if (typeof window.selectWsCategory === 'function') {
+                    window.selectWsCategory(c.name);
+                } else if (c.subcategories.length > 0) {
+                    renderSubCategoriesModal(c.name);
+                }
+            };
+            grid.appendChild(card);
+        });
+
+        var allCard = document.createElement('div');
+        allCard.className = 'ws-cat-tile-card all-cat';
+        allCard.setAttribute('role', 'button');
+        allCard.setAttribute('tabindex', '0');
+        allCard.dataset.catName = 'All';
+        allCard.innerHTML =
+            '<div class="ws-cat-tile-icon-wrap">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' +
+            '</div>' +
+            '<div class="ws-cat-tile-content">' +
+                '<div class="ws-cat-tile-title">All Collections</div>' +
+                '<div class="ws-cat-tile-meta"><span class="ws-cat-count-pill">' + tax.totalProducts + ' Available Lots</span></div>' +
+            '</div>' +
+            '<div class="ws-cat-tile-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg></div>';
+        allCard.onclick = function () {
+            if (typeof window.selectWsCategory === 'function') window.selectWsCategory('All');
+        };
+        grid.appendChild(allCard);
+    }
+
+    function renderSubCategoriesModal(catName) {
+        var tax = getRealCatalogTaxonomy();
+        var target = tax.categories.find(function (c) {
+            return c.name.toLowerCase() === String(catName || '').trim().toLowerCase();
+        });
+        if (!target) {
+            renderMainCategoriesModal();
+            return;
+        }
+        if (!target.subcategories || target.subcategories.length === 0) {
+            if (typeof window.selectWsSubCategory === 'function') {
+                window.selectWsSubCategory(target.name, 'all_sub', '');
+            }
+            return;
+        }
+
+        currentCategoryModalParent = target.name;
+        var backBtn = document.getElementById('wsCatModalBackBtn');
+        var titleElem = document.getElementById('wsCatModalHeaderTitle');
+        var grid = document.getElementById('wsCatModalDynamicGrid');
+        if (backBtn) backBtn.style.display = 'inline-flex';
+        if (titleElem) titleElem.textContent = target.name + ' Sub-Categories';
+        if (!grid) return;
+
+        grid.innerHTML = '';
+
+        var allSub = document.createElement('div');
+        allSub.className = 'ws-cat-tile-card all-cat';
+        allSub.setAttribute('role', 'button');
+        allSub.setAttribute('tabindex', '0');
+        allSub.innerHTML =
+            '<div class="ws-cat-tile-icon-wrap">' + getCategoryVectorSvg(target.name) + '</div>' +
+            '<div class="ws-cat-tile-content">' +
+                '<div class="ws-cat-tile-title">All ' + esc(target.name) + '</div>' +
+                '<div class="ws-cat-tile-meta"><span class="ws-cat-count-pill">' + target.count + (target.count === 1 ? ' Lot' : ' Lots') + '</span></div>' +
+            '</div>' +
+            '<div class="ws-cat-tile-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg></div>';
+        allSub.onclick = function () {
+            if (typeof window.selectWsSubCategory === 'function') {
+                window.selectWsSubCategory(target.name, 'all_sub', '');
+            }
+        };
+        grid.appendChild(allSub);
+
+        target.subcategories.forEach(function (sub) {
+            var subCard = document.createElement('div');
+            subCard.className = 'ws-cat-tile-card';
+            subCard.setAttribute('role', 'button');
+            subCard.setAttribute('tabindex', '0');
+            subCard.dataset.subName = sub.name;
+            subCard.innerHTML =
+                '<div class="ws-cat-tile-icon-wrap">' +
+                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>' +
+                '</div>' +
+                '<div class="ws-cat-tile-content">' +
+                    '<div class="ws-cat-tile-title">' + esc(sub.name) + '</div>' +
+                    '<div class="ws-cat-tile-meta"><span class="ws-cat-count-pill">' + sub.count + (sub.count === 1 ? ' Lot' : ' Lots') + ' Available</span></div>' +
+                '</div>' +
+                '<div class="ws-cat-tile-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg></div>';
+            subCard.onclick = function () {
+                if (typeof window.selectWsSubCategory === 'function') {
+                    window.selectWsSubCategory(target.name, sub.filter, sub.name);
+                }
+            };
+            grid.appendChild(subCard);
+        });
+    }
+
+    function openCategoryModal(activeCategory) {
+        var modal = document.getElementById('wsCatalogCategoryModal');
+        if (!modal) return;
+        var tax = getRealCatalogTaxonomy();
+        var hasMatch = activeCategory && activeCategory !== 'All' && tax.categories.some(function (c) {
+            return c.name.toLowerCase() === String(activeCategory).trim().toLowerCase() && c.subcategories.length > 0;
+        });
+        if (hasMatch) {
+            renderSubCategoriesModal(activeCategory);
+        } else {
+            renderMainCategoriesModal();
+        }
+        if (typeof window.showModal === 'function') {
+            window.showModal('wsCatalogCategoryModal');
+        } else {
+            modal.classList.add('active');
+        }
+        fetchLiveCategoriesNow(detectChannel());
+    }
+
+    function matchProductWithFilters(pData, cardEl, activeCat, activeSub, activePriceTier) {
+        var pCat = pData ? String(pData.category || pData.category_name || '').trim().toLowerCase() : '';
+        var cardCat = cardEl && cardEl.querySelector('.card-cat-photo-tag')
+            ? cardEl.querySelector('.card-cat-photo-tag').textContent.trim().toLowerCase()
+            : '';
+        var pSub = pData ? String(pData.subcategory || '').trim().toLowerCase() : '';
+        var pName = pData ? String(pData.name || pData.title || '').toLowerCase() : '';
+        var pFabric = pData ? String(pData.fabric || '').toLowerCase() : '';
+        var pWeave = pData ? String(pData.weave || '').toLowerCase() : '';
+        var price = pData ? (Number(pData.wholesale_price) || Number(pData.trade_price) || Number(pData.price) || 0) : 0;
+
+        var isCatMatch = false;
+        var reqCat = String(activeCat || 'All').trim().toLowerCase();
+        if (!reqCat || reqCat === 'all') {
+            isCatMatch = true;
+        } else if (pCat === reqCat || cardCat === reqCat) {
+            isCatMatch = true;
+        } else if (pData && pData.category_id && reqCat === String(pData.category_id)) {
+            isCatMatch = true;
+        }
+
+        var isSubMatch = true;
+        var reqSub = String(activeSub || 'all_sub').trim().toLowerCase();
+        if (reqSub && reqSub !== 'all_sub') {
+            if (pSub && pSub === reqSub) {
+                isSubMatch = true;
+            } else {
+                var combinedText = [pSub, pName, pFabric, pWeave, pCat].join(' ');
+                isSubMatch = combinedText.indexOf(reqSub) !== -1;
+            }
+        }
+
+        var isPriceMatch = true;
+        if (activePriceTier !== null && activePriceTier !== undefined) {
+            isPriceMatch = price > 0 && price <= Number(activePriceTier);
+        }
+
+        return isCatMatch && isSubMatch && isPriceMatch;
     }
 
     window.DT_B2B = {
@@ -1290,6 +1690,12 @@
         classifyOrderBucket: classifyOrderBucket,
         showRealNotifications: showRealNotifications,
         updateNotificationBellState: updateNotificationBellState,
-        startLiveSync: startLiveSync
+        startLiveSync: startLiveSync,
+        getRealCatalogTaxonomy: getRealCatalogTaxonomy,
+        fetchLiveCategoriesNow: fetchLiveCategoriesNow,
+        renderMainCategoriesModal: renderMainCategoriesModal,
+        renderSubCategoriesModal: renderSubCategoriesModal,
+        openCategoryModal: openCategoryModal,
+        matchProductWithFilters: matchProductWithFilters
     };
 })();

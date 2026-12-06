@@ -2603,9 +2603,51 @@ padding: 4px 2px 6px;
         }
 
         /* ── Smart Retail Category Popup Modal & Filter Styling (Clean Luxury Visibility) ── */
+        .ws-cat-modal-box {
+            max-width: 640px !important;
+            max-height: 86vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border-radius: 18px !important;
+        }
+        .ws-cat-modal-box .ws-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        .ws-cat-modal-box .ws-modal-body {
+            overflow-y: auto;
+            flex: 1;
+            min-height: 0;
+            padding: 16px 18px;
+        }
+        #wsCatModalBackBtn {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: #FAF5E8;
+            border: 1px solid #D4AF37;
+            color: #705114;
+            font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+        #wsCatModalBackBtn:hover {
+            background: #F5ECCE;
+            border-color: #8A681F;
+            color: #5A4210;
+        }
         .ws-cat-modal-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 12px;
         }
         .ws-cat-tile-card {
@@ -2613,6 +2655,7 @@ padding: 4px 2px 6px;
             border: 1.5px solid rgba(180, 83, 9, 0.22);
             border-radius: 14px;
             padding: 12px 14px;
+            min-height: 64px;
             display: flex;
             align-items: center;
             gap: 12px;
@@ -2629,44 +2672,86 @@ padding: 4px 2px 6px;
             box-shadow: 0 8px 20px rgba(180, 83, 9, 0.16), 0 0 0 1px rgba(212, 175, 55, 0.35);
         }
         .ws-cat-tile-card.all-cat {
-            background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
-            border-color: rgba(217, 119, 6, 0.45);
+            background: linear-gradient(135deg, #FAF5E8 0%, #F5ECCE 100%);
+            border-color: rgba(184, 134, 11, 0.55);
         }
         .ws-cat-tile-icon-wrap {
-            width: 42px;
-            height: 42px;
+            width: 44px;
+            height: 44px;
             border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
-            border: 1.2px solid rgba(217, 119, 6, 0.4);
-            box-shadow: 0 2px 6px rgba(217, 119, 6, 0.16);
+            background: linear-gradient(135deg, #FAF5E8 0%, #F5ECCE 100%);
+            border: 1.2px solid rgba(212, 175, 55, 0.5);
+            box-shadow: 0 2px 6px rgba(184, 134, 11, 0.14);
+            overflow: hidden;
             transition: transform 0.24s ease;
         }
         .ws-cat-tile-icon-wrap svg {
             width: 20px;
             height: 20px;
-            stroke: #B45309;
+            stroke: #8A681F;
             fill: none;
-            stroke-width: 2;
+            stroke-width: 2.2;
+        }
+        .ws-cat-tile-icon-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
         .ws-cat-tile-card:hover .ws-cat-tile-icon-wrap {
-            transform: scale(1.1);
+            transform: scale(1.06);
         }
         .ws-cat-tile-content {
             flex: 1;
             min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
         }
         .ws-cat-tile-title {
-            font-family: var(--ws-font-serif);
-            font-size: 0.94rem;
+            font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 0.92rem;
             font-weight: 800;
-            color: #1E1B18;
+            color: #111827;
             line-height: 1.25;
-            letter-spacing: 0.2px;
+            letter-spacing: -0.011em;
             margin: 0;
+            word-break: break-word;
+        }
+        .ws-cat-tile-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+        .ws-cat-count-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: #FAF5E8;
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            color: #8A681F;
+            font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.69rem;
+            font-weight: 800;
+            letter-spacing: 0.01em;
+            white-space: nowrap;
+        }
+        .ws-cat-sub-hint {
+            font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: #64748B;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
         }
         .ws-cat-tile-arrow {
             width: 26px;
@@ -2776,6 +2861,65 @@ padding: 4px 2px 6px;
                 border-radius: 14px;
                 font-size: 0.56rem;
                 letter-spacing: 0.1em;
+            }
+        }
+        @media (max-width: 640px) {
+            .ws-cat-modal-box {
+                max-width: 94% !important;
+                width: 94% !important;
+                max-height: 88vh !important;
+                border-radius: 16px !important;
+                margin: auto !important;
+            }
+            .ws-cat-modal-box .ws-modal-header {
+                padding: 12px 14px !important;
+            }
+            .ws-cat-modal-box .ws-modal-body {
+                padding: 12px 14px !important;
+            }
+            .ws-cat-modal-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 10px !important;
+            }
+            .ws-cat-tile-card {
+                padding: 10px 10px !important;
+                gap: 9px !important;
+                min-height: 58px !important;
+                flex-direction: row !important;
+                text-align: left !important;
+            }
+            .ws-cat-tile-icon-wrap {
+                width: 38px !important;
+                height: 38px !important;
+                border-radius: 10px !important;
+            }
+            .ws-cat-tile-title {
+                font-size: 0.83rem !important;
+            }
+            .ws-cat-count-pill {
+                font-size: 0.65rem !important;
+                padding: 1.5px 7px !important;
+            }
+            .ws-cat-sub-hint {
+                font-size: 0.68rem !important;
+            }
+            .ws-cat-tile-arrow {
+                display: flex !important;
+                width: 22px !important;
+                height: 22px !important;
+            }
+        }
+        @media (max-width: 480px) {
+            .ws-cat-modal-grid {
+                grid-template-columns: 1fr !important;
+                gap: 8px !important;
+            }
+            .ws-cat-tile-card {
+                padding: 10px 12px !important;
+                min-height: 54px !important;
+            }
+            #wsCatModalHeaderTitle {
+                font-size: 0.9rem !important;
             }
         }
         .card-badge.badge-new, .ws-prod-badge.badge-new { background: rgba(248, 246, 240, 0.92); color: var(--ws-gold-primary); border-color: rgba(138,104,31,0.4); }
