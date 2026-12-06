@@ -266,12 +266,14 @@
                 profEmail.value = email;
             }
 
-            // Populate GST form
-            if (typeof selectGstMode === 'function') selectGstMode(gstType);
-            var compEl = document.getElementById('wsCompanyName');
-            var gstEl = document.getElementById('wsGstNumber');
-            if (compEl && company && document.activeElement !== compEl) compEl.value = company;
-            if (gstEl && gstNum && document.activeElement !== gstEl) gstEl.value = gstNum;
+            // Populate GST form cleanly (respecting active user edits)
+            if (!window.__dtGstDirty) {
+                if (typeof selectGstMode === 'function') selectGstMode(gstType, true);
+                var compEl = document.getElementById('wsCompanyName');
+                var gstEl = document.getElementById('wsGstNumber');
+                if (compEl && company && document.activeElement !== compEl) compEl.value = company;
+                if (gstEl && gstNum && document.activeElement !== gstEl) gstEl.value = gstNum;
+            }
 
             // Populate Address Book & Shipping data
             if (typeof renderAddressBookData === 'function') {
@@ -343,16 +345,25 @@
         window.handleSaveGstProfile = function(e) {
             if (e && typeof e.preventDefault === 'function') e.preventDefault();
             var isGst = (typeof activeGstMode !== 'undefined') ? (activeGstMode === 'gst') : true;
-            var compName = (document.getElementById('wsCompanyName') ? document.getElementById('wsCompanyName').value : '').trim();
-            var gstin = isGst && document.getElementById('wsGstNumber') ? document.getElementById('wsGstNumber').value.trim().toUpperCase() : '';
+            var compEl = document.getElementById('wsCompanyName');
+            var gstEl = document.getElementById('wsGstNumber');
+            var compName = compEl ? compEl.value.trim() : '';
+            var gstin = isGst && gstEl ? gstEl.value.trim().toUpperCase() : '';
 
-            if (isGst && !gstin) {
-                window.showWsToast('Please enter your 15-character GSTIN.', 'error');
+            if (isGst && !compName) {
+                window.showWsToast('Please enter your Registered Legal Trade Name / Firm Name.', 'error');
+                if (compEl) compEl.focus();
+                return false;
+            }
+            if (isGst && (!gstin || !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(gstin))) {
+                window.showWsToast('Please enter a valid 15-character GSTIN (e.g. 24AAAAA0000A1Z5).', 'error');
+                if (gstEl) gstEl.focus();
                 return false;
             }
 
-            var btn = e && e.target ? e.target.querySelector('button[type="submit"]') : null;
-            if (btn) { btn.disabled = true; btn.textContent = 'Verifying & Saving...'; }
+            var btn = (e && e.target ? e.target.querySelector('button[type="submit"]') : null) || document.querySelector('#wsGstForm button[type="submit"]');
+            var prevBtnHtml = btn ? btn.innerHTML : '';
+            if (btn) { btn.disabled = true; btn.innerHTML = '<span>Saving to SQL...</span>'; }
 
             fetch('/api/wholesale.php', {
                 method: 'POST',
@@ -368,8 +379,9 @@
             })
             .then(function(r) { return r.json(); })
             .then(function(res) {
-                if (btn) { btn.disabled = false; btn.textContent = 'Save Tax Profile'; }
+                if (btn) { btn.disabled = false; btn.innerHTML = prevBtnHtml; }
                 if (res.success) {
+                    window.__dtGstDirty = false;
                     var userRaw = localStorage.getItem('dtbrands_user');
                     var user = userRaw ? JSON.parse(userRaw) : {};
                     if (res.user) Object.assign(user, res.user);
@@ -393,7 +405,7 @@
                 }
             })
             .catch(function() {
-                if (btn) { btn.disabled = false; btn.textContent = 'Save Tax Profile'; }
+                if (btn) { btn.disabled = false; btn.innerHTML = prevBtnHtml; }
                 window.showWsToast('Network error saving GST tax profile. Please try again.', 'error');
             });
 
@@ -805,8 +817,11 @@
         };
 
         /* ── GST Mode Toggle ── */
-        window.selectGstMode = function(mode) {
+        window.selectGstMode = function(mode, isAutoHydrate) {
             activeGstMode = mode;
+            if (!isAutoHydrate) {
+                window.__dtGstDirty = true;
+            }
             var cardGst = document.getElementById('gstCardGst');
             var cardNonGst = document.getElementById('gstCardNonGst');
             var compFieldWrap = document.getElementById('wsCompanyNameFieldWrap');
@@ -823,6 +838,10 @@
                 if (nonGstNoticeWrap) nonGstNoticeWrap.style.display = 'none';
                 if (compInput) compInput.required = true;
                 if (gstInput) gstInput.required = true;
+                if (!isAutoHydrate) {
+                    if (compInput && !compInput.value.trim()) compInput.focus();
+                    else if (gstInput) gstInput.focus();
+                }
             } else {
                 if (cardGst) cardGst.classList.remove('selected');
                 if (cardNonGst) cardNonGst.classList.add('selected');
@@ -836,26 +855,18 @@
 
         /* ── Indian GSTIN Validation ── */
         window.validateGstinInput = function(input) {
-            var val = input.value.toUpperCase().replace(/[^0-9A-Z]/g, '');
-            input.value = val;
+            if (!input) return;
             var stateTag = document.getElementById('gstStateDetectTag');
-
-            var stateMap = {
-                '01': 'Jammu & Kashmir', '02': 'Himachal Pradesh', '03': 'Punjab', '04': 'Chandigarh',
-                '05': 'Uttarakhand', '06': 'Haryana', '07': 'Delhi', '08': 'Rajasthan',
-                '09': 'Uttar Pradesh', '10': 'Bihar', '18': 'Assam', '19': 'West Bengal',
-                '20': 'Jharkhand', '21': 'Odisha', '22': 'Chhattisgarh', '23': 'Madhya Pradesh',
-                '24': 'Gujarat', '27': 'Maharashtra', '29': 'Karnataka', '30': 'Goa',
-                '32': 'Kerala', '33': 'Tamil Nadu', '36': 'Telangana', '37': 'Andhra Pradesh'
-            };
-
-            if (val.length >= 2) {
-                var prefix = val.substring(0, 2);
-                var detectedState = stateMap[prefix];
-                if (detectedState && stateTag) {
-                    stateTag.textContent = 'State: ' + detectedState + ' (' + prefix + ')';
+            if (window.DT_B2B && typeof window.DT_B2B.validateGstinValue === 'function') {
+                var parsed = window.DT_B2B.validateGstinValue(input.value);
+                input.value = parsed.val;
+                if (stateTag) {
+                    stateTag.textContent = parsed.badgeText;
+                    stateTag.style.color = parsed.badgeColor;
                 }
+                return;
             }
+            input.value = String(input.value || '').toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 15);
         };
 
         /* ── Render Orders Table & Mobile Cards ── */

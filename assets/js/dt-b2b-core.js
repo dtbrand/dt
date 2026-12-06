@@ -414,6 +414,53 @@
         return s === '' || s === 'wholesale@dtbrands.in' || s === 'retailer@dtbrands.in' || s === 'reseller@dtbrands.in';
     }
 
+    var lastSqlGstKey = null;
+    var GST_STATE_CODES = {
+        '01': 'Jammu & Kashmir', '02': 'Himachal Pradesh', '03': 'Punjab', '04': 'Chandigarh',
+        '05': 'Uttarakhand', '06': 'Haryana', '07': 'Delhi', '08': 'Rajasthan',
+        '09': 'Uttar Pradesh', '10': 'Bihar', '11': 'Sikkim', '12': 'Arunachal Pradesh',
+        '13': 'Nagaland', '14': 'Manipur', '15': 'Mizoram', '16': 'Tripura',
+        '17': 'Meghalaya', '18': 'Assam', '19': 'West Bengal', '20': 'Jharkhand',
+        '21': 'Odisha', '22': 'Chhattisgarh', '23': 'Madhya Pradesh', '24': 'Gujarat',
+        '25': 'Daman & Diu', '26': 'Dadra & Nagar Haveli', '27': 'Maharashtra',
+        '28': 'Andhra Pradesh', '29': 'Karnataka', '30': 'Goa', '31': 'Lakshadweep',
+        '32': 'Kerala', '33': 'Tamil Nadu', '34': 'Puducherry', '35': 'Andaman & Nicobar',
+        '36': 'Telangana', '37': 'Andhra Pradesh', '38': 'Ladakh', '97': 'Other Territory'
+    };
+    var GSTIN_FORMAT_RE = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+
+    function validateGstinValue(raw) {
+        var val = String(raw || '').toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 15);
+        var prefix = val.length >= 2 ? val.substring(0, 2) : '';
+        var stName = prefix ? (GST_STATE_CODES[prefix] || '') : '';
+        var validFormat = GSTIN_FORMAT_RE.test(val);
+        var badgeText = 'Format: 15-Digit GSTIN';
+        var badgeColor = 'var(--ws-gold-primary)';
+        if (val.length >= 2) {
+            if (validFormat) {
+                badgeText = 'Valid GSTIN' + (stName ? ' • ' + stName + ' (' + prefix + ')' : ' (' + prefix + ')');
+                badgeColor = '#15803D';
+            } else if (val.length === 15) {
+                badgeText = 'Check 15-char format (e.g. 24AAAAA0000A1Z5)';
+                badgeColor = '#DC2626';
+            } else if (stName) {
+                badgeText = 'State: ' + stName + ' (' + prefix + ') • ' + val.length + '/15';
+                badgeColor = 'var(--ws-gold-primary)';
+            } else {
+                badgeText = 'Code ' + prefix + ' • ' + val.length + '/15';
+                badgeColor = '#B45309';
+            }
+        }
+        return {
+            val: val,
+            prefix: prefix,
+            stateName: stName,
+            validFormat: validFormat,
+            badgeText: badgeText,
+            badgeColor: badgeColor
+        };
+    }
+
     function syncPartnerProfileAndTaxDom(user, channel, orders) {
         user = (user && (user.id || user.email || user.phone || user.name)) ? user : (window.b2bUser || null);
         channel = channel || detectChannel();
@@ -459,18 +506,57 @@
         var gstEl = document.getElementById('wsGstNumber');
         var gstVal = String(user.gstin || user.gst_number || '').trim().toUpperCase();
         var compVal = String(user.business_name || user.companyName || user.company_name || '').trim();
+        var nextSqlGstKey = gstVal + '||' + compVal;
+        if (lastSqlGstKey !== null && nextSqlGstKey !== lastSqlGstKey) {
+            window.__dtGstDirty = false;
+        }
+        lastSqlGstKey = nextSqlGstKey;
+
         var gstFocused = (activeEl === compEl || activeEl === gstEl);
-        if (!gstFocused) {
+        if (!window.__dtGstDirty && !gstFocused) {
             var desiredMode = gstVal ? 'gst' : 'non_gst';
             if (typeof window.selectGstMode === 'function') {
-                try { window.selectGstMode(desiredMode); } catch (e) {}
+                try { window.selectGstMode(desiredMode, true); } catch (e) {}
             }
             if (compEl && compVal) compEl.value = compVal;
             if (gstEl) {
                 gstEl.value = gstVal;
-                if (gstVal && typeof window.validateGstinInput === 'function') {
+                if (typeof window.validateGstinInput === 'function') {
                     try { window.validateGstinInput(gstEl); } catch (e) {}
                 }
+            }
+        }
+
+        // Update live SQL GST verification badge in GST Profile header
+        var gstHeader = document.querySelector('#tabPaneGst .ws-card-header');
+        if (gstHeader) {
+            var badgeEl = document.getElementById('wsGstStatusBadge');
+            if (!badgeEl) {
+                badgeEl = document.createElement('span');
+                badgeEl.id = 'wsGstStatusBadge';
+                badgeEl.style.cssText = 'display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:0.72rem;font-weight:800;white-space:nowrap;';
+                gstHeader.appendChild(badgeEl);
+            }
+            var shieldSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>';
+            var isGstVerified = Number(user.gst_verified || 0) === 1 || String(user.kyc_status || '').toLowerCase() === 'verified';
+            if (gstVal) {
+                var parsedGst = validateGstinValue(gstVal);
+                if (isGstVerified) {
+                    badgeEl.style.background = '#DCFCE7';
+                    badgeEl.style.color = '#15803D';
+                    badgeEl.style.border = '1px solid #86EFAC';
+                    badgeEl.innerHTML = shieldSvg + '<span>GSTIN Verified' + (parsedGst.stateName ? ' • ' + esc(parsedGst.stateName) : '') + '</span>';
+                } else {
+                    badgeEl.style.background = '#FEF3C7';
+                    badgeEl.style.color = '#B45309';
+                    badgeEl.style.border = '1px solid #FCD34D';
+                    badgeEl.innerHTML = shieldSvg + '<span>GSTIN Saved' + (parsedGst.stateName ? ' • ' + esc(parsedGst.stateName) : '') + ' • Review Pending</span>';
+                }
+            } else {
+                badgeEl.style.background = '#F1F5F9';
+                badgeEl.style.color = '#475569';
+                badgeEl.style.border = '1px solid #CBD5E1';
+                badgeEl.innerHTML = shieldSvg + '<span>Non-GST Trader Mode</span>';
             }
         }
     }
@@ -2025,6 +2111,7 @@
         matchProductWithFilters: matchProductWithFilters,
         syncSupportOrderDropdown: syncSupportOrderDropdown,
         syncPartnerProfileAndTaxDom: syncPartnerProfileAndTaxDom,
+        validateGstinValue: validateGstinValue,
         detectChannel: detectChannel
     };
 })();
