@@ -394,12 +394,84 @@
 
         renderFullWalletPassbook();
         renderSavedAddressesGrid(window.b2bAddresses, user);
+        syncPartnerProfileAndTaxDom(user, channel, orders);
         syncOrderAndTrackingFilterCounts(orders);
         syncReportCategoryPills(orders, 'all');
         syncSupportOrderDropdown(orders);
         updateNotificationBellState(orders, window.b2bTickets);
         if (typeof window.dtInitPersonalLinkWidget === 'function') {
             window.dtInitPersonalLinkWidget(false);
+        }
+    }
+
+    function isBakedPlaceholderName(val) {
+        var s = String(val || '').trim().toLowerCase();
+        return s === '' || s === 'wholesale partner' || s === 'b2b retailer' || s === 'reseller partner';
+    }
+
+    function isBakedPlaceholderEmail(val) {
+        var s = String(val || '').trim().toLowerCase();
+        return s === '' || s === 'wholesale@dtbrands.in' || s === 'retailer@dtbrands.in' || s === 'reseller@dtbrands.in';
+    }
+
+    function syncPartnerProfileAndTaxDom(user, channel, orders) {
+        user = (user && (user.id || user.email || user.phone || user.name)) ? user : (window.b2bUser || null);
+        channel = channel || detectChannel();
+        orders = Array.isArray(orders) ? orders : (Array.isArray(window.b2bOrders) ? window.b2bOrders : []);
+        if (!user || (!user.id && !user.email && !user.phone)) return;
+
+        var activeEl = document.activeElement;
+        var cleanName = String(user.name || '').trim();
+        var cleanPhone = String(user.rawPhone || user.phone || '').replace(/[^0-9]/g, '').slice(-10);
+        var cleanEmail = String(user.email || '').trim();
+
+        var hdrName = document.getElementById('headerUserName');
+        if (hdrName && cleanName) hdrName.textContent = cleanName;
+        var sideName = document.getElementById('sideUserName');
+        if (sideName && cleanName) sideName.textContent = cleanName;
+
+        var profName = document.getElementById('wsProfName');
+        if (profName && activeEl !== profName && (isBakedPlaceholderName(profName.value) || (cleanName && profName.value !== cleanName))) {
+            profName.value = cleanName;
+        }
+        var profPhone = document.getElementById('wsProfPhone');
+        if (profPhone && activeEl !== profPhone && cleanPhone && profPhone.value !== cleanPhone) {
+            profPhone.value = cleanPhone;
+        }
+        var profEmail = document.getElementById('wsProfEmail');
+        if (profEmail && activeEl !== profEmail && (isBakedPlaceholderEmail(profEmail.value) || (cleanEmail && profEmail.value !== cleanEmail))) {
+            profEmail.value = cleanEmail;
+        }
+
+        var roleInput = document.querySelector('#tabPaneDetails .ws-form-group input[disabled]');
+        if (roleInput) {
+            var ordCount = orders.length || Number((window.b2bKpis && window.b2bKpis.total_orders) || 0);
+            var tierStr = (user.tier && user.tier !== 'Standard')
+                ? String(user.tier)
+                : (ordCount >= 50 ? 'Silver VIP' : 'Tier 1');
+            var roleWord = channel === 'retailer' ? 'Retailer' : (channel === 'reseller' ? 'Reseller' : 'Wholesaler');
+            var kycRaw = String(user.kyc_status || user.status || 'active').toLowerCase();
+            var kycBadge = kycRaw === 'verified' || kycRaw === 'approved' ? 'Verified KYC' : (kycRaw === 'pending' && user.gstin ? 'KYC Pending' : 'Active Partner');
+            roleInput.value = tierStr + ' ' + roleWord + ' • ' + kycBadge;
+        }
+
+        var compEl = document.getElementById('wsCompanyName');
+        var gstEl = document.getElementById('wsGstNumber');
+        var gstVal = String(user.gstin || user.gst_number || '').trim().toUpperCase();
+        var compVal = String(user.business_name || user.companyName || user.company_name || '').trim();
+        var gstFocused = (activeEl === compEl || activeEl === gstEl);
+        if (!gstFocused) {
+            var desiredMode = gstVal ? 'gst' : 'non_gst';
+            if (typeof window.selectGstMode === 'function') {
+                try { window.selectGstMode(desiredMode); } catch (e) {}
+            }
+            if (compEl && compVal) compEl.value = compVal;
+            if (gstEl) {
+                gstEl.value = gstVal;
+                if (gstVal && typeof window.validateGstinInput === 'function') {
+                    try { window.validateGstinInput(gstEl); } catch (e) {}
+                }
+            }
         }
     }
 
@@ -510,7 +582,10 @@
             return [t.id, t.status || '', t.admin_reply || ''].join(':');
         }).join('|');
         var wBal = data.wallet ? Number(data.wallet.balance || 0) : 0;
-        var tier = data.user ? String(data.user.tier || '') : '';
+        var u = data.user || {};
+        var tier = String(u.tier || '');
+        var userSig = [u.name || '', u.phone || '', u.email || '', u.business_name || '', u.gstin || '', u.kyc_status || '', u.city || '', u.state || ''].join(':');
+        var addrCount = Array.isArray(data.addresses) ? data.addresses.length : 0;
         var cats = Array.isArray(data.available_categories) ? data.available_categories : (Array.isArray(data.categories) ? data.categories : []);
         var catSig = cats.map(function (c) {
             return [c.id || '', c.name || '', c.live_product_count || c.count || 0, (c.available_subcategories || c.subcategories || []).length].join(':');
@@ -520,7 +595,7 @@
             return [p.id, p.category_id || '', p.category || p.category_name || '', p.subcategory || '', p.price || p.wholesale_price || 0, p.stock_qty || 0].join(':');
         }).join('|');
         var alertSig = [ords.length, ordSig, tcks.length, tckSig, wBal, tier].join('||');
-        var fullSig = [alertSig, cats.length, catSig, prods.length, prodSig].join('||');
+        var fullSig = [alertSig, userSig, addrCount, cats.length, catSig, prods.length, prodSig].join('||');
         return { alertSig: alertSig, fullSig: fullSig };
     }
 
@@ -1948,6 +2023,8 @@
         renderSubCategoriesModal: renderSubCategoriesModal,
         openCategoryModal: openCategoryModal,
         matchProductWithFilters: matchProductWithFilters,
-        syncSupportOrderDropdown: syncSupportOrderDropdown
+        syncSupportOrderDropdown: syncSupportOrderDropdown,
+        syncPartnerProfileAndTaxDom: syncPartnerProfileAndTaxDom,
+        detectChannel: detectChannel
     };
 })();

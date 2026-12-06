@@ -717,6 +717,8 @@ function formatAuthUser(row) {
         state: row.state || '',
         gstin: row.gstin || '',
         pan: row.pan || '',
+        kyc_status: row.kyc_status || 'pending',
+        gst_verified: Number(row.gst_verified || 0),
         tier: row.tier || 'Standard',
         credit_limit: Number(row.credit_limit || 0),
         outstanding_balance: Number(row.outstanding_balance || 0),
@@ -5583,30 +5585,43 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
     }
 
     if (action === 'update_profile') {
-        if (userId <= 0) return jsonResponse({ success: false, error: 'Authenticated session required.' }, 401);
+        if (userId <= 0) return jsonResponse({ success: false, error: 'Authenticated session required.', message: 'Authenticated session required.' }, 401);
         const cur = await env.DB.prepare('SELECT * FROM customers WHERE id = ? LIMIT 1').bind(userId).first();
-        if (!cur) return jsonResponse({ success: false, error: 'Account not found.' }, 404);
+        if (!cur) return jsonResponse({ success: false, error: 'Account not found.', message: 'Account not found.' }, 404);
         const name = String(body.name || cur.name || '').trim();
         const email = String(body.email ?? cur.email ?? '').trim().toLowerCase();
-        const phone = normalizePhone10(body.phone || cur.phone || '') || cur.phone;
+        const rawPhone = body.phone !== undefined ? String(body.phone || '').trim() : '';
+        const normPhone = rawPhone ? normalizePhone10(rawPhone) : normalizePhone10(cur.phone || '');
+        const phone = normPhone || cur.phone || '';
         const city = String(body.city ?? cur.city ?? '').trim();
         const state = String(body.state ?? cur.state ?? '').trim();
-        if (!name) return jsonResponse({ success: false, error: 'Full name is required.' }, 400);
+        if (!name) return jsonResponse({ success: false, error: 'Full name is required.', message: 'Full name is required.' }, 400);
+        if (rawPhone && normPhone.length < 10) {
+            return jsonResponse({ success: false, error: 'Please enter a valid 10-digit WhatsApp mobile number.', message: 'Please enter a valid 10-digit WhatsApp mobile number.' }, 400);
+        }
+        if (phone && normPhone.length >= 10) {
+            const dupPhone = await env.DB.prepare("SELECT id FROM customers WHERE (phone = ? OR phone LIKE ?) AND phone != '' AND id != ? LIMIT 1")
+                .bind(normPhone, `%${normPhone}`, userId)
+                .first();
+            if (dupPhone) {
+                return jsonResponse({ success: false, error: 'Mobile number already registered to another account.', message: 'Mobile number already registered to another account.' }, 409);
+            }
+        }
         if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            return jsonResponse({ success: false, error: 'Please enter a valid email address.' }, 400);
+            return jsonResponse({ success: false, error: 'Please enter a valid email address.', message: 'Please enter a valid email address.' }, 400);
         }
         if (email) {
             const dup = await env.DB.prepare("SELECT id FROM customers WHERE LOWER(email) = ? AND email != '' AND id != ? LIMIT 1")
                 .bind(email, userId)
                 .first();
-            if (dup) return jsonResponse({ success: false, error: 'Email already used by another account.' }, 409);
+            if (dup) return jsonResponse({ success: false, error: 'Email already used by another account.', message: 'Email already used by another account.' }, 409);
         }
         const curPw = String(body.current_password || '');
         const newPw = String(body.new_password || '');
         if (newPw) {
-            if (newPw.length < 6) return jsonResponse({ success: false, error: 'New password must be 6+ characters.' }, 400);
-            if (cur.password_hash && !(await verifyPassword(curPw, cur.password_hash))) {
-                return jsonResponse({ success: false, error: 'Current password is incorrect.' }, 400);
+            if (newPw.length < 6) return jsonResponse({ success: false, error: 'New password must be 6+ characters.', message: 'New password must be 6+ characters.' }, 400);
+            if (cur.password_hash && (!curPw || !(await verifyPassword(curPw, cur.password_hash)))) {
+                return jsonResponse({ success: false, error: 'Current password is incorrect.', message: 'Current password is incorrect.' }, 400);
             }
             await env.DB.prepare('UPDATE customers SET password_hash = ? WHERE id = ?').bind(await hashPassword(newPw), userId).run();
         }
@@ -5617,7 +5632,7 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
         return jsonResponse({
             success: true,
             user: formatAuthUser(fresh || cur),
-            message: 'Profile updated in live D1 database.',
+            message: 'Profile & WhatsApp details updated in live D1 database.',
         });
     }
 

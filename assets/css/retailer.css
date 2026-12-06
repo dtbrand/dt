@@ -6331,3 +6331,43 @@ padding-bottom: 4px !important;
     cursor: wait;
     transform: none !important;
 }
+@media (min-width: 640px) {
+    #tabPaneDetails .ws-form-grid,
+    #tabPaneGst .ws-form-grid,
+    #tabPaneAddress .ws-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 14px 18px !important;
+    }
+}
+@media (max-width: 639px) {
+    #tabPaneDetails .ws-form-grid,
+    #tabPaneGst .ws-form-grid,
+    #tabPaneAddress .ws-form-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+    #wsDetailsForm .ws-btn-group .ws-btn-primary,
+    #wsGstForm .ws-btn-group .ws-btn-primary,
+    #wsAddressForm .ws-btn-group .ws-btn-primary {
+        width: 100% !important;
+        min-height: 42px;
+        justify-content: center;
+    }
+}
+#tabPaneDetails .ws-form-group input[disabled] {
+    color: #334155 !important;
+    font-weight: 700 !important;
+    background: #F4EFE4 !important;
+    border-color: #E2DAC9 !important;
+}
+#tabPaneDetails .ws-phone-wrap:focus-within {
+    border-color: var(--ws-gold-primary) !important;
+    background: #FFFFFF !important;
+    box-shadow: 0 0 0 3px var(--ws-gold-glow) !important;
+}
+#tabPaneDetails .ws-phone-input:focus {
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    animation: none !important;
+}

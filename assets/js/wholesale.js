@@ -207,7 +207,7 @@
 
             // Live SQL sync when entering dynamic data tabs
             if (window.DT_B2B && typeof window.DT_B2B.refreshDashboardLive === 'function' &&
-                (tabName === 'tracking' || tabName === 'orders' || tabName === 'reports' || tabName === 'support' || tabName === 'overview')) {
+                (tabName === 'tracking' || tabName === 'orders' || tabName === 'reports' || tabName === 'support' || tabName === 'overview' || tabName === 'details' || tabName === 'gst' || tabName === 'address')) {
                 window.DT_B2B.refreshDashboardLive('wholesale', { quiet: true });
             }
 
@@ -250,20 +250,28 @@
             var sideName = document.getElementById('sideUserName');
             if (sideName && name !== 'Wholesale Partner') sideName.textContent = name;
 
-            // Populate My Details form
+            // Populate My Details form cleanly (replacing baked defaults with live SQL data)
             var profName = document.getElementById('wsProfName');
             var profPhone = document.getElementById('wsProfPhone');
             var profEmail = document.getElementById('wsProfEmail');
-            if (profName && !profName.value) profName.value = name !== 'Wholesale Partner' ? name : '';
-            if (profPhone && !profPhone.value) profPhone.value = phone;
-            if (profEmail && !profEmail.value) profEmail.value = email;
+            var pNameVal = String(profName ? profName.value : '').trim().toLowerCase();
+            var pEmailVal = String(profEmail ? profEmail.value : '').trim().toLowerCase();
+            if (profName && (!profName.value || pNameVal === 'wholesale partner' || (user.name && profName.value !== user.name && document.activeElement !== profName))) {
+                profName.value = name !== 'Wholesale Partner' ? name : '';
+            }
+            if (profPhone && (!profPhone.value || (phone && profPhone.value !== phone && document.activeElement !== profPhone))) {
+                profPhone.value = phone;
+            }
+            if (profEmail && (!profEmail.value || pEmailVal === 'wholesale@dtbrands.in' || (email && profEmail.value !== email && document.activeElement !== profEmail))) {
+                profEmail.value = email;
+            }
 
             // Populate GST form
             if (typeof selectGstMode === 'function') selectGstMode(gstType);
             var compEl = document.getElementById('wsCompanyName');
             var gstEl = document.getElementById('wsGstNumber');
-            if (compEl && !compEl.value) compEl.value = company;
-            if (gstEl && !gstEl.value) gstEl.value = gstNum;
+            if (compEl && company && document.activeElement !== compEl) compEl.value = company;
+            if (gstEl && gstNum && document.activeElement !== gstEl) gstEl.value = gstNum;
 
             // Populate Address Book & Shipping data
             if (typeof renderAddressBookData === 'function') {
@@ -364,21 +372,24 @@
                 if (res.success) {
                     var userRaw = localStorage.getItem('dtbrands_user');
                     var user = userRaw ? JSON.parse(userRaw) : {};
-                    user.companyName = compName;
-                    user.company_name = compName;
+                    if (res.user) Object.assign(user, res.user);
+                    user.companyName = compName || user.business_name || user.companyName || '';
+                    user.company_name = user.companyName;
                     user.gst_number = gstin;
                     user.gstin = gstin;
                     user.gst_type = isGst ? 'gst' : 'non_gst';
                     localStorage.setItem('dtbrands_user', JSON.stringify(user));
-                    
-                    var bFull = document.getElementById('addrPreviewBillingFull');
-                    if (bFull && gstin) {
-                        var base = bFull.innerHTML.split('(GSTIN:')[0].trim();
-                        bFull.innerHTML = base + ' (GSTIN: <strong>' + gstin + '</strong>)';
+                    window.b2bUser = Object.assign({}, window.b2bUser || {}, user);
+                    if (typeof renderAddressBookData === 'function') renderAddressBookData(window.b2bUser);
+                    if (window.DT_B2B && typeof window.DT_B2B.syncPartnerProfileAndTaxDom === 'function') {
+                        window.DT_B2B.syncPartnerProfileAndTaxDom(window.b2bUser, 'wholesale', window.b2bOrders);
                     }
-                    window.showWsToast('GST Tax profile updated in live database!', 'success');
+                    if (window.DT_B2B && typeof window.DT_B2B.refreshDashboardLive === 'function') {
+                        window.DT_B2B.refreshDashboardLive('wholesale', { quiet: true });
+                    }
+                    window.showWsToast(res.message || 'GST Tax profile updated in live database!', 'success');
                 } else {
-                    window.showWsToast(res.error || 'Invalid GST details', 'error');
+                    window.showWsToast(res.error || res.message || 'Invalid GST details', 'error');
                 }
             })
             .catch(function() {
