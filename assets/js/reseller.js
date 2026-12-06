@@ -843,17 +843,21 @@ window.animateTargetGauge = animateTargetGauge;
 
         /* ── Render Orders Table & Mobile Cards ── */
         function getWsStatusBadgeHtml(status) {
-            var s = (status || '').toLowerCase();
-            if (s === 'delivered') {
+            var raw = String(status || 'Processing').trim();
+            var b = (window.DT_B2B && typeof window.DT_B2B.classifyOrderBucket === 'function')
+                ? window.DT_B2B.classifyOrderBucket({ status: raw })
+                : raw.toLowerCase();
+            if (b === 'delivered' || b === 'completed') {
                 return `<span class="ws-status-badge delivered" style="display:inline-flex; align-items:center; gap:3px;"><svg style="width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.5;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg> DELIVERED</span>`;
             }
-            if (s === 'shipped') {
-                return `<span class="ws-status-badge shipped" style="display:inline-flex; align-items:center; gap:3px;"><svg style="width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.5;" viewBox="0 0 24 24"><path d="M1 3h15v13H1z"></path><path d="M16 8h4l3 3v5h-7V8z"></path><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg> SHIPPED</span>`;
+            if (b === 'in_transit' || b === 'shipped' || b === 'in transit' || b === 'dispatched') {
+                var lbl = raw.toLowerCase().indexOf('transit') !== -1 ? 'IN TRANSIT' : 'SHIPPED';
+                return `<span class="ws-status-badge shipped" style="display:inline-flex; align-items:center; gap:3px;"><svg style="width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.5;" viewBox="0 0 24 24"><path d="M1 3h15v13H1z"></path><path d="M16 8h4l3 3v5h-7V8z"></path><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg> ${lbl}</span>`;
             }
-            if (s === 'processing') {
-                return `<span class="ws-status-badge processing" style="display:inline-flex; align-items:center; gap:3px;"><svg style="width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.5;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> PROCESSING</span>`;
+            if (b === 'cancelled' || b === 'returned') {
+                return `<span class="ws-status-badge returned" style="display:inline-flex; align-items:center; gap:3px;">${raw.toUpperCase()}</span>`;
             }
-            return `<span class="ws-status-badge ${s}">${status}</span>`;
+            return `<span class="ws-status-badge processing" style="display:inline-flex; align-items:center; gap:3px;"><svg style="width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.5;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> PROCESSING</span>`;
         }
 
         window.DT_ORDER_LIST_GETTER = function() { return activeOrdersList; };
@@ -924,7 +928,7 @@ window.animateTargetGauge = animateTargetGauge;
                         <div class="ws-mob-order-info">
                             <h4 class="ws-mob-order-title">${o.productName}</h4>
                             <div class="ws-mob-order-meta"><span style="color:#B45309; font-weight:700;">${o.date}</span> • Lot: <strong>${o.qty} Pcs</strong></div>
-                            <div class="ws-mob-order-meta">${o.courier} (AWB: ${o.awb})</div>
+                            <div class="ws-mob-order-meta">${o.awb && String(o.awb).trim() ? (o.courier + ' (AWB: ' + o.awb + ')') : ((o.courier || 'DT Dispatch Queue') + ' • Awaiting AWB')}</div>
                             <div class="ws-mob-order-price-row" style="margin-top:2px;">
                                 <span class="ws-mob-order-price">₹${Number(o.total).toLocaleString('en-IN')}</span>
                             </div>
@@ -964,7 +968,7 @@ window.animateTargetGauge = animateTargetGauge;
                             <div class="ws-mob-order-info">
                                 <h4 class="ws-mob-order-title">${o.productName}</h4>
                                 <div class="ws-mob-order-meta"><span style="color:#B45309; font-weight:700;">${o.date}</span> • Lot: <strong>${o.qty} Pcs</strong></div>
-                                <div class="ws-mob-order-meta">${o.courier} (AWB: ${o.awb})</div>
+                                <div class="ws-mob-order-meta">${o.awb && String(o.awb).trim() ? (o.courier + ' (AWB: ' + o.awb + ')') : ((o.courier || 'DT Dispatch Queue') + ' • Awaiting AWB')}</div>
                                 <div class="ws-mob-order-price-row" style="margin-top:6px; display:flex; justify-content:space-between; align-items:center;">
                                     <span class="ws-mob-order-price">₹${Number(o.total).toLocaleString('en-IN')}</span>
                                     <button type="button" class="ws-btn ws-btn-primary ws-btn-sm" style="font-weight:700; display:inline-flex; align-items:center; gap:4px;" data-order-key="${oKeyAttr}" onclick="dtOpenOrderInvoice(this)">

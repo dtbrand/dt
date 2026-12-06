@@ -8999,13 +8999,21 @@ svg.ws-smart-input-icon,
 .ws-anim-plus-bounce {
     stroke: #111827 !important;
 }
-#tabPaneOrders .ws-table,
+#tabPaneOrders .ws-table {
+    min-width: 0 !important;
+    width: 100%;
+}
 #tabPaneReports .ws-table {
-    min-width: 760px;
+    min-width: 720px;
+}
+#tabPaneOrders .ws-table th,
+#tabPaneReports .ws-table th {
+    padding: 11px 10px !important;
+    font-size: 0.72rem !important;
 }
 #tabPaneOrders .ws-table td,
 #tabPaneReports .ws-table td {
-    padding: 12px 14px !important;
+    padding: 10px 10px !important;
     font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     color: #1F2937 !important;
 }
@@ -9027,7 +9035,8 @@ svg.ws-smart-input-icon,
     white-space: nowrap !important;
 }
 .ws-prod-mini-cell > div {
-    min-width: 175px;
+    min-width: 130px;
+    max-width: 250px;
 }
 @media (max-width: 768px) {
     .ws-table-container {
@@ -9050,6 +9059,19 @@ svg.ws-smart-input-icon,
         max-width: 100% !important;
         min-width: 0 !important;
         flex: none !important;
+    }
+    .ws-toast-container {
+        left: 12px !important;
+        right: 12px !important;
+        transform: none !important;
+        width: auto !important;
+        max-width: calc(100vw - 24px) !important;
+        align-items: center !important;
+    }
+    .ws-toast {
+        width: 100% !important;
+        max-width: 360px !important;
+        min-width: 0 !important;
     }
 }
 
