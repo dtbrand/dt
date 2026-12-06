@@ -121,49 +121,8 @@
         sortBy: 'recommended'
     };
 
-    /* ── Master Sub-Category Curated Dictionary & Keyword Map ── */
-    var defaultSubCategoryMap = {
-        'saree': [
-            { label: 'Banarasi Kadwa Silk', val: 'Banarasi Kadwa Silk', keywords: ['banarasi', 'kadwa', 'varanasi', 'katan', 'silk'] },
-            { label: 'Bandhani & Patola', val: 'Bandhani & Patola', keywords: ['bandhani', 'patola', 'gharchola', 'heritage'] },
-            { label: 'Chanderi Cotton Silk', val: 'Chanderi Cotton Silk', keywords: ['chanderi', 'cotton silk', 'handloom'] },
-            { label: 'Kanjivaram Pure Zari', val: 'Kanjivaram Pure Zari', keywords: ['kanjivaram', 'kanchipuram', 'zari', 'brocade'] },
-            { label: 'Pure Organza Tissue', val: 'Pure Organza Tissue', keywords: ['organza', 'tissue', 'sheer'] },
-            { label: 'Yeola Paithani Brocade', val: 'Yeola Paithani Brocade', keywords: ['paithani', 'yeola', 'maharashtra'] },
-            { label: 'Georgette & Chiffon', val: 'Georgette & Chiffon', keywords: ['georgette', 'chiffon', 'daily'] }
-        ],
-        'lehenga': [
-            { label: 'Bridal Velvet Lehengas', val: 'Bridal Velvet Lehengas', keywords: ['bridal', 'velvet', 'zardozi', 'heavy'] },
-            { label: 'Organza Floral Lehengas', val: 'Organza Floral Lehengas', keywords: ['organza', 'floral', 'printed'] },
-            { label: 'Georgette Festive Lehengas', val: 'Georgette Festive Lehengas', keywords: ['georgette', 'festive', 'sequin'] },
-            { label: 'Silk Chaniya Choli', val: 'Silk Chaniya Choli', keywords: ['chaniya', 'choli', 'navratri', 'patola'] },
-            { label: 'Party Wear Lehengas', val: 'Party Wear Lehengas', keywords: ['party', 'crop top', 'designer', 'mirror'] }
-        ],
-        'gown': [
-            { label: 'Anarkali Silhouette', val: 'Anarkali Silhouette', keywords: ['anarkali', 'flared', 'silhouette', 'flair'] },
-            { label: 'Floor-Length Georgette', val: 'Floor-Length Georgette', keywords: ['georgette', 'floor', 'drape', 'maxi'] },
-            { label: 'Indo-Western Drape', val: 'Indo-Western Drape', keywords: ['indo-western', 'drape', 'fusion', 'cape'] },
-            { label: 'Embroidered Silk Gowns', val: 'Embroidered Silk Gowns', keywords: ['embroidered', 'silk', 'handwork', 'zari'] },
-            { label: 'Evening Party Gowns', val: 'Evening Party Gowns', keywords: ['party', 'evening', 'cocktail', 'glam'] }
-        ],
-        'kurti': [
-            { label: '3-Piece Festive Sets', val: '3-Piece Festive Sets', keywords: ['3-piece', 'set', 'festive', 'dupatta', 'pant', 'suit'] },
-            { label: 'Flared Anarkali & Angrakha', val: 'Flared Anarkali & Angrakha', keywords: ['anarkali', 'angrakha', 'flared', 'long'] },
-            { label: 'Pure Cotton Daily', val: 'Pure Cotton Daily', keywords: ['cotton', 'daily', 'comfort', 'pure cotton'] },
-            { label: 'Straight Cut Office Wear', val: 'Straight Cut Office Wear', keywords: ['straight', 'office', 'formal', 'tunic'] },
-            { label: 'Party Wear Kurtis', val: 'Party Wear Kurtis', keywords: ['party', 'sequin', 'embroidered', 'heavy', 'festive'] }
-        ]
-    };
-
+    /* ── Live SQL Category & Sub-Category Dictionary (Zero Hardcoded Fake Taxonomies) ── */
     var catSource = [];
-    if (Array.isArray(window.allCategories) && window.allCategories.length > 0) {
-        catSource = window.allCategories;
-    } else if (Array.isArray(window.allProducts) && window.allProducts.length > 0) {
-        catSource = window.allProducts.map(function (p) {
-            return { name: p.category, image: (p.has_photo ? p.image : ''), has_image: !!p.has_photo };
-        });
-    }
-
     var DT_NO_IMAGE = '/assets/images/no-image.svg';
 
     /** Real photo for a category */
@@ -180,125 +139,243 @@
         return img;
     }
 
-    /** Intelligent photo finder for subcategories */
+    /** Real photo finder for SQL subcategories */
     function getSubcategoryImage(catName, subItem) {
         var cn = String(catName || '').toLowerCase().trim();
         var subVal = String((subItem && (subItem.val || subItem.label || subItem.name)) || '').toLowerCase().trim();
-        var keywords = (subItem && subItem.keywords) ? subItem.keywords : [];
-        if (keywords.length === 0) {
-            keywords = subVal.split(/[\s,\-+&]+/).filter(function(k){ return k.length > 2; });
-        }
+        var keywords = (subItem && subItem.keywords) ? subItem.keywords : subVal.split(/[\s,\-+&]+/).filter(function(k){ return k.length > 2; });
 
-        // 1. Try finding a product with photo that belongs to this category and matches subcategory
         var hit = (window.allProducts || []).find(function(p) {
             if (!p || !p.has_photo || !p.image || p.image === DT_NO_IMAGE) return false;
-            var pCat = String(p.category || p.category_name || '').toLowerCase();
-            if (pCat !== cn && pCat.indexOf(cn) === -1 && cn.indexOf(pCat) === -1) return false;
-            
-            var pSub = String(p.sub_category || p.subcategory || '').toLowerCase();
-            var pFab = String(p.fabric || '').toLowerCase();
-            var pName = String(p.name || p.title || '').toLowerCase();
-            var pDesc = String(p.description || '').toLowerCase();
-            var pAll = pSub + ' ' + pFab + ' ' + pName + ' ' + pDesc;
-
-            if (pSub && (pSub === subVal || pSub.indexOf(subVal) !== -1 || subVal.indexOf(pSub) !== -1)) return true;
-            if (pFab && (pFab === subVal || pFab.indexOf(subVal) !== -1 || subVal.indexOf(pFab) !== -1)) return true;
+            var pCat = String(p.category || p.category_name || '').toLowerCase().trim();
+            if (pCat !== cn) return false;
+            var pSub = String(p.sub_category || p.subcategory || '').toLowerCase().trim();
+            if (pSub && pSub === subVal) return true;
+            var pAll = (pSub + ' ' + String(p.fabric || '') + ' ' + String(p.name || p.title || '')).toLowerCase();
             return keywords.some(function(kw){ return pAll.indexOf(kw.toLowerCase()) !== -1; });
         });
-
         if (hit && hit.image) return hit.image;
 
-        // 2. Fallback to first product in this category
         var catHit = (window.allProducts || []).find(function(p) {
             if (!p || !p.has_photo || !p.image || p.image === DT_NO_IMAGE) return false;
-            var pCat = String(p.category || p.category_name || '').toLowerCase();
-            return (pCat === cn || pCat.indexOf(cn) !== -1 || cn.indexOf(pCat) !== -1);
+            return String(p.category || p.category_name || '').toLowerCase().trim() === cn;
         });
-
-        if (catHit && catHit.image) return catHit.image;
-        return '';
+        return catHit && catHit.image ? catHit.image : '';
     }
 
-    /* ── Build Master Sub-Category Dictionary ── */
     var subCategoryData = {
         'All': [
             { label: 'All Items', icon: '', gradient: 'gradient-1', type: 'all', val: 'All' }
         ]
     };
 
-    var uniqueCatMap = {};
+    function syncShopHeaderAndFilterCategoryUi(availCats) {
+        var st = window.masterFilterState || { category: 'All' };
+        var curCatLower = String(st.category || 'All').toLowerCase().trim();
 
-    // 1. Populate 'All' with main categories
-    catSource.forEach(function (c) {
-        var cName = (typeof c === 'string') ? c.trim() : String((c && (c.name || c.title)) || '').trim();
-        if (!cName || cName.toLowerCase() === 'all' || uniqueCatMap[cName.toLowerCase()]) { return; }
-        uniqueCatMap[cName.toLowerCase()] = true;
-        var cImg = (typeof c === 'string') ? catCircleImage({ name: cName }) : catCircleImage(c);
-        subCategoryData['All'].push({ label: cName, img: cImg, type: 'category', val: cName });
-    });
-
-    // 2. Populate subcategories for each category
-    Object.keys(uniqueCatMap).forEach(function (catKey) {
-        var cName = catKey.charAt(0).toUpperCase() + catKey.slice(1);
-        var origCat = (catSource.find(function(c){
-            var n = (typeof c === 'string') ? c : (c.name || c.title || '');
-            return n.toLowerCase() === catKey;
-        }) || {});
-        var displayName = (typeof origCat === 'string') ? origCat : (origCat.name || origCat.title || cName);
-        var cImg = catCircleImage(origCat);
-
-        // 1st circle: All Categories (Return to all categories)
-        // 2nd circle: All <Category> (View all items in this category)
-        var list = [
-            { label: 'All Categories', icon: '', gradient: 'gradient-1', type: 'all', val: 'All' },
-            { label: 'All ' + displayName, img: cImg, icon: '', type: 'cat_all', val: displayName }
-        ];
-
-        // Gather curated + live DB subcategories
-        var baseSlug = catKey.replace(/s$/, '');
-        var curatedSubs = defaultSubCategoryMap[baseSlug] || defaultSubCategoryMap[catKey] || [];
-        var addedMap = {};
-
-        curatedSubs.forEach(function(s) {
-            addedMap[s.val.toLowerCase()] = true;
-            var sImg = getSubcategoryImage(displayName, s);
-            list.push({ label: s.label, val: s.val, img: sImg, type: 'subcategory', keywords: s.keywords });
-        });
-
-        // Add any distinct sub_category or fabric from live products in this category
-        (window.allProducts || []).forEach(function(p) {
-            if (!p) return;
-            var pCat = String(p.category || p.category_name || '').toLowerCase();
-            if (pCat !== catKey && pCat.indexOf(catKey) === -1 && catKey.indexOf(pCat) === -1) return;
-
-            var pSub = String(p.sub_category || p.subcategory || '').trim();
-            if (pSub && !addedMap[pSub.toLowerCase()]) {
-                addedMap[pSub.toLowerCase()] = true;
-                list.push({ label: pSub, val: pSub, img: (p.has_photo ? p.image : ''), type: 'subcategory', keywords: [pSub.toLowerCase()] });
+        // 1. Desktop Sidebar Category Chips (#sec-category .sf-chips)
+        var sfCatWrap = document.querySelector('#sec-category .sf-chips');
+        if (sfCatWrap) {
+            var sfHtml = '<button type="button" class="sf-chip' + (curCatLower === 'all' ? ' active' : '') + '" data-sf-type="category" data-sf-val="All" aria-pressed="' + (curCatLower === 'all' ? 'true' : 'false') + '">All Collections</button>';
+            availCats.forEach(function(c) {
+                var isAct = curCatLower === c.name.toLowerCase();
+                var safeName = dtEsc(c.name);
+                sfHtml += '<button type="button" class="sf-chip' + (isAct ? ' active' : '') + '" data-sf-type="category" data-sf-val="' + safeName + '" aria-pressed="' + (isAct ? 'true' : 'false') + '">' + safeName + '</button>';
+            });
+            sfCatWrap.innerHTML = sfHtml;
+            if (!sfCatWrap.dataset.liveCatBound) {
+                sfCatWrap.dataset.liveCatBound = '1';
+                sfCatWrap.addEventListener('click', function(ev) {
+                    var chip = ev.target.closest('.sf-chip[data-sf-type="category"]');
+                    if (!chip) return;
+                    var val = chip.dataset.sfVal || 'All';
+                    window.filterByBanner(val);
+                });
             }
-
-            var pFab = String(p.fabric || '').trim();
-            if (pFab && !addedMap[pFab.toLowerCase()]) {
-                addedMap[pFab.toLowerCase()] = true;
-                list.push({ label: pFab, val: pFab, img: (p.has_photo ? p.image : ''), type: 'fabric', keywords: [pFab.toLowerCase()] });
-            }
-        });
-
-        subCategoryData[displayName] = list;
-        subCategoryData[displayName.toLowerCase()] = list;
-        if (displayName.slice(-1) === 's') {
-            subCategoryData[displayName.slice(0, -1)] = list;
-            subCategoryData[displayName.slice(0, -1).toLowerCase()] = list;
-        } else {
-            subCategoryData[displayName + 's'] = list;
-            subCategoryData[(displayName + 's').toLowerCase()] = list;
         }
-    });
+
+        // 2. Attached Header Category Bar (#mainCatSliderTrack)
+        var hdrTrack = document.getElementById('mainCatSliderTrack');
+        if (hdrTrack) {
+            var reelsBtn = hdrTrack.querySelector('.subnav-reels-btn');
+            var allBtnHtml = '<button type="button" class="subnav-item main-cat-tab' + (curCatLower === 'all' ? ' active' : '') + '" data-cat="All"' + (curCatLower === 'all' ? ' aria-current="page"' : '') + '><svg class="subnav-icon" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg><span>All Categories</span></button>';
+            var catTabsHtml = availCats.map(function(c) {
+                var isAct = curCatLower === c.name.toLowerCase();
+                var safeName = dtEsc(c.name);
+                return '<button type="button" class="subnav-item main-cat-tab' + (isAct ? ' active' : '') + '" data-cat="' + safeName + '"' + (isAct ? ' aria-current="page"' : '') + '>' + safeName + '</button>';
+            }).join('');
+            hdrTrack.innerHTML = allBtnHtml + catTabsHtml;
+            if (reelsBtn) hdrTrack.appendChild(reelsBtn);
+            if (!hdrTrack.dataset.liveTabBound) {
+                hdrTrack.dataset.liveTabBound = '1';
+                hdrTrack.addEventListener('click', function(ev) {
+                    var tab = ev.target.closest('.main-cat-tab');
+                    if (!tab) return;
+                    var cat = tab.dataset.cat || 'All';
+                    tab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                    window.filterByBanner(cat);
+                });
+            }
+        }
+
+        // 3. Mobile Filter Modal Category Chips (#mf-panel-category .mf-chips)
+        var mfCatPanel = document.querySelector('#mf-panel-category .mf-chips') || document.getElementById('mf-panel-category');
+        var mfContainer = mfCatPanel && mfCatPanel.classList.contains('mf-chips') ? mfCatPanel : (mfCatPanel ? mfCatPanel.querySelector('.mf-chips') : null);
+        if (mfContainer) {
+            var mfHtml = '<button type="button" class="mf-chip' + (curCatLower === 'all' ? ' active' : '') + '" data-mf-type="category" data-mf-val="All" aria-pressed="' + (curCatLower === 'all' ? 'true' : 'false') + '">All Collections</button>';
+            availCats.forEach(function(c) {
+                var isAct = curCatLower === c.name.toLowerCase();
+                var safeName = dtEsc(c.name);
+                mfHtml += '<button type="button" class="mf-chip' + (isAct ? ' active' : '') + '" data-mf-type="category" data-mf-val="' + safeName + '" aria-pressed="' + (isAct ? 'true' : 'false') + '">' + safeName + '</button>';
+            });
+            mfContainer.innerHTML = mfHtml;
+            if (!mfContainer.dataset.liveMfBound) {
+                mfContainer.dataset.liveMfBound = '1';
+                mfContainer.addEventListener('click', function(ev) {
+                    var chip = ev.target.closest('.mf-chip[data-mf-type="category"]');
+                    if (!chip) return;
+                    var val = chip.dataset.mfVal || 'All';
+                    window.filterByBanner(val);
+                });
+            }
+        }
+    }
+
+    window.rebuildShopTaxonomyFromLiveData = function() {
+        subCategoryData = {
+            'All': [
+                { label: 'All Items', icon: '', gradient: 'gradient-1', type: 'all', val: 'All' }
+            ]
+        };
+
+        var activeProds = (Array.isArray(window.allProducts) ? window.allProducts : []).filter(function(p) {
+            if (!p) return false;
+            var status = String(p.status || 'active').toLowerCase();
+            var stock = p.stock_qty !== undefined && p.stock_qty !== null ? Number(p.stock_qty) : 1;
+            return status !== 'draft' && status !== 'out_of_stock' && stock > 0;
+        });
+
+        var prodCountByCat = {};
+        var prodSubsByCat = {};
+        activeProds.forEach(function(p) {
+            var cn = String(p.category || p.category_name || '').trim();
+            if (!cn) return;
+            var cKey = cn.toLowerCase();
+            prodCountByCat[cKey] = (prodCountByCat[cKey] || 0) + 1;
+            var subName = String(p.sub_category || p.subcategory || '').trim();
+            if (subName) {
+                if (!prodSubsByCat[cKey]) prodSubsByCat[cKey] = {};
+                var sKey = subName.toLowerCase();
+                if (!prodSubsByCat[cKey][sKey]) {
+                    prodSubsByCat[cKey][sKey] = { name: subName, count: 0, image: (p.has_photo ? p.image : '') };
+                }
+                prodSubsByCat[cKey][sKey].count += 1;
+                if (!prodSubsByCat[cKey][sKey].image && p.has_photo && p.image) prodSubsByCat[cKey][sKey].image = p.image;
+            }
+        });
+
+        var globalSubs = Array.isArray(window.allSubCategories) ? window.allSubCategories : [];
+        var rawCats = (Array.isArray(window.allAvailableCategories) && window.allAvailableCategories.length > 0)
+            ? window.allAvailableCategories
+            : (Array.isArray(window.allCategories) && window.allCategories.length > 0 ? window.allCategories : []);
+
+        var availCats = [];
+        var uniqueCatMap = {};
+
+        rawCats.forEach(function(c) {
+            var cName = (typeof c === 'string') ? c.trim() : String((c && (c.name || c.title)) || '').trim();
+            if (!cName || cName.toLowerCase() === 'all') return;
+            var cKey = cName.toLowerCase();
+            if (uniqueCatMap[cKey]) return;
+            var liveCount = (typeof c === 'object' && c.live_product_count !== undefined && c.live_product_count !== null)
+                ? Number(c.live_product_count)
+                : (activeProds.length > 0 ? (prodCountByCat[cKey] || 0) : Number((c && c.products_count) || 0));
+            if (liveCount <= 0) return;
+            uniqueCatMap[cKey] = true;
+            var cImg = (typeof c === 'string') ? catCircleImage({ name: cName }) : catCircleImage(c);
+            availCats.push({
+                name: cName,
+                image: cImg,
+                count: liveCount,
+                subcategories: Array.isArray(c && c.subcategories) ? c.subcategories : []
+            });
+        });
+
+        activeProds.forEach(function(p) {
+            var cName = String(p.category || p.category_name || '').trim();
+            if (!cName) return;
+            var cKey = cName.toLowerCase();
+            if (uniqueCatMap[cKey]) return;
+            uniqueCatMap[cKey] = true;
+            var cImg = catCircleImage({ name: cName, image: (p.has_photo ? p.image : '') });
+            availCats.push({
+                name: cName,
+                image: cImg,
+                count: prodCountByCat[cKey] || 1,
+                subcategories: []
+            });
+        });
+
+        catSource = availCats;
+
+        availCats.forEach(function(c) {
+            var displayName = c.name;
+            var catKey = displayName.toLowerCase();
+            var cImg = c.image || catCircleImage(c);
+
+            subCategoryData['All'].push({ label: displayName, img: cImg, type: 'category', val: displayName });
+
+            var list = [
+                { label: 'All Categories', icon: '', gradient: 'gradient-1', type: 'all', val: 'All' },
+                { label: 'All ' + displayName, img: cImg, icon: '', type: 'cat_all', val: displayName }
+            ];
+
+            var addedMap = {};
+            var pushRealSub = function(sObj) {
+                if (!sObj || !sObj.name) return;
+                var sName = String(sObj.name).trim();
+                if (!sName) return;
+                var sKey = sName.toLowerCase();
+                var sCount = (sObj.live_product_count !== undefined && sObj.live_product_count !== null)
+                    ? Number(sObj.live_product_count)
+                    : Number(sObj.count || (prodSubsByCat[catKey] && prodSubsByCat[catKey][sKey] ? prodSubsByCat[catKey][sKey].count : 0));
+                if (sCount <= 0 || addedMap[sKey]) return;
+                addedMap[sKey] = true;
+                var sImg = (sObj.image && sObj.image !== DT_NO_IMAGE) ? sObj.image : getSubcategoryImage(displayName, { val: sName });
+                list.push({ label: sName, val: sName, img: sImg, type: 'subcategory', keywords: [sKey] });
+            };
+
+            c.subcategories.forEach(pushRealSub);
+            globalSubs.forEach(function(gs) {
+                if (!gs) return;
+                if (String(gs.category_name || '').trim().toLowerCase() === catKey) pushRealSub(gs);
+            });
+            if (prodSubsByCat[catKey]) {
+                Object.keys(prodSubsByCat[catKey]).forEach(function(sk) {
+                    pushRealSub(prodSubsByCat[catKey][sk]);
+                });
+            }
+
+            subCategoryData[displayName] = list;
+            subCategoryData[catKey] = list;
+            if (displayName.slice(-1) === 's') {
+                subCategoryData[displayName.slice(0, -1)] = list;
+                subCategoryData[displayName.slice(0, -1).toLowerCase()] = list;
+            } else {
+                subCategoryData[displayName + 's'] = list;
+                subCategoryData[(displayName + 's').toLowerCase()] = list;
+            }
+        });
+
+        syncShopHeaderAndFilterCategoryUi(availCats);
+    };
 
     function dtEsc(s) {
         return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
             .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
+
+    window.rebuildShopTaxonomyFromLiveData();
 
     /* ── Render Round Sub-Categories Slider with Auto-Conversion ── */
     window.renderSubCategories = function(mainCat) {
@@ -459,7 +536,9 @@
 
         cardElems.forEach(function(card) {
             var cardCat = (card.dataset.category || '').toLowerCase().trim();
-            var catMatch = (targetCat === 'all' || targetCat === 'new arrivals' || cardCat === targetCat || cardCat.indexOf(targetCat) !== -1 || targetCat.indexOf(cardCat) !== -1);
+            var normCardCat = cardCat.replace(/s$/i, '');
+            var normTargetCat = targetCat.replace(/s$/i, '');
+            var catMatch = (targetCat === 'all' || targetCat === 'new arrivals' || cardCat === targetCat || (normCardCat && normCardCat === normTargetCat));
             
             var price = parseInt(card.dataset.price) || 0;
             var priceMatch = (price >= st.minPrice && price <= st.maxPrice);
@@ -488,22 +567,13 @@
 
             var subcatMatch = true;
             if (st.subcategories && st.subcategories.length > 0) {
-                var cardSub = (card.dataset.subcategory || '').toLowerCase();
-                var cardFab = (card.dataset.fabric || '').toLowerCase();
-                var cardName = (card.querySelector('.card-name') ? card.querySelector('.card-name').textContent : '').toLowerCase();
-                var cardAria = (card.getAttribute('aria-label') || '').toLowerCase();
-                var cardAllText = cardName + ' ' + cardAria + ' ' + cardSub + ' ' + cardFab;
-
+                var cardSub = (card.dataset.subcategory || '').toLowerCase().trim();
+                var cardFab = (card.dataset.fabric || '').toLowerCase().trim();
                 subcatMatch = st.subcategories.some(function(subVal) {
                     var sVal = String(subVal || '').toLowerCase().trim();
                     if (!sVal) return true;
-                    if (cardSub && (cardSub === sVal || cardSub.indexOf(sVal) !== -1 || sVal.indexOf(cardSub) !== -1)) return true;
-                    if (cardFab && (cardFab === sVal || cardFab.indexOf(sVal) !== -1 || sVal.indexOf(cardFab) !== -1)) return true;
-                    
-                    var tokens = sVal.split(/[\s,\-+&]+/).filter(function(k){ return k.length > 2 && ['and', 'pure', 'sets', 'wear'].indexOf(k) === -1; });
-                    return tokens.some(function(t) {
-                        return cardAllText.indexOf(t) !== -1;
-                    });
+                    if (cardSub) return cardSub === sVal || cardSub.indexOf(sVal) !== -1 || sVal.indexOf(cardSub) !== -1;
+                    return cardFab === sVal;
                 });
             }
 
@@ -764,6 +834,7 @@
 
     /* Main Category Tabs click */
     document.querySelectorAll('.main-cat-tab').forEach(function(tab) {
+        if (tab.closest('#mainCatSliderTrack')) return;
         tab.addEventListener('click', function() {
             document.querySelectorAll('.main-cat-tab').forEach(function(t){ t.classList.remove('active'); t.removeAttribute('aria-current'); });
             tab.classList.add('active'); tab.setAttribute('aria-current', 'page');
@@ -790,6 +861,7 @@
 
     /* Desktop Sidebar Chip clicks */
     document.querySelectorAll('.sf-chip').forEach(function(chip) {
+        if (chip.closest('#sec-category .sf-chips')) return;
         chip.addEventListener('click', function() {
             var type = chip.dataset.sfType;
             var val  = chip.dataset.sfVal;
@@ -1124,6 +1196,53 @@
 
     window.renderSubCategories(initialCategory);
     window.applyMasterFilters();
+
+    /* Live SQL Category & Sub-Category Non-Refresh Sync */
+    (function initShopSqlLiveTaxonomySync() {
+        var lastTaxSig = '';
+        function computeTaxSig(cats, subs) {
+            return JSON.stringify((cats || []).map(function(c) {
+                return [c.name, c.live_product_count || 0, (c.subcategories || []).map(function(s) { return [s.name, s.live_product_count || 0]; })];
+            })) + '|' + JSON.stringify((subs || []).map(function(s) { return [s.category_name, s.name, s.live_product_count || 0]; }));
+        }
+        lastTaxSig = computeTaxSig(window.allAvailableCategories || window.allCategories, window.allSubCategories);
+
+        async function refreshShopCategoriesLive() {
+            try {
+                var res = await fetch('/api/categories.php', { cache: 'no-store', credentials: 'same-origin' });
+                if (!res.ok) return;
+                var data = await res.json();
+                if (!data || !data.success) return;
+                var nextCats = Array.isArray(data.categories) ? data.categories : [];
+                var nextAvail = Array.isArray(data.available_categories) ? data.available_categories : [];
+                var nextSubs = Array.isArray(data.available_subcategories) ? data.available_subcategories : [];
+                var sig = computeTaxSig(nextAvail.length ? nextAvail : nextCats, nextSubs);
+                if (sig !== lastTaxSig) {
+                    lastTaxSig = sig;
+                    window.allCategories = nextCats;
+                    window.allAvailableCategories = nextAvail;
+                    window.allSubCategories = nextSubs;
+                    if (typeof window.rebuildShopTaxonomyFromLiveData === 'function') {
+                        window.rebuildShopTaxonomyFromLiveData();
+                    }
+                    var curCat = (window.masterFilterState && window.masterFilterState.category) || 'All';
+                    window.renderSubCategories(curCat);
+                    window.applyMasterFilters();
+                }
+            } catch (e) {}
+        }
+
+        setInterval(refreshShopCategoriesLive, 15000);
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) refreshShopCategoriesLive();
+        });
+        if (typeof BroadcastChannel !== 'undefined') {
+            try {
+                var ch = new BroadcastChannel('dt_catalog_live_sync');
+                ch.onmessage = function() { refreshShopCategoriesLive(); };
+            } catch (e) {}
+        }
+    })();
 
     // If navigated with category/subcategory/search parameter, smooth scroll to storefront
     if ((initialCategory && initialCategory !== 'All') || window.initialSubCategory || window.initialSearchQuery) {

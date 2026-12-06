@@ -161,14 +161,16 @@
             }
         }
 
-        var mainTabsTrack = document.querySelector('.main-cat-tabs');
+        var mainTabsTrack = document.getElementById('mainCatSliderTrack') || document.querySelector('.main-cat-tabs');
         if (mainTabsTrack) {
-            var tabsHtml = '<button class="main-cat-tab' + (st.category === 'All' ? ' active' : '') + '" role="tab" aria-selected="' + (st.category === 'All' ? 'true' : 'false') + '" data-cat="All">All Collections</button>';
+            var reelsBtn = mainTabsTrack.querySelector('.subnav-reels-btn');
+            var tabsHtml = '<button type="button" class="subnav-item main-cat-tab' + (st.category === 'All' ? ' active' : '') + '" data-cat="All"' + (st.category === 'All' ? ' aria-current="page"' : '') + '>All Collections</button>';
             availCats.forEach(function(c) {
                 var active = (st.category === c.name);
-                tabsHtml += '<button class="main-cat-tab' + (active ? ' active' : '') + '" role="tab" aria-selected="' + (active ? 'true' : 'false') + '" data-cat="' + String(c.name).replace(/"/g, '&quot;') + '">' + String(c.name) + '</button>';
+                tabsHtml += '<button type="button" class="subnav-item main-cat-tab' + (active ? ' active' : '') + '" data-cat="' + String(c.name).replace(/"/g, '&quot;') + '"' + (active ? ' aria-current="page"' : '') + '>' + String(c.name) + '</button>';
             });
             mainTabsTrack.innerHTML = tabsHtml;
+            if (reelsBtn) mainTabsTrack.appendChild(reelsBtn);
             if (!mainTabsTrack.dataset.liveTabBound) {
                 mainTabsTrack.dataset.liveTabBound = '1';
                 mainTabsTrack.addEventListener('click', function(ev) {
