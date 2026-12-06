@@ -193,6 +193,39 @@
                 });
             }
         }
+
+        var mfContainer = document.querySelector('#mf-panel-category .mf-options') || document.querySelector('#mf-panel-category .mf-chips');
+        if (mfContainer) {
+            var mfHtml = '<button type="button" class="mf-chip' + (st.category === 'All' ? ' active' : '') + '" data-mf-type="category" data-mf-val="All" aria-pressed="' + (st.category === 'All' ? 'true' : 'false') + '">All Collections</button>';
+            availCats.forEach(function(c) {
+                var active = (st.category === c.name);
+                mfHtml += '<button type="button" class="mf-chip' + (active ? ' active' : '') + '" data-mf-type="category" data-mf-val="' + String(c.name).replace(/"/g, '&quot;') + '" aria-pressed="' + (active ? 'true' : 'false') + '">' + String(c.name) + '</button>';
+            });
+            mfContainer.innerHTML = mfHtml;
+            if (!mfContainer.dataset.liveMfBound) {
+                mfContainer.dataset.liveMfBound = '1';
+                mfContainer.addEventListener('click', function(ev) {
+                    var chip = ev.target.closest('.mf-chip[data-mf-type="category"]');
+                    if (!chip) return;
+                    var val = chip.dataset.mfVal || 'All';
+                    window.masterFilterState.category = val;
+                    window.masterFilterState.subcategory = '';
+                    window.masterFilterState.fabrics = [];
+                    window.renderSubCategories(val);
+                    window.applyMasterFilters();
+                    if (typeof window.syncMobileFilterUI === 'function') window.syncMobileFilterUI();
+                });
+            }
+        }
+
+        if (!window._dtHomeAvailCatsHooked && document.readyState === 'loading') {
+            window._dtHomeAvailCatsHooked = true;
+            document.addEventListener('DOMContentLoaded', function() {
+                if (typeof window.rebuildShopTaxonomyFromLiveData === 'function') {
+                    window.rebuildShopTaxonomyFromLiveData();
+                }
+            });
+        }
     }
 
     window.rebuildShopTaxonomyFromLiveData = function() {

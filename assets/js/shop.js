@@ -218,9 +218,8 @@
             }
         }
 
-        // 3. Mobile Filter Modal Category Chips (#mf-panel-category .mf-chips)
-        var mfCatPanel = document.querySelector('#mf-panel-category .mf-chips') || document.getElementById('mf-panel-category');
-        var mfContainer = mfCatPanel && mfCatPanel.classList.contains('mf-chips') ? mfCatPanel : (mfCatPanel ? mfCatPanel.querySelector('.mf-chips') : null);
+        // 3. Mobile Filter Modal Category Chips (#mf-panel-category .mf-options / .mf-chips)
+        var mfContainer = document.querySelector('#mf-panel-category .mf-options') || document.querySelector('#mf-panel-category .mf-chips');
         if (mfContainer) {
             var mfHtml = '<button type="button" class="mf-chip' + (curCatLower === 'all' ? ' active' : '') + '" data-mf-type="category" data-mf-val="All" aria-pressed="' + (curCatLower === 'all' ? 'true' : 'false') + '">All Collections</button>';
             availCats.forEach(function(c) {
@@ -376,6 +375,11 @@
     }
 
     window.rebuildShopTaxonomyFromLiveData();
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function() {
+            syncShopHeaderAndFilterCategoryUi(catSource);
+        });
+    }
 
     /* ── Render Round Sub-Categories Slider with Auto-Conversion ── */
     window.renderSubCategories = function(mainCat) {
@@ -1224,6 +1228,11 @@
                     window.allSubCategories = nextSubs;
                     if (typeof window.rebuildShopTaxonomyFromLiveData === 'function') {
                         window.rebuildShopTaxonomyFromLiveData();
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function() {
+            syncShopHeaderAndFilterCategoryUi(catSource);
+        });
+    }
                     }
                     var curCat = (window.masterFilterState && window.masterFilterState.category) || 'All';
                     window.renderSubCategories(curCat);
