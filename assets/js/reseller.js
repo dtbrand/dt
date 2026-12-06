@@ -2983,6 +2983,9 @@ window.animateTargetGauge = animateTargetGauge;
 
         /* ── Dynamic Warehouse & Secondary Delivery Address Controllers ── */
         window.openAddAddressModal = function() {
+            if (window.DT_B2B && typeof window.DT_B2B.populateIndianStatesDropdowns === 'function') {
+                window.DT_B2B.populateIndianStatesDropdowns();
+            }
             var title = document.getElementById('wsUserAddrModalTitle');
             if (title) title.textContent = 'Add Delivery Address';
             var idEl = document.getElementById('wsUserAddrId');
@@ -2990,21 +2993,25 @@ window.animateTargetGauge = animateTargetGauge;
             var typeEl = document.getElementById('wsUserAddrType');
             if (typeEl) typeEl.value = 'shipping';
             var recEl = document.getElementById('wsUserAddrRecipient');
-            if (recEl) recEl.value = '';
+            if (recEl) recEl.value = (window.b2bUser && window.b2bUser.name) ? window.b2bUser.name : '';
             var phEl = document.getElementById('wsUserAddrPhone');
-            if (phEl) phEl.value = '';
+            if (phEl) phEl.value = (window.b2bUser && window.b2bUser.phone) ? String(window.b2bUser.phone).replace(/[^0-9]/g, '').slice(-10) : '';
             var l1El = document.getElementById('wsUserAddrLine1');
             if (l1El) l1El.value = '';
             var l2El = document.getElementById('wsUserAddrLine2');
             if (l2El) l2El.value = '';
             var cEl = document.getElementById('wsUserAddrCity');
-            if (cEl) cEl.value = 'Surat';
+            if (cEl) cEl.value = (window.b2bUser && window.b2bUser.city) ? window.b2bUser.city : 'Surat';
             var sEl = document.getElementById('wsUserAddrState');
-            if (sEl) sEl.value = 'Gujarat';
+            if (window.DT_B2B && typeof window.DT_B2B.selectStateOption === 'function') {
+                window.DT_B2B.selectStateOption(sEl, (window.b2bUser && window.b2bUser.state) ? window.b2bUser.state : 'Gujarat');
+            } else if (sEl) {
+                sEl.value = 'Gujarat';
+            }
             var pEl = document.getElementById('wsUserAddrPincode');
-            if (pEl) pEl.value = '395002';
+            if (pEl) pEl.value = (window.b2bUser && window.b2bUser.pincode) ? window.b2bUser.pincode : '';
             var defEl = document.getElementById('wsUserAddrIsDefault');
-            if (defEl) defEl.checked = false;
+            if (defEl) defEl.checked = !Array.isArray(window.b2bAddresses) || window.b2bAddresses.length === 0;
 
             if (typeof showModal === 'function') {
                 showModal('wsUserAddressModal');
@@ -3013,18 +3020,25 @@ window.animateTargetGauge = animateTargetGauge;
             }
         };
 
-        window.openEditUserAddressModal = function(card) {
+        window.openEditUserAddressModal = function(cardOrId) {
+            var card = (window.DT_B2B && typeof window.DT_B2B.findSavedAddressById === 'function')
+                ? window.DT_B2B.findSavedAddressById(cardOrId)
+                : cardOrId;
             if (!card) return;
+            if (window.DT_B2B && typeof window.DT_B2B.populateIndianStatesDropdowns === 'function') {
+                window.DT_B2B.populateIndianStatesDropdowns();
+            }
             var title = document.getElementById('wsUserAddrModalTitle');
             if (title) title.textContent = 'Edit Delivery Address';
             var idEl = document.getElementById('wsUserAddrId');
             if (idEl) idEl.value = card.id || '';
             var typeEl = document.getElementById('wsUserAddrType');
-            if (typeEl) typeEl.value = card.type || (card.is_warehouse ? 'warehouse' : 'shipping');
+            var resolvedType = String(card.address_type || card.type || (card.is_warehouse ? 'warehouse' : 'shipping')).toLowerCase();
+            if (typeEl) typeEl.value = (resolvedType === 'warehouse') ? 'warehouse' : 'shipping';
             var recEl = document.getElementById('wsUserAddrRecipient');
             if (recEl) recEl.value = card.recipient_name || card.name || card.company_name || '';
             var phEl = document.getElementById('wsUserAddrPhone');
-            if (phEl) phEl.value = card.phone || '';
+            if (phEl) phEl.value = String(card.phone || '').replace(/[^0-9]/g, '').slice(-10);
             var l1El = document.getElementById('wsUserAddrLine1');
             if (l1El) l1El.value = card.address_line1 || card.address || '';
             var l2El = document.getElementById('wsUserAddrLine2');
@@ -3032,11 +3046,15 @@ window.animateTargetGauge = animateTargetGauge;
             var cEl = document.getElementById('wsUserAddrCity');
             if (cEl) cEl.value = card.city || 'Surat';
             var sEl = document.getElementById('wsUserAddrState');
-            if (sEl) sEl.value = card.state || 'Gujarat';
+            if (window.DT_B2B && typeof window.DT_B2B.selectStateOption === 'function') {
+                window.DT_B2B.selectStateOption(sEl, card.state || 'Gujarat');
+            } else if (sEl) {
+                sEl.value = card.state || 'Gujarat';
+            }
             var pEl = document.getElementById('wsUserAddrPincode');
             if (pEl) pEl.value = card.pincode || '';
             var defEl = document.getElementById('wsUserAddrIsDefault');
-            if (defEl) defEl.checked = !!(card.is_default_shipping || card.is_default);
+            if (defEl) defEl.checked = !!(Number(card.is_default_shipping || 0) === 1 || Number(card.is_default || 0) === 1 || card.is_default === true);
 
             if (typeof showModal === 'function') {
                 showModal('wsUserAddressModal');
@@ -3110,10 +3128,13 @@ window.animateTargetGauge = animateTargetGauge;
                     btn.innerHTML = oldHtml || '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#111827" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg> <span>Save Address</span>';
                 }
                 if (res && res.success) {
+                    if (Array.isArray(res.addresses) && window.DT_B2B && typeof window.DT_B2B.applySavedAddressesState === 'function') {
+                        window.DT_B2B.applySavedAddressesState(res.addresses);
+                    }
                     window.closeUserAddressModal();
                     (window.showWsToast || showWsToast)(res.message || 'Address saved to database successfully!', 'success');
                     if (window.DT_B2B && typeof window.DT_B2B.refreshDashboardLive === 'function') {
-                        window.DT_B2B.refreshDashboardLive('reseller');
+                        window.DT_B2B.refreshDashboardLive('reseller', { quiet: true });
                     }
                 } else {
                     (window.showWsToast || showWsToast)((res && (res.message || res.error)) || 'Could not save address.', 'error');
@@ -3147,9 +3168,12 @@ window.animateTargetGauge = animateTargetGauge;
             .then(function(r) { return r.json(); })
             .then(function(res) {
                 if (res && res.success) {
+                    if (Array.isArray(res.addresses) && window.DT_B2B && typeof window.DT_B2B.applySavedAddressesState === 'function') {
+                        window.DT_B2B.applySavedAddressesState(res.addresses);
+                    }
                     (window.showWsToast || showWsToast)(res.message || 'Default shipping destination updated successfully!', 'success');
                     if (window.DT_B2B && typeof window.DT_B2B.refreshDashboardLive === 'function') {
-                        window.DT_B2B.refreshDashboardLive('reseller');
+                        window.DT_B2B.refreshDashboardLive('reseller', { quiet: true });
                     }
                 } else {
                     (window.showWsToast || showWsToast)((res && res.message) ? res.message : 'Failed to update default shipping.', 'error');
@@ -3178,9 +3202,12 @@ window.animateTargetGauge = animateTargetGauge;
                 .then(function(r) { return r.json(); })
                 .then(function(res) {
                     if (res && res.success) {
+                        if (Array.isArray(res.addresses) && window.DT_B2B && typeof window.DT_B2B.applySavedAddressesState === 'function') {
+                            window.DT_B2B.applySavedAddressesState(res.addresses);
+                        }
                         (window.showWsToast || showWsToast)(res.message || 'Address removed from Address Book.', 'success');
                         if (window.DT_B2B && typeof window.DT_B2B.refreshDashboardLive === 'function') {
-                            window.DT_B2B.refreshDashboardLive('reseller');
+                            window.DT_B2B.refreshDashboardLive('reseller', { quiet: true });
                         }
                     } else {
                         (window.showWsToast || showWsToast)((res && res.message) ? res.message : 'Could not delete address.', 'error');

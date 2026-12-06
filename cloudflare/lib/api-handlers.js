@@ -5677,7 +5677,10 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
         const addrType = rawType === 'billing' ? 'billing' : rawType === 'warehouse' ? 'warehouse' : 'shipping';
         const editId = Number(body.id || body.address_id || 0);
         if (!addrLine1 || !city || !pincode) {
-            return jsonResponse({ success: false, error: 'Address line, city, and PIN code are required.' }, 400);
+            return jsonResponse({ success: false, message: 'Address line, city, and PIN code are required.', error: 'Address line, city, and PIN code are required.' }, 400);
+        }
+        if (!/^[0-9]{6}$/.test(pincode)) {
+            return jsonResponse({ success: false, message: 'Please enter a valid 6-digit PIN code.', error: 'Please enter a valid 6-digit PIN code.' }, 400);
         }
         const gstin = String(body.gstin || '').trim().toUpperCase();
         const compName = String(body.company_name || '').trim();
@@ -5690,7 +5693,14 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
                 .catch(() => {});
         }
         const cntRow = await env.DB.prepare('SELECT COUNT(*) AS c FROM addresses WHERE customer_id = ?').bind(userId).first();
-        const makeDef = Number(body.is_default) === 1 || body.is_default === true || Number(cntRow?.c || 0) === 0 ? 1 : 0;
+        const makeDef =
+            Number(body.is_default) === 1 ||
+            body.is_default === true ||
+            Number(body.is_default_shipping) === 1 ||
+            body.is_default_shipping === true ||
+            Number(cntRow?.c || 0) === 0
+                ? 1
+                : 0;
         if (makeDef === 1 && addrType !== 'billing') {
             await env.DB.prepare("UPDATE addresses SET is_default = 0 WHERE customer_id = ? AND address_type != 'billing'").bind(userId).run();
         }
@@ -5738,6 +5748,19 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
             }
         }
         await env.DB.prepare('DELETE FROM addresses WHERE id = ? AND customer_id = ?').bind(addressId, userId).run();
+        if (String(row.address_type || '').toLowerCase() !== 'billing') {
+            const defCheck = await env.DB.prepare("SELECT id FROM addresses WHERE customer_id = ? AND address_type != 'billing' AND is_default = 1 LIMIT 1")
+                .bind(userId)
+                .first();
+            if (!defCheck) {
+                await env.DB.prepare(
+                    "UPDATE addresses SET is_default = 1 WHERE id = (SELECT id FROM addresses WHERE customer_id = ? AND address_type != 'billing' ORDER BY id DESC LIMIT 1)"
+                )
+                    .bind(userId)
+                    .run()
+                    .catch(() => {});
+            }
+        }
         const listRes = await env.DB.prepare('SELECT * FROM addresses WHERE customer_id = ? ORDER BY is_default DESC, id DESC').bind(userId).all();
         return jsonResponse({ success: true, addresses: listRes.results || [], message: 'Address removed from Address Book.' });
     }

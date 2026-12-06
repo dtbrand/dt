@@ -79,54 +79,171 @@
             '<tbody>' + rows + '</tbody></table>';
     }
 
+    var INDIAN_STATES_OPTS = [
+        ['Andhra Pradesh', 'Andhra Pradesh (37)'],
+        ['Arunachal Pradesh', 'Arunachal Pradesh (12)'],
+        ['Assam', 'Assam (18)'],
+        ['Bihar', 'Bihar (10)'],
+        ['Chandigarh', 'Chandigarh (04)'],
+        ['Chhattisgarh', 'Chhattisgarh (22)'],
+        ['Dadra & Nagar Haveli', 'Dadra & Nagar Haveli (26)'],
+        ['Delhi', 'Delhi (07)'],
+        ['Goa', 'Goa (30)'],
+        ['Gujarat', 'Gujarat (24)'],
+        ['Haryana', 'Haryana (06)'],
+        ['Himachal Pradesh', 'Himachal Pradesh (02)'],
+        ['Jammu & Kashmir', 'Jammu & Kashmir (01)'],
+        ['Jharkhand', 'Jharkhand (20)'],
+        ['Karnataka', 'Karnataka (29)'],
+        ['Kerala', 'Kerala (32)'],
+        ['Ladakh', 'Ladakh (38)'],
+        ['Lakshadweep', 'Lakshadweep (31)'],
+        ['Madhya Pradesh', 'Madhya Pradesh (23)'],
+        ['Maharashtra', 'Maharashtra (27)'],
+        ['Manipur', 'Manipur (14)'],
+        ['Meghalaya', 'Meghalaya (17)'],
+        ['Mizoram', 'Mizoram (15)'],
+        ['Nagaland', 'Nagaland (13)'],
+        ['Odisha', 'Odisha (21)'],
+        ['Puducherry', 'Puducherry (34)'],
+        ['Punjab', 'Punjab (03)'],
+        ['Rajasthan', 'Rajasthan (08)'],
+        ['Sikkim', 'Sikkim (11)'],
+        ['Tamil Nadu', 'Tamil Nadu (33)'],
+        ['Telangana', 'Telangana (36)'],
+        ['Tripura', 'Tripura (16)'],
+        ['Uttar Pradesh', 'Uttar Pradesh (09)'],
+        ['Uttarakhand', 'Uttarakhand (05)'],
+        ['West Bengal', 'West Bengal (19)'],
+        ['Andaman & Nicobar', 'Andaman & Nicobar (35)']
+    ];
+
+    function populateIndianStatesDropdowns() {
+        ['wsUserAddrState', 'wsMainEditState', 'wsStateSelect', 'wsShipStateSelect'].forEach(function (selId) {
+            var sel = document.getElementById(selId);
+            if (!sel || sel.dataset.dtStatesPopulated === '1') return;
+            var prev = sel.value || 'Gujarat';
+            sel.innerHTML = INDIAN_STATES_OPTS.map(function (st) {
+                return '<option value="' + esc(st[0]) + '">' + esc(st[1]) + '</option>';
+            }).join('');
+            sel.dataset.dtStatesPopulated = '1';
+            selectStateOption(sel, prev);
+        });
+    }
+
+    function selectStateOption(sel, rawState) {
+        if (!sel) return;
+        populateIndianStatesDropdowns();
+        var target = String(rawState || 'Gujarat').trim();
+        var lower = target.toLowerCase();
+        var opts = Array.from(sel.options || []);
+        var exact = opts.find(function (o) {
+            return o.value.toLowerCase() === lower || o.textContent.toLowerCase().indexOf(lower) === 0;
+        });
+        if (exact) {
+            sel.value = exact.value;
+            return;
+        }
+        if (target) {
+            var opt = document.createElement('option');
+            opt.value = target;
+            opt.textContent = target;
+            sel.appendChild(opt);
+            sel.value = target;
+        }
+    }
+
+    function findSavedAddressById(idOrObj) {
+        if (idOrObj && typeof idOrObj === 'object') return idOrObj;
+        var targetId = Number(idOrObj || 0);
+        var list = Array.isArray(window.b2bAddresses) ? window.b2bAddresses : [];
+        return list.find(function (a) { return Number(a.id || 0) === targetId; }) || null;
+    }
+
+    function applySavedAddressesState(addresses) {
+        if (!Array.isArray(addresses)) return;
+        window.b2bAddresses = addresses.slice();
+        window.DT_SAVED_ADDRESSES = window.b2bAddresses;
+        var defBill = addresses.find(function (a) { return String(a.address_type || '').toLowerCase() === 'billing'; }) || addresses[0];
+        if (defBill && window.b2bUser) {
+            if (defBill.address_line1) { window.b2bUser.address = defBill.address_line1; window.b2bUser.address_line1 = defBill.address_line1; }
+            if (defBill.city) window.b2bUser.city = defBill.city;
+            if (defBill.state) window.b2bUser.state = defBill.state;
+            if (defBill.pincode) window.b2bUser.pincode = defBill.pincode;
+            if (defBill.recipient_name) { window.b2bUser.companyName = defBill.recipient_name; window.b2bUser.company_name = defBill.recipient_name; }
+        }
+        renderSavedAddressesGrid(window.b2bAddresses, window.b2bUser);
+    }
+
     function renderSavedAddressesGrid(addresses, user) {
+        populateIndianStatesDropdowns();
+        user = user || window.b2bUser || {};
+        var countBadge = document.getElementById('wsAddressCountBadge');
+        var list = Array.isArray(addresses) ? addresses : [];
+        if (countBadge) countBadge.textContent = String(list.length);
+
         var grid = document.getElementById('wsUserAddressListContainer');
         if (!grid || !Array.isArray(addresses)) return;
-        user = user || window.b2bUser || {};
-        if (addresses.length === 0) {
+        if (list.length === 0) {
             grid.innerHTML =
-                '<div style="grid-column:1/-1;padding:24px;text-align:center;background:#FAF8F4;border:1.5px dashed #D4AF37;border-radius:12px;color:#64748B;">' +
+                '<div style="grid-column:1/-1;padding:24px 16px;text-align:center;background:#FAF8F4;border:1.5px dashed #D4AF37;border-radius:12px;color:#64748B;">' +
                 '<div style="font-weight:800;color:#111827;font-size:0.92rem;margin-bottom:4px;">No Saved Delivery Addresses Yet</div>' +
-                '<div style="font-size:0.78rem;">Click <strong>+ Add Delivery Address</strong> above to save a warehouse or storefront destination.</div>' +
+                '<div style="font-size:0.78rem;margin-bottom:12px;">Add a storefront, godown, or transport hub for quick dispatch selection.</div>' +
+                '<button type="button" class="dt-btn-gold" onclick="openAddAddressModal()" style="padding:7px 14px;border-radius:8px;font-size:0.78rem;font-weight:800;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">' +
+                    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>' +
+                    '<span>Add Delivery Address</span>' +
+                '</button>' +
                 '</div>';
             return;
         }
         var gstin = user.gstin || user.gst_number || '';
+        var nonBillingCount = list.filter(function (a) {
+            return String(a.address_type || 'shipping').toLowerCase() !== 'billing';
+        }).length;
         var hasBilling = false;
-        grid.innerHTML = addresses.map(function (addr) {
+        var editIcon = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>';
+        var checkIcon = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+        var trashIcon = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6M14 11v6"></path></svg>';
+        var phoneIcon = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>';
+
+        grid.innerHTML = list.map(function (addr) {
             var aId = Number(addr.id || 0);
             var aType = String(addr.address_type || 'shipping').toLowerCase();
             var aDef = Number(addr.is_default || 0) === 1;
-            var isBill = !hasBilling && (aType === 'billing' || (aDef && (aType === 'work' || !aType)));
+            var isBill = !hasBilling && (aType === 'billing' || (aDef && aType === 'work'));
             if (isBill) hasBilling = true;
             var recip = addr.recipient_name || user.companyName || user.name || 'Authorized Buyer';
             var l1 = addr.address_line1 || '';
+            var l2 = String(addr.address_line2 || '').trim();
             var city = addr.city || 'Surat';
             var state = addr.state || 'Gujarat';
             var pin = addr.pincode || '395002';
-            var phone = addr.phone || user.phone || '';
-            var labelText = isBill ? 'Official Invoicing & GST Billing' : (addr.label || 'Delivery Warehouse');
+            var phone = String(addr.phone || user.phone || '').trim();
+            var labelText = isBill
+                ? 'Official Invoicing & GST Billing'
+                : (aType === 'warehouse' ? 'Warehouse / Transport Hub' : 'Delivery Destination');
             var badgeBg = isBill ? '#FAF5E8' : (aDef ? '#DCFCE7' : '#F8FAFC');
             var badgeClr = isBill ? '#8A681F' : (aDef ? '#15803D' : '#475569');
             var badgeBorder = isBill ? '#D4AF37' : (aDef ? '#86EFAC' : '#CBD5E1');
-            var gstSuffix = (isBill && gstin) ? ' (GSTIN: <strong>' + esc(gstin) + '</strong>)' : '';
+            var gstSuffix = (isBill && gstin) ? ' <span style="display:inline-block;margin-left:4px;color:#8A681F;">(GSTIN: <strong>' + esc(gstin) + '</strong>)</span>' : '';
 
             var buttons = isBill
-                ? '<button type="button" class="dt-btn-pale" onclick="openEditMainAddressModal(' + aId + ')" style="font-size:0.72rem;padding:4px 10px;font-weight:700;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg><span>Edit</span></button>'
-                : '<button type="button" class="dt-btn-pale" onclick="openEditUserAddressModal(' + esc(JSON.stringify(addr)) + ')" style="font-size:0.72rem;padding:4px 10px;font-weight:700;border-radius:6px;cursor:pointer;">Edit</button>' +
-                  (!aDef ? '<button type="button" onclick="setUserDefaultShipping(' + aId + ')" class="dt-btn-pale" style="font-size:0.70rem;padding:4px 8px;font-weight:800;color:#15803D;border-color:#86EFAC;background:#F0FDF4;border-radius:6px;cursor:pointer;">Set Default Shipping</button>' : '') +
-                  '<button type="button" onclick="deleteUserAddress(' + aId + ')" style="font-size:0.70rem;padding:4px 8px;font-weight:700;color:#DC2626;border:1px solid #FECACA;background:#FEF2F2;border-radius:6px;cursor:pointer;">Delete</button>';
+                ? '<button type="button" class="dt-btn-pale ws-addr-action-btn" onclick="openEditMainAddressModal(' + aId + ')" style="font-size:0.72rem;padding:4px 10px;font-weight:700;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">' + editIcon + '<span>Edit</span></button>'
+                : '<button type="button" class="dt-btn-pale ws-addr-action-btn" onclick="openEditUserAddressModal(' + aId + ')" style="font-size:0.72rem;padding:4px 10px;font-weight:700;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">' + editIcon + '<span>Edit</span></button>' +
+                  (!aDef ? '<button type="button" onclick="setUserDefaultShipping(' + aId + ')" class="dt-btn-pale ws-addr-action-btn" style="font-size:0.70rem;padding:4px 9px;font-weight:800;color:#15803D;border-color:#86EFAC;background:#F0FDF4;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">' + checkIcon + '<span>Set Default</span></button>' : '') +
+                  (nonBillingCount > 1 ? '<button type="button" onclick="deleteUserAddress(' + aId + ')" class="ws-addr-action-btn" style="font-size:0.70rem;padding:4px 9px;font-weight:700;color:#DC2626;border:1px solid #FECACA;background:#FEF2F2;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">' + trashIcon + '<span>Delete</span></button>' : '');
 
             return '<div id="wsUserAddrCard-' + aId + '" style="background:#FFFFFF;border:1.5px solid ' + (isBill || aDef ? '#D4AF37' : '#EAE5D9') + ';border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,0.03);display:flex;flex-direction:column;justify-content:space-between;">' +
                 '<div>' +
                     '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">' +
-                        '<span style="font-size:0.65rem;font-weight:800;background:' + badgeBg + ';color:' + badgeClr + ';border:1px solid ' + badgeBorder + ';padding:2px 8px;border-radius:6px;text-transform:uppercase;">' + esc(labelText) + (aDef && !isBill ? ' • DEFAULT' : '') + '</span>' +
+                        '<span style="font-size:0.66rem;font-weight:800;background:' + badgeBg + ';color:' + badgeClr + ';border:1px solid ' + badgeBorder + ';padding:3px 9px;border-radius:6px;text-transform:uppercase;">' + esc(labelText) + (aDef && !isBill ? ' • DEFAULT' : '') + '</span>' +
                         '<div style="display:flex;gap:6px;flex-wrap:wrap;">' + buttons + '</div>' +
                     '</div>' +
                     '<div style="font-weight:800;font-size:0.95rem;color:#111827;margin-bottom:4px;"' + (isBill ? ' id="addrPreviewBillingComp"' : '') + '>' + esc(recip) + '</div>' +
-                    '<div style="font-size:0.78rem;color:#475569;line-height:1.45;"' + (isBill ? ' id="addrPreviewBillingFull"' : '') + '>' + esc(l1) + '<br>' + esc(city) + ', ' + esc(state) + ' - ' + esc(pin) + gstSuffix + '</div>' +
+                    '<div style="font-size:0.79rem;color:#334155;line-height:1.5;"' + (isBill ? ' id="addrPreviewBillingFull"' : '') + '>' + esc(l1) + '<br>' + esc(city) + ', ' + esc(state) + ' - ' + esc(pin) + gstSuffix + '</div>' +
+                    (l2 ? '<div style="font-size:0.72rem;color:#8A681F;font-weight:600;margin-top:4px;">Transporter / Note: ' + esc(l2) + '</div>' : '') +
                 '</div>' +
-                '<div style="font-size:0.72rem;color:#64748B;margin-top:10px;padding-top:8px;border-top:1px dashed #EAE5D9;"' + (isBill ? ' id="addrPreviewBillingAttn"' : '') + '>Attn: ' + esc(recip) + (phone ? ' (' + esc(phone) + ')' : '') + '</div>' +
+                '<div style="font-size:0.74rem;color:#64748B;margin-top:10px;padding-top:8px;border-top:1px dashed #EAE5D9;display:flex;align-items:center;gap:5px;"' + (isBill ? ' id="addrPreviewBillingAttn"' : '') + '>' + phoneIcon + '<span>Attn: ' + esc(recip) + (phone ? ' (' + esc(phone) + ')' : '') + '</span></div>' +
             '</div>';
         }).join('');
     }
@@ -559,6 +676,28 @@
                 badgeEl.innerHTML = shieldSvg + '<span>Non-GST Trader Mode</span>';
             }
         }
+
+        var addrGstBadge = document.querySelector('#tabPaneAddress .ws-card-header .ws-status-badge');
+        if (addrGstBadge) {
+            var starSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="2" style="vertical-align:-1px;margin-right:3px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>';
+            var isAddrGstVer = Number(user.gst_verified || 0) === 1 || String(user.kyc_status || '').toLowerCase() === 'verified';
+            if (gstVal && isAddrGstVer) {
+                addrGstBadge.style.background = '#DCFCE7';
+                addrGstBadge.style.color = '#15803D';
+                addrGstBadge.style.border = '1px solid #86EFAC';
+                addrGstBadge.innerHTML = starSvg + '<span>GST Verified Dispatch</span>';
+            } else if (gstVal) {
+                addrGstBadge.style.background = '#FEF3C7';
+                addrGstBadge.style.color = '#92400E';
+                addrGstBadge.style.border = '1px solid #FCD34D';
+                addrGstBadge.innerHTML = starSvg + '<span>GSTIN Billing Linked</span>';
+            } else {
+                addrGstBadge.style.background = '#FAF5E8';
+                addrGstBadge.style.color = '#8A681F';
+                addrGstBadge.style.border = '1px solid #D4AF37';
+                addrGstBadge.innerHTML = starSvg + '<span>Verified Dispatch Hubs</span>';
+            }
+        }
     }
 
     function detectChannel() {
@@ -671,7 +810,10 @@
         var u = data.user || {};
         var tier = String(u.tier || '');
         var userSig = [u.name || '', u.phone || '', u.email || '', u.business_name || '', u.gstin || '', u.kyc_status || '', u.city || '', u.state || ''].join(':');
-        var addrCount = Array.isArray(data.addresses) ? data.addresses.length : 0;
+        var addrs = Array.isArray(data.addresses) ? data.addresses : [];
+        var addrSig = addrs.map(function (a) {
+            return [a.id || 0, a.address_type || '', a.recipient_name || '', a.phone || '', a.address_line1 || '', a.city || '', a.state || '', a.pincode || '', a.is_default || 0].join(':');
+        }).join('|');
         var cats = Array.isArray(data.available_categories) ? data.available_categories : (Array.isArray(data.categories) ? data.categories : []);
         var catSig = cats.map(function (c) {
             return [c.id || '', c.name || '', c.live_product_count || c.count || 0, (c.available_subcategories || c.subcategories || []).length].join(':');
@@ -681,7 +823,7 @@
             return [p.id, p.category_id || '', p.category || p.category_name || '', p.subcategory || '', p.price || p.wholesale_price || 0, p.stock_qty || 0].join(':');
         }).join('|');
         var alertSig = [ords.length, ordSig, tcks.length, tckSig, wBal, tier].join('||');
-        var fullSig = [alertSig, userSig, addrCount, cats.length, catSig, prods.length, prodSig].join('||');
+        var fullSig = [alertSig, userSig, addrs.length, addrSig, cats.length, catSig, prods.length, prodSig].join('||');
         return { alertSig: alertSig, fullSig: fullSig };
     }
 
@@ -2112,6 +2254,10 @@
         syncSupportOrderDropdown: syncSupportOrderDropdown,
         syncPartnerProfileAndTaxDom: syncPartnerProfileAndTaxDom,
         validateGstinValue: validateGstinValue,
+        populateIndianStatesDropdowns: populateIndianStatesDropdowns,
+        selectStateOption: selectStateOption,
+        findSavedAddressById: findSavedAddressById,
+        applySavedAddressesState: applySavedAddressesState,
         detectChannel: detectChannel
     };
 })();

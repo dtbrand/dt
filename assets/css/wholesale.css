@@ -6159,4 +6159,40 @@ padding-bottom: 4px !important;
     #tabPaneGst .ws-gst-selector-grid {
         grid-template-columns: 1fr !important;
     }
+    #tabPaneAddress .ws-card-header > div {
+        width: 100%;
+        justify-content: space-between;
+    }
+    #wsUserAddressListContainer {
+        grid-template-columns: 1fr !important;
+    }
+    #wsUserAddressModal .ws-modal-box,
+    #wsEditMainAddressModal .ws-modal-box {
+        width: 95vw !important;
+        max-width: 95vw !important;
+        max-height: 92vh !important;
+    }
+    #wsUserAddressModal .ws-form-grid,
+    #wsEditMainAddressModal .ws-form-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+#wsUserAddressListContainer {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)) !important;
+    gap: 14px !important;
+}
+.ws-addr-action-btn {
+    min-height: 30px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.ws-addr-action-btn:hover {
+    transform: translateY(-1px);
+}
+@media (min-width: 560px) {
+    #wsUserAddressModal .ws-form-grid,
+    #wsEditMainAddressModal .ws-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px 16px !important;
+    }
 }
