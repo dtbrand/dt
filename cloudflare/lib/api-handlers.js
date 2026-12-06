@@ -359,16 +359,26 @@ async function handleProducts(request, url, env, session, path) {
             const mrp = Number(body.mrp || Math.round(retail * 1.3));
             const wholesale = Number(body.wholesale_price || Math.round(retail * 0.45));
             const reseller = Number(body.reseller_price || Math.round(retail * 0.65));
+            const catName = String(body.category_name || body.category || 'Kanjivaram Silk').trim();
+            let catId = Number(body.category_id || 0);
+            if (!catId && catName) {
+                const catRow = await env.DB.prepare('SELECT id FROM categories WHERE LOWER(TRIM(name)) = LOWER(TRIM(?)) LIMIT 1')
+                    .bind(catName)
+                    .first();
+                if (catRow) catId = Number(catRow.id);
+            }
+            const subCatName = String(body.subcategory || body.sub_category || '').trim();
             const res = await env.DB.prepare(
-                `INSERT INTO products (sku, title, slug, category_id, category_name, fabric, mrp, retail_price, wholesale_price, reseller_price, stock_qty, primary_image, gallery_json, badge, status, description)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+                `INSERT INTO products (sku, title, slug, category_id, category_name, subcategory, fabric, mrp, retail_price, wholesale_price, reseller_price, stock_qty, primary_image, gallery_json, badge, status, description)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
             )
                 .bind(
                     sku,
                     title,
                     slug,
-                    Number(body.category_id || 1),
-                    String(body.category_name || body.category || 'Kanjivaram Silk'),
+                    catId || 1,
+                    catName,
+                    subCatName,
                     String(body.fabric || 'Pure Silk'),
                     mrp,
                     retail,
@@ -398,13 +408,29 @@ async function handleProducts(request, url, env, session, path) {
                         : 0
                     : Number(cur.is_featured || 0);
             const nextSku = String(body.sku || cur.sku).trim();
+            const nextCatName = String(body.category_name || body.category || cur.category_name || '').trim();
+            let nextCatId = Number(body.category_id || cur.category_id || 0);
+            if (nextCatName) {
+                const catRow = await env.DB.prepare('SELECT id FROM categories WHERE LOWER(TRIM(name)) = LOWER(TRIM(?)) LIMIT 1')
+                    .bind(nextCatName)
+                    .first();
+                if (catRow) nextCatId = Number(catRow.id);
+            }
+            const nextSubCat =
+                body.subcategory !== undefined
+                    ? String(body.subcategory || '').trim()
+                    : body.sub_category !== undefined
+                      ? String(body.sub_category || '').trim()
+                      : String(cur.subcategory || '');
             await env.DB.prepare(
-                `UPDATE products SET title = ?, sku = ?, category_name = ?, fabric = ?, brand = ?, mrp = ?, retail_price = ?, wholesale_price = ?, reseller_price = ?, stock_qty = ?, status = ?, primary_image = ?, description = ?, is_featured = ? WHERE id = ?`
+                `UPDATE products SET title = ?, sku = ?, category_id = ?, category_name = ?, subcategory = ?, fabric = ?, brand = ?, mrp = ?, retail_price = ?, wholesale_price = ?, reseller_price = ?, stock_qty = ?, status = ?, primary_image = ?, description = ?, is_featured = ? WHERE id = ?`
             )
                 .bind(
                     String(body.title || body.name || cur.title),
                     nextSku,
-                    String(body.category_name || body.category || cur.category_name),
+                    nextCatId || 1,
+                    nextCatName,
+                    nextSubCat,
                     String(body.fabric || cur.fabric),
                     String(body.brand ?? cur.brand ?? "DT Brand's"),
                     Number(body.mrp ?? cur.mrp),
