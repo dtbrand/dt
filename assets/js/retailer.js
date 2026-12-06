@@ -1686,6 +1686,7 @@
 
         window.handleCreateTicket = function(e) {
             e.preventDefault();
+            var form = document.getElementById('wsTicketForm');
             var orderId = document.getElementById('ticketOrderId').value;
             var category = document.getElementById('ticketCategory').value;
             var message = document.getElementById('ticketMessage').value.trim();
@@ -1695,6 +1696,13 @@
                 return;
             }
 
+            var submitBtn = form ? form.querySelector('button[type="submit"]') : null;
+            var prevBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span>Submitting Ticket...</span>';
+            }
+
             if (window.DT_B2B && typeof window.DT_B2B.submitTicket === 'function') {
                 window.DT_B2B.submitTicket('retailer', {
                     order_id: orderId,
@@ -1702,16 +1710,23 @@
                     message: message
                 }, {
                     onSuccess: function(res) {
+                        if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = prevBtnHtml; }
                         if (Array.isArray(res.tickets)) activeTicketsList = res.tickets.slice();
                         renderTicketsView();
-                        var form = document.getElementById('wsTicketForm');
                         if (form) form.reset();
+                        if (window.DT_B2B && typeof window.DT_B2B.syncSupportOrderDropdown === 'function') {
+                            window.DT_B2B.syncSupportOrderDropdown(window.b2bOrders);
+                        }
                         window.showWsToast(res.message || 'Support ticket created!', 'success');
                     },
                     onError: function(errMsg) {
+                        if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = prevBtnHtml; }
                         window.showWsToast(errMsg || 'Could not create support ticket.', 'error');
                     }
                 });
+            } else if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = prevBtnHtml;
             }
         };
 

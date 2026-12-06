@@ -1695,7 +1695,12 @@
             color: var(--ws-text-main);
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            justify-content: flex-start;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        #gstStateDetectTag {
+            margin-left: auto;
         }
         .ws-label .req { color: var(--ws-danger); }
         .ws-input, .ws-select, .ws-textarea {
@@ -9073,5 +9078,54 @@ svg.ws-smart-input-icon,
         max-width: 360px !important;
         min-width: 0 !important;
     }
+}
+@media (min-width: 769px) {
+    .ws-toast-container,
+    .toast-container {
+        left: auto !important;
+        right: 24px !important;
+        bottom: 20px !important;
+        transform: none !important;
+        align-items: flex-end !important;
+        max-width: 380px !important;
+    }
+}
+#tabPaneSupport .ws-select,
+#tabPaneSupport .ws-textarea,
+#tabPaneDetails .ws-input,
+#tabPaneGst .ws-input,
+#tabPaneAddress .ws-input,
+#tabPaneAddress .ws-select,
+#tabPaneAddress .ws-textarea {
+    color: #111827;
+    font-weight: 500;
+}
+#wsTicketForm .ws-btn-primary,
+#wsDetailsForm .ws-btn-primary,
+#wsGstForm .ws-btn-primary,
+#wsAddressForm .ws-btn-primary {
+    background: linear-gradient(135deg, #B8860B 0%, #D4AF37 50%, #E6CA65 100%) !important;
+    border: 1px solid #8A681F !important;
+    color: #111827 !important;
+    font-weight: 800 !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 2px 8px rgba(184,134,11,0.35) !important;
+}
+#wsTicketForm .ws-btn-primary svg,
+#wsDetailsForm .ws-btn-primary svg,
+#wsGstForm .ws-btn-primary svg,
+#wsAddressForm .ws-btn-primary svg {
+    stroke: #111827 !important;
+}
+#wsTicketForm .ws-btn-primary:hover,
+#wsDetailsForm .ws-btn-primary:hover,
+#wsGstForm .ws-btn-primary:hover,
+#wsAddressForm .ws-btn-primary:hover {
+    background: linear-gradient(135deg, #C59312 0%, #DFC04E 50%, #F0D77B 100%) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 4px 14px rgba(184,134,11,0.48) !important;
+}
+#wsTicketForm .ws-btn-primary:disabled {
+    opacity: 0.72;
+    cursor: wait;
+    transform: none !important;
 }
 

@@ -383,6 +383,7 @@
         renderSavedAddressesGrid(window.b2bAddresses, user);
         syncOrderAndTrackingFilterCounts(orders);
         syncReportCategoryPills(orders, 'all');
+        syncSupportOrderDropdown(orders);
         updateNotificationBellState(orders, window.b2bTickets);
         if (typeof window.dtInitPersonalLinkWidget === 'function') {
             window.dtInitPersonalLinkWidget(false);
@@ -473,10 +474,12 @@
     var liveSyncTimer = null;
     var liveSyncInFlight = false;
     var lastDataSignature = '';
+    var lastAlertSignature = '';
+    var hasServerBaseline = false;
     var lastSyncedLabel = '';
 
-    function computeStateSignature(data) {
-        if (!data) return '';
+    function computeStateParts(data) {
+        if (!data) return { alertSig: '', fullSig: '' };
         var ords = Array.isArray(data.orders) ? data.orders : [];
         var ordSig = ords.map(function (o) {
             var evLen = Array.isArray(o.shipment_events) ? o.shipment_events.length : 0;
@@ -503,7 +506,13 @@
         var prodSig = prods.map(function (p) {
             return [p.id, p.category_id || '', p.category || p.category_name || '', p.subcategory || '', p.price || p.wholesale_price || 0, p.stock_qty || 0].join(':');
         }).join('|');
-        return [ords.length, ordSig, tcks.length, tckSig, wBal, tier, cats.length, catSig, prods.length, prodSig].join('||');
+        var alertSig = [ords.length, ordSig, tcks.length, tckSig, wBal, tier].join('||');
+        var fullSig = [alertSig, cats.length, catSig, prods.length, prodSig].join('||');
+        return { alertSig: alertSig, fullSig: fullSig };
+    }
+
+    function computeStateSignature(data) {
+        return computeStateParts(data).fullSig;
     }
 
     function renderTrackingView(orders, opts) {
@@ -747,12 +756,16 @@
     function startLiveSync(channel) {
         channel = channel || detectChannel();
         if (liveSyncTimer) return;
-        lastDataSignature = computeStateSignature({
+        var seedParts = computeStateParts({
             orders: window.b2bOrders,
             tickets: window.b2bTickets,
             wallet: window.b2bWallet,
-            user: window.b2bUser
+            user: window.b2bUser,
+            available_categories: window.allAvailableCategories || window.allCategories,
+            products: window.allProducts
         });
+        if (!lastDataSignature) lastDataSignature = seedParts.fullSig;
+        if (!lastAlertSignature) lastAlertSignature = seedParts.alertSig;
         var runCheck = function (quiet) {
             if (liveSyncInFlight || document.visibilityState === 'hidden') return;
             liveSyncInFlight = true;
@@ -767,7 +780,30 @@
         window.addEventListener('focus', function () { runCheck(true); });
     }
 
+    function syncSupportOrderDropdown(orders) {
+        var sel = document.getElementById('ticketOrderId');
+        if (!sel) return;
+        var list = Array.isArray(orders) ? orders : (Array.isArray(window.b2bOrders) ? window.b2bOrders : []);
+        var prevVal = sel.value || 'General Inquiry';
+        var optsHtml = '<option value="General Inquiry">General / Custom Catalog Inquiry</option>';
+        list.forEach(function (o) {
+            if (!o) return;
+            var ordNo = String(o.order_number || o.id || '').trim();
+            if (!ordNo) return;
+            var pname = String(o.productName || o.product_title || 'Order').trim();
+            var qty = Number(o.qty || o.items_count || 1);
+            var amt = Math.round(Number(o.total_amount != null ? o.total_amount : (o.total || 0)));
+            var label = ordNo + ' — ' + pname + ' (' + qty + ' Pcs' + (amt > 0 ? ', ₹' + amt.toLocaleString('en-IN') : '') + ')';
+            optsHtml += '<option value="' + esc(ordNo) + '">' + esc(label) + '</option>';
+        });
+        sel.innerHTML = optsHtml;
+        if (prevVal && Array.from(sel.options).some(function (op) { return op.value === prevVal; })) {
+            sel.value = prevVal;
+        }
+    }
+
     function renderTickets(tickets, channel) {
+        syncSupportOrderDropdown(window.b2bOrders);
         var list = document.getElementById('wsTicketList');
         if (!list) return;
         tickets = Array.isArray(tickets) ? tickets : [];
@@ -779,15 +815,26 @@
                 '</div>';
             return;
         }
+        var waIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>';
+        var replyIcon = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>';
         list.innerHTML = tickets.map(function (t) {
             var isResolved = String(t.status || '').toLowerCase() === 'resolved';
             var statusColor = isResolved ? '#15803D' : '#D97706';
             var statusBg = isResolved ? 'rgba(21,128,61,0.08)' : 'rgba(217,119,6,0.08)';
             var statusBorder = isResolved ? 'rgba(21,128,61,0.25)' : 'rgba(217,119,6,0.25)';
             var labelCh = channel === 'retailer' ? 'Retailer' : (channel === 'reseller' ? 'Reseller' : 'Wholesale');
+            var replyText = String(t.admin_reply || '').trim();
+            var replyHtml = replyText
+                ? '<div class="ws-ticket-reply" style="margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(21,128,61,0.06);border:1px solid rgba(21,128,61,0.22);font-size:0.76rem;color:#14532D;line-height:1.45;">' +
+                      '<div style="font-weight:800;font-size:0.70rem;text-transform:uppercase;letter-spacing:0.04em;color:#15803D;margin-bottom:2px;display:flex;align-items:center;gap:5px;">' +
+                          replyIcon + '<span>DT Concierge Reply</span>' +
+                      '</div>' +
+                      '<div>' + esc(replyText) + '</div>' +
+                  '</div>'
+                : '';
             return '<div class="ws-ticket-card">' +
-                '<div class="ws-ticket-head">' +
-                    '<div style="display:flex;align-items:center;gap:6px;">' +
+                '<div class="ws-ticket-head" style="flex-wrap:wrap;gap:6px;">' +
+                    '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
                         '<strong class="ws-order-id-cell" style="font-size:0.86rem;">Ticket #' + esc(t.id) + '</strong>' +
                         '<span style="font-size:0.70rem;color:var(--ws-text-muted);">• Ref: <strong>' + esc(t.orderId || 'General') + '</strong></span>' +
                     '</div>' +
@@ -797,10 +844,11 @@
                 '</div>' +
                 '<div style="font-size:0.82rem;font-weight:700;color:var(--ws-text-main);margin:4px 0 2px;">' + esc(t.category) + '</div>' +
                 '<p style="font-size:0.78rem;color:var(--ws-text-sub);margin:0;line-height:1.4;background:#FAF8F4;padding:8px 10px;border-radius:6px;border:1px solid var(--ws-border);">"' + esc(t.message) + '"</p>' +
-                '<div style="font-size:0.72rem;color:var(--ws-text-muted);margin-top:8px;display:flex;justify-content:space-between;align-items:center;">' +
-                    '<span>' + esc(t.date || t.created_at || 'Recent') + '</span>' +
+                replyHtml +
+                '<div style="font-size:0.72rem;color:var(--ws-text-muted);margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">' +
+                    '<span>' + esc(formatReadableDate(t.date || t.created_at || '') || t.date || t.created_at || 'Recent') + '</span>' +
                     '<a href="https://api.whatsapp.com/send?phone=917046363528&text=' + encodeURIComponent('Hi, following up on ' + labelCh + ' Ticket #' + (t.id || '')) + '" target="_blank" rel="noopener noreferrer" style="color:#15803D;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">' +
-                        '<span>WhatsApp Followup</span>' +
+                        waIcon + '<span>WhatsApp Followup</span>' +
                     '</a>' +
                 '</div>' +
             '</div>';
@@ -821,11 +869,12 @@
             headers: getHeaders(),
             body: JSON.stringify(payload)
         })
-        .then(function (r) { return r.json(); })
+        .then(function (r) { return r.json().catch(function () { return null; }); })
         .then(function (res) {
             if (res && res.success) {
                 var list = Array.isArray(res.tickets) ? res.tickets : null;
                 if (list) window.b2bTickets = list;
+                syncSupportOrderDropdown(window.b2bOrders);
                 if (callbacks && typeof callbacks.onSuccess === 'function') callbacks.onSuccess(res);
             } else {
                 if (callbacks && typeof callbacks.onError === 'function') {
@@ -1268,14 +1317,19 @@
         .then(function (r) { return r.json(); })
         .then(function (res) {
             if (!res || !res.success) return res;
-            var nextSig = computeStateSignature(res);
+            var sigParts = computeStateParts(res);
+            var nextSig = sigParts.fullSig;
+            var nextAlertSig = sigParts.alertSig;
             lastSyncedLabel = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
-            if (opts.quiet && lastDataSignature && nextSig === lastDataSignature) {
+            if (hasServerBaseline && opts.quiet && lastDataSignature && nextSig === lastDataSignature) {
                 return res;
             }
-            var hadPriorSig = Boolean(lastDataSignature);
-            var changed = hadPriorSig && nextSig !== lastDataSignature;
+            var hadPriorBaseline = hasServerBaseline;
+            var changed = hadPriorBaseline && Boolean(lastDataSignature) && nextSig !== lastDataSignature;
+            var changedAlert = hadPriorBaseline && Boolean(lastAlertSignature) && nextAlertSig !== lastAlertSignature;
             lastDataSignature = nextSig;
+            lastAlertSignature = nextAlertSig;
+            hasServerBaseline = true;
 
             if (Array.isArray(res.orders)) window.b2bOrders = res.orders;
             if (res.user) {
@@ -1341,8 +1395,8 @@
             if (typeof window.applyUnifiedCatalogFilterEngine === 'function') {
                 try { window.applyUnifiedCatalogFilterEngine(false); } catch (e) {}
             }
-            if (changed && opts.quiet && typeof window.showWsToast === 'function') {
-                window.showWsToast('Live SQL update synced with latest catalog, orders & tracking data.', 'success');
+            if (changedAlert && opts.quiet && typeof window.showWsToast === 'function') {
+                window.showWsToast('Live order, tracking & support update synced from SQL.', 'success');
             }
             try {
                 window.dispatchEvent(new CustomEvent('dt:dashboard:refreshed', { detail: { channel: channel, data: res, changed: changed } }));
@@ -1881,6 +1935,7 @@
         renderMainCategoriesModal: renderMainCategoriesModal,
         renderSubCategoriesModal: renderSubCategoriesModal,
         openCategoryModal: openCategoryModal,
-        matchProductWithFilters: matchProductWithFilters
+        matchProductWithFilters: matchProductWithFilters,
+        syncSupportOrderDropdown: syncSupportOrderDropdown
     };
 })();
