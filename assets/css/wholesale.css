@@ -383,6 +383,23 @@
             z-index: 900;
             height: 100%;
         }
+        @media (min-width: 1025px) {
+            .ws-sidebar {
+                position: sticky;
+                top: 64px;
+                height: calc(100vh - 64px);
+                max-height: calc(100vh - 64px);
+                align-self: flex-start;
+            }
+            body.ws-sidebar-collapsed .ws-sidebar {
+                width: 0;
+                min-width: 0;
+                border-right: none;
+                overflow: hidden;
+                opacity: 0;
+                pointer-events: none;
+            }
+        }
         .ws-sidebar-brand-box {
             padding: 8px 14px;
             height: 48px;
@@ -546,6 +563,7 @@ display: flex;
         /* ── Main Content Area ── */
         .ws-main-content {
             flex: 1;
+            min-width: 0;
             padding: clamp(16px, 2.5vw, 28px);
             overflow-y: auto;
             max-width: 1440px;

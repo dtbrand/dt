@@ -267,8 +267,13 @@ window.animateTargetGauge = animateTargetGauge;
         /* ── Tab Navigation Controller ── */
         
 
-        /* ── Mobile Sidebar Drawer ── */
+        /* ── Responsive Sidebar Drawer / Desktop Toggle ── */
         function toggleSidebar(force) {
+            if (window.innerWidth > 1024) {
+                if (typeof force === 'boolean') return;
+                document.body.classList.toggle('ws-sidebar-collapsed');
+                return;
+            }
             var sidebar = document.getElementById('wsSidebar');
             var backdrop = document.getElementById('wsSidebarBackdrop');
             if (!sidebar || !backdrop) return;

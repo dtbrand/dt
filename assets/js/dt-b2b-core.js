@@ -783,18 +783,22 @@
         var prods = Array.isArray(window.allProducts) ? window.allProducts : [];
         if (prods.length === 0) return;
         var validIds = new Set(prods.map(function (p) { return Number(p.id); }));
-        var containers = ['wsTrendingSliderTrack', 'wsPriceSliderTrack'];
+        var containers = ['wsTrendingSliderTrack', 'wsForYouSliderTrack'];
         var needsRebuild = false;
         containers.forEach(function (cid) {
             var el = document.getElementById(cid);
             if (!el) return;
-            var cards = el.querySelectorAll('.product-card[data-id]');
+            var cards = el.querySelectorAll('.product-card[data-product-id], .product-card[data-id]');
             if (cards.length === 0) {
                 needsRebuild = true;
                 return;
             }
+            if (cards.length !== prods.length) {
+                needsRebuild = true;
+                return;
+            }
             for (var i = 0; i < cards.length; i++) {
-                var idAttr = Number(cards[i].getAttribute('data-id') || 0);
+                var idAttr = Number(cards[i].getAttribute('data-product-id') || cards[i].getAttribute('data-id') || 0);
                 if (!validIds.has(idAttr)) {
                     needsRebuild = true;
                     break;
@@ -808,10 +812,15 @@
             var price = Number(p.wholesale_price || p.trade_price || p.price || 0);
             var oldP = Number(p.retail_price || p.old_price || p.mrp || 0);
             var img = p.image || p.primary_image || '/assets/images/placeholder-product.svg';
+            var hasPhoto = typeof p.has_photo === 'boolean' ? p.has_photo : Boolean(img && img.indexOf('no-image') === -1 && img.indexOf('placeholder') === -1);
             var title = esc(p.name || p.title || 'Luxury Handloom Lot');
             var cat = esc(p.category || p.category_name || '');
             var color = esc(p.color || '');
-            var moqTxt = Number(p.moq || p.moq_single || 1) + ' Pcs';
+            var moqVal = Number(p.moq || p.moq_single || 1);
+            var moqTxt = moqVal > 0 ? ('MOQ: ' + moqVal + ' Pcs') : '';
+            var badgeRaw = String(p.badge || '').trim();
+            var badgeSlug = badgeRaw.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9_-]/g, '');
+            var badgeHtml = badgeRaw ? ('<span class="card-badge badge-' + esc(badgeSlug) + '">' + esc(badgeRaw) + '</span>') : '';
             var priceHtml = price > 0
                 ? ('<span class="card-price">₹' + Math.round(price).toLocaleString('en-IN') + '</span>')
                 : '<span class="card-price card-price-ask">Price on request</span>';
@@ -819,27 +828,37 @@
                 ? ('<span class="card-old-price">₹' + Math.round(oldP).toLocaleString('en-IN') + '</span>')
                 : '';
 
-            return '<article class="product-card" data-id="' + pid + '" data-price="' + price + '">' +
-                '<div class="card-img-wrap" style="cursor:pointer;" onclick="if(typeof window.openQV===\'function\'){window.openQV(' + pid + ');}else{openQuickOrderModal(' + pid + ');}">' +
-                    '<img src="' + esc(img) + '" alt="' + title + '" loading="lazy" onerror="this.src=\'/assets/images/placeholder-product.svg\'">' +
-                    '<div class="card-actions">' +
-                        '<button type="button" class="card-action-btn" data-id="' + pid + '" onclick="event.stopPropagation();event.preventDefault();toggleWholesaleWishlist(' + pid + ', this)" aria-label="Wishlist"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>' +
-                    '</div>' +
+            return '<article class="product-card" data-product-id="' + pid + '" data-price="' + price + '" role="listitem">' +
+                '<div class="card-image-wrap">' +
+                    '<a href="/product.php?id=' + pid + '" style="display:block;width:100%;height:100%;">' +
+                        '<img src="' + esc(img) + '" alt="' + title + '" class="card-img' + (hasPhoto ? '' : ' card-img-empty') + '" loading="lazy" onerror="this.src=\'/assets/images/placeholder-product.svg\'">' +
+                    '</a>' +
+                    badgeHtml +
+                    '<button type="button" class="card-wishlist-btn" data-id="' + pid + '" onclick="event.stopPropagation();event.preventDefault();toggleWholesaleWishlist(' + pid + ', this)" aria-label="Wishlist ' + title + '" aria-pressed="false">' +
+                        '<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>' +
+                    '</button>' +
+                    '<button type="button" class="card-mobile-qv-btn quick-view-btn" data-id="' + pid + '" onclick="event.stopPropagation();event.preventDefault();if(typeof window.openQV===\'function\'){window.openQV(' + pid + ');}else{openQuickOrderModal(' + pid + ');}" aria-label="Quick View ' + title + '">' +
+                        '<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>' +
+                    '</button>' +
                     '<div class="card-quick-view" aria-hidden="true">' +
                         '<button type="button" class="quick-view-btn" data-id="' + pid + '" onclick="event.stopPropagation();event.preventDefault();if(typeof window.openQV===\'function\'){window.openQV(' + pid + ');}else{openQuickOrderModal(' + pid + ');}">Quick View</button>' +
                     '</div>' +
-                    '<button type="button" class="card-share-btn" data-id="' + pid + '" onclick="event.stopPropagation();event.preventDefault();if(typeof window.shareProductCard===\'function\'){window.shareProductCard(' + pid + ');}else{shareWholesaleProduct(' + pid + ');}" aria-label="Share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>' +
+                    '<button type="button" class="card-share-btn" data-id="' + pid + '" aria-label="Share ' + title + '" title="Share ' + title + '" onclick="event.stopPropagation();event.preventDefault();if(typeof window.shareProductCard===\'function\'){window.shareProductCard(' + pid + ');}else{shareWholesaleProduct(' + pid + ');}">' +
+                        '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>' +
+                    '</button>' +
                     (cat ? ('<span class="card-cat-photo-tag">' + cat + '</span>') : '') +
                 '</div>' +
                 '<div class="card-body">' +
                     '<h2 class="card-name"><a href="/product.php?id=' + pid + '" style="color:inherit;text-decoration:none;">' + title + '</a></h2>' +
                     '<div class="card-info-text-row">' +
                         (color ? ('<span class="card-colors-text">' + color + '</span>') : '') +
-                        '<span class="card-sizes-text">MOQ: ' + esc(moqTxt) + '</span>' +
+                        (moqTxt ? ('<span class="card-sizes-text">' + esc(moqTxt) + '</span>') : '') +
                     '</div>' +
                     '<div class="card-price-row">' +
                         '<div class="card-price-stack">' + priceHtml + oldHtml + '</div>' +
-                        '<button type="button" class="card-smart-add-cart-btn" data-id="' + pid + '" onclick="event.stopPropagation();event.preventDefault();directAddWholesaleToCart(' + pid + ', this)" aria-label="Add to Cart"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>' +
+                        '<button type="button" class="card-smart-add-cart-btn" data-id="' + pid + '" onclick="event.stopPropagation();event.preventDefault();directAddWholesaleToCart(' + pid + ', this)" aria-label="Add ' + title + ' to Cart" title="Direct Add to Cart">' +
+                            '<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>' +
+                        '</button>' +
                     '</div>' +
                 '</div>' +
             '</article>';
