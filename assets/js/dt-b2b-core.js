@@ -10,6 +10,19 @@
             .replace(/'/g, '&#39;');
     }
 
+    function formatReadableDate(raw) {
+        if (!raw) return '';
+        var s = String(raw).trim();
+        var iso = s.indexOf('T') !== -1 ? s : s.replace(' ', 'T') + (/Z$|[+-]\d{2}:?\d{2}$/.test(s) ? '' : 'Z');
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return s;
+        try {
+            return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        } catch (e) {
+            return s.slice(0, 10);
+        }
+    }
+
     function getCsrfToken() {
         var meta = document.querySelector('meta[name="csrf-token"]');
         if (meta && meta.getAttribute('content')) return meta.getAttribute('content');
@@ -870,24 +883,23 @@
             body: JSON.stringify(payload)
         })
         .then(function (r) { return r.json().catch(function () { return null; }); })
-        .then(function (res) {
-            if (res && res.success) {
-                var list = Array.isArray(res.tickets) ? res.tickets : null;
-                if (list) window.b2bTickets = list;
-                syncSupportOrderDropdown(window.b2bOrders);
-                if (callbacks && typeof callbacks.onSuccess === 'function') callbacks.onSuccess(res);
-            } else {
-                if (callbacks && typeof callbacks.onError === 'function') {
-                    callbacks.onError((res && (res.message || res.error)) || 'Could not create support ticket.');
-                }
-            }
-            return res;
-        })
         .catch(function () {
             if (callbacks && typeof callbacks.onError === 'function') {
                 callbacks.onError('Network error creating support ticket.');
             }
             return null;
+        })
+        .then(function (res) {
+            if (!res) return null;
+            if (res.success) {
+                var list = Array.isArray(res.tickets) ? res.tickets : null;
+                if (list) window.b2bTickets = list;
+                syncSupportOrderDropdown(window.b2bOrders);
+                if (callbacks && typeof callbacks.onSuccess === 'function') callbacks.onSuccess(res);
+            } else if (callbacks && typeof callbacks.onError === 'function') {
+                callbacks.onError((res && (res.message || res.error)) || 'Could not create support ticket.');
+            }
+            return res;
         });
     }
 

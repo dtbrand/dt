@@ -3522,6 +3522,7 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                 return jsonResponse({ success: true, id, message: `Portal password updated for ${cur.name}.` });
             }
             if (action === 'delete' && id > 0) {
+                await env.DB.prepare('DELETE FROM support_tickets WHERE customer_id = ?').bind(id).run().catch(() => {});
                 await env.DB.prepare('DELETE FROM customers WHERE id = ?').bind(id).run();
                 return jsonResponse({ success: true, id, message: 'Customer deleted.' });
             }
@@ -5420,6 +5421,53 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
             return jsonResponse({ success: false, error: 'Please create and sign in to your account before submitting KYC.' }, 401);
         }
         return jsonResponse({ success: true, message: 'B2B Retailer KYC submitted for verification.', status: 'pending', phone });
+    }
+
+    if (action === 'admin_list_tickets' || action === 'admin_reply_ticket' || action === 'admin_delete_ticket') {
+        const deny = requireAdmin(session, 'manage support tickets');
+        if (deny) return deny;
+        await ensureB2bAndLinkSchema(env);
+        if (action === 'admin_list_tickets') {
+            const rows = await env.DB.prepare('SELECT * FROM support_tickets ORDER BY id DESC LIMIT 200').all();
+            return jsonResponse({ success: true, tickets: rows.results || [] });
+        }
+        if (action === 'admin_reply_ticket') {
+            const tid = Number(body.ticket_id || body.id || 0);
+            const cid = Number(body.customer_id || 0);
+            const replyText = String(body.admin_reply || body.reply || '').trim();
+            const nextStatus = String(body.status || 'Resolved').trim() || 'Resolved';
+            if (!replyText) return jsonResponse({ success: false, message: 'Reply text is required.' }, 400);
+            if (tid > 0) {
+                await env.DB.prepare(
+                    'UPDATE support_tickets SET admin_reply = ?, status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?'
+                )
+                    .bind(replyText, nextStatus, tid)
+                    .run();
+            } else if (cid > 0) {
+                await env.DB.prepare(
+                    'UPDATE support_tickets SET admin_reply = ?, status = ?, updated_at = CURRENT_TIMESTAMP WHERE customer_id = ?'
+                )
+                    .bind(replyText, nextStatus, cid)
+                    .run();
+            } else {
+                return jsonResponse({ success: false, message: 'ticket_id or customer_id required.' }, 400);
+            }
+            const tickets = cid > 0 ? await getTicketsForCustomer(env, cid) : [];
+            return jsonResponse({ success: true, message: 'Support ticket reply updated.', tickets });
+        }
+        if (action === 'admin_delete_ticket') {
+            const tid = Number(body.ticket_id || body.id || 0);
+            const cid = Number(body.customer_id || 0);
+            if (tid > 0) {
+                await env.DB.prepare('DELETE FROM support_tickets WHERE id = ?').bind(tid).run();
+            } else if (cid > 0) {
+                await env.DB.prepare('DELETE FROM support_tickets WHERE customer_id = ?').bind(cid).run();
+            }
+            if (body.cleanup_orphans) {
+                await env.DB.prepare('DELETE FROM support_tickets WHERE customer_id NOT IN (SELECT id FROM customers)').run().catch(() => {});
+            }
+            return jsonResponse({ success: true, message: 'Support ticket deleted cleanly.' });
+        }
     }
 
     const roleGate = checkB2bChannelRole(session, channel);
