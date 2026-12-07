@@ -249,6 +249,8 @@ body.qv-modal-open #dtMobileBottomNav {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: top;
+    display: block;
 }
 
 .modal-badge-tag {
@@ -298,6 +300,9 @@ body.qv-modal-open #dtMobileBottomNav {
     justify-content: space-between;
     gap: 8px;
     flex-wrap: wrap;
+}
+@media (min-width: 768px) {
+    .qv-top-meta-bar { padding-right: 42px; }
 }
 .modal-brand-name { font-size: 0.65rem; font-weight: 800; color: var(--dark-gold, #8A681F); letter-spacing: 0.14em; text-transform: uppercase; }
 .qv-sku-rating-group {
@@ -425,8 +430,8 @@ body.qv-modal-open #dtMobileBottomNav {
 
 /* Colour Option Swatches (Exact PDP Match) */
 .pdp-color-section { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
-.pdp-section-header { display: flex; align-items: center; justify-content: space-between; font-size: 0.72rem; font-weight: 700; color: var(--dark-text, #24211C); letter-spacing: 0.08em; text-transform: uppercase; }
-.pdp-label-head { display: flex; align-items: center; gap: 6px; color: #4B5563; font-weight: 800; font-size: 0.68rem; }
+.pdp-section-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.72rem; font-weight: 700; color: var(--dark-text, #24211C); letter-spacing: 0.08em; text-transform: uppercase; }
+.pdp-label-head { display: inline-flex; align-items: center; gap: 6px; color: #4B5563; font-weight: 800; font-size: 0.68rem; white-space: nowrap; }
 .pdp-selected-txt {
     color: #8A681F;
     font-weight: 900;
@@ -506,6 +511,8 @@ body.qv-modal-open #dtMobileBottomNav {
     transition: all 0.2s ease;
     text-transform: uppercase;
     letter-spacing: 0.04em;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 .pdp-size-guide-link:hover {
     background: #F5ECCE;
@@ -645,6 +652,8 @@ body.qv-modal-open #dtMobileBottomNav {
     color: #334155;
     text-transform: uppercase;
     letter-spacing: 0.04em;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 .qv-qty-stepper {
     display: inline-flex;
@@ -1078,12 +1087,33 @@ body.qv-modal-open #dtMobileBottomNav {
             });
         }
 
+        function resolveColorHex(name) {
+            var clean = String(name || '').trim();
+            if (mergedHexMap[clean]) return mergedHexMap[clean];
+            var l = clean.toLowerCase();
+            if (l.indexOf('magenta') !== -1 || l.indexOf('rani') !== -1 || l.indexOf('fuchsia') !== -1) return '#9D174D';
+            if (l.indexOf('maroon') !== -1 || l.indexOf('wine') !== -1 || l.indexOf('burgundy') !== -1) return '#6D1A24';
+            if (l.indexOf('red') !== -1 || l.indexOf('crimson') !== -1 || l.indexOf('sindoor') !== -1) return '#B22222';
+            if (l.indexOf('emerald') !== -1 || l.indexOf('green') !== -1 || l.indexOf('mehendi') !== -1 || l.indexOf('olive') !== -1) return '#1E5E3A';
+            if (l.indexOf('peacock') !== -1 || l.indexOf('teal') !== -1 || l.indexOf('turquoise') !== -1) return '#0F766E';
+            if (l.indexOf('navy') !== -1 || l.indexOf('indigo') !== -1 || l.indexOf('midnight') !== -1) return '#1E3A8A';
+            if (l.indexOf('blue') !== -1 || l.indexOf('aqua') !== -1) return '#2563EB';
+            if (l.indexOf('purple') !== -1 || l.indexOf('plum') !== -1 || l.indexOf('violet') !== -1 || l.indexOf('lavender') !== -1) return '#6D28D9';
+            if (l.indexOf('pink') !== -1 || l.indexOf('rose') !== -1 || l.indexOf('blush') !== -1 || l.indexOf('peach') !== -1) return '#DB2777';
+            if (l.indexOf('orange') !== -1 || l.indexOf('rust') !== -1 || l.indexOf('coral') !== -1 || l.indexOf('terracotta') !== -1) return '#C2410C';
+            if (l.indexOf('yellow') !== -1 || l.indexOf('haldi') !== -1 || l.indexOf('mustard') !== -1 || l.indexOf('ochre') !== -1) return '#D97706';
+            if (l.indexOf('ivory') !== -1 || l.indexOf('cream') !== -1 || l.indexOf('white') !== -1 || l.indexOf('pearl') !== -1) return '#EFEBD9';
+            if (l.indexOf('black') !== -1 || l.indexOf('charcoal') !== -1 || l.indexOf('obsidian') !== -1) return '#18181B';
+            if (l.indexOf('silver') !== -1 || l.indexOf('grey') !== -1 || l.indexOf('gray') !== -1) return '#94A3B8';
+            return '#C5A049';
+        }
+
         var sizeBtnsHtml = sizeArr.map(function(s, idx) {
             return '<button type="button" class="pdp-size-btn ' + (idx === 0 ? 'active' : '') + '" data-sz="' + escQv(s) + '">' + escQv(s) + '</button>';
         }).join('');
 
         var colorSwatchesHtml = colorArr.map(function(c, idx) {
-            var hex = mergedHexMap[c] || '#8A681F';
+            var hex = resolveColorHex(c);
             return '<button type="button" class="pdp-color-btn ' + (idx === 0 ? 'active' : '') + '" data-color="' + escQv(c) + '" style="background-color: ' + escQv(hex) + ';" title="' + escQv(c) + '" aria-label="' + escQv(c) + '"><span class="pdp-color-inner-dot"></span></button>';
         }).join('');
 
@@ -1172,7 +1202,7 @@ body.qv-modal-open #dtMobileBottomNav {
 
                 '<div class="pdp-size-section">' +
                     '<div class="pdp-section-header">' +
-                        '<span class="pdp-label-head">SELECT SIZE: <strong id="qvSelectedSizeName" class="pdp-selected-txt">' + escQv(defaultSize) + '</strong></span>' +
+                        '<span class="pdp-label-head">SELECT SIZE</span>' +
                         '<button type="button" class="pdp-size-guide-link" id="qvPdBtn">' +
                             '<svg class="pdp-ruler-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 8.7 8.7 21.3c-1 1-2.6 1-3.6 0l-2.4-2.4c-1-1-1-2.6 0-3.6L15.3 2.7c1-1 2.6-1 3.6 0l2.4 2.4c1 1 1 2.6 0 3.6Z"></path><path d="m14.5 5.5-2.5 2.5"></path><path d="m11.5 8.5-1.5 1.5"></path><path d="m8.5 11.5-2.5 2.5"></path><path d="m5.5 14.5-1.5 1.5"></path></svg>' +
                             '<span>VIEW SIZE CHART</span>' +
