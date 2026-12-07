@@ -3343,14 +3343,8 @@ svg.adm-search-icon {
     .adm-mobile-brand-title {
         display: none !important;
     }
-    #dtCmdSearchTrigger span,
-    #dtCmdSearchTrigger kbd {
-        display: none !important;
-    }
     #dtCmdSearchTrigger {
-        width: 32px !important;
-        padding: 0 !important;
-        justify-content: center !important;
+        display: none !important;
     }
     .adm-toast-box {
         left: 12px !important;
@@ -4577,13 +4571,15 @@ svg.adm-search-icon {
     height: 28px;
     border-radius: 50%;
     border: 1px solid #d4af37;
-    background: #faf5e8;
+    background: linear-gradient(135deg, #fffdf7 0%, #faf5e8 100%);
     color: #8a681f;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    box-shadow:
+        -10px 0 12px rgba(255, 255, 255, 0.94),
+        0 2px 8px rgba(0, 0, 0, 0.08);
     transition:
         background 0.15s ease,
         transform 0.15s ease;

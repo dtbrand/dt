@@ -1133,21 +1133,29 @@
                 );
                 const wsRev = wsOrders.reduce((s, o) => s + Number(o.total || 0), 0);
                 const rsRev = rsOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+                const setStreamBadge = (card, txt) => {
+                    const b = card.querySelector('.adm-app-stream-top > span:last-child, .adm-app-act-badge');
+                    if (b) b.textContent = txt;
+                };
+                setStreamBadge(streamCards[0], `${wsOrders.length} order${wsOrders.length === 1 ? '' : 's'}`);
                 const c0Sub = streamCards[0].querySelector('.adm-app-stream-sub');
                 const c0Price = streamCards[0].querySelector('.adm-app-stream-price');
                 if (c0Sub)
                     c0Sub.textContent = `${Number(k.wholesale_count || 0)} Active Wholesaler${Number(k.wholesale_count || 0) === 1 ? '' : 's'}`;
                 if (c0Price) c0Price.textContent = formatShortInr(wsRev);
+                setStreamBadge(streamCards[1], `${rsOrders.length} order${rsOrders.length === 1 ? '' : 's'}`);
                 const c1Sub = streamCards[1].querySelector('.adm-app-stream-sub');
                 const c1Price = streamCards[1].querySelector('.adm-app-stream-price');
                 if (c1Sub)
                     c1Sub.textContent = `${Number(k.reseller_count || 0)} Reseller${Number(k.reseller_count || 0) === 1 ? '' : 's'} Active`;
                 if (c1Price) c1Price.textContent = formatShortInr(rsRev);
+                setStreamBadge(streamCards[2], `${totalProductsAll.toLocaleString('en-IN')} Active SKUs`);
                 const c2Price = streamCards[2].querySelector('.adm-app-stream-price');
                 if (c2Price) c2Price.textContent = `${Number(k.total_stock_qty || 0).toLocaleString('en-IN')} Pcs`;
                 const c3Sub = streamCards[3].querySelector('.adm-app-stream-sub');
                 const c3Price = streamCards[3].querySelector('.adm-app-stream-price');
                 const pendAmt = Math.round(Number(k.pending_payments || 0));
+                setStreamBadge(streamCards[3], pendAmt > 0 ? 'Pending' : 'Cleared');
                 if (c3Sub)
                     c3Sub.textContent =
                         pendAmt > 0 ? `₹${pendAmt.toLocaleString('en-IN')} Pending` : 'All Invoices Cleared';
