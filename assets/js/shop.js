@@ -745,6 +745,204 @@
     enableDragScroll('.cat-slider-track');
     enableDragScroll('.main-cat-slider-track');
 
+    function escShopAttr(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function syncShopCatalogDom(liveList) {
+        if (!Array.isArray(liveList) || liveList.length === 0) return;
+        products = liveList;
+        window.shopProductsData = liveList;
+        window.allProducts = liveList;
+        window.catalogProducts = liveList;
+        window.products = liveList;
+
+        var pGrid = document.getElementById('productsGrid') || document.querySelector('.products-grid');
+        if (!pGrid) return;
+
+        var byId = {};
+        liveList.forEach(function (p) {
+            if (p && p.id) byId[String(p.id)] = p;
+        });
+
+        var seenIds = {};
+        Array.from(pGrid.querySelectorAll('.product-card[data-product-id]')).forEach(function (card) {
+            var cid = String(card.dataset.productId || '');
+            var prod = byId[cid];
+            if (!prod) {
+                card.remove();
+                return;
+            }
+            seenIds[cid] = true;
+            var title = prod.name || prod.title || '';
+            var price = Number(prod.effective_price || prod.price || 0);
+            var oldP = Number(prod.old_price || prod.mrp || 0);
+            var disc = oldP > price ? Math.round(((oldP - price) / oldP) * 100) : Number(prod.discount || 0);
+            var img = prod.primary_image || prod.image || '/assets/images/product1.png';
+            var cols = Array.isArray(prod.colors) ? prod.colors : [];
+            var szs = Array.isArray(prod.sizes || prod.size) ? prod.sizes || prod.size : ['Free Size'];
+
+            card.dataset.category = prod.category_name || prod.category || '';
+            card.dataset.subcategory = prod.subcategory || '';
+            card.dataset.price = String(price);
+            card.dataset.color = prod.color || '';
+            card.dataset.size = szs.join(',');
+            card.dataset.fabric = prod.fabric || '';
+            card.dataset.discount = String(disc);
+            card.dataset.stock =
+                Number(prod.stock_qty || 0) > 0 && prod.status !== 'out_of_stock' ? 'in_stock' : 'out_of_stock';
+
+            var imgEl = card.querySelector('.card-img');
+            if (imgEl && img) imgEl.src = img;
+            var skuEl = card.querySelector('.card-sku-text');
+            if (skuEl && prod.sku) skuEl.textContent = prod.sku;
+            var nameEl = card.querySelector('.card-name a');
+            if (nameEl && title) nameEl.textContent = title;
+            var priceEl = card.querySelector('.card-price');
+            if (priceEl) priceEl.textContent = '₹' + Math.round(price).toLocaleString('en-IN');
+            var oldEl = card.querySelector('.card-old-price');
+            if (oldEl) {
+                if (oldP > price) {
+                    oldEl.textContent = '₹' + Math.round(oldP).toLocaleString('en-IN');
+                    oldEl.style.display = '';
+                } else {
+                    oldEl.style.display = 'none';
+                }
+            }
+            var discEl = card.querySelector('.card-price-discount');
+            if (discEl) {
+                if (disc > 0) {
+                    discEl.textContent = disc + '% OFF';
+                    discEl.style.display = '';
+                } else {
+                    discEl.style.display = 'none';
+                }
+            }
+            var colTxt = card.querySelector('.card-colors-text');
+            if (colTxt && cols.length) colTxt.textContent = cols.length + ' Colours';
+            var szTxt = card.querySelector('.card-sizes-text');
+            if (szTxt && szs.length) szTxt.textContent = szs.join(', ');
+        });
+
+        liveList.forEach(function (prod) {
+            var pid = String(prod.id || '');
+            if (!pid || seenIds[pid]) return;
+            var title = prod.name || prod.title || 'Ethnic Attire';
+            var cat = prod.category_name || prod.category || 'Sarees';
+            var price = Number(prod.effective_price || prod.price || 0);
+            var oldP = Number(prod.old_price || prod.mrp || 0);
+            var disc = oldP > price ? Math.round(((oldP - price) / oldP) * 100) : Number(prod.discount || 0);
+            var img = prod.primary_image || prod.image || '/assets/images/product1.png';
+            var cols = Array.isArray(prod.colors) && prod.colors.length ? prod.colors : ['Signature Gold'];
+            var szs =
+                Array.isArray(prod.sizes || prod.size) && (prod.sizes || prod.size).length
+                    ? prod.sizes || prod.size
+                    : ['Free Size'];
+
+            var art = document.createElement('article');
+            art.className = 'product-card';
+            art.setAttribute('role', 'listitem');
+            art.dataset.productId = pid;
+            art.dataset.category = cat;
+            art.dataset.subcategory = prod.subcategory || '';
+            art.dataset.price = String(price);
+            art.dataset.color = prod.color || '';
+            art.dataset.size = szs.join(',');
+            art.dataset.fabric = prod.fabric || '';
+            art.dataset.discount = String(disc);
+            art.dataset.stock =
+                Number(prod.stock_qty || 0) > 0 && prod.status !== 'out_of_stock' ? 'in_stock' : 'out_of_stock';
+            art.innerHTML =
+                '<div class="card-image-wrap">' +
+                '<a href="/product.php?id=' +
+                escShopAttr(pid) +
+                '" style="display:block;width:100%;height:100%;">' +
+                '<img src="' +
+                escShopAttr(img) +
+                '" alt="' +
+                escShopAttr(title) +
+                '" class="card-img" loading="lazy" onerror="this.onerror=null;this.src=\'/assets/images/product1.png\';" />' +
+                '</a>' +
+                (prod.badge ? '<span class="card-badge">' + escShopAttr(prod.badge) + '</span>' : '') +
+                '<button type="button" class="card-wishlist-btn" data-id="' +
+                escShopAttr(pid) +
+                '" aria-label="Wishlist" onclick="event.preventDefault();event.stopPropagation();if(typeof window.dtToggleWishlist===\'function\'){window.dtToggleWishlist(' +
+                Number(pid) +
+                ');}">' +
+                '<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>' +
+                '<button type="button" class="card-mobile-qv-btn quick-view-btn" data-id="' +
+                escShopAttr(pid) +
+                '" aria-label="Quick View">' +
+                '<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>' +
+                '<div class="card-quick-view" aria-hidden="true"><button type="button" class="quick-view-btn" data-id="' +
+                escShopAttr(pid) +
+                '">Quick View</button></div>' +
+                '<button type="button" class="card-share-btn" data-id="' +
+                escShopAttr(pid) +
+                '" aria-label="Share" onclick="event.stopPropagation();event.preventDefault();if(typeof window.shareProductCard===\'function\'){window.shareProductCard(' +
+                Number(pid) +
+                ');}">' +
+                '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>' +
+                '<span class="card-cat-photo-tag">' +
+                escShopAttr(cat) +
+                '</span></div>' +
+                '<div class="card-body"><div class="card-sku-rating-row"><span class="card-sku-text">' +
+                escShopAttr(prod.sku || '') +
+                '</span>' +
+                '<span class="card-rating-badge" style="display:inline-flex;align-items:center;gap:4px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><span>' +
+                Number(prod.rating || 4.9).toFixed(1) +
+                ' (' +
+                Number(prod.reviews_count || 0) +
+                ')</span></span></div>' +
+                '<h3 class="card-name"><a href="/product.php?id=' +
+                escShopAttr(pid) +
+                '">' +
+                escShopAttr(title) +
+                '</a></h3>' +
+                '<div class="card-info-text-row"><span class="card-colors-text">' +
+                cols.length +
+                ' Colours</span><span class="card-sizes-text">' +
+                escShopAttr(szs.join(', ')) +
+                '</span></div>' +
+                '<div class="card-price-row"><span class="card-price">₹' +
+                Math.round(price).toLocaleString('en-IN') +
+                '</span>' +
+                (oldP > price
+                    ? '<span class="card-old-price">₹' + Math.round(oldP).toLocaleString('en-IN') + '</span>'
+                    : '') +
+                (disc > 0 ? '<span class="card-price-discount">' + disc + '% OFF</span>' : '') +
+                '</div>' +
+                '<div class="card-btn-row"><button type="button" class="card-add-cart-btn" data-id="' +
+                escShopAttr(pid) +
+                '" onclick="event.preventDefault();event.stopPropagation();if(typeof window.dtAddToCart===\'function\'){window.dtAddToCart(' +
+                Number(pid) +
+                ');}">' +
+                '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg><span>Add to Cart</span></button></div></div>';
+            pGrid.appendChild(art);
+        });
+    }
+
+    syncShopCatalogDom(window.shopProductsData || products);
+    window.addEventListener('dt:order-completed', function () {
+        fetch('/api/products.php', { cache: 'no-store', credentials: 'same-origin' })
+            .then(function (r) {
+                return r.json().catch(function () {
+                    return null;
+                });
+            })
+            .then(function (res) {
+                if (res && res.success && Array.isArray(res.products) && res.products.length > 0) {
+                    syncShopCatalogDom(res.products);
+                    window.applyMasterFilters();
+                }
+            })
+            .catch(function () {});
+    });
+
     window.applyMasterFilters = function () {
         var st = window.masterFilterState;
         var cardElems = document.querySelectorAll('.product-card');

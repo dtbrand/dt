@@ -5818,6 +5818,14 @@ body.qv-modal-open #dtMobileBottomNav {
         var content = document.getElementById('quickModalContent');
         if (!overlay || !content) return;
 
+        var idKey = typeof id === 'object' && id !== null ? String(id.id || '') : String(id || '');
+        var nowTs = Date.now();
+        if (overlay.classList.contains('open') && idKey && window._qvLastKey === idKey && nowTs - (window._qvLastTs || 0) < 250) {
+            return;
+        }
+        window._qvLastKey = idKey;
+        window._qvLastTs = nowTs;
+
         var seq = ++_qvRequestSeq;
         var products = window.allProducts || window.catalogProducts || window.products || window.shopProductsData || [];
         var p = null;
@@ -5860,8 +5868,9 @@ body.qv-modal-open #dtMobileBottomNav {
                 } else if (!p) {
                     content.innerHTML =
                         '<div style="grid-column:1/-1;padding:42px 20px;text-align:center;">' +
-                            '<h3 style="margin:0 0 8px;color:#111827;font-family:\'Cinzel\',serif;">Product Unavailable</h3>' +
-                            '<p style="margin:0;color:#64748B;font-size:0.86rem;">This product could not be loaded right now.</p>' +
+                            '<h3 class="modal-name" style="margin:0 0 8px;color:#111827;font-family:\'Cinzel\',serif;">Product Unavailable</h3>' +
+                            '<p style="margin:0 0 16px;color:#64748B;font-size:0.86rem;">This design has been updated or removed from the live catalog.</p>' +
+                            '<a href="/shop" class="pdp-buy-btn" style="display:inline-flex;padding:0 20px;text-decoration:none;">Explore Live Catalog</a>' +
                         '</div>';
                 }
             })
