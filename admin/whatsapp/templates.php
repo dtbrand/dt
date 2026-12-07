@@ -83,18 +83,18 @@ $waLogs = NotificationManager::getLogs(['channel' => 'whatsapp', 'limit' => 20])
                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
                     <span>Lead Pipeline</span>
                 </a>
-                <a href="/admin/whatsapp/templates.php" class="<?= $activeTab === 'templates' ? 'wa-btn-emerald' : 'wa-btn-pale' ?>" style="padding:6px 12px; font-size:12px;">
+                <a href="/admin/whatsapp/templates.php" id="waTabBtnTemplates" class="<?= $activeTab === 'templates' ? 'wa-btn-emerald' : 'wa-btn-pale' ?>" style="padding:6px 12px; font-size:12px;" onclick="return switchWaStudioTab('templates', event)">
                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
                     <span>Message Templates &amp; HSM</span>
                 </a>
-                <a href="/admin/whatsapp/templates.php?tab=gateway" class="<?= $activeTab === 'gateway' ? 'wa-btn-emerald' : 'wa-btn-pale' ?>" style="padding:6px 12px; font-size:12px;">
+                <a href="/admin/whatsapp/templates.php?tab=gateway" id="waTabBtnGateway" class="<?= $activeTab === 'gateway' ? 'wa-btn-emerald' : 'wa-btn-pale' ?>" style="padding:6px 12px; font-size:12px;" onclick="return switchWaStudioTab('gateway', event)">
                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                     <span>Cloud API Gateway</span>
                 </a>
             </div>
 
-            <?php if ($activeTab === 'templates'): ?>
             <!-- TAB 1: MESSAGE TEMPLATES & LIVE HSM COMPOSER -->
+            <div id="waPanelTemplates" style="<?= $activeTab === 'templates' ? '' : 'display:none;' ?>">
             <div class="wa-grid-split" style="display:grid; grid-template-columns:1.2fr 1fr; gap:16px; margin-bottom:20px;">
 
                 <!-- Composer & Template Selector -->
@@ -240,9 +240,10 @@ $waLogs = NotificationManager::getLogs(['channel' => 'whatsapp', 'limit' => 20])
                     <button type="submit" id="btnSaveWaTpl" class="wa-btn-gold" style="height:36px;">Save Template to D1 SQL</button>
                 </form>
             </div>
+            </div>
 
-            <?php else: ?>
             <!-- TAB 2: META CLOUD API GATEWAY & DIAGNOSTICS -->
+            <div id="waPanelGateway" style="<?= $activeTab === 'gateway' ? '' : 'display:none;' ?>">
             <div class="adm-card" style="background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:18px; margin-bottom:18px; border-left:4px solid #15803D;">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
                     <div style="display:flex; align-items:center; gap:12px;">
@@ -301,7 +302,7 @@ $waLogs = NotificationManager::getLogs(['channel' => 'whatsapp', 'limit' => 20])
                     </table>
                 </div>
             </div>
-            <?php endif; ?>
+            </div>
 
         </main>
         <?php include_once __DIR__ . '/../includes/adminfooter.php'; ?>
@@ -311,6 +312,35 @@ $waLogs = NotificationManager::getLogs(['channel' => 'whatsapp', 'limit' => 20])
 <script src="/admin/assets/js/admin.js?v=<?= @filemtime(__DIR__ . '/../assets/js/admin.js') ?: '3.2.1' ?>"></script>
 <script src="/admin/whatsapp/whatsapp.js?v=<?= @filemtime(__DIR__ . '/whatsapp.js') ?: '3.2.1' ?>"></script>
 <script>
+function switchWaStudioTab(tabName, ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    const t = tabName === 'gateway' ? 'gateway' : 'templates';
+    const pTpl = document.getElementById('waPanelTemplates');
+    const pGtw = document.getElementById('waPanelGateway');
+    const bTpl = document.getElementById('waTabBtnTemplates');
+    const bGtw = document.getElementById('waTabBtnGateway');
+    if (pTpl) pTpl.style.display = t === 'templates' ? '' : 'none';
+    if (pGtw) pGtw.style.display = t === 'gateway' ? '' : 'none';
+    if (bTpl) bTpl.className = t === 'templates' ? 'wa-btn-emerald' : 'wa-btn-pale';
+    if (bGtw) bGtw.className = t === 'gateway' ? 'wa-btn-emerald' : 'wa-btn-pale';
+    try {
+        const u = new URL(window.location.href);
+        if (t === 'gateway') u.searchParams.set('tab', 'gateway');
+        else u.searchParams.delete('tab');
+        window.history.replaceState(null, '', u.pathname + u.search);
+    } catch (_) {}
+    return false;
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    try {
+        const sp = new URLSearchParams(window.location.search);
+        if (sp.get('tab') === 'gateway') {
+            switchWaStudioTab('gateway');
+        }
+    } catch (_) {}
+});
+
 function selectTemplateForTest(key) {
     const sel = document.getElementById('waTplSelect');
     if (sel) {

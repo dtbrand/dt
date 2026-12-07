@@ -3717,17 +3717,16 @@ async function handleNotifications(request, url, env, session) {
                 eventType: String(body.template_key || 'manual_dispatch'),
             });
             await env.DB.prepare(
-                'INSERT INTO notifications_log (channel, provider, recipient, recipient_name, subject, message, status, provider_msg_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+                'INSERT INTO notifications_log (channel, recipient, template_key, subject, content, provider, status) VALUES (?, ?, ?, ?, ?, ?, ?)'
             )
                 .bind(
                     'email',
-                    'cloudflare_email',
                     to,
-                    recipientName,
-                    subject,
+                    res.message_id || `email-${Date.now()}`,
+                    `${recipientName} — ${subject}`,
                     content,
-                    res.success ? 'sent' : 'queued',
-                    res.message_id || `email-${Date.now()}`
+                    'cloudflare_email',
+                    res.success ? 'sent' : 'queued'
                 )
                 .run()
                 .catch(() => null);
@@ -3738,9 +3737,9 @@ async function handleNotifications(request, url, env, session) {
         );
         const msgId = `${channel}-${Date.now()}`;
         const ins = await env.DB.prepare(
-            'INSERT INTO notifications_log (channel, provider, recipient, recipient_name, subject, message, status, provider_msg_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+            'INSERT INTO notifications_log (channel, recipient, template_key, subject, content, provider, status) VALUES (?, ?, ?, ?, ?, ?, ?)'
         )
-            .bind(channel, provider, to, recipientName, subject, content, 'queued', msgId)
+            .bind(channel, to, msgId, recipientName || subject, content, provider, 'queued')
             .run()
             .catch(() => null);
         return jsonResponse({
@@ -4920,9 +4919,21 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
             });
         }
 
+        const normalizeWaTemplate = (t) => ({
+            ...t,
+            meta_template_id: t.meta_template_id || t.subject || t.template_key || 'HSM-V1',
+        });
+        const normalizeNotifLog = (l) => ({
+            ...l,
+            recipient_name: l.recipient_name || l.subject || 'Trade Buyer',
+            message: l.message || l.content || l.subject || '',
+            provider_msg_id: l.provider_msg_id || l.template_key || `wamid.${l.id || 1}`,
+            sent_at: l.sent_at || l.created_at || '',
+        });
+
         if (action === 'studio') {
             const t0 = Date.now();
-            const [custRes, campsRes, tplRes, logsRes] = await Promise.all([
+            let [custRes, campsRes, tplRes, logsRes] = await Promise.all([
                 env.DB.prepare(
                     "SELECT id, name, phone, type, status, city, state, COALESCE(credit_limit, 0) AS credit_limit, COALESCE(lifetime_spend, 0) AS lifetime_spend, created_at FROM customers WHERE TRIM(COALESCE(phone, '')) != '' ORDER BY CASE WHEN status = 'pending' THEN 0 ELSE 1 END ASC, id DESC LIMIT 200"
                 ).all(),
@@ -4934,11 +4945,47 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                     "SELECT * FROM notifications_log WHERE LOWER(COALESCE(channel, 'whatsapp')) = 'whatsapp' ORDER BY id DESC LIMIT 30"
                 ).all(),
             ]);
+            if (!(tplRes?.results || []).length) {
+                const defaultWaTemplates = [
+                    [
+                        'dt_order_placed_wa',
+                        'utility',
+                        'Order Confirmation WhatsApp HSM',
+                        'dt_order_placed_v1',
+                        "Namaste {{customer_name}}! Your order #{{order_no}} for {{item_count}} handloom items (Total: ₹{{amount}}) has been placed successfully with DT Brand's. Our master weavers are packaging your order.",
+                    ],
+                    [
+                        'dt_dispatch_tracking_wa',
+                        'utility',
+                        'Order Dispatch Tracking WhatsApp',
+                        'dt_dispatch_tracking_v2',
+                        'Great news {{customer_name}}! Your parcel for order #{{order_no}} is on its way via {{courier}} (AWB: {{tracking_no}}). Track your shipment: {{tracking_url}}',
+                    ],
+                    [
+                        'dt_b2b_wholesale_quote_wa',
+                        'marketing',
+                        'B2B Wholesale Quotation PDF',
+                        'dt_b2b_wholesale_quote',
+                        "Hello {{merchant_name}}, your wholesale lot quotation for {{bale_qty}} sarees is ready from DT Brand's Surat depot. View & approve quote: {{tracking_url}}",
+                    ],
+                ];
+                for (const [tKey, tCat, tTitle, tMeta, tContent] of defaultWaTemplates) {
+                    await env.DB.prepare(
+                        "INSERT OR IGNORE INTO notification_templates (template_key, channel, category, title, subject, content, status) VALUES (?, 'whatsapp', ?, ?, ?, ?, 'active')"
+                    )
+                        .bind(tKey, tCat, tTitle, tMeta, tContent)
+                        .run()
+                        .catch(() => null);
+                }
+                tplRes = await env.DB.prepare(
+                    "SELECT * FROM notification_templates WHERE LOWER(COALESCE(channel, 'whatsapp')) = 'whatsapp' ORDER BY id ASC LIMIT 50"
+                ).all();
+            }
             const latencyMs = Math.max(4, Date.now() - t0);
             const allLeads = custRes?.results || [];
             const allCamps = campsRes?.results || [];
-            const allTpls = tplRes?.results || [];
-            const allLogs = logsRes?.results || [];
+            const allTpls = (tplRes?.results || []).map(normalizeWaTemplate);
+            const allLogs = (logsRes?.results || []).map(normalizeNotifLog);
             const wholesaleCnt = allLeads.filter((c) =>
                 ['wholesale', 'wholesaler'].includes(String(c.type || '').toLowerCase())
             ).length;
@@ -5014,17 +5061,16 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                     .run();
                 const campId = `WA-${ins.meta?.last_row_id || 1}`;
                 await env.DB.prepare(
-                    'INSERT INTO notifications_log (channel, provider, recipient, recipient_name, subject, message, status, provider_msg_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+                    'INSERT INTO notifications_log (channel, recipient, template_key, subject, content, provider, status) VALUES (?, ?, ?, ?, ?, ?, ?)'
                 )
                     .bind(
                         'whatsapp',
-                        'whatsapp_broadcast',
                         `${audience}:${rcptCount}`,
-                        campTitle,
+                        campId,
                         campTitle,
                         msgText.slice(0, 240),
-                        'queued',
-                        campId
+                        'whatsapp_broadcast',
+                        'queued'
                     )
                     .run()
                     .catch(() => null);
@@ -5065,18 +5111,9 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                 }
                 const wamid = `wamid.${Date.now()}`;
                 await env.DB.prepare(
-                    'INSERT INTO notifications_log (channel, provider, recipient, recipient_name, subject, message, status, provider_msg_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+                    'INSERT INTO notifications_log (channel, recipient, template_key, subject, content, provider, status) VALUES (?, ?, ?, ?, ?, ?, ?)'
                 )
-                    .bind(
-                        'whatsapp',
-                        'whatsapp_cloud',
-                        `+${normPhone}`,
-                        recipientName,
-                        'WhatsApp HSM Dispatch',
-                        msgText,
-                        'queued',
-                        wamid
-                    )
+                    .bind('whatsapp', `+${normPhone}`, wamid, recipientName, msgText, 'whatsapp_cloud', 'queued')
                     .run();
                 return jsonResponse({
                     success: true,
@@ -5115,6 +5152,7 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                 const category = String(body.category || 'utility')
                     .trim()
                     .toLowerCase();
+                const metaRef = String(body.meta_template_id || '').trim();
                 if (!key || !title || !content) {
                     return jsonResponse(
                         { success: false, message: 'template_key, title, and content are required.' },
@@ -5122,11 +5160,11 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                     );
                 }
                 await env.DB.prepare(
-                    `INSERT INTO notification_templates (template_key, channel, category, title, subject, content)
-                     VALUES (?, 'whatsapp', ?, ?, ?, ?)
+                    `INSERT INTO notification_templates (template_key, channel, category, title, subject, content, status)
+                     VALUES (?, 'whatsapp', ?, ?, ?, ?, 'active')
                      ON CONFLICT(template_key) DO UPDATE SET category = excluded.category, title = excluded.title, subject = excluded.subject, content = excluded.content`
                 )
-                    .bind(key, category, title, title, content)
+                    .bind(key, category, title, metaRef || key, content)
                     .run();
                 return jsonResponse({ success: true, message: 'WhatsApp template saved to D1.' });
             }

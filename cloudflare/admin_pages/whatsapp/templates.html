@@ -2403,9 +2403,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="50dc121149effaecbad4be57dd2ffe076b685bb4f5bd866e6aca325e31a0745d" />
+<meta name="csrf-token" content="e5a01aa71b117e19667dd6fb2c7907fc245ac60bfcb0cef441d4e6bd92bebffe" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '50dc121149effaecbad4be57dd2ffe076b685bb4f5bd866e6aca325e31a0745d';
+window.DT_ADMIN_CSRF_TOKEN = 'e5a01aa71b117e19667dd6fb2c7907fc245ac60bfcb0cef441d4e6bd92bebffe';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -3005,17 +3005,18 @@ window.showToast = window.showToast || function(msg, type) {
                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
                     <span>Lead Pipeline</span>
                 </a>
-                <a href="/admin/whatsapp/templates.php" class="wa-btn-emerald" style="padding:6px 12px; font-size:12px;">
+                <a href="/admin/whatsapp/templates.php" id="waTabBtnTemplates" class="wa-btn-emerald" style="padding:6px 12px; font-size:12px;" onclick="return switchWaStudioTab('templates', event)">
                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
                     <span>Message Templates &amp; HSM</span>
                 </a>
-                <a href="/admin/whatsapp/templates.php?tab=gateway" class="wa-btn-pale" style="padding:6px 12px; font-size:12px;">
+                <a href="/admin/whatsapp/templates.php?tab=gateway" id="waTabBtnGateway" class="wa-btn-pale" style="padding:6px 12px; font-size:12px;" onclick="return switchWaStudioTab('gateway', event)">
                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                     <span>Cloud API Gateway</span>
                 </a>
             </div>
 
-                        <!-- TAB 1: MESSAGE TEMPLATES & LIVE HSM COMPOSER -->
+            <!-- TAB 1: MESSAGE TEMPLATES & LIVE HSM COMPOSER -->
+            <div id="waPanelTemplates" style="">
             <div class="wa-grid-split" style="display:grid; grid-template-columns:1.2fr 1fr; gap:16px; margin-bottom:20px;">
 
                 <!-- Composer & Template Selector -->
@@ -3194,8 +3195,156 @@ window.showToast = window.showToast || function(msg, type) {
                     <button type="submit" id="btnSaveWaTpl" class="wa-btn-gold" style="height:36px;">Save Template to D1 SQL</button>
                 </form>
             </div>
+            </div>
 
-            
+            <!-- TAB 2: META CLOUD API GATEWAY & DIAGNOSTICS -->
+            <div id="waPanelGateway" style="display:none;">
+            <div class="adm-card" style="background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:18px; margin-bottom:18px; border-left:4px solid #15803D;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <div style="width:40px; height:40px; border-radius:50%; background:#DCFCE7; display:flex; align-items:center; justify-content:center;">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                        </div>
+                        <div>
+                            <strong style="font-size:0.95rem; color:#111827; display:block;">Official WhatsApp Business Account: +91 70463 63528</strong>
+                            <span style="font-size:0.78rem; color:#64748B;">Gateway Mode: <strong id="gtwModeBadge" style="color:#8A681F;">Dual Mode (D1 Queue + Direct wa.me)</strong> &bull; Transport: HTTPS Edge</span>
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                        <span class="adm-badge success" style="font-weight:700;"><span class="wa-radar-dot"></span> Operational</span>
+                        <span style="font-size:0.78rem; color:#64748B;">D1 Latency: <strong id="gtwLatencyVal" style="color:#15803D;">Live</strong></span>
+                        <button type="button" class="wa-btn-pale" style="padding:5px 10px; font-size:11px;" onclick="DTWhatsApp.pingGateway('gtwLatencyVal', this)">Ping Meta Cloud</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delivery Logs Table -->
+            <div class="adm-card" style="background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:18px;">
+                <div class="adm-card-head" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid #F1F5F9;">
+                    <h3 class="adm-card-title" style="font-size:14px; font-weight:800; color:#111827; margin:0;">
+                        <span>Meta WhatsApp Cloud API Delivery Logs</span>
+                    </h3>
+                    <span style="font-size:0.78rem; color:#64748B;">Latest 20 WhatsApp transmissions</span>
+                </div>
+                <div class="adm-table-responsive">
+                    <table class="adm-table">
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>WhatsApp Mobile</th>
+                                <th>Message Snippet</th>
+                                <th>WAMID / Cloud Ref</th>
+                                <th>Status</th>
+                                <th>Sent At</th>
+                                <th style="text-align:right;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="waDeliveryLogsBody">
+                                                        <tr>
+                                <td><strong style="color:#111827; font-size:13px;">Deepa Nair</strong></td>
+                                <td><code style="color:#15803D; font-size:12px;">+91 98765 43210</code></td>
+                                <td style="font-size:12px; max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Order #DT-88965 has shipped via Delhivery AWB DL772211.</td>
+                                <td><code style="font-size:11px; background:#F1F5F9; padding:2px 6px; border-radius:4px;">wamid.HBgMOTE5OD…</code></td>
+                                <td><span class="adm-badge success">delivered</span></td>
+                                <td style="font-size:11.5px; color:#64748B;">07 Dec 00:10</td>
+                                <td style="text-align:right;">
+                                    <button type="button" class="wa-btn-pale" style="padding:3px 8px; font-size:11px;" onclick="window.location.href='/admin/notifications/templates.php'">Inspect</button>
+                                </td>
+                            </tr>
+                                                        <tr>
+                                <td><strong style="color:#111827; font-size:13px;">Tarun Chopra</strong></td>
+                                <td><code style="color:#15803D; font-size:12px;">+91 99887 66554</code></td>
+                                <td style="font-size:12px; max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Namaste Tarun! Order #DT-88960 placed successfully.</td>
+                                <td><code style="font-size:11px; background:#F1F5F9; padding:2px 6px; border-radius:4px;">wamid.HBgMOTE5OT…</code></td>
+                                <td><span class="adm-badge success">delivered</span></td>
+                                <td style="font-size:11.5px; color:#64748B;">07 Dec 01:10</td>
+                                <td style="text-align:right;">
+                                    <button type="button" class="wa-btn-pale" style="padding:3px 8px; font-size:11px;" onclick="window.location.href='/admin/notifications/templates.php'">Inspect</button>
+                                </td>
+                            </tr>
+                                                        <tr>
+                                <td><strong style="color:#111827; font-size:13px;">Kiran Desai</strong></td>
+                                <td><code style="color:#15803D; font-size:12px;">+91 98990 12345</code></td>
+                                <td style="font-size:12px; max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Order #DT-88948 has been dispatched via Delhivery.</td>
+                                <td><code style="font-size:11px; background:#F1F5F9; padding:2px 6px; border-radius:4px;">wamid.HBgMOTE5OD…</code></td>
+                                <td><span class="adm-badge success">delivered</span></td>
+                                <td style="font-size:11.5px; color:#64748B;">07 Dec 04:10</td>
+                                <td style="text-align:right;">
+                                    <button type="button" class="wa-btn-pale" style="padding:3px 8px; font-size:11px;" onclick="window.location.href='/admin/notifications/templates.php'">Inspect</button>
+                                </td>
+                            </tr>
+                                                        <tr>
+                                <td><strong style="color:#111827; font-size:13px;">Pooja Jain</strong></td>
+                                <td><code style="color:#15803D; font-size:12px;">+91 97111 88990</code></td>
+                                <td style="font-size:12px; max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Namaste Pooja! Your handloom order #DT-88945 has been packed.</td>
+                                <td><code style="font-size:11px; background:#F1F5F9; padding:2px 6px; border-radius:4px;">wamid.HBgMOTE5Nz…</code></td>
+                                <td><span class="adm-badge success">delivered</span></td>
+                                <td style="font-size:11.5px; color:#64748B;">07 Dec 06:10</td>
+                                <td style="text-align:right;">
+                                    <button type="button" class="wa-btn-pale" style="padding:3px 8px; font-size:11px;" onclick="window.location.href='/admin/notifications/templates.php'">Inspect</button>
+                                </td>
+                            </tr>
+                                                        <tr>
+                                <td><strong style="color:#111827; font-size:13px;">Anil Agarwal</strong></td>
+                                <td><code style="color:#15803D; font-size:12px;">+91 99123 44556</code></td>
+                                <td style="font-size:12px; max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Order #DT-88938 verified.</td>
+                                <td><code style="font-size:11px; background:#F1F5F9; padding:2px 6px; border-radius:4px;">wamid.HBgMOTE5OT…</code></td>
+                                <td><span class="adm-badge success">delivered</span></td>
+                                <td style="font-size:11.5px; color:#64748B;">07 Dec 09:10</td>
+                                <td style="text-align:right;">
+                                    <button type="button" class="wa-btn-pale" style="padding:3px 8px; font-size:11px;" onclick="window.location.href='/admin/notifications/templates.php'">Inspect</button>
+                                </td>
+                            </tr>
+                                                        <tr>
+                                <td><strong style="color:#111827; font-size:13px;">Sneha Kulkarni</strong></td>
+                                <td><code style="color:#15803D; font-size:12px;">+91 97788 44556</code></td>
+                                <td style="font-size:12px; max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Namaste Sneha! Your order #DT-88935 has been confirmed.</td>
+                                <td><code style="font-size:11px; background:#F1F5F9; padding:2px 6px; border-radius:4px;">wamid.HBgMOTE5Nz…</code></td>
+                                <td><span class="adm-badge success">delivered</span></td>
+                                <td style="font-size:11.5px; color:#64748B;">07 Dec 10:10</td>
+                                <td style="text-align:right;">
+                                    <button type="button" class="wa-btn-pale" style="padding:3px 8px; font-size:11px;" onclick="window.location.href='/admin/notifications/templates.php'">Inspect</button>
+                                </td>
+                            </tr>
+                                                        <tr>
+                                <td><strong style="color:#111827; font-size:13px;">Meera Patel</strong></td>
+                                <td><code style="color:#15803D; font-size:12px;">+91 98202 33445</code></td>
+                                <td style="font-size:12px; max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Namaste Meera Patel! 🙏 Your order #DT-88930 for 4 handloom sarees has been verified.</td>
+                                <td><code style="font-size:11px; background:#F1F5F9; padding:2px 6px; border-radius:4px;">wamid.HBgMOTE5OD…</code></td>
+                                <td><span class="adm-badge success">delivered</span></td>
+                                <td style="font-size:11.5px; color:#64748B;">07 Dec 13:10</td>
+                                <td style="text-align:right;">
+                                    <button type="button" class="wa-btn-pale" style="padding:3px 8px; font-size:11px;" onclick="window.location.href='/admin/notifications/templates.php'">Inspect</button>
+                                </td>
+                            </tr>
+                                                        <tr>
+                                <td><strong style="color:#111827; font-size:13px;">Kavita Sundaram</strong></td>
+                                <td><code style="color:#15803D; font-size:12px;">+91 99999 11111</code></td>
+                                <td style="font-size:12px; max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Great news Kavita! Your parcel for order #DT-88890 is on its way via BlueDart AWB BD11029.</td>
+                                <td><code style="font-size:11px; background:#F1F5F9; padding:2px 6px; border-radius:4px;">wamid-ref…</code></td>
+                                <td><span class="adm-badge success">failed</span></td>
+                                <td style="font-size:11.5px; color:#64748B;">07 Dec 14:10</td>
+                                <td style="text-align:right;">
+                                    <button type="button" class="wa-btn-pale" style="padding:3px 8px; font-size:11px;" onclick="window.location.href='/admin/notifications/templates.php'">Inspect</button>
+                                </td>
+                            </tr>
+                                                        <tr>
+                                <td><strong style="color:#111827; font-size:13px;">Priya Sharma</strong></td>
+                                <td><code style="color:#15803D; font-size:12px;">+91 98201 12345</code></td>
+                                <td style="font-size:12px; max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Namaste Priya Sharma! 🙏 Your order #DT-88921 for 2 handloom items (Total: ₹4,890) has been placed successfully.</td>
+                                <td><code style="font-size:11px; background:#F1F5F9; padding:2px 6px; border-radius:4px;">wamid.HBgMOTE5OD…</code></td>
+                                <td><span class="adm-badge success">delivered</span></td>
+                                <td style="font-size:11.5px; color:#64748B;">07 Dec 18:55</td>
+                                <td style="text-align:right;">
+                                    <button type="button" class="wa-btn-pale" style="padding:3px 8px; font-size:11px;" onclick="window.location.href='/admin/notifications/templates.php'">Inspect</button>
+                                </td>
+                            </tr>
+                                                    </tbody>
+                    </table>
+                </div>
+            </div>
+            </div>
+
         </main>
         <!-- ══ Desktop Wholesaler-Style Status Bar ══ -->
 <footer class="adm-desktop-footer">
@@ -3258,6 +3407,35 @@ window.showToast = window.showToast || function(msg, type) {
 <script src="/admin/assets/js/admin.js?v=cf"></script>
 <script src="/admin/whatsapp/whatsapp.js?v=cf"></script>
 <script>
+function switchWaStudioTab(tabName, ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    const t = tabName === 'gateway' ? 'gateway' : 'templates';
+    const pTpl = document.getElementById('waPanelTemplates');
+    const pGtw = document.getElementById('waPanelGateway');
+    const bTpl = document.getElementById('waTabBtnTemplates');
+    const bGtw = document.getElementById('waTabBtnGateway');
+    if (pTpl) pTpl.style.display = t === 'templates' ? '' : 'none';
+    if (pGtw) pGtw.style.display = t === 'gateway' ? '' : 'none';
+    if (bTpl) bTpl.className = t === 'templates' ? 'wa-btn-emerald' : 'wa-btn-pale';
+    if (bGtw) bGtw.className = t === 'gateway' ? 'wa-btn-emerald' : 'wa-btn-pale';
+    try {
+        const u = new URL(window.location.href);
+        if (t === 'gateway') u.searchParams.set('tab', 'gateway');
+        else u.searchParams.delete('tab');
+        window.history.replaceState(null, '', u.pathname + u.search);
+    } catch (_) {}
+    return false;
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    try {
+        const sp = new URLSearchParams(window.location.search);
+        if (sp.get('tab') === 'gateway') {
+            switchWaStudioTab('gateway');
+        }
+    } catch (_) {}
+});
+
 function selectTemplateForTest(key) {
     const sel = document.getElementById('waTplSelect');
     if (sel) {

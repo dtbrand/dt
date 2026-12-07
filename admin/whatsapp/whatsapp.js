@@ -474,13 +474,17 @@
                     ? logs
                           .map((l) => {
                               const st = String(l.status || 'queued').toLowerCase();
+                              const rName = l.recipient_name || l.subject || 'Trade Buyer';
+                              const msgSnippet = l.message || l.content || l.subject || '';
+                              const refId = l.provider_msg_id || l.template_key || `wamid.${l.id || 1}`;
+                              const ts = l.sent_at || l.created_at;
                               return `<tr>
-                                  <td><strong style="color:#111827; font-size:13px;">${esc(l.recipient_name || 'Buyer')}</strong></td>
+                                  <td><strong style="color:#111827; font-size:13px;">${esc(rName)}</strong></td>
                                   <td><code style="color:#15803D; font-size:12px;">${esc(l.recipient || '—')}</code></td>
-                                  <td style="font-size:12px; max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(l.message || l.subject || '')}</td>
-                                  <td><code style="font-size:11px; background:#F1F5F9; padding:2px 6px; border-radius:4px;">${esc(String(l.provider_msg_id || 'wamid-ref').slice(0, 22))}</code></td>
+                                  <td style="font-size:12px; max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(msgSnippet)}</td>
+                                  <td><code style="font-size:11px; background:#F1F5F9; padding:2px 6px; border-radius:4px;">${esc(String(refId).slice(0, 22))}</code></td>
                                   <td><span class="adm-badge ${st === 'failed' ? 'danger' : 'success'}">${esc(st.toUpperCase())}</span></td>
-                                  <td style="font-size:11.5px; color:#64748B;">${esc(fmtDateShort(l.sent_at || l.created_at))}</td>
+                                  <td style="font-size:11.5px; color:#64748B;">${esc(fmtDateShort(ts))}</td>
                                   <td style="text-align:right;">
                                       <a href="/admin/notifications/" class="wa-btn-pale" style="padding:3px 8px; font-size:11px; text-decoration:none;">Logs</a>
                                   </td>
