@@ -56,7 +56,7 @@ $sqlite->exec("
 // Insert customers for each trade/retail role
 $sqlite->exec("
     INSERT INTO customers (name, phone, email, password_hash, type, tier, city, state, lifetime_spend, total_orders, status, created_at)
-    VALUES 
+    VALUES
     ('Aarav Mehta', '9825011111', 'aarav@retail.in', 'hash', 'retail', 'Silver', 'Surat', 'Gujarat', 12500, 4, 'active', '2026-01-10 10:00:00'),
     ('Boutique Elegance', '9825022222', 'contact@elegance.in', 'hash', 'retailer', 'Gold Boutique', 'Ahmedabad', 'Gujarat', 85000, 12, 'active', '2026-01-12 12:00:00'),
     ('Pooja Reseller Hub', '9825033333', 'pooja@reseller.in', 'hash', 'reseller', 'VIP Reseller', 'Mumbai', 'Maharashtra', 45000, 18, 'active', '2026-01-15 15:00:00'),

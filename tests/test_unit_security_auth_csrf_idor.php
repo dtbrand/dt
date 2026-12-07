@@ -18,8 +18,6 @@ require_once __DIR__ . '/../src/Auth.php';
 require_once __DIR__ . '/../src/PaymentManager.php';
 require_once __DIR__ . '/../api/_guard.php';
 
-use DTBrand\Database;
-use DTBrand\Auth;
 use DTBrand\PaymentManager;
 
 $passed = 0;
@@ -83,7 +81,7 @@ run_test("Sec49.3: RateLimiter::clear Resets Blocked Key", function() {
     for ($i = 1; $i <= 6; $i++) {
         RateLimiter::check('login', $ipIdentityKey, 5, 15);
     }
-    
+
     // Key should be blocked now
     $checkBlocked = RateLimiter::check('login', $ipIdentityKey, 5, 15);
     if ($checkBlocked['allowed'] !== false) {
@@ -216,7 +214,7 @@ run_test("Sec54.1: Order Details Ownership Logic Rejects Unauthenticated Access"
     $currentUser = null;
     $isAdmin = false;
     $order = ['id' => 501, 'customer_id' => 10, 'customer_phone' => '9876543210'];
-    
+
     $userId = (int)($currentUser['id'] ?? 0);
     $isAllowed = ($userId > 0);
     return $isAllowed === false;

@@ -7,8 +7,11 @@
     'use strict';
 
     function toast(message, kind) {
-        if (typeof window.showToast === 'function') { window.showToast(message, kind); }
-        else { console.warn(message); }
+        if (typeof window.showToast === 'function') {
+            window.showToast(message, kind);
+        } else {
+            console.warn(message);
+        }
     }
 
     function esc(v) {
@@ -18,10 +21,10 @@
     }
 
     window.switchCustomerTab = function (tabName, btnElement) {
-        document.querySelectorAll('.dt-cust-tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.dt-cust-tab-btn').forEach((b) => b.classList.remove('active'));
         if (btnElement) btnElement.classList.add('active');
 
-        document.querySelectorAll('.dt-cust-tab-pane').forEach(p => p.style.display = 'none');
+        document.querySelectorAll('.dt-cust-tab-pane').forEach((p) => (p.style.display = 'none'));
         const activePane = document.getElementById('dtCustTabPane-' + tabName);
         if (activePane) {
             activePane.style.display = 'block';
@@ -61,7 +64,9 @@
         }
 
         const submitBtn = form ? form.querySelector('button[type="submit"]') : null;
-        if (submitBtn) { submitBtn.disabled = true; }
+        if (submitBtn) {
+            submitBtn.disabled = true;
+        }
 
         (window.dtAdminFetch || fetch)('/api/customer_notes.php', {
             method: 'POST',
@@ -70,11 +75,13 @@
             body: JSON.stringify({
                 customer_id: customerId,
                 note_text: noteText,
-                is_important: isImportant ? 1 : 0
-            })
+                is_important: isImportant ? 1 : 0,
+            }),
         })
-            .then(r => r.json().catch(() => ({ success: false, message: 'The server did not return a valid response.' })))
-            .then(data => {
+            .then((r) =>
+                r.json().catch(() => ({ success: false, message: 'The server did not return a valid response.' }))
+            )
+            .then((data) => {
                 if (!data || data.success !== true) {
                     toast('' + ((data && data.message) || 'The note could not be saved.'), 'danger');
                     return;
@@ -90,14 +97,18 @@
                     noteCard.className = 'dt-cust-note-card ' + (isImportant ? 'important' : '');
                     noteCard.innerHTML =
                         '<div class="dt-cust-note-head">' +
-                            '<span>' + esc(saved.author_name || 'Admin') + ' • Just now</span>' +
-                            (isImportant
-                                ? '<span class="dt-status-pill suspended" style="font-size:0.6rem; padding:1px 5px; display:inline-flex; align-items:center; gap:4px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><span>Important</span></span>'
-                                : '<span style="font-size:0.65rem; color:#78716C;">General Note</span>') +
+                        '<span>' +
+                        esc(saved.author_name || 'Admin') +
+                        ' • Just now</span>' +
+                        (isImportant
+                            ? '<span class="dt-status-pill suspended" style="font-size:0.6rem; padding:1px 5px; display:inline-flex; align-items:center; gap:4px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><span>Important</span></span>'
+                            : '<span style="font-size:0.65rem; color:#78716C;">General Note</span>') +
                         '</div>' +
                         // esc() matters here: the note text is typed by staff but
                         // rendered straight back into the admin's own page.
-                        '<div class="dt-cust-note-body">' + esc(noteText).replace(/\n/g, '<br>') + '</div>';
+                        '<div class="dt-cust-note-body">' +
+                        esc(noteText).replace(/\n/g, '<br>') +
+                        '</div>';
                     stream.prepend(noteCard);
                 }
 
@@ -106,7 +117,9 @@
                 toast('Note saved.');
             })
             .catch(() => toast('Could not reach the server, so the note was not saved.', 'danger'))
-            .finally(() => { if (submitBtn) submitBtn.disabled = false; });
+            .finally(() => {
+                if (submitBtn) submitBtn.disabled = false;
+            });
     };
 
     /* Hands the reset off over WhatsApp, which is a channel this site actually
@@ -116,13 +129,18 @@
        dtSendResetLink() in edit.php. */
     window.sendCustomerResetLink = function (customerId, phone, name) {
         let digits = String(phone || '').replace(/\D+/g, '');
-        if (digits.length === 10) { digits = '91' + digits; }
+        if (digits.length === 10) {
+            digits = '91' + digits;
+        }
         if (!digits) {
             toast('This customer has no phone number on file.', 'danger');
             return;
         }
-        const msg = 'Namaste ' + (name || 'ji') + ', this is DT Brand\'s & Jai Hanuman Tex. '
-            + 'To reset your account password, please reply here and our team will help you set a new one.';
+        const msg =
+            'Namaste ' +
+            (name || 'ji') +
+            ", this is DT Brand's & Jai Hanuman Tex. " +
+            'To reset your account password, please reply here and our team will help you set a new one.';
         window.open('https://wa.me/' + digits + '?text=' + encodeURIComponent(msg), '_blank');
         toast('WhatsApp opened — send the message to start the reset.');
     };
@@ -137,11 +155,14 @@
     window.openAdminAddAddressModal = function (customerId) {
         var modal = document.getElementById('dtAdminAddressModal');
         if (!modal) return;
-        var el = function (id) { return document.getElementById(id); };
+        var el = function (id) {
+            return document.getElementById(id);
+        };
 
         var title = el('dtAdminAddressModalTitle');
         if (title) {
-            title.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.3"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg> <span>+ Add Customer Address</span>';
+            title.innerHTML =
+                '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.3"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg> <span>+ Add Customer Address</span>';
         }
 
         if (el('dtAdminAddrId')) el('dtAdminAddrId').value = '';
@@ -162,17 +183,28 @@
 
     window.openAdminEditAddressModal = function (addr) {
         if (typeof addr === 'string') {
-            try { addr = JSON.parse(addr); } catch { return; }
+            try {
+                addr = JSON.parse(addr);
+            } catch {
+                return;
+            }
         } else if (addr && typeof addr.getAttribute === 'function') {
-            try { addr = JSON.parse(addr.getAttribute('data-addr') || '{}'); } catch { return; }
+            try {
+                addr = JSON.parse(addr.getAttribute('data-addr') || '{}');
+            } catch {
+                return;
+            }
         }
         var modal = document.getElementById('dtAdminAddressModal');
         if (!modal || !addr) return;
-        var el = function (id) { return document.getElementById(id); };
+        var el = function (id) {
+            return document.getElementById(id);
+        };
 
         var title = el('dtAdminAddressModalTitle');
         if (title) {
-            title.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.3"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg> <span>Edit Customer Address</span>';
+            title.innerHTML =
+                '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.3"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg> <span>Edit Customer Address</span>';
         }
 
         if (el('dtAdminAddrId')) el('dtAdminAddrId').value = addr.id || '';
@@ -205,7 +237,9 @@
 
     window.handleAdminSaveAddress = function (e) {
         if (e && typeof e.preventDefault === 'function') e.preventDefault();
-        var el = function (id) { return document.getElementById(id); };
+        var el = function (id) {
+            return document.getElementById(id);
+        };
 
         var addrId = parseInt(el('dtAdminAddrId') ? el('dtAdminAddrId').value : '0', 10) || 0;
         var customerId = parseInt(el('dtAdminAddrCustId') ? el('dtAdminAddrCustId').value : '0', 10) || 0;
@@ -233,7 +267,8 @@
         var oldBtnHtml = saveBtn ? saveBtn.innerHTML : '';
         if (saveBtn) {
             saveBtn.disabled = true;
-            saveBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.5" style="animation: dtSpin 1s linear infinite;"><circle cx="12" cy="12" r="10" stroke-opacity="0.25" stroke="currentColor"></circle><path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor"></path></svg> <span>Saving...</span>';
+            saveBtn.innerHTML =
+                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.5" style="animation: dtSpin 1s linear infinite;"><circle cx="12" cy="12" r="10" stroke-opacity="0.25" stroke="currentColor"></circle><path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor"></path></svg> <span>Saving...</span>';
         }
 
         (window.dtAdminFetch || fetch)('/api/customer_addresses.php', {
@@ -254,10 +289,12 @@
                 city: city,
                 state: state,
                 pincode: pin,
-                is_default: isDefault
-            })
+                is_default: isDefault,
+            }),
         })
-            .then(function (r) { return r.json(); })
+            .then(function (r) {
+                return r.json();
+            })
             .then(function (res) {
                 if (saveBtn) {
                     saveBtn.disabled = false;
@@ -269,7 +306,9 @@
                 }
                 toast(res.message || 'Address saved successfully!', 'success');
                 window.closeAdminAddressModal();
-                setTimeout(function () { window.location.reload(); }, 600);
+                setTimeout(function () {
+                    window.location.reload();
+                }, 600);
             })
             .catch(function () {
                 if (saveBtn) {
@@ -291,17 +330,21 @@
             body: JSON.stringify({
                 action: 'set_default_shipping',
                 id: addrId,
-                customer_id: customerId
-            })
+                customer_id: customerId,
+            }),
         })
-            .then(function (r) { return r.json(); })
+            .then(function (r) {
+                return r.json();
+            })
             .then(function (res) {
                 if (!res || !res.success) {
                     toast(res && res.message ? res.message : 'Could not set default shipping.', 'danger');
                     return;
                 }
                 toast('Default shipping address updated successfully!', 'success');
-                setTimeout(function () { window.location.reload(); }, 600);
+                setTimeout(function () {
+                    window.location.reload();
+                }, 600);
             })
             .catch(function () {
                 toast('Could not connect to server.', 'danger');
@@ -317,17 +360,21 @@
             body: JSON.stringify({
                 action: 'set_default_billing',
                 id: addrId,
-                customer_id: customerId
-            })
+                customer_id: customerId,
+            }),
         })
-            .then(function (r) { return r.json(); })
+            .then(function (r) {
+                return r.json();
+            })
             .then(function (res) {
                 if (!res || !res.success) {
                     toast(res && res.message ? res.message : 'Could not update billing address.', 'danger');
                     return;
                 }
                 toast('Registered GST Billing Address updated successfully!', 'success');
-                setTimeout(function () { window.location.reload(); }, 600);
+                setTimeout(function () {
+                    window.location.reload();
+                }, 600);
             })
             .catch(function () {
                 toast('Could not connect to server.', 'danger');
@@ -345,10 +392,12 @@
             body: JSON.stringify({
                 action: 'delete',
                 id: addrId,
-                customer_id: customerId
-            })
+                customer_id: customerId,
+            }),
         })
-            .then(function (r) { return r.json(); })
+            .then(function (r) {
+                return r.json();
+            })
             .then(function (res) {
                 if (!res || !res.success) {
                     toast(res && res.message ? res.message : 'Could not delete address.', 'danger');
@@ -359,9 +408,13 @@
                 if (card) {
                     card.style.opacity = '0';
                     card.style.transform = 'scale(0.9)';
-                    setTimeout(function () { card.remove(); }, 300);
+                    setTimeout(function () {
+                        card.remove();
+                    }, 300);
                 } else {
-                    setTimeout(function () { window.location.reload(); }, 600);
+                    setTimeout(function () {
+                        window.location.reload();
+                    }, 600);
                 }
             })
             .catch(function () {
@@ -380,5 +433,4 @@
             }
         }
     });
-
 })();

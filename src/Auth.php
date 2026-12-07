@@ -30,7 +30,7 @@ class Auth
         $phone = trim($data['phone'] ?? '');
         $email = trim($data['email'] ?? '');
         $password = $data['password'] ?? '';
-        
+
         $rawType = strtolower(trim($data['type'] ?? ''));
         if ($rawType === 'wholesaler') $rawType = 'wholesale';
         if ($rawType === 'customer' || $rawType === '') $rawType = 'retail';
@@ -249,15 +249,15 @@ class Auth
 
                 if ($last10 !== '') {
                     $stmt = $pdo->prepare("
-                        SELECT * FROM customers 
-                        WHERE (phone = ? OR phone = ? OR phone LIKE ? OR email = ?) AND (status = 'active' OR status IS NULL OR status = '') 
+                        SELECT * FROM customers
+                        WHERE (phone = ? OR phone = ? OR phone LIKE ? OR email = ?) AND (status = 'active' OR status IS NULL OR status = '')
                         LIMIT 1
                     ");
                     $stmt->execute([$identity, $cleanDigits, '%' . $last10, $identity]);
                 } else {
                     $stmt = $pdo->prepare("
-                        SELECT * FROM customers 
-                        WHERE (phone = ? OR email = ?) AND (status = 'active' OR status IS NULL OR status = '') 
+                        SELECT * FROM customers
+                        WHERE (phone = ? OR email = ?) AND (status = 'active' OR status IS NULL OR status = '')
                         LIMIT 1
                     ");
                     $stmt->execute([$identity, $identity]);
@@ -779,9 +779,9 @@ class Auth
                 if (!$existing && !$isAddNew) {
                     if ($type === 'billing') {
                         $checkStmt = $pdo->prepare("
-                            SELECT * FROM addresses 
+                            SELECT * FROM addresses
                             WHERE customer_id = ? AND (address_type = 'billing' OR address_type = 'work' OR address_type = '' OR address_type IS NULL)
-                            ORDER BY (address_type = 'billing') DESC, is_default DESC, id ASC 
+                            ORDER BY (address_type = 'billing') DESC, is_default DESC, id ASC
                             LIMIT 1
                         ");
                         $checkStmt->execute([$customerId]);
@@ -818,7 +818,7 @@ class Auth
 
                 if ($existing && !empty($existing['id'])) {
                     $upStmt = $pdo->prepare("
-                        UPDATE addresses 
+                        UPDATE addresses
                         SET recipient_name = ?,
                             phone = ?,
                             address_line1 = ?,
@@ -986,8 +986,8 @@ class Auth
         try {
             self::ensureAddressTable($pdo);
             $stmt = $pdo->prepare("
-                SELECT * FROM addresses 
-                WHERE customer_id = ? 
+                SELECT * FROM addresses
+                WHERE customer_id = ?
                 ORDER BY (address_type = 'billing') DESC, is_default DESC, id ASC
             ");
             $stmt->execute([$customerId]);
@@ -1096,14 +1096,14 @@ class Auth
             try {
                 if ($last10 !== '' && strpos($identity, '@') === false) {
                     $stmt = $pdo->prepare("
-                        UPDATE customers 
+                        UPDATE customers
                         SET reset_token = ?, reset_expires = DATE_ADD(NOW(), INTERVAL 15 MINUTE)
                         WHERE phone = ? OR phone LIKE ?
                     ");
                     $stmt->execute([$code, $identity, '%' . $last10]);
                 } else {
                     $stmt = $pdo->prepare("
-                        UPDATE customers 
+                        UPDATE customers
                         SET reset_token = ?, reset_expires = DATE_ADD(NOW(), INTERVAL 15 MINUTE)
                         WHERE phone = ? OR LOWER(email) = LOWER(?)
                     ");
@@ -1144,7 +1144,7 @@ class Auth
         if (empty($token)) {
             return ['success' => false, 'message' => 'Invalid reset code or token.'];
         }
-        
+
         if (strlen($newPassword) < 6) {
             return ['success' => false, 'message' => 'New password must be at least 6 characters.'];
         }
@@ -1157,14 +1157,14 @@ class Auth
                     $last10 = strlen($digits) >= 10 ? substr($digits, -10) : $digits;
                     if ($last10 !== '' && strpos($identity, '@') === false) {
                         $stmt = $pdo->prepare("
-                            SELECT id FROM customers 
+                            SELECT id FROM customers
                             WHERE (phone = ? OR phone LIKE ?) AND reset_token = ? AND reset_expires > NOW()
                             LIMIT 1
                         ");
                         $stmt->execute([$identity, '%' . $last10, $token]);
                     } else {
                         $stmt = $pdo->prepare("
-                            SELECT id FROM customers 
+                            SELECT id FROM customers
                             WHERE (phone = ? OR LOWER(email) = LOWER(?)) AND reset_token = ? AND reset_expires > NOW()
                             LIMIT 1
                         ");
@@ -1172,7 +1172,7 @@ class Auth
                     }
                 } else {
                     $stmt = $pdo->prepare("
-                        SELECT id FROM customers 
+                        SELECT id FROM customers
                         WHERE reset_token = ? AND reset_expires > NOW()
                         LIMIT 1
                     ");
@@ -1186,8 +1186,8 @@ class Auth
 
                 $newHash = password_hash($newPassword, PASSWORD_BCRYPT);
                 $upd = $pdo->prepare("
-                    UPDATE customers 
-                    SET password_hash = ?, reset_token = NULL, reset_expires = NULL 
+                    UPDATE customers
+                    SET password_hash = ?, reset_token = NULL, reset_expires = NULL
                     WHERE id = ?
                 ");
                 $upd->execute([$newHash, (int)$user['id']]);

@@ -32,8 +32,11 @@
     }
 
     function readStoredUser() {
-        try { return JSON.parse(localStorage.getItem(USER_KEY)) || {}; }
-        catch (e) { return {}; }
+        try {
+            return JSON.parse(localStorage.getItem(USER_KEY)) || {};
+        } catch {
+            return {};
+        }
     }
 
     function getCsrf() {
@@ -45,10 +48,12 @@
     }
 
     function syncSavedUserState(serverUser, channel) {
-        var curB2b = (window.b2bUser && typeof window.b2bUser === 'object') ? window.b2bUser : {};
+        var curB2b = window.b2bUser && typeof window.b2bUser === 'object' ? window.b2bUser : {};
         var merged = Object.assign({}, readStoredUser(), curB2b, serverUser || {});
         if (merged.phone) {
-            merged.rawPhone = String(merged.phone).replace(/[^0-9]/g, '').slice(-10);
+            merged.rawPhone = String(merged.phone)
+                .replace(/[^0-9]/g, '')
+                .slice(-10);
         }
         if (merged.business_name) {
             merged.companyName = merged.business_name;
@@ -61,21 +66,37 @@
         window.DT_CURRENT_USER = merged;
         window.DT_LOGGED_USER = merged;
         window.DT_CUSTOMER_PROFILE = merged;
-        try { localStorage.setItem(USER_KEY, JSON.stringify(merged)); } catch (e) {}
+        try {
+            localStorage.setItem(USER_KEY, JSON.stringify(merged));
+        } catch {
+            /* ignore localStorage write failure */
+        }
 
         if (window.DT_B2B && typeof window.DT_B2B.syncPartnerProfileAndTaxDom === 'function') {
             window.DT_B2B.syncPartnerProfileAndTaxDom(merged, channel, window.b2bOrders);
         }
         if (typeof window.renderAddressBookData === 'function') {
-            try { window.renderAddressBookData(merged); } catch (e) {}
+            try {
+                window.renderAddressBookData(merged);
+            } catch {
+                /* ignore address book render error */
+            }
         }
         ['loadSavedRetailerData', 'loadSavedWholesalerData', 'loadSavedResellerData'].forEach(function (fn) {
             if (typeof window[fn] === 'function') {
-                try { window[fn](); } catch (e) {}
+                try {
+                    window[fn]();
+                } catch {
+                    /* ignore channel state reload error */
+                }
             }
         });
         if (window.DT_B2B && typeof window.DT_B2B.refreshDashboardLive === 'function' && channel) {
-            try { window.DT_B2B.refreshDashboardLive(channel, { quiet: true }); } catch (e) {}
+            try {
+                window.DT_B2B.refreshDashboardLive(channel, { quiet: true });
+            } catch {
+                /* ignore live dashboard refresh error */
+            }
         }
         return merged;
     }
@@ -139,7 +160,7 @@
         }
 
         var channel = detectChannel();
-        var endpoint = channel ? ('/api/' + channel + '.php') : '/api/auth.php';
+        var endpoint = channel ? '/api/' + channel + '.php' : '/api/auth.php';
         var csrf = getCsrf();
         var headers = { 'Content-Type': 'application/json' };
         if (csrf) headers['X-CSRF-Token'] = csrf;
@@ -149,7 +170,7 @@
             csrf_token: csrf,
             name: name,
             phone: phoneDigits,
-            email: email
+            email: email,
         };
         if (newPass) {
             payload.current_password = curPass;
@@ -160,26 +181,30 @@
             method: 'POST',
             credentials: 'same-origin',
             headers: headers,
-            body: JSON.stringify(payload)
+            body: JSON.stringify(payload),
         })
-        .then(function (r) { return r.json().catch(function () { return null; }); })
-        .catch(function () {
-            restoreBtn();
-            toast('Network error saving profile details. Please try again.', 'error');
-            return null;
-        })
-        .then(function (res) {
-            if (!res) return;
-            restoreBtn();
-            if (res.success && res.user) {
-                if (curPassEl) curPassEl.value = '';
-                if (newPassEl) newPassEl.value = '';
-                syncSavedUserState(res.user, channel);
-                toast(res.message || 'Profile & WhatsApp details updated in live SQL database!', 'success');
-            } else {
-                toast((res && (res.message || res.error)) || 'Could not save profile changes.', 'error');
-            }
-        });
+            .then(function (r) {
+                return r.json().catch(function () {
+                    return null;
+                });
+            })
+            .catch(function () {
+                restoreBtn();
+                toast('Network error saving profile details. Please try again.', 'error');
+                return null;
+            })
+            .then(function (res) {
+                if (!res) return;
+                restoreBtn();
+                if (res.success && res.user) {
+                    if (curPassEl) curPassEl.value = '';
+                    if (newPassEl) newPassEl.value = '';
+                    syncSavedUserState(res.user, channel);
+                    toast(res.message || 'Profile & WhatsApp details updated in live SQL database!', 'success');
+                } else {
+                    toast((res && (res.message || res.error)) || 'Could not save profile changes.', 'error');
+                }
+            });
 
         return false;
     };

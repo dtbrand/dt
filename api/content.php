@@ -2,7 +2,7 @@
 /**
  * api/content.php — Storefront Dynamic Content & Marketing Hydration API
  * DT Brand's & Jai Hanuman Tex
- * 
+ *
  * Central public REST endpoint powering dynamic storefront rendering:
  * - Homepage layout & sections
  * - Hero sliders & promotional banners
@@ -30,7 +30,6 @@ require_once __DIR__ . '/_guard.php';
 
 use DTBrand\ContentManager;
 use DTBrand\Database;
-use DTBrand\ProductCatalog;
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $rawInput = $method === 'GET' ? '' : (string)file_get_contents('php://input');

@@ -312,7 +312,7 @@ class AuditManager
         if (!$this->isMock && $this->pdo !== null) {
             try {
                 $stmt = $this->pdo->prepare("
-                    INSERT INTO `audit_logs` 
+                    INSERT INTO `audit_logs`
                     (`correlation_id`, `user_id`, `user_name`, `actor_role`, `action`, `entity_type`, `entity_id`, `old_values`, `new_values`, `status`, `details`, `ip_address`, `user_agent`, `created_at`)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ");
@@ -895,7 +895,7 @@ class AuditManager
         if (!$this->isMock && $this->pdo !== null) {
             try {
                 $total = (int)$this->pdo->query("SELECT COUNT(*) FROM `audit_logs`")->fetchColumn();
-                
+
                 $stmt24 = $this->pdo->prepare("SELECT COUNT(*) FROM `audit_logs` WHERE `created_at` >= ?");
                 $stmt24->execute([$oneDayAgo]);
                 $events24h = (int)$stmt24->fetchColumn();

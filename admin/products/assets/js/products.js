@@ -1,7 +1,7 @@
 /**
  * products.js — DT Brand's & Jai Hanuman Tex Products Module Master Controller
  */
-(function() {
+(function () {
     'use strict';
     if (!window.DTProducts) {
         // Load master engine if not loaded yet

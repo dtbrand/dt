@@ -10,12 +10,12 @@
 <!-- ══ SEARCH & FILTERS TOOLBAR CARD ══ -->
 <div class="dt-cust-toolbar-card">
     <div class="dt-cust-search-wrap">
-        <input 
-            type="text" 
-            id="dtCustSearchInput" 
-            class="dt-cust-search-input" 
-            placeholder="Search by Customer Name, Phone, Email, City or ID..." 
-            oninput="handleCustomerSearch(this.value)" 
+        <input
+            type="text"
+            id="dtCustSearchInput"
+            class="dt-cust-search-input"
+            placeholder="Search by Customer Name, Phone, Email, City or ID..."
+            oninput="handleCustomerSearch(this.value)"
             autocomplete="off"
             style="padding-left:12px;"
         >

@@ -9,7 +9,6 @@ require_once __DIR__ . '/../../src/ProductCatalog.php';
 require_once __DIR__ . '/../../src/Database.php';
 
 use DTBrand\ProductCatalog;
-use DTBrand\Database;
 
 $page_title = "Edit Product";
 $active_nav = "products";
@@ -61,7 +60,7 @@ $edit_sku = $prod['sku'] ?? '';
     <div class="adm-main">
         <?php include_once __DIR__ . '/../includes/adminheader.php'; ?>
         <main class="adm-content" style="padding: 12px 16px;">
-            
+
             <!-- WordPress Heading & Action Bar -->
             <div class="wp-heading-wrap" style="justify-content: space-between; border-bottom: 1px solid #c3c4c7; padding-bottom: 10px; margin-bottom: 14px;">
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">

@@ -26,69 +26,69 @@
 
 /* Status Variations */
 .dt-status-badge.pending {
-    background: #FEF3C7;
-    color: #B45309;
-    border-color: #FDE68A;
+    background: #fef3c7;
+    color: #b45309;
+    border-color: #fde68a;
 }
 
 .dt-status-badge.confirmed {
-    background: #E0E7FF;
-    color: #4338CA;
-    border-color: #C7D2FE;
+    background: #e0e7ff;
+    color: #4338ca;
+    border-color: #c7d2fe;
 }
 
 .dt-status-badge.processing {
-    background: #EFF6FF;
-    color: #1D4ED8;
-    border-color: #BFDBFE;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-color: #bfdbfe;
 }
 
 .dt-status-badge.packed {
-    background: #FAF5E8;
-    color: #8A681F;
-    border-color: #D4AF37;
+    background: #faf5e8;
+    color: #8a681f;
+    border-color: #d4af37;
 }
 
 .dt-status-badge.shipped {
-    background: #E0F2FE;
-    color: #0369A1;
-    border-color: #BAE6FD;
+    background: #e0f2fe;
+    color: #0369a1;
+    border-color: #bae6fd;
 }
 
 .dt-status-badge.out_for_delivery {
-    background: #F3E8FF;
-    color: #7E22CE;
-    border-color: #E9D5FF;
+    background: #f3e8ff;
+    color: #7e22ce;
+    border-color: #e9d5ff;
 }
 
 .dt-status-badge.delivered {
-    background: #DCFCE7;
-    color: #15803D;
-    border-color: #86EFAC;
+    background: #dcfce7;
+    color: #15803d;
+    border-color: #86efac;
 }
 
 .dt-status-badge.cancelled {
-    background: #FEF2F2;
-    color: #DC2626;
-    border-color: #FECACA;
+    background: #fef2f2;
+    color: #dc2626;
+    border-color: #fecaca;
 }
 
 .dt-status-badge.failed {
-    background: #FEE2E2;
-    color: #991B1B;
-    border-color: #FCA5A5;
+    background: #fee2e2;
+    color: #991b1b;
+    border-color: #fca5a5;
 }
 
 .dt-status-badge.returned {
-    background: #FFF7ED;
-    color: #C2410C;
-    border-color: #FFEDD5;
+    background: #fff7ed;
+    color: #c2410c;
+    border-color: #ffedd5;
 }
 
 .dt-status-badge.refunded {
-    background: #F1F5F9;
+    background: #f1f5f9;
     color: #475569;
-    border-color: #CBD5E1;
+    border-color: #cbd5e1;
 }
 
 /* Payment Status Badges */
@@ -104,27 +104,27 @@
 }
 
 .dt-pay-badge.paid {
-    background: #DCFCE7;
-    color: #15803D;
-    border: 1px solid #86EFAC;
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #86efac;
 }
 
 .dt-pay-badge.pending {
-    background: #FEF3C7;
-    color: #B45309;
-    border: 1px solid #FDE68A;
+    background: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fde68a;
 }
 
 .dt-pay-badge.failed {
-    background: #FEF2F2;
-    color: #DC2626;
-    border: 1px solid #FECACA;
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
 }
 
 .dt-pay-badge.refunded {
-    background: #F1F5F9;
+    background: #f1f5f9;
     color: #475569;
-    border: 1px solid #CBD5E1;
+    border: 1px solid #cbd5e1;
 }
 
 /* ════ VISUAL STATUS TIMELINE STEPPER ════ */
@@ -145,7 +145,7 @@
     left: 30px;
     right: 30px;
     height: 3px;
-    background: #E2E8F0;
+    background: #e2e8f0;
     z-index: 1;
 }
 
@@ -164,34 +164,34 @@
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    background: #FFFFFF;
-    border: 2.5px solid #CBD5E1;
+    background: #ffffff;
+    border: 2.5px solid #cbd5e1;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 10px;
-    color: #64748B;
+    color: #64748b;
     font-weight: 800;
     transition: all 0.25s ease;
 }
 
 .dt-step-node.completed .dt-step-icon {
-    background: #15803D;
-    border-color: #15803D;
-    color: #FFFFFF;
+    background: #15803d;
+    border-color: #15803d;
+    color: #ffffff;
 }
 
 .dt-step-node.current .dt-step-icon {
     background: var(--dt-gold);
     border-color: var(--dt-gold-radiant);
-    color: #FFFFFF;
+    color: #ffffff;
     box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.25);
 }
 
 .dt-step-label {
     font-size: 11px;
     font-weight: 600;
-    color: #64748B;
+    color: #64748b;
     white-space: nowrap;
 }
 
@@ -203,5 +203,5 @@
 
 .dt-step-time {
     font-size: 9.5px;
-    color: #94A3B8;
+    color: #94a3b8;
 }

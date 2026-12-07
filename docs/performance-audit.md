@@ -15,22 +15,22 @@ live numbers.
 
 ### Compression & caching (`.htaccess` — verified)
 
-| Control | State |
-| --- | --- |
-| Gzip (mod_deflate) for HTML/CSS/JS/JSON/SVG | Configured |
-| `ExpiresActive` + long-lived cache for images/fonts, 1-month CSS/JS | Configured |
-| No-cache for auth/admin/health paths | Configured |
-| Google Fonts preconnect + `font-display: swap` | Present in page heads |
+| Control                                                             | State                 |
+| ------------------------------------------------------------------- | --------------------- |
+| Gzip (mod_deflate) for HTML/CSS/JS/JSON/SVG                         | Configured            |
+| `ExpiresActive` + long-lived cache for images/fonts, 1-month CSS/JS | Configured            |
+| No-cache for auth/admin/health paths                                | Configured            |
+| Google Fonts preconnect + `font-display: swap`                      | Present in page heads |
 
 ### Server-side efficiency (verified in code)
 
-| Mechanism | Evidence |
-| --- | --- |
-| Single PDO connection per request | `src/Database.php` singleton + `$attempted` short-circuit (no repeated TCP dials on DB-down) |
-| Honest empty-state fallbacks | Catalogue/orders render `[]` without retry storms |
-| Sliding-window rate limiting offload | `RateLimiter` uses Redis when the extension is present |
-| Admin asset pipeline | Bundled `dist/` + `.browserslistrc` build targets |
-| Index coverage | Migration `2026_09_07_000001_add_missing_columns_indexes_and_fixes.sql` + integrity migration `2026_09_12_000014` |
+| Mechanism                            | Evidence                                                                                                          |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Single PDO connection per request    | `src/Database.php` singleton + `$attempted` short-circuit (no repeated TCP dials on DB-down)                      |
+| Honest empty-state fallbacks         | Catalogue/orders render `[]` without retry storms                                                                 |
+| Sliding-window rate limiting offload | `RateLimiter` uses Redis when the extension is present                                                            |
+| Admin asset pipeline                 | Bundled `dist/` + `.browserslistrc` build targets                                                                 |
+| Index coverage                       | Migration `2026_09_07_000001_add_missing_columns_indexes_and_fixes.sql` + integrity migration `2026_09_12_000014` |
 
 ## 2. Regenerate live numbers (runbook)
 

@@ -42,7 +42,7 @@ $pageTitle = "Terms of Wholesale & Supply — DT Brand's & Jai Hanuman Tex";
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <meta name="description" content="Commercial supply terms, B2B wholesale policies, MOQ guidelines, and manufacturing warranty of DT Brand's Surat." />
     <title><?= htmlspecialchars($pageTitle) ?></title>
-    
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
@@ -94,7 +94,7 @@ $pageTitle = "Terms of Wholesale & Supply — DT Brand's & Jai Hanuman Tex";
     <!-- ════════════ MAIN POLICY LAYOUT ════════════ -->
     <div class="dt-policy-main-wrap">
         <div class="dt-policy-layout">
-            
+
             <!-- Sidebar Quick Jump -->
             <aside class="dt-policy-sidebar">
                 <div class="dt-sidebar-heading">
@@ -122,7 +122,7 @@ $pageTitle = "Terms of Wholesale & Supply — DT Brand's & Jai Hanuman Tex";
 
             <!-- Main Content Cards -->
             <div class="dt-policy-content">
-                
+
                 <!-- Card 1 -->
                 <article class="dt-policy-card" id="terms-1">
                     <div class="dt-card-head">
@@ -201,7 +201,7 @@ $pageTitle = "Terms of Wholesale & Supply — DT Brand's & Jai Hanuman Tex";
                         <h2 class="dt-card-title">Governing Law &amp; Legal Jurisdiction</h2>
                     </div>
                     <p>All contracts, supply orders, dealer agreements, and financial transactions entered into with <strong>DT Brand's &amp; Jai Hanuman Tex</strong> are subject to the exclusive jurisdiction of the competent courts in <strong>Surat, Gujarat, India</strong>.</p>
-                    
+
                     <div class="dt-card-btn-row">
                         <a href="/wholesale.php" class="dt-btn-gold">
                             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>

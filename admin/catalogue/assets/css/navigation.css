@@ -51,37 +51,37 @@
     box-sizing: border-box;
 }
 .dt-menu-nest-item:hover {
-    border-color: #D4AF37;
-    box-shadow: 0 2px 8px rgba(212,175,55,0.18);
+    border-color: #d4af37;
+    box-shadow: 0 2px 8px rgba(212, 175, 55, 0.18);
 }
 .dt-menu-nest-item.is-child {
     margin-left: 28px;
-    border-left: 3px solid #8A681F;
-    background: #FAF5E8;
+    border-left: 3px solid #8a681f;
+    background: #faf5e8;
 }
 .dt-menu-nest-item.is-subchild {
     margin-left: 56px;
-    border-left: 3px solid #D4AF37;
-    background: #FDFBF7;
+    border-left: 3px solid #d4af37;
+    background: #fdfbf7;
 }
 
 /* Dragging Ghost Feedback States */
 .dt-menu-nest-item.is-dragging {
     opacity: 0.4;
-    border: 2px dashed #8A681F;
-    background: #FAF5E8;
+    border: 2px dashed #8a681f;
+    background: #faf5e8;
 }
 .dt-menu-nest-item.drag-over-top {
-    border-top: 3px solid #8A681F !important;
+    border-top: 3px solid #8a681f !important;
 }
 .dt-menu-nest-item.drag-over-bottom {
-    border-bottom: 3px solid #8A681F !important;
+    border-bottom: 3px solid #8a681f !important;
 }
 
 .dt-menu-drag-grip {
     display: flex;
     align-items: center;
-    color: #8A681F;
+    color: #8a681f;
     cursor: grab;
     flex-shrink: 0;
 }
@@ -95,8 +95,8 @@
     color: #fff;
     padding: 20px;
     border-radius: 8px;
-    border: 1px solid #D4AF37;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    border: 1px solid #d4af37;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
 }
 @media (max-width: 800px) {
     .dt-mega-menu-grid {
@@ -110,12 +110,12 @@
     }
 }
 .dt-mega-col-title {
-    color: #D4AF37;
+    color: #d4af37;
     font-weight: 800;
     font-size: 12px;
     text-transform: uppercase;
     margin-bottom: 10px;
-    border-bottom: 1px solid rgba(212,175,55,0.3);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.3);
     padding-bottom: 4px;
     letter-spacing: 0.5px;
 }
@@ -128,7 +128,7 @@
     transition: color 0.15s ease;
 }
 .dt-mega-link:hover {
-    color: #D4AF37;
+    color: #d4af37;
     padding-left: 2px;
 }
 
@@ -140,11 +140,11 @@
     border-radius: 20px;
     margin: 0 auto;
     overflow: hidden;
-    box-shadow: 0 10px 24px rgba(0,0,0,0.22);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
 }
 .dt-mob-drawer-header {
     background: #181512;
-    color: #D4AF37;
+    color: #d4af37;
     padding: 10px 14px;
     font-weight: 800;
     font-size: 11px;
@@ -173,5 +173,5 @@
     font-weight: 500;
     font-size: 11px;
     color: #64748b;
-    background: #FAF5E8;
+    background: #faf5e8;
 }

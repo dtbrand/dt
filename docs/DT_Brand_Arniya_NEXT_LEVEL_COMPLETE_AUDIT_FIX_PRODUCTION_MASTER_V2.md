@@ -1,9 +1,10 @@
 # DT Brand / Arniya — NEXT-LEVEL COMPLETE AUDIT + FIX + PRODUCTION-READY MASTER SPECIFICATION
+
 ## Version: V2 — Admin Complete + UI Complete + API/DB Complete + Security + QA + Deployment
 
-**Repository:** https://github.com/dtbrand/arniya  
-**Project:** DT Brand / Arniya PHP + MySQL eCommerce  
-**Execution mode:** Multi-agent coding workflow  
+**Repository:** <https://github.com/dtbrand/arniya>
+**Project:** DT Brand / Arniya PHP + MySQL eCommerce
+**Execution mode:** Multi-agent coding workflow
 **Goal:** Audit the ENTIRE repository, identify every missing/incomplete/broken option, implement required fixes, and deliver a production-ready system without breaking existing business rules.
 
 ---
@@ -25,14 +26,16 @@ Agents MUST:
 9. Add migrations for schema changes.
 10. Add tests for every critical business rule.
 11. Produce an audit report listing:
-   - existing
-   - missing
-   - incomplete
-   - duplicated
-   - broken
-   - insecure
-   - deprecated
-   - recommended
+
+    - existing
+    - missing
+    - incomplete
+    - duplicated
+    - broken
+    - insecure
+    - deprecated
+    - recommended
+
 12. Do not mark the project complete until the Definition of Done in this document passes.
 
 ---
@@ -78,17 +81,20 @@ For a Single Piece product:
 Example:
 
 Colors:
+
 - Red
 - Mehrun
 - Rama
 
 Sizes:
+
 - S
 - M
 - L
 - XL
 
 Examples:
+
 - Red + S = 1 piece
 - Red + M = 1 piece
 - Rama + XL = 1 piece
@@ -103,7 +109,7 @@ Wholesaler does NOT purchase a single selected variant as a normal 1-piece purch
 
 Wholesaler Single Piece purchase uses MCQ:
 
-**MCQ = AVAILABLE COLOUR COUNT × AVAILABLE SIZE COUNT**
+Formula: **MCQ = AVAILABLE COLOUR COUNT × AVAILABLE SIZE COUNT**
 
 Example:
 
@@ -211,13 +217,13 @@ DO NOT add extra customer-facing price tiers.
 
 # 7. MASTER PRICE MATRIX
 
-| User | Single Piece Price | Single Piece Sale Price | Full Set Price | Full Set Sale Price |
-|---|---|---|---|---|
-| Guest | Customer Price | Customer Sale Price | Not available | Not available |
-| Customer | Customer Price | Customer Sale Price | Not available | Not available |
-| Retailer | Retailer Price | Retailer Sale Price | Retailer Price | Retailer Sale Price |
-| Reseller | Reseller Price | Reseller Sale Price | Not available | Not available |
-| Wholesaler | Wholesale Price | Wholesale Sale Price | Wholesale Price | Wholesale Sale Price |
+| User       | Single Piece Price | Single Piece Sale Price | Full Set Price  | Full Set Sale Price  |
+| ---------- | ------------------ | ----------------------- | --------------- | -------------------- |
+| Guest      | Customer Price     | Customer Sale Price     | Not available   | Not available        |
+| Customer   | Customer Price     | Customer Sale Price     | Not available   | Not available        |
+| Retailer   | Retailer Price     | Retailer Sale Price     | Retailer Price  | Retailer Sale Price  |
+| Reseller   | Reseller Price     | Reseller Sale Price     | Not available   | Not available        |
+| Wholesaler | Wholesale Price    | Wholesale Sale Price    | Wholesale Price | Wholesale Sale Price |
 
 This matrix is authoritative.
 
@@ -544,7 +550,7 @@ Sections:
 
 When:
 
-### SINGLE PIECE
+## SINGLE PIECE
 
 Show:
 
@@ -559,7 +565,7 @@ Show:
 - Variant stock
 - Wholesaler MCQ preview
 
-### FULL SET
+## FULL SET
 
 Show:
 
@@ -598,7 +604,6 @@ Sale Price
 Wholesaler
 Price
 Sale Price
-
 
 FULL SET
 
@@ -2149,13 +2154,13 @@ Never manually alter production schema without migration tracking.
 
 At minimum:
 
-| Role | Single Piece | Full Set |
-|---|---:|---:|
-| Guest | YES | NO |
-| Customer | YES | NO |
-| Retailer | YES | YES |
-| Reseller | YES | NO |
-| Wholesaler | YES via MCQ | YES |
+| Role       | Single Piece | Full Set |
+| ---------- | -----------: | -------: |
+| Guest      |          YES |       NO |
+| Customer   |          YES |       NO |
+| Retailer   |          YES |      YES |
+| Reseller   |          YES |       NO |
+| Wholesaler |  YES via MCQ |      YES |
 
 ---
 
@@ -2163,28 +2168,33 @@ At minimum:
 
 For each role test:
 
-### Guest
+## Guest
+
 - Customer Price
 - Customer Sale Price
 - no Full Set
 
-### Customer
+## Customer
+
 - Customer Price
 - Customer Sale Price
 - no Full Set
 
-### Retailer
+## Retailer
+
 - Retailer Price
 - Retailer Sale Price
 - Full Set Retailer Price
 - Full Set Retailer Sale Price
 
-### Reseller
+## Reseller
+
 - Reseller Price
 - Reseller Sale Price
 - no Full Set
 
-### Wholesaler
+## Wholesaler
+
 - Wholesale Price
 - Wholesale Sale Price
 - MCQ
@@ -2556,8 +2566,8 @@ Agents must automatically inspect:
 
 Generate a matrix:
 
-| Option | UI | Route | API | DB | Permission | Test | Status |
-|---|---|---|---|---|---|---|---|
+| Option | UI  | Route | API | DB  | Permission | Test | Status |
+| ------ | --- | ----- | --- | --- | ---------- | ---- | ------ |
 
 Any missing cell for a required feature must be fixed.
 
@@ -2828,39 +2838,45 @@ Never:
 
 Recommended ownership:
 
-### Agent A — Repository / Architecture
+## Agent A — Repository / Architecture
+
 - complete tree audit
 - route map
 - dependency map
 - orphan detection
 
-### Agent B — Admin
+## Agent B — Admin
+
 - admin navigation
 - dashboard
 - CRUD
 - permissions
 - UI components
 
-### Agent C — Product / Pricing
+## Agent C — Product / Pricing
+
 - product types
 - price matrix
 - role preview
 - variants
 - MCQ
 
-### Agent D — Orders / Cart / Checkout
+## Agent D — Orders / Cart / Checkout
+
 - cart
 - checkout
 - order lifecycle
 - stock
 
-### Agent E — Payments / Shipping
+## Agent E — Payments / Shipping
+
 - payment
 - webhooks
 - shipping
 - integrations
 
-### Agent F — Security
+## Agent F — Security
+
 - secrets
 - auth
 - CSRF
@@ -2869,21 +2885,24 @@ Recommended ownership:
 - headers
 - sessions
 
-### Agent G — Database
+## Agent G — Database
+
 - schema
 - indexes
 - constraints
 - migrations
 - data integrity
 
-### Agent H — QA
+## Agent H — QA
+
 - PHPUnit
 - static analysis
 - browser tests
 - accessibility
 - regression
 
-### Agent I — Deployment
+## Agent I — Deployment
+
 - environment
 - production hardening
 - backup
@@ -2971,29 +2990,29 @@ Before completion:
 
 # 123. PRODUCTION ACCEPTANCE MATRIX
 
-| Area | Required |
-|---|---|
-| Roles | PASS |
-| Single Piece | PASS |
-| Full Set | PASS |
-| Price Matrix | PASS |
-| Wholesaler MCQ | PASS |
-| Product Variants | PASS |
-| Cart | PASS |
-| Wishlist | PASS |
-| Checkout | PASS |
-| Orders | PASS |
-| Payments | PASS |
-| Shipping | PASS |
-| Admin | PASS |
-| API | PASS |
-| Database | PASS |
-| Security | PASS |
-| Performance | PASS |
-| Mobile | PASS |
-| Accessibility | PASS |
-| E2E | PASS |
-| Deployment | PASS |
+| Area             | Required |
+| ---------------- | -------- |
+| Roles            | PASS     |
+| Single Piece     | PASS     |
+| Full Set         | PASS     |
+| Price Matrix     | PASS     |
+| Wholesaler MCQ   | PASS     |
+| Product Variants | PASS     |
+| Cart             | PASS     |
+| Wishlist         | PASS     |
+| Checkout         | PASS     |
+| Orders           | PASS     |
+| Payments         | PASS     |
+| Shipping         | PASS     |
+| Admin            | PASS     |
+| API              | PASS     |
+| Database         | PASS     |
+| Security         | PASS     |
+| Performance      | PASS     |
+| Mobile           | PASS     |
+| Accessibility    | PASS     |
+| E2E              | PASS     |
+| Deployment       | PASS     |
 
 One critical failure = NOT PRODUCTION READY.
 

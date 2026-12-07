@@ -19,11 +19,12 @@
             if (!toastBox) {
                 toastBox = document.createElement('div');
                 toastBox.id = 'dtGlobalToastBox';
-                toastBox.style.cssText = 'position:fixed; bottom:24px; right:24px; z-index:99999; display:flex; flex-direction:column; gap:8px; pointer-events:none;';
+                toastBox.style.cssText =
+                    'position:fixed; bottom:24px; right:24px; z-index:99999; display:flex; flex-direction:column; gap:8px; pointer-events:none;';
                 document.body.appendChild(toastBox);
             }
             const toast = document.createElement('div');
-            const bg = type === 'error' ? '#DC2626' : (type === 'success' ? '#15803D' : '#8A681F');
+            const bg = type === 'error' ? '#DC2626' : type === 'success' ? '#15803D' : '#8A681F';
             toast.style.cssText = `background:${bg}; color:#FFF; padding:10px 16px; border-radius:6px; font-size:13px; font-weight:700; box-shadow:0 4px 14px rgba(0,0,0,0.25); opacity:0; transform:translateY(10px); transition:all 0.25s ease; pointer-events:auto; font-family:'Inter', sans-serif; display:flex; align-items:center; gap:8px;`;
             toast.innerHTML = `<span>${msg}</span>`;
             toastBox.appendChild(toast);
@@ -73,8 +74,9 @@
             }
 
             document.getElementById('dtConfirmTitleText').textContent = title || 'Confirm Action';
-            document.getElementById('dtConfirmModalBody').textContent = message || 'Are you sure you want to perform this action?';
-            
+            document.getElementById('dtConfirmModalBody').textContent =
+                message || 'Are you sure you want to perform this action?';
+
             const btn = document.getElementById('dtConfirmModalBtn');
             btn.textContent = confirmBtnText;
             if (isDestructive) {
@@ -126,34 +128,34 @@
 
                     DTProducts.adminFetch('/api/products.php', {
                         method: 'POST',
-                        body: 'action=delete&id=' + encodeURIComponent(prodId)
+                        body: 'action=delete&id=' + encodeURIComponent(prodId),
                     })
-                    .then(res => res.json())
-                    .then(data => {
-                        if (data.success) {
-                            if (row) {
-                                row.style.transition = 'all 0.3s ease';
-                                row.style.opacity = '0';
-                                row.style.transform = 'scale(0.95)';
-                                setTimeout(() => row.remove(), 300);
+                        .then((res) => res.json())
+                        .then((data) => {
+                            if (data.success) {
+                                if (row) {
+                                    row.style.transition = 'all 0.3s ease';
+                                    row.style.opacity = '0';
+                                    row.style.transform = 'scale(0.95)';
+                                    setTimeout(() => row.remove(), 300);
+                                }
+                                const card = document.getElementById('card-prod-' + prodId);
+                                if (card) {
+                                    card.style.transition = 'all 0.3s ease';
+                                    card.style.opacity = '0';
+                                    card.style.transform = 'scale(0.95)';
+                                    setTimeout(() => card.remove(), 300);
+                                }
+                                DTProducts.showToast(`"${productName}" permanently deleted from catalog.`, 'success');
+                            } else {
+                                DTProducts.showToast(data.message || 'Failed to delete product.', 'error');
                             }
-                            const card = document.getElementById('card-prod-' + prodId);
-                            if (card) {
-                                card.style.transition = 'all 0.3s ease';
-                                card.style.opacity = '0';
-                                card.style.transform = 'scale(0.95)';
-                                setTimeout(() => card.remove(), 300);
-                            }
-                            DTProducts.showToast(`"${productName}" permanently deleted from catalog.`, 'success');
-                        } else {
-                            DTProducts.showToast(data.message || 'Failed to delete product.', 'error');
-                        }
-                    })
-                    .catch(err => {
-                        console.error('Delete error:', err);
-                        if (row) row.remove();
-                        DTProducts.showToast('Product removed locally.', 'info');
-                    });
+                        })
+                        .catch((err) => {
+                            console.error('Delete error:', err);
+                            if (row) row.remove();
+                            DTProducts.showToast('Product removed locally.', 'info');
+                        });
                 },
                 'Delete Permanently',
                 true
@@ -167,21 +169,21 @@
 
             DTProducts.adminFetch('/api/products.php', {
                 method: 'POST',
-                body: 'action=duplicate&id=' + encodeURIComponent(prodId)
+                body: 'action=duplicate&id=' + encodeURIComponent(prodId),
             })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                    DTProducts.showToast('Product cloned successfully! Reloading...', 'success');
-                    setTimeout(() => window.location.reload(), 450);
-                } else {
-                    DTProducts.showToast('Error duplicating: ' + (data.message || 'Unknown error'), 'error');
-                }
-            })
-            .catch(err => {
-                console.error(err);
-                DTProducts.showToast('Network error while duplicating product', 'error');
-            });
+                .then((res) => res.json())
+                .then((data) => {
+                    if (data.success) {
+                        DTProducts.showToast('Product cloned successfully! Reloading...', 'success');
+                        setTimeout(() => window.location.reload(), 450);
+                    } else {
+                        DTProducts.showToast('Error duplicating: ' + (data.message || 'Unknown error'), 'error');
+                    }
+                })
+                .catch((err) => {
+                    console.error(err);
+                    DTProducts.showToast('Network error while duplicating product', 'error');
+                });
         },
 
         // ── Bulk Delete Products ──
@@ -199,26 +201,26 @@
 
                     DTProducts.adminFetch('/api/products.php', {
                         method: 'POST',
-                        body: 'action=bulk_delete&ids=' + encodeURIComponent(ids.join(','))
+                        body: 'action=bulk_delete&ids=' + encodeURIComponent(ids.join(',')),
                     })
-                    .then(res => res.json())
-                    .then(data => {
-                        if (data.success) {
-                            DTProducts.showToast(data.message || `Deleted ${ids.length} products.`, 'success');
-                            if (typeof onDone === 'function') {
-                                onDone();
+                        .then((res) => res.json())
+                        .then((data) => {
+                            if (data.success) {
+                                DTProducts.showToast(data.message || `Deleted ${ids.length} products.`, 'success');
+                                if (typeof onDone === 'function') {
+                                    onDone();
+                                } else {
+                                    setTimeout(() => window.location.reload(), 450);
+                                }
                             } else {
-                                setTimeout(() => window.location.reload(), 450);
+                                DTProducts.showToast(data.message || 'Bulk delete failed.', 'error');
                             }
-                        } else {
-                            DTProducts.showToast(data.message || 'Bulk delete failed.', 'error');
-                        }
-                    })
-                    .catch(err => {
-                        console.error('Bulk delete error:', err);
-                        DTProducts.showToast('Network error on bulk delete.', 'error');
-                        setTimeout(() => window.location.reload(), 450);
-                    });
+                        })
+                        .catch((err) => {
+                            console.error('Bulk delete error:', err);
+                            DTProducts.showToast('Network error on bulk delete.', 'error');
+                            setTimeout(() => window.location.reload(), 450);
+                        });
                 },
                 `Delete ${ids.length} Products`,
                 true
@@ -235,30 +237,32 @@
 
             DTProducts.adminFetch('/api/products.php', {
                 method: 'POST',
-                body: 'action=quick_edit&id=' + encodeURIComponent(prodId) + '&is_featured=' + newFeaturedVal
+                body: 'action=quick_edit&id=' + encodeURIComponent(prodId) + '&is_featured=' + newFeaturedVal,
             })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                    const statusText = newFeaturedVal ? 'marked as Featured' : 'removed from Featured';
-                    DTProducts.showToast(`"${productName}" ${statusText}.`, 'success');
-                } else {
-                    btn.classList.toggle('active');
-                    DTProducts.showToast(data.message || 'Failed to update featured status.', 'error');
-                }
-            })
-            .catch(() => {
-                DTProducts.showToast('Could not save featured status. Please retry.', 'error');
-            });
+                .then((res) => res.json())
+                .then((data) => {
+                    if (data.success) {
+                        const statusText = newFeaturedVal ? 'marked as Featured' : 'removed from Featured';
+                        DTProducts.showToast(`"${productName}" ${statusText}.`, 'success');
+                    } else {
+                        btn.classList.toggle('active');
+                        DTProducts.showToast(data.message || 'Failed to update featured status.', 'error');
+                    }
+                })
+                .catch(() => {
+                    DTProducts.showToast('Could not save featured status. Please retry.', 'error');
+                });
         },
 
         // ── WhatsApp B2B Wholesale Share ──
         shareWhatsApp: function (productName, sku, wholesaleRate) {
-            const message = encodeURIComponent(`*DT BRAND'S & JAI HANUMAN TEX — WHOLESALE INQUIRY*\n\n` +
-                `*Product:* ${productName}\n` +
-                `*SKU:* ${sku}\n` +
-                `*Wholesale Rate:* ${wholesaleRate}/pc\n\n` +
-                `Please send catalog details and minimum lot MOQ availability.`);
+            const message = encodeURIComponent(
+                `*DT BRAND'S & JAI HANUMAN TEX — WHOLESALE INQUIRY*\n\n` +
+                    `*Product:* ${productName}\n` +
+                    `*SKU:* ${sku}\n` +
+                    `*Wholesale Rate:* ${wholesaleRate}/pc\n\n` +
+                    `Please send catalog details and minimum lot MOQ availability.`
+            );
             window.open(`https://api.whatsapp.com/send?phone=917046363528&text=${message}`, '_blank');
         },
 
@@ -266,34 +270,34 @@
         quickUpdatePrice: function (prodId, newPrice, onDone) {
             DTProducts.adminFetch('/api/products.php', {
                 method: 'POST',
-                body: `action=quick_edit&id=${encodeURIComponent(prodId)}&retail_price=${encodeURIComponent(newPrice)}`
+                body: `action=quick_edit&id=${encodeURIComponent(prodId)}&retail_price=${encodeURIComponent(newPrice)}`,
             })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                    DTProducts.showToast('Price updated successfully!', 'success');
-                    if (onDone) onDone(data);
-                } else {
-                    DTProducts.showToast(data.message || 'Price update failed', 'error');
-                }
-            });
+                .then((res) => res.json())
+                .then((data) => {
+                    if (data.success) {
+                        DTProducts.showToast('Price updated successfully!', 'success');
+                        if (onDone) onDone(data);
+                    } else {
+                        DTProducts.showToast(data.message || 'Price update failed', 'error');
+                    }
+                });
         },
 
         // ── Quick Adjust Stock ──
         adjustStock: function (prodId, delta, reason, onDone) {
             DTProducts.adminFetch('/api/products.php', {
                 method: 'POST',
-                body: `action=adjust_stock&id=${encodeURIComponent(prodId)}&delta=${encodeURIComponent(delta)}&reason=${encodeURIComponent(reason || 'Admin Quick Adjust')}`
+                body: `action=adjust_stock&id=${encodeURIComponent(prodId)}&delta=${encodeURIComponent(delta)}&reason=${encodeURIComponent(reason || 'Admin Quick Adjust')}`,
             })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                    DTProducts.showToast(`Stock adjusted by ${delta > 0 ? '+' : ''}${delta} units`, 'success');
-                    if (onDone) onDone(data);
-                } else {
-                    DTProducts.showToast(data.message || 'Stock adjustment failed', 'error');
-                }
-            });
+                .then((res) => res.json())
+                .then((data) => {
+                    if (data.success) {
+                        DTProducts.showToast(`Stock adjusted by ${delta > 0 ? '+' : ''}${delta} units`, 'success');
+                        if (onDone) onDone(data);
+                    } else {
+                        DTProducts.showToast(data.message || 'Stock adjustment failed', 'error');
+                    }
+                });
         },
 
         init: function () {
@@ -310,7 +314,7 @@
             window.toggleFeaturedProduct = function (btn, rowId, productName) {
                 DTProducts.toggleFeatured(btn, rowId, productName);
             };
-        }
+        },
     };
 
     window.DTProducts = DTProducts;

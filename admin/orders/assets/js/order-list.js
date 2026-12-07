@@ -3,11 +3,11 @@
  * DT Brand's & Jai Hanuman Tex
  */
 
-(function() {
+(function () {
     'use strict';
 
     window.DT_ORDER_LIST = {
-        filterTable: function() {
+        filterTable: function () {
             const query = (document.getElementById('orderSearchInput')?.value || '').toLowerCase().trim();
             const statusFilter = (document.getElementById('statusFilterSelect')?.value || '').toLowerCase();
             const paymentFilter = (document.getElementById('paymentFilterSelect')?.value || '').toLowerCase();
@@ -15,14 +15,15 @@
 
             let visibleCount = 0;
 
-            rows.forEach(row => {
+            rows.forEach((row) => {
                 const orderId = (row.dataset.id || '').toLowerCase();
                 const customer = (row.dataset.customer || '').toLowerCase();
                 const phone = (row.dataset.phone || '').toLowerCase();
                 const status = (row.dataset.status || '').toLowerCase();
                 const payment = (row.dataset.payment || '').toLowerCase();
 
-                const matchesQuery = !query || orderId.includes(query) || customer.includes(query) || phone.includes(query);
+                const matchesQuery =
+                    !query || orderId.includes(query) || customer.includes(query) || phone.includes(query);
                 const matchesStatus = !statusFilter || statusFilter === 'all' || status === statusFilter;
                 const matchesPayment = !paymentFilter || paymentFilter === 'all' || payment === paymentFilter;
 
@@ -47,7 +48,7 @@
             }
         },
 
-        selectStatusPill: function(statusKey, element, event) {
+        selectStatusPill: function (statusKey, element, event) {
             if (event && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
                 event.preventDefault();
             } else {
@@ -55,7 +56,7 @@
             }
 
             // Update active pill styling
-            document.querySelectorAll('.dt-flow-pill').forEach(pill => pill.classList.remove('active'));
+            document.querySelectorAll('.dt-flow-pill').forEach((pill) => pill.classList.remove('active'));
             if (element) {
                 element.classList.add('active');
                 element.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
@@ -84,14 +85,14 @@
             }
         },
 
-        scrollStatusFlow: function(direction) {
+        scrollStatusFlow: function (direction) {
             const scrollContainer = document.querySelector('.dt-status-flow-scroll');
             if (!scrollContainer) return;
             const scrollAmount = 240 * direction;
             scrollContainer.scrollBy({ left: scrollAmount, behavior: 'smooth' });
         },
 
-        clearSearch: function() {
+        clearSearch: function () {
             const input = document.getElementById('orderSearchInput');
             if (input) {
                 input.value = '';
@@ -102,7 +103,7 @@
             this.filterTable();
         },
 
-        toggleColumnMenu: function(event) {
+        toggleColumnMenu: function (event) {
             if (event) event.stopPropagation();
             const menu = document.getElementById('columnVisibilityMenu');
             if (!menu) return;
@@ -110,16 +111,18 @@
             menu.style.display = isVisible ? 'none' : 'block';
         },
 
-        toggleColumn: function(colClass, isChecked) {
+        toggleColumn: function (colClass, isChecked) {
             const cells = document.querySelectorAll('.' + colClass);
-            cells.forEach(c => c.style.display = isChecked ? '' : 'none');
-            
+            cells.forEach((c) => (c.style.display = isChecked ? '' : 'none'));
+
             // Save state in localStorage
             try {
                 const hiddenCols = JSON.parse(localStorage.getItem('dt_hidden_order_cols') || '{}');
                 hiddenCols[colClass] = !isChecked;
                 localStorage.setItem('dt_hidden_order_cols', JSON.stringify(hiddenCols));
-            } catch (e) {}
+            } catch {
+                /* ignore localStorage unavailability */
+            }
 
             if (window.DT_ORDERS) {
                 const cleanName = colClass.replace('col-', '').toUpperCase();
@@ -127,42 +130,46 @@
             }
         },
 
-        resetAllColumns: function() {
+        resetAllColumns: function () {
             try {
                 localStorage.removeItem('dt_hidden_order_cols');
-            } catch (e) {}
+            } catch {
+                /* ignore localStorage unavailability */
+            }
 
             const checkboxes = document.querySelectorAll('#columnVisibilityMenu input[type="checkbox"]');
-            checkboxes.forEach(cb => {
+            checkboxes.forEach((cb) => {
                 cb.checked = true;
                 const colClass = cb.dataset.col;
                 if (colClass) {
                     const cells = document.querySelectorAll('.' + colClass);
-                    cells.forEach(c => c.style.display = '');
+                    cells.forEach((c) => (c.style.display = ''));
                 }
             });
 
             if (window.DT_ORDERS) window.DT_ORDERS.showToast('All columns restored to default view');
         },
 
-        initColumnPreferences: function() {
+        initColumnPreferences: function () {
             try {
                 const hiddenCols = JSON.parse(localStorage.getItem('dt_hidden_order_cols') || '{}');
-                Object.keys(hiddenCols).forEach(colClass => {
+                Object.keys(hiddenCols).forEach((colClass) => {
                     const isHidden = hiddenCols[colClass];
                     if (isHidden) {
                         const cells = document.querySelectorAll('.' + colClass);
-                        cells.forEach(c => c.style.display = 'none');
+                        cells.forEach((c) => (c.style.display = 'none'));
                         const cb = document.querySelector(`#columnVisibilityMenu input[data-col="${colClass}"]`);
                         if (cb) cb.checked = false;
                     }
                 });
-            } catch (e) {}
-        }
+            } catch {
+                /* ignore localStorage unavailability */
+            }
+        },
     };
 
     // Close menu when clicking outside
-    document.addEventListener('click', function(e) {
+    document.addEventListener('click', function (e) {
         const menu = document.getElementById('columnVisibilityMenu');
         const wrap = document.querySelector('.dt-col-dropdown-wrap');
         if (menu && wrap && !wrap.contains(e.target)) {

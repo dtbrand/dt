@@ -11,7 +11,6 @@ require_once __DIR__ . '/../../src/CustomerManager.php';
 
 use DTBrand\Database;
 use DTBrand\ProductCatalog;
-use DTBrand\CustomerManager;
 
 $sb_products_count = isset($totalProductsCount) ? (int)$totalProductsCount : count(ProductCatalog::getAll(true));
 $sb_categories_count = isset($totalCategoriesCount) ? (int)$totalCategoriesCount : count(ProductCatalog::getCategoriesWithDetails());
@@ -1903,9 +1902,9 @@ if (isset($active_subnav) && !empty($active_subnav)) {
 
     // Mobile Sidebar Drawer Toggle (Always Full 285px Mode)
     window.toggleAdmMobileSidebar = function(e) {
-        if (e) { 
-            e.preventDefault(); 
-            e.stopPropagation(); 
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
         }
         const sidebar = document.getElementById('admSidebar') || document.querySelector('.adm-sidebar');
         const backdrop = document.getElementById('admSidebarBackdrop');
@@ -1939,7 +1938,7 @@ if (isset($active_subnav) && !empty($active_subnav)) {
     window.toggleSidebarCollapsed = function() {
         const sidebar = document.getElementById('admSidebar') || document.querySelector('.adm-sidebar');
         if (!sidebar) return;
-        
+
         if (window.innerWidth <= 1024) {
             window.closeAdmMobileSidebar();
             return;
@@ -1964,7 +1963,7 @@ if (isset($active_subnav) && !empty($active_subnav)) {
     // Submenu Toggle with Auto-Expand on Closed Sidebar
     window.toggleSidebarSubmenu = function(item) {
         const sidebar = document.getElementById('admSidebar') || document.querySelector('.adm-sidebar');
-        
+
         // If sidebar is currently collapsed on desktop, AUTO-EXPAND it when opening any submenu!
         if (sidebar && sidebar.classList.contains('collapsed')) {
             sidebar.classList.remove('collapsed');

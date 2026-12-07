@@ -86,11 +86,12 @@ holds production DB, FTP, and possibly org-repo write credentials.
   `api/auth/index.php:46 — Call to static method enforce() on an unknown class DTBrand\RateLimiter`.
 
 **Remediation:** choose one canonical namespace:
+
 - **Preferred:** add `namespace DTBrand;` to `src/RateLimiter.php`, update the
   two global calls in `src/Auth.php` and `tests/test_unit_security_auth_csrf_idor.php`,
   and update `phpstan.neon` baseline ignore (`RateLimiter::$memCache`).
 - Or: in `api/auth/index.php`, `use RateLimiter;` (global) instead.
-Then add a regression test hitting the router in mock mode.
+  Then add a regression test hitting the router in mock mode.
 
 ---
 
@@ -178,30 +179,30 @@ signatures). Non-blocking; schedule a pass before the PHPUnit 11 bump.
 
 ### 🟢 PASS (verified good)
 
-| Area | Evidence |
-| --- | --- |
-| **Zero PHP syntax errors** | `php -l` clean across root (24 pages), `src/` (25), `api/` (43 + 18 routers), `config/` (9), `includes/` (14), `admin/` (333) |
-| **Admin guard chain** | `admin/includes/adminguard.php` exists and README's claim holds; `api/_guard.php` fails closed (HTTP 401 JSON) |
-| **Order enumeration fixed** | `api/orders.php` details 401 before any DB query (commit `27b21b0b`) |
-| **Rate limiting exists** | `RateLimiter` sliding window (Redis → file), wired into `src/Auth.php` login + admin login (except the C2 router bug) |
-| **Idempotent payment capture** | Migration 25 (`add_idempotency_and_stock_safety`), webhook queue + replay protection |
-| **SQLi posture** | PDO prepared statements with `EMULATE_PREPARES = false`; `db_health.php` validates table names against `SHOW TABLES` before interpolating |
-| **Upload hardening** | `.htaccess` blocks PHP execution in `assets/images/uploads/` |
-| **No fabricated data** | DB-down renders honest empty states (ProductCatalog `[]`, OrderManager `[]`) — README's "what real means" holds |
-| **CI gates** | Lint (0 errors), PHPUnit, PHPStan, ESLint/Stylelint/Prettier, Playwright; CodeQL + Trivy + Scorecard + Release Please |
-| **Health endpoints** | `/api/health.php`, `/api/db_health.php` (admin-guarded) |
-| **Secrets not web-readable** | `.htaccess` FilesMatch denies `.env*`, `*.json`, `*.lock`, `*.sql`, `*.md`, `*.phar`… |
+| Area                           | Evidence                                                                                                                                  |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Zero PHP syntax errors**     | `php -l` clean across root (24 pages), `src/` (25), `api/` (43 + 18 routers), `config/` (9), `includes/` (14), `admin/` (333)             |
+| **Admin guard chain**          | `admin/includes/adminguard.php` exists and README's claim holds; `api/_guard.php` fails closed (HTTP 401 JSON)                            |
+| **Order enumeration fixed**    | `api/orders.php` details 401 before any DB query (commit `27b21b0b`)                                                                      |
+| **Rate limiting exists**       | `RateLimiter` sliding window (Redis → file), wired into `src/Auth.php` login + admin login (except the C2 router bug)                     |
+| **Idempotent payment capture** | Migration 25 (`add_idempotency_and_stock_safety`), webhook queue + replay protection                                                      |
+| **SQLi posture**               | PDO prepared statements with `EMULATE_PREPARES = false`; `db_health.php` validates table names against `SHOW TABLES` before interpolating |
+| **Upload hardening**           | `.htaccess` blocks PHP execution in `assets/images/uploads/`                                                                              |
+| **No fabricated data**         | DB-down renders honest empty states (ProductCatalog `[]`, OrderManager `[]`) — README's "what real means" holds                           |
+| **CI gates**                   | Lint (0 errors), PHPUnit, PHPStan, ESLint/Stylelint/Prettier, Playwright; CodeQL + Trivy + Scorecard + Release Please                     |
+| **Health endpoints**           | `/api/health.php`, `/api/db_health.php` (admin-guarded)                                                                                   |
+| **Secrets not web-readable**   | `.htaccess` FilesMatch denies `.env*`, `*.json`, `*.lock`, `*.sql`, `*.md`, `*.phar`…                                                     |
 
 ---
 
 ## 3. Test & Static Analysis Baseline (2026-09-13)
 
-| Check | Result |
-| --- | --- |
-| `php -l` (all core dirs) | **0 errors** |
-| PHPUnit | **131 tests, 770 assertions, 1 failure, 14 deprecations** |
-| PHPStan (level 1, 1G) | **22 errors** across 4 files (C2, H1, H2, M2 above) |
-| ESLint/Stylelint | Not run in this audit (CI covers on push) |
+| Check                    | Result                                                    |
+| ------------------------ | --------------------------------------------------------- |
+| `php -l` (all core dirs) | **0 errors**                                              |
+| PHPUnit                  | **131 tests, 770 assertions, 1 failure, 14 deprecations** |
+| PHPStan (level 1, 1G)    | **22 errors** across 4 files (C2, H1, H2, M2 above)       |
+| ESLint/Stylelint         | Not run in this audit (CI covers on push)                 |
 
 ---
 

@@ -68,7 +68,7 @@ $logs = $manager->getLogs($filterSlug, $filterStatus, $limit);
     <div class="adm-main">
         <?php include_once __DIR__ . '/../includes/adminheader.php'; ?>
         <main class="adm-content">
-            
+
             <div class="adm-page-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:24px;">
                 <div class="adm-page-title-group">
                     <h1 class="adm-page-title" style="display:flex; align-items:center; gap:10px; margin:0;">

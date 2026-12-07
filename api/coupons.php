@@ -172,10 +172,10 @@ try {
         }
 
         $stmt = $pdo->prepare("
-            INSERT INTO `coupons` 
+            INSERT INTO `coupons`
             (`code`, `title`, `discount_type`, `discount_value`, `min_order_value`, `min_order_amount`, `max_discount`, `usage_limit`, `per_user_limit`, `channel`, `starts_at`, `expires_at`, `status`)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON DUPLICATE KEY UPDATE 
+            ON DUPLICATE KEY UPDATE
                 title=VALUES(title),
                 discount_type=VALUES(discount_type),
                 discount_value=VALUES(discount_value),
@@ -324,7 +324,7 @@ try {
         }
 
         $stmt = $pdo->prepare("
-            UPDATE `coupons` 
+            UPDATE `coupons`
             SET `status` = 'active',
                 `expires_at` = DATE_ADD(GREATEST(COALESCE(expires_at, NOW()), NOW()), INTERVAL ? DAY),
                 `usage_limit` = COALESCE(usage_limit, 0) + ?

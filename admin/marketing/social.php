@@ -16,7 +16,6 @@ elseif ($__dtg3 && is_file($__dtg3)) { require_once $__dtg3; }
 require_once __DIR__ . '/../../src/Database.php';
 require_once __DIR__ . '/../../src/ContentManager.php';
 
-use DTBrand\Database;
 use DTBrand\ContentManager;
 
 $page_title = "Social Channels & Concierge Studio";
@@ -240,7 +239,7 @@ $channels = ContentManager::getSocialChannels(false);
                                 <span class="adm-badge gold" style="font-size:10px; text-transform:uppercase;"><?php echo $cKey; ?></span>
                             </div>
                             <div style="font-size:12px; color:#475569; margin-top:2px;">
-                                <strong>Handle:</strong> <?php echo $cHandle ?: 'Direct Link'; ?> &bull; 
+                                <strong>Handle:</strong> <?php echo $cHandle ?: 'Direct Link'; ?> &bull;
                                 <code style="font-size:11px;"><?php echo $cUrl; ?></code>
                             </div>
                         </div>

@@ -18,7 +18,6 @@ require_once __DIR__ . '/../../src/Database.php';
 require_once __DIR__ . '/../../src/PaymentManager.php';
 
 use DTBrand\Database;
-use DTBrand\PaymentManager;
 
 $page_title = "Failed Payments & Recovery Hub";
 $active_nav = "payments";
@@ -38,7 +37,7 @@ if ($pdo !== null && !Database::isMockMode()) {
     try {
         // Summary KPIs
         $metricStmt = $pdo->query("
-            SELECT 
+            SELECT
                 COUNT(*) as failed_cnt,
                 COALESCE(SUM(amount), 0) as risk_val,
                 SUM(CASE WHEN recovered_at IS NOT NULL THEN 1 ELSE 0 END) as recovered_cnt
@@ -177,7 +176,7 @@ $rupeeSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke=
             <!-- Filter Bar -->
             <form method="GET" class="dt-filter-bar">
                 <input type="text" name="q" class="dt-search-input" placeholder="Search by Order #, Customer, Phone, or Error Reason..." value="<?= htmlspecialchars($searchQuery) ?>">
-                
+
                 <select name="gateway" class="dt-filter-select">
                     <option value="">All Gateways</option>
                     <option value="razorpay" <?= $filterGateway === 'razorpay' ? 'selected' : '' ?>>Razorpay</option>
@@ -216,12 +215,12 @@ $rupeeSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke=
                         <tbody>
                             <?php if (!empty($failedTransactions)): ?>
                                 <?php foreach ($failedTransactions as $f): ?>
-                                    <?php 
+                                    <?php
                                     $phone = preg_replace('/[^0-9]/', '', (string)($f['customer_phone'] ?? ''));
                                     $custName = htmlspecialchars($f['customer_name'] ?: 'Customer');
                                     $ordNo = htmlspecialchars($f['order_number']);
                                     $amtStr = number_format((float)$f['amount'], 2);
-                                    
+
                                     // 1-Click WhatsApp Direct Deep Link
                                     $waMsg = "Namaste {$custName}! We noticed that your payment of Rs {$amtStr} for Order #{$ordNo} at DT Brand's & Jai Hanuman Tex could not be completed. \n\nYou can easily complete your payment here: https://yourdomain.com/checkout.php?retry_order={$ordNo}\n\nIf you need any assistance, our mill concierge is here to help!";
                                     $waUrl = "https://api.whatsapp.com/send?phone=91{$phone}&text=" . rawurlencode($waMsg);

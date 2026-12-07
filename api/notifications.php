@@ -25,7 +25,6 @@ require_once __DIR__ . '/_guard.php';
 dt_api_require_admin('manage notifications');
 
 use DTBrand\Database;
-use DTBrand\Auth;
 use DTBrand\NotificationManager;
 
 try {

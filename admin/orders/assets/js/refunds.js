@@ -3,7 +3,7 @@
  * DT Brand's & Jai Hanuman Tex
  */
 
-(function() {
+(function () {
     'use strict';
 
     let currentStatusFilter = 'all';
@@ -14,30 +14,38 @@
         if (window.DT_REFUNDS_MAP && window.DT_REFUNDS_MAP[refundId]) {
             return window.DT_REFUNDS_MAP[refundId];
         }
-        const row = triggerRow || Array.from(document.querySelectorAll('#refundTableBody tr')).find(r => r.textContent.includes(refundId));
+        const row =
+            triggerRow ||
+            Array.from(document.querySelectorAll('#refundTableBody tr')).find((r) => r.textContent.includes(refundId));
         if (!row) return null;
         const cells = row.querySelectorAll('td');
         return {
             refundId: refundId,
             orderId: row.dataset.orderId || (cells[1] ? cells[1].textContent.trim() : ''),
-            customer: row.dataset.customer || (cells[2] && cells[2].querySelector('div') ? cells[2].querySelector('div').textContent.trim() : 'Customer'),
+            customer:
+                row.dataset.customer ||
+                (cells[2] && cells[2].querySelector('div')
+                    ? cells[2].querySelector('div').textContent.trim()
+                    : 'Customer'),
             contact: row.dataset.contact || '',
             location: row.dataset.city || '',
             payoutMethod: row.getAttribute('data-method') || (cells[3] ? cells[3].textContent.trim() : 'Online'),
-            originalAmount: row.dataset.originalAmount || (cells[4] ? cells[4].textContent.replace(/[^\d.,]/g, '').trim() : '0'),
-            refundAmount: row.dataset.refundAmount || (cells[4] ? cells[4].textContent.replace(/[^\d.,]/g, '').trim() : '0'),
+            originalAmount:
+                row.dataset.originalAmount || (cells[4] ? cells[4].textContent.replace(/[^\d.,]/g, '').trim() : '0'),
+            refundAmount:
+                row.dataset.refundAmount || (cells[4] ? cells[4].textContent.replace(/[^\d.,]/g, '').trim() : '0'),
             remainingBalance: row.dataset.remainingBalance || '0',
             status: row.getAttribute('data-status') || 'pending',
             statusText: cells[5] ? cells[5].textContent.trim() : 'Pending',
             date: cells[6] && cells[6].querySelector('div') ? cells[6].querySelector('div').textContent.trim() : '',
             utr: row.dataset.utr || (cells[6] ? cells[6].textContent.trim() : 'Pending'),
             reason: row.dataset.reason || 'Recorded refund / credit ledger transaction',
-            authorizedBy: row.dataset.authorizedBy || (window.DT_ADMIN_USER && window.DT_ADMIN_USER.name) || 'Admin'
+            authorizedBy: row.dataset.authorizedBy || (window.DT_ADMIN_USER && window.DT_ADMIN_USER.name) || 'Admin',
         };
     }
 
     window.DT_REFUNDS = {
-        viewRefundDetails: function(refundId) {
+        viewRefundDetails: function (refundId) {
             const data = getRefundData(refundId);
             if (!data) {
                 this.showRefundToast('Refund record could not be loaded.');
@@ -113,26 +121,31 @@
             }
 
             if (whatsappBtn) {
-                whatsappBtn.onclick = function() {
+                whatsappBtn.onclick = function () {
                     window.DT_REFUNDS.shareWhatsApp(data.refundId, data.refundAmount.replace(/,/g, ''), data.customer);
                 };
             }
 
             if (downloadBtn) {
-                downloadBtn.onclick = function() {
-                    window.DT_REFUNDS.downloadCreditNotePDF(data.refundId, data.orderId, data.refundAmount.replace(/,/g, ''), data.customer);
+                downloadBtn.onclick = function () {
+                    window.DT_REFUNDS.downloadCreditNotePDF(
+                        data.refundId,
+                        data.orderId,
+                        data.refundAmount.replace(/,/g, ''),
+                        data.customer
+                    );
                 };
             }
 
             if (modal) modal.style.display = 'flex';
         },
 
-        closeViewRefundModal: function() {
+        closeViewRefundModal: function () {
             const modal = document.getElementById('viewRefundModal');
             if (modal) modal.style.display = 'none';
         },
 
-        openRefundDrawer: function(orderId, maxAmount) {
+        openRefundDrawer: function (orderId, maxAmount) {
             const drawer = document.getElementById('refundDrawer');
             if (!drawer) return;
 
@@ -148,12 +161,12 @@
             drawer.style.display = 'flex';
         },
 
-        closeRefundDrawer: function() {
+        closeRefundDrawer: function () {
             const drawer = document.getElementById('refundDrawer');
             if (drawer) drawer.style.display = 'none';
         },
 
-        showRefundToast: function(msg) {
+        showRefundToast: function (msg) {
             if (window.DT_ORDERS && typeof window.DT_ORDERS.showToast === 'function') {
                 window.DT_ORDERS.showToast(msg);
                 return;
@@ -162,19 +175,22 @@
             if (!el) {
                 el = document.createElement('div');
                 el.id = 'dtAdminGlobalToast';
-                el.style.cssText = 'position:fixed; top:24px; right:24px; z-index:9999999; padding:12px 20px; border-radius:8px; font-weight:700; font-size:13px; font-family:"Plus Jakarta Sans", sans-serif; background:#181512; color:#FAF5E8; border:1px solid #D4AF37; box-shadow:0 8px 24px rgba(0,0,0,0.35); transition:all 0.3s ease; display:flex; align-items:center; gap:8px;';
+                el.style.cssText =
+                    'position:fixed; top:24px; right:24px; z-index:9999999; padding:12px 20px; border-radius:8px; font-weight:700; font-size:13px; font-family:"Plus Jakarta Sans", sans-serif; background:#181512; color:#FAF5E8; border:1px solid #D4AF37; box-shadow:0 8px 24px rgba(0,0,0,0.35); transition:all 0.3s ease; display:flex; align-items:center; gap:8px;';
                 document.body.appendChild(el);
             }
             el.textContent = msg;
             el.style.opacity = '1';
             el.style.display = 'flex';
-            setTimeout(function() {
+            setTimeout(function () {
                 el.style.opacity = '0';
-                setTimeout(function() { if (el) el.style.display = 'none'; }, 300);
+                setTimeout(function () {
+                    if (el) el.style.display = 'none';
+                }, 300);
             }, 3200);
         },
 
-        confirmRefund: function() {
+        confirmRefund: function () {
             const orderId = document.getElementById('refundOrderIdText')?.textContent?.trim() || '';
             const amount = Number(document.getElementById('refundAmountInput')?.value || 0);
             const method = document.getElementById('refundMethodSelect')?.value || 'Original Payment Gateway';
@@ -190,52 +206,54 @@
                     action: 'issue_refund',
                     order_number: orderId,
                     amount: amount,
-                    method: method
+                    method: method,
+                }),
+            })
+                .then((r) => r.json().catch(() => ({})))
+                .then((res) => {
+                    if (res && res.success) {
+                        this.closeRefundDrawer();
+                        this.showRefundToast(
+                            'Refund of ₹' + amount.toLocaleString('en-IN') + ' recorded in database for ' + orderId
+                        );
+                        setTimeout(() => window.location.reload(), 650);
+                    } else {
+                        this.showRefundToast((res && res.message) || 'Failed to issue refund.');
+                    }
                 })
-            })
-            .then(r => r.json().catch(() => ({})))
-            .then(res => {
-                if (res && res.success) {
-                    this.closeRefundDrawer();
-                    this.showRefundToast('Refund of ₹' + amount.toLocaleString('en-IN') + ' recorded in database for ' + orderId);
-                    setTimeout(() => window.location.reload(), 650);
-                } else {
-                    this.showRefundToast((res && res.message) || 'Failed to issue refund.');
-                }
-            })
-            .catch(() => this.showRefundToast('Network error recording refund.'));
+                .catch(() => this.showRefundToast('Network error recording refund.'));
         },
 
-        handleSearch: function(query) {
+        handleSearch: function (query) {
             currentSearchQuery = (query || '').toLowerCase().trim();
             this.applyFilters();
         },
 
-        filterByStatus: function(status, btnElement) {
+        filterByStatus: function (status, btnElement) {
             currentStatusFilter = status || 'all';
 
             // Update tab pills active state
-            document.querySelectorAll('.dt-refund-subnav-pill').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.dt-refund-subnav-pill').forEach((btn) => btn.classList.remove('active'));
             if (btnElement) btnElement.classList.add('active');
 
             this.applyFilters();
         },
 
-        filterByMethod: function(method) {
+        filterByMethod: function (method) {
             currentMethodFilter = method || 'all';
             this.applyFilters();
         },
 
-        applyFilters: function() {
+        applyFilters: function () {
             const rows = document.querySelectorAll('#refundTableBody tr');
-            rows.forEach(row => {
+            rows.forEach((row) => {
                 const rowStatus = row.getAttribute('data-status') || '';
                 const rowMethod = row.getAttribute('data-method') || '';
                 const rowText = row.textContent.toLowerCase();
 
-                const matchesStatus = (currentStatusFilter === 'all') || (rowStatus === currentStatusFilter);
-                const matchesMethod = (currentMethodFilter === 'all') || (rowMethod.includes(currentMethodFilter));
-                const matchesSearch = (!currentSearchQuery) || (rowText.includes(currentSearchQuery));
+                const matchesStatus = currentStatusFilter === 'all' || rowStatus === currentStatusFilter;
+                const matchesMethod = currentMethodFilter === 'all' || rowMethod.includes(currentMethodFilter);
+                const matchesSearch = !currentSearchQuery || rowText.includes(currentSearchQuery);
 
                 if (matchesStatus && matchesMethod && matchesSearch) {
                     row.style.display = '';
@@ -245,9 +263,13 @@
             });
         },
 
-        approveClaim: function(refundId, amount, customer) {
-            const row = Array.from(document.querySelectorAll('#refundTableBody tr')).find(r => r.textContent.includes(refundId));
-            const orderNum = row ? (row.dataset.orderId || (row.querySelector('.dt-order-id-link')?.textContent?.trim() || '')) : '';
+        approveClaim: function (refundId, amount, customer) {
+            const row = Array.from(document.querySelectorAll('#refundTableBody tr')).find((r) =>
+                r.textContent.includes(refundId)
+            );
+            const orderNum = row
+                ? row.dataset.orderId || row.querySelector('.dt-order-id-link')?.textContent?.trim() || ''
+                : '';
             fetch('/api/payments.php', {
                 method: 'POST',
                 credentials: 'same-origin',
@@ -257,39 +279,43 @@
                     refund_id: refundId,
                     order_number: orderNum,
                     amount: Number(amount || 0),
-                    method: row ? (row.getAttribute('data-method') || 'UPI / Bank Transfer') : 'Bank Transfer'
-                })
+                    method: row ? row.getAttribute('data-method') || 'UPI / Bank Transfer' : 'Bank Transfer',
+                }),
             })
-            .then(r => r.json().catch(() => ({})))
-            .then(res => {
-                if (!res || !res.success) {
-                    this.showRefundToast((res && res.message) || 'Could not settle refund in database.');
-                    return;
-                }
-                if (row) {
-                    const statusCell = row.querySelector('.dt-status-badge');
-                    if (statusCell) {
-                        statusCell.className = 'dt-status-badge delivered';
-                        statusCell.innerHTML = '<span class="dt-status-dot"></span><span>Settled</span>';
+                .then((r) => r.json().catch(() => ({})))
+                .then((res) => {
+                    if (!res || !res.success) {
+                        this.showRefundToast((res && res.message) || 'Could not settle refund in database.');
+                        return;
                     }
-                    row.setAttribute('data-status', 'settled');
-                }
-                if (window.DT_REFUNDS_MAP && window.DT_REFUNDS_MAP[refundId]) {
-                    window.DT_REFUNDS_MAP[refundId].status = 'settled';
-                    window.DT_REFUNDS_MAP[refundId].statusText = 'Settled';
-                    if (res.utr) window.DT_REFUNDS_MAP[refundId].utr = res.utr;
-                }
-                this.showRefundToast(`Settled refund ${refundId} (₹${Number(amount).toLocaleString('en-IN')}) for ${customer} in database.`);
-            })
-            .catch(() => this.showRefundToast('Network error approving refund claim.'));
+                    if (row) {
+                        const statusCell = row.querySelector('.dt-status-badge');
+                        if (statusCell) {
+                            statusCell.className = 'dt-status-badge delivered';
+                            statusCell.innerHTML = '<span class="dt-status-dot"></span><span>Settled</span>';
+                        }
+                        row.setAttribute('data-status', 'settled');
+                    }
+                    if (window.DT_REFUNDS_MAP && window.DT_REFUNDS_MAP[refundId]) {
+                        window.DT_REFUNDS_MAP[refundId].status = 'settled';
+                        window.DT_REFUNDS_MAP[refundId].statusText = 'Settled';
+                        if (res.utr) window.DT_REFUNDS_MAP[refundId].utr = res.utr;
+                    }
+                    this.showRefundToast(
+                        `Settled refund ${refundId} (₹${Number(amount).toLocaleString('en-IN')}) for ${customer} in database.`
+                    );
+                })
+                .catch(() => this.showRefundToast('Network error approving refund claim.'));
         },
 
-        shareWhatsApp: function(refundId, amount, customer) {
-            const text = encodeURIComponent(`*DT BRAND'S & JAI HANUMAN TEX — REFUND SETTLEMENT ADVICE*\n\nDear ${customer},\nYour refund claim *${refundId}* for *₹${Number(amount).toLocaleString('en-IN')}* has been cleared & settled to your account/credit ledger.\n\nSurat Central Depot • Ring Road, Surat\nGSTIN: 24AAECJ1928K1Z5`);
+        shareWhatsApp: function (refundId, amount, customer) {
+            const text = encodeURIComponent(
+                `*DT BRAND'S & JAI HANUMAN TEX — REFUND SETTLEMENT ADVICE*\n\nDear ${customer},\nYour refund claim *${refundId}* for *₹${Number(amount).toLocaleString('en-IN')}* has been cleared & settled to your account/credit ledger.\n\nSurat Central Depot • Ring Road, Surat\nGSTIN: 24AAECJ1928K1Z5`
+            );
             window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
         },
 
-        downloadCreditNotePDF: function(refundId, orderId, amount, customer) {
+        downloadCreditNotePDF: function (refundId, orderId, amount, customer) {
             let iframe = document.getElementById('dt-direct-pdf-iframe');
             if (!iframe) {
                 iframe = document.createElement('iframe');
@@ -373,7 +399,7 @@
             }, 300);
         },
 
-        toggleColumnMenu: function(event) {
+        toggleColumnMenu: function (event) {
             if (event) event.stopPropagation();
             const menu = document.getElementById('refundColumnVisibilityMenu');
             if (!menu) return;
@@ -381,10 +407,10 @@
             menu.style.display = isVisible ? 'none' : 'block';
         },
 
-        toggleColumn: function(colClass, isChecked) {
+        toggleColumn: function (colClass, isChecked) {
             const cells = document.querySelectorAll('.' + colClass);
-            cells.forEach(c => c.style.display = isChecked ? '' : 'none');
-            
+            cells.forEach((c) => (c.style.display = isChecked ? '' : 'none'));
+
             try {
                 const hiddenCols = JSON.parse(localStorage.getItem('dt_hidden_refund_cols') || '{}');
                 hiddenCols[colClass] = !isChecked;
@@ -399,7 +425,7 @@
             }
         },
 
-        resetAllColumns: function() {
+        resetAllColumns: function () {
             try {
                 localStorage.removeItem('dt_hidden_refund_cols');
             } catch {
@@ -407,26 +433,26 @@
             }
 
             const checkboxes = document.querySelectorAll('#refundColumnVisibilityMenu input[type="checkbox"]');
-            checkboxes.forEach(cb => {
+            checkboxes.forEach((cb) => {
                 cb.checked = true;
                 const colClass = cb.dataset.col;
                 if (colClass) {
                     const cells = document.querySelectorAll('.' + colClass);
-                    cells.forEach(c => c.style.display = '');
+                    cells.forEach((c) => (c.style.display = ''));
                 }
             });
 
             if (window.DT_ORDERS) window.DT_ORDERS.showToast('All refund columns restored to default view');
         },
 
-        initColumnPreferences: function() {
+        initColumnPreferences: function () {
             try {
                 const hiddenCols = JSON.parse(localStorage.getItem('dt_hidden_refund_cols') || '{}');
-                Object.keys(hiddenCols).forEach(colClass => {
+                Object.keys(hiddenCols).forEach((colClass) => {
                     const isHidden = hiddenCols[colClass];
                     if (isHidden) {
                         const cells = document.querySelectorAll('.' + colClass);
-                        cells.forEach(c => c.style.display = 'none');
+                        cells.forEach((c) => (c.style.display = 'none'));
                         const cb = document.querySelector(`#refundColumnVisibilityMenu input[data-col="${colClass}"]`);
                         if (cb) cb.checked = false;
                     }
@@ -434,11 +460,11 @@
             } catch {
                 // Ignore storage access error
             }
-        }
+        },
     };
 
     // Close column dropdown menu when clicking outside
-    document.addEventListener('click', function(e) {
+    document.addEventListener('click', function (e) {
         const menu = document.getElementById('refundColumnVisibilityMenu');
         const wrap = document.querySelector('.dt-col-dropdown-wrap');
         if (menu && wrap && !wrap.contains(e.target)) {
@@ -453,5 +479,3 @@
         window.DT_REFUNDS.initColumnPreferences();
     }
 })();
-
-

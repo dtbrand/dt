@@ -67,7 +67,7 @@ if ($rawOrder) {
         $ordNum = $co['order_number'] ?? ('DTB-' . str_pad($co['id'], 6, '0', STR_PAD_LEFT));
         $ordDate = !empty($co['created_at']) ? date('d-M-Y', strtotime($co['created_at'])) : date('d-M-Y');
         $amt = (float)($co['total_amount'] ?? 0);
-        
+
         // 1. Order Debit
         $runningBalance += $amt;
         $totalDebit += $amt;
@@ -189,7 +189,7 @@ $page_title = "Financial Ledger — " . $customer_name;
 
 <!-- Ledger Document Container -->
 <div class="dt-doc-container dt-ledger-doc">
-    
+
     <!-- Letterhead Header -->
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #8A681F; padding-bottom:14px; margin-bottom:16px;">
         <div style="display:flex; align-items:center; gap:16px;">

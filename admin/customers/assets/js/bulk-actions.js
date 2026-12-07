@@ -27,7 +27,9 @@
     'use strict';
 
     function toast(message) {
-        if (typeof window.showToast === 'function') { window.showToast(message); }
+        if (typeof window.showToast === 'function') {
+            window.showToast(message);
+        }
     }
 
     function selectedIds() {
@@ -51,11 +53,19 @@
         return fetch('/api/customers.php', {
             method: 'POST',
             body: params,
-            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
         })
-            .then(function (res) { return res.json().catch(function () { return null; }); })
-            .then(function (json) { return !!(json && json.success); })
-            .catch(function () { return false; });
+            .then(function (res) {
+                return res.json().catch(function () {
+                    return null;
+                });
+            })
+            .then(function (json) {
+                return !!(json && json.success);
+            })
+            .catch(function () {
+                return false;
+            });
     }
 
     function repaintRow(id, status) {
@@ -70,7 +80,9 @@
     function setBusy(busy) {
         var bar = document.getElementById('dtCustBulkBar');
         if (!bar) return;
-        bar.querySelectorAll('button').forEach(function (b) { b.disabled = busy; });
+        bar.querySelectorAll('button').forEach(function (b) {
+            b.disabled = busy;
+        });
     }
 
     function runBulkStatus(status, verb) {
@@ -87,19 +99,27 @@
         setBusy(true);
         toast('Updating ' + plural(ids.length, 'customer') + '…');
 
-        Promise.all(ids.map(function (id) {
-            return postStatus(id, status).then(function (ok) {
-                if (ok) repaintRow(id, status);
-                return ok;
-            });
-        })).then(function (results) {
+        Promise.all(
+            ids.map(function (id) {
+                return postStatus(id, status).then(function (ok) {
+                    if (ok) repaintRow(id, status);
+                    return ok;
+                });
+            })
+        ).then(function (results) {
             setBusy(false);
 
             var done = results.filter(Boolean).length;
             var failed = results.length - done;
 
             if (done === 0) {
-                toast('Nothing was ' + verb + ' — none of the ' + plural(results.length, 'customer') + ' could be updated.');
+                toast(
+                    'Nothing was ' +
+                        verb +
+                        ' — none of the ' +
+                        plural(results.length, 'customer') +
+                        ' could be updated.'
+                );
                 return;
             }
 
@@ -110,7 +130,15 @@
             }
 
             if (failed > 0) {
-                toast('' + plural(done, 'customer') + ' ' + verb + ', but ' + failed + ' failed. Reload to see the stored state.');
+                toast(
+                    '' +
+                        plural(done, 'customer') +
+                        ' ' +
+                        verb +
+                        ', but ' +
+                        failed +
+                        ' failed. Reload to see the stored state.'
+                );
             } else {
                 toast('' + plural(done, 'customer') + ' ' + verb + '.');
             }
@@ -131,28 +159,47 @@
             toast('Select at least one customer first.');
             return;
         }
-        if (!confirm('Are you sure you want to permanently delete ' + plural(ids.length, 'selected customer') + ' from the database? This action cannot be undone.')) {
+        if (
+            !confirm(
+                'Are you sure you want to permanently delete ' +
+                    plural(ids.length, 'selected customer') +
+                    ' from the database? This action cannot be undone.'
+            )
+        ) {
             return;
         }
         setBusy(true);
         toast('Deleting ' + plural(ids.length, 'customer') + '…');
 
-        Promise.all(ids.map(function (id) {
-            var params = new URLSearchParams();
-            params.append('action', 'delete');
-            params.append('id', String(id));
-            return fetch('/api/customers.php', {
-                method: 'POST',
-                body: params,
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
-            }).then(function (res) { return res.json().catch(function () { return null; }); })
-              .then(function (json) { return !!(json && json.success); })
-              .catch(function () { return false; });
-        })).then(function (results) {
+        Promise.all(
+            ids.map(function (id) {
+                var params = new URLSearchParams();
+                params.append('action', 'delete');
+                params.append('id', String(id));
+                return fetch('/api/customers.php', {
+                    method: 'POST',
+                    body: params,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                })
+                    .then(function (res) {
+                        return res.json().catch(function () {
+                            return null;
+                        });
+                    })
+                    .then(function (json) {
+                        return !!(json && json.success);
+                    })
+                    .catch(function () {
+                        return false;
+                    });
+            })
+        ).then(function (results) {
             setBusy(false);
             var done = results.filter(Boolean).length;
             toast(plural(done, 'customer') + ' deleted permanently.');
-            setTimeout(function () { window.location.reload(); }, 600);
+            setTimeout(function () {
+                window.location.reload();
+            }, 600);
         });
     };
 
@@ -175,9 +222,10 @@
     window.bulkAddTagModal = function () {
         var ids = selectedIds();
         var n = ids ? ids.length : 0;
-        toast(n > 0
-            ? 'Tags are not stored anywhere in this database. Use the Tier field on each customer instead — Edit / Classification.'
-            : 'Tags are not stored anywhere in this database. Use the Tier field on each customer instead.');
+        toast(
+            n > 0
+                ? 'Tags are not stored anywhere in this database. Use the Tier field on each customer instead — Edit / Classification.'
+                : 'Tags are not stored anywhere in this database. Use the Tier field on each customer instead.'
+        );
     };
-
 })();

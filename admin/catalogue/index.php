@@ -40,7 +40,7 @@ $active_subnav = "overview";
                     </div>
                     <p style="font-size:12px; color:#64748b; margin:2px 0 0 0;">Manage DT Brands catalogue structure, taxonomy hierarchy, collections, and merchandising.</p>
                 </div>
-                
+
                 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                     <a href="/admin/catalogue/categories/add.php" class="dt-btn-action-sm gold" style="height:30px; padding:0 12px; font-size:11.5px;">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.8"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>

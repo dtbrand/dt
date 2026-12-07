@@ -2,7 +2,7 @@
 /**
  * install.php — Next-Level Production Installer
  * DT Brand's & Jai Hanuman Tex — One-Click Deployment System
- * 
+ *
  * Features:
  * - Server requirements validation
  * - Database auto-creation & migration runner
@@ -993,7 +993,7 @@ $stepLabels = ['Requirements Check', 'Database Setup', 'Admin Account', 'Site Co
             <?php endif; ?>
 
             <div class="req-grid">
-                <?php foreach ($requirements as $key => $req): 
+                <?php foreach ($requirements as $key => $req):
                     $passed = $req['check'];
                     $current = $req['current'] ?? '';
                 ?>
@@ -1038,11 +1038,11 @@ $stepLabels = ['Requirements Check', 'Database Setup', 'Admin Account', 'Site Co
             <!-- STEP 2: DATABASE -->
             <h2 class="card-title">Database Configuration</h2>
             <p class="card-subtitle">Enter your MySQL credentials. The installer will create the database and run all migrations automatically.</p>
-            
+
             <form method="POST" action="install.php?step=2">
                 <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
                 <input type="hidden" name="step" value="2">
-                
+
                 <?php
                 // Auto-fill Hostinger credentials if ?prefill=hostinger
                 $prefill = isset($_GET['prefill']) && $_GET['prefill'] === 'hostinger';
@@ -1077,7 +1077,7 @@ $stepLabels = ['Requirements Check', 'Database Setup', 'Admin Account', 'Site Co
                     <label class="form-label" for="db_pass">Database Password</label>
                     <input type="<?= $prefill ? 'text' : 'password' ?>" id="db_pass" name="db_pass" class="form-input" value="<?= $prefill ? htmlspecialchars($def['db_pass']) : '' ?>" placeholder="Your DB Password">
                 </div>
-                
+
                 <div class="form-group">
                     <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
                         <input type="checkbox" name="create_db" value="1" checked style="accent-color:var(--gold); width:18px; height:18px;">
@@ -1090,7 +1090,7 @@ $stepLabels = ['Requirements Check', 'Database Setup', 'Admin Account', 'Site Co
                         <span style="font-size:0.85rem; font-weight:600; color:var(--warning);">Drop existing tables (clean install)</span>
                     </label>
                 </div>
-                
+
                 <div class="btn-group">
                     <a href="install.php?step=1" class="btn btn-secondary">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
@@ -1107,11 +1107,11 @@ $stepLabels = ['Requirements Check', 'Database Setup', 'Admin Account', 'Site Co
             <!-- STEP 3: ADMIN ACCOUNT -->
             <h2 class="card-title">Super Admin Account</h2>
             <p class="card-subtitle">Create the primary administrator account. This account has full access to the system.</p>
-            
+
             <form method="POST" action="install.php?step=3">
                 <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
                 <input type="hidden" name="step" value="3">
-                
+
                 <div class="form-group">
                     <label class="form-label" for="admin_name">Full Name</label>
                     <input type="text" id="admin_name" name="admin_name" class="form-input" value="Super Admin" required>
@@ -1133,7 +1133,7 @@ $stepLabels = ['Requirements Check', 'Database Setup', 'Admin Account', 'Site Co
                     <label class="form-label" for="admin_confirm">Confirm Password</label>
                     <input type="password" id="admin_confirm" name="admin_confirm" class="form-input" required minlength="12" autocomplete="new-password">
                 </div>
-                
+
                 <div class="btn-group">
                     <a href="install.php?step=2" class="btn btn-secondary">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
@@ -1150,11 +1150,11 @@ $stepLabels = ['Requirements Check', 'Database Setup', 'Admin Account', 'Site Co
             <!-- STEP 4: SITE CONFIG -->
             <h2 class="card-title">Site Configuration</h2>
             <p class="card-subtitle">Configure your store domain, branding, and regional settings.</p>
-            
+
             <form method="POST" action="install.php?step=4">
                 <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
                 <input type="hidden" name="step" value="4">
-                
+
                 <div class="form-group">
                     <label class="form-label" for="site_domain">Domain Name <span style="color:var(--error);">*</span></label>
                     <input type="text" id="site_domain" name="site_domain" class="form-input" placeholder="yourdomain.com" required>
@@ -1199,7 +1199,7 @@ $stepLabels = ['Requirements Check', 'Database Setup', 'Admin Account', 'Site Co
                         <span style="font-size:0.85rem; font-weight:600; color:var(--text);">Enable maintenance mode after install</span>
                     </label>
                 </div>
-                
+
                 <div class="btn-group">
                     <a href="install.php?step=3" class="btn btn-secondary">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
@@ -1216,13 +1216,13 @@ $stepLabels = ['Requirements Check', 'Database Setup', 'Admin Account', 'Site Co
             <!-- STEP 5: INSTALLATION -->
             <h2 class="card-title">Ready to Install</h2>
             <p class="card-subtitle">Review your configuration and launch the installation. This will run all migrations, create the admin account, and configure your site.</p>
-            
+
             <?php if (empty($_SESSION['install_db']) || empty($_SESSION['install_admin']) || empty($_SESSION['install_site'])): ?>
                 <div class="alert alert-warning">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                     <div>Installation session incomplete. Please <a href="install.php?step=1" style="color:var(--gold); font-weight:700;">start over</a>.</div>
                 </div>
-            <?php else: 
+            <?php else:
                 $db = $_SESSION['install_db'];
                 $admin = $_SESSION['install_admin'];
                 $site = $_SESSION['install_site'];
@@ -1232,11 +1232,11 @@ $stepLabels = ['Requirements Check', 'Database Setup', 'Admin Account', 'Site Co
                 <strong>Admin:</strong> <?= htmlspecialchars($admin['name']) ?> (<?= htmlspecialchars($admin['email']) ?>)<br>
                 <strong>Domain:</strong> https://<?= htmlspecialchars($site['domain']) ?>
             </div>
-            
+
             <form method="POST" action="install.php?step=5">
                 <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
                 <input type="hidden" name="step" value="5">
-                
+
                 <div class="btn-group" style="justify-content:center;">
                     <a href="install.php?step=4" class="btn btn-secondary">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
@@ -1256,7 +1256,7 @@ $stepLabels = ['Requirements Check', 'Database Setup', 'Admin Account', 'Site Co
                     </div>
                     <h2 style="font-family:'Cinzel',serif; font-size:clamp(1.5rem,3vw,2rem); font-weight:800; color:var(--dark); margin-bottom:12px;">Installation Complete!</h2>
                     <p style="font-size:1rem; color:var(--text-muted); margin-bottom:24px; max-width:500px; margin-left:auto; margin-right:auto;">DT Brand's & Jai Hanuman Tex has been successfully installed. Your store is ready to go live.</p>
-                    
+
                     <div class="next-steps">
                         <h4>Next Steps</h4>
                         <ul>
@@ -1268,7 +1268,7 @@ $stepLabels = ['Requirements Check', 'Database Setup', 'Admin Account', 'Site Co
                             <li>Test all checkout flows (UPI, Razorpay, Cashfree, COD, WhatsApp)</li>
                         </ul>
                     </div>
-                    
+
                     <div class="btn-group" style="justify-content:center; margin-top:24px;">
                         <a href="/admin/login/" class="btn btn-primary" target="_blank">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>

@@ -5,7 +5,7 @@
 
 window.DT_CATALOGUE = {
     // Show Toast notification using Admin Toast or fallback
-    showToast: function(msg, _type = 'gold') {
+    showToast: function (msg, _type = 'gold') {
         if (typeof window.showToast === 'function') {
             window.showToast(msg);
             return;
@@ -14,11 +14,13 @@ window.DT_CATALOGUE = {
         if (!container) {
             container = document.createElement('div');
             container.id = 'dtToastContainer';
-            container.style.cssText = 'position:fixed; bottom:20px; right:20px; z-index:999999; display:flex; flex-direction:column; gap:8px;';
+            container.style.cssText =
+                'position:fixed; bottom:20px; right:20px; z-index:999999; display:flex; flex-direction:column; gap:8px;';
             document.body.appendChild(container);
         }
         const toast = document.createElement('div');
-        toast.style.cssText = 'background:#181512; color:#fff; border:1px solid #D4AF37; border-radius:6px; padding:10px 16px; font-size:12px; font-weight:700; box-shadow:0 4px 14px rgba(0,0,0,0.25); display:flex; align-items:center; gap:8px; animation:fadeIn 0.2s ease;';
+        toast.style.cssText =
+            'background:#181512; color:#fff; border:1px solid #D4AF37; border-radius:6px; padding:10px 16px; font-size:12px; font-weight:700; box-shadow:0 4px 14px rgba(0,0,0,0.25); display:flex; align-items:center; gap:8px; animation:fadeIn 0.2s ease;';
         toast.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="#D4AF37"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> <span>${msg}</span>`;
         container.appendChild(toast);
         setTimeout(() => {
@@ -29,7 +31,7 @@ window.DT_CATALOGUE = {
     },
 
     // Real-time table filter with 1-tap clear button
-    filterTable: function(inputId, tableId, clearBtnId) {
+    filterTable: function (inputId, tableId, clearBtnId) {
         const input = document.getElementById(inputId);
         const table = document.getElementById(tableId);
         const clearBtn = clearBtnId ? document.getElementById(clearBtnId) : null;
@@ -41,7 +43,7 @@ window.DT_CATALOGUE = {
         }
 
         const rows = table.querySelectorAll('tbody tr');
-        rows.forEach(r => {
+        rows.forEach((r) => {
             const txt = r.textContent.toLowerCase();
             if (txt.includes(val)) {
                 r.style.display = '';
@@ -52,7 +54,7 @@ window.DT_CATALOGUE = {
     },
 
     // Clear search
-    clearSearch: function(inputId, tableId, clearBtnId) {
+    clearSearch: function (inputId, tableId, clearBtnId) {
         const input = document.getElementById(inputId);
         if (input) {
             input.value = '';
@@ -62,33 +64,42 @@ window.DT_CATALOGUE = {
     },
 
     // Master Select All Checkboxes
-    toggleSelectAll: function(master, childClass = 'dt-row-check') {
+    toggleSelectAll: function (master, childClass = 'dt-row-check') {
         const checks = document.querySelectorAll('.' + childClass);
-        checks.forEach(c => c.checked = master.checked);
+        checks.forEach((c) => (c.checked = master.checked));
     },
 
-    _confirm: function(msg, onConfirm) {
+    _confirm: function (msg, onConfirm) {
         var old = document.getElementById('dtCatConfirmDlg');
         if (old) old.remove();
         var el = document.createElement('div');
         el.id = 'dtCatConfirmDlg';
-        el.style.cssText = 'position:fixed;inset:0;background:rgba(17,24,39,0.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;';
-        el.innerHTML = '<div style="background:#fff;border-radius:12px;max-width:390px;width:100%;border:1.5px solid #D4AF37;box-shadow:0 20px 45px rgba(0,0,0,0.3);overflow:hidden;font-family:Inter,sans-serif;">' +
+        el.style.cssText =
+            'position:fixed;inset:0;background:rgba(17,24,39,0.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;';
+        el.innerHTML =
+            '<div style="background:#fff;border-radius:12px;max-width:390px;width:100%;border:1.5px solid #D4AF37;box-shadow:0 20px 45px rgba(0,0,0,0.3);overflow:hidden;font-family:Inter,sans-serif;">' +
             '<div style="padding:12px 16px;background:#181512;color:#D4AF37;font-weight:800;font-size:13.5px;">Confirm Catalogue Action</div>' +
             '<div class="dt-cat-msg" style="padding:16px;font-size:13px;color:#1F2937;line-height:1.5;"></div>' +
             '<div style="padding:10px 16px;display:flex;justify-content:flex-end;gap:8px;background:#F9FAFB;border-top:1px solid #E5E7EB;">' +
-                '<button type="button" class="dt-btn-action-sm pale-gold dt-cnf-no">Cancel</button>' +
-                '<button type="button" class="dt-btn-action-sm gold dt-cnf-yes">Confirm</button>' +
+            '<button type="button" class="dt-btn-action-sm pale-gold dt-cnf-no">Cancel</button>' +
+            '<button type="button" class="dt-btn-action-sm gold dt-cnf-yes">Confirm</button>' +
             '</div></div>';
         el.querySelector('.dt-cat-msg').textContent = msg;
-        el.querySelector('.dt-cnf-no').onclick = function() { el.remove(); };
-        el.querySelector('.dt-cnf-yes').onclick = function() { el.remove(); onConfirm(); };
-        el.onclick = function(e) { if (e.target === el) el.remove(); };
+        el.querySelector('.dt-cnf-no').onclick = function () {
+            el.remove();
+        };
+        el.querySelector('.dt-cnf-yes').onclick = function () {
+            el.remove();
+            onConfirm();
+        };
+        el.onclick = function (e) {
+            if (e.target === el) el.remove();
+        };
         document.body.appendChild(el);
     },
 
     // Apply Bulk Actions (real SQL persistence via /api/categories.php)
-    applyBulkAction: function(selectId, checkClass) {
+    applyBulkAction: function (selectId, checkClass) {
         const self = this;
         const select = document.getElementById(selectId);
         if (!select || !select.value) {
@@ -102,8 +113,8 @@ window.DT_CATALOGUE = {
             return;
         }
 
-        const runBulk = function() {
-            const requests = checkedBoxes.map(chk => {
+        const runBulk = function () {
+            const requests = checkedBoxes.map((chk) => {
                 const idVal = Number(chk.value || String(chk.closest('tr')?.id || '').replace(/[^0-9]/g, ''));
                 if (!idVal) return Promise.resolve({ success: false });
                 let payload;
@@ -120,11 +131,14 @@ window.DT_CATALOGUE = {
                     method: 'POST',
                     credentials: 'same-origin',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                }).then(r => r.json()).then(d => ({ d, chk })).catch(() => ({ d: { success: false }, chk }));
+                    body: JSON.stringify(payload),
+                })
+                    .then((r) => r.json())
+                    .then((d) => ({ d, chk }))
+                    .catch(() => ({ d: { success: false }, chk }));
             });
 
-            Promise.all(requests).then(results => {
+            Promise.all(requests).then((results) => {
                 let okCount = 0;
                 let lastErr = '';
                 results.forEach(({ d, chk }) => {
@@ -139,11 +153,17 @@ window.DT_CATALOGUE = {
                         } else if (action === 'activate') {
                             row.setAttribute('data-status', 'active');
                             const badge = row.querySelector('.dt-badge.red, .dt-badge.gray');
-                            if (badge) { badge.className = 'dt-badge green'; badge.textContent = 'Active'; }
+                            if (badge) {
+                                badge.className = 'dt-badge green';
+                                badge.textContent = 'Active';
+                            }
                         } else if (action === 'deactivate') {
                             row.setAttribute('data-status', 'inactive');
                             const badge = row.querySelector('.dt-badge.green');
-                            if (badge) { badge.className = 'dt-badge gray'; badge.textContent = 'Inactive'; }
+                            if (badge) {
+                                badge.className = 'dt-badge gray';
+                                badge.textContent = 'Inactive';
+                            }
                         }
                     } else if (d && d.message) {
                         lastErr = d.message;
@@ -158,48 +178,51 @@ window.DT_CATALOGUE = {
         };
 
         if (action === 'delete') {
-            this._confirm(`Are you sure you want to permanently delete ${checkedBoxes.length} selected category(ies)?`, runBulk);
+            this._confirm(
+                `Are you sure you want to permanently delete ${checkedBoxes.length} selected category(ies)?`,
+                runBulk
+            );
         } else {
             runBulk();
         }
     },
 
     // Delete row in live SQL DB with smooth animation
-    deleteRow: function(rowId, itemName) {
+    deleteRow: function (rowId, itemName) {
         const self = this;
         const row = document.getElementById(rowId);
         if (!row) return;
         const catId = Number(row.querySelector('.cat-row-chk')?.value || String(rowId).replace(/[^0-9]/g, ''));
-        this._confirm(`Are you sure you want to permanently delete "${itemName}" from database?`, function() {
+        this._confirm(`Are you sure you want to permanently delete "${itemName}" from database?`, function () {
             fetch('/api/categories.php', {
                 method: 'POST',
                 credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'delete', id: catId })
+                body: JSON.stringify({ action: 'delete', id: catId }),
             })
-            .then(r => r.json())
-            .then(res => {
-                if (!res || !res.success) {
-                    self.showToast((res && res.message) || `Cannot delete "${itemName}".`);
-                    return;
-                }
-                row.style.transition = 'all 0.25s ease';
-                row.style.opacity = '0';
-                row.style.transform = 'translateX(20px)';
-                setTimeout(() => {
-                    row.remove();
-                    self.showToast(res.message || `"${itemName}" deleted from database!`);
-                }, 250);
-            })
-            .catch(() => self.showToast('Network error deleting category.'));
+                .then((r) => r.json())
+                .then((res) => {
+                    if (!res || !res.success) {
+                        self.showToast((res && res.message) || `Cannot delete "${itemName}".`);
+                        return;
+                    }
+                    row.style.transition = 'all 0.25s ease';
+                    row.style.opacity = '0';
+                    row.style.transform = 'translateX(20px)';
+                    setTimeout(() => {
+                        row.remove();
+                        self.showToast(res.message || `"${itemName}" deleted from database!`);
+                    }, 250);
+                })
+                .catch(() => self.showToast('Network error deleting category.'));
         });
     },
 
     // Image preview helper for file inputs
-    previewImage: function(input, targetImgId) {
+    previewImage: function (input, targetImgId) {
         if (input.files && input.files[0]) {
             const reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = function (e) {
                 const img = document.getElementById(targetImgId);
                 if (img) {
                     img.src = e.target.result;
@@ -211,11 +234,12 @@ window.DT_CATALOGUE = {
     },
 
     // Auto Slug Generator
-    generateSlug: function(sourceInputId, targetSlugId) {
+    generateSlug: function (sourceInputId, targetSlugId) {
         const src = document.getElementById(sourceInputId);
         const tgt = document.getElementById(targetSlugId);
         if (src && tgt) {
-            tgt.value = src.value.toLowerCase()
+            tgt.value = src.value
+                .toLowerCase()
                 .replace(/[^a-z0-9\s-]/g, '')
                 .trim()
                 .replace(/\s+/g, '-');
@@ -223,7 +247,7 @@ window.DT_CATALOGUE = {
     },
 
     // ════ AI SEO Auto-Generator ════
-    generateAiSeo: function(catName, catSlug) {
+    generateAiSeo: function (catName, catSlug) {
         const titleInput = document.getElementById('seoTitleInput');
         const descInput = document.getElementById('seoDescInput');
         const titleDisplay = document.getElementById('serpTitleDisplay');
@@ -237,13 +261,13 @@ window.DT_CATALOGUE = {
         const aiTitles = [
             `Pure ${cleanName} Wholesale | Direct Surat Factory Rates`,
             `Buy Authentic ${cleanName} Wholesale Catalogues | DT Brand's`,
-            `Surat ${cleanName} Central Depot Wholesale Ready Stock Lots`
+            `Surat ${cleanName} Central Depot Wholesale Ready Stock Lots`,
         ];
 
         const aiDescriptions = [
             `Buy authentic pure ${cleanName.toLowerCase()} at direct Surat factory wholesale rates. Certified handloom and luxury weaves with fast 24h ready depot dispatch across India.`,
             `Explore Surat's finest ${cleanName.toLowerCase()} collection. Exclusive wholesale lot deals, GST invoicing, verified Silk Mark quality, and instant WhatsApp support.`,
-            `Premium ${cleanName.toLowerCase()} wholesale assortment from Surat central depot. Best reseller profit margins, low MOQ lot bundles, and express doorstep delivery.`
+            `Premium ${cleanName.toLowerCase()} wholesale assortment from Surat central depot. Best reseller profit margins, low MOQ lot bundles, and express doorstep delivery.`,
         ];
 
         const selectedTitle = aiTitles[Math.floor(Math.random() * aiTitles.length)];
@@ -268,7 +292,7 @@ window.DT_CATALOGUE = {
     },
 
     // ════ AI Category Description Auto-Generator ════
-    generateAiCategoryDesc: function(targetTextareaId, catName) {
+    generateAiCategoryDesc: function (targetTextareaId, catName) {
         const textarea = document.getElementById(targetTextareaId);
         if (!textarea) return;
 
@@ -276,7 +300,7 @@ window.DT_CATALOGUE = {
         const aiDescs = [
             `Surat central depot master collection of pure ${cleanName.toLowerCase()}. Sourced directly from registered master weavers with certified zari purity, authentic border weaving, and 24-hour priority dispatch for wholesale buyers and boutiques.`,
             `Handcrafted and premium powerloom ${cleanName.toLowerCase()} manufactured in Surat textile hub. High colorfastness, rich pallu motifs, standard wholesale bundle packaging, and verified reseller price margins.`,
-            `Exclusive festive and bridal ${cleanName.toLowerCase()} assortment featuring heavy zari embroidery, soft drape fabrics, and Silk Mark certified handloom lots tailored for top retail boutiques.`
+            `Exclusive festive and bridal ${cleanName.toLowerCase()} assortment featuring heavy zari embroidery, soft drape fabrics, and Silk Mark certified handloom lots tailored for top retail boutiques.`,
         ];
 
         const selected = aiDescs[Math.floor(Math.random() * aiDescs.length)];
@@ -285,7 +309,7 @@ window.DT_CATALOGUE = {
     },
 
     // ════ Interactive Device Preview Switcher (Desktop vs Mobile) ════
-    switchDevicePreview: function(device) {
+    switchDevicePreview: function (device) {
         const btnDesk = document.getElementById('btnPrevDesk');
         const btnMob = document.getElementById('btnPrevMob');
         const boxDesk = document.getElementById('prevBoxDesk');
@@ -305,7 +329,7 @@ window.DT_CATALOGUE = {
     },
 
     // ════ Banner Ratio Change Handler ════
-    updateBannerRatio: function(type, ratio) {
+    updateBannerRatio: function (type, ratio) {
         if (type === 'desk') {
             const deskImg = document.getElementById('deskBannerPreview');
             const liveDeskImg = document.getElementById('liveDeskImg');
@@ -326,27 +350,47 @@ window.DT_CATALOGUE = {
             const sizeTag = document.getElementById('mobileSizeTag');
 
             if (ratio === '1080-520') {
-                if (mobImg) { mobImg.style.width = '100%'; mobImg.style.maxWidth = '240px'; mobImg.style.height = '115px'; }
+                if (mobImg) {
+                    mobImg.style.width = '100%';
+                    mobImg.style.maxWidth = '240px';
+                    mobImg.style.height = '115px';
+                }
                 if (slot) slot.style.height = '105px';
                 if (sizeTag) sizeTag.textContent = 'Selected: 1080 × 520 px (2:1)';
             } else if (ratio === '1080-600') {
-                if (mobImg) { mobImg.style.width = '100%'; mobImg.style.maxWidth = '240px'; mobImg.style.height = '130px'; }
+                if (mobImg) {
+                    mobImg.style.width = '100%';
+                    mobImg.style.maxWidth = '240px';
+                    mobImg.style.height = '130px';
+                }
                 if (slot) slot.style.height = '120px';
                 if (sizeTag) sizeTag.textContent = 'Selected: 1080 × 600 px (16:9)';
             } else if (ratio === '4-5') {
-                if (mobImg) { mobImg.style.width = '140px'; mobImg.style.height = '175px'; }
+                if (mobImg) {
+                    mobImg.style.width = '140px';
+                    mobImg.style.height = '175px';
+                }
                 if (slot) slot.style.height = '220px';
                 if (sizeTag) sizeTag.textContent = 'Selected: 1080 × 1350 px (4:5)';
             } else if (ratio === '1-1') {
-                if (mobImg) { mobImg.style.width = '140px'; mobImg.style.height = '140px'; }
+                if (mobImg) {
+                    mobImg.style.width = '140px';
+                    mobImg.style.height = '140px';
+                }
                 if (slot) slot.style.height = '190px';
                 if (sizeTag) sizeTag.textContent = 'Selected: 1080 × 1080 px (1:1)';
             } else if (ratio === '9-16') {
-                if (mobImg) { mobImg.style.width = '110px'; mobImg.style.height = '195px'; }
+                if (mobImg) {
+                    mobImg.style.width = '110px';
+                    mobImg.style.height = '195px';
+                }
                 if (slot) slot.style.height = '310px';
                 if (sizeTag) sizeTag.textContent = 'Selected: 1080 × 1920 px (9:16)';
             } else if (ratio === '2-1') {
-                if (mobImg) { mobImg.style.width = '200px'; mobImg.style.height = '85px'; }
+                if (mobImg) {
+                    mobImg.style.width = '200px';
+                    mobImg.style.height = '85px';
+                }
                 if (slot) slot.style.height = '85px';
                 if (sizeTag) sizeTag.textContent = 'Selected: 750 × 320 px (2.3:1)';
             }
@@ -355,27 +399,27 @@ window.DT_CATALOGUE = {
     },
 
     // ════ AI Banner Copy Auto-Generator ════
-    generateAiBannerCopy: function() {
+    generateAiBannerCopy: function () {
         const titleInput = document.getElementById('bannerTitle');
         const subInput = document.getElementById('bannerSubtitle');
         const ctaInput = document.getElementById('bannerCta');
 
         const headlines = [
             {
-                title: "Surat Central Depot Mega Festival 2026",
-                sub: "Authentic Pure Silk & Handloom Sarees • Direct Weaver Wholesale Pricing",
-                cta: "Explore Wholesale Catalogues"
+                title: 'Surat Central Depot Mega Festival 2026',
+                sub: 'Authentic Pure Silk & Handloom Sarees • Direct Weaver Wholesale Pricing',
+                cta: 'Explore Wholesale Catalogues',
             },
             {
-                title: "Royal Bridal & Velvet Heritage Edit",
-                sub: "Heavy Hand Embroidered Zardosi Lehengas for Boutique Collections",
-                cta: "View Bridal Assortment"
+                title: 'Royal Bridal & Velvet Heritage Edit',
+                sub: 'Heavy Hand Embroidered Zardosi Lehengas for Boutique Collections',
+                cta: 'View Bridal Assortment',
             },
             {
-                title: "Reseller Low MOQ Deals (MOQ 4)",
-                sub: "High Profit Resale Bundles • 24-Hour Express Depot Dispatch Across India",
-                cta: "Order Wholesale Lots"
-            }
+                title: 'Reseller Low MOQ Deals (MOQ 4)',
+                sub: 'High Profit Resale Bundles • 24-Hour Express Depot Dispatch Across India',
+                cta: 'Order Wholesale Lots',
+            },
         ];
 
         const chosen = headlines[Math.floor(Math.random() * headlines.length)];
@@ -384,7 +428,7 @@ window.DT_CATALOGUE = {
         if (ctaInput) ctaInput.value = chosen.cta;
 
         this.showToast(`AI Generated Banner Headlines & CTA!`);
-    }
+    },
 };
 
 // ════ Master Display Settings Controller (2-Level User-Wise & Placement Engine) ════
@@ -394,30 +438,32 @@ window.DT_DISPLAY = {
     currentPlacement: 'shop',
 
     userNames: {
-        'customer': 'Retail Customer (B2C)',
-        'reseller': 'WhatsApp Reseller',
-        'retailer': 'Retailer / Boutique',
-        'wholesaler': 'Wholesale B2B'
+        customer: 'Retail Customer (B2C)',
+        reseller: 'WhatsApp Reseller',
+        retailer: 'Retailer / Boutique',
+        wholesaler: 'Wholesale B2B',
     },
 
     placementNames: {
-        'shop': 'Shop Grid',
-        'collection': 'Collection Page',
-        'single': 'Single Product Related',
+        shop: 'Shop Grid',
+        collection: 'Collection Page',
+        single: 'Single Product Related',
         'home-trending': 'Home: Trending',
         'home-new': 'Home: New Arrivals',
         'home-sale': 'Home: Festive Sale',
         'home-recent': 'Home: Recently Viewed',
-        'home-rec': 'Home: Recommended For You'
+        'home-rec': 'Home: Recommended For You',
     },
 
-    setUserType: function(type) {
+    setUserType: function (type) {
         this.currentUserType = type;
-        document.querySelectorAll('.dt-user-card-item, .dt-user-tab-btn').forEach(btn => btn.classList.remove('active'));
+        document
+            .querySelectorAll('.dt-user-card-item, .dt-user-tab-btn')
+            .forEach((btn) => btn.classList.remove('active'));
         const activeBtn = document.getElementById('user-' + type);
         if (activeBtn) activeBtn.classList.add('active');
 
-        document.querySelectorAll('.user-active-tag').forEach(tag => tag.style.display = 'none');
+        document.querySelectorAll('.user-active-tag').forEach((tag) => (tag.style.display = 'none'));
         const activeTag = document.getElementById('tag-' + type);
         if (activeTag) activeTag.style.display = 'inline-block';
 
@@ -447,9 +493,9 @@ window.DT_DISPLAY = {
         }
     },
 
-    setPlacement: function(place) {
+    setPlacement: function (place) {
         this.currentPlacement = place;
-        document.querySelectorAll('.dt-subnav-pill').forEach(pill => pill.classList.remove('active'));
+        document.querySelectorAll('.dt-subnav-pill').forEach((pill) => pill.classList.remove('active'));
         const activePill = document.getElementById('sub-' + place);
         if (activePill) activePill.classList.add('active');
 
@@ -459,7 +505,7 @@ window.DT_DISPLAY = {
         }
     },
 
-    renderContextCards: function() {
+    renderContextCards: function () {
         const grid = document.getElementById('simulatedGrid');
         if (!grid) return;
 
@@ -469,7 +515,7 @@ window.DT_DISPLAY = {
         }
 
         const cards = grid.querySelectorAll('.dt-sim-card');
-        cards.forEach(card => {
+        cards.forEach((card) => {
             const pillBox = card.querySelector('.sim-context-pill');
             const btnText = card.querySelector('.sim-btn-text');
             const priceVal = card.getAttribute('data-price') || '2,850';
@@ -485,7 +531,7 @@ window.DT_DISPLAY = {
                     pillBox.style.color = '#181512';
                     pillBox.style.padding = '4px 6px';
                     pillBox.style.borderRadius = '4px';
-                    pillBox.innerHTML = `<div>1–3 Pcs: <strong>₹${numPrice.toLocaleString()}</strong> • 4+ Pcs: <strong style="color:#15803D;">₹${Math.round(numPrice*0.9).toLocaleString()}</strong> • 12+ Lot: <strong style="color:#8A681F;">₹${Math.round(numPrice*0.84).toLocaleString()}</strong></div>`;
+                    pillBox.innerHTML = `<div>1–3 Pcs: <strong>₹${numPrice.toLocaleString()}</strong> • 4+ Pcs: <strong style="color:#15803D;">₹${Math.round(numPrice * 0.9).toLocaleString()}</strong> • 12+ Lot: <strong style="color:#8A681F;">₹${Math.round(numPrice * 0.84).toLocaleString()}</strong></div>`;
                 }
                 if (btnText) btnText.textContent = '+ Order Wholesale Master Lot';
             } else if (this.currentUserType === 'reseller') {
@@ -495,7 +541,7 @@ window.DT_DISPLAY = {
                     pillBox.style.color = '#1D4ED8';
                     pillBox.style.padding = '4px 6px';
                     pillBox.style.borderRadius = '4px';
-                    pillBox.innerHTML = `<div>Wholesale ₹${numPrice.toLocaleString()} • Resale Profit: <strong style="color:#15803D;">+₹${Math.round(numPrice*0.6).toLocaleString()} / Pc</strong></div>`;
+                    pillBox.innerHTML = `<div>Wholesale ₹${numPrice.toLocaleString()} • Resale Profit: <strong style="color:#15803D;">+₹${Math.round(numPrice * 0.6).toLocaleString()} / Pc</strong></div>`;
                 }
                 if (btnText) btnText.textContent = 'Share on WhatsApp with My Margin';
             } else if (this.currentUserType === 'retailer') {
@@ -519,7 +565,9 @@ window.DT_DISPLAY = {
                         pillBox.style.borderRadius = '4px';
                         pillBox.innerHTML = `Trending #1 in Surat Silk Hub`;
                     }
-                    if (btnText) btnText.innerHTML = 'Explore Trending Collection <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; margin-left:4px;"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+                    if (btnText)
+                        btnText.innerHTML =
+                            'Explore Trending Collection <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; margin-left:4px;"><polyline points="9 18 15 12 9 6"></polyline></svg>';
                 } else if (this.currentPlacement === 'home-new') {
                     if (pillBox) {
                         pillBox.style.background = '#FAF5E8';
@@ -529,7 +577,9 @@ window.DT_DISPLAY = {
                         pillBox.style.borderRadius = '4px';
                         pillBox.innerHTML = `Fresh Weaver Stock 2026`;
                     }
-                    if (btnText) btnText.innerHTML = 'View New Arrival Details <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; margin-left:4px;"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+                    if (btnText)
+                        btnText.innerHTML =
+                            'View New Arrival Details <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; margin-left:4px;"><polyline points="9 18 15 12 9 6"></polyline></svg>';
                 } else if (this.currentPlacement === 'home-sale') {
                     if (pillBox) {
                         pillBox.style.background = '#DCFCE7';
@@ -580,7 +630,7 @@ window.DT_DISPLAY = {
         this.updatePreview();
     },
 
-    switchDevice: function(device) {
+    switchDevice: function (device) {
         this.currentDevice = device;
         const btnDesk = document.getElementById('btnDspDesk');
         const btnMob = document.getElementById('btnDspMob');
@@ -603,15 +653,17 @@ window.DT_DISPLAY = {
         }
         this.updateCustomerStyles();
         if (window.DT_CATALOGUE) {
-            window.DT_CATALOGUE.showToast(`Switched Live Simulator to ${device === 'mob' ? 'Mobile App' : 'Desktop Grid'} Mode!`);
+            window.DT_CATALOGUE.showToast(
+                `Switched Live Simulator to ${device === 'mob' ? 'Mobile App' : 'Desktop Grid'} Mode!`
+            );
         }
     },
 
-    updatePreview: function() {
+    updatePreview: function () {
         this.updateCustomerStyles();
     },
 
-    updateCustomerStyles: function() {
+    updateCustomerStyles: function () {
         const grid = document.getElementById('simulatedGrid');
         if (!grid) return;
 
@@ -645,12 +697,12 @@ window.DT_DISPLAY = {
         const chkColorsSizes = document.getElementById('chkColorsSizes')?.checked ?? true;
 
         const cards = grid.querySelectorAll('.dt-sim-card');
-        cards.forEach(card => {
+        cards.forEach((card) => {
             // Card Corner Radius & Theme
             card.style.borderRadius = radiusOpt;
             card.style.border = '1px solid #D4AF37';
             card.style.boxShadow = '0 4px 14px rgba(212,175,55,0.12)';
-            
+
             const imgWrap = card.querySelector('.card-image-wrap');
             if (imgWrap) imgWrap.style.borderRadius = `${radiusOpt} ${radiusOpt} 0 0`;
 
@@ -739,13 +791,20 @@ window.DT_DISPLAY = {
             const colorsRow = card.querySelector('.sim-colors-sizes');
 
             if (wishBtn) {
-                wishBtn.style.display = (chkWishlist && iconStyle !== 'stars-only' && iconStyle !== 'minimal-clean') ? 'flex' : 'none';
+                wishBtn.style.display =
+                    chkWishlist && iconStyle !== 'stars-only' && iconStyle !== 'minimal-clean' ? 'flex' : 'none';
             }
             if (shareBtn) {
-                shareBtn.style.display = (chkPhotoShare && iconStyle !== 'wishlist-only' && iconStyle !== 'stars-only' && iconStyle !== 'minimal-clean') ? 'flex' : 'none';
+                shareBtn.style.display =
+                    chkPhotoShare &&
+                    iconStyle !== 'wishlist-only' &&
+                    iconStyle !== 'stars-only' &&
+                    iconStyle !== 'minimal-clean'
+                        ? 'flex'
+                        : 'none';
             }
             if (ratingRow) {
-                ratingRow.style.display = (chkRating && iconStyle !== 'minimal-clean') ? 'flex' : 'none';
+                ratingRow.style.display = chkRating && iconStyle !== 'minimal-clean' ? 'flex' : 'none';
             }
             if (catTagEl) {
                 catTagEl.style.display = chkCatTag ? 'block' : 'none';
@@ -755,19 +814,29 @@ window.DT_DISPLAY = {
             }
 
             // Badges
-            card.querySelectorAll('.card-badge.badge-heritage').forEach(el => el.style.display = chkSilkMark ? 'inline-block' : 'none');
-            card.querySelectorAll('.card-badge.badge-trending').forEach(el => el.style.display = chkUrgency ? 'inline-block' : 'none');
-            card.querySelectorAll('.card-badge.badge-new').forEach(el => el.style.display = chkNewBadge ? 'inline-block' : 'none');
-            card.querySelectorAll('.card-badge.badge-bridal').forEach(el => el.style.display = chkBridalBadge ? 'inline-block' : 'none');
-            card.querySelectorAll('.card-badge.badge-bestseller').forEach(el => el.style.display = chkDepot ? 'inline-block' : 'none');
+            card.querySelectorAll('.card-badge.badge-heritage').forEach(
+                (el) => (el.style.display = chkSilkMark ? 'inline-block' : 'none')
+            );
+            card.querySelectorAll('.card-badge.badge-trending').forEach(
+                (el) => (el.style.display = chkUrgency ? 'inline-block' : 'none')
+            );
+            card.querySelectorAll('.card-badge.badge-new').forEach(
+                (el) => (el.style.display = chkNewBadge ? 'inline-block' : 'none')
+            );
+            card.querySelectorAll('.card-badge.badge-bridal').forEach(
+                (el) => (el.style.display = chkBridalBadge ? 'inline-block' : 'none')
+            );
+            card.querySelectorAll('.card-badge.badge-bestseller').forEach(
+                (el) => (el.style.display = chkDepot ? 'inline-block' : 'none')
+            );
 
             // 5. Button Styles
             const actionBtn = card.querySelector('.sim-action-btn');
             const btnText = card.querySelector('.sim-btn-text');
             if (actionBtn) {
                 actionBtn.style.height = btnSizeOpt;
-                actionBtn.style.borderRadius = (radiusOpt === '0px') ? '0px' : (btnSizeOpt === '34px' ? '8px' : '6px');
-                
+                actionBtn.style.borderRadius = radiusOpt === '0px' ? '0px' : btnSizeOpt === '34px' ? '8px' : '6px';
+
                 actionBtn.classList.remove('emerald', 'gold', 'pale-gold');
                 if (btnStyleOpt === 'emerald-whatsapp') {
                     actionBtn.classList.add('emerald');
@@ -782,7 +851,9 @@ window.DT_DISPLAY = {
                     actionBtn.style.background = 'linear-gradient(135deg, #181512 0%, #2A241E 100%)';
                     actionBtn.style.color = '#D4AF37';
                     actionBtn.style.border = '1px solid #8A681F';
-                    if (btnText) btnText.innerHTML = 'View Saree Details <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; margin-left:4px;"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+                    if (btnText)
+                        btnText.innerHTML =
+                            'View Saree Details <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; margin-left:4px;"><polyline points="9 18 15 12 9 6"></polyline></svg>';
                 }
             }
         });
@@ -797,11 +868,13 @@ window.DT_DISPLAY = {
         const pulse = document.getElementById('liveSyncPulse');
         if (pulse) {
             pulse.style.transform = 'scale(1.4)';
-            setTimeout(() => { pulse.style.transform = 'scale(1)'; }, 200);
+            setTimeout(() => {
+                pulse.style.transform = 'scale(1)';
+            }, 200);
         }
     },
 
-    toggleSection: function(bodyId, headerEl) {
+    toggleSection: function (bodyId, headerEl) {
         const body = document.getElementById(bodyId);
         if (!body) return;
 
@@ -815,12 +888,12 @@ window.DT_DISPLAY = {
         }
     },
 
-    expandAll: function() {
+    expandAll: function () {
         for (let i = 1; i <= 4; i++) {
             const body = document.getElementById('sec-body-' + i);
             if (body) body.classList.remove('collapsed');
         }
-        document.querySelectorAll('.dt-accordion-header').forEach(header => {
+        document.querySelectorAll('.dt-accordion-header').forEach((header) => {
             header.classList.add('active');
             const sign = header.querySelector('.dt-collapse-sign');
             const text = header.querySelector('.dt-collapse-text');
@@ -830,12 +903,12 @@ window.DT_DISPLAY = {
         if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Expanded all Display Setting sections!');
     },
 
-    collapseAll: function() {
+    collapseAll: function () {
         for (let i = 1; i <= 4; i++) {
             const body = document.getElementById('sec-body-' + i);
             if (body) body.classList.add('collapsed');
         }
-        document.querySelectorAll('.dt-accordion-header').forEach(header => {
+        document.querySelectorAll('.dt-accordion-header').forEach((header) => {
             header.classList.remove('active');
             const sign = header.querySelector('.dt-collapse-sign');
             const text = header.querySelector('.dt-collapse-text');
@@ -845,7 +918,7 @@ window.DT_DISPLAY = {
         if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Collapsed all Display Setting sections!');
     },
 
-    toggleSubGroup: function(grpId, btn) {
+    toggleSubGroup: function (grpId, btn) {
         const grp = document.getElementById(grpId);
         if (!grp) return;
         if (grp.style.display === 'none') {
@@ -857,14 +930,14 @@ window.DT_DISPLAY = {
         }
     },
 
-    filterCards: function(query) {
+    filterCards: function (query) {
         const grid = document.getElementById('simulatedGrid');
         if (!grid) return;
         const q = (query || '').toLowerCase().trim();
         const cards = grid.querySelectorAll('.dt-sim-card');
         let matchCount = 0;
 
-        cards.forEach(card => {
+        cards.forEach((card) => {
             const text = card.textContent.toLowerCase();
             const sku = (card.getAttribute('data-badge') || '').toLowerCase();
             if (!q || text.includes(q) || sku.includes(q)) {
@@ -881,49 +954,79 @@ window.DT_DISPLAY = {
         }
     },
 
-    applyPreset: function(preset) {
+    applyPreset: function (preset) {
         if (preset === 'b2b') {
-            const chkRating = document.getElementById('chkRating'); if (chkRating) chkRating.checked = true;
-            const chkB2b = document.getElementById('chkB2bRate'); if (chkB2b) chkB2b.checked = true;
-            const chkMargin = document.getElementById('chkMargin'); if (chkMargin) chkMargin.checked = true;
-            const chkWhatsApp = document.getElementById('chkWhatsApp'); if (chkWhatsApp) chkWhatsApp.checked = true;
-            const chkSilkMark = document.getElementById('chkSilkMark'); if (chkSilkMark) chkSilkMark.checked = true;
-            const chkDepot = document.getElementById('chkDepotStock'); if (chkDepot) chkDepot.checked = true;
-            const chkMoq = document.getElementById('chkMoq'); if (chkMoq) chkMoq.checked = true;
-            const chkUrgency = document.getElementById('chkUrgency'); if (chkUrgency) chkUrgency.checked = true;
-            
-            const dCols = document.getElementById('dspDeskCols'); if (dCols) dCols.value = '4';
-            const mCols = document.getElementById('dspMobCols'); if (mCols) mCols.value = '2';
-            const ratio = document.getElementById('dspRatio'); if (ratio) ratio.value = '3-4';
-            const theme = document.getElementById('dspCardTheme'); if (theme) theme.value = 'gold-border';
-            const bStyle = document.getElementById('dspBtnStyle'); if (bStyle) bStyle.value = 'emerald';
-            const bSize = document.getElementById('dspBtnSize'); if (bSize) bSize.value = 'normal';
-            const radius = document.getElementById('dspCardRadius'); if (radius) radius.value = '8px';
-            
+            const chkRating = document.getElementById('chkRating');
+            if (chkRating) chkRating.checked = true;
+            const chkB2b = document.getElementById('chkB2bRate');
+            if (chkB2b) chkB2b.checked = true;
+            const chkMargin = document.getElementById('chkMargin');
+            if (chkMargin) chkMargin.checked = true;
+            const chkWhatsApp = document.getElementById('chkWhatsApp');
+            if (chkWhatsApp) chkWhatsApp.checked = true;
+            const chkSilkMark = document.getElementById('chkSilkMark');
+            if (chkSilkMark) chkSilkMark.checked = true;
+            const chkDepot = document.getElementById('chkDepotStock');
+            if (chkDepot) chkDepot.checked = true;
+            const chkMoq = document.getElementById('chkMoq');
+            if (chkMoq) chkMoq.checked = true;
+            const chkUrgency = document.getElementById('chkUrgency');
+            if (chkUrgency) chkUrgency.checked = true;
+
+            const dCols = document.getElementById('dspDeskCols');
+            if (dCols) dCols.value = '4';
+            const mCols = document.getElementById('dspMobCols');
+            if (mCols) mCols.value = '2';
+            const ratio = document.getElementById('dspRatio');
+            if (ratio) ratio.value = '3-4';
+            const theme = document.getElementById('dspCardTheme');
+            if (theme) theme.value = 'gold-border';
+            const bStyle = document.getElementById('dspBtnStyle');
+            if (bStyle) bStyle.value = 'emerald';
+            const bSize = document.getElementById('dspBtnSize');
+            if (bSize) bSize.value = 'normal';
+            const radius = document.getElementById('dspCardRadius');
+            if (radius) radius.value = '8px';
+
             this.updatePreview();
             this.switchPortal('shop');
             if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Applied Surat B2B Wholesale Preset!');
         } else if (preset === 'boutique') {
-            const chkRating = document.getElementById('chkRating'); if (chkRating) chkRating.checked = true;
-            const chkB2b = document.getElementById('chkB2bRate'); if (chkB2b) chkB2b.checked = false;
-            const chkMargin = document.getElementById('chkMargin'); if (chkMargin) chkMargin.checked = false;
-            const chkWhatsApp = document.getElementById('chkWhatsApp'); if (chkWhatsApp) chkWhatsApp.checked = true;
-            const chkSilkMark = document.getElementById('chkSilkMark'); if (chkSilkMark) chkSilkMark.checked = true;
-            const chkDepot = document.getElementById('chkDepotStock'); if (chkDepot) chkDepot.checked = false;
-            const chkMoq = document.getElementById('chkMoq'); if (chkMoq) chkMoq.checked = false;
-            const chkUrgency = document.getElementById('chkUrgency'); if (chkUrgency) chkUrgency.checked = true;
-            
-            const dCols = document.getElementById('dspDeskCols'); if (dCols) dCols.value = '3';
-            const mCols = document.getElementById('dspMobCols'); if (mCols) mCols.value = '1';
-            const ratio = document.getElementById('dspRatio'); if (ratio) ratio.value = '4-5';
-            const theme = document.getElementById('dspCardTheme'); if (theme) theme.value = 'gold-border';
-            const bStyle = document.getElementById('dspBtnStyle'); if (bStyle) bStyle.value = 'gold';
-            const bSize = document.getElementById('dspBtnSize'); if (bSize) bSize.value = 'large';
-            const radius = document.getElementById('dspCardRadius'); if (radius) radius.value = '12px';
-            
+            const chkRating = document.getElementById('chkRating');
+            if (chkRating) chkRating.checked = true;
+            const chkB2b = document.getElementById('chkB2bRate');
+            if (chkB2b) chkB2b.checked = false;
+            const chkMargin = document.getElementById('chkMargin');
+            if (chkMargin) chkMargin.checked = false;
+            const chkWhatsApp = document.getElementById('chkWhatsApp');
+            if (chkWhatsApp) chkWhatsApp.checked = true;
+            const chkSilkMark = document.getElementById('chkSilkMark');
+            if (chkSilkMark) chkSilkMark.checked = true;
+            const chkDepot = document.getElementById('chkDepotStock');
+            if (chkDepot) chkDepot.checked = false;
+            const chkMoq = document.getElementById('chkMoq');
+            if (chkMoq) chkMoq.checked = false;
+            const chkUrgency = document.getElementById('chkUrgency');
+            if (chkUrgency) chkUrgency.checked = true;
+
+            const dCols = document.getElementById('dspDeskCols');
+            if (dCols) dCols.value = '3';
+            const mCols = document.getElementById('dspMobCols');
+            if (mCols) mCols.value = '1';
+            const ratio = document.getElementById('dspRatio');
+            if (ratio) ratio.value = '4-5';
+            const theme = document.getElementById('dspCardTheme');
+            if (theme) theme.value = 'gold-border';
+            const bStyle = document.getElementById('dspBtnStyle');
+            if (bStyle) bStyle.value = 'gold';
+            const bSize = document.getElementById('dspBtnSize');
+            if (bSize) bSize.value = 'large';
+            const radius = document.getElementById('dspCardRadius');
+            if (radius) radius.value = '12px';
+
             this.updatePreview();
             this.switchPortal('home');
             if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Applied Luxury Boutique Preset!');
         }
-    }
+    },
 };

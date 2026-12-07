@@ -42,7 +42,7 @@ $pageTitle = "Shipping & Logistics Policy — DT Brand's & Jai Hanuman Tex";
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <meta name="description" content="Surat loom factory dispatch timelines, surface transport networks, air express couriers, and insured logistics of DT Brand's." />
     <title><?= htmlspecialchars($pageTitle) ?></title>
-    
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
@@ -94,7 +94,7 @@ $pageTitle = "Shipping & Logistics Policy — DT Brand's & Jai Hanuman Tex";
     <!-- ════════════ MAIN POLICY LAYOUT ════════════ -->
     <div class="dt-policy-main-wrap">
         <div class="dt-policy-layout">
-            
+
             <!-- Sidebar Quick Jump -->
             <aside class="dt-policy-sidebar">
                 <div class="dt-sidebar-heading">
@@ -122,7 +122,7 @@ $pageTitle = "Shipping & Logistics Policy — DT Brand's & Jai Hanuman Tex";
 
             <!-- Main Content Cards -->
             <div class="dt-policy-content">
-                
+
                 <!-- Card 1 -->
                 <article class="dt-policy-card" id="ship-1">
                     <div class="dt-card-head">

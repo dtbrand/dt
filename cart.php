@@ -54,7 +54,7 @@ $cartCsrf = \DTBrand\Auth::generateCsrfToken();
                 <h2 style="font-size:1.15rem; font-weight:800; margin:0;">Cart Items</h2>
                 <a href="/shop" style="color:#8A681F; font-weight:700; font-size:0.85rem; text-decoration:none;">+ Continue Shopping</a>
             </div>
-            
+
             <div id="cartItemsList" style="display:flex; flex-direction:column; gap:16px;">
                 <!-- Filled dynamically via localStorage / shared/cart.php -->
                 <div style="text-align:center; padding:40px 20px;">

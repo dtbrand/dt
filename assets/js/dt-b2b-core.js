@@ -18,7 +18,8 @@
         if (isNaN(d.getTime())) return s;
         try {
             return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-        } catch (e) {
+        } catch {
+            /* fallback to raw ISO date prefix when locale formatting is unsupported */
             return s.slice(0, 10);
         }
     }
@@ -57,26 +58,56 @@
                 '</div>';
             return;
         }
-        var rows = txns.map(function (t) {
-            var type = String(t.transaction_type || t.type || '').toLowerCase();
-            var isCredit = type === 'credit' || type === 'topup_credit' || type === 'refund';
-            var amt = Number(t.amount || 0);
-            var dt = t.created_at ? new Date(t.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Recent';
-            var stText = String(t.status || 'completed').toLowerCase();
-            var badgeBg = isCredit ? '#DCFCE7' : (stText === 'pending' ? '#FEF3C7' : '#F1F5F9');
-            var badgeColor = isCredit ? '#15803D' : (stText === 'pending' ? '#B45309' : '#334155');
-            var sign = isCredit ? '+' : '';
-            var particulars = t.reference_note || t.description || t.reference || 'Wallet Ledger Entry';
-            return '<tr style="border-bottom:1px solid #F1ECE1;">' +
-                '<td style="padding:10px 12px;font-size:0.78rem;color:#111827;font-weight:700;">' + esc(particulars) + '<div style="font-size:0.68rem;color:#64748B;font-weight:500;">' + esc(dt) + (t.reference ? ' • Ref: ' + esc(t.reference) : '') + (t.status ? ' • ' + esc(t.status) : '') + '</div></td>' +
-                '<td style="padding:10px 12px;text-align:center;"><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:0.68rem;font-weight:800;text-transform:uppercase;background:' + badgeBg + ';color:' + badgeColor + ';">' + esc(type.replace(/_/g, ' ') || 'entry') + '</span></td>' +
-                '<td style="padding:10px 12px;text-align:right;font-size:0.82rem;font-weight:800;color:' + (isCredit ? '#15803D' : '#111827') + ';">' + sign + '₹' + amt.toLocaleString('en-IN') + '</td>' +
-            '</tr>';
-        }).join('');
+        var rows = txns
+            .map(function (t) {
+                var type = String(t.transaction_type || t.type || '').toLowerCase();
+                var isCredit = type === 'credit' || type === 'topup_credit' || type === 'refund';
+                var amt = Number(t.amount || 0);
+                var dt = t.created_at
+                    ? new Date(t.created_at).toLocaleDateString('en-IN', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                      })
+                    : 'Recent';
+                var stText = String(t.status || 'completed').toLowerCase();
+                var badgeBg = isCredit ? '#DCFCE7' : stText === 'pending' ? '#FEF3C7' : '#F1F5F9';
+                var badgeColor = isCredit ? '#15803D' : stText === 'pending' ? '#B45309' : '#334155';
+                var sign = isCredit ? '+' : '';
+                var particulars = t.reference_note || t.description || t.reference || 'Wallet Ledger Entry';
+                return (
+                    '<tr style="border-bottom:1px solid #F1ECE1;">' +
+                    '<td style="padding:10px 12px;font-size:0.78rem;color:#111827;font-weight:700;">' +
+                    esc(particulars) +
+                    '<div style="font-size:0.68rem;color:#64748B;font-weight:500;">' +
+                    esc(dt) +
+                    (t.reference ? ' • Ref: ' + esc(t.reference) : '') +
+                    (t.status ? ' • ' + esc(t.status) : '') +
+                    '</div></td>' +
+                    '<td style="padding:10px 12px;text-align:center;"><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:0.68rem;font-weight:800;text-transform:uppercase;background:' +
+                    badgeBg +
+                    ';color:' +
+                    badgeColor +
+                    ';">' +
+                    esc(type.replace(/_/g, ' ') || 'entry') +
+                    '</span></td>' +
+                    '<td style="padding:10px 12px;text-align:right;font-size:0.82rem;font-weight:800;color:' +
+                    (isCredit ? '#15803D' : '#111827') +
+                    ';">' +
+                    sign +
+                    '₹' +
+                    amt.toLocaleString('en-IN') +
+                    '</td>' +
+                    '</tr>'
+                );
+            })
+            .join('');
         container.innerHTML =
             '<table style="width:100%;border-collapse:collapse;">' +
             '<thead><tr style="background:#FAF8F4;border-bottom:1px solid #EAE5D9;"><th style="padding:8px 12px;text-align:left;font-size:0.68rem;color:#64748B;text-transform:uppercase;">Particulars</th><th style="padding:8px 12px;text-align:center;font-size:0.68rem;color:#64748B;text-transform:uppercase;">Type</th><th style="padding:8px 12px;text-align:right;font-size:0.68rem;color:#64748B;text-transform:uppercase;">Amount</th></tr></thead>' +
-            '<tbody>' + rows + '</tbody></table>';
+            '<tbody>' +
+            rows +
+            '</tbody></table>';
     }
 
     var INDIAN_STATES_OPTS = [
@@ -115,7 +146,7 @@
         ['Uttar Pradesh', 'Uttar Pradesh (09)'],
         ['Uttarakhand', 'Uttarakhand (05)'],
         ['West Bengal', 'West Bengal (19)'],
-        ['Andaman & Nicobar', 'Andaman & Nicobar (35)']
+        ['Andaman & Nicobar', 'Andaman & Nicobar (35)'],
     ];
 
     function populateIndianStatesDropdowns() {
@@ -157,20 +188,33 @@
         if (idOrObj && typeof idOrObj === 'object') return idOrObj;
         var targetId = Number(idOrObj || 0);
         var list = Array.isArray(window.b2bAddresses) ? window.b2bAddresses : [];
-        return list.find(function (a) { return Number(a.id || 0) === targetId; }) || null;
+        return (
+            list.find(function (a) {
+                return Number(a.id || 0) === targetId;
+            }) || null
+        );
     }
 
     function applySavedAddressesState(addresses) {
         if (!Array.isArray(addresses)) return;
         window.b2bAddresses = addresses.slice();
         window.DT_SAVED_ADDRESSES = window.b2bAddresses;
-        var defBill = addresses.find(function (a) { return String(a.address_type || '').toLowerCase() === 'billing'; }) || addresses[0];
+        var defBill =
+            addresses.find(function (a) {
+                return String(a.address_type || '').toLowerCase() === 'billing';
+            }) || addresses[0];
         if (defBill && window.b2bUser) {
-            if (defBill.address_line1) { window.b2bUser.address = defBill.address_line1; window.b2bUser.address_line1 = defBill.address_line1; }
+            if (defBill.address_line1) {
+                window.b2bUser.address = defBill.address_line1;
+                window.b2bUser.address_line1 = defBill.address_line1;
+            }
             if (defBill.city) window.b2bUser.city = defBill.city;
             if (defBill.state) window.b2bUser.state = defBill.state;
             if (defBill.pincode) window.b2bUser.pincode = defBill.pincode;
-            if (defBill.recipient_name) { window.b2bUser.companyName = defBill.recipient_name; window.b2bUser.company_name = defBill.recipient_name; }
+            if (defBill.recipient_name) {
+                window.b2bUser.companyName = defBill.recipient_name;
+                window.b2bUser.company_name = defBill.recipient_name;
+            }
         }
         renderSavedAddressesGrid(window.b2bAddresses, window.b2bUser);
     }
@@ -190,8 +234,8 @@
                 '<div style="font-weight:800;color:#111827;font-size:0.92rem;margin-bottom:4px;">No Saved Delivery Addresses Yet</div>' +
                 '<div style="font-size:0.78rem;margin-bottom:12px;">Add a storefront, godown, or transport hub for quick dispatch selection.</div>' +
                 '<button type="button" class="dt-btn-gold" onclick="openAddAddressModal()" style="padding:7px 14px;border-radius:8px;font-size:0.78rem;font-weight:800;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">' +
-                    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>' +
-                    '<span>Add Delivery Address</span>' +
+                '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>' +
+                '<span>Add Delivery Address</span>' +
                 '</button>' +
                 '</div>';
             return;
@@ -201,51 +245,127 @@
             return String(a.address_type || 'shipping').toLowerCase() !== 'billing';
         }).length;
         var hasBilling = false;
-        var editIcon = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>';
-        var checkIcon = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-        var trashIcon = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6M14 11v6"></path></svg>';
-        var phoneIcon = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>';
+        var editIcon =
+            '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>';
+        var checkIcon =
+            '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+        var trashIcon =
+            '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6M14 11v6"></path></svg>';
+        var phoneIcon =
+            '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>';
 
-        grid.innerHTML = list.map(function (addr) {
-            var aId = Number(addr.id || 0);
-            var aType = String(addr.address_type || 'shipping').toLowerCase();
-            var aDef = Number(addr.is_default || 0) === 1;
-            var isBill = !hasBilling && (aType === 'billing' || (aDef && aType === 'work'));
-            if (isBill) hasBilling = true;
-            var recip = addr.recipient_name || user.companyName || user.name || 'Authorized Buyer';
-            var l1 = addr.address_line1 || '';
-            var l2 = String(addr.address_line2 || '').trim();
-            var city = addr.city || 'Surat';
-            var state = addr.state || 'Gujarat';
-            var pin = addr.pincode || '395002';
-            var phone = String(addr.phone || user.phone || '').trim();
-            var labelText = isBill
-                ? 'Official Invoicing & GST Billing'
-                : (aType === 'warehouse' ? 'Warehouse / Transport Hub' : 'Delivery Destination');
-            var badgeBg = isBill ? '#FAF5E8' : (aDef ? '#DCFCE7' : '#F8FAFC');
-            var badgeClr = isBill ? '#8A681F' : (aDef ? '#15803D' : '#475569');
-            var badgeBorder = isBill ? '#D4AF37' : (aDef ? '#86EFAC' : '#CBD5E1');
-            var gstSuffix = (isBill && gstin) ? ' <span style="display:inline-block;margin-left:4px;color:#8A681F;">(GSTIN: <strong>' + esc(gstin) + '</strong>)</span>' : '';
+        grid.innerHTML = list
+            .map(function (addr) {
+                var aId = Number(addr.id || 0);
+                var aType = String(addr.address_type || 'shipping').toLowerCase();
+                var aDef = Number(addr.is_default || 0) === 1;
+                var isBill = !hasBilling && (aType === 'billing' || (aDef && aType === 'work'));
+                if (isBill) hasBilling = true;
+                var recip = addr.recipient_name || user.companyName || user.name || 'Authorized Buyer';
+                var l1 = addr.address_line1 || '';
+                var l2 = String(addr.address_line2 || '').trim();
+                var city = addr.city || 'Surat';
+                var state = addr.state || 'Gujarat';
+                var pin = addr.pincode || '395002';
+                var phone = String(addr.phone || user.phone || '').trim();
+                var labelText = isBill
+                    ? 'Official Invoicing & GST Billing'
+                    : aType === 'warehouse'
+                      ? 'Warehouse / Transport Hub'
+                      : 'Delivery Destination';
+                var badgeBg = isBill ? '#FAF5E8' : aDef ? '#DCFCE7' : '#F8FAFC';
+                var badgeClr = isBill ? '#8A681F' : aDef ? '#15803D' : '#475569';
+                var badgeBorder = isBill ? '#D4AF37' : aDef ? '#86EFAC' : '#CBD5E1';
+                var gstSuffix =
+                    isBill && gstin
+                        ? ' <span style="display:inline-block;margin-left:4px;color:#8A681F;">(GSTIN: <strong>' +
+                          esc(gstin) +
+                          '</strong>)</span>'
+                        : '';
 
-            var buttons = isBill
-                ? '<button type="button" class="dt-btn-pale ws-addr-action-btn" onclick="openEditMainAddressModal(' + aId + ')" style="font-size:0.72rem;padding:4px 10px;font-weight:700;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">' + editIcon + '<span>Edit</span></button>'
-                : '<button type="button" class="dt-btn-pale ws-addr-action-btn" onclick="openEditUserAddressModal(' + aId + ')" style="font-size:0.72rem;padding:4px 10px;font-weight:700;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">' + editIcon + '<span>Edit</span></button>' +
-                  (!aDef ? '<button type="button" onclick="setUserDefaultShipping(' + aId + ')" class="dt-btn-pale ws-addr-action-btn" style="font-size:0.70rem;padding:4px 9px;font-weight:800;color:#15803D;border-color:#86EFAC;background:#F0FDF4;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">' + checkIcon + '<span>Set Default</span></button>' : '') +
-                  (nonBillingCount > 1 ? '<button type="button" onclick="deleteUserAddress(' + aId + ')" class="ws-addr-action-btn" style="font-size:0.70rem;padding:4px 9px;font-weight:700;color:#DC2626;border:1px solid #FECACA;background:#FEF2F2;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">' + trashIcon + '<span>Delete</span></button>' : '');
+                var buttons = isBill
+                    ? '<button type="button" class="dt-btn-pale ws-addr-action-btn" onclick="openEditMainAddressModal(' +
+                      aId +
+                      ')" style="font-size:0.72rem;padding:4px 10px;font-weight:700;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">' +
+                      editIcon +
+                      '<span>Edit</span></button>'
+                    : '<button type="button" class="dt-btn-pale ws-addr-action-btn" onclick="openEditUserAddressModal(' +
+                      aId +
+                      ')" style="font-size:0.72rem;padding:4px 10px;font-weight:700;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">' +
+                      editIcon +
+                      '<span>Edit</span></button>' +
+                      (!aDef
+                          ? '<button type="button" onclick="setUserDefaultShipping(' +
+                            aId +
+                            ')" class="dt-btn-pale ws-addr-action-btn" style="font-size:0.70rem;padding:4px 9px;font-weight:800;color:#15803D;border-color:#86EFAC;background:#F0FDF4;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">' +
+                            checkIcon +
+                            '<span>Set Default</span></button>'
+                          : '') +
+                      (nonBillingCount > 1
+                          ? '<button type="button" onclick="deleteUserAddress(' +
+                            aId +
+                            ')" class="ws-addr-action-btn" style="font-size:0.70rem;padding:4px 9px;font-weight:700;color:#DC2626;border:1px solid #FECACA;background:#FEF2F2;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">' +
+                            trashIcon +
+                            '<span>Delete</span></button>'
+                          : '');
 
-            return '<div id="wsUserAddrCard-' + aId + '" style="background:#FFFFFF;border:1.5px solid ' + (isBill || aDef ? '#D4AF37' : '#EAE5D9') + ';border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,0.03);display:flex;flex-direction:column;justify-content:space-between;">' +
-                '<div>' +
+                return (
+                    '<div id="wsUserAddrCard-' +
+                    aId +
+                    '" style="background:#FFFFFF;border:1.5px solid ' +
+                    (isBill || aDef ? '#D4AF37' : '#EAE5D9') +
+                    ';border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,0.03);display:flex;flex-direction:column;justify-content:space-between;">' +
+                    '<div>' +
                     '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">' +
-                        '<span style="font-size:0.66rem;font-weight:800;background:' + badgeBg + ';color:' + badgeClr + ';border:1px solid ' + badgeBorder + ';padding:3px 9px;border-radius:6px;text-transform:uppercase;">' + esc(labelText) + (aDef && !isBill ? ' • DEFAULT' : '') + '</span>' +
-                        '<div style="display:flex;gap:6px;flex-wrap:wrap;">' + buttons + '</div>' +
+                    '<span style="font-size:0.66rem;font-weight:800;background:' +
+                    badgeBg +
+                    ';color:' +
+                    badgeClr +
+                    ';border:1px solid ' +
+                    badgeBorder +
+                    ';padding:3px 9px;border-radius:6px;text-transform:uppercase;">' +
+                    esc(labelText) +
+                    (aDef && !isBill ? ' • DEFAULT' : '') +
+                    '</span>' +
+                    '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                    buttons +
                     '</div>' +
-                    '<div style="font-weight:800;font-size:0.95rem;color:#111827;margin-bottom:4px;"' + (isBill ? ' id="addrPreviewBillingComp"' : '') + '>' + esc(recip) + '</div>' +
-                    '<div style="font-size:0.79rem;color:#334155;line-height:1.5;"' + (isBill ? ' id="addrPreviewBillingFull"' : '') + '>' + esc(l1) + '<br>' + esc(city) + ', ' + esc(state) + ' - ' + esc(pin) + gstSuffix + '</div>' +
-                    (l2 ? '<div style="font-size:0.72rem;color:#8A681F;font-weight:600;margin-top:4px;">Transporter / Note: ' + esc(l2) + '</div>' : '') +
-                '</div>' +
-                '<div style="font-size:0.74rem;color:#64748B;margin-top:10px;padding-top:8px;border-top:1px dashed #EAE5D9;display:flex;align-items:center;gap:5px;"' + (isBill ? ' id="addrPreviewBillingAttn"' : '') + '>' + phoneIcon + '<span>Attn: ' + esc(recip) + (phone ? ' (' + esc(phone) + ')' : '') + '</span></div>' +
-            '</div>';
-        }).join('');
+                    '</div>' +
+                    '<div style="font-weight:800;font-size:0.95rem;color:#111827;margin-bottom:4px;"' +
+                    (isBill ? ' id="addrPreviewBillingComp"' : '') +
+                    '>' +
+                    esc(recip) +
+                    '</div>' +
+                    '<div style="font-size:0.79rem;color:#334155;line-height:1.5;"' +
+                    (isBill ? ' id="addrPreviewBillingFull"' : '') +
+                    '>' +
+                    esc(l1) +
+                    '<br>' +
+                    esc(city) +
+                    ', ' +
+                    esc(state) +
+                    ' - ' +
+                    esc(pin) +
+                    gstSuffix +
+                    '</div>' +
+                    (l2
+                        ? '<div style="font-size:0.72rem;color:#8A681F;font-weight:600;margin-top:4px;">Transporter / Note: ' +
+                          esc(l2) +
+                          '</div>'
+                        : '') +
+                    '</div>' +
+                    '<div style="font-size:0.74rem;color:#64748B;margin-top:10px;padding-top:8px;border-top:1px dashed #EAE5D9;display:flex;align-items:center;gap:5px;"' +
+                    (isBill ? ' id="addrPreviewBillingAttn"' : '') +
+                    '>' +
+                    phoneIcon +
+                    '<span>Attn: ' +
+                    esc(recip) +
+                    (phone ? ' (' + esc(phone) + ')' : '') +
+                    '</span></div>' +
+                    '</div>'
+                );
+            })
+            .join('');
     }
 
     function getOrderByKey(key) {
@@ -256,18 +376,25 @@
                 var own = window.DT_ORDER_LIST_GETTER();
                 if (Array.isArray(own)) getters = getters.concat(own);
             }
-        } catch (e) {}
+        } catch (e) {
+            console.debug('DT_B2B getOrderByKey getter failed:', e);
+        }
         if (Array.isArray(window.b2bOrders)) getters = getters.concat(window.b2bOrders);
         if (!target) return getters[0] || null;
-        return getters.find(function (o) {
-            return o && (String(o.id || '') === target || String(o.order_number || '') === target);
-        }) || getters[0] || null;
+        return (
+            getters.find(function (o) {
+                return o && (String(o.id || '') === target || String(o.order_number || '') === target);
+            }) ||
+            getters[0] ||
+            null
+        );
     }
 
     window.dtOpenOrderDetails = function (elOrKey) {
-        var key = (elOrKey && typeof elOrKey === 'object' && elOrKey.getAttribute)
-            ? elOrKey.getAttribute('data-order-key')
-            : elOrKey;
+        var key =
+            elOrKey && typeof elOrKey === 'object' && elOrKey.getAttribute
+                ? elOrKey.getAttribute('data-order-key')
+                : elOrKey;
         var ord = getOrderByKey(key);
         if (!ord) return;
         if (typeof window.viewOrderDetails === 'function') {
@@ -276,9 +403,10 @@
     };
 
     window.dtOpenOrderInvoice = function (elOrKey) {
-        var key = (elOrKey && typeof elOrKey === 'object' && elOrKey.getAttribute)
-            ? elOrKey.getAttribute('data-order-key')
-            : elOrKey;
+        var key =
+            elOrKey && typeof elOrKey === 'object' && elOrKey.getAttribute
+                ? elOrKey.getAttribute('data-order-key')
+                : elOrKey;
         var ord = getOrderByKey(key);
         if (!ord) return;
         if (typeof window.openBillInvoiceModal === 'function') {
@@ -289,9 +417,10 @@
     };
 
     window.dtRepeatOrderById = function (elOrKey) {
-        var key = (elOrKey && typeof elOrKey === 'object' && elOrKey.getAttribute)
-            ? elOrKey.getAttribute('data-order-key')
-            : elOrKey;
+        var key =
+            elOrKey && typeof elOrKey === 'object' && elOrKey.getAttribute
+                ? elOrKey.getAttribute('data-order-key')
+                : elOrKey;
         var ord = getOrderByKey(key);
         if (!ord) return;
         if (typeof window.repeatWholesaleOrder === 'function') {
@@ -300,7 +429,7 @@
     };
 
     function syncOrderAndTrackingFilterCounts(orders) {
-        var list = Array.isArray(orders) ? orders : (Array.isArray(window.b2bOrders) ? window.b2bOrders : []);
+        var list = Array.isArray(orders) ? orders : Array.isArray(window.b2bOrders) ? window.b2bOrders : [];
         var cAll = list.length;
         var cTransit = 0;
         var cDelivered = 0;
@@ -312,11 +441,14 @@
             else if (b === 'processing') cProcessing++;
         });
 
-        var orderBtns = document.querySelectorAll('#tabPaneOrders .ws-orders-filter-btns .ws-rep-filter-btn, #tabPaneOrders .ws-filter-pill-group .ws-rep-filter-btn');
+        var orderBtns = document.querySelectorAll(
+            '#tabPaneOrders .ws-orders-filter-btns .ws-rep-filter-btn, #tabPaneOrders .ws-filter-pill-group .ws-rep-filter-btn'
+        );
         orderBtns.forEach(function (btn) {
             var oc = String(btn.getAttribute('onclick') || '').toLowerCase();
             if (oc.indexOf("'all'") !== -1) btn.textContent = 'All Orders (' + cAll + ')';
-            else if (oc.indexOf("'shipped'") !== -1 || oc.indexOf("'in_transit'") !== -1) btn.textContent = 'Shipped (' + cTransit + ')';
+            else if (oc.indexOf("'shipped'") !== -1 || oc.indexOf("'in_transit'") !== -1)
+                btn.textContent = 'Shipped (' + cTransit + ')';
             else if (oc.indexOf("'delivered'") !== -1) btn.textContent = 'Delivered (' + cDelivered + ')';
             else if (oc.indexOf("'processing'") !== -1) btn.textContent = 'Processing (' + cProcessing + ')';
         });
@@ -325,7 +457,8 @@
         trackBtns.forEach(function (btn) {
             var oc = String(btn.getAttribute('onclick') || '').toLowerCase();
             if (oc.indexOf("'all'") !== -1) btn.textContent = 'All (' + cAll + ')';
-            else if (oc.indexOf("'shipped'") !== -1 || oc.indexOf("'in_transit'") !== -1) btn.textContent = 'In Transit (' + cTransit + ')';
+            else if (oc.indexOf("'shipped'") !== -1 || oc.indexOf("'in_transit'") !== -1)
+                btn.textContent = 'In Transit (' + cTransit + ')';
             else if (oc.indexOf("'delivered'") !== -1) btn.textContent = 'Delivered (' + cDelivered + ')';
             else if (oc.indexOf("'processing'") !== -1) btn.textContent = 'Processing (' + cProcessing + ')';
         });
@@ -350,14 +483,18 @@
     function syncReportCategoryPills(orders, activeCategory) {
         var wrap = document.querySelector('#tabPaneReports .ws-filter-pill-group');
         if (!wrap) return;
-        var list = Array.isArray(orders) ? orders : (Array.isArray(window.b2bOrders) ? window.b2bOrders : []);
+        var list = Array.isArray(orders) ? orders : Array.isArray(window.b2bOrders) ? window.b2bOrders : [];
         var counts = {};
         var displayNames = {};
         list.forEach(function (o) {
             var cats = extractOrderCategoryNames(o);
             if (cats.length === 0 && o.productName) {
                 var matched = (window.allProducts || []).find(function (p) {
-                    return p && (String(p.sku || '') === String(o.sku || '') || String(p.name || p.title || '').toLowerCase() === String(o.productName || '').toLowerCase());
+                    return (
+                        p &&
+                        (String(p.sku || '') === String(o.sku || '') ||
+                            String(p.name || p.title || '').toLowerCase() === String(o.productName || '').toLowerCase())
+                    );
                 });
                 if (matched && (matched.category || matched.category_name)) {
                     cats.push(String(matched.category || matched.category_name).trim());
@@ -370,7 +507,9 @@
             });
         });
 
-        var curFilter = String(activeCategory || 'all').toLowerCase().trim();
+        var curFilter = String(activeCategory || 'all')
+            .toLowerCase()
+            .trim();
         var catKeys = Object.keys(displayNames);
         if (catKeys.length === 0 && Array.isArray(window.allAvailableCategories)) {
             window.allAvailableCategories.forEach(function (c) {
@@ -384,28 +523,45 @@
             catKeys = Object.keys(displayNames);
         }
 
-        var html = '<button type="button" class="ws-rep-filter-btn' + (curFilter === 'all' ? ' active' : '') + '" data-report-cat="all" onclick="if(typeof filterReportsByCategory===\'function\'){filterReportsByCategory(\'all\', this);}">All Categories (' + list.length + ')</button>';
+        var html =
+            '<button type="button" class="ws-rep-filter-btn' +
+            (curFilter === 'all' ? ' active' : '') +
+            '" data-report-cat="all" onclick="if(typeof filterReportsByCategory===\'function\'){filterReportsByCategory(\'all\', this);}">All Categories (' +
+            list.length +
+            ')</button>';
         catKeys.forEach(function (k) {
             var lbl = displayNames[k];
             var cnt = counts[k] || 0;
             var isAct = curFilter === k;
-            html += '<button type="button" class="ws-rep-filter-btn' + (isAct ? ' active' : '') + '" data-report-cat="' + esc(lbl) + '" onclick="if(typeof filterReportsByCategory===\'function\'){filterReportsByCategory(this.getAttribute(\'data-report-cat\'), this);}">' + esc(lbl) + (cnt > 0 ? ' (' + cnt + ')' : '') + '</button>';
+            html +=
+                '<button type="button" class="ws-rep-filter-btn' +
+                (isAct ? ' active' : '') +
+                '" data-report-cat="' +
+                esc(lbl) +
+                "\" onclick=\"if(typeof filterReportsByCategory==='function'){filterReportsByCategory(this.getAttribute('data-report-cat'), this);}\">" +
+                esc(lbl) +
+                (cnt > 0 ? ' (' + cnt + ')' : '') +
+                '</button>';
         });
         wrap.innerHTML = html;
     }
 
     function matchOrderByStatusAndQuery(o, statusFilter, searchQuery) {
         if (!o) return false;
-        var sf = String(statusFilter || 'all').toLowerCase().trim();
+        var sf = String(statusFilter || 'all')
+            .toLowerCase()
+            .trim();
         var matchStatus = true;
         if (sf && sf !== 'all') {
             var b = classifyOrderBucket(o);
-            if (sf === 'shipped' || sf === 'in_transit' || sf === 'dispatched') matchStatus = (b === 'in_transit');
-            else if (sf === 'delivered' || sf === 'completed') matchStatus = (b === 'delivered');
-            else if (sf === 'processing' || sf === 'pending' || sf === 'confirmed') matchStatus = (b === 'processing');
+            if (sf === 'shipped' || sf === 'in_transit' || sf === 'dispatched') matchStatus = b === 'in_transit';
+            else if (sf === 'delivered' || sf === 'completed') matchStatus = b === 'delivered';
+            else if (sf === 'processing' || sf === 'pending' || sf === 'confirmed') matchStatus = b === 'processing';
             else matchStatus = String(o.status || o.fulfillment_status || '').toLowerCase() === sf;
         }
-        var q = String(searchQuery || '').toLowerCase().trim();
+        var q = String(searchQuery || '')
+            .toLowerCase()
+            .trim();
         if (!q) return matchStatus;
         var hay = [
             o.id,
@@ -416,36 +572,62 @@
             o.courier_name,
             o.awb,
             o.tracking_number,
-            o.category
-        ].map(function (v) { return String(v || '').toLowerCase(); }).join(' ');
+            o.category,
+        ]
+            .map(function (v) {
+                return String(v || '').toLowerCase();
+            })
+            .join(' ');
         return matchStatus && hay.indexOf(q) !== -1;
     }
 
     function matchReportOrderByCategoryAndQuery(o, catFilter, searchQuery) {
         if (!o) return false;
-        var cf = String(catFilter || 'all').toLowerCase().trim();
+        var cf = String(catFilter || 'all')
+            .toLowerCase()
+            .trim();
         var matchCat = true;
         if (cf && cf !== 'all') {
-            var cats = extractOrderCategoryNames(o).map(function (c) { return c.toLowerCase(); });
-            if (cats.indexOf(cf) !== -1 || cats.some(function (c) { return c.indexOf(cf) !== -1 || cf.indexOf(c) !== -1; })) {
+            var cats = extractOrderCategoryNames(o).map(function (c) {
+                return c.toLowerCase();
+            });
+            if (
+                cats.indexOf(cf) !== -1 ||
+                cats.some(function (c) {
+                    return c.indexOf(cf) !== -1 || cf.indexOf(c) !== -1;
+                })
+            ) {
                 matchCat = true;
             } else {
                 var matched = (window.allProducts || []).find(function (p) {
-                    return p && (String(p.sku || '') === String(o.sku || '') || String(p.name || p.title || '').toLowerCase() === String(o.productName || '').toLowerCase());
+                    return (
+                        p &&
+                        (String(p.sku || '') === String(o.sku || '') ||
+                            String(p.name || p.title || '').toLowerCase() === String(o.productName || '').toLowerCase())
+                    );
                 });
                 var pCat = matched ? String(matched.category || matched.category_name || '').toLowerCase() : '';
-                matchCat = (pCat && (pCat === cf || pCat.indexOf(cf) !== -1)) || String(o.productName || '').toLowerCase().indexOf(cf) !== -1;
+                matchCat =
+                    (pCat && (pCat === cf || pCat.indexOf(cf) !== -1)) ||
+                    String(o.productName || '')
+                        .toLowerCase()
+                        .indexOf(cf) !== -1;
             }
         }
-        var q = String(searchQuery || '').toLowerCase().trim();
+        var q = String(searchQuery || '')
+            .toLowerCase()
+            .trim();
         if (!q) return matchCat;
         var hay = [o.id, o.order_number, o.productName, o.sku, o.hsn, o.payment, o.category]
-            .map(function (v) { return String(v || '').toLowerCase(); }).join(' ');
+            .map(function (v) {
+                return String(v || '').toLowerCase();
+            })
+            .join(' ');
         return matchCat && hay.indexOf(q) !== -1;
     }
 
     function hydrateDashboard(channel, orders, crmContacts) {
-        orders = Array.isArray(orders) ? orders : (Array.isArray(window.b2bOrders) ? window.b2bOrders : []);
+        orders = Array.isArray(orders) ? orders : Array.isArray(window.b2bOrders) ? window.b2bOrders : [];
         var kpis = window.b2bKpis || {};
         var wallet = window.b2bWallet || {};
         var user = window.b2bUser || {};
@@ -460,7 +642,15 @@
                 lifetimeSpend += amt;
                 totalUnits += Number(o.qty || o.items_count || 1);
                 var st = String(o.fulfillment_status || o.status || '').toLowerCase();
-                if (st === 'pending' || st === 'processing' || st === 'unfulfilled' || st === 'in_transit' || st === 'in transit' || st === 'dispatched' || st === 'shipped') {
+                if (
+                    st === 'pending' ||
+                    st === 'processing' ||
+                    st === 'unfulfilled' ||
+                    st === 'in_transit' ||
+                    st === 'in transit' ||
+                    st === 'dispatched' ||
+                    st === 'shipped'
+                ) {
                     pendingOrders++;
                 }
             });
@@ -471,41 +661,65 @@
         }
 
         var walletBal = Number(wallet.balance || 0);
-        var credLim = Number(kpis.credit_limit != null ? kpis.credit_limit : (user.credit_limit || 0));
-        var outBal = Number(kpis.outstanding_balance != null ? kpis.outstanding_balance : (user.outstanding_balance || 0));
+        var credLim = Number(kpis.credit_limit != null ? kpis.credit_limit : user.credit_limit || 0);
+        var outBal = Number(
+            kpis.outstanding_balance != null ? kpis.outstanding_balance : user.outstanding_balance || 0
+        );
         var availBal = Math.max(0, credLim - outBal) + walletBal;
         var totalCoins = Math.floor(lifetimeSpend / 100);
         var isSilver = totalOrders >= 50;
         var remaining = Math.max(0, 50 - totalOrders);
         var pct = Math.min(100, Math.round((totalOrders / 50) * 100));
 
-        var el = function (id) { return document.getElementById(id); };
+        var el = function (id) {
+            return document.getElementById(id);
+        };
         if (el('wsTierRibbonText')) el('wsTierRibbonText').textContent = isSilver ? 'SILVER VIP' : 'NON VIP';
         if (el('statVal1')) {
-            el('statVal1').textContent = channel === 'retailer'
-                ? (isSilver ? 'Tier 2 (Silver)' : 'Tier 1 (1–50 Orders)')
-                : (isSilver ? 'Tier 2' : 'Tier 1');
+            el('statVal1').textContent =
+                channel === 'retailer'
+                    ? isSilver
+                        ? 'Tier 2 (Silver)'
+                        : 'Tier 1 (1–50 Orders)'
+                    : isSilver
+                      ? 'Tier 2'
+                      : 'Tier 1';
         }
         if (el('statPill1')) el('statPill1').textContent = totalOrders + ' / 50 Orders';
         if (el('statVal2')) el('statVal2').textContent = totalOrders.toLocaleString('en-IN');
         if (el('statPill2')) el('statPill2').textContent = pendingOrders + ' In Progress';
-        if (el('statVal3')) el('statVal3').innerHTML = totalUnits.toLocaleString('en-IN') + ' <span style="font-size:0.85rem;font-weight:700;color:var(--ws-text-muted);">Pcs</span>';
-        if (el('statPill3')) el('statPill3').textContent = channel === 'wholesale' ? 'Consignments' : (totalOrders + ' Consignments');
+        if (el('statVal3'))
+            el('statVal3').innerHTML =
+                totalUnits.toLocaleString('en-IN') +
+                ' <span style="font-size:0.85rem;font-weight:700;color:var(--ws-text-muted);">Pcs</span>';
+        if (el('statPill3'))
+            el('statPill3').textContent = channel === 'wholesale' ? 'Consignments' : totalOrders + ' Consignments';
         if (el('statVal4')) el('statVal4').textContent = '₹' + Math.round(lifetimeSpend).toLocaleString('en-IN');
         if (el('navOrdersCount')) el('navOrdersCount').textContent = String(totalOrders);
         if (channel === 'reseller' && el('navCustomersCount')) {
-            var crmList = Array.isArray(crmContacts) ? crmContacts : (Array.isArray(window.resellerCrmContacts) ? window.resellerCrmContacts : []);
+            var crmList = Array.isArray(crmContacts)
+                ? crmContacts
+                : Array.isArray(window.resellerCrmContacts)
+                  ? window.resellerCrmContacts
+                  : [];
             el('navCustomersCount').textContent = String(crmList.length);
         }
-        if (el('walletAvailableBalance')) el('walletAvailableBalance').textContent = '₹' + Math.round(availBal).toLocaleString('en-IN');
+        if (el('walletAvailableBalance'))
+            el('walletAvailableBalance').textContent = '₹' + Math.round(availBal).toLocaleString('en-IN');
         if (el('walletTotalCoins')) el('walletTotalCoins').textContent = totalCoins.toLocaleString('en-IN');
 
         if (el('vipTierOrdersBadge')) el('vipTierOrdersBadge').textContent = totalOrders + ' / 50 Orders Completed';
-        if (el('vipTierActiveTitle')) el('vipTierActiveTitle').textContent = isSilver ? 'Tier 2: Silver' : 'Tier 1: Non-VIP';
+        if (el('vipTierActiveTitle'))
+            el('vipTierActiveTitle').textContent = isSilver ? 'Tier 2: Silver' : 'Tier 1: Non-VIP';
         if (el('vipTierProgressMsg')) {
-            el('vipTierProgressMsg').innerHTML = remaining > 0
-                ? 'Complete <strong>' + remaining + ' more ' + (remaining === 1 ? 'order' : 'orders') + '</strong> to automatically unlock <strong>Tier 2: Silver</strong> with an extra margin rebate!'
-                : 'Unlocked <strong>Tier 2: Silver</strong> benefits with extra margin rebate!';
+            el('vipTierProgressMsg').innerHTML =
+                remaining > 0
+                    ? 'Complete <strong>' +
+                      remaining +
+                      ' more ' +
+                      (remaining === 1 ? 'order' : 'orders') +
+                      '</strong> to automatically unlock <strong>Tier 2: Silver</strong> with an extra margin rebate!'
+                    : 'Unlocked <strong>Tier 2: Silver</strong> benefits with extra margin rebate!';
         }
         if (el('vipTierProgressBar')) el('vipTierProgressBar').style.width = pct + '%';
 
@@ -522,34 +736,72 @@
     }
 
     function isBakedPlaceholderName(val) {
-        var s = String(val || '').trim().toLowerCase();
+        var s = String(val || '')
+            .trim()
+            .toLowerCase();
         return s === '' || s === 'wholesale partner' || s === 'b2b retailer' || s === 'reseller partner';
     }
 
     function isBakedPlaceholderEmail(val) {
-        var s = String(val || '').trim().toLowerCase();
-        return s === '' || s === 'wholesale@dtbrands.in' || s === 'retailer@dtbrands.in' || s === 'reseller@dtbrands.in';
+        var s = String(val || '')
+            .trim()
+            .toLowerCase();
+        return (
+            s === '' || s === 'wholesale@dtbrands.in' || s === 'retailer@dtbrands.in' || s === 'reseller@dtbrands.in'
+        );
     }
 
     var lastSqlGstKey = null;
     var GST_STATE_CODES = {
-        '01': 'Jammu & Kashmir', '02': 'Himachal Pradesh', '03': 'Punjab', '04': 'Chandigarh',
-        '05': 'Uttarakhand', '06': 'Haryana', '07': 'Delhi', '08': 'Rajasthan',
-        '09': 'Uttar Pradesh', '10': 'Bihar', '11': 'Sikkim', '12': 'Arunachal Pradesh',
-        '13': 'Nagaland', '14': 'Manipur', '15': 'Mizoram', '16': 'Tripura',
-        '17': 'Meghalaya', '18': 'Assam', '19': 'West Bengal', '20': 'Jharkhand',
-        '21': 'Odisha', '22': 'Chhattisgarh', '23': 'Madhya Pradesh', '24': 'Gujarat',
-        '25': 'Daman & Diu', '26': 'Dadra & Nagar Haveli', '27': 'Maharashtra',
-        '28': 'Andhra Pradesh', '29': 'Karnataka', '30': 'Goa', '31': 'Lakshadweep',
-        '32': 'Kerala', '33': 'Tamil Nadu', '34': 'Puducherry', '35': 'Andaman & Nicobar',
-        '36': 'Telangana', '37': 'Andhra Pradesh', '38': 'Ladakh', '97': 'Other Territory'
+        '01': 'Jammu & Kashmir',
+        '02': 'Himachal Pradesh',
+        '03': 'Punjab',
+        '04': 'Chandigarh',
+        '05': 'Uttarakhand',
+        '06': 'Haryana',
+        '07': 'Delhi',
+        '08': 'Rajasthan',
+        '09': 'Uttar Pradesh',
+        10: 'Bihar',
+        11: 'Sikkim',
+        12: 'Arunachal Pradesh',
+        13: 'Nagaland',
+        14: 'Manipur',
+        15: 'Mizoram',
+        16: 'Tripura',
+        17: 'Meghalaya',
+        18: 'Assam',
+        19: 'West Bengal',
+        20: 'Jharkhand',
+        21: 'Odisha',
+        22: 'Chhattisgarh',
+        23: 'Madhya Pradesh',
+        24: 'Gujarat',
+        25: 'Daman & Diu',
+        26: 'Dadra & Nagar Haveli',
+        27: 'Maharashtra',
+        28: 'Andhra Pradesh',
+        29: 'Karnataka',
+        30: 'Goa',
+        31: 'Lakshadweep',
+        32: 'Kerala',
+        33: 'Tamil Nadu',
+        34: 'Puducherry',
+        35: 'Andaman & Nicobar',
+        36: 'Telangana',
+        37: 'Andhra Pradesh',
+        38: 'Ladakh',
+        97: 'Other Territory',
     };
     var GSTIN_FORMAT_RE = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
 
     function validateGstinValue(raw) {
-        var val = String(raw || '').toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 15);
+        var val = String(raw || '')
+            .toUpperCase()
+            .replace(/[^0-9A-Z]/g, '')
+            .slice(0, 15);
         var prefix = val.length >= 2 ? val.substring(0, 2) : '';
-        var stName = prefix ? (GST_STATE_CODES[prefix] || '') : '';
+        var stName = prefix ? GST_STATE_CODES[prefix] || '' : '';
         var validFormat = GSTIN_FORMAT_RE.test(val);
         var badgeText = 'Format: 15-Digit GSTIN';
         var badgeColor = 'var(--ws-gold-primary)';
@@ -574,19 +826,21 @@
             stateName: stName,
             validFormat: validFormat,
             badgeText: badgeText,
-            badgeColor: badgeColor
+            badgeColor: badgeColor,
         };
     }
 
     function syncPartnerProfileAndTaxDom(user, channel, orders) {
-        user = (user && (user.id || user.email || user.phone || user.name)) ? user : (window.b2bUser || null);
+        user = user && (user.id || user.email || user.phone || user.name) ? user : window.b2bUser || null;
         channel = channel || detectChannel();
-        orders = Array.isArray(orders) ? orders : (Array.isArray(window.b2bOrders) ? window.b2bOrders : []);
+        orders = Array.isArray(orders) ? orders : Array.isArray(window.b2bOrders) ? window.b2bOrders : [];
         if (!user || (!user.id && !user.email && !user.phone)) return;
 
         var activeEl = document.activeElement;
         var cleanName = String(user.name || '').trim();
-        var cleanPhone = String(user.rawPhone || user.phone || '').replace(/[^0-9]/g, '').slice(-10);
+        var cleanPhone = String(user.rawPhone || user.phone || '')
+            .replace(/[^0-9]/g, '')
+            .slice(-10);
         var cleanEmail = String(user.email || '').trim();
 
         var hdrName = document.getElementById('headerUserName');
@@ -595,7 +849,11 @@
         if (sideName && cleanName) sideName.textContent = cleanName;
 
         var profName = document.getElementById('wsProfName');
-        if (profName && activeEl !== profName && (isBakedPlaceholderName(profName.value) || (cleanName && profName.value !== cleanName))) {
+        if (
+            profName &&
+            activeEl !== profName &&
+            (isBakedPlaceholderName(profName.value) || (cleanName && profName.value !== cleanName))
+        ) {
             profName.value = cleanName;
         }
         var profPhone = document.getElementById('wsProfPhone');
@@ -603,25 +861,35 @@
             profPhone.value = cleanPhone;
         }
         var profEmail = document.getElementById('wsProfEmail');
-        if (profEmail && activeEl !== profEmail && (isBakedPlaceholderEmail(profEmail.value) || (cleanEmail && profEmail.value !== cleanEmail))) {
+        if (
+            profEmail &&
+            activeEl !== profEmail &&
+            (isBakedPlaceholderEmail(profEmail.value) || (cleanEmail && profEmail.value !== cleanEmail))
+        ) {
             profEmail.value = cleanEmail;
         }
 
         var roleInput = document.querySelector('#tabPaneDetails .ws-form-group input[disabled]');
         if (roleInput) {
             var ordCount = orders.length || Number((window.b2bKpis && window.b2bKpis.total_orders) || 0);
-            var tierStr = (user.tier && user.tier !== 'Standard')
-                ? String(user.tier)
-                : (ordCount >= 50 ? 'Silver VIP' : 'Tier 1');
-            var roleWord = channel === 'retailer' ? 'Retailer' : (channel === 'reseller' ? 'Reseller' : 'Wholesaler');
+            var tierStr =
+                user.tier && user.tier !== 'Standard' ? String(user.tier) : ordCount >= 50 ? 'Silver VIP' : 'Tier 1';
+            var roleWord = channel === 'retailer' ? 'Retailer' : channel === 'reseller' ? 'Reseller' : 'Wholesaler';
             var kycRaw = String(user.kyc_status || user.status || 'active').toLowerCase();
-            var kycBadge = kycRaw === 'verified' || kycRaw === 'approved' ? 'Verified KYC' : (kycRaw === 'pending' && user.gstin ? 'KYC Pending' : 'Active Partner');
+            var kycBadge =
+                kycRaw === 'verified' || kycRaw === 'approved'
+                    ? 'Verified KYC'
+                    : kycRaw === 'pending' && user.gstin
+                      ? 'KYC Pending'
+                      : 'Active Partner';
             roleInput.value = tierStr + ' ' + roleWord + ' • ' + kycBadge;
         }
 
         var compEl = document.getElementById('wsCompanyName');
         var gstEl = document.getElementById('wsGstNumber');
-        var gstVal = String(user.gstin || user.gst_number || '').trim().toUpperCase();
+        var gstVal = String(user.gstin || user.gst_number || '')
+            .trim()
+            .toUpperCase();
         var compVal = String(user.business_name || user.companyName || user.company_name || '').trim();
         var nextSqlGstKey = gstVal + '||' + compVal;
         if (lastSqlGstKey !== null && nextSqlGstKey !== lastSqlGstKey) {
@@ -629,17 +897,25 @@
         }
         lastSqlGstKey = nextSqlGstKey;
 
-        var gstFocused = (activeEl === compEl || activeEl === gstEl);
+        var gstFocused = activeEl === compEl || activeEl === gstEl;
         if (!window.__dtGstDirty && !gstFocused) {
             var desiredMode = gstVal ? 'gst' : 'non_gst';
             if (typeof window.selectGstMode === 'function') {
-                try { window.selectGstMode(desiredMode, true); } catch (e) {}
+                try {
+                    window.selectGstMode(desiredMode, true);
+                } catch {
+                    /* ignore unavailable GST mode selector */
+                }
             }
             if (compEl && compVal) compEl.value = compVal;
             if (gstEl) {
                 gstEl.value = gstVal;
                 if (typeof window.validateGstinInput === 'function') {
-                    try { window.validateGstinInput(gstEl); } catch (e) {}
+                    try {
+                        window.validateGstinInput(gstEl);
+                    } catch {
+                        /* ignore unavailable GSTIN validator */
+                    }
                 }
             }
         }
@@ -651,23 +927,34 @@
             if (!badgeEl) {
                 badgeEl = document.createElement('span');
                 badgeEl.id = 'wsGstStatusBadge';
-                badgeEl.style.cssText = 'display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:0.72rem;font-weight:800;white-space:nowrap;';
+                badgeEl.style.cssText =
+                    'display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:0.72rem;font-weight:800;white-space:nowrap;';
                 gstHeader.appendChild(badgeEl);
             }
-            var shieldSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>';
-            var isGstVerified = Number(user.gst_verified || 0) === 1 || String(user.kyc_status || '').toLowerCase() === 'verified';
+            var shieldSvg =
+                '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>';
+            var isGstVerified =
+                Number(user.gst_verified || 0) === 1 || String(user.kyc_status || '').toLowerCase() === 'verified';
             if (gstVal) {
                 var parsedGst = validateGstinValue(gstVal);
                 if (isGstVerified) {
                     badgeEl.style.background = '#DCFCE7';
                     badgeEl.style.color = '#15803D';
                     badgeEl.style.border = '1px solid #86EFAC';
-                    badgeEl.innerHTML = shieldSvg + '<span>GSTIN Verified' + (parsedGst.stateName ? ' • ' + esc(parsedGst.stateName) : '') + '</span>';
+                    badgeEl.innerHTML =
+                        shieldSvg +
+                        '<span>GSTIN Verified' +
+                        (parsedGst.stateName ? ' • ' + esc(parsedGst.stateName) : '') +
+                        '</span>';
                 } else {
                     badgeEl.style.background = '#FEF3C7';
                     badgeEl.style.color = '#B45309';
                     badgeEl.style.border = '1px solid #FCD34D';
-                    badgeEl.innerHTML = shieldSvg + '<span>GSTIN Saved' + (parsedGst.stateName ? ' • ' + esc(parsedGst.stateName) : '') + ' • Review Pending</span>';
+                    badgeEl.innerHTML =
+                        shieldSvg +
+                        '<span>GSTIN Saved' +
+                        (parsedGst.stateName ? ' • ' + esc(parsedGst.stateName) : '') +
+                        ' • Review Pending</span>';
                 }
             } else {
                 badgeEl.style.background = '#F1F5F9';
@@ -679,8 +966,10 @@
 
         var addrGstBadge = document.querySelector('#tabPaneAddress .ws-card-header .ws-status-badge');
         if (addrGstBadge) {
-            var starSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="2" style="vertical-align:-1px;margin-right:3px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>';
-            var isAddrGstVer = Number(user.gst_verified || 0) === 1 || String(user.kyc_status || '').toLowerCase() === 'verified';
+            var starSvg =
+                '<svg width="12" height="12" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="2" style="vertical-align:-1px;margin-right:3px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>';
+            var isAddrGstVer =
+                Number(user.gst_verified || 0) === 1 || String(user.kyc_status || '').toLowerCase() === 'verified';
             if (gstVal && isAddrGstVer) {
                 addrGstBadge.style.background = '#DCFCE7';
                 addrGstBadge.style.color = '#15803D';
@@ -708,25 +997,47 @@
     }
 
     function classifyOrderBucket(o) {
-        var st = String((o && (o.fulfillment_status || o.order_status || o.status)) || 'processing').toLowerCase().trim();
-        if (st.indexOf('cancel') !== -1 || st.indexOf('return') !== -1 || st.indexOf('refund') !== -1 || st.indexOf('fail') !== -1) {
+        var st = String((o && (o.fulfillment_status || o.order_status || o.status)) || 'processing')
+            .toLowerCase()
+            .trim();
+        if (
+            st.indexOf('cancel') !== -1 ||
+            st.indexOf('return') !== -1 ||
+            st.indexOf('refund') !== -1 ||
+            st.indexOf('fail') !== -1
+        ) {
             return 'cancelled';
         }
         if (st.indexOf('deliver') !== -1 || st === 'completed' || st === 'fulfilled') {
             return 'delivered';
         }
-        if (st.indexOf('ship') !== -1 || st.indexOf('transit') !== -1 || st.indexOf('dispatch') !== -1 || st.indexOf('out_for') !== -1 || st.indexOf('out for') !== -1 || st === 'manifested') {
+        if (
+            st.indexOf('ship') !== -1 ||
+            st.indexOf('transit') !== -1 ||
+            st.indexOf('dispatch') !== -1 ||
+            st.indexOf('out_for') !== -1 ||
+            st.indexOf('out for') !== -1 ||
+            st === 'manifested'
+        ) {
             return 'in_transit';
         }
         return 'processing';
     }
 
     function statusStageIndex(o) {
-        var st = String((o && (o.fulfillment_status || o.order_status || o.status)) || 'processing').toLowerCase().trim();
+        var st = String((o && (o.fulfillment_status || o.order_status || o.status)) || 'processing')
+            .toLowerCase()
+            .trim();
         if (st.indexOf('cancel') !== -1 || st.indexOf('return') !== -1 || st.indexOf('refund') !== -1) return 0;
         if (st.indexOf('deliver') !== -1 || st === 'completed' || st === 'fulfilled') return 5;
         if (st.indexOf('out_for') !== -1 || st.indexOf('out for') !== -1) return 4;
-        if (st.indexOf('dispatch') !== -1 || st.indexOf('ship') !== -1 || st.indexOf('transit') !== -1 || st === 'manifested') return 3;
+        if (
+            st.indexOf('dispatch') !== -1 ||
+            st.indexOf('ship') !== -1 ||
+            st.indexOf('transit') !== -1 ||
+            st === 'manifested'
+        )
+            return 3;
         if (st.indexOf('pack') !== -1) return 2;
         return 1;
     }
@@ -740,8 +1051,8 @@
     }
 
     function updateNotificationBellState(orders, tickets) {
-        orders = Array.isArray(orders) ? orders : (Array.isArray(window.b2bOrders) ? window.b2bOrders : []);
-        tickets = Array.isArray(tickets) ? tickets : (Array.isArray(window.b2bTickets) ? window.b2bTickets : []);
+        orders = Array.isArray(orders) ? orders : Array.isArray(window.b2bOrders) ? window.b2bOrders : [];
+        tickets = Array.isArray(tickets) ? tickets : Array.isArray(window.b2bTickets) ? window.b2bTickets : [];
         var activeShipCount = orders.filter(function (o) {
             var b = classifyOrderBucket(o);
             return b === 'in_transit' || b === 'processing';
@@ -757,25 +1068,33 @@
         });
         var btns = document.querySelectorAll('.ws-hdr-icon-btn[title*="Notification"]');
         btns.forEach(function (btn) {
-            btn.setAttribute('aria-label', totalAlerts > 0 ? (totalAlerts + ' live updates') : 'No new notifications');
+            btn.setAttribute('aria-label', totalAlerts > 0 ? totalAlerts + ' live updates' : 'No new notifications');
         });
     }
 
     function showRealNotifications() {
         var orders = Array.isArray(window.b2bOrders) ? window.b2bOrders : [];
         var tickets = Array.isArray(window.b2bTickets) ? window.b2bTickets : [];
-        var transit = orders.filter(function (o) { return classifyOrderBucket(o) === 'in_transit'; });
-        var processing = orders.filter(function (o) { return classifyOrderBucket(o) === 'processing'; });
-        var replied = tickets.filter(function (t) { return Boolean(String(t.admin_reply || '').trim()); });
+        var transit = orders.filter(function (o) {
+            return classifyOrderBucket(o) === 'in_transit';
+        });
+        var processing = orders.filter(function (o) {
+            return classifyOrderBucket(o) === 'processing';
+        });
+        var replied = tickets.filter(function (t) {
+            return Boolean(String(t.admin_reply || '').trim());
+        });
 
         var parts = [];
-        if (transit.length > 0) parts.push(transit.length + ' in transit' + (transit[0].awb ? ' (AWB ' + transit[0].awb + ')' : ''));
+        if (transit.length > 0)
+            parts.push(transit.length + ' in transit' + (transit[0].awb ? ' (AWB ' + transit[0].awb + ')' : ''));
         if (processing.length > 0) parts.push(processing.length + ' in mill processing');
         if (replied.length > 0) parts.push(replied.length + ' support reply ready');
 
-        var msg = parts.length > 0
-            ? 'Live SQL Status: ' + parts.join(' • ')
-            : 'All caught up — no pending dispatches or replies.';
+        var msg =
+            parts.length > 0
+                ? 'Live SQL Status: ' + parts.join(' • ')
+                : 'All caught up — no pending dispatches or replies.';
         if (typeof window.showWsToast === 'function') {
             window.showWsToast(msg, parts.length > 0 ? 'order' : 'info');
         }
@@ -791,49 +1110,90 @@
     function computeStateParts(data) {
         if (!data) return { alertSig: '', fullSig: '' };
         var ords = Array.isArray(data.orders) ? data.orders : [];
-        var ordSig = ords.map(function (o) {
-            var evLen = Array.isArray(o.shipment_events) ? o.shipment_events.length : 0;
-            return [
-                o.order_number || o.id,
-                o.fulfillment_status || o.status || '',
-                o.tracking_number || o.awb || '',
-                o.courier_name || o.courier || '',
-                o.payment_status || '',
-                evLen
-            ].join(':');
-        }).join('|');
+        var ordSig = ords
+            .map(function (o) {
+                var evLen = Array.isArray(o.shipment_events) ? o.shipment_events.length : 0;
+                return [
+                    o.order_number || o.id,
+                    o.fulfillment_status || o.status || '',
+                    o.tracking_number || o.awb || '',
+                    o.courier_name || o.courier || '',
+                    o.payment_status || '',
+                    evLen,
+                ].join(':');
+            })
+            .join('|');
         var tcks = Array.isArray(data.tickets) ? data.tickets : [];
-        var tckSig = tcks.map(function (t) {
-            return [t.id, t.status || '', t.admin_reply || ''].join(':');
-        }).join('|');
+        var tckSig = tcks
+            .map(function (t) {
+                return [t.id, t.status || '', t.admin_reply || ''].join(':');
+            })
+            .join('|');
         var wBal = data.wallet ? Number(data.wallet.balance || 0) : 0;
         var u = data.user || {};
         var tier = String(u.tier || '');
-        var userSig = [u.name || '', u.phone || '', u.email || '', u.business_name || '', u.gstin || '', u.kyc_status || '', u.city || '', u.state || ''].join(':');
+        var userSig = [
+            u.name || '',
+            u.phone || '',
+            u.email || '',
+            u.business_name || '',
+            u.gstin || '',
+            u.kyc_status || '',
+            u.city || '',
+            u.state || '',
+        ].join(':');
         var addrs = Array.isArray(data.addresses) ? data.addresses : [];
-        var addrSig = addrs.map(function (a) {
-            return [a.id || 0, a.address_type || '', a.recipient_name || '', a.phone || '', a.address_line1 || '', a.city || '', a.state || '', a.pincode || '', a.is_default || 0].join(':');
-        }).join('|');
-        var cats = Array.isArray(data.available_categories) ? data.available_categories : (Array.isArray(data.categories) ? data.categories : []);
-        var catSig = cats.map(function (c) {
-            return [c.id || '', c.name || '', c.live_product_count || c.count || 0, (c.available_subcategories || c.subcategories || []).length].join(':');
-        }).join('|');
+        var addrSig = addrs
+            .map(function (a) {
+                return [
+                    a.id || 0,
+                    a.address_type || '',
+                    a.recipient_name || '',
+                    a.phone || '',
+                    a.address_line1 || '',
+                    a.city || '',
+                    a.state || '',
+                    a.pincode || '',
+                    a.is_default || 0,
+                ].join(':');
+            })
+            .join('|');
+        var cats = Array.isArray(data.available_categories)
+            ? data.available_categories
+            : Array.isArray(data.categories)
+              ? data.categories
+              : [];
+        var catSig = cats
+            .map(function (c) {
+                return [
+                    c.id || '',
+                    c.name || '',
+                    c.live_product_count || c.count || 0,
+                    (c.available_subcategories || c.subcategories || []).length,
+                ].join(':');
+            })
+            .join('|');
         var prods = Array.isArray(data.products) ? data.products : [];
-        var prodSig = prods.map(function (p) {
-            return [p.id, p.category_id || '', p.category || p.category_name || '', p.subcategory || '', p.price || p.wholesale_price || 0, p.stock_qty || 0].join(':');
-        }).join('|');
+        var prodSig = prods
+            .map(function (p) {
+                return [
+                    p.id,
+                    p.category_id || '',
+                    p.category || p.category_name || '',
+                    p.subcategory || '',
+                    p.price || p.wholesale_price || 0,
+                    p.stock_qty || 0,
+                ].join(':');
+            })
+            .join('|');
         var alertSig = [ords.length, ordSig, tcks.length, tckSig, wBal, tier].join('||');
         var fullSig = [alertSig, userSig, addrs.length, addrSig, cats.length, catSig, prods.length, prodSig].join('||');
         return { alertSig: alertSig, fullSig: fullSig };
     }
 
-    function computeStateSignature(data) {
-        return computeStateParts(data).fullSig;
-    }
-
     function renderTrackingView(orders, opts) {
         opts = opts || {};
-        var list = Array.isArray(orders) ? orders : (Array.isArray(window.b2bOrders) ? window.b2bOrders : []);
+        var list = Array.isArray(orders) ? orders : Array.isArray(window.b2bOrders) ? window.b2bOrders : [];
         var heroContainer = document.getElementById('wsActiveTrackHero');
         var gridContainer = document.getElementById('wsTrackingOrdersGrid');
         var headerBadge = document.getElementById('trackHeaderBadge');
@@ -842,23 +1202,25 @@
         // 1. Update live SQL filter counts across All / In Transit / Delivered / Processing
         syncOrderAndTrackingFilterCounts(list);
 
-        var currentOrder = list.find(function (o) {
-            return String(o.order_number || o.id) === String(opts.selectedId || '');
-        }) || list[0];
+        var currentOrder =
+            list.find(function (o) {
+                return String(o.order_number || o.id) === String(opts.selectedId || '');
+            }) || list[0];
 
         if (!currentOrder) {
             if (headerBadge) {
                 headerBadge.className = 'ws-status-badge';
-                headerBadge.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-1px;margin-right:4px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Live SQL Ready';
+                headerBadge.innerHTML =
+                    '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-1px;margin-right:4px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Live SQL Ready';
             }
             heroContainer.innerHTML =
                 '<div style="text-align:center;padding:30px 16px;">' +
-                    '<div style="width:52px;height:52px;border-radius:50%;background:#FAF5E8;border:1.5px solid #D4AF37;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">' +
-                        '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#8A681F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>' +
-                    '</div>' +
-                    '<h4 style="font-size:1.02rem;font-weight:800;color:#111827;margin-bottom:6px;">No Active Consignments to Track</h4>' +
-                    '<p style="font-size:0.82rem;color:#64748B;max-width:420px;margin:0 auto 16px;">Place an order from the live catalog to view real-time SQL dispatch milestones, courier assignments, and AWB tracking updates here.</p>' +
-                    '<button type="button" class="dt-btn-gold" style="display:inline-flex;width:auto;padding:9px 18px;border-radius:8px;font-size:0.82rem;cursor:pointer;" onclick="if(typeof openWsCatalogCategoryModal===\'function\'){openWsCatalogCategoryModal();}else if(typeof switchWsTab===\'function\'){switchWsTab(\'trending\');}">Browse Live Catalog</button>' +
+                '<div style="width:52px;height:52px;border-radius:50%;background:#FAF5E8;border:1.5px solid #D4AF37;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">' +
+                '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#8A681F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>' +
+                '</div>' +
+                '<h4 style="font-size:1.02rem;font-weight:800;color:#111827;margin-bottom:6px;">No Active Consignments to Track</h4>' +
+                '<p style="font-size:0.82rem;color:#64748B;max-width:420px;margin:0 auto 16px;">Place an order from the live catalog to view real-time SQL dispatch milestones, courier assignments, and AWB tracking updates here.</p>' +
+                '<button type="button" class="dt-btn-gold" style="display:inline-flex;width:auto;padding:9px 18px;border-radius:8px;font-size:0.82rem;cursor:pointer;" onclick="if(typeof openWsCatalogCategoryModal===\'function\'){openWsCatalogCategoryModal();}else if(typeof switchWsTab===\'function\'){switchWsTab(\'trending\');}">Browse Live Catalog</button>' +
                 '</div>';
             gridContainer.innerHTML =
                 '<div style="grid-column:1/-1;text-align:center;padding:22px;color:#64748B;font-size:0.84rem;">No consignments found in your account yet.</div>';
@@ -874,36 +1236,65 @@
         var courierLabel = realCourier || (stage >= 3 ? 'Express Logistics' : 'DT Mill Dispatch Queue');
         var trackUrl = String(currentOrder.tracking_url || '').trim();
         var createdDisplay = currentOrder.created_at_display || currentOrder.date || 'Recorded';
-        var destText = [currentOrder.city || currentOrder.shipping_city, currentOrder.state || currentOrder.shipping_state].filter(Boolean).join(', ');
-        var syncClock = lastSyncedLabel || new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+        var destText = [
+            currentOrder.city || currentOrder.shipping_city,
+            currentOrder.state || currentOrder.shipping_state,
+        ]
+            .filter(Boolean)
+            .join(', ');
+        var syncClock =
+            lastSyncedLabel ||
+            new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
 
         if (headerBadge) {
             headerBadge.className = 'ws-status-badge ' + badgeCls;
             headerBadge.innerHTML =
                 '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-1px;margin-right:4px;"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>' +
-                esc(realAwb ? (courierLabel + ' • ' + realAwb) : courierLabel);
+                esc(realAwb ? courierLabel + ' • ' + realAwb : courierLabel);
         }
 
-        var etaText = bucket === 'delivered'
-            ? ('Delivered' + (currentOrder.date ? ' • ' + currentOrder.date : ''))
-            : (bucket === 'cancelled'
-                ? 'Order ' + esc(currentOrder.status || 'Cancelled')
-                : (stage >= 4
+        var etaText =
+            bucket === 'delivered'
+                ? 'Delivered' + (currentOrder.date ? ' • ' + currentOrder.date : '')
+                : bucket === 'cancelled'
+                  ? 'Order ' + esc(currentOrder.status || 'Cancelled')
+                  : stage >= 4
                     ? 'Out for Final Delivery'
-                    : (stage >= 3
-                        ? 'In Transit via ' + courierLabel
-                        : (stage === 2 ? 'Packed & Ready for Pickup' : 'Order Queued at Surat Mill'))));
-        var etaColor = bucket === 'delivered' ? '#15803D' : (bucket === 'cancelled' ? '#DC2626' : (bucket === 'in_transit' ? '#1D4ED8' : '#8A681F'));
+                    : stage >= 3
+                      ? 'In Transit via ' + courierLabel
+                      : stage === 2
+                        ? 'Packed & Ready for Pickup'
+                        : 'Order Queued at Surat Mill';
+        var etaColor =
+            bucket === 'delivered'
+                ? '#15803D'
+                : bucket === 'cancelled'
+                  ? '#DC2626'
+                  : bucket === 'in_transit'
+                    ? '#1D4ED8'
+                    : '#8A681F';
 
         var awbRowHtml = realAwb
-            ? '<span style="font-weight:700;color:#111827;">' + esc(courierLabel) + '</span>' +
-              '<span style="font-family:monospace;background:#FAF5E8;padding:2px 8px;border-radius:6px;border:1px solid rgba(212,175,55,0.45);font-weight:800;color:#8A681F;">AWB: ' + esc(realAwb) + '</span>' +
-              '<button type="button" onclick="copyAwbNumber(\'' + esc(realAwb) + '\')" class="dt-btn-pale" style="padding:3px 8px;border-radius:6px;font-size:0.70rem;display:inline-flex;align-items:center;gap:4px;cursor:pointer;" title="Copy AWB">' +
-                  '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>' +
-                  '<span>Copy</span>' +
+            ? '<span style="font-weight:700;color:#111827;">' +
+              esc(courierLabel) +
+              '</span>' +
+              '<span style="font-family:monospace;background:#FAF5E8;padding:2px 8px;border-radius:6px;border:1px solid rgba(212,175,55,0.45);font-weight:800;color:#8A681F;">AWB: ' +
+              esc(realAwb) +
+              '</span>' +
+              '<button type="button" onclick="copyAwbNumber(\'' +
+              esc(realAwb) +
+              '\')" class="dt-btn-pale" style="padding:3px 8px;border-radius:6px;font-size:0.70rem;display:inline-flex;align-items:center;gap:4px;cursor:pointer;" title="Copy AWB">' +
+              '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>' +
+              '<span>Copy</span>' +
               '</button>' +
-              (trackUrl ? ('<a href="' + esc(trackUrl) + '" target="_blank" rel="noopener noreferrer" class="dt-btn-gold" style="padding:3px 10px;border-radius:6px;font-size:0.70rem;text-decoration:none;display:inline-flex;align-items:center;gap:4px;"><span>Live Courier</span><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>') : '')
-            : '<span style="font-weight:700;color:#334155;">' + esc(courierLabel) + '</span>' +
+              (trackUrl
+                  ? '<a href="' +
+                    esc(trackUrl) +
+                    '" target="_blank" rel="noopener noreferrer" class="dt-btn-gold" style="padding:3px 10px;border-radius:6px;font-size:0.70rem;text-decoration:none;display:inline-flex;align-items:center;gap:4px;"><span>Live Courier</span><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>'
+                  : '')
+            : '<span style="font-weight:700;color:#334155;">' +
+              esc(courierLabel) +
+              '</span>' +
               '<span style="background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;padding:2px 8px;border-radius:999px;font-size:0.70rem;font-weight:700;">Awaiting AWB Assignment</span>';
 
         var checkIcon = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>';
@@ -911,7 +1302,12 @@
         var findEvent = function (types) {
             for (var i = events.length - 1; i >= 0; i--) {
                 var et = String(events[i].event_type || '').toLowerCase();
-                if (types.some(function (t) { return et.indexOf(t) !== -1; })) return events[i];
+                if (
+                    types.some(function (t) {
+                        return et.indexOf(t) !== -1;
+                    })
+                )
+                    return events[i];
             }
             return null;
         };
@@ -924,47 +1320,110 @@
         if (bucket === 'cancelled') {
             timelineHtml =
                 '<div class="ws-track-timeline">' +
-                    '<div class="ws-timeline-step completed">' +
-                        '<div class="ws-timeline-dot">' + checkIcon + '</div>' +
-                        '<div class="ws-timeline-title">Order Recorded in Database</div>' +
-                        '<div class="ws-timeline-date">' + esc(createdDisplay) + (destText ? ' • Destination: ' + esc(destText) : '') + '</div>' +
-                    '</div>' +
-                    '<div class="ws-timeline-step active">' +
-                        '<div class="ws-timeline-dot" style="background:#DC2626;box-shadow:0 0 0 4px rgba(220,38,38,0.18);">' + checkIcon + '</div>' +
-                        '<div class="ws-timeline-title" style="color:#DC2626;">Order ' + esc(currentOrder.status || 'Cancelled') + '</div>' +
-                        '<div class="ws-timeline-date">Updated in live SQL order ledger</div>' +
-                    '</div>' +
+                '<div class="ws-timeline-step completed">' +
+                '<div class="ws-timeline-dot">' +
+                checkIcon +
+                '</div>' +
+                '<div class="ws-timeline-title">Order Recorded in Database</div>' +
+                '<div class="ws-timeline-date">' +
+                esc(createdDisplay) +
+                (destText ? ' • Destination: ' + esc(destText) : '') +
+                '</div>' +
+                '</div>' +
+                '<div class="ws-timeline-step active">' +
+                '<div class="ws-timeline-dot" style="background:#DC2626;box-shadow:0 0 0 4px rgba(220,38,38,0.18);">' +
+                checkIcon +
+                '</div>' +
+                '<div class="ws-timeline-title" style="color:#DC2626;">Order ' +
+                esc(currentOrder.status || 'Cancelled') +
+                '</div>' +
+                '<div class="ws-timeline-date">Updated in live SQL order ledger</div>' +
+                '</div>' +
                 '</div>';
         } else {
             var s2Class = stage >= 2 ? 'completed' : 'active';
-            var s3Class = stage >= 4 ? 'completed' : (stage >= 3 ? 'active' : '');
-            var s4Class = stage >= 5 ? 'completed' : (stage === 4 ? 'active' : '');
+            var s3Class = stage >= 4 ? 'completed' : stage >= 3 ? 'active' : '';
+            var s4Class = stage >= 5 ? 'completed' : stage === 4 ? 'active' : '';
             timelineHtml =
                 '<div class="ws-track-timeline">' +
-                    '<div class="ws-timeline-step completed">' +
-                        '<div class="ws-timeline-dot">' + checkIcon + '</div>' +
-                        '<div class="ws-timeline-title">Order Confirmed &amp; Proforma Recorded</div>' +
-                        '<div class="ws-timeline-date">' + esc((evPlaced && evPlaced.created_at_display) || createdDisplay) + (destText ? ' • Destination: ' + esc(destText) : '') + '</div>' +
-                    '</div>' +
-                    '<div class="ws-timeline-step ' + s2Class + '">' +
-                        '<div class="ws-timeline-dot">' + checkIcon + '</div>' +
-                        '<div class="ws-timeline-title">' + (stage >= 2 ? 'QC Inspection &amp; Sealed Packaging Completed' : 'Mill QC &amp; Packaging in Progress') + '</div>' +
-                        '<div class="ws-timeline-date">' + esc((evPacked && evPacked.details) || (stage >= 2 ? ('Verified & sealed at Surat Mill' + (evPacked && evPacked.created_at_display ? ' • ' + evPacked.created_at_display : '')) : 'Quality inspection & bale preparation queued in SQL')) + '</div>' +
-                    '</div>' +
-                    '<div class="ws-timeline-step ' + s3Class + '">' +
-                        '<div class="ws-timeline-dot">' + checkIcon + '</div>' +
-                        '<div class="ws-timeline-title">' + (stage >= 3 ? ('Dispatched via ' + esc(courierLabel)) : 'Courier Dispatch &amp; Waybill Handover') + '</div>' +
-                        '<div class="ws-timeline-date">' + (realAwb
-                            ? (esc(courierLabel) + ' (AWB: ' + esc(realAwb) + ')' + (evDispatched && evDispatched.created_at_display ? ' • ' + esc(evDispatched.created_at_display) : ''))
-                            : (stage >= 3 ? 'Dispatched from Surat Mill' : 'Awaiting courier assignment & AWB generation')) + '</div>' +
-                    '</div>' +
-                    '<div class="ws-timeline-step ' + s4Class + '">' +
-                        '<div class="ws-timeline-dot">' + checkIcon + '</div>' +
-                        '<div class="ws-timeline-title">' + (stage >= 5 ? 'Delivered &amp; Consignment Accepted' : (stage === 4 ? 'Out for Final Delivery' : 'Final Delivery')) + '</div>' +
-                        '<div class="ws-timeline-date">' + (stage >= 5
-                            ? esc((evDelivered && evDelivered.created_at_display) || ('Delivered' + (currentOrder.date ? ' on ' + currentOrder.date : '')))
-                            : (destText ? 'Delivery destination: ' + esc(destText) : 'Awaiting dispatch scan')) + '</div>' +
-                    '</div>' +
+                '<div class="ws-timeline-step completed">' +
+                '<div class="ws-timeline-dot">' +
+                checkIcon +
+                '</div>' +
+                '<div class="ws-timeline-title">Order Confirmed &amp; Proforma Recorded</div>' +
+                '<div class="ws-timeline-date">' +
+                esc((evPlaced && evPlaced.created_at_display) || createdDisplay) +
+                (destText ? ' • Destination: ' + esc(destText) : '') +
+                '</div>' +
+                '</div>' +
+                '<div class="ws-timeline-step ' +
+                s2Class +
+                '">' +
+                '<div class="ws-timeline-dot">' +
+                checkIcon +
+                '</div>' +
+                '<div class="ws-timeline-title">' +
+                (stage >= 2
+                    ? 'QC Inspection &amp; Sealed Packaging Completed'
+                    : 'Mill QC &amp; Packaging in Progress') +
+                '</div>' +
+                '<div class="ws-timeline-date">' +
+                esc(
+                    (evPacked && evPacked.details) ||
+                        (stage >= 2
+                            ? 'Verified & sealed at Surat Mill' +
+                              (evPacked && evPacked.created_at_display ? ' • ' + evPacked.created_at_display : '')
+                            : 'Quality inspection & bale preparation queued in SQL')
+                ) +
+                '</div>' +
+                '</div>' +
+                '<div class="ws-timeline-step ' +
+                s3Class +
+                '">' +
+                '<div class="ws-timeline-dot">' +
+                checkIcon +
+                '</div>' +
+                '<div class="ws-timeline-title">' +
+                (stage >= 3 ? 'Dispatched via ' + esc(courierLabel) : 'Courier Dispatch &amp; Waybill Handover') +
+                '</div>' +
+                '<div class="ws-timeline-date">' +
+                (realAwb
+                    ? esc(courierLabel) +
+                      ' (AWB: ' +
+                      esc(realAwb) +
+                      ')' +
+                      (evDispatched && evDispatched.created_at_display
+                          ? ' • ' + esc(evDispatched.created_at_display)
+                          : '')
+                    : stage >= 3
+                      ? 'Dispatched from Surat Mill'
+                      : 'Awaiting courier assignment & AWB generation') +
+                '</div>' +
+                '</div>' +
+                '<div class="ws-timeline-step ' +
+                s4Class +
+                '">' +
+                '<div class="ws-timeline-dot">' +
+                checkIcon +
+                '</div>' +
+                '<div class="ws-timeline-title">' +
+                (stage >= 5
+                    ? 'Delivered &amp; Consignment Accepted'
+                    : stage === 4
+                      ? 'Out for Final Delivery'
+                      : 'Final Delivery') +
+                '</div>' +
+                '<div class="ws-timeline-date">' +
+                (stage >= 5
+                    ? esc(
+                          (evDelivered && evDelivered.created_at_display) ||
+                              'Delivered' + (currentOrder.date ? ' on ' + currentOrder.date : '')
+                      )
+                    : destText
+                      ? 'Delivery destination: ' + esc(destText)
+                      : 'Awaiting dispatch scan') +
+                '</div>' +
+                '</div>' +
                 '</div>';
         }
 
@@ -972,49 +1431,91 @@
         if (events.length > 0) {
             auditTrailHtml =
                 '<div style="margin:12px 0 4px;background:#FFFFFF;border:1px solid var(--ws-border);border-radius:8px;padding:10px 12px;">' +
-                    '<div style="font-size:0.72rem;font-weight:800;color:#8A681F;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">Verified SQL Shipment Log (' + events.length + ')</div>' +
-                    events.slice(-4).reverse().map(function (ev) {
-                        return '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:6px;padding:5px 0;border-top:1px dashed #EAE5D9;font-size:0.74rem;">' +
-                            '<span style="color:#111827;font-weight:600;">' + esc(ev.details || ev.event_type) + '</span>' +
-                            '<span style="color:#64748B;white-space:nowrap;">' + esc(ev.created_at_display || ev.created_at || '') + '</span>' +
-                        '</div>';
-                    }).join('') +
+                '<div style="font-size:0.72rem;font-weight:800;color:#8A681F;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">Verified SQL Shipment Log (' +
+                events.length +
+                ')</div>' +
+                events
+                    .slice(-4)
+                    .reverse()
+                    .map(function (ev) {
+                        return (
+                            '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:6px;padding:5px 0;border-top:1px dashed #EAE5D9;font-size:0.74rem;">' +
+                            '<span style="color:#111827;font-weight:600;">' +
+                            esc(ev.details || ev.event_type) +
+                            '</span>' +
+                            '<span style="color:#64748B;white-space:nowrap;">' +
+                            esc(ev.created_at_display || ev.created_at || '') +
+                            '</span>' +
+                            '</div>'
+                        );
+                    })
+                    .join('') +
                 '</div>';
         }
 
         heroContainer.innerHTML =
             '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px dashed var(--ws-border);">' +
-                '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-                    '<span class="ws-order-id-cell" style="font-size:1.05rem;font-weight:800;">' + esc(ordId) + '</span>' +
-                    '<span class="ws-status-badge ' + badgeCls + '" style="font-size:0.74rem;padding:3px 9px;">' + esc(currentOrder.status || 'Processing') + '</span>' +
-                '</div>' +
-                '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-                    '<span style="font-size:0.78rem;font-weight:800;color:' + etaColor + ';">' + esc(etaText) + '</span>' +
-                    '<button type="button" onclick="window.DT_B2B && window.DT_B2B.refreshDashboardLive && window.DT_B2B.refreshDashboardLive(\'' + esc(detectChannel()) + '\')" class="dt-btn-pale" style="padding:3px 9px;border-radius:999px;font-size:0.68rem;font-weight:800;display:inline-flex;align-items:center;gap:4px;cursor:pointer;" title="Sync latest SQL tracking status">' +
-                        '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>' +
-                        '<span>Live SQL • ' + esc(syncClock) + '</span>' +
-                    '</button>' +
-                '</div>' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+            '<span class="ws-order-id-cell" style="font-size:1.05rem;font-weight:800;">' +
+            esc(ordId) +
+            '</span>' +
+            '<span class="ws-status-badge ' +
+            badgeCls +
+            '" style="font-size:0.74rem;padding:3px 9px;">' +
+            esc(currentOrder.status || 'Processing') +
+            '</span>' +
+            '</div>' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+            '<span style="font-size:0.78rem;font-weight:800;color:' +
+            etaColor +
+            ';">' +
+            esc(etaText) +
+            '</span>' +
+            '<button type="button" onclick="window.DT_B2B && window.DT_B2B.refreshDashboardLive && window.DT_B2B.refreshDashboardLive(\'' +
+            esc(detectChannel()) +
+            '\')" class="dt-btn-pale" style="padding:3px 9px;border-radius:999px;font-size:0.68rem;font-weight:800;display:inline-flex;align-items:center;gap:4px;cursor:pointer;" title="Sync latest SQL tracking status">' +
+            '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>' +
+            '<span>Live SQL • ' +
+            esc(syncClock) +
+            '</span>' +
+            '</button>' +
+            '</div>' +
             '</div>' +
             '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px;background:#FFFFFF;border:1px solid var(--ws-border);border-radius:10px;padding:10px 12px;box-shadow:0 1px 3px rgba(0,0,0,0.02);">' +
-                '<img src="' + esc(currentOrder.image || '/assets/images/no-image.svg') + '" alt="' + esc(currentOrder.productName) + '" style="width:54px;height:68px;border-radius:6px;object-fit:cover;border:1px solid var(--ws-border);flex-shrink:0;background:#FAF8F4;" onerror="this.onerror=null;this.src=\'/assets/images/no-image.svg\';">' +
-                '<div style="flex:1;min-width:190px;">' +
-                    '<h4 style="font-size:0.92rem;font-weight:800;color:#111827;margin:0 0 3px;line-height:1.3;">' + esc(currentOrder.productName) + '</h4>' +
-                    '<div style="font-size:0.75rem;color:#64748B;margin-bottom:6px;">Consignment Lot: <strong>' + Number(currentOrder.qty || 1) + ' Pcs</strong>' + (destText ? ' • To: <strong>' + esc(destText) + '</strong>' : '') + '</div>' +
-                    '<div style="font-size:0.74rem;color:#334155;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' + awbRowHtml + '</div>' +
-                '</div>' +
+            '<img src="' +
+            esc(currentOrder.image || '/assets/images/no-image.svg') +
+            '" alt="' +
+            esc(currentOrder.productName) +
+            '" style="width:54px;height:68px;border-radius:6px;object-fit:cover;border:1px solid var(--ws-border);flex-shrink:0;background:#FAF8F4;" onerror="this.onerror=null;this.src=\'/assets/images/no-image.svg\';">' +
+            '<div style="flex:1;min-width:190px;">' +
+            '<h4 style="font-size:0.92rem;font-weight:800;color:#111827;margin:0 0 3px;line-height:1.3;">' +
+            esc(currentOrder.productName) +
+            '</h4>' +
+            '<div style="font-size:0.75rem;color:#64748B;margin-bottom:6px;">Consignment Lot: <strong>' +
+            Number(currentOrder.qty || 1) +
+            ' Pcs</strong>' +
+            (destText ? ' • To: <strong>' + esc(destText) + '</strong>' : '') +
+            '</div>' +
+            '<div style="font-size:0.74rem;color:#334155;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+            awbRowHtml +
+            '</div>' +
+            '</div>' +
             '</div>' +
             timelineHtml +
             auditTrailHtml +
             '<div class="ws-dual-action-grid">' +
-                '<button type="button" class="ws-btn ws-btn-primary dt-btn-gold" data-order-key="' + esc(ordId) + '" onclick="dtOpenOrderInvoice(this)">' +
-                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>' +
-                    '<span>GST Invoice</span>' +
-                '</button>' +
-                '<button type="button" class="ws-btn ws-btn-secondary dt-btn-pale" data-order-key="' + esc(ordId) + '" onclick="dtOpenOrderDetails(this)">' +
-                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>' +
-                    '<span>Order Details</span>' +
-                '</button>' +
+            '<button type="button" class="ws-btn ws-btn-primary dt-btn-gold" data-order-key="' +
+            esc(ordId) +
+            '" onclick="dtOpenOrderInvoice(this)">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>' +
+            '<span>GST Invoice</span>' +
+            '</button>' +
+            '<button type="button" class="ws-btn ws-btn-secondary dt-btn-pale" data-order-key="' +
+            esc(ordId) +
+            '" onclick="dtOpenOrderDetails(this)">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>' +
+            '<span>Order Details</span>' +
+            '</button>' +
             '</div>';
 
         // 2. Render filterable Consignment Cards
@@ -1022,7 +1523,8 @@
         var filteredList = list.filter(function (o) {
             if (filterKey === 'all') return true;
             var b = classifyOrderBucket(o);
-            if (filterKey === 'shipped' || filterKey === 'in_transit' || filterKey === 'dispatched') return b === 'in_transit';
+            if (filterKey === 'shipped' || filterKey === 'in_transit' || filterKey === 'dispatched')
+                return b === 'in_transit';
             if (filterKey === 'delivered') return b === 'delivered';
             if (filterKey === 'processing' || filterKey === 'pending') return b === 'processing';
             return b === filterKey;
@@ -1042,26 +1544,44 @@
             var isSelected = String(oid) === String(ordId);
             var oBadgeCls = badgeClassForOrder(o);
             var oAwb = String(o.tracking_number || o.awb || '').trim();
-            var oCourier = String(o.courier_name || o.courier || '').trim() || (oAwb ? 'Express Courier' : 'Atelier Queue');
+            var oCourier =
+                String(o.courier_name || o.courier || '').trim() || (oAwb ? 'Express Courier' : 'Atelier Queue');
             var card = document.createElement('div');
             card.className = 'ws-track-order-card' + (isSelected ? ' selected' : '');
             card.onclick = function () {
                 if (typeof window.selectTrackingOrder === 'function') window.selectTrackingOrder(oid);
             };
             card.innerHTML =
-                '<img src="' + esc(o.image || '/assets/images/no-image.svg') + '" alt="' + esc(o.productName) + '" class="ws-track-order-img" onerror="this.onerror=null;this.src=\'/assets/images/no-image.svg\';">' +
+                '<img src="' +
+                esc(o.image || '/assets/images/no-image.svg') +
+                '" alt="' +
+                esc(o.productName) +
+                '" class="ws-track-order-img" onerror="this.onerror=null;this.src=\'/assets/images/no-image.svg\';">' +
                 '<div class="ws-track-order-info">' +
-                    '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
-                        '<strong class="ws-order-id-cell" style="font-size:0.86rem;">' + esc(oid) + '</strong>' +
-                        '<span class="ws-status-badge ' + oBadgeCls + '" style="font-size:0.65rem;">' + esc(o.status || 'Processing') + '</span>' +
-                    '</div>' +
-                    '<div class="ws-track-order-title">' + esc(o.productName) + '</div>' +
-                    '<div style="font-size:0.74rem;color:var(--ws-text-muted);">' +
-                        esc(o.date || '') + ' • <strong>' + Number(o.qty || 1) + ' Pcs</strong> • ' + esc(oCourier) + (oAwb ? (' • ' + esc(oAwb)) : '') +
-                    '</div>' +
-                    '<div style="font-size:0.72rem;color:var(--ws-gold-primary);font-weight:700;margin-top:2px;">' +
-                        (isSelected ? 'Currently Tracking' : 'Track Consignment ›') +
-                    '</div>' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+                '<strong class="ws-order-id-cell" style="font-size:0.86rem;">' +
+                esc(oid) +
+                '</strong>' +
+                '<span class="ws-status-badge ' +
+                oBadgeCls +
+                '" style="font-size:0.65rem;">' +
+                esc(o.status || 'Processing') +
+                '</span>' +
+                '</div>' +
+                '<div class="ws-track-order-title">' +
+                esc(o.productName) +
+                '</div>' +
+                '<div style="font-size:0.74rem;color:var(--ws-text-muted);">' +
+                esc(o.date || '') +
+                ' • <strong>' +
+                Number(o.qty || 1) +
+                ' Pcs</strong> • ' +
+                esc(oCourier) +
+                (oAwb ? ' • ' + esc(oAwb) : '') +
+                '</div>' +
+                '<div style="font-size:0.72rem;color:var(--ws-gold-primary);font-weight:700;margin-top:2px;">' +
+                (isSelected ? 'Currently Tracking' : 'Track Consignment ›') +
+                '</div>' +
                 '</div>';
             gridContainer.appendChild(card);
         });
@@ -1078,7 +1598,7 @@
             wallet: window.b2bWallet,
             user: window.b2bUser,
             available_categories: window.allAvailableCategories || window.allCategories,
-            products: window.allProducts
+            products: window.allProducts,
         });
         if (!lastDataSignature) lastDataSignature = seedParts.fullSig;
         if (!lastAlertSignature) lastAlertSignature = seedParts.alertSig;
@@ -1089,17 +1609,21 @@
                 liveSyncInFlight = false;
             });
         };
-        liveSyncTimer = setInterval(function () { runCheck(true); }, 15000);
+        liveSyncTimer = setInterval(function () {
+            runCheck(true);
+        }, 15000);
         document.addEventListener('visibilitychange', function () {
             if (document.visibilityState === 'visible') runCheck(true);
         });
-        window.addEventListener('focus', function () { runCheck(true); });
+        window.addEventListener('focus', function () {
+            runCheck(true);
+        });
     }
 
     function syncSupportOrderDropdown(orders) {
         var sel = document.getElementById('ticketOrderId');
         if (!sel) return;
-        var list = Array.isArray(orders) ? orders : (Array.isArray(window.b2bOrders) ? window.b2bOrders : []);
+        var list = Array.isArray(orders) ? orders : Array.isArray(window.b2bOrders) ? window.b2bOrders : [];
         var prevVal = sel.value || 'General Inquiry';
         var optsHtml = '<option value="General Inquiry">General / Custom Catalog Inquiry</option>';
         list.forEach(function (o) {
@@ -1108,12 +1632,25 @@
             if (!ordNo) return;
             var pname = String(o.productName || o.product_title || 'Order').trim();
             var qty = Number(o.qty || o.items_count || 1);
-            var amt = Math.round(Number(o.total_amount != null ? o.total_amount : (o.total || 0)));
-            var label = ordNo + ' — ' + pname + ' (' + qty + ' Pcs' + (amt > 0 ? ', ₹' + amt.toLocaleString('en-IN') : '') + ')';
+            var amt = Math.round(Number(o.total_amount != null ? o.total_amount : o.total || 0));
+            var label =
+                ordNo +
+                ' — ' +
+                pname +
+                ' (' +
+                qty +
+                ' Pcs' +
+                (amt > 0 ? ', ₹' + amt.toLocaleString('en-IN') : '') +
+                ')';
             optsHtml += '<option value="' + esc(ordNo) + '">' + esc(label) + '</option>';
         });
         sel.innerHTML = optsHtml;
-        if (prevVal && Array.from(sel.options).some(function (op) { return op.value === prevVal; })) {
+        if (
+            prevVal &&
+            Array.from(sel.options).some(function (op) {
+                return op.value === prevVal;
+            })
+        ) {
             sel.value = prevVal;
         }
     }
@@ -1131,44 +1668,74 @@
                 '</div>';
             return;
         }
-        var waIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>';
-        var replyIcon = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>';
-        list.innerHTML = tickets.map(function (t) {
-            var isResolved = String(t.status || '').toLowerCase() === 'resolved';
-            var statusColor = isResolved ? '#15803D' : '#D97706';
-            var statusBg = isResolved ? 'rgba(21,128,61,0.08)' : 'rgba(217,119,6,0.08)';
-            var statusBorder = isResolved ? 'rgba(21,128,61,0.25)' : 'rgba(217,119,6,0.25)';
-            var labelCh = channel === 'retailer' ? 'Retailer' : (channel === 'reseller' ? 'Reseller' : 'Wholesale');
-            var replyText = String(t.admin_reply || '').trim();
-            var replyHtml = replyText
-                ? '<div class="ws-ticket-reply" style="margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(21,128,61,0.06);border:1px solid rgba(21,128,61,0.22);font-size:0.76rem;color:#14532D;line-height:1.45;">' +
+        var waIcon =
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>';
+        var replyIcon =
+            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>';
+        list.innerHTML = tickets
+            .map(function (t) {
+                var isResolved = String(t.status || '').toLowerCase() === 'resolved';
+                var statusColor = isResolved ? '#15803D' : '#D97706';
+                var statusBg = isResolved ? 'rgba(21,128,61,0.08)' : 'rgba(217,119,6,0.08)';
+                var statusBorder = isResolved ? 'rgba(21,128,61,0.25)' : 'rgba(217,119,6,0.25)';
+                var labelCh = channel === 'retailer' ? 'Retailer' : channel === 'reseller' ? 'Reseller' : 'Wholesale';
+                var replyText = String(t.admin_reply || '').trim();
+                var replyHtml = replyText
+                    ? '<div class="ws-ticket-reply" style="margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(21,128,61,0.06);border:1px solid rgba(21,128,61,0.22);font-size:0.76rem;color:#14532D;line-height:1.45;">' +
                       '<div style="font-weight:800;font-size:0.70rem;text-transform:uppercase;letter-spacing:0.04em;color:#15803D;margin-bottom:2px;display:flex;align-items:center;gap:5px;">' +
-                          replyIcon + '<span>DT Concierge Reply</span>' +
+                      replyIcon +
+                      '<span>DT Concierge Reply</span>' +
                       '</div>' +
-                      '<div>' + esc(replyText) + '</div>' +
-                  '</div>'
-                : '';
-            return '<div class="ws-ticket-card">' +
-                '<div class="ws-ticket-head" style="flex-wrap:wrap;gap:6px;">' +
+                      '<div>' +
+                      esc(replyText) +
+                      '</div>' +
+                      '</div>'
+                    : '';
+                return (
+                    '<div class="ws-ticket-card">' +
+                    '<div class="ws-ticket-head" style="flex-wrap:wrap;gap:6px;">' +
                     '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
-                        '<strong class="ws-order-id-cell" style="font-size:0.86rem;">Ticket #' + esc(t.id) + '</strong>' +
-                        '<span style="font-size:0.70rem;color:var(--ws-text-muted);">• Ref: <strong>' + esc(t.orderId || 'General') + '</strong></span>' +
+                    '<strong class="ws-order-id-cell" style="font-size:0.86rem;">Ticket #' +
+                    esc(t.id) +
+                    '</strong>' +
+                    '<span style="font-size:0.70rem;color:var(--ws-text-muted);">• Ref: <strong>' +
+                    esc(t.orderId || 'General') +
+                    '</strong></span>' +
                     '</div>' +
-                    '<span style="font-size:0.70rem;font-weight:800;color:' + statusColor + ';background:' + statusBg + ';border:1px solid ' + statusBorder + ';padding:2px 8px;border-radius:12px;display:inline-flex;align-items:center;">' +
-                        (isResolved ? esc(t.status) : '<span class="ws-pulse-dot"></span> ' + esc(t.status || 'In Progress')) +
+                    '<span style="font-size:0.70rem;font-weight:800;color:' +
+                    statusColor +
+                    ';background:' +
+                    statusBg +
+                    ';border:1px solid ' +
+                    statusBorder +
+                    ';padding:2px 8px;border-radius:12px;display:inline-flex;align-items:center;">' +
+                    (isResolved
+                        ? esc(t.status)
+                        : '<span class="ws-pulse-dot"></span> ' + esc(t.status || 'In Progress')) +
                     '</span>' +
-                '</div>' +
-                '<div style="font-size:0.82rem;font-weight:700;color:var(--ws-text-main);margin:4px 0 2px;">' + esc(t.category) + '</div>' +
-                '<p style="font-size:0.78rem;color:var(--ws-text-sub);margin:0;line-height:1.4;background:#FAF8F4;padding:8px 10px;border-radius:6px;border:1px solid var(--ws-border);">"' + esc(t.message) + '"</p>' +
-                replyHtml +
-                '<div style="font-size:0.72rem;color:var(--ws-text-muted);margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">' +
-                    '<span>' + esc(formatReadableDate(t.date || t.created_at || '') || t.date || t.created_at || 'Recent') + '</span>' +
-                    '<a href="https://api.whatsapp.com/send?phone=917046363528&text=' + encodeURIComponent('Hi, following up on ' + labelCh + ' Ticket #' + (t.id || '')) + '" target="_blank" rel="noopener noreferrer" style="color:#15803D;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">' +
-                        waIcon + '<span>WhatsApp Followup</span>' +
+                    '</div>' +
+                    '<div style="font-size:0.82rem;font-weight:700;color:var(--ws-text-main);margin:4px 0 2px;">' +
+                    esc(t.category) +
+                    '</div>' +
+                    '<p style="font-size:0.78rem;color:var(--ws-text-sub);margin:0;line-height:1.4;background:#FAF8F4;padding:8px 10px;border-radius:6px;border:1px solid var(--ws-border);">"' +
+                    esc(t.message) +
+                    '"</p>' +
+                    replyHtml +
+                    '<div style="font-size:0.72rem;color:var(--ws-text-muted);margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">' +
+                    '<span>' +
+                    esc(formatReadableDate(t.date || t.created_at || '') || t.date || t.created_at || 'Recent') +
+                    '</span>' +
+                    '<a href="https://api.whatsapp.com/send?phone=917046363528&text=' +
+                    encodeURIComponent('Hi, following up on ' + labelCh + ' Ticket #' + (t.id || '')) +
+                    '" target="_blank" rel="noopener noreferrer" style="color:#15803D;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">' +
+                    waIcon +
+                    '<span>WhatsApp Followup</span>' +
                     '</a>' +
-                '</div>' +
-            '</div>';
-        }).join('');
+                    '</div>' +
+                    '</div>'
+                );
+            })
+            .join('');
     }
 
     function submitTicket(channel, formData, callbacks) {
@@ -1177,33 +1744,37 @@
             csrf_token: getCsrfToken(),
             order_id: formData.order_id || 'General',
             category: formData.category || 'General Query',
-            message: formData.message || ''
+            message: formData.message || '',
         };
         return fetch(getEndpoint(channel), {
             method: 'POST',
             credentials: 'same-origin',
             headers: getHeaders(),
-            body: JSON.stringify(payload)
+            body: JSON.stringify(payload),
         })
-        .then(function (r) { return r.json().catch(function () { return null; }); })
-        .catch(function () {
-            if (callbacks && typeof callbacks.onError === 'function') {
-                callbacks.onError('Network error creating support ticket.');
-            }
-            return null;
-        })
-        .then(function (res) {
-            if (!res) return null;
-            if (res.success) {
-                var list = Array.isArray(res.tickets) ? res.tickets : null;
-                if (list) window.b2bTickets = list;
-                syncSupportOrderDropdown(window.b2bOrders);
-                if (callbacks && typeof callbacks.onSuccess === 'function') callbacks.onSuccess(res);
-            } else if (callbacks && typeof callbacks.onError === 'function') {
-                callbacks.onError((res && (res.message || res.error)) || 'Could not create support ticket.');
-            }
-            return res;
-        });
+            .then(function (r) {
+                return r.json().catch(function () {
+                    return null;
+                });
+            })
+            .catch(function () {
+                if (callbacks && typeof callbacks.onError === 'function') {
+                    callbacks.onError('Network error creating support ticket.');
+                }
+                return null;
+            })
+            .then(function (res) {
+                if (!res) return null;
+                if (res.success) {
+                    var list = Array.isArray(res.tickets) ? res.tickets : null;
+                    if (list) window.b2bTickets = list;
+                    syncSupportOrderDropdown(window.b2bOrders);
+                    if (callbacks && typeof callbacks.onSuccess === 'function') callbacks.onSuccess(res);
+                } else if (callbacks && typeof callbacks.onError === 'function') {
+                    callbacks.onError((res && (res.message || res.error)) || 'Could not create support ticket.');
+                }
+                return res;
+            });
     }
 
     function submitCreditBoost(channel) {
@@ -1216,30 +1787,35 @@
                 csrf_token: getCsrfToken(),
                 order_id: 'CREDIT-BOOST',
                 category: 'Credit Limit Boost',
-                message: 'Partner requested B2B credit limit review/boost on ' + channel + ' portal.'
+                message: 'Partner requested B2B credit limit review/boost on ' + channel + ' portal.',
+            }),
+        })
+            .then(function (r) {
+                return r.json();
             })
-        })
-        .then(function (r) { return r.json(); })
-        .then(function (res) {
-            if (res && res.success) {
-                if (Array.isArray(res.tickets)) {
-                    window.b2bTickets = res.tickets;
-                    renderTickets(res.tickets, channel);
+            .then(function (res) {
+                if (res && res.success) {
+                    if (Array.isArray(res.tickets)) {
+                        window.b2bTickets = res.tickets;
+                        renderTickets(res.tickets, channel);
+                    }
+                    if (typeof window.showWsToast === 'function') {
+                        window.showWsToast(res.message || 'Credit Limit Boost Request logged cleanly!', 'success');
+                    }
+                } else if (typeof window.showWsToast === 'function') {
+                    window.showWsToast(
+                        (res && (res.message || res.error)) || 'Unable to log credit boost request.',
+                        'error'
+                    );
                 }
+                return res;
+            })
+            .catch(function () {
                 if (typeof window.showWsToast === 'function') {
-                    window.showWsToast(res.message || 'Credit Limit Boost Request logged cleanly!', 'success');
+                    window.showWsToast('Unable to reach server for credit limit request.', 'error');
                 }
-            } else if (typeof window.showWsToast === 'function') {
-                window.showWsToast((res && (res.message || res.error)) || 'Unable to log credit boost request.', 'error');
-            }
-            return res;
-        })
-        .catch(function () {
-            if (typeof window.showWsToast === 'function') {
-                window.showWsToast('Unable to reach server for credit limit request.', 'error');
-            }
-            return null;
-        });
+                return null;
+            });
     }
 
     var portalSyncFn = null;
@@ -1249,7 +1825,7 @@
     }
 
     function calcRealAnalytics(orders, channel) {
-        orders = Array.isArray(orders) ? orders : (Array.isArray(window.b2bOrders) ? window.b2bOrders : []);
+        orders = Array.isArray(orders) ? orders : Array.isArray(window.b2bOrders) ? window.b2bOrders : [];
         var user = window.b2bUser || {};
         var kpis = window.b2bKpis || {};
         var totalSpend = 0;
@@ -1276,16 +1852,17 @@
 
         for (var i = 0; i < orders.length; i++) {
             var o = orders[i] || {};
-            var amt = Number(o.total_amount != null ? o.total_amount : (o.total || 0));
-            var qty = Math.max(1, Number(o.qty != null ? o.qty : (o.items_count || 1)));
-            var gst = Number(o.gst_amount != null ? o.gst_amount : (o.tax || 0));
+            var amt = Number(o.total_amount != null ? o.total_amount : o.total || 0);
+            var qty = Math.max(1, Number(o.qty != null ? o.qty : o.items_count || 1));
+            var gst = Number(o.gst_amount != null ? o.gst_amount : o.tax || 0);
             totalSpend += amt;
             totalUnits += qty;
             totalGstRecorded += gst;
 
             var st = String(o.status || o.fulfillment_status || '').toLowerCase();
             if (st === 'delivered' || st === 'completed' || st === 'fulfilled') deliveredCount++;
-            else if (st === 'in transit' || st === 'in_transit' || st === 'shipped' || st === 'dispatched') inTransitCount++;
+            else if (st === 'in transit' || st === 'in_transit' || st === 'shipped' || st === 'dispatched')
+                inTransitCount++;
             else if (st === 'cancelled' || st === 'canceled' || st === 'refunded') cancelledCount++;
             else processingCount++;
 
@@ -1305,13 +1882,25 @@
             var items = Array.isArray(o.items) ? o.items : [];
             if (items.length > 0) {
                 var itemSum = items.reduce(function (s, it) {
-                    return s + Number(it.total_price != null ? it.total_price : ((Number(it.unit_price || it.price || 0)) * Math.max(1, Number(it.quantity || it.qty || 1))));
+                    return (
+                        s +
+                        Number(
+                            it.total_price != null
+                                ? it.total_price
+                                : Number(it.unit_price || it.price || 0) *
+                                      Math.max(1, Number(it.quantity || it.qty || 1))
+                        )
+                    );
                 }, 0);
                 for (var j = 0; j < items.length; j++) {
                     var it = items[j];
                     var cName = String(it.category || o.category || 'Ethnic Wear').trim() || 'Ethnic Wear';
-                    var lineRaw = Number(it.total_price != null ? it.total_price : ((Number(it.unit_price || it.price || 0)) * Math.max(1, Number(it.quantity || it.qty || 1))));
-                    var share = itemSum > 0 ? (amt * (lineRaw / itemSum)) : (amt / items.length);
+                    var lineRaw = Number(
+                        it.total_price != null
+                            ? it.total_price
+                            : Number(it.unit_price || it.price || 0) * Math.max(1, Number(it.quantity || it.qty || 1))
+                    );
+                    var share = itemSum > 0 ? amt * (lineRaw / itemSum) : amt / items.length;
                     catTotals[cName] = (catTotals[cName] || 0) + share;
                 }
             } else {
@@ -1334,12 +1923,13 @@
             }
         }
 
-        var dispatchText = orders.length > 0
-            ? (activeDispatched + ' / ' + orders.length + ' Dispatched')
-            : 'Awaiting First Order';
+        var dispatchText =
+            orders.length > 0 ? activeDispatched + ' / ' + orders.length + ' Dispatched' : 'Awaiting First Order';
 
         var palette = ['#8A681F', '#D4AF37', '#B45309', '#1E293B', '#0F766E', '#64748B'];
-        var catKeys = Object.keys(catTotals).sort(function (a, b) { return catTotals[b] - catTotals[a]; });
+        var catKeys = Object.keys(catTotals).sort(function (a, b) {
+            return catTotals[b] - catTotals[a];
+        });
         var categories = [];
         if (catKeys.length === 0 || totalSpend <= 0) {
             categories.push({ name: 'No Category Orders Yet', val: 0, pct: 0, color: '#CBD5E1' });
@@ -1348,15 +1938,16 @@
             for (var cIdx = 0; cIdx < Math.min(catKeys.length, 5); cIdx++) {
                 var key = catKeys[cIdx];
                 var v = Math.round(catTotals[key]);
-                var pct = cIdx === Math.min(catKeys.length, 5) - 1
-                    ? Math.max(0, 100 - runningPct)
-                    : Math.round((catTotals[key] / totalSpend) * 100);
+                var pct =
+                    cIdx === Math.min(catKeys.length, 5) - 1
+                        ? Math.max(0, 100 - runningPct)
+                        : Math.round((catTotals[key] / totalSpend) * 100);
                 runningPct += pct;
                 categories.push({
                     name: key,
                     val: v,
                     pct: pct,
-                    color: palette[cIdx % palette.length]
+                    color: palette[cIdx % palette.length],
                 });
             }
         }
@@ -1369,7 +1960,7 @@
                 raw_val: raw,
                 raw_qty: monthUnits[idx],
                 val: '₹' + raw.toLocaleString('en-IN'),
-                pct: maxMonth > 0 ? Math.round((raw / maxMonth) * 100) : 0
+                pct: maxMonth > 0 ? Math.round((raw / maxMonth) * 100) : 0,
             };
         });
 
@@ -1386,7 +1977,7 @@
             inTransitCount: inTransitCount,
             processingCount: processingCount,
             cancelledCount: cancelledCount,
-            fulfillmentRateText: orders.length > 0 ? (fulfillmentPct.toFixed(1) + '%') : '0.0%',
+            fulfillmentRateText: orders.length > 0 ? fulfillmentPct.toFixed(1) + '%' : '0.0%',
             growthText: growthText,
             dispatchText: dispatchText,
             todaySpend: Math.round(todaySpend),
@@ -1394,15 +1985,35 @@
             commissionRate: commRate,
             categories: categories,
             monthly: monthly,
-            channel: channel || 'wholesale'
+            channel: channel || 'wholesale',
         };
     }
 
     function numberToIndianWords(num) {
         var n = Math.round(Number(num || 0));
         if (!n || n <= 0) return 'Zero Rupees Only';
-        var ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
-            'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+        var ones = [
+            '',
+            'One',
+            'Two',
+            'Three',
+            'Four',
+            'Five',
+            'Six',
+            'Seven',
+            'Eight',
+            'Nine',
+            'Ten',
+            'Eleven',
+            'Twelve',
+            'Thirteen',
+            'Fourteen',
+            'Fifteen',
+            'Sixteen',
+            'Seventeen',
+            'Eighteen',
+            'Nineteen',
+        ];
         var tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
         function twoDigits(v) {
             if (v < 20) return ones[v];
@@ -1426,12 +2037,13 @@
         return out.join(' ').trim() + ' Rupees Only';
     }
 
-    function openRealInvoiceModal(o, channel) {
+    function openRealInvoiceModal(o, _channel) {
         if (!o) return;
         var user = window.b2bUser || {};
-        var norm = (window.DT_PDF && typeof window.DT_PDF.normalizeOrder === 'function')
-            ? window.DT_PDF.normalizeOrder(o, user)
-            : null;
+        var norm =
+            window.DT_PDF && typeof window.DT_PDF.normalizeOrder === 'function'
+                ? window.DT_PDF.normalizeOrder(o, user)
+                : null;
         if (window.DT_PDF) {
             window.DT_PDF.currentOrder = o;
             window.DT_PDF.currentBuyer = user;
@@ -1446,16 +2058,20 @@
             return Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         };
 
-        var buyerName = (o.customer_name || user.name || 'Buyer Partner');
-        var buyerCompany = (norm ? norm.buyerName : (user.companyName || user.company_name || user.business_name || buyerName));
-        var buyerAddr = norm ? norm.buyerAddress : ([user.address, user.city, user.state, user.pincode].filter(Boolean).join(', '));
+        var buyerName = o.customer_name || user.name || 'Buyer Partner';
+        var buyerCompany = norm
+            ? norm.buyerName
+            : user.companyName || user.company_name || user.business_name || buyerName;
+        var buyerAddr = norm
+            ? norm.buyerAddress
+            : [user.address, user.city, user.state, user.pincode].filter(Boolean).join(', ');
         var buyerCity = String(o.shipping_city || user.city || 'Surat');
-        var buyerState = norm ? norm.buyerState : (user.state || 'Gujarat');
+        var buyerState = norm ? norm.buyerState : user.state || 'Gujarat';
         var buyerPin = String(o.shipping_pincode || user.pincode || '395002');
-        var buyerPhone = norm ? norm.buyerPhone : (user.phone || '');
-        var buyerGstin = norm ? norm.buyerGstin : (user.gstin || user.gst_number || '');
+        var buyerPhone = norm ? norm.buyerPhone : user.phone || '';
+        var buyerGstin = norm ? norm.buyerGstin : user.gstin || user.gst_number || '';
         var orderNum = norm ? norm.orderNum : String(o.order_number || o.id || '');
-        var items = norm ? norm.items : (Array.isArray(o.items) ? o.items : []);
+        var items = norm ? norm.items : Array.isArray(o.items) ? o.items : [];
         var subtotal = norm ? norm.subtotal : Number(o.subtotal || o.total || 0);
         var tax = norm ? norm.tax : Number(o.tax || o.gst_amount || 0);
         var shipping = norm ? norm.shipping : Number(o.shipping_fee || 0);
@@ -1484,7 +2100,6 @@
 
         var tbody = document.getElementById('invItemsTbody');
         var totalQty = 0;
-        var totalGstSum = 0;
         var taxGroups = {};
         if (tbody) {
             tbody.innerHTML = '';
@@ -1493,11 +2108,14 @@
                 var iSku = it.sku || '';
                 var iHsn = it.hsn || '5407';
                 var iQty = Math.max(1, Number(it.qty || it.quantity || 1));
-                var iPrice = Number(it.unitPrice != null ? it.unitPrice : (it.unit_price != null ? it.unit_price : (it.price || 0)));
-                var iLineTotal = Number(it.totalPrice != null ? it.totalPrice : (it.total_price != null ? it.total_price : (iQty * iPrice)));
-                var iGst = (tax > 0 && subtotal > 0) ? Math.round((tax * (iLineTotal / subtotal)) * 100) / 100 : 0;
+                var iPrice = Number(
+                    it.unitPrice != null ? it.unitPrice : it.unit_price != null ? it.unit_price : it.price || 0
+                );
+                var iLineTotal = Number(
+                    it.totalPrice != null ? it.totalPrice : it.total_price != null ? it.total_price : iQty * iPrice
+                );
+                var iGst = tax > 0 && subtotal > 0 ? Math.round(tax * (iLineTotal / subtotal) * 100) / 100 : 0;
                 totalQty += iQty;
-                totalGstSum += iGst;
                 if (!taxGroups[iHsn]) taxGroups[iHsn] = { taxable: 0, gst: 0 };
                 taxGroups[iHsn].taxable += iLineTotal;
                 taxGroups[iHsn].gst += iGst;
@@ -1505,13 +2123,31 @@
                 var gstPctStr = tax > 0 && iLineTotal > 0 ? ((iGst / iLineTotal) * 100).toFixed(1) + '%' : 'Incl.';
                 var tr = document.createElement('tr');
                 tr.innerHTML =
-                    '<td style="text-align:center;">' + (i + 1) + '</td>' +
-                    '<td><strong>' + esc(iTitle) + '</strong>' + (iSku ? '<br><span style="font-size:0.68rem;color:#64748B;">SKU: ' + esc(iSku) + '</span>' : '') + '</td>' +
-                    '<td style="text-align:center;">' + esc(iHsn) + '</td>' +
-                    '<td style="text-align:right;">' + iQty + '</td>' +
-                    '<td style="text-align:right;">' + fmt(iPrice) + '</td>' +
-                    '<td style="text-align:right;">' + fmt(iGst) + ' <span style="font-size:0.68rem;color:#64748B;">(' + gstPctStr + ')</span></td>' +
-                    '<td style="text-align:right;font-weight:700;">' + fmt(iLineTotal) + '</td>';
+                    '<td style="text-align:center;">' +
+                    (i + 1) +
+                    '</td>' +
+                    '<td><strong>' +
+                    esc(iTitle) +
+                    '</strong>' +
+                    (iSku ? '<br><span style="font-size:0.68rem;color:#64748B;">SKU: ' + esc(iSku) + '</span>' : '') +
+                    '</td>' +
+                    '<td style="text-align:center;">' +
+                    esc(iHsn) +
+                    '</td>' +
+                    '<td style="text-align:right;">' +
+                    iQty +
+                    '</td>' +
+                    '<td style="text-align:right;">' +
+                    fmt(iPrice) +
+                    '</td>' +
+                    '<td style="text-align:right;">' +
+                    fmt(iGst) +
+                    ' <span style="font-size:0.68rem;color:#64748B;">(' +
+                    gstPctStr +
+                    ')</span></td>' +
+                    '<td style="text-align:right;font-weight:700;">' +
+                    fmt(iLineTotal) +
+                    '</td>';
                 tbody.appendChild(tr);
             });
         }
@@ -1520,7 +2156,8 @@
         setText('invTableTotalGst', '₹ ' + fmt(tax));
         setText('invTableTotalAmount', '₹ ' + fmt(total));
 
-        var isSameState = buyerState.toLowerCase().indexOf('gujarat') !== -1 || buyerState.toLowerCase().indexOf('24-') !== -1;
+        var isSameState =
+            buyerState.toLowerCase().indexOf('gujarat') !== -1 || buyerState.toLowerCase().indexOf('24-') !== -1;
         var taxHdr = document.getElementById('invTaxTypeHeader');
         if (taxHdr) taxHdr.textContent = isSameState ? 'CGST + SGST' : 'IGST';
 
@@ -1534,11 +2171,21 @@
                 var rPct = grp.taxable > 0 && grp.gst > 0 ? ((grp.gst / grp.taxable) * 100).toFixed(1) + '%' : 'Incl.';
                 var row = document.createElement('tr');
                 row.innerHTML =
-                    '<td style="text-align:left;">' + esc(h) + '</td>' +
-                    '<td style="text-align:right;">' + fmt(grp.taxable) + '</td>' +
-                    '<td style="text-align:center;">' + rPct + '</td>' +
-                    '<td style="text-align:right;">' + fmt(grp.gst) + '</td>' +
-                    '<td style="text-align:right;font-weight:700;">' + fmt(grp.gst) + '</td>';
+                    '<td style="text-align:left;">' +
+                    esc(h) +
+                    '</td>' +
+                    '<td style="text-align:right;">' +
+                    fmt(grp.taxable) +
+                    '</td>' +
+                    '<td style="text-align:center;">' +
+                    rPct +
+                    '</td>' +
+                    '<td style="text-align:right;">' +
+                    fmt(grp.gst) +
+                    '</td>' +
+                    '<td style="text-align:right;font-weight:700;">' +
+                    fmt(grp.gst) +
+                    '</td>';
                 taxTbody.appendChild(row);
             });
         }
@@ -1546,10 +2193,21 @@
         setText('invTaxableTotalVal', fmt(subtotal));
         setText('invTaxIgstAmt', fmt(tax));
         setText('invTaxGrandTotal', fmt(tax));
-        setText('invSubTotalRight', '₹ ' + fmt(subtotal) + (shipping > 0 ? (' (+Ship ₹' + fmt(shipping) + ')') : '') + (discount > 0 ? (' (-Disc ₹' + fmt(discount) + ')') : ''));
+        setText(
+            'invSubTotalRight',
+            '₹ ' +
+                fmt(subtotal) +
+                (shipping > 0 ? ' (+Ship ₹' + fmt(shipping) + ')' : '') +
+                (discount > 0 ? ' (-Disc ₹' + fmt(discount) + ')' : '')
+        );
         setText('invTotalRight', '₹ ' + fmt(total));
         setText('invAmountInWords', numberToIndianWords(total));
-        setText('invReceived', '₹ ' + fmt(paidAmount) + (norm && norm.isPaid ? ' (Paid via ' + norm.paymentMethod + ')' : ' (Unpaid / COD)'));
+        setText(
+            'invReceived',
+            '₹ ' +
+                fmt(paidAmount) +
+                (norm && norm.isPaid ? ' (Paid via ' + norm.paymentMethod + ')' : ' (Unpaid / COD)')
+        );
         setText('invBalance', '₹ ' + fmt(balanceAmount));
 
         if (typeof window.showModal === 'function') {
@@ -1579,37 +2237,56 @@
         var cred = Number(kpis.credit_limit || user.credit_limit || 0);
 
         var lines = [
-            ['Transaction Ref', 'Date', 'Type', 'Particulars', 'Status', 'Amount (INR)', 'Balance After (INR)'].join(',')
+            ['Transaction Ref', 'Date', 'Type', 'Particulars', 'Status', 'Amount (INR)', 'Balance After (INR)'].join(
+                ','
+            ),
         ];
         if (txns.length === 0) {
-            lines.push([
-                '"WALLET-SUMMARY"',
-                '"' + new Date().toISOString().slice(0, 10) + '"',
-                '"SUMMARY"',
-                '"Wallet Cash Balance: Rs ' + bal.toFixed(2) + ' | Credit Limit: Rs ' + cred.toFixed(2) + ' | Pending Payout: Rs ' + pend.toFixed(2) + '"',
-                '"Active"',
-                '"' + bal.toFixed(2) + '"',
-                '"' + bal.toFixed(2) + '"'
-            ].join(','));
+            lines.push(
+                [
+                    '"WALLET-SUMMARY"',
+                    '"' + new Date().toISOString().slice(0, 10) + '"',
+                    '"SUMMARY"',
+                    '"Wallet Cash Balance: Rs ' +
+                        bal.toFixed(2) +
+                        ' | Credit Limit: Rs ' +
+                        cred.toFixed(2) +
+                        ' | Pending Payout: Rs ' +
+                        pend.toFixed(2) +
+                        '"',
+                    '"Active"',
+                    '"' + bal.toFixed(2) + '"',
+                    '"' + bal.toFixed(2) + '"',
+                ].join(',')
+            );
         } else {
             txns.forEach(function (t) {
-                var safeCell = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
-                lines.push([
-                    safeCell(t.reference || ('TXN-' + (t.id || ''))),
-                    safeCell(t.created_at || ''),
-                    safeCell(String(t.transaction_type || t.type || 'entry').toUpperCase()),
-                    safeCell(t.reference_note || t.description || 'Wallet Ledger Entry'),
-                    safeCell(t.status || 'completed'),
-                    safeCell(Number(t.amount || 0).toFixed(2)),
-                    safeCell(Number(t.balance_after || 0).toFixed(2))
-                ].join(','));
+                var safeCell = function (v) {
+                    return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+                };
+                lines.push(
+                    [
+                        safeCell(t.reference || 'TXN-' + (t.id || '')),
+                        safeCell(t.created_at || ''),
+                        safeCell(String(t.transaction_type || t.type || 'entry').toUpperCase()),
+                        safeCell(t.reference_note || t.description || 'Wallet Ledger Entry'),
+                        safeCell(t.status || 'completed'),
+                        safeCell(Number(t.amount || 0).toFixed(2)),
+                        safeCell(Number(t.balance_after || 0).toFixed(2)),
+                    ].join(',')
+                );
             });
         }
         var blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url;
-        a.download = 'DT_Brands_' + String(channel || 'b2b') + '_Wallet_Statement_' + new Date().toISOString().slice(0, 10) + '.csv';
+        a.download =
+            'DT_Brands_' +
+            String(channel || 'b2b') +
+            '_Wallet_Statement_' +
+            new Date().toISOString().slice(0, 10) +
+            '.csv';
         document.body.appendChild(a);
         a.click();
         setTimeout(function () {
@@ -1617,7 +2294,10 @@
             URL.revokeObjectURL(url);
         }, 800);
         if (typeof window.showWsToast === 'function') {
-            window.showWsToast('Real database wallet statement exported (' + txns.length + ' ledger entries).', 'success');
+            window.showWsToast(
+                'Real database wallet statement exported (' + txns.length + ' ledger entries).',
+                'success'
+            );
         }
     }
 
@@ -1627,98 +2307,139 @@
         return fetch(getEndpoint(channel) + '?action=get_dashboard&_t=' + Date.now(), {
             method: 'GET',
             credentials: 'same-origin',
-            cache: 'no-store'
+            cache: 'no-store',
         })
-        .then(function (r) { return r.json(); })
-        .then(function (res) {
-            if (!res || !res.success) return res;
-            var sigParts = computeStateParts(res);
-            var nextSig = sigParts.fullSig;
-            var nextAlertSig = sigParts.alertSig;
-            lastSyncedLabel = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
-            if (hasServerBaseline && opts.quiet && lastDataSignature && nextSig === lastDataSignature) {
-                return res;
-            }
-            var hadPriorBaseline = hasServerBaseline;
-            var changed = hadPriorBaseline && Boolean(lastDataSignature) && nextSig !== lastDataSignature;
-            var changedAlert = hadPriorBaseline && Boolean(lastAlertSignature) && nextAlertSig !== lastAlertSignature;
-            lastDataSignature = nextSig;
-            lastAlertSignature = nextAlertSig;
-            hasServerBaseline = true;
-
-            if (Array.isArray(res.orders)) window.b2bOrders = res.orders;
-            if (res.user) {
-                window.b2bUser = Object.assign({}, window.b2bUser || {}, res.user, {
-                    companyName: res.user.business_name || res.user.companyName || res.user.name || (window.b2bUser && window.b2bUser.companyName) || '',
-                    company_name: res.user.business_name || res.user.company_name || res.user.name || '',
-                    gst_number: res.user.gstin || res.user.gst_number || ''
+            .then(function (r) {
+                return r.json();
+            })
+            .then(function (res) {
+                if (!res || !res.success) return res;
+                var sigParts = computeStateParts(res);
+                var nextSig = sigParts.fullSig;
+                var nextAlertSig = sigParts.alertSig;
+                lastSyncedLabel = new Date().toLocaleTimeString('en-IN', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true,
                 });
-                window.DT_CURRENT_USER = res.user;
-                window.DT_LOGGED_USER = res.user;
-                window.DT_CUSTOMER_PROFILE = res.user;
-                try { localStorage.setItem('dtbrands_user', JSON.stringify(res.user)); } catch (e) {}
-            }
-            if (res.kpis) window.b2bKpis = Object.assign({}, window.b2bKpis || {}, res.kpis);
-            if (res.monthly) window.b2bMonthlyData = res.monthly;
-            if (res.wallet) window.b2bWallet = res.wallet;
-            if (Array.isArray(res.addresses)) {
-                window.b2bAddresses = res.addresses;
-                window.DT_SAVED_ADDRESSES = res.addresses;
-                var defBill = res.addresses.find(function (a) { return String(a.address_type || '').toLowerCase() === 'billing'; }) || res.addresses[0];
-                if (defBill && window.b2bUser) {
-                    if (defBill.address_line1) { window.b2bUser.address = defBill.address_line1; window.b2bUser.address_line1 = defBill.address_line1; }
-                    if (defBill.city) window.b2bUser.city = defBill.city;
-                    if (defBill.state) window.b2bUser.state = defBill.state;
-                    if (defBill.pincode) window.b2bUser.pincode = defBill.pincode;
-                    if (defBill.recipient_name) { window.b2bUser.companyName = defBill.recipient_name; window.b2bUser.company_name = defBill.recipient_name; }
+                if (hasServerBaseline && opts.quiet && lastDataSignature && nextSig === lastDataSignature) {
+                    return res;
                 }
-            }
-            if (Array.isArray(res.tickets)) window.b2bTickets = res.tickets;
-            if (res.personal_link) {
-                window.dtPersonalLink = res.personal_link;
-                window.DT_PERSONAL_LINK = res.personal_link;
-            }
-            if (channel === 'reseller' && Array.isArray(res.crm_customers)) {
-                window.resellerCrmContacts = res.crm_customers;
-            }
-            if (Array.isArray(res.products) && res.products.length > 0) {
-                window.allProducts = res.products;
-                window.shopProductsData = res.products;
-                window.catalogProducts = res.products;
-                window.products = res.products;
-            }
-            if (Array.isArray(res.categories)) {
-                window.allCategories = res.categories;
-            }
-            if (Array.isArray(res.available_categories)) {
-                window.allAvailableCategories = res.available_categories;
-            }
-            if (Array.isArray(res.available_subcategories || res.subcategories)) {
-                window.allSubCategories = res.available_subcategories || res.subcategories;
-            }
+                var hadPriorBaseline = hasServerBaseline;
+                var changed = hadPriorBaseline && Boolean(lastDataSignature) && nextSig !== lastDataSignature;
+                var changedAlert =
+                    hadPriorBaseline && Boolean(lastAlertSignature) && nextAlertSig !== lastAlertSignature;
+                lastDataSignature = nextSig;
+                lastAlertSignature = nextAlertSig;
+                hasServerBaseline = true;
 
-            syncCatalogDomIfStale();
-            hydrateDashboard(channel, window.b2bOrders, window.resellerCrmContacts);
-            renderTickets(window.b2bTickets, channel);
-            if (portalSyncFn) {
-                try { portalSyncFn(res); } catch (e) {}
-            }
-            var catModal = document.getElementById('wsCatalogCategoryModal');
-            if (catModal && catModal.classList.contains('active')) {
-                refreshActiveCategoryModalView();
-            }
-            if (typeof window.applyUnifiedCatalogFilterEngine === 'function') {
-                try { window.applyUnifiedCatalogFilterEngine(false); } catch (e) {}
-            }
-            if (changedAlert && opts.quiet && typeof window.showWsToast === 'function') {
-                window.showWsToast('Live order, tracking & support update synced from SQL.', 'success');
-            }
-            try {
-                window.dispatchEvent(new CustomEvent('dt:dashboard:refreshed', { detail: { channel: channel, data: res, changed: changed } }));
-            } catch (e) {}
-            return res;
-        })
-        .catch(function () { return null; });
+                if (Array.isArray(res.orders)) window.b2bOrders = res.orders;
+                if (res.user) {
+                    window.b2bUser = Object.assign({}, window.b2bUser || {}, res.user, {
+                        companyName:
+                            res.user.business_name ||
+                            res.user.companyName ||
+                            res.user.name ||
+                            (window.b2bUser && window.b2bUser.companyName) ||
+                            '',
+                        company_name: res.user.business_name || res.user.company_name || res.user.name || '',
+                        gst_number: res.user.gstin || res.user.gst_number || '',
+                    });
+                    window.DT_CURRENT_USER = res.user;
+                    window.DT_LOGGED_USER = res.user;
+                    window.DT_CUSTOMER_PROFILE = res.user;
+                    try {
+                        localStorage.setItem('dtbrands_user', JSON.stringify(res.user));
+                    } catch {
+                        /* ignore localStorage unavailability */
+                    }
+                }
+                if (res.kpis) window.b2bKpis = Object.assign({}, window.b2bKpis || {}, res.kpis);
+                if (res.monthly) window.b2bMonthlyData = res.monthly;
+                if (res.wallet) window.b2bWallet = res.wallet;
+                if (Array.isArray(res.addresses)) {
+                    window.b2bAddresses = res.addresses;
+                    window.DT_SAVED_ADDRESSES = res.addresses;
+                    var defBill =
+                        res.addresses.find(function (a) {
+                            return String(a.address_type || '').toLowerCase() === 'billing';
+                        }) || res.addresses[0];
+                    if (defBill && window.b2bUser) {
+                        if (defBill.address_line1) {
+                            window.b2bUser.address = defBill.address_line1;
+                            window.b2bUser.address_line1 = defBill.address_line1;
+                        }
+                        if (defBill.city) window.b2bUser.city = defBill.city;
+                        if (defBill.state) window.b2bUser.state = defBill.state;
+                        if (defBill.pincode) window.b2bUser.pincode = defBill.pincode;
+                        if (defBill.recipient_name) {
+                            window.b2bUser.companyName = defBill.recipient_name;
+                            window.b2bUser.company_name = defBill.recipient_name;
+                        }
+                    }
+                }
+                if (Array.isArray(res.tickets)) window.b2bTickets = res.tickets;
+                if (res.personal_link) {
+                    window.dtPersonalLink = res.personal_link;
+                    window.DT_PERSONAL_LINK = res.personal_link;
+                }
+                if (channel === 'reseller' && Array.isArray(res.crm_customers)) {
+                    window.resellerCrmContacts = res.crm_customers;
+                }
+                if (Array.isArray(res.products) && res.products.length > 0) {
+                    window.allProducts = res.products;
+                    window.shopProductsData = res.products;
+                    window.catalogProducts = res.products;
+                    window.products = res.products;
+                }
+                if (Array.isArray(res.categories)) {
+                    window.allCategories = res.categories;
+                }
+                if (Array.isArray(res.available_categories)) {
+                    window.allAvailableCategories = res.available_categories;
+                }
+                if (Array.isArray(res.available_subcategories || res.subcategories)) {
+                    window.allSubCategories = res.available_subcategories || res.subcategories;
+                }
+
+                syncCatalogDomIfStale();
+                hydrateDashboard(channel, window.b2bOrders, window.resellerCrmContacts);
+                renderTickets(window.b2bTickets, channel);
+                if (portalSyncFn) {
+                    try {
+                        portalSyncFn(res);
+                    } catch {
+                        /* ignore non-critical portal sync callback failure */
+                    }
+                }
+                var catModal = document.getElementById('wsCatalogCategoryModal');
+                if (catModal && catModal.classList.contains('active')) {
+                    refreshActiveCategoryModalView();
+                }
+                if (typeof window.applyUnifiedCatalogFilterEngine === 'function') {
+                    try {
+                        window.applyUnifiedCatalogFilterEngine(false);
+                    } catch {
+                        /* ignore catalog filter refresh failure */
+                    }
+                }
+                if (changedAlert && opts.quiet && typeof window.showWsToast === 'function') {
+                    window.showWsToast('Live order, tracking & support update synced from SQL.', 'success');
+                }
+                try {
+                    window.dispatchEvent(
+                        new CustomEvent('dt:dashboard:refreshed', {
+                            detail: { channel: channel, data: res, changed: changed },
+                        })
+                    );
+                } catch (e) {
+                    console.debug('DT_B2B dashboard refresh event dispatch failed:', e);
+                }
+                return res;
+            })
+            .catch(function () {
+                return null;
+            });
     }
 
     function filterOrdersByDate(orders, rangeKey, customStart, customEnd) {
@@ -1740,7 +2461,7 @@
             var td = new Date(now.getFullYear(), now.getMonth(), now.getDate());
             startMs = td.getTime();
         } else if (rangeKey === 'week') {
-            startMs = now.getTime() - (7 * 86400000);
+            startMs = now.getTime() - 7 * 86400000;
         } else if (rangeKey === 'month') {
             startMs = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
         } else if (rangeKey === 'last_month') {
@@ -1763,20 +2484,32 @@
     function syncCatalogDomIfStale() {
         var prods = Array.isArray(window.allProducts) ? window.allProducts : [];
         if (prods.length === 0) return;
-        var expectedSig = prods.map(function (p) {
-            return [Number(p.id), String(p.category || p.category_name || ''), String(p.subcategory || ''), Math.round(Number(p.wholesale_price || p.trade_price || p.price || 0)), String(p.name || p.title || '')].join('|');
-        }).join(';;');
+        var expectedSig = prods
+            .map(function (p) {
+                return [
+                    Number(p.id),
+                    String(p.category || p.category_name || ''),
+                    String(p.subcategory || ''),
+                    Math.round(Number(p.wholesale_price || p.trade_price || p.price || 0)),
+                    String(p.name || p.title || ''),
+                ].join('|');
+            })
+            .join(';;');
         var containers = ['wsTrendingSliderTrack', 'wsForYouSliderTrack'];
         var needsRebuild = false;
         containers.forEach(function (cid) {
             var el = document.getElementById(cid);
             if (!el) return;
             var cards = el.querySelectorAll('.product-card[data-product-id], .product-card[data-id]');
-            if (cards.length !== prods.length || el.dataset.dtProdSig && el.dataset.dtProdSig !== expectedSig) {
+            if (cards.length !== prods.length || (el.dataset.dtProdSig && el.dataset.dtProdSig !== expectedSig)) {
                 needsRebuild = true;
                 return;
             }
-            var validIds = new Set(prods.map(function (p) { return Number(p.id); }));
+            var validIds = new Set(
+                prods.map(function (p) {
+                    return Number(p.id);
+                })
+            );
             for (var i = 0; i < cards.length; i++) {
                 var idAttr = Number(cards[i].getAttribute('data-product-id') || cards[i].getAttribute('data-id') || 0);
                 if (!validIds.has(idAttr)) {
@@ -1792,57 +2525,128 @@
             var price = Number(p.wholesale_price || p.trade_price || p.price || 0);
             var oldP = Number(p.retail_price || p.old_price || p.mrp || 0);
             var img = p.image || p.primary_image || '/assets/images/placeholder-product.svg';
-            var hasPhoto = typeof p.has_photo === 'boolean' ? p.has_photo : Boolean(img && img.indexOf('no-image') === -1 && img.indexOf('placeholder') === -1);
+            var hasPhoto =
+                typeof p.has_photo === 'boolean'
+                    ? p.has_photo
+                    : Boolean(img && img.indexOf('no-image') === -1 && img.indexOf('placeholder') === -1);
             var title = esc(p.name || p.title || 'Luxury Handloom Lot');
             var cat = esc(p.category || p.category_name || '');
             var subcat = esc(p.subcategory || '');
             var color = esc(p.color || '');
             var moqVal = Number(p.moq || p.moq_single || 1);
-            var moqTxt = moqVal > 0 ? ('MOQ: ' + moqVal + ' Pcs') : '';
+            var moqTxt = moqVal > 0 ? 'MOQ: ' + moqVal + ' Pcs' : '';
             var badgeRaw = String(p.badge || '').trim();
-            var badgeSlug = badgeRaw.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9_-]/g, '');
-            var badgeHtml = badgeRaw ? ('<span class="card-badge badge-' + esc(badgeSlug) + '">' + esc(badgeRaw) + '</span>') : '';
-            var priceHtml = price > 0
-                ? ('<span class="card-price">₹' + Math.round(price).toLocaleString('en-IN') + '</span>')
-                : '<span class="card-price card-price-ask">Price on request</span>';
-            var oldHtml = (price > 0 && oldP > price)
-                ? ('<span class="card-old-price">₹' + Math.round(oldP).toLocaleString('en-IN') + '</span>')
+            var badgeSlug = badgeRaw
+                .toLowerCase()
+                .replace(/\s+/g, '-')
+                .replace(/[^a-z0-9_-]/g, '');
+            var badgeHtml = badgeRaw
+                ? '<span class="card-badge badge-' + esc(badgeSlug) + '">' + esc(badgeRaw) + '</span>'
                 : '';
+            var priceHtml =
+                price > 0
+                    ? '<span class="card-price">₹' + Math.round(price).toLocaleString('en-IN') + '</span>'
+                    : '<span class="card-price card-price-ask">Price on request</span>';
+            var oldHtml =
+                price > 0 && oldP > price
+                    ? '<span class="card-old-price">₹' + Math.round(oldP).toLocaleString('en-IN') + '</span>'
+                    : '';
 
-            return '<article class="product-card" data-product-id="' + pid + '" data-category="' + cat + '" data-subcategory="' + subcat + '" data-price="' + price + '" role="listitem">' +
+            return (
+                '<article class="product-card" data-product-id="' +
+                pid +
+                '" data-category="' +
+                cat +
+                '" data-subcategory="' +
+                subcat +
+                '" data-price="' +
+                price +
+                '" role="listitem">' +
                 '<div class="card-image-wrap">' +
-                    '<a href="/product.php?id=' + pid + '" style="display:block;width:100%;height:100%;">' +
-                        '<img src="' + esc(img) + '" alt="' + title + '" class="card-img' + (hasPhoto ? '' : ' card-img-empty') + '" loading="lazy" onerror="this.src=\'/assets/images/placeholder-product.svg\'">' +
-                    '</a>' +
-                    badgeHtml +
-                    '<button type="button" class="card-wishlist-btn" data-id="' + pid + '" onclick="event.stopPropagation();event.preventDefault();toggleWholesaleWishlist(' + pid + ', this)" aria-label="Wishlist ' + title + '" aria-pressed="false">' +
-                        '<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>' +
-                    '</button>' +
-                    '<button type="button" class="card-mobile-qv-btn quick-view-btn" data-id="' + pid + '" onclick="event.stopPropagation();event.preventDefault();if(typeof window.openQV===\'function\'){window.openQV(' + pid + ');}else{openQuickOrderModal(' + pid + ');}" aria-label="Quick View ' + title + '">' +
-                        '<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>' +
-                    '</button>' +
-                    '<div class="card-quick-view" aria-hidden="true">' +
-                        '<button type="button" class="quick-view-btn" data-id="' + pid + '" onclick="event.stopPropagation();event.preventDefault();if(typeof window.openQV===\'function\'){window.openQV(' + pid + ');}else{openQuickOrderModal(' + pid + ');}">Quick View</button>' +
-                    '</div>' +
-                    '<button type="button" class="card-share-btn" data-id="' + pid + '" aria-label="Share ' + title + '" title="Share ' + title + '" onclick="event.stopPropagation();event.preventDefault();if(typeof window.shareProductCard===\'function\'){window.shareProductCard(' + pid + ');}else{shareWholesaleProduct(' + pid + ');}">' +
-                        '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>' +
-                    '</button>' +
-                    (cat ? ('<span class="card-cat-photo-tag">' + cat + '</span>') : '') +
+                '<a href="/product.php?id=' +
+                pid +
+                '" style="display:block;width:100%;height:100%;">' +
+                '<img src="' +
+                esc(img) +
+                '" alt="' +
+                title +
+                '" class="card-img' +
+                (hasPhoto ? '' : ' card-img-empty') +
+                '" loading="lazy" onerror="this.src=\'/assets/images/placeholder-product.svg\'">' +
+                '</a>' +
+                badgeHtml +
+                '<button type="button" class="card-wishlist-btn" data-id="' +
+                pid +
+                '" onclick="event.stopPropagation();event.preventDefault();toggleWholesaleWishlist(' +
+                pid +
+                ', this)" aria-label="Wishlist ' +
+                title +
+                '" aria-pressed="false">' +
+                '<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>' +
+                '</button>' +
+                '<button type="button" class="card-mobile-qv-btn quick-view-btn" data-id="' +
+                pid +
+                '" onclick="event.stopPropagation();event.preventDefault();if(typeof window.openQV===\'function\'){window.openQV(' +
+                pid +
+                ');}else{openQuickOrderModal(' +
+                pid +
+                ');}" aria-label="Quick View ' +
+                title +
+                '">' +
+                '<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>' +
+                '</button>' +
+                '<div class="card-quick-view" aria-hidden="true">' +
+                '<button type="button" class="quick-view-btn" data-id="' +
+                pid +
+                '" onclick="event.stopPropagation();event.preventDefault();if(typeof window.openQV===\'function\'){window.openQV(' +
+                pid +
+                ');}else{openQuickOrderModal(' +
+                pid +
+                ');}">Quick View</button>' +
+                '</div>' +
+                '<button type="button" class="card-share-btn" data-id="' +
+                pid +
+                '" aria-label="Share ' +
+                title +
+                '" title="Share ' +
+                title +
+                '" onclick="event.stopPropagation();event.preventDefault();if(typeof window.shareProductCard===\'function\'){window.shareProductCard(' +
+                pid +
+                ');}else{shareWholesaleProduct(' +
+                pid +
+                ');}">' +
+                '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>' +
+                '</button>' +
+                (cat ? '<span class="card-cat-photo-tag">' + cat + '</span>' : '') +
                 '</div>' +
                 '<div class="card-body">' +
-                    '<h2 class="card-name"><a href="/product.php?id=' + pid + '" style="color:inherit;text-decoration:none;">' + title + '</a></h2>' +
-                    '<div class="card-info-text-row">' +
-                        (color ? ('<span class="card-colors-text">' + color + '</span>') : '') +
-                        (moqTxt ? ('<span class="card-sizes-text">' + esc(moqTxt) + '</span>') : '') +
-                    '</div>' +
-                    '<div class="card-price-row">' +
-                        '<div class="card-price-stack">' + priceHtml + oldHtml + '</div>' +
-                        '<button type="button" class="card-smart-add-cart-btn" data-id="' + pid + '" onclick="event.stopPropagation();event.preventDefault();directAddWholesaleToCart(' + pid + ', this)" aria-label="Add ' + title + ' to Cart" title="Direct Add to Cart">' +
-                            '<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>' +
-                        '</button>' +
-                    '</div>' +
+                '<h2 class="card-name"><a href="/product.php?id=' +
+                pid +
+                '" style="color:inherit;text-decoration:none;">' +
+                title +
+                '</a></h2>' +
+                '<div class="card-info-text-row">' +
+                (color ? '<span class="card-colors-text">' + color + '</span>' : '') +
+                (moqTxt ? '<span class="card-sizes-text">' + esc(moqTxt) + '</span>' : '') +
                 '</div>' +
-            '</article>';
+                '<div class="card-price-row">' +
+                '<div class="card-price-stack">' +
+                priceHtml +
+                oldHtml +
+                '</div>' +
+                '<button type="button" class="card-smart-add-cart-btn" data-id="' +
+                pid +
+                '" onclick="event.stopPropagation();event.preventDefault();directAddWholesaleToCart(' +
+                pid +
+                ', this)" aria-label="Add ' +
+                title +
+                ' to Cart" title="Direct Add to Cart">' +
+                '<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>' +
+                '</button>' +
+                '</div>' +
+                '</div>' +
+                '</article>'
+            );
         };
 
         var html = prods.map(renderCardHtml).join('');
@@ -1879,9 +2683,12 @@
             return true;
         });
 
-        var metaCats = Array.isArray(window.allAvailableCategories) && window.allAvailableCategories.length > 0
-            ? window.allAvailableCategories
-            : (Array.isArray(window.allCategories) ? window.allCategories : []);
+        var metaCats =
+            Array.isArray(window.allAvailableCategories) && window.allAvailableCategories.length > 0
+                ? window.allAvailableCategories
+                : Array.isArray(window.allCategories)
+                  ? window.allCategories
+                  : [];
         var metaSubs = Array.isArray(window.allSubCategories) ? window.allSubCategories : [];
 
         var catMap = {};
@@ -1899,7 +2706,7 @@
                     image: c.image || '',
                     prods: [],
                     subsByKey: {},
-                    subOrder: []
+                    subOrder: [],
                 };
                 catOrder.push(catMap[key]);
             }
@@ -1910,7 +2717,13 @@
             var cid = Number(p.category_id || 0);
             if (!cname && cid <= 0) return;
             var key = cname.toLowerCase();
-            var target = (key && catMap[key]) || (cid > 0 ? catOrder.find(function (c) { return c.id === cid; }) : null);
+            var target =
+                (key && catMap[key]) ||
+                (cid > 0
+                    ? catOrder.find(function (c) {
+                          return c.id === cid;
+                      })
+                    : null);
             if (!target && cname) {
                 target = {
                     id: cid,
@@ -1919,7 +2732,7 @@
                     image: p.image || p.primary_image || '',
                     prods: [],
                     subsByKey: {},
-                    subOrder: []
+                    subOrder: [],
                 };
                 catMap[key] = target;
                 catOrder.push(target);
@@ -1946,13 +2759,27 @@
             var sName = String((s && s.name) || '').trim();
             if (!sName) return;
             var sCatId = Number(s.category_id || 0);
-            var sCatName = String(s.category_name || '').trim().toLowerCase();
-            var target = (sCatName && catMap[sCatName]) || (sCatId > 0 ? catOrder.find(function (c) { return c.id === sCatId; }) : null);
+            var sCatName = String(s.category_name || '')
+                .trim()
+                .toLowerCase();
+            var target =
+                (sCatName && catMap[sCatName]) ||
+                (sCatId > 0
+                    ? catOrder.find(function (c) {
+                          return c.id === sCatId;
+                      })
+                    : null);
             if (!target || target.prods.length === 0) return;
             var sk = sName.toLowerCase();
             if (!target.subsByKey[sk]) {
                 var matchedCount = target.prods.filter(function (p) {
-                    var hay = (String(p.subcategory || '') + ' ' + String(p.title || p.name || '') + ' ' + String(p.fabric || '')).toLowerCase();
+                    var hay = (
+                        String(p.subcategory || '') +
+                        ' ' +
+                        String(p.title || p.name || '') +
+                        ' ' +
+                        String(p.fabric || '')
+                    ).toLowerCase();
                     return hay.indexOf(sk) !== -1;
                 }).length;
                 if (matchedCount > 0) {
@@ -1963,7 +2790,9 @@
         });
 
         var available = catOrder
-            .filter(function (c) { return c.prods.length > 0; })
+            .filter(function (c) {
+                return c.prods.length > 0;
+            })
             .map(function (c) {
                 return {
                     id: c.id,
@@ -1972,14 +2801,16 @@
                     slug: c.slug,
                     image: c.image,
                     count: c.prods.length,
-                    subcategories: c.subOrder.filter(function (s) { return s.count > 0; })
+                    subcategories: c.subOrder.filter(function (s) {
+                        return s.count > 0;
+                    }),
                 };
             });
 
         return {
             categories: available,
             byName: catMap,
-            totalProducts: prods.length
+            totalProducts: prods.length,
         };
     }
 
@@ -1990,23 +2821,27 @@
         return fetch('/api/categories.php?channel=' + encodeURIComponent(channel) + '&_t=' + Date.now(), {
             method: 'GET',
             credentials: 'same-origin',
-            cache: 'no-store'
+            cache: 'no-store',
         })
-        .then(function (r) { return r.json(); })
-        .then(function (res) {
-            if (!res || !res.success) return res;
-            if (Array.isArray(res.categories)) window.allCategories = res.categories;
-            if (Array.isArray(res.available_categories)) window.allAvailableCategories = res.available_categories;
-            if (Array.isArray(res.available_subcategories || res.subcategories)) {
-                window.allSubCategories = res.available_subcategories || res.subcategories;
-            }
-            var catModal = document.getElementById('wsCatalogCategoryModal');
-            if (catModal && catModal.classList.contains('active')) {
-                refreshActiveCategoryModalView();
-            }
-            return res;
-        })
-        .catch(function () { return null; });
+            .then(function (r) {
+                return r.json();
+            })
+            .then(function (res) {
+                if (!res || !res.success) return res;
+                if (Array.isArray(res.categories)) window.allCategories = res.categories;
+                if (Array.isArray(res.available_categories)) window.allAvailableCategories = res.available_categories;
+                if (Array.isArray(res.available_subcategories || res.subcategories)) {
+                    window.allSubCategories = res.available_subcategories || res.subcategories;
+                }
+                var catModal = document.getElementById('wsCatalogCategoryModal');
+                if (catModal && catModal.classList.contains('active')) {
+                    refreshActiveCategoryModalView();
+                }
+                return res;
+            })
+            .catch(function () {
+                return null;
+            });
     }
 
     function refreshActiveCategoryModalView() {
@@ -2032,8 +2867,8 @@
         if (cats.length === 0) {
             grid.innerHTML =
                 '<div style="grid-column:1/-1;text-align:center;padding:26px 14px;color:#64748B;">' +
-                    '<div style="font-weight:800;color:#111827;font-size:0.95rem;margin-bottom:4px;">No Available Categories in Stock</div>' +
-                    '<div style="font-size:0.78rem;">Active main categories will appear here automatically when inventory is available.</div>' +
+                '<div style="font-weight:800;color:#111827;font-size:0.95rem;margin-bottom:4px;">No Available Categories in Stock</div>' +
+                '<div style="font-size:0.78rem;">Active main categories will appear here automatically when inventory is available.</div>' +
                 '</div>';
             return;
         }
@@ -2045,22 +2880,40 @@
             card.setAttribute('role', 'button');
             card.setAttribute('tabindex', '0');
             card.dataset.catName = c.name;
-            var subPreview = c.subcategories.length > 0
-                ? c.subcategories.slice(0, 2).map(function (s) { return s.name; }).join(', ')
-                : 'Direct Category Lots';
+            var subPreview =
+                c.subcategories.length > 0
+                    ? c.subcategories
+                          .slice(0, 2)
+                          .map(function (s) {
+                              return s.name;
+                          })
+                          .join(', ')
+                    : 'Direct Category Lots';
             var lotWord = c.count === 1 ? 'Lot' : 'Lots';
             card.innerHTML =
                 '<div class="ws-cat-tile-icon-wrap">' +
-                    (c.image && c.image.indexOf('no-image') === -1 && c.image.indexOf('placeholder') === -1
-                        ? '<img src="' + esc(c.image) + '" alt="' + esc(c.name) + '" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" onerror="this.style.display=\'none\'">'
-                        : getCategoryVectorSvg(c.name)) +
+                (c.image && c.image.indexOf('no-image') === -1 && c.image.indexOf('placeholder') === -1
+                    ? '<img src="' +
+                      esc(c.image) +
+                      '" alt="' +
+                      esc(c.name) +
+                      '" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" onerror="this.style.display=\'none\'">'
+                    : getCategoryVectorSvg(c.name)) +
                 '</div>' +
                 '<div class="ws-cat-tile-content">' +
-                    '<div class="ws-cat-tile-title">' + esc(c.name) + '</div>' +
-                    '<div class="ws-cat-tile-meta">' +
-                        '<span class="ws-cat-count-pill">' + c.count + ' ' + lotWord + '</span>' +
-                        '<span class="ws-cat-sub-hint">' + esc(subPreview) + '</span>' +
-                    '</div>' +
+                '<div class="ws-cat-tile-title">' +
+                esc(c.name) +
+                '</div>' +
+                '<div class="ws-cat-tile-meta">' +
+                '<span class="ws-cat-count-pill">' +
+                c.count +
+                ' ' +
+                lotWord +
+                '</span>' +
+                '<span class="ws-cat-sub-hint">' +
+                esc(subPreview) +
+                '</span>' +
+                '</div>' +
                 '</div>' +
                 '<div class="ws-cat-tile-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg></div>';
             card.onclick = function () {
@@ -2080,11 +2933,13 @@
         allCard.dataset.catName = 'All';
         allCard.innerHTML =
             '<div class="ws-cat-tile-icon-wrap">' +
-                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' +
             '</div>' +
             '<div class="ws-cat-tile-content">' +
-                '<div class="ws-cat-tile-title">All Collections</div>' +
-                '<div class="ws-cat-tile-meta"><span class="ws-cat-count-pill">' + tax.totalProducts + ' Available Lots</span></div>' +
+            '<div class="ws-cat-tile-title">All Collections</div>' +
+            '<div class="ws-cat-tile-meta"><span class="ws-cat-count-pill">' +
+            tax.totalProducts +
+            ' Available Lots</span></div>' +
             '</div>' +
             '<div class="ws-cat-tile-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg></div>';
         allCard.onclick = function () {
@@ -2096,7 +2951,12 @@
     function renderSubCategoriesModal(catName) {
         var tax = getRealCatalogTaxonomy();
         var target = tax.categories.find(function (c) {
-            return c.name.toLowerCase() === String(catName || '').trim().toLowerCase();
+            return (
+                c.name.toLowerCase() ===
+                String(catName || '')
+                    .trim()
+                    .toLowerCase()
+            );
         });
         if (!target) {
             renderMainCategoriesModal();
@@ -2124,10 +2984,17 @@
         allSub.setAttribute('role', 'button');
         allSub.setAttribute('tabindex', '0');
         allSub.innerHTML =
-            '<div class="ws-cat-tile-icon-wrap">' + getCategoryVectorSvg(target.name) + '</div>' +
+            '<div class="ws-cat-tile-icon-wrap">' +
+            getCategoryVectorSvg(target.name) +
+            '</div>' +
             '<div class="ws-cat-tile-content">' +
-                '<div class="ws-cat-tile-title">All ' + esc(target.name) + '</div>' +
-                '<div class="ws-cat-tile-meta"><span class="ws-cat-count-pill">' + target.count + (target.count === 1 ? ' Lot' : ' Lots') + '</span></div>' +
+            '<div class="ws-cat-tile-title">All ' +
+            esc(target.name) +
+            '</div>' +
+            '<div class="ws-cat-tile-meta"><span class="ws-cat-count-pill">' +
+            target.count +
+            (target.count === 1 ? ' Lot' : ' Lots') +
+            '</span></div>' +
             '</div>' +
             '<div class="ws-cat-tile-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg></div>';
         allSub.onclick = function () {
@@ -2145,11 +3012,16 @@
             subCard.dataset.subName = sub.name;
             subCard.innerHTML =
                 '<div class="ws-cat-tile-icon-wrap">' +
-                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>' +
                 '</div>' +
                 '<div class="ws-cat-tile-content">' +
-                    '<div class="ws-cat-tile-title">' + esc(sub.name) + '</div>' +
-                    '<div class="ws-cat-tile-meta"><span class="ws-cat-count-pill">' + sub.count + (sub.count === 1 ? ' Lot' : ' Lots') + ' Available</span></div>' +
+                '<div class="ws-cat-tile-title">' +
+                esc(sub.name) +
+                '</div>' +
+                '<div class="ws-cat-tile-meta"><span class="ws-cat-count-pill">' +
+                sub.count +
+                (sub.count === 1 ? ' Lot' : ' Lots') +
+                ' Available</span></div>' +
                 '</div>' +
                 '<div class="ws-cat-tile-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg></div>';
             subCard.onclick = function () {
@@ -2165,9 +3037,14 @@
         var modal = document.getElementById('wsCatalogCategoryModal');
         if (!modal) return;
         var tax = getRealCatalogTaxonomy();
-        var hasMatch = activeCategory && activeCategory !== 'All' && tax.categories.some(function (c) {
-            return c.name.toLowerCase() === String(activeCategory).trim().toLowerCase() && c.subcategories.length > 0;
-        });
+        var hasMatch =
+            activeCategory &&
+            activeCategory !== 'All' &&
+            tax.categories.some(function (c) {
+                return (
+                    c.name.toLowerCase() === String(activeCategory).trim().toLowerCase() && c.subcategories.length > 0
+                );
+            });
         if (hasMatch) {
             renderSubCategoriesModal(activeCategory);
         } else {
@@ -2182,18 +3059,29 @@
     }
 
     function matchProductWithFilters(pData, cardEl, activeCat, activeSub, activePriceTier) {
-        var pCat = pData ? String(pData.category || pData.category_name || '').trim().toLowerCase() : '';
-        var cardCat = cardEl && cardEl.querySelector('.card-cat-photo-tag')
-            ? cardEl.querySelector('.card-cat-photo-tag').textContent.trim().toLowerCase()
+        var pCat = pData
+            ? String(pData.category || pData.category_name || '')
+                  .trim()
+                  .toLowerCase()
             : '';
-        var pSub = pData ? String(pData.subcategory || '').trim().toLowerCase() : '';
+        var cardCat =
+            cardEl && cardEl.querySelector('.card-cat-photo-tag')
+                ? cardEl.querySelector('.card-cat-photo-tag').textContent.trim().toLowerCase()
+                : '';
+        var pSub = pData
+            ? String(pData.subcategory || '')
+                  .trim()
+                  .toLowerCase()
+            : '';
         var pName = pData ? String(pData.name || pData.title || '').toLowerCase() : '';
         var pFabric = pData ? String(pData.fabric || '').toLowerCase() : '';
         var pWeave = pData ? String(pData.weave || '').toLowerCase() : '';
-        var price = pData ? (Number(pData.wholesale_price) || Number(pData.trade_price) || Number(pData.price) || 0) : 0;
+        var price = pData ? Number(pData.wholesale_price) || Number(pData.trade_price) || Number(pData.price) || 0 : 0;
 
         var isCatMatch = false;
-        var reqCat = String(activeCat || 'All').trim().toLowerCase();
+        var reqCat = String(activeCat || 'All')
+            .trim()
+            .toLowerCase();
         if (!reqCat || reqCat === 'all') {
             isCatMatch = true;
         } else if (pCat === reqCat || cardCat === reqCat) {
@@ -2203,7 +3091,9 @@
         }
 
         var isSubMatch = true;
-        var reqSub = String(activeSub || 'all_sub').trim().toLowerCase();
+        var reqSub = String(activeSub || 'all_sub')
+            .trim()
+            .toLowerCase();
         if (reqSub && reqSub !== 'all_sub') {
             if (pSub && pSub === reqSub) {
                 isSubMatch = true;
@@ -2258,6 +3148,6 @@
         selectStateOption: selectStateOption,
         findSavedAddressById: findSavedAddressById,
         applySavedAddressesState: applySavedAddressesState,
-        detectChannel: detectChannel
+        detectChannel: detectChannel,
     };
 })();

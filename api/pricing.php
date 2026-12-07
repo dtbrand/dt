@@ -4,9 +4,9 @@ declare(strict_types=1);
 /**
  * api/pricing.php — Pricing & Price History Audit REST API
  * Master Specification V2 — Section 40, 41, 42, 43
- * 
+ *
  * DT Brand's & Jai Hanuman Tex
- * 
+ *
  * STRICT SECURITY: Price History and internal cost data are strictly restricted
  * to authenticated administrators. Non-admin calls are immediately rejected (HTTP 401/403).
  */
@@ -21,7 +21,6 @@ require_once __DIR__ . '/../src/Auth.php';
 require_once __DIR__ . '/_guard.php';
 
 use DTBrand\PriceHistoryManager;
-use DTBrand\Money;
 use DTBrand\Auth;
 
 header('Content-Type: application/json; charset=utf-8');

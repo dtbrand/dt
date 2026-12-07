@@ -47,7 +47,7 @@ $rupeeSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke=
     <div class="adm-main">
         <?php include_once __DIR__ . '/../includes/adminheader.php'; ?>
         <main class="adm-content">
-            
+
             <div class="adm-page-head">
                 <div class="adm-page-title-group">
                     <h1 class="adm-page-title">
@@ -122,7 +122,7 @@ $rupeeSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke=
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                         </div>
                     </div>
-                    <?php 
+                    <?php
                         $activeQueue = $ordersData['funnel']['new']['count'] + $ordersData['funnel']['processing']['count'] + $ordersData['funnel']['packed']['count'] + $ordersData['funnel']['shipped']['count'];
                     ?>
                     <div class="dt-report-kpi-val"><?= number_format($activeQueue) ?></div>
@@ -164,7 +164,7 @@ $rupeeSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke=
                             </tr>
                         </thead>
                         <tbody>
-                            <?php foreach ($ordersData['funnel'] as $st => $item): 
+                            <?php foreach ($ordersData['funnel'] as $st => $item):
                                 $share = $ordersData['total_orders'] > 0 ? round(($item['count'] / $ordersData['total_orders']) * 100, 1) : 0;
                             ?>
                             <tr>

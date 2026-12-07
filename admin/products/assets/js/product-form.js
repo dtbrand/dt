@@ -28,8 +28,11 @@
     }
 
     function toast(msg, type) {
-        if (typeof window.showToast === 'function') { window.showToast(msg, type); }
-        else { console.warn(msg); }
+        if (typeof window.showToast === 'function') {
+            window.showToast(msg, type);
+        } else {
+            console.warn(msg);
+        }
     }
 
     window.dtCurrentPreviewRole = 'guest';
@@ -61,7 +64,7 @@
 
     window.calcPricePreview = function () {
         var radSelling = document.querySelector('input[name="pFormSellingType"]:checked');
-        var isFullSet = (radSelling && radSelling.value === 'full_set');
+        var isFullSet = radSelling && radSelling.value === 'full_set';
 
         // Inputs
         var retail = num('pFormRetail');
@@ -87,12 +90,18 @@
         var effFsRet = effFs;
 
         // Auto-sync hidden input fields for 100% legacy/DOM compatibility
-        var elResP = document.getElementById('pFormResellerPrice'); if (elResP) elResP.value = retail > 0 ? retail : '';
-        var elWhsP = document.getElementById('pFormWholesalePrice'); if (elWhsP) elWhsP.value = retail > 0 ? retail : '';
-        var elResS = document.getElementById('pFormResellerSalePrice'); if (elResS) elResS.value = retSale > 0 ? retSale : '';
-        var elWhsS = document.getElementById('pFormWholesaleSalePrice'); if (elWhsS) elWhsS.value = retSale > 0 ? retSale : '';
-        var elFsWhsP = document.getElementById('pFormFullSetWholesalePrice'); if (elFsWhsP) elFsWhsP.value = fsRet > 0 ? fsRet : '';
-        var elFsWhsS = document.getElementById('pFormFullSetWholesaleSalePrice'); if (elFsWhsS) elFsWhsS.value = fsRetSale > 0 ? fsRetSale : '';
+        var elResP = document.getElementById('pFormResellerPrice');
+        if (elResP) elResP.value = retail > 0 ? retail : '';
+        var elWhsP = document.getElementById('pFormWholesalePrice');
+        if (elWhsP) elWhsP.value = retail > 0 ? retail : '';
+        var elResS = document.getElementById('pFormResellerSalePrice');
+        if (elResS) elResS.value = retSale > 0 ? retSale : '';
+        var elWhsS = document.getElementById('pFormWholesaleSalePrice');
+        if (elWhsS) elWhsS.value = retSale > 0 ? retSale : '';
+        var elFsWhsP = document.getElementById('pFormFullSetWholesalePrice');
+        if (elFsWhsP) elFsWhsP.value = fsRet > 0 ? fsRet : '';
+        var elFsWhsS = document.getElementById('pFormFullSetWholesaleSalePrice');
+        if (elFsWhsS) elFsWhsS.value = fsRetSale > 0 ? fsRetSale : '';
 
         // Active role
         var activeRole = window.dtCurrentPreviewRole || 'guest';
@@ -110,7 +119,8 @@
         if (isFullSet) {
             // FULL SET MODE: Customer, Guest & Reseller blocked; Wholesaler & Retailer authorized
             if (activeRole === 'guest' || activeRole === 'customer') {
-                if (elTitle) elTitle.textContent = (activeRole === 'guest' ? 'Guest' : 'Customer') + ' View — Trade Blocked';
+                if (elTitle)
+                    elTitle.textContent = (activeRole === 'guest' ? 'Guest' : 'Customer') + ' View — Trade Blocked';
                 if (elAccess) {
                     elAccess.textContent = 'BLOCKED (Trade Only)';
                     elAccess.style.background = '#FEE2E2';
@@ -126,9 +136,15 @@
                     elEffPrice.style.color = '#94A3B8';
                     elEffPrice.style.fontSize = '16px';
                 }
-                if (elStrikePrice) { elStrikePrice.style.display = 'none'; }
-                if (elSub) elSub.textContent = 'Full Sets are sold exclusively in complete lots to verified trade partners.';
-                if (elMarginVal) { elMarginVal.textContent = 'N/A'; elMarginVal.style.color = '#94A3B8'; }
+                if (elStrikePrice) {
+                    elStrikePrice.style.display = 'none';
+                }
+                if (elSub)
+                    elSub.textContent = 'Full Sets are sold exclusively in complete lots to verified trade partners.';
+                if (elMarginVal) {
+                    elMarginVal.textContent = 'N/A';
+                    elMarginVal.style.color = '#94A3B8';
+                }
                 if (elMarginPct) elMarginPct.textContent = 'Trade restricted';
             } else if (activeRole === 'reseller') {
                 if (elTitle) elTitle.textContent = 'Reseller Storefront View — Trade Blocked';
@@ -147,9 +163,16 @@
                     elEffPrice.style.color = '#94A3B8';
                     elEffPrice.style.fontSize = '16px';
                 }
-                if (elStrikePrice) { elStrikePrice.style.display = 'none'; }
-                if (elSub) elSub.textContent = 'Resellers sell single pieces with doorstep dropship. Full sets are strictly restricted to physical boutique retailers and wholesalers.';
-                if (elMarginVal) { elMarginVal.textContent = 'N/A'; elMarginVal.style.color = '#94A3B8'; }
+                if (elStrikePrice) {
+                    elStrikePrice.style.display = 'none';
+                }
+                if (elSub)
+                    elSub.textContent =
+                        'Resellers sell single pieces with doorstep dropship. Full sets are strictly restricted to physical boutique retailers and wholesalers.';
+                if (elMarginVal) {
+                    elMarginVal.textContent = 'N/A';
+                    elMarginVal.style.color = '#94A3B8';
+                }
                 if (elMarginPct) elMarginPct.textContent = 'Trade restricted';
             } else if (activeRole === 'retailer') {
                 if (elTitle) elTitle.textContent = 'Retailer (Boutique) Storefront View';
@@ -159,9 +182,9 @@
                     elAccess.style.color = '#15803D';
                 }
                 if (elPill) {
-                    elPill.textContent = (fsRetSale > 0 || saleDisc > 0) ? 'Discount Active' : 'Full Set Rate';
-                    elPill.style.background = (fsRetSale > 0 || saleDisc > 0) ? '#FCD34D' : '#FAF5E8';
-                    elPill.style.color = (fsRetSale > 0 || saleDisc > 0) ? '#78350F' : '#8A681F';
+                    elPill.textContent = fsRetSale > 0 || saleDisc > 0 ? 'Discount Active' : 'Full Set Rate';
+                    elPill.style.background = fsRetSale > 0 || saleDisc > 0 ? '#FCD34D' : '#FAF5E8';
+                    elPill.style.color = fsRetSale > 0 || saleDisc > 0 ? '#78350F' : '#8A681F';
                 }
                 if (elEffPrice) {
                     elEffPrice.textContent = '₹' + effFs.toLocaleString('en-IN') + ' /pc';
@@ -179,7 +202,10 @@
                 if (elSub) elSub.textContent = 'Per-piece rate charged for the complete set lot';
                 var retMargin = Math.max(0, baseCust - effFs);
                 var retPct = baseCust > 0 ? Math.round((retMargin / baseCust) * 100) : 0;
-                if (elMarginVal) { elMarginVal.textContent = '₹' + retMargin.toLocaleString('en-IN') + '/pc'; elMarginVal.style.color = '#FCD34D'; }
+                if (elMarginVal) {
+                    elMarginVal.textContent = '₹' + retMargin.toLocaleString('en-IN') + '/pc';
+                    elMarginVal.style.color = '#FCD34D';
+                }
                 if (elMarginPct) elMarginPct.textContent = retPct + '% Margin Advantage';
             } else if (activeRole === 'wholesale') {
                 if (elTitle) elTitle.textContent = 'Wholesaler Storefront View';
@@ -189,9 +215,9 @@
                     elAccess.style.color = '#15803D';
                 }
                 if (elPill) {
-                    elPill.textContent = (fsRetSale > 0 || saleDisc > 0) ? 'Bulk Offer Active' : 'Bulk Lot Rate';
-                    elPill.style.background = (fsRetSale > 0 || saleDisc > 0) ? '#FCD34D' : '#FAF5E8';
-                    elPill.style.color = (fsRetSale > 0 || saleDisc > 0) ? '#78350F' : '#8A681F';
+                    elPill.textContent = fsRetSale > 0 || saleDisc > 0 ? 'Bulk Offer Active' : 'Bulk Lot Rate';
+                    elPill.style.background = fsRetSale > 0 || saleDisc > 0 ? '#FCD34D' : '#FAF5E8';
+                    elPill.style.color = fsRetSale > 0 || saleDisc > 0 ? '#78350F' : '#8A681F';
                 }
                 if (elEffPrice) {
                     elEffPrice.textContent = '₹' + effFs.toLocaleString('en-IN') + ' /pc';
@@ -209,7 +235,10 @@
                 if (elSub) elSub.textContent = 'Wholesaler master lot volume rate';
                 var whsMargin = Math.max(0, baseCust - effFs);
                 var whsPct = baseCust > 0 ? Math.round((whsMargin / baseCust) * 100) : 0;
-                if (elMarginVal) { elMarginVal.textContent = '₹' + whsMargin.toLocaleString('en-IN') + '/pc'; elMarginVal.style.color = '#FCD34D'; }
+                if (elMarginVal) {
+                    elMarginVal.textContent = '₹' + whsMargin.toLocaleString('en-IN') + '/pc';
+                    elMarginVal.style.color = '#FCD34D';
+                }
                 if (elMarginPct) elMarginPct.textContent = whsPct + '% Volume Advantage';
             }
         } else {
@@ -222,9 +251,9 @@
                     elAccess.style.color = '#15803D';
                 }
                 if (elPill) {
-                    elPill.textContent = (custSale > 0 || saleDisc > 0) ? 'Special Offer' : 'Standard Rate';
-                    elPill.style.background = (custSale > 0 || saleDisc > 0) ? '#FCD34D' : '#E2E8F0';
-                    elPill.style.color = (custSale > 0 || saleDisc > 0) ? '#78350F' : '#334155';
+                    elPill.textContent = custSale > 0 || saleDisc > 0 ? 'Special Offer' : 'Standard Rate';
+                    elPill.style.background = custSale > 0 || saleDisc > 0 ? '#FCD34D' : '#E2E8F0';
+                    elPill.style.color = custSale > 0 || saleDisc > 0 ? '#78350F' : '#334155';
                 }
                 if (elEffPrice) {
                     elEffPrice.textContent = '₹' + effCust.toLocaleString('en-IN');
@@ -241,8 +270,16 @@
                 }
                 if (elSub) elSub.textContent = 'Consumer retail checkout price';
                 var cSavings = Math.max(0, baseCust - effCust);
-                if (elMarginVal) { elMarginVal.textContent = cSavings > 0 ? ('Save ₹' + cSavings.toLocaleString('en-IN')) : 'Regular MRP'; elMarginVal.style.color = '#FCD34D'; }
-                if (elMarginPct) elMarginPct.textContent = cSavings > 0 ? (Math.round((cSavings / baseCust) * 100) + '% Customer Savings') : 'Standard Price';
+                if (elMarginVal) {
+                    elMarginVal.textContent =
+                        cSavings > 0 ? 'Save ₹' + cSavings.toLocaleString('en-IN') : 'Regular MRP';
+                    elMarginVal.style.color = '#FCD34D';
+                }
+                if (elMarginPct)
+                    elMarginPct.textContent =
+                        cSavings > 0
+                            ? Math.round((cSavings / baseCust) * 100) + '% Customer Savings'
+                            : 'Standard Price';
             } else if (activeRole === 'retailer') {
                 if (elTitle) elTitle.textContent = 'Retailer (Boutique) Storefront View';
                 if (elAccess) {
@@ -251,9 +288,9 @@
                     elAccess.style.color = '#15803D';
                 }
                 if (elPill) {
-                    elPill.textContent = (retSale > 0 || saleDisc > 0) ? 'Trade Offer' : 'B2B Trade Rate';
-                    elPill.style.background = (retSale > 0 || saleDisc > 0) ? '#FCD34D' : '#FAF5E8';
-                    elPill.style.color = (retSale > 0 || saleDisc > 0) ? '#78350F' : '#8A681F';
+                    elPill.textContent = retSale > 0 || saleDisc > 0 ? 'Trade Offer' : 'B2B Trade Rate';
+                    elPill.style.background = retSale > 0 || saleDisc > 0 ? '#FCD34D' : '#FAF5E8';
+                    elPill.style.color = retSale > 0 || saleDisc > 0 ? '#78350F' : '#8A681F';
                 }
                 if (elEffPrice) {
                     elEffPrice.textContent = '₹' + effTrade.toLocaleString('en-IN');
@@ -271,7 +308,10 @@
                 if (elSub) elSub.textContent = 'Boutique single piece trade rate';
                 var rMargin = Math.max(0, effCust - effTrade);
                 var rPct = effCust > 0 ? Math.round((rMargin / effCust) * 100) : 0;
-                if (elMarginVal) { elMarginVal.textContent = '₹' + rMargin.toLocaleString('en-IN') + '/pc'; elMarginVal.style.color = '#FCD34D'; }
+                if (elMarginVal) {
+                    elMarginVal.textContent = '₹' + rMargin.toLocaleString('en-IN') + '/pc';
+                    elMarginVal.style.color = '#FCD34D';
+                }
                 if (elMarginPct) elMarginPct.textContent = rPct + '% Boutique Profit Margin';
             } else if (activeRole === 'reseller') {
                 if (elTitle) elTitle.textContent = 'Reseller Storefront View';
@@ -281,9 +321,9 @@
                     elAccess.style.color = '#15803D';
                 }
                 if (elPill) {
-                    elPill.textContent = (retSale > 0 || saleDisc > 0) ? 'Trade Offer' : 'B2B Trade Rate';
-                    elPill.style.background = (retSale > 0 || saleDisc > 0) ? '#FCD34D' : '#FAF5E8';
-                    elPill.style.color = (retSale > 0 || saleDisc > 0) ? '#78350F' : '#8A681F';
+                    elPill.textContent = retSale > 0 || saleDisc > 0 ? 'Trade Offer' : 'B2B Trade Rate';
+                    elPill.style.background = retSale > 0 || saleDisc > 0 ? '#FCD34D' : '#FAF5E8';
+                    elPill.style.color = retSale > 0 || saleDisc > 0 ? '#78350F' : '#8A681F';
                 }
                 if (elEffPrice) {
                     elEffPrice.textContent = '₹' + effTrade.toLocaleString('en-IN');
@@ -301,7 +341,10 @@
                 if (elSub) elSub.textContent = 'Reseller single piece trade rate';
                 var resMargin = Math.max(0, effCust - effTrade);
                 var resPct = effCust > 0 ? Math.round((resMargin / effCust) * 100) : 0;
-                if (elMarginVal) { elMarginVal.textContent = '₹' + resMargin.toLocaleString('en-IN') + '/pc'; elMarginVal.style.color = '#FCD34D'; }
+                if (elMarginVal) {
+                    elMarginVal.textContent = '₹' + resMargin.toLocaleString('en-IN') + '/pc';
+                    elMarginVal.style.color = '#FCD34D';
+                }
                 if (elMarginPct) elMarginPct.textContent = resPct + '% Reseller Margin';
             } else if (activeRole === 'wholesale') {
                 if (elTitle) elTitle.textContent = 'Wholesaler Storefront View';
@@ -311,9 +354,9 @@
                     elAccess.style.color = '#15803D';
                 }
                 if (elPill) {
-                    elPill.textContent = (retSale > 0 || saleDisc > 0) ? 'Trade Offer' : 'B2B Trade Rate';
-                    elPill.style.background = (retSale > 0 || saleDisc > 0) ? '#FCD34D' : '#FAF5E8';
-                    elPill.style.color = (retSale > 0 || saleDisc > 0) ? '#78350F' : '#8A681F';
+                    elPill.textContent = retSale > 0 || saleDisc > 0 ? 'Trade Offer' : 'B2B Trade Rate';
+                    elPill.style.background = retSale > 0 || saleDisc > 0 ? '#FCD34D' : '#FAF5E8';
+                    elPill.style.color = retSale > 0 || saleDisc > 0 ? '#78350F' : '#8A681F';
                 }
                 if (elEffPrice) {
                     elEffPrice.textContent = '₹' + effTrade.toLocaleString('en-IN');
@@ -331,7 +374,10 @@
                 if (elSub) elSub.textContent = 'Wholesale single piece trade rate';
                 var wMargin = Math.max(0, effCust - effTrade);
                 var wPct = effCust > 0 ? Math.round((wMargin / effCust) * 100) : 0;
-                if (elMarginVal) { elMarginVal.textContent = '₹' + wMargin.toLocaleString('en-IN') + '/pc'; elMarginVal.style.color = '#FCD34D'; }
+                if (elMarginVal) {
+                    elMarginVal.textContent = '₹' + wMargin.toLocaleString('en-IN') + '/pc';
+                    elMarginVal.style.color = '#FCD34D';
+                }
                 if (elMarginPct) elMarginPct.textContent = wPct + '% Trade Advantage';
             }
         }
@@ -346,19 +392,23 @@
             var vr = vRows[vi];
             var vcol = (vr.getAttribute('data-vcolour') || '').trim();
             var vsz = (vr.getAttribute('data-vsize') || '').trim();
-            if (vcol) { colorsMap[vcol.toLowerCase()] = vcol; }
-            if (vsz) { sizesMap[vsz.toLowerCase()] = vsz; }
+            if (vcol) {
+                colorsMap[vcol.toLowerCase()] = vcol;
+            }
+            if (vsz) {
+                sizesMap[vsz.toLowerCase()] = vsz;
+            }
             if (vcol || vsz) {
                 comboList.push({
                     colour: vcol || 'Standard',
-                    size: vsz || 'Free Size'
+                    size: vsz || 'Free Size',
                 });
             }
         }
 
         var colCount = Object.keys(colorsMap).length || 1;
         var szCount = Object.keys(sizesMap).length || 1;
-        var mcqPieces = (comboList.length > 0) ? comboList.length : (colCount * szCount);
+        var mcqPieces = comboList.length > 0 ? comboList.length : colCount * szCount;
         var lotRate = isFullSet ? effFsRet : effTrade;
         var lotValue = mcqPieces * lotRate;
 
@@ -379,14 +429,21 @@
 
         if (elMcqChips) {
             if (!comboList.length) {
-                elMcqChips.innerHTML = '<span style="font-size:10px; color:#94A3B8; background:#fff; border:1px solid #E2E8F0; padding:2px 8px; border-radius:4px;">No variants configured yet (defaults to 1 lot piece)</span>';
+                elMcqChips.innerHTML =
+                    '<span style="font-size:10px; color:#94A3B8; background:#fff; border:1px solid #E2E8F0; padding:2px 8px; border-radius:4px;">No variants configured yet (defaults to 1 lot piece)</span>';
             } else {
-                elMcqChips.innerHTML = comboList.map(function (c) {
-                    return '<span style="font-size:10px; font-weight:700; color:#181512; background:#fff; border:1px solid #D4AF37; padding:2px 8px; border-radius:4px; display:inline-flex; align-items:center; gap:4px;">'
-                        + '<span style="color:#16A34A; font-weight:800;">&#10003;</span> '
-                        + String(c.colour).replace(/[&<>"']/g, '') + ' / ' + String(c.size).replace(/[&<>"']/g, '')
-                        + '</span>';
-                }).join('');
+                elMcqChips.innerHTML = comboList
+                    .map(function (c) {
+                        return (
+                            '<span style="font-size:10px; font-weight:700; color:#181512; background:#fff; border:1px solid #D4AF37; padding:2px 8px; border-radius:4px; display:inline-flex; align-items:center; gap:4px;">' +
+                            '<span style="color:#16A34A; font-weight:800;">&#10003;</span> ' +
+                            String(c.colour).replace(/[&<>"']/g, '') +
+                            ' / ' +
+                            String(c.size).replace(/[&<>"']/g, '') +
+                            '</span>'
+                        );
+                    })
+                    .join('');
             }
         }
     };
@@ -406,25 +463,40 @@
         // The preview is a preview of THIS product. It used to fall back to a
         // generic marketing sentence about silk sarees, so an empty SEO
         // description looked filled in.
-        if (gTitle) { gTitle.textContent = title ? title + " | DT Brand's" : 'Product title not set'; }
-        if (gUrl) { gUrl.textContent = 'https://yourdomain.com/product/' + (slug || '...'); }
-        if (gDesc) { gDesc.textContent = desc ? desc.slice(0, 160) : 'No description yet — Google will pick its own snippet.'; }
+        if (gTitle) {
+            gTitle.textContent = title ? title + " | DT Brand's" : 'Product title not set';
+        }
+        if (gUrl) {
+            gUrl.textContent = 'https://yourdomain.com/product/' + (slug || '...');
+        }
+        if (gDesc) {
+            gDesc.textContent = desc ? desc.slice(0, 160) : 'No description yet — Google will pick its own snippet.';
+        }
     };
 
     function slugify(s) {
-        return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+        return String(s || '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/(^-|-$)+/g, '');
     }
     /** Optional field: sent only when the input exists and the admin filled it. */
     function addIf(payload, key, id) {
         var el = document.getElementById(id);
-        if (!el) { return; }
+        if (!el) {
+            return;
+        }
         var v = String(el.value == null ? '' : el.value).trim();
-        if (v !== '') { payload[key] = v; }
+        if (v !== '') {
+            payload[key] = v;
+        }
     }
 
     function checkedIf(payload, key, id) {
         var el = document.getElementById(id);
-        if (el) { payload[key] = el.checked ? 1 : 0; }
+        if (el) {
+            payload[key] = el.checked ? 1 : 0;
+        }
     }
 
     window.saveProductToDatabase = function (isDraft, customId) {
@@ -432,7 +504,9 @@
         if (!title) {
             toast('Enter a product title before saving.');
             var nameEl = document.getElementById('pFormName');
-            if (nameEl) { nameEl.focus(); }
+            if (nameEl) {
+                nameEl.focus();
+            }
             return;
         }
 
@@ -447,7 +521,9 @@
             if (retail <= 0) {
                 toast('Enter the Full Set Retailer Price before saving.');
                 var fsEl = document.getElementById('pFormFullSetRetailerPrice');
-                if (fsEl) { fsEl.focus(); }
+                if (fsEl) {
+                    fsEl.focus();
+                }
                 return;
             }
         } else {
@@ -455,40 +531,34 @@
                 // No invented 4899 fallback: a product with no price cannot be sold.
                 toast('Enter the retail selling price before saving.');
                 var rEl = document.getElementById('pFormRetail');
-                if (rEl) { rEl.focus(); }
+                if (rEl) {
+                    rEl.focus();
+                }
                 return;
             }
         }
 
         var urlParams = new URLSearchParams(window.location.search);
-        var productId = customId
-            || parseInt(val('pFormId'), 10)
-            || parseInt(urlParams.get('id'), 10)
-            || 0;
-        var isUpdate = (productId > 0 && window.location.pathname.indexOf('edit.php') !== -1);
+        var productId = customId || parseInt(val('pFormId'), 10) || parseInt(urlParams.get('id'), 10) || 0;
+        var isUpdate = productId > 0 && window.location.pathname.indexOf('edit.php') !== -1;
 
-        var media = (typeof window.dtCollectMedia === 'function')
-            ? window.dtCollectMedia()
-            : null;
+        var media = typeof window.dtCollectMedia === 'function' ? window.dtCollectMedia() : null;
 
         if (media && media.pending > 0) {
             toast(media.pending + ' file(s) are still uploading. Wait for them to finish, then save.');
             return;
         }
-        var variantsPending = (typeof window.dtVariantsPending === 'function')
-            ? window.dtVariantsPending() : 0;
+        var variantsPending = typeof window.dtVariantsPending === 'function' ? window.dtVariantsPending() : 0;
         if (variantsPending > 0) {
             toast('A variant photo is still uploading. Wait for it to finish, then save.');
             return;
         }
 
-        var variants = (typeof window.dtCollectVariants === 'function')
-            ? window.dtCollectVariants()
-            : null;
+        var variants = typeof window.dtCollectVariants === 'function' ? window.dtCollectVariants() : null;
 
         // Draft is a real status value in the products ENUM, so "Save Draft"
         // and the Stock Status select write to the same column.
-        var status = isDraft ? 'draft' : (val('pFormStockStatus') || 'in_stock');
+        var status = isDraft ? 'draft' : val('pFormStockStatus') || 'in_stock';
         radSelling = document.querySelector('input[name="pFormSellingType"]:checked');
         sellingType = radSelling ? String(radSelling.value).trim() : 'single_piece';
 
@@ -497,11 +567,11 @@
             title: title,
             retail_price: retail,
             status: status,
-            selling_type: (sellingType === 'full_set') ? 'full_set' : 'single_piece',
+            selling_type: sellingType === 'full_set' ? 'full_set' : 'single_piece',
             // stock_qty is sent even when blank: blank means zero units, not
             // "leave whatever was there". It used to be saved as 50.
             stock_qty: Math.max(0, Math.round(num('pFormStock'))),
-            slug: val('pFormSlug') || slugify(title)
+            slug: val('pFormSlug') || slugify(title),
         };
         // Media and variant keys are sent only when their collectors are on the
         // page. ProductCatalog replaces the stored rows whenever it sees one of
@@ -515,8 +585,12 @@
         }
         // An empty variants array is meaningful: it means the admin deleted every
         // row. An absent key leaves the stored rows alone.
-        if (variants !== null) { payload.variants = variants; }
-        if (isUpdate) { payload.id = productId; }
+        if (variants !== null) {
+            payload.variants = variants;
+        }
+        if (isUpdate) {
+            payload.id = productId;
+        }
 
         // Full price matrix mapping for single piece and full set
         if (payload.selling_type === 'single_piece') {
@@ -583,27 +657,35 @@
         checkedIf(payload, 'is_featured', 'pFormFeatured');
         checkedIf(payload, 'is_bestseller', 'pFormBestseller');
         var btns = document.querySelectorAll('[data-dt-save]');
-        for (var i = 0; i < btns.length; i++) { btns[i].disabled = true; }
+        for (var i = 0; i < btns.length; i++) {
+            btns[i].disabled = true;
+        }
         function release() {
-            for (var j = 0; j < btns.length; j++) { btns[j].disabled = false; }
+            for (var j = 0; j < btns.length; j++) {
+                btns[j].disabled = false;
+            }
         }
 
         // JSON, not FormData: api/products.php merges the decoded JSON body over
         // $_POST, and only that path keeps gallery/videos/embeds/variants as
         // arrays instead of flattening them to the string "Array".
-        dtPostProduct(payload).then(function (res) {
-            release();
-            toast(res.message || (isUpdate ? 'Product updated.' : 'Product created.'));
-            var goId = isUpdate ? productId : (res.id || res.product_id || 0);
-            if (!isUpdate && goId > 0) {
-                setTimeout(function () { window.location.href = 'edit.php?id=' + goId; }, 700);
-            }
-        }).catch(function (err) {
-            release();
-            // The old handler ran toast('Product saved successfully!') from inside
-            // .catch(), so a rejected request reported a save.
-            toast(err && err.message ? err.message : 'The product was not saved.');
-        });
+        dtPostProduct(payload)
+            .then(function (res) {
+                release();
+                toast(res.message || (isUpdate ? 'Product updated.' : 'Product created.'));
+                var goId = isUpdate ? productId : res.id || res.product_id || 0;
+                if (!isUpdate && goId > 0) {
+                    setTimeout(function () {
+                        window.location.href = 'edit.php?id=' + goId;
+                    }, 700);
+                }
+            })
+            .catch(function (err) {
+                release();
+                // The old handler ran toast('Product saved successfully!') from inside
+                // .catch(), so a rejected request reported a save.
+                toast(err && err.message ? err.message : 'The product was not saved.');
+            });
     };
 
     /** Shared POST: rejects unless the server actually reports success. */
@@ -612,23 +694,27 @@
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-            body: JSON.stringify(payload)
-        }).then(function (r) {
-            return r.json().catch(function () {
-                throw new Error((r.status === 401 || r.status === 403)
-                    ? 'You are signed out of the admin — sign in again and retry.'
-                    : 'The server did not return a valid response (HTTP ' + r.status + ').');
+            body: JSON.stringify(payload),
+        })
+            .then(function (r) {
+                return r.json().catch(function () {
+                    throw new Error(
+                        r.status === 401 || r.status === 403
+                            ? 'You are signed out of the admin — sign in again and retry.'
+                            : 'The server did not return a valid response (HTTP ' + r.status + ').'
+                    );
+                });
+            })
+            .then(function (res) {
+                if (!res || res.success !== true) {
+                    throw new Error(res && res.message ? res.message : 'The server rejected the request.');
+                }
+                return res;
             });
-        }).then(function (res) {
-            if (!res || res.success !== true) {
-                throw new Error((res && res.message) ? res.message : 'The server rejected the request.');
-            }
-            return res;
-        });
     }
 
     if (typeof window.calcPricePreview === 'function') {
         setTimeout(window.calcPricePreview, 60);
     }
-// DT_MARK_F5
+    // DT_MARK_F5
 })();

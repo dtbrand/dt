@@ -51,9 +51,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 if ($pdo !== null && !Database::isMockMode()) {
     try {
         $stmt = $pdo->query("
-            SELECT * FROM `payment_transactions` 
-            WHERE `status` IN ('pending', 'authorized') 
-            ORDER BY `id` DESC 
+            SELECT * FROM `payment_transactions`
+            WHERE `status` IN ('pending', 'authorized')
+            ORDER BY `id` DESC
             LIMIT 50
         ");
         $pendingTransactions = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -173,7 +173,7 @@ $rupeeSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke=
                     </table>
                 </div>
             </div>
-            
+
         </main>
         <?php include_once __DIR__ . '/../includes/adminfooter.php'; ?>
     </div>

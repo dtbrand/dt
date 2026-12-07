@@ -21,7 +21,6 @@ require_once __DIR__ . '/../src/NotificationManager.php';
 require_once __DIR__ . '/../src/AuditManager.php';
 
 use DTBrand\Database;
-use DTBrand\CustomerManager;
 use DTBrand\NotificationManager;
 use DTBrand\AuditManager;
 

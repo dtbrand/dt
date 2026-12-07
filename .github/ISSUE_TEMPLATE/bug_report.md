@@ -11,6 +11,7 @@ A clear and concise description of what the bug is.
 
 **To Reproduce**
 Steps to reproduce the behavior:
+
 1. Go to '...'
 2. Click on '....'
 3. See error
@@ -18,7 +19,8 @@ Steps to reproduce the behavior:
 **Expected Behavior**
 A clear and concise description of what you expected to happen.
 
-**Device & Browser**
+**Device & Browser:**
+
 - Device: [e.g. iPhone 14, Desktop PC]
 - OS: [e.g. Windows, iOS]
 - Browser: [e.g. Chrome, Safari]

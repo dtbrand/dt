@@ -1,4 +1,4 @@
 // customers.js - DT Brand's Admin Customers Module JavaScript
-(function() {
+(function () {
     'use strict';
 })();

@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/_shared.php';
-/* DT admin access guard (auto-inserted) */ 
-$__dtg = $_SERVER['DOCUMENT_ROOT'] . '/admin/includes/adminguard.php'; 
+/* DT admin access guard (auto-inserted) */
+$__dtg = $_SERVER['DOCUMENT_ROOT'] . '/admin/includes/adminguard.php';
 if (is_file($__dtg)) require_once $__dtg;
 
 /**
@@ -14,7 +14,6 @@ require_once __DIR__ . '/../../src/Database.php';
 require_once __DIR__ . '/../../src/PaymentManager.php';
 
 use DTBrand\PaymentManager;
-use DTBrand\Database;
 
 $page_title = "Payment Gateways & Checkout Studio";
 $active_nav = "payments";
@@ -173,7 +172,7 @@ $waCfg = $waGate['config'] ?? [];
     <div class="adm-main">
         <?php include_once __DIR__ . '/../includes/adminheader.php'; ?>
         <main class="adm-content">
-            
+
             <!-- Page Header -->
             <div class="adm-page-head">
                 <div class="adm-page-title-group">
@@ -553,10 +552,10 @@ $waCfg = $waGate['config'] ?? [];
 function switchPayTab(tabId) {
     document.querySelectorAll('.dt-pay-tab-btn').forEach(btn => btn.classList.remove('active'));
     document.querySelectorAll('.dt-pay-tab-pane').forEach(pane => pane.classList.remove('active'));
-    
+
     const targetBtn = Array.from(document.querySelectorAll('.dt-pay-tab-btn')).find(b => b.getAttribute('onclick').includes("'" + tabId + "'"));
     if (targetBtn) targetBtn.classList.add('active');
-    
+
     const targetPane = document.getElementById('pane-' + tabId);
     if (targetPane) targetPane.classList.add('active');
 
@@ -619,7 +618,7 @@ function saveGatewayForm(e, gatewayKey) {
     e.preventDefault();
     const form = document.getElementById('form-' + gatewayKey);
     const formData = new FormData(form);
-    
+
     const payload = {
         gateway_key: gatewayKey,
         is_active: form.querySelector('input[name="is_active"]')?.checked ? 1 : 0,

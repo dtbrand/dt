@@ -46,7 +46,7 @@ $currentAdminId = (int)($_SESSION['admin_user']['id'] ?? 1);
     <div class="adm-main">
         <?php include_once __DIR__ . '/../includes/adminheader.php'; ?>
         <main class="adm-content">
-            
+
             <div class="adm-page-head">
                 <div class="adm-page-title-group">
                     <h1 class="adm-page-title">

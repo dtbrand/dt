@@ -450,7 +450,9 @@
         const k = dash.kpis || {};
 
         // Live Header Bell Alert Count & Popover
-        const openOrdersCnt = Number((k.fulfillment && ((k.fulfillment.unfulfilled || 0) + (k.fulfillment.processing || 0))) || 0);
+        const openOrdersCnt = Number(
+            (k.fulfillment && (k.fulfillment.unfulfilled || 0) + (k.fulfillment.processing || 0)) || 0
+        );
         const pendTradeCnt = Number(sc.pending_trade || 0);
         const pendRevCnt = Number(sc.reviews_pending || 0);
         const failedNotifCnt = Number(sc.notifications_failed || 0);
@@ -468,8 +470,14 @@
                 { label: `${pendRevCnt} product review(s) awaiting moderation`, href: '/admin/reviews/pending.php' },
                 { label: `${failedNotifCnt} failed notification delivery log(s)`, href: '/admin/notifications/' },
             ];
-            const html = '<div style="display:flex;flex-direction:column;gap:10px;">' +
-                items.map((it) => `<a href="${it.href}" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:8px;border:1px solid #EAE5D9;background:#FAF8F4;color:#111827;text-decoration:none;font-weight:600;font-size:0.86rem;"><span>${escapeText(it.label)}</span><span style="color:#8A681F;font-weight:800;">Open &rarr;</span></a>`).join('') +
+            const html =
+                '<div style="display:flex;flex-direction:column;gap:10px;">' +
+                items
+                    .map(
+                        (it) =>
+                            `<a href="${it.href}" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:8px;border:1px solid #EAE5D9;background:#FAF8F4;color:#111827;text-decoration:none;font-weight:600;font-size:0.86rem;"><span>${escapeText(it.label)}</span><span style="color:#8A681F;font-weight:800;">Open &rarr;</span></a>`
+                    )
+                    .join('') +
                 '</div>';
             if (typeof window.openUniversalModal === 'function') {
                 window.openUniversalModal('Live Admin Action Queue', html);
@@ -566,16 +574,25 @@
         setEl('admProdTabTotalKpi', `${Number(k.total_products || prods.length).toLocaleString('en-IN')} Products`);
         setEl('admProdTabStockKpi', `${Number(k.total_stock_qty || 0).toLocaleString('en-IN')} Units`);
         setEl('admProdTabValKpi', '₹' + valSum.toLocaleString('en-IN'));
-        setEl('admProdTabMarginKpi', `${Number(k.avg_margin_pct || 0) > 0 ? '+' + Number(k.avg_margin_pct).toFixed(1) + '% Margin' : '0% Margin'}`);
+        setEl(
+            'admProdTabMarginKpi',
+            `${Number(k.avg_margin_pct || 0) > 0 ? '+' + Number(k.avg_margin_pct).toFixed(1) + '% Margin' : '0% Margin'}`
+        );
         const catSel = document.getElementById('admProdCatFilter');
         if (catSel && Array.isArray(dash.categories_list) && dash.categories_list.length > 0) {
-            catSel.innerHTML = '<option value="all">All Categories</option>' +
-                dash.categories_list.map((c) => `<option value="${escapeText(c.name)}">${escapeText(c.name)}</option>`).join('');
+            catSel.innerHTML =
+                '<option value="all">All Categories</option>' +
+                dash.categories_list
+                    .map((c) => `<option value="${escapeText(c.name)}">${escapeText(c.name)}</option>`)
+                    .join('');
         }
         const brandSel = document.getElementById('admProdBrandFilter');
         if (brandSel && Array.isArray(dash.brands_list)) {
-            brandSel.innerHTML = '<option value="all">All Brands</option>' +
-                dash.brands_list.map((b) => `<option value="${escapeText(b.name)}">${escapeText(b.name)}</option>`).join('');
+            brandSel.innerHTML =
+                '<option value="all">All Brands</option>' +
+                dash.brands_list
+                    .map((b) => `<option value="${escapeText(b.name)}">${escapeText(b.name)}</option>`)
+                    .join('');
         }
 
         // Tab: WhatsApp CRM audience & lead badge
@@ -592,15 +609,23 @@
         // Tab: Reports & GST
         setEl('admRepTaxableVal', '₹' + Number(k.net_revenue || 0).toLocaleString('en-IN'));
         setEl('admRepGstVal', '₹' + Number(k.gst_collected || 0).toLocaleString('en-IN'));
-        setEl('admRepCgstSgst', `CGST: ₹${Number((k.gst_collected || 0) / 2).toLocaleString('en-IN')} | SGST: ₹${Number((k.gst_collected || 0) / 2).toLocaleString('en-IN')}`);
+        setEl(
+            'admRepCgstSgst',
+            `CGST: ₹${Number((k.gst_collected || 0) / 2).toLocaleString('en-IN')} | SGST: ₹${Number((k.gst_collected || 0) / 2).toLocaleString('en-IN')}`
+        );
         setEl('admRepDiscountVal', '₹' + Number(k.discount_given || 0).toLocaleString('en-IN'));
         const hsnRows = Array.isArray(dash.hsn_breakdown) ? dash.hsn_breakdown : [];
-        setHtml('admReportsHsnBody', hsnRows.length > 0
-            ? hsnRows.map((h) => {
-                const txv = Number(h.taxable_value || 0);
-                return `<tr><td><code>${escapeText(h.hsn_code || '5007')}</code></td><td>${Number(h.line_count || 0)} order item(s)</td><td>5%</td><td>${Number(h.qty || 0).toLocaleString('en-IN')} pcs</td><td>₹${txv.toLocaleString('en-IN')}</td><td><strong>₹${Math.round(txv * 0.05).toLocaleString('en-IN')}</strong></td></tr>`;
-            }).join('')
-            : '<tr><td colspan="6" style="text-align:center; padding:28px 16px; color:#64748B;">No itemized HSN tax entries recorded yet.</td></tr>');
+        setHtml(
+            'admReportsHsnBody',
+            hsnRows.length > 0
+                ? hsnRows
+                      .map((h) => {
+                          const txv = Number(h.taxable_value || 0);
+                          return `<tr><td><code>${escapeText(h.hsn_code || '5007')}</code></td><td>${Number(h.line_count || 0)} order item(s)</td><td>5%</td><td>${Number(h.qty || 0).toLocaleString('en-IN')} pcs</td><td>₹${txv.toLocaleString('en-IN')}</td><td><strong>₹${Math.round(txv * 0.05).toLocaleString('en-IN')}</strong></td></tr>`;
+                      })
+                      .join('')
+                : '<tr><td colspan="6" style="text-align:center; padding:28px 16px; color:#64748B;">No itemized HSN tax entries recorded yet.</td></tr>'
+        );
 
         // Tab: Pricing
         const coupons = Array.isArray(dash.coupons_list) ? dash.coupons_list : [];
@@ -612,7 +637,10 @@
         // Tab: Reviews
         const revCnts = dash.review_counts || {};
         const revs = Array.isArray(dash.reviews_list) ? dash.reviews_list : [];
-        setHtml('admRevTabRatingBadge', `<svg width="11" height="11" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><span>${Number(revCnts.avg || 0).toFixed(1)} Rating</span>`);
+        setHtml(
+            'admRevTabRatingBadge',
+            `<svg width="11" height="11" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><span>${Number(revCnts.avg || 0).toFixed(1)} Rating</span>`
+        );
         setEl('admRevTabPendingLink', `Pending Moderation (${Number(revCnts.pending || 0)})`);
         const setSpan = (id, txt) => {
             const el = document.querySelector(`#${id} span`);
@@ -623,61 +651,101 @@
         setSpan('admRevSubApproved', `Approved (${Number(revCnts.approved || 0)})`);
         setSpan('admRevSubRejected', `Rejected (${Number(revCnts.rejected || 0)})`);
         if (document.getElementById('admReviewsTabBody')) {
-            setHtml('admReviewsTabBody', revs.length > 0
-                ? revs.map((rv) => {
-                    const st = String(rv.status || 'approved').toLowerCase();
-                    const cls = st === 'approved' ? 'success' : st === 'pending' ? 'warning' : 'danger';
-                    return `<tr><td><strong>${escapeText(rv.customer_name || 'Buyer')}</strong><br><small style="color:#7A7266;">${rv.verified_buyer ? 'Verified Buyer' : 'Customer Review'}</small></td><td><strong>${escapeText(rv.product_title || 'Product #' + rv.product_id)}</strong><br><small style="color:#8A681F;">SKU: ${escapeText(rv.product_sku || '-')}</small></td><td><span style="color:#B8860B; font-weight:800;">★ ${Number(rv.rating || 5).toFixed(1)}</span></td><td>"${escapeText(rv.review_text || '')}"</td><td>${escapeText(String(rv.created_at || '').slice(0, 16) || 'Recent')}</td><td><span class="adm-badge ${cls}">${escapeText(st.charAt(0).toUpperCase() + st.slice(1))}</span></td><td><div class="adm-action-btn-group"><button type="button" class="adm-action-btn dt-btn dt-btn-pale" title="Approve Review" onclick="window.moderateTabReview(${Number(rv.id)}, 'approved', this)">✓</button><a href="/admin/reviews/view.php?id=${Number(rv.id)}" class="adm-action-btn dt-btn dt-btn-pale" style="text-decoration:none;" title="View">View</a></div></td></tr>`;
-                }).join('')
-                : '<tr><td colspan="7" style="text-align:center; padding:32px; color:#64748B;">No customer reviews submitted yet.</td></tr>');
+            setHtml(
+                'admReviewsTabBody',
+                revs.length > 0
+                    ? revs
+                          .map((rv) => {
+                              const st = String(rv.status || 'approved').toLowerCase();
+                              const cls = st === 'approved' ? 'success' : st === 'pending' ? 'warning' : 'danger';
+                              return `<tr><td><strong>${escapeText(rv.customer_name || 'Buyer')}</strong><br><small style="color:#7A7266;">${rv.verified_buyer ? 'Verified Buyer' : 'Customer Review'}</small></td><td><strong>${escapeText(rv.product_title || 'Product #' + rv.product_id)}</strong><br><small style="color:#8A681F;">SKU: ${escapeText(rv.product_sku || '-')}</small></td><td><span style="color:#B8860B; font-weight:800;">★ ${Number(rv.rating || 5).toFixed(1)}</span></td><td>"${escapeText(rv.review_text || '')}"</td><td>${escapeText(String(rv.created_at || '').slice(0, 16) || 'Recent')}</td><td><span class="adm-badge ${cls}">${escapeText(st.charAt(0).toUpperCase() + st.slice(1))}</span></td><td><div class="adm-action-btn-group"><button type="button" class="adm-action-btn dt-btn dt-btn-pale" title="Approve Review" onclick="window.moderateTabReview(${Number(rv.id)}, 'approved', this)">✓</button><a href="/admin/reviews/view.php?id=${Number(rv.id)}" class="adm-action-btn dt-btn dt-btn-pale" style="text-decoration:none;" title="View">View</a></div></td></tr>`;
+                          })
+                          .join('')
+                    : '<tr><td colspan="7" style="text-align:center; padding:32px; color:#64748B;">No customer reviews submitted yet.</td></tr>'
+            );
         }
 
         // Tab: Shipping
         const ships = Array.isArray(dash.shipping_orders) ? dash.shipping_orders : [];
         setEl('admShippingTabCount', `${ships.length} Shipments`);
         if (document.getElementById('admShippingTabBody')) {
-            setHtml('admShippingTabBody', ships.length > 0
-                ? ships.map((s) => {
-                    const ord = String(s.order_number || ('ORD-' + s.id));
-                    const st = String(s.fulfillment_status || s.order_status || 'processing');
-                    return `<tr><td><code>${escapeText(s.tracking_number || s.awb_number || 'Pending AWB')}</code></td><td><strong><a href="/admin/orders/view.php?id=${encodeURIComponent(ord)}" style="color:#8A681F;text-decoration:none;">${escapeText(ord)}</a></strong></td><td>${escapeText(s.courier_name || s.courier_partner || 'Unassigned')}</td><td>${escapeText(([s.city, s.state].filter(Boolean).join(', ')) || '—')}</td><td>${escapeText(String(s.channel || 'Retail').toUpperCase())}</td><td><span class="adm-badge ${st === 'delivered' ? 'success' : 'info'}">${escapeText(st)}</span></td><td><button type="button" class="adm-btn-secondary adm-btn-sm dt-btn dt-btn-pale" onclick="window.sendOrderWhatsApp('${escapeText(ord)}')">WhatsApp Track</button></td></tr>`;
-                }).join('')
-                : '<tr><td colspan="7" style="text-align:center; padding:32px 16px; color:#64748B;">No active shipments or manifests yet.</td></tr>');
+            setHtml(
+                'admShippingTabBody',
+                ships.length > 0
+                    ? ships
+                          .map((s) => {
+                              const ord = String(s.order_number || 'ORD-' + s.id);
+                              const st = String(s.fulfillment_status || s.order_status || 'processing');
+                              return `<tr><td><code>${escapeText(s.tracking_number || s.awb_number || 'Pending AWB')}</code></td><td><strong><a href="/admin/orders/view.php?id=${encodeURIComponent(ord)}" style="color:#8A681F;text-decoration:none;">${escapeText(ord)}</a></strong></td><td>${escapeText(s.courier_name || s.courier_partner || 'Unassigned')}</td><td>${escapeText([s.city, s.state].filter(Boolean).join(', ') || '—')}</td><td>${escapeText(String(s.channel || 'Retail').toUpperCase())}</td><td><span class="adm-badge ${st === 'delivered' ? 'success' : 'info'}">${escapeText(st)}</span></td><td><button type="button" class="adm-btn-secondary adm-btn-sm dt-btn dt-btn-pale" onclick="window.sendOrderWhatsApp('${escapeText(ord)}')">WhatsApp Track</button></td></tr>`;
+                          })
+                          .join('')
+                    : '<tr><td colspan="7" style="text-align:center; padding:32px 16px; color:#64748B;">No active shipments or manifests yet.</td></tr>'
+            );
         }
 
         // Tab: Marketing
         if (document.getElementById('admMarketingTabBody')) {
-            setHtml('admMarketingTabBody', coupons.length > 0
-                ? coupons.map((c) => {
-                    const val = String(c.discount_type || 'percentage') === 'percentage' ? `${Number(c.discount_value || 0)}% Off` : `Flat ₹${Number(c.discount_value || 0)} Off`;
-                    const st = String(c.status || 'active').toLowerCase();
-                    return `<tr><td><code style="font-weight:800; color:#8A681F; font-size:0.9rem;">${escapeText(c.code)}</code></td><td>${escapeText(val)}</td><td>₹${Number(c.min_order_value || 0).toLocaleString('en-IN')}</td><td>${escapeText(String(c.channel || 'all').toUpperCase())}</td><td>${Number(c.used_count || 0)} uses</td><td><span class="adm-badge ${st === 'active' ? 'success' : 'warning'}">${escapeText(st)}</span></td></tr>`;
-                }).join('')
-                : '<tr><td colspan="6" style="text-align:center; padding:28px 16px; color:#64748B;">No promotional coupons created yet.</td></tr>');
+            setHtml(
+                'admMarketingTabBody',
+                coupons.length > 0
+                    ? coupons
+                          .map((c) => {
+                              const val =
+                                  String(c.discount_type || 'percentage') === 'percentage'
+                                      ? `${Number(c.discount_value || 0)}% Off`
+                                      : `Flat ₹${Number(c.discount_value || 0)} Off`;
+                              const st = String(c.status || 'active').toLowerCase();
+                              return `<tr><td><code style="font-weight:800; color:#8A681F; font-size:0.9rem;">${escapeText(c.code)}</code></td><td>${escapeText(val)}</td><td>₹${Number(c.min_order_value || 0).toLocaleString('en-IN')}</td><td>${escapeText(String(c.channel || 'all').toUpperCase())}</td><td>${Number(c.used_count || 0)} uses</td><td><span class="adm-badge ${st === 'active' ? 'success' : 'warning'}">${escapeText(st)}</span></td></tr>`;
+                          })
+                          .join('')
+                    : '<tr><td colspan="6" style="text-align:center; padding:28px 16px; color:#64748B;">No promotional coupons created yet.</td></tr>'
+            );
         }
 
         // Tab: Media
         const mediaFiles = Number(sc.media_files || 0);
         setEl('admMediaTabBadge', mediaFiles > 0 ? `${mediaFiles} Vault Files` : `${prods.length} Catalog Assets`);
         if (document.getElementById('admMediaTabGrid') && prods.length > 0) {
-            setHtml('admMediaTabGrid', prods.slice(0, 8).map((p) => `<div class="adm-card" style="padding:8px; text-align:center;"><img src="${escapeText(p.image || '/assets/images/product1.png')}" onerror="this.src='/assets/images/product1.png';" style="width:100%; height:110px; object-fit:cover; border-radius:6px;" alt="${escapeText(p.name)}"><div style="font-size:0.7rem; font-weight:700; margin-top:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeText(p.sku || p.name)}</div></div>`).join(''));
+            setHtml(
+                'admMediaTabGrid',
+                prods
+                    .slice(0, 8)
+                    .map(
+                        (p) =>
+                            `<div class="adm-card" style="padding:8px; text-align:center;"><img src="${escapeText(p.image || '/assets/images/product1.png')}" onerror="this.src='/assets/images/product1.png';" style="width:100%; height:110px; object-fit:cover; border-radius:6px;" alt="${escapeText(p.name)}"><div style="font-size:0.7rem; font-weight:700; margin-top:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeText(p.sku || p.name)}</div></div>`
+                    )
+                    .join('')
+            );
         }
 
         // Tab: Notifications
         const notifs = Array.isArray(dash.notifications_list) ? dash.notifications_list : [];
         if (document.getElementById('admNotifTabBody')) {
-            setHtml('admNotifTabBody', notifs.length > 0
-                ? notifs.map((nt) => `<tr><td><strong>${escapeText(nt.title || nt.template_key || 'Template')}</strong></td><td>${escapeText(String(nt.channel || 'email').toUpperCase())}</td><td>${escapeText(nt.subject || nt.template_key || '—')}</td><td><span class="adm-badge ${nt.is_active === 0 ? 'warning' : 'success'}">${nt.is_active === 0 ? 'Paused' : 'Active'}</span></td><td><a href="/admin/notifications/templates.php" class="adm-btn-secondary adm-btn-sm dt-btn dt-btn-pale" style="text-decoration:none;">Configure</a></td></tr>`).join('')
-                : '<tr><td colspan="5" style="text-align:center; padding:28px 16px; color:#64748B;">No notification templates saved yet.</td></tr>');
+            setHtml(
+                'admNotifTabBody',
+                notifs.length > 0
+                    ? notifs
+                          .map(
+                              (nt) =>
+                                  `<tr><td><strong>${escapeText(nt.title || nt.template_key || 'Template')}</strong></td><td>${escapeText(String(nt.channel || 'email').toUpperCase())}</td><td>${escapeText(nt.subject || nt.template_key || '—')}</td><td><span class="adm-badge ${nt.is_active === 0 ? 'warning' : 'success'}">${nt.is_active === 0 ? 'Paused' : 'Active'}</span></td><td><a href="/admin/notifications/templates.php" class="adm-btn-secondary adm-btn-sm dt-btn dt-btn-pale" style="text-decoration:none;">Configure</a></td></tr>`
+                          )
+                          .join('')
+                    : '<tr><td colspan="5" style="text-align:center; padding:28px 16px; color:#64748B;">No notification templates saved yet.</td></tr>'
+            );
         }
 
         // Tab: Users
         const usersList = Array.isArray(dash.users_list) ? dash.users_list : [];
         if (document.getElementById('admUsersTabBody') && usersList.length > 0) {
-            setHtml('admUsersTabBody', usersList.map((u) => {
-                const st = String(u.status || 'active').toLowerCase();
-                return `<tr><td><strong>${escapeText(u.name || 'Admin')}</strong></td><td>${escapeText(u.email || '')}</td><td><span class="adm-badge gold">${escapeText(String(u.role || 'admin').replace(/_/g, ' '))}</span></td><td>${escapeText(String(u.last_login || 'Active'))}</td><td><span class="adm-badge ${st === 'active' ? 'success' : 'warning'}">${escapeText(st)}</span></td></tr>`;
-            }).join(''));
+            setHtml(
+                'admUsersTabBody',
+                usersList
+                    .map((u) => {
+                        const st = String(u.status || 'active').toLowerCase();
+                        return `<tr><td><strong>${escapeText(u.name || 'Admin')}</strong></td><td>${escapeText(u.email || '')}</td><td><span class="adm-badge gold">${escapeText(String(u.role || 'admin').replace(/_/g, ' '))}</span></td><td>${escapeText(String(u.last_login || 'Active'))}</td><td><span class="adm-badge ${st === 'active' ? 'success' : 'warning'}">${escapeText(st)}</span></td></tr>`;
+                    })
+                    .join('')
+            );
         }
     }
 
@@ -743,14 +811,16 @@
                     const filterStatus = p.includes('pending')
                         ? 'pending'
                         : p.includes('approved')
-                            ? 'approved'
-                            : p.includes('rejected')
-                                ? 'rejected'
-                                : p.includes('flagged')
-                                    ? 'flagged'
-                                    : 'all';
+                          ? 'approved'
+                          : p.includes('rejected')
+                            ? 'rejected'
+                            : p.includes('flagged')
+                              ? 'flagged'
+                              : 'all';
                     const rows =
-                        filterStatus === 'all' ? allRevs : allRevs.filter((r) => String(r.status || '') === filterStatus);
+                        filterStatus === 'all'
+                            ? allRevs
+                            : allRevs.filter((r) => String(r.status || '') === filterStatus);
                     if (tbody) {
                         if (rows.length === 0) {
                             tbody.innerHTML =
@@ -766,10 +836,10 @@
                                         st === 'approved'
                                             ? 'Approved & Live'
                                             : st === 'rejected'
-                                                ? 'Rejected / Hidden'
-                                                : st === 'flagged'
-                                                    ? 'Flagged / Support'
-                                                    : 'Pending Moderation';
+                                              ? 'Rejected / Hidden'
+                                              : st === 'flagged'
+                                                ? 'Flagged / Support'
+                                                : 'Pending Moderation';
                                     const rating = Math.min(5, Math.max(1, Number(rev.rating || 5)));
                                     let stars = '';
                                     for (let si = 1; si <= 5; si++) {

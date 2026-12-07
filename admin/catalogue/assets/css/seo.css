@@ -44,6 +44,12 @@
     display: flex;
     justify-content: space-between;
 }
-.dt-char-meter.ok { color: #15803D; }
-.dt-char-meter.warn { color: #B45309; }
-.dt-char-meter.over { color: #DC2626; }
+.dt-char-meter.ok {
+    color: #15803d;
+}
+.dt-char-meter.warn {
+    color: #b45309;
+}
+.dt-char-meter.over {
+    color: #dc2626;
+}

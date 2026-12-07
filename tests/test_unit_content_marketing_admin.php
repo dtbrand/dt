@@ -10,9 +10,7 @@ require_once __DIR__ . '/../src/Database.php';
 require_once __DIR__ . '/../src/ContentManager.php';
 require_once __DIR__ . '/../src/ProductCatalog.php';
 
-use DTBrand\Database;
 use DTBrand\ContentManager;
-use DTBrand\ProductCatalog;
 
 $totalTests = 0;
 $passedTests = 0;

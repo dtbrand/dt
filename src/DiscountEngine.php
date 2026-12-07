@@ -197,7 +197,7 @@ class DiscountEngine
                     $phoneQuery = substr($phoneQuery, -10);
                 }
                 $userUsageSql = "SELECT COUNT(*) FROM coupon_usages WHERE coupon_code = ? AND (
-                    (customer_id IS NOT NULL AND customer_id = ?) OR 
+                    (customer_id IS NOT NULL AND customer_id = ?) OR
                     (customer_phone IS NOT NULL AND customer_phone LIKE ?)
                 )";
                 $userStmt = $pdo->prepare($userUsageSql);
@@ -284,7 +284,7 @@ class DiscountEngine
             $couponId = (int)$stmt->fetchColumn();
 
             // 2. Increment used_count & times_used
-            $updateSql = "UPDATE coupons SET 
+            $updateSql = "UPDATE coupons SET
                 used_count = COALESCE(used_count, 0) + 1,
                 times_used = COALESCE(times_used, 0) + 1
                 WHERE code = ?";
@@ -292,7 +292,7 @@ class DiscountEngine
 
             // 3. Record in coupon_usages
             try {
-                $insSql = "INSERT INTO coupon_usages 
+                $insSql = "INSERT INTO coupon_usages
                     (coupon_id, coupon_code, order_id, order_number, customer_id, customer_phone, customer_name, order_subtotal, discount_amount, channel)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
                 $pdo->prepare($insSql)->execute([
@@ -360,7 +360,7 @@ class DiscountEngine
         try {
             $stmt = $pdo->query("SELECT * FROM coupons WHERE status = 'active' ORDER BY id DESC");
             $allActive = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
-            
+
             $now = time();
             $filtered = [];
             foreach ($allActive as $c) {

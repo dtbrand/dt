@@ -9,7 +9,6 @@ require_once __DIR__ . '/../../src/CustomerManager.php';
 require_once __DIR__ . '/../../src/Database.php';
 
 use DTBrand\CustomerManager;
-use DTBrand\Database;
 
 $allCustomers = CustomerManager::getAll();
 $wholesalers = CustomerManager::getByType('wholesale');
@@ -107,7 +106,7 @@ $current_subnav = "chat";
                         <span class="adm-kpi-delta up" style="color:#15803D; font-size:11px; font-weight:700;">1-Click Connect Ready</span>
                     </div>
                 </div>
-                
+
                 <div class="adm-kpi-card" style="background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:14px;">
                     <div class="adm-kpi-top" style="display:flex; justify-content:space-between; align-items:center;">
                         <span class="adm-kpi-label" style="font-size:11px; font-weight:700; color:#64748B;">B2B Wholesalers</span>
@@ -120,7 +119,7 @@ $current_subnav = "chat";
                         <span class="adm-kpi-delta up" style="color:#15803D; font-size:11px; font-weight:700;">VIP Depot Accounts</span>
                     </div>
                 </div>
-                
+
                 <div class="adm-kpi-card" style="background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:14px;">
                     <div class="adm-kpi-top" style="display:flex; justify-content:space-between; align-items:center;">
                         <span class="adm-kpi-label" style="font-size:11px; font-weight:700; color:#64748B;">Authorized Resellers</span>
@@ -133,7 +132,7 @@ $current_subnav = "chat";
                         <span class="adm-kpi-delta up" style="color:#1D4ED8; font-size:11px; font-weight:700;">Active Catalogs</span>
                     </div>
                 </div>
-                
+
                 <div class="adm-kpi-card" style="background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:14px;">
                     <div class="adm-kpi-top" style="display:flex; justify-content:space-between; align-items:center;">
                         <span class="adm-kpi-label" style="font-size:11px; font-weight:700; color:#64748B;">API Delivery Gateway</span>
@@ -150,7 +149,7 @@ $current_subnav = "chat";
 
             <!-- Two Column Main Grid -->
             <div class="wa-grid-split" style="display:grid; grid-template-columns:1.15fr 1fr; gap:16px;">
-                
+
                 <!-- Left: Live CRM Contact Stream -->
                 <div class="adm-card" style="background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:16px; margin-bottom:0;">
                     <div class="adm-card-head" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid #F1F5F9;">
@@ -161,7 +160,7 @@ $current_subnav = "chat";
                         <a href="/admin/whatsapp/leads.php" class="adm-badge green" style="background:#DCFCE7; color:#15803D; padding:3px 8px; border-radius:12px; font-size:11px; font-weight:700; text-decoration:none;">View All Leads &rarr;</a>
                     </div>
                     <div class="adm-wa-lead-list" style="display:flex; flex-direction:column; gap:8px; max-height:480px; overflow-y:auto; padding-right:4px;">
-                        <?php foreach (array_slice($allCustomers, 0, 10) as $c): 
+                        <?php foreach (array_slice($allCustomers, 0, 10) as $c):
                             $cName = $c['name'] ?? 'Trade Partner';
                             $cPhone = preg_replace('/[^0-9]/', '', (string)($c['phone'] ?? '917046363528'));
                             if (strlen($cPhone) === 10) $cPhone = '91' . $cPhone;

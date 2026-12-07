@@ -5,7 +5,7 @@ use PHPUnit\Framework\TestCase;
 use DTBrand\PricingCalculator;
 
 class PricingTest extends TestCase {
-    
+
     public function testCalculateWholesalePrice(): void {
         $mrp = 2500.0;
         $discount = 20.0;

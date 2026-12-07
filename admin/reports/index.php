@@ -47,7 +47,7 @@ $rupeeSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke=
     <div class="adm-main">
         <?php include_once __DIR__ . '/../includes/adminheader.php'; ?>
         <main class="adm-content">
-            
+
             <!-- Page Header -->
             <div class="adm-page-head">
                 <div class="adm-page-title-group">
@@ -162,7 +162,7 @@ $rupeeSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke=
                 </div>
                 <div style="padding:20px;">
                     <div class="dt-report-cards-grid">
-                        
+
                         <!-- 1. Sales & Channel -->
                         <a href="/admin/reports/sales.php" class="dt-report-nav-card">
                             <div class="dt-report-nav-top">

@@ -9,19 +9,19 @@ Targets Hostinger Business hosting and ships with a one-shot installer.
 
 ## At a glance
 
-| Concern              | Where it lives                                                |
-|----------------------|---------------------------------------------------------------|
-| Entry / routing      | `/index.php`, `/.htaccess` (canonical + 301 legacy routes)    |
-| Storefront           | `/index.php`, `/shop.php`, `/product.php`, `/wholesale.php`, `/reseller.php`, `/retailer.php` |
-| Account & cart       | `/account.php`, `/cart.php`, `/wishlist.php`, `/checkout.php` |
-| Admin console        | `/admin/` (all writes guarded by `admin/includes/adminguard.php`) |
-| REST API             | `/api/*.php` (admin writes guarded by `api/_guard.php`)       |
-| Domain logic         | `/src/` (`ProductCatalog`, `OrderManager`, `CustomerManager`, `Auth`, `PricingCalculator`, `DiscountEngine`, `Database`) |
-| Configuration        | `/config/*.php` + `/.env`                                     |
-| Schema               | `/database/migrations/*.sql` (applied by `install.php`)       |
-| Webhooks             | `/api/webhooks/{razorpay,delhivery,bluedart,tci,whatsapp}.php`|
-| Static assets        | `/assets/{css,js,images}`                                     |
-| Health checks        | `/api/db_health.php`, `/health.php`                            |
+| Concern         | Where it lives                                                                                                           |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Entry / routing | `/index.php`, `/.htaccess` (canonical + 301 legacy routes)                                                               |
+| Storefront      | `/index.php`, `/shop.php`, `/product.php`, `/wholesale.php`, `/reseller.php`, `/retailer.php`                            |
+| Account & cart  | `/account.php`, `/cart.php`, `/wishlist.php`, `/checkout.php`                                                            |
+| Admin console   | `/admin/` (all writes guarded by `admin/includes/adminguard.php`)                                                        |
+| REST API        | `/api/*.php` (admin writes guarded by `api/_guard.php`)                                                                  |
+| Domain logic    | `/src/` (`ProductCatalog`, `OrderManager`, `CustomerManager`, `Auth`, `PricingCalculator`, `DiscountEngine`, `Database`) |
+| Configuration   | `/config/*.php` + `/.env`                                                                                                |
+| Schema          | `/database/migrations/*.sql` (applied by `install.php`)                                                                  |
+| Webhooks        | `/api/webhooks/{razorpay,delhivery,bluedart,tci,whatsapp}.php`                                                           |
+| Static assets   | `/assets/{css,js,images}`                                                                                                |
+| Health checks   | `/api/db_health.php`, `/health.php`                                                                                      |
 
 There is **no second tree**, **no Shared/** mirror, and **no `DT Brand/` or
 `DT Brand New/`** left over. Every byte on disk serves a real HTTP route.

@@ -22,7 +22,7 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title><?php echo htmlspecialchars($page_title); ?></title>
-    
+
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#8A681F">
 
@@ -30,7 +30,7 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-    
+
     <!-- Master Brand Theme CSS -->
     <link rel="stylesheet" href="/assets/css/home.css?v=<?php echo @filemtime(__DIR__ . '/assets/css/home.css') ?: '3.2.1'; ?>">
 
@@ -246,7 +246,7 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
             border-radius: 18px;
             padding: clamp(18px, 3.2vw, 24px);
             margin-bottom: 20px;
-            box-shadow: 
+            box-shadow:
                 0 2px 0 rgba(255, 255, 255, 0.95) inset,
                 0 -2px 0 #B8860B inset,
                 0 8px 24px rgba(138, 104, 31, 0.16),
@@ -257,7 +257,7 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
         }
         .ac-3d-welcome-card:hover {
             transform: perspective(700px) rotateX(0deg) rotateY(0deg) translateY(-3px);
-            box-shadow: 
+            box-shadow:
                 0 2px 0 rgba(255, 255, 255, 0.95) inset,
                 0 -2px 0 #D4AF37 inset,
                 0 14px 32px rgba(138, 104, 31, 0.26),
@@ -313,7 +313,7 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
             line-height: 1.1;
             margin: 0 0 4px 0;
             display: block;
-            text-shadow: 
+            text-shadow:
                 1px 1px 0px #FFFFFF,
                 2px 2px 0px rgba(212, 175, 55, 0.45);
         }
@@ -329,9 +329,9 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
             color: #181512;
             text-transform: uppercase;
             display: block;
-            
+
             /* Ultra-Crisp 3D Bevel & Extrusion */
-            text-shadow: 
+            text-shadow:
                 1px 1px 0px #FFFFFF,
                 2px 2px 0px #E6CA65,
                 3px 3px 0px #D4AF37,
@@ -2119,7 +2119,7 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
             color: #181512 !important;
             text-transform: uppercase !important;
             display: block !important;
-            text-shadow: 
+            text-shadow:
                 1px 1px 0px #FFFFFF,
                 2px 2px 0px #E6CA65,
                 3px 3px 0px #D4AF37,
@@ -2178,7 +2178,7 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
     <div class="page-wrapper">
         <!-- ════════════ MAIN CONTENT CANVAS ════════════ -->
         <main class="ac-main-canvas">
-            
+
             <!-- Breadcrumb & Return Bar -->
             <div class="ac-breadcrumb-bar">
                 <div class="ac-breadcrumb-list">
@@ -2194,7 +2194,7 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
 
             <!-- ════════════ VIEW 1: AUTHENTICATION FOR GUESTS ════════════ -->
             <div id="authCardWrap" class="ac-auth-split-grid">
-                
+
                 <!-- Left Designer E-Commerce Showcase -->
                 <div class="ac-hero-showcase">
                     <div>
@@ -2425,7 +2425,7 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
 
                         <!-- 2B. CREATE ACCOUNT REGISTRATION FORM -->
                         <form id="registerForm" class="ac-form-pane" onsubmit="event.preventDefault(); handleRegisterSubmit();">
-                            
+
                             <!-- Flow Indicator Header -->
                             <div class="ac-flow-indicator" id="regFlowIndicator">
                                 <div class="ac-flow-info">
@@ -2529,7 +2529,7 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
                                 </label>
                                 <input type="hidden" id="regRole" name="role" value="Retailer">
                                 <div class="ac-role-grid">
-                                    
+
                                     <!-- 1. Retailer Card -->
                                     <div class="ac-role-card active" data-role="Retailer" onclick="selectRole('Retailer')">
                                         <div class="ac-role-check">
@@ -2756,7 +2756,7 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
 
             <!-- ════════════ VIEW 2: LOGGED-IN CUSTOMER DASHBOARD ════════════ -->
             <div id="dashboardWrap" class="ac-dashboard-wrap">
-                
+
                 <!-- Hero Profile Banner -->
                 <div class="ac-profile-card">
                     <div class="ac-profile-left">
@@ -2783,7 +2783,7 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
 
                 <!-- 2-Column Dashboard Grid -->
                 <div class="ac-dash-grid">
-                    
+
                     <!-- Left: Dynamic Live Orders -->
                     <div class="ac-card-panel">
                         <div class="ac-card-header">
@@ -2806,7 +2806,7 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
 
                     <!-- Right: Quick Stat Tiles & Concierge -->
                     <div style="display:flex; flex-direction:column; gap:20px;">
-                        
+
                         <div class="ac-stat-grid">
                             <a href="/cart.php" class="ac-stat-card" onclick="if(typeof window.openCartDrawer==='function'){window.openCartDrawer();return false;}">
                                 <div class="ac-stat-num" id="dashCartCount">0</div>
@@ -3000,12 +3000,12 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
             {
                 code: 'in', name: 'India', flagImg: 'https://flagcdn.com/w40/in.png', dial: '+91', digits: 10,
                 states: [
-                    'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 
-                    'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 
-                    'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 
-                    'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab', 
-                    'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 
-                    'Uttar Pradesh', 'Uttarakhand', 'West Bengal', 'Delhi (NCT)', 
+                    'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh',
+                    'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand',
+                    'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur',
+                    'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab',
+                    'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura',
+                    'Uttar Pradesh', 'Uttarakhand', 'West Bengal', 'Delhi (NCT)',
                     'Jammu & Kashmir', 'Ladakh', 'Chandigarh', 'Puducherry', 'Dadra and Nagar Haveli and Daman and Diu'
                 ]
             },
@@ -3063,7 +3063,7 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
             if (!box) return;
             var isActive = box.classList.contains('active');
             document.querySelectorAll('.ac-custom-select').forEach(function(el){ el.classList.remove('active'); });
-            
+
             if (!isActive) {
                 box.classList.add('active');
                 if (boxId === 'countrySelectBox') {
@@ -3141,7 +3141,7 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
         window.selectCountry = function(code) {
             var c = ALL_WORLD_COUNTRIES.find(function(item) { return item.code === code; }) || ALL_WORLD_COUNTRIES[0];
             selectedCountry = c;
-            
+
             var dFlag = document.getElementById('displayCountryFlag');
             var dText = document.getElementById('displayCountryText');
             var wFlag = document.getElementById('waFlagImg');
@@ -3153,7 +3153,7 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
             if (wFlag) wFlag.src = c.flagImg;
             if (wDial) wDial.textContent = c.dial;
             if (dHint) dHint.textContent = c.digits + '-digit number';
-            
+
             var phoneInput = document.getElementById('regPhone');
             if (phoneInput) {
                 phoneInput.placeholder = (c.code === 'in') ? 'e.g. 70463*****' : ('e.g. ' + c.digits + '-digit number');
@@ -3188,8 +3188,8 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
                 return;
             }
             var filtered = ALL_WORLD_COUNTRIES.filter(function(c) {
-                return c.name.toLowerCase().includes(q) || 
-                       c.dial.includes(q) || 
+                return c.name.toLowerCase().includes(q) ||
+                       c.dial.includes(q) ||
                        c.code.toLowerCase().includes(q);
             });
             renderCountryDropdown(filtered);

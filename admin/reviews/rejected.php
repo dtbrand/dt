@@ -14,7 +14,6 @@ if (is_file($__dtg)) require_once $__dtg;
 require_once __DIR__ . '/../../src/Database.php';
 require_once __DIR__ . '/../../src/ReviewManager.php';
 
-use DTBrand\Database;
 use DTBrand\ReviewManager;
 
 $page_title = "Rejected & Flagged Customer Feedback";

@@ -9,7 +9,6 @@ require_once __DIR__ . '/../../../src/ProductCatalog.php';
 require_once __DIR__ . '/../../../src/Database.php';
 
 use DTBrand\ProductCatalog;
-use DTBrand\Database;
 
 $allCats = ProductCatalog::getCategories();
 $totalCats = count($allCats);
@@ -23,7 +22,7 @@ foreach ($allProducts as $p) {
     $catalogVal += ($qty * $wp);
 }
 
-$valFormatted = $catalogVal >= 100000 
+$valFormatted = $catalogVal >= 100000
     ? '₹' . number_format($catalogVal / 100000, 2) . ' L'
     : '₹' . number_format($catalogVal);
 ?>

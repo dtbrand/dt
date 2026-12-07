@@ -17,7 +17,7 @@ $newArrivalCount = 0;
 foreach ($prods as $p) {
     $st = strtolower($p['status'] ?? 'in_stock');
     $qty = isset($p['stock_qty']) ? (int)$p['stock_qty'] : 0;
-    
+
     if ($st === 'in_stock' || $st === 'active' || $st === 'published') {
         $activeCount++;
     } elseif ($st === 'draft') {

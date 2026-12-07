@@ -15,7 +15,6 @@ require_once __DIR__ . '/../src/Auth.php';
 require_once __DIR__ . '/_guard.php';
 
 use DTBrand\ProductCatalog;
-use DTBrand\Database;
 use DTBrand\Auth;
 
 try {
@@ -192,7 +191,7 @@ try {
         if ($product) {
             // Apply role-based price filtering using centralized resolver
             $priceDisplay = ProductCatalog::getPriceDisplay($product, $userRole);
-            
+
             if (!$priceDisplay['is_purchasable']) {
                 http_response_code(403);
                 echo json_encode([
@@ -201,17 +200,17 @@ try {
                 ], JSON_PRETTY_PRINT);
                 exit;
             }
-            
+
             $product['price'] = $priceDisplay['effective_price'];
             $product['base_price'] = $priceDisplay['base_price'];
             $product['sale_price'] = $priceDisplay['sale_price'];
             $product['show_sale'] = $priceDisplay['show_sale'];
             $product['price_label'] = $priceDisplay['price_label'];
             $product['effective_price'] = $priceDisplay['effective_price'];
-            
+
             // Hide unauthorized prices according to Master Price Matrix
             $maskRolePrices($product, $userRole, $isAdmin);
-            
+
             $recommendations = ProductCatalog::getRecommendations($id, 4);
             echo json_encode([
                 'success' => true,
@@ -232,7 +231,7 @@ try {
         if ($product) {
             // Apply role-based price filtering using centralized resolver
             $priceDisplay = ProductCatalog::getPriceDisplay($product, $userRole);
-            
+
             if (!$priceDisplay['is_purchasable']) {
                 http_response_code(403);
                 echo json_encode([
@@ -241,17 +240,17 @@ try {
                 ], JSON_PRETTY_PRINT);
                 exit;
             }
-            
+
             $product['price'] = $priceDisplay['effective_price'];
             $product['base_price'] = $priceDisplay['base_price'];
             $product['sale_price'] = $priceDisplay['sale_price'];
             $product['show_sale'] = $priceDisplay['show_sale'];
             $product['price_label'] = $priceDisplay['price_label'];
             $product['effective_price'] = $priceDisplay['effective_price'];
-            
+
             // Hide unauthorized prices according to Master Price Matrix
             $maskRolePrices($product, $userRole, $isAdmin);
-            
+
             echo json_encode(['success' => true, 'product' => $product], JSON_PRETTY_PRINT);
             exit;
         } else {
@@ -296,7 +295,7 @@ try {
     // Apply role-based price filtering using centralized resolver
     $products = array_map(function($p) use ($userRole, $isAdmin, $maskRolePrices) {
         $priceDisplay = ProductCatalog::getPriceDisplay($p, $userRole);
-        
+
         $p['price'] = $priceDisplay['effective_price'];
         $p['base_price'] = $priceDisplay['base_price'];
         $p['sale_price'] = $priceDisplay['sale_price'];
@@ -304,9 +303,9 @@ try {
         $p['price_label'] = $priceDisplay['price_label'];
         $p['effective_price'] = $priceDisplay['effective_price'];
         $p['is_purchasable'] = $priceDisplay['is_purchasable'];
-        
+
         $maskRolePrices($p, $userRole, $isAdmin);
-        
+
         return $p;
     }, $products);
 

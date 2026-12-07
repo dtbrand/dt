@@ -19,62 +19,62 @@ guarded; reads that expose business data require admin too.
 
 ### Storefront reads & writes
 
-| Endpoint | Methods | Guard | Purpose |
-| --- | --- | --- | --- |
-| `api/products.php` | GET, POST, PUT, DELETE | Admin for writes | Product CRUD, listing, filtering |
-| `api/search.php` | GET | Public | Catalogue search |
-| `api/cart.php` | GET, POST | Customer/session | Cart validation, live stock check, coupon application |
-| `api/wishlist.php` | GET, POST | Customer/session | Wishlist toggle & listing |
-| `api/coupons.php` | GET, POST | Admin writes | Coupon CRUD + usage ledger |
-| `api/orders.php` | GET, POST | Session; **401 before DB** for details | Order creation (transactional), listing |
-| `api/auth.php` + `api/auth/` | POST | Rate-limited | register / login / logout / forgot / reset / OTP |
-| `api/payments.php` + `api/payments/` | POST | Session | Checkout orchestration, gateway session creation (UPI deep links, Razorpay, Cashfree, COD, WhatsApp Pay) |
-| `api/shipping.php` | GET, POST | Mixed | Zones, rates, pincode serviceability |
-| `api/reviews.php` | GET, POST | Moderated | Verified-buyer reviews |
-| `api/content.php` | GET | Public | CMS hydration (banners, sliders, collections) |
-| `api/settings.php` | GET, POST | Admin | Runtime settings |
-| `api/whatsapp.php` | POST | Public forms | Enquiry / order hand-off logging |
-| `api/pricing.php` | GET | Tiered | Tier-aware price matrix |
-| `api/wholesale.php`, `api/reseller.php`, `api/retailer.php` | GET, POST | Role-gated | Channel portals' data |
-| `api/customers.php` | GET, POST, PUT, DELETE | Admin | Customer CRM CRUD |
-| `api/customer_addresses.php`, `api/customer_notes.php` | GET, POST | Admin/owner | Address book, CRM notes |
-| `api/upload.php` | POST | Admin | Media uploads (extension + MIME validated) |
-| `api/download_product_media.php` | GET | Signed | Product media download |
+| Endpoint                                                    | Methods                | Guard                                  | Purpose                                                                                                  |
+| ----------------------------------------------------------- | ---------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `api/products.php`                                          | GET, POST, PUT, DELETE | Admin for writes                       | Product CRUD, listing, filtering                                                                         |
+| `api/search.php`                                            | GET                    | Public                                 | Catalogue search                                                                                         |
+| `api/cart.php`                                              | GET, POST              | Customer/session                       | Cart validation, live stock check, coupon application                                                    |
+| `api/wishlist.php`                                          | GET, POST              | Customer/session                       | Wishlist toggle & listing                                                                                |
+| `api/coupons.php`                                           | GET, POST              | Admin writes                           | Coupon CRUD + usage ledger                                                                               |
+| `api/orders.php`                                            | GET, POST              | Session; **401 before DB** for details | Order creation (transactional), listing                                                                  |
+| `api/auth.php` + `api/auth/`                                | POST                   | Rate-limited                           | register / login / logout / forgot / reset / OTP                                                         |
+| `api/payments.php` + `api/payments/`                        | POST                   | Session                                | Checkout orchestration, gateway session creation (UPI deep links, Razorpay, Cashfree, COD, WhatsApp Pay) |
+| `api/shipping.php`                                          | GET, POST              | Mixed                                  | Zones, rates, pincode serviceability                                                                     |
+| `api/reviews.php`                                           | GET, POST              | Moderated                              | Verified-buyer reviews                                                                                   |
+| `api/content.php`                                           | GET                    | Public                                 | CMS hydration (banners, sliders, collections)                                                            |
+| `api/settings.php`                                          | GET, POST              | Admin                                  | Runtime settings                                                                                         |
+| `api/whatsapp.php`                                          | POST                   | Public forms                           | Enquiry / order hand-off logging                                                                         |
+| `api/pricing.php`                                           | GET                    | Tiered                                 | Tier-aware price matrix                                                                                  |
+| `api/wholesale.php`, `api/reseller.php`, `api/retailer.php` | GET, POST              | Role-gated                             | Channel portals' data                                                                                    |
+| `api/customers.php`                                         | GET, POST, PUT, DELETE | Admin                                  | Customer CRM CRUD                                                                                        |
+| `api/customer_addresses.php`, `api/customer_notes.php`      | GET, POST              | Admin/owner                            | Address book, CRM notes                                                                                  |
+| `api/upload.php`                                            | POST                   | Admin                                  | Media uploads (extension + MIME validated)                                                               |
+| `api/download_product_media.php`                            | GET                    | Signed                                 | Product media download                                                                                   |
 
 ### Admin operations (all `dt_api_require_admin()`)
 
-| Endpoint | Purpose |
-| --- | --- |
-| `api/admin_security.php` | Roles, permissions, active sessions |
-| `api/audit.php` / `api/db_audit.php` | Audit trail query/export; DB audit ledger |
-| `api/reports.php` | Analytics + CSV export studio |
-| `api/notifications.php` | Multi-channel notification queue, DLQ retry |
-| `api/integrations.php` | Gateway credentials (masked), diagnostics |
-| `api/system.php` / `api/db_optimize.php` / `api/db_sync.php` | System ops, DB optimise/sync |
-| `api/developer.php` | Webhook queue, HMAC test tool, event replay |
-| `api/users.php` | Admin user management |
-| `api/attributes.php`, `api/brands.php`, `api/categories.php`, `api/variants.php` | Catalogue metadata CRUD |
-| `api/seed_demo_catalog.php` | Catalogue seeder (admin-only, installer path) |
+| Endpoint                                                                         | Purpose                                       |
+| -------------------------------------------------------------------------------- | --------------------------------------------- |
+| `api/admin_security.php`                                                         | Roles, permissions, active sessions           |
+| `api/audit.php` / `api/db_audit.php`                                             | Audit trail query/export; DB audit ledger     |
+| `api/reports.php`                                                                | Analytics + CSV export studio                 |
+| `api/notifications.php`                                                          | Multi-channel notification queue, DLQ retry   |
+| `api/integrations.php`                                                           | Gateway credentials (masked), diagnostics     |
+| `api/system.php` / `api/db_optimize.php` / `api/db_sync.php`                     | System ops, DB optimise/sync                  |
+| `api/developer.php`                                                              | Webhook queue, HMAC test tool, event replay   |
+| `api/users.php`                                                                  | Admin user management                         |
+| `api/attributes.php`, `api/brands.php`, `api/categories.php`, `api/variants.php` | Catalogue metadata CRUD                       |
+| `api/seed_demo_catalog.php`                                                      | Catalogue seeder (admin-only, installer path) |
 
 ### Health & webhooks
 
-| Endpoint | Guard | Purpose |
-| --- | --- | --- |
-| `api/health.php`, `api/db_health.php` | Admin (`db_health` runs migrations too) | Liveness + schema diagnostics |
-| `api/webhooks/razorpay.php` | HMAC-SHA256 vs `RAZORPAY_WEBHOOK_SECRET`, idempotent on event id | Payment capture → stock decrement |
-| `api/webhooks/cashfree.php`, `api/payments/cashfree_webhook.php` | Signature verify | Cashfree capture (see known issues) |
-| `api/webhooks/delhivery.php`, `bluedart.php`, `tci.php` | Signature/secret verify | Courier status ingest |
-| `api/webhooks/whatsapp.php` | Meta signature verify | WhatsApp status ingest |
+| Endpoint                                                         | Guard                                                            | Purpose                             |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------- |
+| `api/health.php`, `api/db_health.php`                            | Admin (`db_health` runs migrations too)                          | Liveness + schema diagnostics       |
+| `api/webhooks/razorpay.php`                                      | HMAC-SHA256 vs `RAZORPAY_WEBHOOK_SECRET`, idempotent on event id | Payment capture → stock decrement   |
+| `api/webhooks/cashfree.php`, `api/payments/cashfree_webhook.php` | Signature verify                                                 | Cashfree capture (see known issues) |
+| `api/webhooks/delhivery.php`, `bluedart.php`, `tci.php`          | Signature/secret verify                                          | Courier status ingest               |
+| `api/webhooks/whatsapp.php`                                      | Meta signature verify                                            | WhatsApp status ingest              |
 
 ## Rate Limits (`api/auth/index.php`)
 
-| Action | Attempts | Window |
-| --- | --- | --- |
-| `login` | 5 | 15 minutes |
-| `admin_login` | 5 | 15 minutes |
-| `register` | 3 | 60 minutes |
-| `forgot_password` | 2 | 60 minutes |
-| `reset_password` | 3 | 60 minutes |
+| Action            | Attempts | Window     |
+| ----------------- | -------- | ---------- |
+| `login`           | 5        | 15 minutes |
+| `admin_login`     | 5        | 15 minutes |
+| `register`        | 3        | 60 minutes |
+| `forgot_password` | 2        | 60 minutes |
+| `reset_password`  | 3        | 60 minutes |
 
 > **Known bug (2026-09-13 audit):** `api/auth/index.php:46` calls
 > `DTBrand\RateLimiter::enforce(...)`, but `src/RateLimiter.php` declares the

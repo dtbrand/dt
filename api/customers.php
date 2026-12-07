@@ -19,7 +19,6 @@ require_once __DIR__ . '/../src/CustomerManager.php';
 require_once __DIR__ . '/_guard.php';
 
 use DTBrand\CustomerManager;
-use DTBrand\Database;
 
 // Admin-only in full. Every action here touches customer records — names,
 // phone numbers, GSTINs, credit limits and outstanding balances — so even the

@@ -20,7 +20,9 @@
     var filterDays = 0;
 
     function toast(message) {
-        if (typeof window.showToast === 'function') { window.showToast(message); }
+        if (typeof window.showToast === 'function') {
+            window.showToast(message);
+        }
     }
 
     function val(id) {
@@ -53,7 +55,9 @@
         if (!btn) return;
         var wrap = document.getElementById('dtFilterDatePills');
         if (wrap) {
-            wrap.querySelectorAll('.dt-cust-pill-btn').forEach(function (b) { b.classList.remove('active'); });
+            wrap.querySelectorAll('.dt-cust-pill-btn').forEach(function (b) {
+                b.classList.remove('active');
+            });
         }
         btn.classList.add('active');
         filterDays = parseInt(btn.getAttribute('data-days'), 10) || 0;
@@ -73,7 +77,7 @@
         var place = val('dtFilterPlace').toLowerCase();
         var minOrders = num('dtFilterMinOrders');
         var minSpent = num('dtFilterMinSpent');
-        var cutoff = filterDays > 0 ? (Date.now() - filterDays * 86400000) : null;
+        var cutoff = filterDays > 0 ? Date.now() - filterDays * 86400000 : null;
 
         var count = window.applyCustomerListFilter(function (c) {
             if (status !== 'all' && String(c.status).toLowerCase() !== status) return false;
@@ -143,5 +147,4 @@
             toast('Filters cleared.');
         }
     };
-
 })();

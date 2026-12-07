@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * admin/pricing/history.php — B2B Price History & Rate Audit Ledger
  * DT Brand's & Jai Hanuman Tex — Master Specification V2 (Section 43)
- * 
+ *
  * Strict Admin-Only Audit Ledger tracking every price variation across Single Piece,
  * Full Set, Reseller, Retailer, and Wholesale tiers.
  */
@@ -16,7 +16,6 @@ require_once __DIR__ . '/../../src/Money.php';
 require_once __DIR__ . '/../../src/UIComponent.php';
 
 use DTBrand\PriceHistoryManager;
-use DTBrand\Money;
 use DTBrand\UIComponent;
 
 $active_nav = 'pricing';
@@ -53,15 +52,15 @@ $totalPages = $historyData['total_pages'];
     <meta name="csrf-token" content="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
     <title><?= htmlspecialchars($page_title) ?></title>
     <meta name="description" content="DT Brand's B2B Price History & Rate Audit Ledger — track historical price modifications, role margins, and wholesale adjustments.">
-    
+
     <!-- Typography: TailAdmin Benchmark (Inter & Plus Jakarta Sans) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
+
     <link rel="stylesheet" href="/admin/assets/css/admin.css?v=<?= time() ?>">
     <link rel="stylesheet" href="/admin/assets/css/components.css?v=<?= time() ?>">
-    
+
     <style>
         .ph-container {
             padding: 24px;
@@ -321,7 +320,7 @@ $totalPages = $historyData['total_pages'];
                                     <?php
                                     $old = $r['old_price'] !== null ? (float)$r['old_price'] : null;
                                     $new = (float)$r['new_price'];
-                                    
+
                                     $deltaAmount = $old !== null ? ($new - $old) : 0.0;
                                     $deltaPercent = ($old !== null && $old > 0) ? round((($new - $old) / $old) * 100, 1) : 0.0;
 

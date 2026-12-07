@@ -6,7 +6,7 @@ namespace DTBrand;
 /**
  * src/Money.php — Authoritative Monetary Calculation & Financial Precision Engine
  * Master Specification V2 — Section 42: Money Storage & Precision Standard
- * 
+ *
  * Rules:
  * 1. ZERO floating-point drift: represents amounts internally in integer minor units (paise)
  *    and BCMath exact decimal strings.

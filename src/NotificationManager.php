@@ -733,11 +733,11 @@ class NotificationManager
         if ($db !== null && !Database::isMockMode()) {
             try {
                 $stmt = $db->prepare("
-                    INSERT INTO notification_templates 
+                    INSERT INTO notification_templates
                         (template_key, channel, title, subject, category, content, variables_json, is_active, meta_template_id, dlt_template_id, created_at, updated_at)
-                    VALUES 
+                    VALUES
                         (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    ON DUPLICATE KEY UPDATE 
+                    ON DUPLICATE KEY UPDATE
                         title = VALUES(title),
                         subject = VALUES(subject),
                         category = VALUES(category),
@@ -1048,10 +1048,10 @@ class NotificationManager
         if ($db !== null && !Database::isMockMode()) {
             try {
                 $stmt = $db->prepare("
-                    UPDATE notification_logs 
-                    SET status = 'delivered', 
-                        retry_count = retry_count + 1, 
-                        last_retry_at = ?, 
+                    UPDATE notification_logs
+                    SET status = 'delivered',
+                        retry_count = retry_count + 1,
+                        last_retry_at = ?,
                         provider_msg_id = ?,
                         error_message = NULL,
                         delivered_at = ?
@@ -1174,11 +1174,11 @@ class NotificationManager
         if ($db !== null && !Database::isMockMode()) {
             try {
                 $stmt = $db->prepare("
-                    UPDATE notification_providers 
-                    SET last_health_check = ?, 
-                        latency_ms = ?, 
-                        status = 'operational', 
-                        last_error = NULL 
+                    UPDATE notification_providers
+                    SET last_health_check = ?,
+                        latency_ms = ?,
+                        status = 'operational',
+                        last_error = NULL
                     WHERE provider_key = ?
                 ");
                 $stmt->execute([$now, $latency, $providerKey]);
@@ -1211,7 +1211,7 @@ class NotificationManager
         if ($db !== null && !Database::isMockMode()) {
             try {
                 $stmt = $db->query("
-                    SELECT 
+                    SELECT
                         COUNT(*) as total,
                         SUM(CASE WHEN DATE(sent_at) = CURDATE() THEN 1 ELSE 0 END) as dispatched_today,
                         SUM(CASE WHEN status = 'delivered' THEN 1 ELSE 0 END) as delivered,

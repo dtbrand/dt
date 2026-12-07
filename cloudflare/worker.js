@@ -314,7 +314,10 @@ async function handleAdminRoutes(request, url, env, session) {
 
     const bridgeHeadScript = `<meta name="csrf-token" content="${escapeHtml(adminCsrf)}" />
 <script>window.DT_ADMIN_USER=${safeJsonInline(session.admin)};window.DT_ADMIN_CSRF_TOKEN=${csrfJson};window.DT_CSRF_TOKEN=${csrfJson};window.DT_DASH=window.DT_DASH||${dashJson};(function(){var f=window.fetch;if(!f||f.__dtCsrfPatched)return;var w=function(u,o){var isReq=typeof Request!=="undefined"&&u instanceof Request;var s=typeof u==="string"?u:(u&&u.url)||"";var m=String((o&&o.method)||(isReq&&u.method)||"GET").toUpperCase();if(s.indexOf("/api/")!==-1&&m!=="GET"&&m!=="HEAD"){o=Object.assign({},o||{});var h=new Headers(o.headers||(isReq?u.headers:{}));var tk=window.DT_ADMIN_CSRF_TOKEN||window.DT_CSRF_TOKEN||(document.querySelector('meta[name="csrf-token"]')||{}).content||"";if(!h.has("X-CSRF-Token")&&tk)h.set("X-CSRF-Token",tk);o.headers=h;if(!o.credentials)o.credentials="same-origin";}return f.call(this,u,o);};w.__dtCsrfPatched=true;window.fetch=w;})();</script>`;
-    html = html.replace(/<meta\s+name=["']csrf-token["'][^>]*>/gi, () => `<meta name="csrf-token" content="${escapeHtml(adminCsrf)}" />`);
+    html = html.replace(
+        /<meta\s+name=["']csrf-token["'][^>]*>/gi,
+        () => `<meta name="csrf-token" content="${escapeHtml(adminCsrf)}" />`
+    );
     if (html.toLowerCase().includes('</head>')) {
         html = injectBeforeFirstTag(html, '</head>', bridgeHeadScript);
     }
@@ -346,9 +349,7 @@ async function handlePersonalLinkRoute(request, url, env, code) {
         return Response.redirect(new URL('/shop.php', url.origin).toString(), 302);
     }
     await ensureB2bAndLinkSchema(env);
-    const row = await env.DB.prepare('SELECT * FROM personal_links WHERE code = ? LIMIT 1')
-        .bind(cleanCode)
-        .first();
+    const row = await env.DB.prepare('SELECT * FROM personal_links WHERE code = ? LIMIT 1').bind(cleanCode).first();
 
     const baseHead = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="robots" content="noindex,nofollow"><title>Private Access — DT Brand's</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><style>
     @property --dt-border-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
@@ -369,7 +370,14 @@ async function handlePersonalLinkRoute(request, url, env, code) {
                 <p style="font-size:0.86rem;color:#64748B;line-height:1.5;margin:0 0 18px;">This personal invite or boutique link has been paused, rotated, or revoked by its owner.</p>
                 <a href="/shop.php" class="dt-btn-gold" style="text-decoration:none;">Explore DT Brand's Storefront</a>
             </div></body></html>`,
-            { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' } }
+            {
+                status: 404,
+                headers: {
+                    'content-type': 'text/html; charset=utf-8',
+                    'cache-control': 'no-store',
+                    'x-robots-tag': 'noindex, nofollow',
+                },
+            }
         );
     }
 
@@ -385,7 +393,8 @@ async function handlePersonalLinkRoute(request, url, env, code) {
 
     const requiresPin = Boolean(row.access_pin_hash && String(row.access_pin_hash).trim() !== '');
     if (requiresPin && !alreadyUnlocked) {
-        const targetMode = String(url.searchParams.get('mode') || 'shop').toLowerCase() === 'invite' ? 'register' : 'shop';
+        const targetMode =
+            String(url.searchParams.get('mode') || 'shop').toLowerCase() === 'invite' ? 'register' : 'shop';
         return new Response(
             `${baseHead}<div class="pl-card">
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
@@ -429,7 +438,14 @@ async function handlePersonalLinkRoute(request, url, env, code) {
                 });
             });
             </script></body></html>`,
-            { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' } }
+            {
+                status: 200,
+                headers: {
+                    'content-type': 'text/html; charset=utf-8',
+                    'cache-control': 'no-store',
+                    'x-robots-tag': 'noindex, nofollow',
+                },
+            }
         );
     }
 
@@ -440,7 +456,10 @@ async function handlePersonalLinkRoute(request, url, env, code) {
         .run()
         .catch(() => {});
 
-    const refTok = await signToken({ code: row.code, cid: Number(row.customer_id), exp: Date.now() + 86400000 * 30 }, secret);
+    const refTok = await signToken(
+        { code: row.code, cid: Number(row.customer_id), exp: Date.now() + 86400000 * 30 },
+        secret
+    );
     const destPath =
         String(url.searchParams.get('mode') || '').toLowerCase() === 'invite'
             ? `/account.php?tab=register&invite=${encodeURIComponent(row.code)}`
@@ -456,14 +475,31 @@ async function handlePersonalLinkRoute(request, url, env, code) {
 
 async function buildB2bHydrationScript(url, env, session, templateName, savedAddresses, personalLink) {
     const portalMap = {
-        'wholesale.html': { allowed: ['wholesale', 'wholesaler'], defaultTier: 'Wholesale Gold Partner', defaultType: 'wholesale', channel: 'wholesale' },
-        'retailer.html': { allowed: ['retailer', 'retail'], defaultTier: 'Verified Retailer (Tier 1)', defaultType: 'retailer', channel: 'retailer' },
-        'reseller.html': { allowed: ['reseller'], defaultTier: 'Verified Reseller Partner', defaultType: 'reseller', channel: 'reseller' },
+        'wholesale.html': {
+            allowed: ['wholesale', 'wholesaler'],
+            defaultTier: 'Wholesale Gold Partner',
+            defaultType: 'wholesale',
+            channel: 'wholesale',
+        },
+        'retailer.html': {
+            allowed: ['retailer', 'retail'],
+            defaultTier: 'Verified Retailer (Tier 1)',
+            defaultType: 'retailer',
+            channel: 'retailer',
+        },
+        'reseller.html': {
+            allowed: ['reseller'],
+            defaultTier: 'Verified Reseller Partner',
+            defaultType: 'reseller',
+            channel: 'reseller',
+        },
     };
     const cfg = portalMap[templateName];
     if (!cfg) return '';
 
-    const rawType = String(session.user?.type || '').trim().toLowerCase();
+    const rawType = String(session.user?.type || '')
+        .trim()
+        .toLowerCase();
     const isAllowed = Boolean(session.isAdmin || (session.user && cfg.allowed.includes(rawType)));
     const roleMismatch = Boolean(!session.isAdmin && session.user && !cfg.allowed.includes(rawType));
 
@@ -520,7 +556,11 @@ async function buildB2bHydrationScript(url, env, session, templateName, savedAdd
             b2bTickets = ticketsData;
             resellerCrmContacts = (crmData.results || []).map((c) => {
                 let parsed = null;
-                try { parsed = JSON.parse(c.notes || '{}'); } catch { parsed = null; }
+                try {
+                    parsed = JSON.parse(c.notes || '{}');
+                } catch {
+                    parsed = null;
+                }
                 return {
                     ...c,
                     id: Number(c.id),
@@ -639,9 +679,15 @@ async function servePageTemplate(url, env, session, templateName) {
 
     const hasMetaCsrf = /<meta\s+name=["']csrf-token["'][^>]*>/i.test(html);
     if (hasMetaCsrf) {
-        html = html.replace(/<meta\s+name=["']csrf-token["'][^>]*>/gi, () => `<meta name="csrf-token" content="${escapeHtml(csrfToken)}" />`);
+        html = html.replace(
+            /<meta\s+name=["']csrf-token["'][^>]*>/gi,
+            () => `<meta name="csrf-token" content="${escapeHtml(csrfToken)}" />`
+        );
     }
-    html = html.replace(/window\.DT_CSRF_TOKEN\s*=\s*['"][^'"]*['"];/g, () => `window.DT_CSRF_TOKEN = ${JSON.stringify(csrfToken)};`);
+    html = html.replace(
+        /window\.DT_CSRF_TOKEN\s*=\s*['"][^'"]*['"];/g,
+        () => `window.DT_CSRF_TOKEN = ${JSON.stringify(csrfToken)};`
+    );
 
     const hydrationScript = `${hasMetaCsrf ? '' : `<meta name="csrf-token" content="${escapeHtml(csrfToken)}" />\n`}<script>
 window.DT_CSRF_TOKEN = ${JSON.stringify(csrfToken)};
@@ -677,7 +723,10 @@ window.allSubCategories = ${JSON.stringify(availableSubCategories)};
     const liveSubsJson = safeJsonInline(availableSubCategories);
     html = html
         .replaceAll('window.DT_LOGGED_USER = null;', `window.DT_LOGGED_USER = ${JSON.stringify(userPayload)};`)
-        .replaceAll('window.DT_CUSTOMER_PROFILE = null;', `window.DT_CUSTOMER_PROFILE = ${JSON.stringify(userPayload)};`)
+        .replaceAll(
+            'window.DT_CUSTOMER_PROFILE = null;',
+            `window.DT_CUSTOMER_PROFILE = ${JSON.stringify(userPayload)};`
+        )
         .replaceAll('window.DT_SAVED_ADDRESSES = [];', `window.DT_SAVED_ADDRESSES = ${JSON.stringify(savedAddresses)};`)
         .replace(/window\.allCategories\s*=\s*\[[^\r\n]*\];/g, () => `window.allCategories = ${liveCatsJson};`)
         .replace(/window\.allSubCategories\s*=\s*\[[^\r\n]*\];/g, () => `window.allSubCategories = ${liveSubsJson};`)
@@ -891,9 +940,7 @@ export default {
                 let redirectTo = String(url.searchParams.get('redirect') || '').trim();
                 if (!redirectTo || !redirectTo.startsWith('/') || redirectTo.startsWith('//')) {
                     redirectTo =
-                        reqType === 'admin'
-                            ? '/admin/login.php?logged_out=1'
-                            : '/account.php?tab=login&logged_out=1';
+                        reqType === 'admin' ? '/admin/login.php?logged_out=1' : '/account.php?tab=login&logged_out=1';
                 }
                 const logoutHeaders = new Headers({ location: redirectTo, 'cache-control': 'no-store' });
                 logoutHeaders.append('set-cookie', buildCookieHeader(SESSION_COOKIE, '', 0, true));
@@ -906,7 +953,7 @@ export default {
                 return Response.redirect(new URL('/account.php?tab=login', url.origin).toString(), 302);
             }
             if (path.startsWith('/s/') || path === '/s.php') {
-                const codeParam = path === '/s.php' ? (url.searchParams.get('code') || '') : path.slice(3).split('/')[0];
+                const codeParam = path === '/s.php' ? url.searchParams.get('code') || '' : path.slice(3).split('/')[0];
                 return handlePersonalLinkRoute(request, url, env, decodeURIComponent(codeParam));
             }
 

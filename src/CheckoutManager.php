@@ -2,7 +2,6 @@
 namespace DTBrand;
 
 use PDO;
-use Exception;
 
 require_once __DIR__ . '/Database.php';
 require_once __DIR__ . '/ProductCatalog.php';
@@ -17,7 +16,7 @@ require_once __DIR__ . '/Auth.php';
 /**
  * CheckoutManager — Authoritative 14-Step Enterprise Checkout Pipeline
  * Master Specification V2: Section 46 (Checkout Audit)
- * 
+ *
  * The 14-Step Flow:
  *  1. Cart Validation
  *  2. Login / Guest Eligibility

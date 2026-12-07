@@ -14,7 +14,6 @@ require_once __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/src/Database.php';
 require_once __DIR__ . '/src/ProductCatalog.php';
 
-use DTBrand\Database;
 use DTBrand\ProductCatalog;
 
 // Set XML headers with 1-hour client/CDN cache

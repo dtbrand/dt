@@ -1,23 +1,23 @@
 /**
  * admin/assets/js/components.js — Client-Side Micro-Engine for UI Component Library
  * DT Brand's & Jai Hanuman Tex — Section 39
- * 
+ *
  * Supports: Modals, Confirmation Dialogs, Drawers, Tabs, Toast Notifications,
  * Data Table client sorting & search, Bulk Action Bar, Date Range Presets, Media Uploader,
  * Rupee SVG copy, and Accessibility focus/ESC handling.
  */
 
-(function(window, document) {
+(function (window, document) {
     'use strict';
 
     const DTComponents = {
         /**
          * 1. Toast Notification System
-         * @param {string} message 
-         * @param {'success'|'danger'|'warning'|'info'} type 
-         * @param {number} duration 
+         * @param {string} message
+         * @param {'success'|'danger'|'warning'|'info'} type
+         * @param {number} duration
          */
-        toast: function(message, type = 'info', duration = 3500) {
+        toast: function (message, type = 'info', duration = 3500) {
             let container = document.querySelector('.dt-toast-container');
             if (!container) {
                 container = document.createElement('div');
@@ -33,16 +33,20 @@
 
             if (type === 'success') {
                 borderColor = '#15803D';
-                iconSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>';
+                iconSvg =
+                    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>';
             } else if (type === 'danger' || type === 'error') {
                 borderColor = '#DC2626';
-                iconSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>';
+                iconSvg =
+                    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>';
             } else if (type === 'warning') {
                 borderColor = '#B45309';
-                iconSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>';
+                iconSvg =
+                    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>';
             } else {
                 borderColor = '#D4AF37';
-                iconSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>';
+                iconSvg =
+                    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>';
             }
 
             toast.style.borderLeftColor = borderColor;
@@ -70,9 +74,9 @@
 
         /**
          * 2. Modal Controls
-         * @param {string} modalId 
+         * @param {string} modalId
          */
-        openModal: function(modalId) {
+        openModal: function (modalId) {
             const modal = document.getElementById(modalId);
             if (!modal) return;
             modal.classList.add('active');
@@ -85,7 +89,7 @@
             document.dispatchEvent(new CustomEvent('dt:modal:opened', { detail: { id: modalId } }));
         },
 
-        closeModal: function(modalId) {
+        closeModal: function (modalId) {
             const modal = document.getElementById(modalId);
             if (!modal) return;
             modal.classList.remove('active');
@@ -100,9 +104,9 @@
 
         /**
          * 3. Drawer Controls
-         * @param {string} drawerId 
+         * @param {string} drawerId
          */
-        openDrawer: function(drawerId) {
+        openDrawer: function (drawerId) {
             const drawer = document.getElementById(drawerId);
             if (!drawer) return;
             drawer.classList.add('active');
@@ -110,7 +114,7 @@
             document.dispatchEvent(new CustomEvent('dt:drawer:opened', { detail: { id: drawerId } }));
         },
 
-        closeDrawer: function(drawerId) {
+        closeDrawer: function (drawerId) {
             const drawer = document.getElementById(drawerId);
             if (!drawer) return;
             drawer.classList.remove('active');
@@ -124,20 +128,20 @@
 
         /**
          * 4. Tab Switching
-         * @param {HTMLElement} btn 
-         * @param {string} targetId 
+         * @param {HTMLElement} btn
+         * @param {string} targetId
          */
-        switchTab: function(btn, targetId) {
+        switchTab: function (btn, targetId) {
             const nav = btn.closest('.dt-tabs-nav') || btn.parentElement;
             if (nav) {
-                nav.querySelectorAll('.dt-tab-btn').forEach(b => b.classList.remove('active'));
+                nav.querySelectorAll('.dt-tab-btn').forEach((b) => b.classList.remove('active'));
             }
             btn.classList.add('active');
 
             // Find matching tab pane
             const container = btn.closest('.dt-tabs-container') || document;
             const panes = container.querySelectorAll('.dt-tab-pane, [data-tab-content]');
-            panes.forEach(pane => {
+            panes.forEach((pane) => {
                 const paneId = pane.id || pane.getAttribute('data-tab-content');
                 if (paneId === targetId || paneId === 'tab-' + targetId) {
                     pane.style.display = 'block';
@@ -153,13 +157,13 @@
 
         /**
          * 5. Date Range Selector Preset
-         * @param {HTMLElement} pill 
-         * @param {string} rangeKey 
+         * @param {HTMLElement} pill
+         * @param {string} rangeKey
          */
-        selectDateRange: function(pill, rangeKey) {
+        selectDateRange: function (pill, rangeKey) {
             const wrap = pill.closest('.dt-daterange-wrap');
             if (wrap) {
-                wrap.querySelectorAll('.dt-date-pill').forEach(p => p.classList.remove('active'));
+                wrap.querySelectorAll('.dt-date-pill').forEach((p) => p.classList.remove('active'));
             }
             pill.classList.add('active');
 
@@ -189,14 +193,16 @@
             }
 
             DTComponents.toast(`Selected date range: ${pill.textContent.trim()}`, 'info', 2000);
-            document.dispatchEvent(new CustomEvent('dt:daterange:changed', { detail: { range: rangeKey, start, end } }));
+            document.dispatchEvent(
+                new CustomEvent('dt:daterange:changed', { detail: { range: rangeKey, start, end } })
+            );
         },
 
         /**
          * 6. Bulk Action Bar & Table Checkbox Selection
-         * @param {string} tableId 
+         * @param {string} tableId
          */
-        initBulkSelection: function(tableId) {
+        initBulkSelection: function (tableId) {
             const table = document.getElementById(tableId);
             if (!table) return;
 
@@ -226,18 +232,20 @@
             };
 
             if (selectAll) {
-                selectAll.addEventListener('change', function() {
-                    rowSelects.forEach(cb => { cb.checked = selectAll.checked; });
+                selectAll.addEventListener('change', function () {
+                    rowSelects.forEach((cb) => {
+                        cb.checked = selectAll.checked;
+                    });
                     updateState();
                 });
             }
 
-            rowSelects.forEach(cb => {
+            rowSelects.forEach((cb) => {
                 cb.addEventListener('change', updateState);
             });
         },
 
-        clearSelection: function(tableId) {
+        clearSelection: function (tableId) {
             const table = document.getElementById(tableId);
             if (!table) return;
 
@@ -248,7 +256,9 @@
             }
 
             const rowSelects = table.querySelectorAll('.dt-row-select');
-            rowSelects.forEach(cb => { cb.checked = false; });
+            rowSelects.forEach((cb) => {
+                cb.checked = false;
+            });
 
             const countLabel = document.getElementById(tableId + '-selected-count');
             if (countLabel) countLabel.textContent = '0';
@@ -259,28 +269,28 @@
 
         /**
          * 7. Client-Side Table Search / Filter
-         * @param {string} tableId 
-         * @param {string} query 
+         * @param {string} tableId
+         * @param {string} query
          */
-        filterTable: function(tableId, query) {
+        filterTable: function (tableId, query) {
             const table = document.getElementById(tableId);
             if (!table) return;
 
             const rows = table.querySelectorAll('tbody tr:not(.dt-no-filter)');
             const q = query.toLowerCase().trim();
 
-            rows.forEach(row => {
+            rows.forEach((row) => {
                 const text = row.textContent.toLowerCase();
-                row.style.display = (q === '' || text.includes(q)) ? '' : 'none';
+                row.style.display = q === '' || text.includes(q) ? '' : 'none';
             });
         },
 
         /**
          * 8. Client-Side Table Column Sorting
-         * @param {string} tableId 
-         * @param {number} colIndex 
+         * @param {string} tableId
+         * @param {number} colIndex
          */
-        sortTable: function(tableId, colIndex) {
+        sortTable: function (tableId, colIndex) {
             const table = document.getElementById(tableId);
             if (!table) return;
 
@@ -292,12 +302,12 @@
             const isAsc = th ? !th.classList.contains('dt-sort-asc') : true;
 
             // Reset sort indicators
-            table.querySelectorAll('th').forEach(h => h.classList.remove('dt-sort-asc', 'dt-sort-desc'));
+            table.querySelectorAll('th').forEach((h) => h.classList.remove('dt-sort-asc', 'dt-sort-desc'));
             if (th) th.classList.add(isAsc ? 'dt-sort-asc' : 'dt-sort-desc');
 
             rows.sort((a, b) => {
-                const aVal = (a.children[colIndex] ? a.children[colIndex].textContent.trim() : '');
-                const bVal = (b.children[colIndex] ? b.children[colIndex].textContent.trim() : '');
+                const aVal = a.children[colIndex] ? a.children[colIndex].textContent.trim() : '';
+                const bVal = b.children[colIndex] ? b.children[colIndex].textContent.trim() : '';
 
                 // Check if numeric or currency
                 const aNum = parseFloat(aVal.replace(/[^0-9.-]/g, ''));
@@ -309,27 +319,30 @@
                 return isAsc ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
             });
 
-            rows.forEach(r => tbody.appendChild(r));
+            rows.forEach((r) => tbody.appendChild(r));
         },
 
         /**
          * 9. Clipboard Copy Helper
-         * @param {string} text 
-         * @param {string} successMessage 
+         * @param {string} text
+         * @param {string} successMessage
          */
-        copyToClipboard: function(text, successMessage = 'Copied to clipboard') {
+        copyToClipboard: function (text, successMessage = 'Copied to clipboard') {
             if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(text).then(() => {
-                    DTComponents.toast(successMessage, 'success');
-                }).catch(() => {
-                    DTComponents._legacyCopy(text, successMessage);
-                });
+                navigator.clipboard
+                    .writeText(text)
+                    .then(() => {
+                        DTComponents.toast(successMessage, 'success');
+                    })
+                    .catch(() => {
+                        DTComponents._legacyCopy(text, successMessage);
+                    });
             } else {
                 DTComponents._legacyCopy(text, successMessage);
             }
         },
 
-        _legacyCopy: function(text, successMessage) {
+        _legacyCopy: function (text, successMessage) {
             const el = document.createElement('textarea');
             el.value = text;
             el.style.position = 'fixed';
@@ -339,7 +352,7 @@
             try {
                 document.execCommand('copy');
                 DTComponents.toast(successMessage, 'success');
-            } catch (err) {
+            } catch {
                 DTComponents.toast('Failed to copy', 'danger');
             }
             document.body.removeChild(el);
@@ -347,29 +360,38 @@
 
         /**
          * 10. Media Uploader Drag & Drop / Preview Initialization
-         * @param {string} uploaderId 
+         * @param {string} uploaderId
          */
-        initMediaUploader: function(uploaderId) {
+        initMediaUploader: function (uploaderId) {
             const uploader = document.getElementById(uploaderId);
             if (!uploader) return;
 
             const fileInput = uploader.querySelector('input[type="file"]');
-            const previewArea = uploader.querySelector('.dt-media-previews') || document.getElementById(uploaderId + '-previews');
+            const previewArea =
+                uploader.querySelector('.dt-media-previews') || document.getElementById(uploaderId + '-previews');
 
-            ['dragenter', 'dragover'].forEach(eventName => {
-                uploader.addEventListener(eventName, (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    uploader.classList.add('dt-dragover');
-                }, false);
+            ['dragenter', 'dragover'].forEach((eventName) => {
+                uploader.addEventListener(
+                    eventName,
+                    (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        uploader.classList.add('dt-dragover');
+                    },
+                    false
+                );
             });
 
-            ['dragleave', 'drop'].forEach(eventName => {
-                uploader.addEventListener(eventName, (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    uploader.classList.remove('dt-dragover');
-                }, false);
+            ['dragleave', 'drop'].forEach((eventName) => {
+                uploader.addEventListener(
+                    eventName,
+                    (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        uploader.classList.remove('dt-dragover');
+                    },
+                    false
+                );
             });
 
             uploader.addEventListener('drop', (e) => {
@@ -382,21 +404,22 @@
             });
 
             if (fileInput) {
-                fileInput.addEventListener('change', function() {
+                fileInput.addEventListener('change', function () {
                     DTComponents._handleFiles(this.files, previewArea);
                 });
             }
         },
 
-        _handleFiles: function(files, previewArea) {
+        _handleFiles: function (files, previewArea) {
             if (!previewArea || !files.length) return;
             previewArea.innerHTML = '';
-            Array.from(files).forEach(file => {
+            Array.from(files).forEach((file) => {
                 if (!file.type.startsWith('image/')) return;
                 const reader = new FileReader();
                 reader.onload = (e) => {
                     const thumb = document.createElement('div');
-                    thumb.style.cssText = 'position:relative; width:64px; height:64px; border-radius:6px; overflow:hidden; border:1px solid #CBD5E1; display:inline-block; margin:4px;';
+                    thumb.style.cssText =
+                        'position:relative; width:64px; height:64px; border-radius:6px; overflow:hidden; border:1px solid #CBD5E1; display:inline-block; margin:4px;';
                     thumb.innerHTML = `<img src="${e.target.result}" style="width:100%; height:100%; object-fit:cover;" alt="Preview">`;
                     previewArea.appendChild(thumb);
                 };
@@ -408,9 +431,9 @@
         /**
          * Master Auto-Init for DOM Loaded
          */
-        init: function() {
+        init: function () {
             // 1. Close modal or drawer on backdrop click
-            document.addEventListener('click', function(e) {
+            document.addEventListener('click', function (e) {
                 if (e.target.classList.contains('dt-modal-overlay')) {
                     DTComponents.closeModal(e.target.id);
                 }
@@ -420,7 +443,7 @@
             });
 
             // 2. ESC key closes topmost open modal / drawer
-            document.addEventListener('keydown', function(e) {
+            document.addEventListener('keydown', function (e) {
                 if (e.key === 'Escape') {
                     const openModal = document.querySelector('.dt-modal-overlay.active');
                     if (openModal) {
@@ -435,15 +458,15 @@
             });
 
             // 3. Auto-init bulk selection on all data tables
-            document.querySelectorAll('.dt-component-table').forEach(table => {
+            document.querySelectorAll('.dt-component-table').forEach((table) => {
                 if (table.id) {
                     DTComponents.initBulkSelection(table.id);
                 }
             });
 
             // 4. Auto-init sortable table headers
-            document.querySelectorAll('.dt-component-table th.dt-sortable').forEach(th => {
-                th.addEventListener('click', function() {
+            document.querySelectorAll('.dt-component-table th.dt-sortable').forEach((th) => {
+                th.addEventListener('click', function () {
                     const table = this.closest('table');
                     if (!table) return;
                     const colIndex = Array.from(this.parentElement.children).indexOf(this);
@@ -452,12 +475,12 @@
             });
 
             // 5. Auto-init media uploaders
-            document.querySelectorAll('.dt-media-uploader').forEach(uploader => {
+            document.querySelectorAll('.dt-media-uploader').forEach((uploader) => {
                 if (uploader.id) {
                     DTComponents.initMediaUploader(uploader.id);
                 }
             });
-        }
+        },
     };
 
     // Expose to window

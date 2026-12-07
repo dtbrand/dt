@@ -218,7 +218,7 @@ if (!array_key_exists($preScope, $scopeCounts)) { $preScope = 'all'; }
     <div class="adm-main">
         <?php include_once __DIR__ . '/../includes/adminheader.php'; ?>
         <main class="adm-content" style="padding: 14px 18px; width: 100%; max-width: 100%; box-sizing: border-box;">
-            
+
             <div class="dt-customers-container" style="display:flex; flex-direction:column; gap:16px;">
                 <!-- Page Header -->
                 <div class="dt-cust-head">

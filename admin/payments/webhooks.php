@@ -18,7 +18,6 @@ require_once __DIR__ . '/../../src/Database.php';
 require_once __DIR__ . '/../../src/PaymentManager.php';
 
 use DTBrand\Database;
-use DTBrand\PaymentManager;
 
 $page_title = "Webhook Events & Replay Auditor";
 $active_nav = "payments";
@@ -40,7 +39,7 @@ if ($pdo !== null && !Database::isMockMode()) {
     try {
         // Compute Summary Metrics
         $metricStmt = $pdo->query("
-            SELECT 
+            SELECT
                 COUNT(*) as total_events,
                 SUM(CASE WHEN `status` = 'PROCESSED' THEN 1 ELSE 0 END) as processed_cnt,
                 SUM(CASE WHEN `status` = 'REPLAY_IGNORED' THEN 1 ELSE 0 END) as replay_cnt,
@@ -236,7 +235,7 @@ $rupeeSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke=
             <!-- Filter Bar -->
             <form method="GET" class="dt-filter-bar">
                 <input type="text" name="q" class="dt-search-input" placeholder="Search by Event ID, Type, IP, or Payload Order #..." value="<?= htmlspecialchars($searchQuery) ?>">
-                
+
                 <select name="gateway" class="dt-filter-select">
                     <option value="">All Gateways</option>
                     <option value="razorpay" <?= $filterGateway === 'razorpay' ? 'selected' : '' ?>>Razorpay</option>
@@ -288,7 +287,7 @@ $rupeeSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke=
                                         <td><strong><?= htmlspecialchars($wh['event_type']) ?></strong></td>
                                         <td><span style="font-size:0.75rem; color:#64748B; font-family:monospace;"><?= htmlspecialchars($wh['ip_address'] ?? '127.0.0.1') ?></span></td>
                                         <td>
-                                            <?php 
+                                            <?php
                                             $stClass = 'gray';
                                             if ($wh['status'] === 'PROCESSED') $stClass = 'success';
                                             elseif ($wh['status'] === 'REPLAY_IGNORED') $stClass = 'blue';

@@ -7,7 +7,6 @@ require_once __DIR__ . '/../src/Database.php';
 require_once __DIR__ . '/../src/ProductCatalog.php';
 require_once __DIR__ . '/../src/InventoryManager.php';
 
-use DTBrand\Database;
 use DTBrand\ProductCatalog;
 use DTBrand\InventoryManager;
 

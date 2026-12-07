@@ -9,7 +9,6 @@ require_once __DIR__ . '/../../src/Database.php';
 require_once __DIR__ . '/../../src/Auth.php';
 require_once __DIR__ . '/../../src/CustomerManager.php';
 
-use DTBrand\Database;
 use DTBrand\Auth;
 use DTBrand\CustomerManager;
 
@@ -341,7 +340,7 @@ $cust = [
     <div class="adm-main">
         <?php include_once __DIR__ . '/../includes/adminheader.php'; ?>
         <main class="adm-content" style="padding: 14px 18px; width: 100%; max-width: 100%; box-sizing: border-box;">
-            
+
             <div class="dt-customers-container" style="max-width: 960px; margin: 0 auto;">
                 <!-- Page Top Navigation Bar -->
                 <div class="dt-cust-head">
@@ -427,7 +426,7 @@ $cust = [
                              been accepted, so a rejected update looked exactly like a
                              stored one. The single save path is now the submit listener. */ ?>
                     <form id="dtCustEditForm" data-customer-id="<?php echo (int)$customer_id; ?>">
-                        
+
                         <!-- ══ SECTION 1: PERSONAL & CONTACT INFORMATION ══ -->
                         <div class="dt-edit-section">
                             <h3 class="dt-edit-section-title">
@@ -730,7 +729,7 @@ $cust = [
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
                                 <span>Deactivate Account</span>
                             </button>
-                            
+
                             <div style="display:flex; align-items:center; gap:10px;">
                                 <a href="/admin/customers/view.php?id=<?php echo $customer_id; ?>" class="dt-btn dt-btn-pale">Cancel</a>
                                 <button type="submit" class="dt-btn dt-btn-gold" style="display:inline-flex; align-items:center; gap:6px;">

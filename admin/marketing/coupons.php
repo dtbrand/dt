@@ -15,7 +15,6 @@ require_once __DIR__ . '/../../src/Database.php';
 require_once __DIR__ . '/../../src/DiscountEngine.php';
 
 use DTBrand\Database;
-use DTBrand\DiscountEngine;
 
 $page_title = "Coupon Codes Studio";
 $active_nav = "marketing";
@@ -243,7 +242,7 @@ $rupeeSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke=
                             </tr>
                         </thead>
                         <tbody id="couponsTableBody">
-                            <?php foreach ($coupons as $c): 
+                            <?php foreach ($coupons as $c):
                                 $type = strtolower((string)($c['discount_type'] ?? 'percentage'));
                                 $val = (float)($c['discount_value'] ?? 0);
                                 $minSpend = (float)($c['min_order_value'] ?? $c['min_order_amount'] ?? 0);

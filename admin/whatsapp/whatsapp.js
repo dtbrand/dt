@@ -3,14 +3,14 @@
  * Zero raw browser popups (confirm/alert), Real-time Phone Sync, Broadcast Queueing
  */
 
-(function() {
+(function () {
     'use strict';
 
     const DTWhatsApp = {
         masterNumber: '917046363528',
 
         // ── Safe Toast Display ──
-        showToast: function(message, type) {
+        showToast: function (message, type) {
             if (typeof window.showToast === 'function') {
                 window.showToast(message, type || 'info');
                 return;
@@ -19,11 +19,13 @@
             if (!container) {
                 container = document.createElement('div');
                 container.id = 'dtToastContainer';
-                container.style.cssText = 'position:fixed; bottom:20px; right:20px; z-index:99999; display:flex; flex-direction:column; gap:8px;';
+                container.style.cssText =
+                    'position:fixed; bottom:20px; right:20px; z-index:99999; display:flex; flex-direction:column; gap:8px;';
                 document.body.appendChild(container);
             }
             const toast = document.createElement('div');
-            toast.style.cssText = 'background:#111827; color:#FFFFFF; padding:10px 16px; border-radius:8px; font-size:13px; font-weight:600; box-shadow:0 4px 14px rgba(0,0,0,0.25); border-left:4px solid #15803D; animation:fadeIn 0.2s ease;';
+            toast.style.cssText =
+                'background:#111827; color:#FFFFFF; padding:10px 16px; border-radius:8px; font-size:13px; font-weight:600; box-shadow:0 4px 14px rgba(0,0,0,0.25); border-left:4px solid #15803D; animation:fadeIn 0.2s ease;';
             toast.textContent = message;
             container.appendChild(toast);
             setTimeout(() => {
@@ -34,7 +36,7 @@
         },
 
         // ── Custom Styled Confirmation Modal (Zero Raw Dialog Mandate) ──
-        confirmAction: function(title, message, onConfirm) {
+        confirmAction: function (title, message, onConfirm) {
             let backdrop = document.getElementById('waConfirmModal');
             if (!backdrop) {
                 backdrop = document.createElement('div');
@@ -63,7 +65,7 @@
             const newConfirmBtn = confirmBtn.cloneNode(true);
             confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
 
-            newConfirmBtn.addEventListener('click', function() {
+            newConfirmBtn.addEventListener('click', function () {
                 DTWhatsApp.closeModal();
                 if (typeof onConfirm === 'function') {
                     onConfirm();
@@ -73,7 +75,7 @@
             backdrop.classList.add('active');
         },
 
-        closeModal: function() {
+        closeModal: function () {
             const backdrop = document.getElementById('waConfirmModal');
             if (backdrop) {
                 backdrop.classList.remove('active');
@@ -81,7 +83,7 @@
         },
 
         // ── Synchronize Live Phone Mockup Preview ──
-        syncMockup: function(inputElementId, targetMockupId) {
+        syncMockup: function (inputElementId, targetMockupId) {
             const input = document.getElementById(inputElementId);
             const target = document.getElementById(targetMockupId);
             if (input && target) {
@@ -90,14 +92,17 @@
         },
 
         // ── Apply Pre-Approved Meta Template to Inputs ──
-        applyTemplate: function(selectId, contentId, nameId, mockupId) {
+        applyTemplate: function (selectId, contentId, nameId, mockupId) {
             const sel = document.getElementById(selectId);
             if (!sel) return;
             const opt = sel.options[sel.selectedIndex];
             if (!opt) return;
 
             const content = opt.getAttribute('data-content') || '';
-            const custName = (nameId && document.getElementById(nameId)) ? (document.getElementById(nameId).value || 'Valued Partner') : 'Valued Partner';
+            const custName =
+                nameId && document.getElementById(nameId)
+                    ? document.getElementById(nameId).value || 'Valued Partner'
+                    : 'Valued Partner';
 
             const rendered = content
                 .replace(/\{\{customer_name\}\}/g, custName)
@@ -120,7 +125,7 @@
         },
 
         // ── Launch Broadcast Campaign with Queue Animation ──
-        launchBroadcast: function(audienceSelectId, messageInputId, progressBarId) {
+        launchBroadcast: function (audienceSelectId, messageInputId, progressBarId) {
             const audienceElem = document.getElementById(audienceSelectId);
             const msgElem = document.getElementById(messageInputId);
             const audience = audienceElem ? audienceElem.value : 'all';
@@ -129,13 +134,13 @@
             this.confirmAction(
                 'Confirm WhatsApp Broadcast Launch',
                 `Are you sure you want to dispatch this WhatsApp campaign to the selected [${audience.toUpperCase()}] audience? Verified contacts will receive this message via the Cloud API.`,
-                function() {
+                function () {
                     DTWhatsApp.executeBroadcast(audience, message, progressBarId);
                 }
             );
         },
 
-        executeBroadcast: function(audience, message, progressBarId) {
+        executeBroadcast: function (audience, message, progressBarId) {
             const progress = document.getElementById(progressBarId);
             if (progress) {
                 progress.style.width = '25%';
@@ -151,35 +156,40 @@
             fetch('/api/whatsapp.php', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: params.toString()
+                body: params.toString(),
             })
-            .then(res => res.json())
-            .then(data => {
-                if (progress) {
-                    progress.style.width = '100%';
-                    setTimeout(() => { progress.style.width = '0%'; }, 2000);
-                }
-
-                if (data.success) {
-                    const count = data.recipients_count || 0;
-                    DTWhatsApp.showToast(`Campaign queued! ${count} WhatsApp messages dispatched via Meta Cloud API.`, 'success');
-                    const statusElem = document.getElementById('broadcastStatusBadge');
-                    if (statusElem) {
-                        statusElem.textContent = `Active Campaign: ${data.campaign_id} (${count} sent)`;
-                        statusElem.className = 'adm-badge green';
+                .then((res) => res.json())
+                .then((data) => {
+                    if (progress) {
+                        progress.style.width = '100%';
+                        setTimeout(() => {
+                            progress.style.width = '0%';
+                        }, 2000);
                     }
-                } else {
-                    DTWhatsApp.showToast(data.error || 'Failed to dispatch broadcast.', 'error');
-                }
-            })
-            .catch(_err => {
-                if (progress) progress.style.width = '0%';
-                DTWhatsApp.showToast('Network error connecting to broadcast API.', 'error');
-            });
+
+                    if (data.success) {
+                        const count = data.recipients_count || 0;
+                        DTWhatsApp.showToast(
+                            `Campaign queued! ${count} WhatsApp messages dispatched via Meta Cloud API.`,
+                            'success'
+                        );
+                        const statusElem = document.getElementById('broadcastStatusBadge');
+                        if (statusElem) {
+                            statusElem.textContent = `Active Campaign: ${data.campaign_id} (${count} sent)`;
+                            statusElem.className = 'adm-badge green';
+                        }
+                    } else {
+                        DTWhatsApp.showToast(data.error || 'Failed to dispatch broadcast.', 'error');
+                    }
+                })
+                .catch((_err) => {
+                    if (progress) progress.style.width = '0%';
+                    DTWhatsApp.showToast('Network error connecting to broadcast API.', 'error');
+                });
         },
 
         // ── Ping Meta WhatsApp Cloud API Gateway ──
-        pingGateway: function(latencyBadgeId, buttonElem) {
+        pingGateway: function (latencyBadgeId, buttonElem) {
             if (buttonElem) {
                 buttonElem.disabled = true;
                 buttonElem.innerHTML = `
@@ -189,46 +199,52 @@
             }
 
             fetch('/api/whatsapp.php?action=test_ping', { credentials: 'same-origin' })
-            .then(res => res.json())
-            .then(data => {
-                if (buttonElem) {
-                    buttonElem.disabled = false;
-                    buttonElem.innerHTML = `
+                .then((res) => res.json())
+                .then((data) => {
+                    if (buttonElem) {
+                        buttonElem.disabled = false;
+                        buttonElem.innerHTML = `
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                         <span>Ping Meta Cloud</span>
                     `;
-                }
-                const badge = document.getElementById(latencyBadgeId);
-                if (data && data.success) {
-                    if (badge) {
-                        badge.textContent = `${data.latency_ms || 42}ms (Operational)`;
-                        badge.style.color = '#15803D';
                     }
-                    DTWhatsApp.showToast(`WhatsApp API gateway operational (${data.latency_ms || 42}ms)`, 'success');
-                } else {
+                    const badge = document.getElementById(latencyBadgeId);
+                    if (data && data.success) {
+                        if (badge) {
+                            badge.textContent = `${data.latency_ms || 42}ms (Operational)`;
+                            badge.style.color = '#15803D';
+                        }
+                        DTWhatsApp.showToast(
+                            `WhatsApp API gateway operational (${data.latency_ms || 42}ms)`,
+                            'success'
+                        );
+                    } else {
+                        if (badge) {
+                            badge.textContent = 'Gateway Alert';
+                            badge.style.color = '#DC2626';
+                        }
+                        DTWhatsApp.showToast(
+                            (data && (data.error || data.message)) || 'Gateway check returned an error.',
+                            'error'
+                        );
+                    }
+                })
+                .catch(() => {
+                    if (buttonElem) {
+                        buttonElem.disabled = false;
+                        buttonElem.innerHTML = `<span>Ping Meta Cloud</span>`;
+                    }
+                    const badge = document.getElementById(latencyBadgeId);
                     if (badge) {
-                        badge.textContent = 'Gateway Alert';
+                        badge.textContent = 'Unreachable';
                         badge.style.color = '#DC2626';
                     }
-                    DTWhatsApp.showToast((data && (data.error || data.message)) || 'Gateway check returned an error.', 'error');
-                }
-            })
-            .catch(() => {
-                if (buttonElem) {
-                    buttonElem.disabled = false;
-                    buttonElem.innerHTML = `<span>Ping Meta Cloud</span>`;
-                }
-                const badge = document.getElementById(latencyBadgeId);
-                if (badge) {
-                    badge.textContent = 'Unreachable';
-                    badge.style.color = '#DC2626';
-                }
-                DTWhatsApp.showToast('Unable to reach WhatsApp API gateway.', 'error');
-            });
+                    DTWhatsApp.showToast('Unable to reach WhatsApp API gateway.', 'error');
+                });
         },
 
         // ── Update Lead Status ──
-        updateLeadStatus: function(leadId, newStatus, btnElem) {
+        updateLeadStatus: function (leadId, newStatus, btnElem) {
             const params = new URLSearchParams();
             params.append('action', 'update_lead_status');
             params.append('lead_id', leadId);
@@ -238,34 +254,37 @@
                 method: 'POST',
                 credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: params.toString()
+                body: params.toString(),
             })
-            .then(res => res.json())
-            .then(data => {
-                if (data && data.success) {
-                    DTWhatsApp.showToast(`Lead #${leadId} marked as ${newStatus.toUpperCase()}`, 'success');
-                    if (btnElem) {
-                        btnElem.textContent = newStatus === 'active' ? 'Approved' : 'Updated';
-                        btnElem.className = 'adm-badge success';
+                .then((res) => res.json())
+                .then((data) => {
+                    if (data && data.success) {
+                        DTWhatsApp.showToast(`Lead #${leadId} marked as ${newStatus.toUpperCase()}`, 'success');
+                        if (btnElem) {
+                            btnElem.textContent = newStatus === 'active' ? 'Approved' : 'Updated';
+                            btnElem.className = 'adm-badge success';
+                        }
+                    } else {
+                        DTWhatsApp.showToast(
+                            (data && (data.error || data.message)) || 'Could not update lead status.',
+                            'error'
+                        );
                     }
-                } else {
-                    DTWhatsApp.showToast((data && (data.error || data.message)) || 'Could not update lead status.', 'error');
-                }
-            })
-            .catch(() => {
-                DTWhatsApp.showToast(`Network error updating Lead #${leadId}.`, 'error');
-            });
-        }
+                })
+                .catch(() => {
+                    DTWhatsApp.showToast(`Network error updating Lead #${leadId}.`, 'error');
+                });
+        },
     };
 
     window.DTWhatsApp = DTWhatsApp;
 
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         // Auto-initialize mockup sync if elements exist
         const defaultMsgInput = document.getElementById('waContent') || document.getElementById('dtWaMsg');
         const defaultMockup = document.getElementById('mockWaBody') || document.getElementById('waPhoneBody');
         if (defaultMsgInput && defaultMockup) {
-            defaultMsgInput.addEventListener('input', function() {
+            defaultMsgInput.addEventListener('input', function () {
                 DTWhatsApp.syncMockup(defaultMsgInput.id, defaultMockup.id);
             });
         }

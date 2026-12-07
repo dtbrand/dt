@@ -18,7 +18,6 @@ require_once __DIR__ . '/../../src/Database.php';
 require_once __DIR__ . '/../../src/PaymentManager.php';
 
 use DTBrand\Database;
-use DTBrand\PaymentManager;
 
 $page_title = "Payment Gateways & Ledger Settlement";
 $active_nav = "payments";
@@ -43,7 +42,7 @@ if ($pdo !== null && !Database::isMockMode()) {
     try {
         // Compute Metrics
         $metricStmt = $pdo->query("
-            SELECT 
+            SELECT
                 SUM(CASE WHEN `status` = 'captured' THEN `amount` ELSE 0 END) as total_collected,
                 SUM(CASE WHEN `gateway` = 'direct_upi' AND `status` = 'captured' THEN `amount` ELSE 0 END) as upi_collected,
                 SUM(CASE WHEN `gateway` IN ('razorpay', 'cashfree') AND `status` = 'captured' THEN `amount` ELSE 0 END) as card_collected,
@@ -163,7 +162,7 @@ $rupeeSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke=
     <div class="adm-main">
         <?php include_once __DIR__ . '/../includes/adminheader.php'; ?>
         <main class="adm-content">
-            
+
             <div class="adm-page-head">
                 <div class="adm-page-title-group">
                     <h1 class="adm-page-title">
@@ -214,7 +213,7 @@ $rupeeSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke=
                         <span class="adm-kpi-delta up">Live Database Collections</span>
                     </div>
                 </div>
-                
+
                 <div class="adm-kpi-card">
                     <div class="adm-kpi-top">
                         <span class="adm-kpi-label">Instant UPI Collections</span>
@@ -227,7 +226,7 @@ $rupeeSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke=
                         <span class="adm-kpi-delta up">Direct 0% Fee UPI Transfers</span>
                     </div>
                 </div>
-                
+
                 <div class="adm-kpi-card">
                     <div class="adm-kpi-top">
                         <span class="adm-kpi-label">Cards &amp; NetBanking PG</span>
@@ -258,7 +257,7 @@ $rupeeSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke=
             <!-- Dynamic Search & Filters Bar -->
             <form method="GET" class="dt-filter-bar">
                 <input type="text" name="q" class="dt-search-input" placeholder="Search by Order #, Customer, Phone, or UTR..." value="<?= htmlspecialchars($searchQuery) ?>">
-                
+
                 <select name="gateway" class="dt-filter-select">
                     <option value="">All Gateways</option>
                     <option value="direct_upi" <?= $filterGateway === 'direct_upi' ? 'selected' : '' ?>>Instant Direct UPI</option>
@@ -327,7 +326,7 @@ $rupeeSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke=
                                         </td>
                                         <td><strong><?= $rupeeSvg ?> <?= number_format((float)$tx['amount'], 2) ?></strong></td>
                                         <td>
-                                            <?php 
+                                            <?php
                                              $statusBadge = 'gray';
                                              if ($tx['status'] === 'captured') $statusBadge = 'success';
                                              elseif ($tx['status'] === 'pending') $statusBadge = 'amber';

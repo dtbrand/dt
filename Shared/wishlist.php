@@ -638,7 +638,7 @@ if (!window.allProducts || !window.allProducts.length) {
         window.wishlistState = loadWishlist();
         var p = (typeof productOrId === 'object' && productOrId !== null) ? productOrId :
             ((window.allProducts || window.catalogProducts || window.products || []).find(function(x) { return x.id == productOrId || String(x.id) === String(productOrId); }) || { id: productOrId, name: 'Saved Item', price: 2999, image: '/assets/images/no-image.svg' });
-        
+
         var idx = (window.wishlistState || []).findIndex(function(item) { return item && (item.id == p.id || String(item.id) === String(p.id)); });
         var added = false;
         if (!Array.isArray(window.wishlistState)) window.wishlistState = [];

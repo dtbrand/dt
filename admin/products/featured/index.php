@@ -446,7 +446,7 @@ sort($curCategories);
                                 <?php if ($p['fabric'] !== ''): ?><span class="adm-badge" style="background:#FAF5E8; border:1px solid #D4AF37; color:#8A681F; font-size:10px; font-weight:700;"><?php echo htmlspecialchars($p['fabric']); ?></span><?php endif; ?>
                             </div>
                             <strong style="font-size:13px; color:#181512; display:block; margin-bottom:6px;"><?php echo htmlspecialchars($p['title']); ?></strong>
-                            
+
                             <div style="background:#FAF5E8; border:1px solid rgba(212,175,55,0.4); border-radius:6px; padding:6px 8px; margin-bottom:8px;">
                                 <div style="display:flex; justify-content:space-between; align-items:center;">
                                     <div>

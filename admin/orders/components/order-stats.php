@@ -9,7 +9,6 @@ require_once __DIR__ . '/../../../src/OrderManager.php';
 require_once __DIR__ . '/../../../src/Database.php';
 
 use DTBrand\OrderManager;
-use DTBrand\Database;
 
 $active_status_key = isset($active_status_key) ? $active_status_key : 'all';
 $allOrders = OrderManager::getAll();

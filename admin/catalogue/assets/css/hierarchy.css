@@ -18,22 +18,24 @@
     position: relative;
     margin: 6px 0;
     list-style: none;
-    transition: transform 0.15s ease, opacity 0.15s ease;
+    transition:
+        transform 0.15s ease,
+        opacity 0.15s ease;
 }
 .dt-tree-node.is-dragging {
     opacity: 0.4;
     transform: scale(0.98);
 }
 .dt-tree-node.is-dragging .dt-tree-item {
-    border: 2px dashed #8A681F !important;
-    background: #FAF5E8 !important;
+    border: 2px dashed #8a681f !important;
+    background: #faf5e8 !important;
 }
 .dt-tree-node.drag-over-top > .dt-tree-item {
-    border-top: 3px solid #8A681F !important;
+    border-top: 3px solid #8a681f !important;
     transform: translateY(2px);
 }
 .dt-tree-node.drag-over-bottom > .dt-tree-item {
-    border-bottom: 3px solid #8A681F !important;
+    border-bottom: 3px solid #8a681f !important;
     transform: translateY(-2px);
 }
 
@@ -51,16 +53,16 @@
     user-select: none;
 }
 .dt-tree-item:hover {
-    border-color: #D4AF37;
-    background: #FDFBF7;
-    box-shadow: 0 2px 8px rgba(212,175,55,0.12);
+    border-color: #d4af37;
+    background: #fdfbf7;
+    box-shadow: 0 2px 8px rgba(212, 175, 55, 0.12);
 }
 .dt-tree-item.level-0 {
-    border-left: 4px solid #8A681F;
+    border-left: 4px solid #8a681f;
     font-weight: 700;
 }
 .dt-tree-item.level-1 {
-    border-left: 4px solid #D4AF37;
+    border-left: 4px solid #d4af37;
 }
 .dt-tree-item.level-2 {
     border-left: 4px solid #cbd5e1;
@@ -89,9 +91,9 @@
     user-select: none;
 }
 .dt-tree-toggle:hover {
-    background: #FAF5E8;
-    color: #8A681F;
-    border-color: #D4AF37;
+    background: #faf5e8;
+    color: #8a681f;
+    border-color: #d4af37;
 }
 .dt-tree-drag-handle {
     cursor: grab;
@@ -105,7 +107,7 @@
     transition: all 0.15s ease;
 }
 .dt-tree-drag-handle:hover {
-    color: #8A681F;
+    color: #8a681f;
     background: rgba(212, 175, 55, 0.15);
 }
 .dt-tree-drag-handle:active {

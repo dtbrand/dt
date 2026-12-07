@@ -667,7 +667,7 @@ $admHdrUserRole = ucwords(str_replace('_', ' ', trim((string)($admHdrSessionUser
                             <div class="adm-dd-badge" id="admDdAdminRole"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:middle; margin-right:4px;"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path></svg><?= htmlspecialchars($admHdrUserRole) ?></div>
                         </div>
                     </div>
-                    
+
                     <div class="adm-dd-divider"></div>
 
                     <ul class="adm-dd-nav-list">
@@ -927,8 +927,8 @@ window.showToast = window.showToast || function(msg, type) {
     };
 
     window.handleAdmHeaderLiveSearch = function(query, isMobile) {
-        const targetContainer = isMobile 
-            ? document.getElementById('admMobileGlobalSearchResults') 
+        const targetContainer = isMobile
+            ? document.getElementById('admMobileGlobalSearchResults')
             : document.getElementById('admGlobalSearchResults');
 
         if (!targetContainer) return;
@@ -940,20 +940,20 @@ window.showToast = window.showToast || function(msg, type) {
         }
 
         const q = query.trim().toLowerCase();
-        const prods = (window.products || window.DT_GLOBAL_PRODS || []).filter(p => 
-            (p.name && p.name.toLowerCase().includes(q)) || 
+        const prods = (window.products || window.DT_GLOBAL_PRODS || []).filter(p =>
+            (p.name && p.name.toLowerCase().includes(q)) ||
             (p.sku && p.sku.toLowerCase().includes(q)) ||
             (p.category && p.category.toLowerCase().includes(q))
         ).slice(0, 4);
 
-        const ords = (window.orders || window.DT_GLOBAL_ORDERS || []).filter(o => 
-            (o.id && o.id.toLowerCase().includes(q)) || 
+        const ords = (window.orders || window.DT_GLOBAL_ORDERS || []).filter(o =>
+            (o.id && o.id.toLowerCase().includes(q)) ||
             (o.customer && o.customer.toLowerCase().includes(q)) ||
             (o.city && o.city.toLowerCase().includes(q))
         ).slice(0, 3);
 
-        const parts = (window.partners || window.DT_GLOBAL_PARTNERS || []).filter(pt => 
-            (pt.name && pt.name.toLowerCase().includes(q)) || 
+        const parts = (window.partners || window.DT_GLOBAL_PARTNERS || []).filter(pt =>
+            (pt.name && pt.name.toLowerCase().includes(q)) ||
             (pt.city && pt.city.toLowerCase().includes(q)) ||
             (pt.phone && pt.phone.toLowerCase().includes(q))
         ).slice(0, 3);

@@ -14,7 +14,6 @@ if (is_file($__dtg)) require_once $__dtg;
 require_once __DIR__ . '/../../src/Database.php';
 require_once __DIR__ . '/../../src/NotificationManager.php';
 
-use DTBrand\Database;
 use DTBrand\NotificationManager;
 
 $page_title = "Multi-Channel Notification Hub";
@@ -44,7 +43,7 @@ $providers = NotificationManager::getProviders();
     <div class="adm-main">
         <?php include_once __DIR__ . '/../includes/adminheader.php'; ?>
         <main class="adm-content">
-            
+
             <!-- Page Header -->
             <div class="adm-page-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
                 <div class="adm-page-title-group">

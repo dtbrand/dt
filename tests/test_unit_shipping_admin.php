@@ -6,7 +6,6 @@
 
 require_once __DIR__ . '/../src/Database.php';
 
-use DTBrand\Database;
 
 $testsPassed = 0;
 $testsFailed = 0;
@@ -103,29 +102,29 @@ dt_assert("Wholesale 30kg bale calculates 30kg x ₹35 = ₹1050", $wholesaleLar
 echo "\n3. Testing Zero Provider Secret Exposure (Section 27 Mandate)...\n";
 
 $methodsContent = file_get_contents(__DIR__ . '/../admin/shipping/methods.php');
-dt_assert("methods.php does not contain raw API secret values in HTML", 
-    strpos($methodsContent, 'sk_live') === false && 
+dt_assert("methods.php does not contain raw API secret values in HTML",
+    strpos($methodsContent, 'sk_live') === false &&
     strpos($methodsContent, 'api_secret_key_123') === false &&
     strpos($methodsContent, 'Gautam@9006') === false
 );
 
-dt_assert("methods.php contains masked secret representation", 
+dt_assert("methods.php contains masked secret representation",
     strpos($methodsContent, '••••••••••••') !== false
 );
 
-dt_assert("methods.php displays Connection Status", 
+dt_assert("methods.php displays Connection Status",
     strpos($methodsContent, 'Connection Status') !== false
 );
 
-dt_assert("methods.php displays Last Successful Call timestamp", 
+dt_assert("methods.php displays Last Successful Call timestamp",
     strpos($methodsContent, 'Last Successful Call') !== false
 );
 
-dt_assert("methods.php displays Last Error", 
+dt_assert("methods.php displays Last Error",
     strpos($methodsContent, 'Last Error') !== false
 );
 
-dt_assert("methods.php provides Safe Test Action button", 
+dt_assert("methods.php provides Safe Test Action button",
     strpos($methodsContent, 'Safe Test Ping') !== false
 );
 
@@ -133,19 +132,19 @@ dt_assert("methods.php provides Safe Test Action button",
 echo "\n4. Testing 4x6 Shipping Label & Barcode Generation...\n";
 
 $labelsContent = file_get_contents(__DIR__ . '/../admin/shipping/labels.php');
-dt_assert("labels.php includes Surat Mill Logistics Depot origin", 
+dt_assert("labels.php includes Surat Mill Logistics Depot origin",
     strpos($labelsContent, 'SURAT CENTRAL MILL LOGISTICS DEPOT') !== false
 );
 
-dt_assert("labels.php includes GSTIN 24AAACD1234F1Z8", 
+dt_assert("labels.php includes GSTIN 24AAACD1234F1Z8",
     strpos($labelsContent, '24AAACD1234F1Z8') !== false
 );
 
-dt_assert("labels.php formats thermal 4x6 print media styles", 
+dt_assert("labels.php formats thermal 4x6 print media styles",
     strpos($labelsContent, '@media print') !== false && strpos($labelsContent, 'size: 4in 6in') !== false
 );
 
-dt_assert("labels.php includes barcode tracking area", 
+dt_assert("labels.php includes barcode tracking area",
     strpos($labelsContent, 'dt-barcode-box') !== false
 );
 
@@ -153,15 +152,15 @@ dt_assert("labels.php includes barcode tracking area",
 echo "\n5. Testing Delivery Exceptions & NDR Workflow...\n";
 
 $exceptionsContent = file_get_contents(__DIR__ . '/../admin/shipping/exceptions.php');
-dt_assert("exceptions.php contains Non-Delivery Reports table", 
+dt_assert("exceptions.php contains Non-Delivery Reports table",
     strpos($exceptionsContent, 'Non-Delivery Reports &amp; Escalations') !== false
 );
 
-dt_assert("exceptions.php provides WhatsApp customer contact trigger", 
+dt_assert("exceptions.php provides WhatsApp customer contact trigger",
     strpos($exceptionsContent, 'api.whatsapp.com/send') !== false
 );
 
-dt_assert("exceptions.php contains Re-Attempt / RTO resolution modal", 
+dt_assert("exceptions.php contains Re-Attempt / RTO resolution modal",
     strpos($exceptionsContent, 'dtResolveModal') !== false && strpos($exceptionsContent, 'RE_ATTEMPT_SCHEDULED') !== false
 );
 
@@ -183,7 +182,7 @@ foreach ($shippingFiles as $relPath) {
     $fullPath = __DIR__ . '/../' . $relPath;
     dt_assert("File exists: {$relPath}", file_exists($fullPath));
     $content = file_get_contents($fullPath);
-    $hasGuard = (strpos($content, 'adminguard.php') !== false) && 
+    $hasGuard = (strpos($content, 'adminguard.php') !== false) &&
                 (strpos($content, '__DIR__') !== false);
     dt_assert("Dual relative adminguard fallback present in {$relPath}", $hasGuard);
 }
@@ -209,11 +208,11 @@ foreach ($shippingFiles as $relPath) {
 
 // Check Indian Rupee SVG is used where pricing appears
 $ratesContent = file_get_contents(__DIR__ . '/../admin/shipping/rates.php');
-dt_assert("rates.php uses Indian Rupee (₹) vector SVG", 
+dt_assert("rates.php uses Indian Rupee (₹) vector SVG",
     strpos($ratesContent, '<path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path>') !== false
 );
 
-dt_assert("rates.php does not use dollar sign for pricing display", 
+dt_assert("rates.php does not use dollar sign for pricing display",
     strpos($ratesContent, '$ ') === false && strpos($ratesContent, '$$') === false
 );
 

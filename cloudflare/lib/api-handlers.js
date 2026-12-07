@@ -362,7 +362,9 @@ async function handleProducts(request, url, env, session, path) {
             const catName = String(body.category_name || body.category || 'Kanjivaram Silk').trim();
             let catId = Number(body.category_id || 0);
             if (!catId && catName) {
-                const catRow = await env.DB.prepare('SELECT id FROM categories WHERE LOWER(TRIM(name)) = LOWER(TRIM(?)) LIMIT 1')
+                const catRow = await env.DB.prepare(
+                    'SELECT id FROM categories WHERE LOWER(TRIM(name)) = LOWER(TRIM(?)) LIMIT 1'
+                )
                     .bind(catName)
                     .first();
                 if (catRow) catId = Number(catRow.id);
@@ -411,7 +413,9 @@ async function handleProducts(request, url, env, session, path) {
             const nextCatName = String(body.category_name || body.category || cur.category_name || '').trim();
             let nextCatId = Number(body.category_id || cur.category_id || 0);
             if (nextCatName) {
-                const catRow = await env.DB.prepare('SELECT id FROM categories WHERE LOWER(TRIM(name)) = LOWER(TRIM(?)) LIMIT 1')
+                const catRow = await env.DB.prepare(
+                    'SELECT id FROM categories WHERE LOWER(TRIM(name)) = LOWER(TRIM(?)) LIMIT 1'
+                )
                     .bind(nextCatName)
                     .first();
                 if (catRow) nextCatId = Number(catRow.id);
@@ -486,8 +490,8 @@ async function handleProducts(request, url, env, session, path) {
                 const mappedSt = st.toLowerCase().includes('out')
                     ? 'out_of_stock'
                     : st.toLowerCase().includes('draft')
-                        ? 'draft'
-                        : 'in_stock';
+                      ? 'draft'
+                      : 'in_stock';
                 sets.push('status = ?');
                 binds.push(mappedSt);
                 if (mappedSt === 'out_of_stock') {
@@ -696,7 +700,9 @@ async function handleProducts(request, url, env, session, path) {
 }
 
 function normalizeCustomerType(raw) {
-    const t = String(raw || 'customer').trim().toLowerCase();
+    const t = String(raw || 'customer')
+        .trim()
+        .toLowerCase();
     if (t === 'retail') return 'customer';
     if (t === 'wholesaler') return 'wholesale';
     if (['customer', 'wholesale', 'reseller', 'retailer'].includes(t)) return t;
@@ -741,7 +747,9 @@ async function findCustomerByIdentity(env, identity) {
             .bind(phone10, `%${phone10}`)
             .first();
     }
-    return env.DB.prepare("SELECT * FROM customers WHERE (phone != '' AND phone = ?) OR (email != '' AND LOWER(email) = ?) LIMIT 1")
+    return env.DB.prepare(
+        "SELECT * FROM customers WHERE (phone != '' AND phone = ?) OR (email != '' AND LOWER(email) = ?) LIMIT 1"
+    )
         .bind(clean, emailLower)
         .first();
 }
@@ -750,11 +758,11 @@ async function resolveAttributedLink(env, request, url, body = {}) {
     await ensureB2bAndLinkSchema(env);
     let code = String(
         body?.invite ||
-        body?.ref_code ||
-        body?.ref ||
-        url?.searchParams?.get('invite') ||
-        url?.searchParams?.get('ref') ||
-        ''
+            body?.ref_code ||
+            body?.ref ||
+            url?.searchParams?.get('invite') ||
+            url?.searchParams?.get('ref') ||
+            ''
     ).trim();
     if (!code && request) {
         const cookies = parseCookies(request);
@@ -902,14 +910,21 @@ async function handleAuth(request, url, env, session) {
         const businessName = String(body.business_name || '').trim();
         const city = String(body.city || '').trim();
         const state = String(body.state || '').trim();
-        const gstin = String(body.gstin || '').trim().toUpperCase();
-        const pan = String(body.pan || '').trim().toUpperCase();
+        const gstin = String(body.gstin || '')
+            .trim()
+            .toUpperCase();
+        const pan = String(body.pan || '')
+            .trim()
+            .toUpperCase();
         const password = String(body.password || '');
         const reqType = normalizeCustomerType(body.type || 'customer');
 
         if (!name || phone.length < 10 || password.length < 6) {
             return jsonResponse(
-                { success: false, message: 'Full name, valid 10-digit WhatsApp number, and password (6+ chars) are required.' },
+                {
+                    success: false,
+                    message: 'Full name, valid 10-digit WhatsApp number, and password (6+ chars) are required.',
+                },
                 400
             );
         }
@@ -1003,7 +1018,19 @@ async function handleAuth(request, url, env, session) {
         const uid = Number(ins.meta?.last_row_id || 0);
         const createdRow = await env.DB.prepare('SELECT * FROM customers WHERE id = ? LIMIT 1').bind(uid).first();
         const user = formatAuthUser(
-            createdRow || { id: uid, name, business_name: businessName, phone, email, type: reqType, city, state, gstin, pan, status: 'active' }
+            createdRow || {
+                id: uid,
+                name,
+                business_name: businessName,
+                phone,
+                email,
+                type: reqType,
+                city,
+                state,
+                gstin,
+                pan,
+                status: 'active',
+            }
         );
         const personalLink = await ensurePersonalLinkForUser(env, user, url.origin);
         const refLink = await resolveAttributedLink(env, request, url, body);
@@ -1014,7 +1041,15 @@ async function handleAuth(request, url, env, session) {
                 .bind(refLink.id)
                 .run()
                 .catch(() => {});
-            await logAudit(env, email || phone, 'personal_link_signup', 'personal_link', refLink.id, `Code ${refLink.code}`, request);
+            await logAudit(
+                env,
+                email || phone,
+                'personal_link_signup',
+                'personal_link',
+                refLink.id,
+                `Code ${refLink.code}`,
+                request
+            );
         }
         if (email) {
             await sendTransactionalEmail(env, {
@@ -1027,16 +1062,29 @@ async function handleAuth(request, url, env, session) {
         const secret = await getSigningSecret(env);
         const token = await signToken({ uid, exp: Date.now() + 86400000 * 7 }, secret);
         const csrfToken = await signToken({ sid: session.sid, exp: Date.now() + 86400000 }, secret);
-        return jsonResponse({ success: true, user, personal_link: personalLink, csrf_token: csrfToken, message: 'Account created and signed in successfully.' }, 201, {
-            'set-cookie': buildCookieHeader(SESSION_COOKIE, token, 86400 * 7, true),
-        });
+        return jsonResponse(
+            {
+                success: true,
+                user,
+                personal_link: personalLink,
+                csrf_token: csrfToken,
+                message: 'Account created and signed in successfully.',
+            },
+            201,
+            {
+                'set-cookie': buildCookieHeader(SESSION_COOKIE, token, 86400 * 7, true),
+            }
+        );
     }
 
     if (action === 'login') {
         const identity = String(body.identity || body.phone || body.email || '').trim();
         const password = String(body.password || '');
         if (!identity || !password) {
-            return jsonResponse({ success: false, message: 'WhatsApp number or email and password are required.' }, 400);
+            return jsonResponse(
+                { success: false, message: 'WhatsApp number or email and password are required.' },
+                400
+            );
         }
         const ip = request.headers.get('cf-connecting-ip') || 'unknown';
         const rl = await checkRateLimit(env, `user_login:${ip}:${identity.toLowerCase()}`, 10, 300);
@@ -1073,7 +1121,7 @@ async function handleAuth(request, url, env, session) {
                     success: false,
                     needs_password_setup: true,
                     message:
-                        'No portal password is set for this account yet. Use Forgot Password to create a password, or contact DT Brand\'s admin.',
+                        "No portal password is set for this account yet. Use Forgot Password to create a password, or contact DT Brand's admin.",
                 },
                 401
             );
@@ -1112,7 +1160,10 @@ async function handleAuth(request, url, env, session) {
     if (action === 'forgot_password') {
         const identity = String(body.identity || body.phone || body.email || '').trim();
         if (!identity) {
-            return jsonResponse({ success: false, message: 'Please enter your registered WhatsApp number or email.' }, 400);
+            return jsonResponse(
+                { success: false, message: 'Please enter your registered WhatsApp number or email.' },
+                400
+            );
         }
         const ip = request.headers.get('cf-connecting-ip') || 'unknown';
         const rl = await checkRateLimit(env, `pw_forgot:${ip}:${identity.toLowerCase()}`, 10, 300);
@@ -1134,7 +1185,9 @@ async function handleAuth(request, url, env, session) {
             crypto.getRandomValues(randArr);
             const code = String(100000 + (randArr[0] % 900000));
             const codeHash = await hashPassword(code);
-            await env.DB.prepare('CREATE TABLE IF NOT EXISTS app_config (key TEXT PRIMARY KEY, value TEXT NOT NULL)').run();
+            await env.DB.prepare(
+                'CREATE TABLE IF NOT EXISTS app_config (key TEXT PRIMARY KEY, value TEXT NOT NULL)'
+            ).run();
             await env.DB.prepare(
                 'INSERT INTO app_config (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
             )
@@ -1161,7 +1214,10 @@ async function handleAuth(request, url, env, session) {
         const code = String(body.code || body.token || '').trim();
         const newPw = String(body.new_password || body.password || '');
         if (!identity || !code) {
-            return jsonResponse({ success: false, message: 'Account email/phone and 6-digit verification code are required.' }, 400);
+            return jsonResponse(
+                { success: false, message: 'Account email/phone and 6-digit verification code are required.' },
+                400
+            );
         }
         if (newPw.length < 6) {
             return jsonResponse({ success: false, message: 'New password must be at least 6 characters.' }, 400);
@@ -1205,14 +1261,16 @@ async function handleAuth(request, url, env, session) {
             await env.DB.prepare(
                 'INSERT INTO app_config (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
             )
-                .bind(
-                    `pw_reset:${row.id}`,
-                    JSON.stringify({ ...parsed, attempts: Number(parsed.attempts || 0) + 1 })
-                )
+                .bind(`pw_reset:${row.id}`, JSON.stringify({ ...parsed, attempts: Number(parsed.attempts || 0) + 1 }))
                 .run();
-            return jsonResponse({ success: false, message: 'Incorrect verification code. Please check and try again.' }, 400);
+            return jsonResponse(
+                { success: false, message: 'Incorrect verification code. Please check and try again.' },
+                400
+            );
         }
-        await env.DB.prepare("UPDATE customers SET password_hash = ?, status = CASE WHEN status = '' THEN 'active' ELSE status END WHERE id = ?")
+        await env.DB.prepare(
+            "UPDATE customers SET password_hash = ?, status = CASE WHEN status = '' THEN 'active' ELSE status END WHERE id = ?"
+        )
             .bind(await hashPassword(newPw), row.id)
             .run();
         await env.DB.prepare('DELETE FROM app_config WHERE key = ?').bind(`pw_reset:${row.id}`).run();
@@ -1254,9 +1312,7 @@ async function handleAuth(request, url, env, session) {
             );
         }
         await ensureB2bAndLinkSchema(env);
-        const row = await env.DB.prepare('SELECT * FROM personal_links WHERE code = ? LIMIT 1')
-            .bind(code)
-            .first();
+        const row = await env.DB.prepare('SELECT * FROM personal_links WHERE code = ? LIMIT 1').bind(code).first();
         if (!row || row.status !== 'active') {
             return jsonResponse({ success: false, message: 'This personal link is paused or does not exist.' }, 404);
         }
@@ -1275,7 +1331,10 @@ async function handleAuth(request, url, env, session) {
             .bind(row.id)
             .run();
         const secret = await getSigningSecret(env);
-        const refTok = await signToken({ code: row.code, cid: Number(row.customer_id), exp: Date.now() + 86400000 * 30 }, secret);
+        const refTok = await signToken(
+            { code: row.code, cid: Number(row.customer_id), exp: Date.now() + 86400000 * 30 },
+            secret
+        );
         const unlockTok = await signToken({ code: row.code, unlocked: true, exp: Date.now() + 86400000 }, secret);
         const headers = new Headers({
             'content-type': 'application/json; charset=utf-8',
@@ -1305,8 +1364,12 @@ async function handleAuth(request, url, env, session) {
         const businessName = String(body.business_name ?? session.user.business_name ?? '').trim();
         const city = String(body.city ?? session.user.city ?? '').trim();
         const state = String(body.state ?? session.user.state ?? '').trim();
-        const gstin = String(body.gstin ?? session.user.gstin ?? '').trim().toUpperCase();
-        const pan = String(body.pan ?? session.user.pan ?? '').trim().toUpperCase();
+        const gstin = String(body.gstin ?? session.user.gstin ?? '')
+            .trim()
+            .toUpperCase();
+        const pan = String(body.pan ?? session.user.pan ?? '')
+            .trim()
+            .toUpperCase();
         if (!name) {
             return jsonResponse({ success: false, message: 'Full name is required.' }, 400);
         }
@@ -1320,7 +1383,10 @@ async function handleAuth(request, url, env, session) {
                 .bind(email, session.user.id)
                 .first();
             if (dupEmail) {
-                return jsonResponse({ success: false, message: 'That email address is already linked to another account.' }, 409);
+                return jsonResponse(
+                    { success: false, message: 'That email address is already linked to another account.' },
+                    409
+                );
             }
         }
         await env.DB.prepare(
@@ -1333,7 +1399,9 @@ async function handleAuth(request, url, env, session) {
             .first();
         return jsonResponse({
             success: true,
-            user: formatAuthUser(fresh || { ...session.user, name, business_name: businessName, email, city, state, gstin, pan }),
+            user: formatAuthUser(
+                fresh || { ...session.user, name, business_name: businessName, email, city, state, gstin, pan }
+            ),
             message: 'Profile updated cleanly.',
         });
     }
@@ -1371,9 +1439,11 @@ async function handleAuth(request, url, env, session) {
         const recipientName = String(body.recipient_name || session.user.name || '').trim();
         const phone = normalizePhone10(body.phone || session.user.phone || '') || String(session.user.phone || '');
         const addressLine2 = String(body.address_line2 || body.landmark || '').trim();
-        const rawType = String(body.address_type || 'shipping').trim().toLowerCase();
+        const rawType = String(body.address_type || 'shipping')
+            .trim()
+            .toLowerCase();
         const labelVal = String(body.label || '').trim();
-        const addressType = rawType === 'billing' ? 'billing' : (labelVal || rawType || 'home');
+        const addressType = rawType === 'billing' ? 'billing' : labelVal || rawType || 'home';
         const editId = Number(body.id || 0);
         if (!line1 || !city || !state || !pincode) {
             return jsonResponse({ success: false, message: 'Address, city, state, and pincode are required.' }, 400);
@@ -1384,7 +1454,9 @@ async function handleAuth(request, url, env, session) {
         const makeDefault =
             Number(body.is_default) === 1 || body.is_default === true || Number(existingCnt?.c || 0) === 0 ? 1 : 0;
         if (makeDefault === 1 && addressType !== 'billing') {
-            await env.DB.prepare("UPDATE addresses SET is_default = 0 WHERE customer_id = ? AND address_type != 'billing'")
+            await env.DB.prepare(
+                "UPDATE addresses SET is_default = 0 WHERE customer_id = ? AND address_type != 'billing'"
+            )
                 .bind(session.user.id)
                 .run();
         }
@@ -1392,13 +1464,36 @@ async function handleAuth(request, url, env, session) {
             await env.DB.prepare(
                 'UPDATE addresses SET recipient_name = ?, phone = ?, address_line1 = ?, address_line2 = ?, city = ?, state = ?, pincode = ?, address_type = ?, is_default = ? WHERE id = ? AND customer_id = ?'
             )
-                .bind(recipientName, phone, line1, addressLine2, city, state, pincode, addressType, makeDefault, editId, session.user.id)
+                .bind(
+                    recipientName,
+                    phone,
+                    line1,
+                    addressLine2,
+                    city,
+                    state,
+                    pincode,
+                    addressType,
+                    makeDefault,
+                    editId,
+                    session.user.id
+                )
                 .run();
         } else {
             await env.DB.prepare(
                 'INSERT INTO addresses (customer_id, recipient_name, phone, address_line1, address_line2, city, state, pincode, address_type, is_default) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
             )
-                .bind(session.user.id, recipientName, phone, line1, addressLine2, city, state, pincode, addressType, makeDefault)
+                .bind(
+                    session.user.id,
+                    recipientName,
+                    phone,
+                    line1,
+                    addressLine2,
+                    city,
+                    state,
+                    pincode,
+                    addressType,
+                    makeDefault
+                )
                 .run();
         }
         const res = await env.DB.prepare(
@@ -1411,7 +1506,9 @@ async function handleAuth(request, url, env, session) {
 
     if (action === 'set_default_address') {
         const addressId = Number(body.address_id || body.id || 0);
-        const type = String(body.type || 'shipping').trim().toLowerCase();
+        const type = String(body.type || 'shipping')
+            .trim()
+            .toLowerCase();
         if (addressId <= 0) {
             return jsonResponse({ success: false, message: 'Address ID required.' }, 400);
         }
@@ -1423,7 +1520,9 @@ async function handleAuth(request, url, env, session) {
                 .bind(addressId, session.user.id)
                 .run();
         } else {
-            await env.DB.prepare("UPDATE addresses SET is_default = 0 WHERE customer_id = ? AND address_type != 'billing'")
+            await env.DB.prepare(
+                "UPDATE addresses SET is_default = 0 WHERE customer_id = ? AND address_type != 'billing'"
+            )
                 .bind(session.user.id)
                 .run();
             await env.DB.prepare('UPDATE addresses SET is_default = 1 WHERE id = ? AND customer_id = ?')
@@ -1443,14 +1542,18 @@ async function handleAuth(request, url, env, session) {
         if (addressId <= 0) {
             return jsonResponse({ success: false, message: 'Address ID required.' }, 400);
         }
-        const row = await env.DB.prepare('SELECT id, address_type FROM addresses WHERE id = ? AND customer_id = ? LIMIT 1')
+        const row = await env.DB.prepare(
+            'SELECT id, address_type FROM addresses WHERE id = ? AND customer_id = ? LIMIT 1'
+        )
             .bind(addressId, session.user.id)
             .first();
         if (!row) {
             return jsonResponse({ success: false, message: 'Address not found.' }, 404);
         }
         if (String(row.address_type || 'shipping').toLowerCase() === 'billing') {
-            await env.DB.prepare('DELETE FROM addresses WHERE id = ? AND customer_id = ?').bind(addressId, session.user.id).run();
+            await env.DB.prepare('DELETE FROM addresses WHERE id = ? AND customer_id = ?')
+                .bind(addressId, session.user.id)
+                .run();
         } else {
             const cntRes = await env.DB.prepare(
                 "SELECT COUNT(*) AS c FROM addresses WHERE customer_id = ? AND address_type != 'billing'"
@@ -1506,14 +1609,21 @@ async function handleAuth(request, url, env, session) {
         }
         const nextTitle = body.title !== undefined ? String(body.title).trim().slice(0, 80) : cur.title;
         const nextPrivate =
-            body.is_private !== undefined ? (body.is_private === true || Number(body.is_private) === 1 ? 1 : 0) : cur.is_private;
+            body.is_private !== undefined
+                ? body.is_private === true || Number(body.is_private) === 1
+                    ? 1
+                    : 0
+                : cur.is_private;
         const nextStatus =
             body.status !== undefined
                 ? String(body.status).toLowerCase() === 'paused'
                     ? 'paused'
                     : 'active'
                 : cur.status;
-        const nextCode = body.regenerate === true || Number(body.regenerate) === 1 ? generatePrivateLinkCode(session.user.id) : cur.code;
+        const nextCode =
+            body.regenerate === true || Number(body.regenerate) === 1
+                ? generatePrivateLinkCode(session.user.id)
+                : cur.code;
 
         let nextPinHash = cur.access_pin_hash || '';
         if (body.clear_pin === true || Number(body.clear_pin) === 1) {
@@ -1529,7 +1639,15 @@ async function handleAuth(request, url, env, session) {
         await env.DB.prepare(
             'UPDATE personal_links SET code = ?, title = ?, is_private = ?, access_pin_hash = ?, status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND customer_id = ?'
         )
-            .bind(nextCode, nextTitle || 'Private Collection Link', nextPrivate, nextPinHash, nextStatus, cur.id, session.user.id)
+            .bind(
+                nextCode,
+                nextTitle || 'Private Collection Link',
+                nextPrivate,
+                nextPinHash,
+                nextStatus,
+                cur.id,
+                session.user.id
+            )
             .run();
         const updated = await env.DB.prepare('SELECT * FROM personal_links WHERE id = ? LIMIT 1').bind(cur.id).first();
         return jsonResponse({
@@ -1594,8 +1712,7 @@ async function handleOrders(request, url, env, session) {
                     curTot += val;
                 }
             }
-            const growth =
-                prevTot > 0 ? Math.round(((curTot - prevTot) / prevTot) * 1000) / 10 : curTot > 0 ? 100 : 0;
+            const growth = prevTot > 0 ? Math.round(((curTot - prevTot) / prevTot) * 1000) / 10 : curTot > 0 ? 100 : 0;
             return jsonResponse({
                 success: true,
                 range,
@@ -1634,9 +1751,9 @@ async function handleOrders(request, url, env, session) {
             }
             const key = String(
                 url.searchParams.get('order_id') ||
-                url.searchParams.get('id') ||
-                url.searchParams.get('order_number') ||
-                ''
+                    url.searchParams.get('id') ||
+                    url.searchParams.get('order_number') ||
+                    ''
             ).trim();
             const ord = await env.DB.prepare(
                 'SELECT * FROM orders WHERE id = ? OR UPPER(order_number) = UPPER(?) LIMIT 1'
@@ -1749,8 +1866,7 @@ async function handleOrders(request, url, env, session) {
         const ordersList = (ordersRes.results || []).map((o) => {
             const oItems = itemsByOrder.get(Number(o.id)) || [];
             const qtySum = oItems.reduce((s, it) => s + Number(it.quantity || 1), 0) || 1;
-            const summary =
-                oItems.length > 0 ? `${oItems[0].product_title} (${qtySum} pcs)` : 'Silk Saree Order';
+            const summary = oItems.length > 0 ? `${oItems[0].product_title} (${qtySum} pcs)` : 'Silk Saree Order';
             return {
                 ...o,
                 items_count: qtySum,
@@ -1779,14 +1895,20 @@ async function handleOrders(request, url, env, session) {
                 .bind(Number(key) || -1, key)
                 .first();
             if (!ord) return jsonResponse({ success: false, message: 'Order not found.' }, 404);
-            const effCourier = courier || String(ord.courier_name || '').trim() || (tracking ? 'Delhivery Express' : '');
+            const effCourier =
+                courier || String(ord.courier_name || '').trim() || (tracking ? 'Delhivery Express' : '');
             const effAwb = tracking || String(ord.tracking_number || '').trim();
             await env.DB.prepare(
                 "UPDATE orders SET fulfillment_status = ?, tracking_number = COALESCE(NULLIF(?, ''), tracking_number), courier_name = COALESCE(NULLIF(?, ''), courier_name), payment_status = COALESCE(?, payment_status) WHERE id = ?"
             )
                 .bind(status, tracking, courier || (tracking ? 'Delhivery Express' : ''), payStatus, ord.id)
                 .run();
-            if (effAwb || ['packed', 'dispatched', 'shipped', 'in_transit', 'out_for_delivery', 'delivered'].includes(status.toLowerCase())) {
+            if (
+                effAwb ||
+                ['packed', 'dispatched', 'shipped', 'in_transit', 'out_for_delivery', 'delivered'].includes(
+                    status.toLowerCase()
+                )
+            ) {
                 const existingShip = await env.DB.prepare(
                     'SELECT id FROM shipments WHERE UPPER(order_number) = UPPER(?) ORDER BY id DESC LIMIT 1'
                 )
@@ -1841,7 +1963,14 @@ async function handleOrders(request, url, env, session) {
                 `Status -> ${status}`,
                 request
             );
-            return jsonResponse({ success: true, order_number: ord.order_number, status, tracking_number: effAwb, courier_name: effCourier, message: 'Order updated.' });
+            return jsonResponse({
+                success: true,
+                order_number: ord.order_number,
+                status,
+                tracking_number: effAwb,
+                courier_name: effCourier,
+                message: 'Order updated.',
+            });
         }
 
         if (action === 'save_notes') {
@@ -1857,10 +1986,18 @@ async function handleOrders(request, url, env, session) {
             const notesVal = Array.isArray(body.notes)
                 ? JSON.stringify(body.notes)
                 : typeof body.notes === 'string'
-                    ? body.notes
-                    : JSON.stringify([]);
+                  ? body.notes
+                  : JSON.stringify([]);
             await env.DB.prepare('UPDATE orders SET notes = ? WHERE id = ?').bind(notesVal, ord.id).run();
-            await logAudit(env, session.admin.email, 'order_notes', 'order', ord.order_number, 'Updated internal notes', request);
+            await logAudit(
+                env,
+                session.admin.email,
+                'order_notes',
+                'order',
+                ord.order_number,
+                'Updated internal notes',
+                request
+            );
             return jsonResponse({ success: true, order_number: ord.order_number, message: 'Order notes saved in D1.' });
         }
 
@@ -1875,7 +2012,7 @@ async function handleOrders(request, url, env, session) {
                 .first();
             if (!ord) return jsonResponse({ success: false, message: 'Order not found.' }, 404);
             await env.DB.prepare(
-                'UPDATE orders SET customer_name = ?, customer_phone = ?, shipping_address = ?, city = COALESCE(NULLIF(?, \'\'), city), state = COALESCE(NULLIF(?, \'\'), state), pincode = COALESCE(NULLIF(?, \'\'), pincode) WHERE id = ?'
+                "UPDATE orders SET customer_name = ?, customer_phone = ?, shipping_address = ?, city = COALESCE(NULLIF(?, ''), city), state = COALESCE(NULLIF(?, ''), state), pincode = COALESCE(NULLIF(?, ''), pincode) WHERE id = ?"
             )
                 .bind(
                     String(body.customer_name || ord.customer_name),
@@ -1887,14 +2024,28 @@ async function handleOrders(request, url, env, session) {
                     ord.id
                 )
                 .run();
-            await logAudit(env, session.admin.email, 'order_address', 'order', ord.order_number, 'Updated shipping address', request);
-            return jsonResponse({ success: true, order_number: ord.order_number, message: 'Shipping address saved in D1.' });
+            await logAudit(
+                env,
+                session.admin.email,
+                'order_address',
+                'order',
+                ord.order_number,
+                'Updated shipping address',
+                request
+            );
+            return jsonResponse({
+                success: true,
+                order_number: ord.order_number,
+                message: 'Shipping address saved in D1.',
+            });
         }
 
         if (action === 'return_create') {
             const deny = requireAdmin(session, 'create return authorization');
             if (deny) return deny;
-            const orderNum = String(body.order_number || body.order_id || '').trim().toUpperCase();
+            const orderNum = String(body.order_number || body.order_id || '')
+                .trim()
+                .toUpperCase();
             const reason = String(body.reason || '').trim();
             const phone = String(body.customer_phone || '').trim();
             const refundAmt = Math.max(0, Number(body.refund_amount || body.amount || 0));
@@ -1908,8 +2059,19 @@ async function handleOrders(request, url, env, session) {
                 .bind(orderNum, phone, reason, refundAmt, status)
                 .run();
             const rid = Number(ins.meta?.last_row_id || 0);
-            await logAudit(env, session.admin.email, 'return_create', 'return', rid, `RMA for ${orderNum}: ${reason}`, request);
-            return jsonResponse({ success: true, id: rid, rma_number: `RMA-${1000 + rid}`, message: 'Return request created in D1.' }, 201);
+            await logAudit(
+                env,
+                session.admin.email,
+                'return_create',
+                'return',
+                rid,
+                `RMA for ${orderNum}: ${reason}`,
+                request
+            );
+            return jsonResponse(
+                { success: true, id: rid, rma_number: `RMA-${1000 + rid}`, message: 'Return request created in D1.' },
+                201
+            );
         }
 
         if (action === 'return_update') {
@@ -1997,6 +2159,54 @@ async function handleOrders(request, url, env, session) {
         if (!customerName || normalizePhone10(customerPhone).length < 10) {
             return jsonResponse({ success: false, message: 'Valid customer name and 10-digit phone required.' }, 400);
         }
+        const shipAddress = String(body.shipping_address || body.address || '').trim();
+        const shipCity = String(body.city || body.shipping_city || '').trim();
+        const shipState = String(body.state || body.shipping_state || '').trim();
+        const shipPincode = String(body.pincode || body.shipping_pincode || '').trim();
+        const orderNotes = String(body.note || body.notes || '').trim();
+        const paymentMethod = String(body.payment_method || 'upi').trim();
+        const customerEmail = String(body.customer_email || body.email || session.user?.email || '').trim();
+
+        const requestedOrderNum = String(body.order_number || '')
+            .trim()
+            .toUpperCase();
+        if (requestedOrderNum) {
+            const existingOrd = await env.DB.prepare('SELECT * FROM orders WHERE UPPER(order_number) = ? LIMIT 1')
+                .bind(requestedOrderNum)
+                .first();
+            if (
+                existingOrd &&
+                existingOrd.payment_status === 'pending' &&
+                ((session.user?.id && Number(existingOrd.customer_id) === Number(session.user.id)) ||
+                    (session.sid && String(existingOrd.session_id || '') === String(session.sid)) ||
+                    normalizePhone10(existingOrd.customer_phone) === normalizePhone10(customerPhone))
+            ) {
+                await env.DB.prepare(
+                    "UPDATE orders SET payment_method = ?, shipping_address = COALESCE(NULLIF(?, ''), shipping_address), city = COALESCE(NULLIF(?, ''), city), state = COALESCE(NULLIF(?, ''), state), pincode = COALESCE(NULLIF(?, ''), pincode), notes = COALESCE(NULLIF(?, ''), notes) WHERE id = ?"
+                )
+                    .bind(paymentMethod, shipAddress, shipCity, shipState, shipPincode, orderNotes, existingOrd.id)
+                    .run();
+                return jsonResponse({
+                    success: true,
+                    order_number: existingOrd.order_number,
+                    order: {
+                        id: existingOrd.id,
+                        order_number: existingOrd.order_number,
+                        customer_name: existingOrd.customer_name,
+                        customer_phone: existingOrd.customer_phone,
+                        subtotal: Number(existingOrd.subtotal || 0),
+                        discount: Number(existingOrd.discount || 0),
+                        shipping_fee: Number(existingOrd.shipping_fee || 0),
+                        total_amount: Number(existingOrd.total_amount || 0),
+                        payment_method: paymentMethod,
+                        payment_status: existingOrd.payment_status,
+                        reused: true,
+                    },
+                    message: 'Active checkout order session reused.',
+                });
+            }
+        }
+
         const ids = [...new Set(rawItems.map((x) => Number(x.product_id || x.id)).filter((n) => n > 0))];
         if (ids.length === 0) return jsonResponse({ success: false, message: 'No valid product IDs.' }, 400);
         const placeholders = ids.map(() => '?').join(',');
@@ -2040,15 +2250,18 @@ async function handleOrders(request, url, env, session) {
         const shippingFee = afterDisc >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_RATE;
         const totalAmount = Math.round((afterDisc + shippingFee) * 100) / 100;
         const randNum = 100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000);
-        const orderNumber = `DT-ORD-${randNum}`;
-        const paymentMethod = String(body.payment_method || 'upi').trim();
-        const customerEmail = String(body.customer_email || body.email || session.user?.email || '').trim();
+        const canUseRequestedOrderNum =
+            /^DT-ORD-[A-Z0-9]{4,12}$/.test(requestedOrderNum) &&
+            !(await env.DB.prepare('SELECT id FROM orders WHERE UPPER(order_number) = ? LIMIT 1')
+                .bind(requestedOrderNum)
+                .first());
+        const orderNumber = canUseRequestedOrderNum ? requestedOrderNum : `DT-ORD-${randNum}`;
         const channel =
             session.userRole === 'wholesale' || session.userRole === 'reseller' ? session.userRole : 'retail';
 
         const ins = await env.DB.prepare(
-            `INSERT INTO orders (order_number, session_id, customer_id, customer_name, customer_phone, customer_email, shipping_address, city, state, pincode, channel, subtotal, discount, gst_amount, shipping_fee, total_amount, coupon_code, payment_method, payment_status, fulfillment_status, utr_reference)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, 'pending', 'processing', ?)`
+            `INSERT INTO orders (order_number, session_id, customer_id, customer_name, customer_phone, customer_email, shipping_address, city, state, pincode, channel, subtotal, discount, gst_amount, shipping_fee, total_amount, coupon_code, payment_method, payment_status, fulfillment_status, utr_reference, notes)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, 'pending', 'processing', ?, ?)`
         )
             .bind(
                 orderNumber,
@@ -2057,10 +2270,10 @@ async function handleOrders(request, url, env, session) {
                 customerName,
                 customerPhone,
                 customerEmail,
-                String(body.shipping_address || body.address || ''),
-                String(body.city || ''),
-                String(body.state || ''),
-                String(body.pincode || ''),
+                shipAddress,
+                shipCity,
+                shipState,
+                shipPincode,
                 channel,
                 subtotal,
                 discount,
@@ -2068,7 +2281,8 @@ async function handleOrders(request, url, env, session) {
                 totalAmount,
                 couponCode,
                 paymentMethod,
-                String(body.utr_reference || '')
+                String(body.utr_reference || ''),
+                orderNotes
             )
             .run();
 
@@ -2115,12 +2329,23 @@ async function handleOrders(request, url, env, session) {
             )
                 .bind(couponCode.toUpperCase(), orderNumber, customerName, customerPhone, subtotal, discount)
                 .run();
+            await env.DB.prepare('UPDATE coupons SET used_count = COALESCE(used_count, 0) + 1 WHERE UPPER(code) = ?')
+                .bind(couponCode.toUpperCase())
+                .run()
+                .catch(() => null);
         }
 
         await env.DB.prepare(
             'INSERT INTO shipping_audit_logs (event_type, carrier, awb_number, order_number, admin_user, details, status_code) VALUES (?, ?, ?, ?, ?, ?, 200)'
         )
-            .bind('order_placed', '', '', orderNumber, customerName, `Order confirmed (${channel}) — awaiting mill QC & dispatch`)
+            .bind(
+                'order_placed',
+                '',
+                '',
+                orderNumber,
+                customerName,
+                `Order confirmed (${channel}) — awaiting mill QC & dispatch`
+            )
             .run()
             .catch(() => null);
 
@@ -2169,6 +2394,9 @@ async function handleOrders(request, url, env, session) {
                     order_number: orderNumber,
                     customer_name: customerName,
                     customer_phone: customerPhone,
+                    subtotal,
+                    discount,
+                    shipping_fee: shippingFee,
                     total_amount: totalAmount,
                     payment_method: paymentMethod,
                     payment_status: 'pending',
@@ -2249,7 +2477,9 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
                 );
             }
             const payEntity = body?.payload?.payment?.entity || {};
-            const orderRef = String(payEntity?.notes?.order_number || payEntity?.receipt || '').trim().toUpperCase();
+            const orderRef = String(payEntity?.notes?.order_number || payEntity?.receipt || '')
+                .trim()
+                .toUpperCase();
             if (orderRef && (eventType === 'payment.captured' || eventType === 'order.paid')) {
                 await env.DB.prepare("UPDATE orders SET payment_status = 'paid' WHERE UPPER(order_number) = ?")
                     .bind(orderRef)
@@ -2273,10 +2503,7 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
                 )
                     .bind(provider, eventType, rawText.slice(0, 4000))
                     .run();
-                return jsonResponse(
-                    { success: false, verified: false, error: 'webhook_secret_not_configured' },
-                    503
-                );
+                return jsonResponse({ success: false, verified: false, error: 'webhook_secret_not_configured' }, 503);
             }
             const ok =
                 sig &&
@@ -2289,7 +2516,12 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
                     .bind(provider, eventType, rawText.slice(0, 4000))
                     .run();
                 return jsonResponse(
-                    { success: false, verified: false, error: 'invalid_signature', message: 'Invalid Cashfree signature.' },
+                    {
+                        success: false,
+                        verified: false,
+                        error: 'invalid_signature',
+                        message: 'Invalid Cashfree signature.',
+                    },
                     401
                 );
             }
@@ -2399,7 +2631,8 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
     }
 
     if (path === '/api/payment/config.php' || (path === '/api/payments.php' && request.method === 'GET' && !action)) {
-        const isAdminReq = session.isAdmin && (url.searchParams.get('admin') === '1' || url.searchParams.get('all') === '1');
+        const isAdminReq =
+            session.isAdmin && (url.searchParams.get('admin') === '1' || url.searchParams.get('all') === '1');
         const gws = await env.DB.prepare(
             isAdminReq
                 ? 'SELECT gateway_key, name, description, is_active, is_test_mode, is_recommended, config_json, sort_order FROM payment_gateways ORDER BY sort_order ASC'
@@ -2435,24 +2668,214 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
     }
 
     if (path === '/api/payment/create_order.php' || action === 'create_order') {
-        const amount = Number(body.amount || 0);
-        if (amount <= 0) return jsonResponse({ success: false, message: 'Valid order amount required.' }, 400);
+        const gateway = String(body.gateway || 'direct_upi')
+            .trim()
+            .toLowerCase();
         const orderNumber = String(body.order_number || `DT-${Date.now().toString().slice(-6)}`).trim();
-        const upiLink = `upi://pay?pa=917046363528@okaxis&pn=DT+Brands&mc=5691&tr=${encodeURIComponent(orderNumber)}&tn=Order+${encodeURIComponent(orderNumber)}&am=${amount.toFixed(2)}&cu=INR`;
+        const existingOrder = await env.DB.prepare(
+            'SELECT id, total_amount, customer_name, customer_phone FROM orders WHERE UPPER(order_number) = UPPER(?) LIMIT 1'
+        )
+            .bind(orderNumber)
+            .first()
+            .catch(() => null);
+        const amount =
+            existingOrder && Number(existingOrder.total_amount) > 0
+                ? Number(existingOrder.total_amount)
+                : Number(body.amount || 0);
+        if (amount <= 0) return jsonResponse({ success: false, message: 'Valid order amount required.' }, 400);
+
+        if (gateway === 'razorpay') {
+            const rzpRow = await env.DB.prepare(
+                "SELECT config_json FROM payment_gateways WHERE gateway_key = 'razorpay' LIMIT 1"
+            )
+                .first()
+                .catch(() => null);
+            let rzpCfg = {};
+            try {
+                rzpCfg = JSON.parse(rzpRow?.config_json || '{}') || {};
+            } catch {
+                rzpCfg = {};
+            }
+            const keyId = String(env.RAZORPAY_KEY_ID || rzpCfg.key_id || '').trim();
+            const keySecret = String(env.RAZORPAY_KEY_SECRET || rzpCfg.key_secret || '').trim();
+            if (!keyId || !keySecret) {
+                return jsonResponse(
+                    {
+                        success: false,
+                        error: 'Razorpay API credentials are not configured yet. Please choose Instant UPI or Cash on Delivery.',
+                    },
+                    400
+                );
+            }
+            const amountPaise = Math.round(amount * 100);
+            const authToken = btoa(`${keyId}:${keySecret}`);
+            const rzpRes = await fetch('https://api.razorpay.com/v1/orders', {
+                method: 'POST',
+                headers: {
+                    Authorization: `Basic ${authToken}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    amount: amountPaise,
+                    currency: 'INR',
+                    receipt: orderNumber,
+                    payment_capture: 1,
+                    notes: { order_number: orderNumber, store: "DT Brand's & Jai Hanuman Tex" },
+                }),
+            });
+            const rzpData = await rzpRes.json().catch(() => ({}));
+            if (!rzpRes.ok || !rzpData.id) {
+                return jsonResponse(
+                    {
+                        success: false,
+                        error: rzpData?.error?.description || 'Failed to initialize Razorpay order.',
+                    },
+                    400
+                );
+            }
+            return jsonResponse({
+                success: true,
+                gateway: 'razorpay',
+                gateway_order_id: rzpData.id,
+                key_id: keyId,
+                amount_paise: rzpData.amount || amountPaise,
+                currency: rzpData.currency || 'INR',
+                order_number: orderNumber,
+            });
+        }
+
+        const [upiGateRow, upiSetting] = await Promise.all([
+            env.DB.prepare(
+                "SELECT config_json FROM payment_gateways WHERE gateway_key IN ('direct_upi', 'upi_direct') LIMIT 1"
+            )
+                .first()
+                .catch(() => null),
+            env.DB.prepare("SELECT value FROM settings WHERE key_name = 'upi_id' LIMIT 1")
+                .first()
+                .catch(() => null),
+        ]);
+        let upiCfg = {};
+        try {
+            upiCfg = JSON.parse(upiGateRow?.config_json || '{}') || {};
+        } catch {
+            upiCfg = {};
+        }
+        const upiVpa = String(upiCfg.upi_vpa || upiSetting?.value || '917046363528@okaxis').trim();
+        const payeeName = String(upiCfg.upi_name || 'DT Brands Jai Hanuman Tex').trim();
+        const mcc = String(upiCfg.mcc || '5691').trim();
+        const custName = String(body.customer_name || existingOrder?.customer_name || '').trim();
+        const note = `Order ${orderNumber}${custName ? ` - ${custName.slice(0, 15)}` : ''}`;
+        const qs = new URLSearchParams({
+            pa: upiVpa,
+            pn: payeeName,
+            mc: mcc,
+            tr: orderNumber,
+            tn: note,
+            am: amount.toFixed(2),
+            cu: 'INR',
+        }).toString();
+        const upiUri = `upi://pay?${qs}`;
+        const appLinks = {
+            generic: upiUri,
+            gpay: `gpay://upi/pay?${qs}`,
+            phonepe: `phonepe://pay?${qs}`,
+            paytm: `paytmmp://pay?${qs}`,
+            cred: `cred://upi/pay?${qs}`,
+            bhim: `bhim://pay?${qs}`,
+        };
+
         return jsonResponse({
             success: true,
+            gateway: 'direct_upi',
             order_number: orderNumber,
             amount,
             currency: 'INR',
-            upi_url: upiLink,
-            gateway: String(body.gateway || 'upi_direct'),
+            upi_url: upiUri,
+            data: {
+                order_number: orderNumber,
+                amount,
+                amount_fmt: `₹${amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+                upi_vpa: upiVpa,
+                payee_name: payeeName,
+                upi_uri: upiUri,
+                qr_data: upiUri,
+                app_links: appLinks,
+            },
         });
     }
 
     if (path === '/api/payment/verify.php') {
+        const gateway = String(body.gateway || 'razorpay')
+            .trim()
+            .toLowerCase();
         const orderNumber = String(body.order_number || '')
             .trim()
             .toUpperCase();
+
+        if (gateway === 'direct_upi' || gateway === 'upi_direct') {
+            const utr = String(body.utr_reference || body.utr || '')
+                .trim()
+                .toUpperCase();
+            if (!orderNumber || !/^[A-Z0-9]{6,24}$/.test(utr)) {
+                return jsonResponse(
+                    {
+                        success: false,
+                        message:
+                            'Please provide a valid UPI UTR / Transaction Reference Number (6-24 alphanumeric characters).',
+                    },
+                    400
+                );
+            }
+            const ord = await env.DB.prepare(
+                'SELECT id, total_amount, customer_name, customer_phone FROM orders WHERE UPPER(order_number) = ? LIMIT 1'
+            )
+                .bind(orderNumber)
+                .first();
+            if (!ord) return jsonResponse({ success: false, message: 'Order not found.' }, 404);
+            await env.DB.prepare(
+                "UPDATE orders SET utr_reference = ?, payment_method = 'direct_upi', payment_status = 'pending' WHERE id = ?"
+            )
+                .bind(utr, ord.id)
+                .run();
+            const existingTx = await env.DB.prepare(
+                'SELECT id FROM payment_transactions WHERE UPPER(order_number) = ? ORDER BY id DESC LIMIT 1'
+            )
+                .bind(orderNumber)
+                .first()
+                .catch(() => null);
+            if (existingTx?.id) {
+                await env.DB.prepare(
+                    "UPDATE payment_transactions SET gateway = 'direct_upi', payment_method = 'upi', utr_reference = ?, status = 'authorized' WHERE id = ?"
+                )
+                    .bind(utr, existingTx.id)
+                    .run();
+            } else {
+                await env.DB.prepare(
+                    'INSERT INTO payment_transactions (order_id, order_number, customer_name, customer_phone, gateway, payment_method, amount, status, utr_reference, ip_address) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                )
+                    .bind(
+                        ord.id,
+                        orderNumber,
+                        ord.customer_name || '',
+                        ord.customer_phone || '',
+                        'direct_upi',
+                        'upi',
+                        ord.total_amount,
+                        'authorized',
+                        utr,
+                        request.headers.get('cf-connecting-ip') || ''
+                    )
+                    .run();
+            }
+            return jsonResponse({
+                success: true,
+                verified: true,
+                order_number: orderNumber,
+                utr,
+                message: 'UPI UTR reference recorded successfully. Order awaiting admin verification.',
+            });
+        }
+
         const rzpOrder = String(body.razorpay_order_id || '');
         const rzpPayment = String(body.razorpay_payment_id || '');
         const rzpSig = String(body.razorpay_signature || '');
@@ -2471,6 +2894,12 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
             await env.DB.prepare("UPDATE orders SET payment_status = 'paid' WHERE UPPER(order_number) = ?")
                 .bind(orderNumber)
                 .run();
+            await env.DB.prepare(
+                "UPDATE payment_transactions SET status = 'captured', gateway_payment_id = ? WHERE UPPER(order_number) = ?"
+            )
+                .bind(rzpPayment, orderNumber)
+                .run()
+                .catch(() => null);
         }
         return jsonResponse({ success: true, verified: true, order_number: orderNumber });
     }
@@ -2480,9 +2909,8 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
         if (deny) return deny;
         if (path === '/api/payment/admin_save.php' && body.gateway_key) {
             const rawKey = String(body.gateway_key).trim();
-            const candidates = rawKey === 'direct_upi' || rawKey === 'upi_direct'
-                ? ['direct_upi', 'upi_direct']
-                : [rawKey];
+            const candidates =
+                rawKey === 'direct_upi' || rawKey === 'upi_direct' ? ['direct_upi', 'upi_direct'] : [rawKey];
             let targetKey = rawKey;
             const existing = await env.DB.prepare(
                 `SELECT gateway_key FROM payment_gateways WHERE gateway_key IN (${candidates.map(() => '?').join(',')}) LIMIT 1`
@@ -2540,7 +2968,9 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
 
     if (request.method === 'POST' && action === 'approve_utr') {
         const txId = Number(body.tx_id || body.id || 0);
-        const orderNumber = String(body.order_number || '').trim().toUpperCase();
+        const orderNumber = String(body.order_number || '')
+            .trim()
+            .toUpperCase();
         const utrRef = String(body.utr_ref || body.utr_reference || '').trim();
         if (txId > 0) {
             await env.DB.prepare("UPDATE payment_transactions SET status = 'captured' WHERE id = ?").bind(txId).run();
@@ -2555,13 +2985,27 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
                 .bind(orderNumber)
                 .run();
         }
-        await logAudit(env, session.admin.email, 'payment_approve_utr', 'order', orderNumber || txId, `Approved UTR ${utrRef}`, request);
-        return jsonResponse({ success: true, order_number: orderNumber, message: 'Payment verified & marked Paid in D1.' });
+        await logAudit(
+            env,
+            session.admin.email,
+            'payment_approve_utr',
+            'order',
+            orderNumber || txId,
+            `Approved UTR ${utrRef}`,
+            request
+        );
+        return jsonResponse({
+            success: true,
+            order_number: orderNumber,
+            message: 'Payment verified & marked Paid in D1.',
+        });
     }
 
     if (request.method === 'POST' && (action === 'reject_utr' || action === 'reject')) {
         const txId = Number(body.tx_id || body.id || 0);
-        const orderNumber = String(body.order_number || '').trim().toUpperCase();
+        const orderNumber = String(body.order_number || '')
+            .trim()
+            .toUpperCase();
         const reason = String(body.reason || 'UTR verification rejected by admin').trim();
         if (txId > 0) {
             await env.DB.prepare("UPDATE payment_transactions SET status = 'failed' WHERE id = ?").bind(txId).run();
@@ -2575,12 +3019,19 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
                 .run();
         }
         await logAudit(env, session.admin.email, 'payment_reject_utr', 'order', orderNumber || txId, reason, request);
-        return jsonResponse({ success: true, order_number: orderNumber, status: 'failed', message: 'UTR marked rejected/unverified in D1.' });
+        return jsonResponse({
+            success: true,
+            order_number: orderNumber,
+            status: 'failed',
+            message: 'UTR marked rejected/unverified in D1.',
+        });
     }
 
     if (request.method === 'POST' && (action === 'refund' || action === 'issue_refund' || action === 'reconcile')) {
         const txId = Number(body.tx_id || body.id || 0);
-        const orderNumber = String(body.order_number || '').trim().toUpperCase();
+        const orderNumber = String(body.order_number || '')
+            .trim()
+            .toUpperCase();
         const nextStatus = action === 'reconcile' ? 'captured' : 'refunded';
         const amount = Math.max(0, Number(body.amount || 0));
         const method = String(body.method || body.gateway || 'Bank Transfer').trim();
@@ -2588,7 +3039,9 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
         let updatedRows = 0;
 
         if (txId > 0) {
-            const res = await env.DB.prepare('UPDATE payment_transactions SET status = ? WHERE id = ?').bind(nextStatus, txId).run();
+            const res = await env.DB.prepare('UPDATE payment_transactions SET status = ? WHERE id = ?')
+                .bind(nextStatus, txId)
+                .run();
             updatedRows += Number(res?.meta?.changes || 0);
         }
         if (orderNumber) {
@@ -2597,15 +3050,21 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
                     .bind(orderNumber)
                     .run();
                 if (updatedRows === 0) {
-                    const existingTx = await env.DB.prepare('SELECT id FROM payment_transactions WHERE UPPER(order_number) = ? LIMIT 1')
+                    const existingTx = await env.DB.prepare(
+                        'SELECT id FROM payment_transactions WHERE UPPER(order_number) = ? LIMIT 1'
+                    )
                         .bind(orderNumber)
                         .first();
                     if (existingTx) {
-                        await env.DB.prepare("UPDATE payment_transactions SET status = 'refunded', utr_reference = ? WHERE id = ?")
+                        await env.DB.prepare(
+                            "UPDATE payment_transactions SET status = 'refunded', utr_reference = ? WHERE id = ?"
+                        )
                             .bind(utrRef, existingTx.id)
                             .run();
                     } else {
-                        const ordInfo = await env.DB.prepare('SELECT id, customer_name, customer_phone, total_amount FROM orders WHERE UPPER(order_number) = ? LIMIT 1')
+                        const ordInfo = await env.DB.prepare(
+                            'SELECT id, customer_name, customer_phone, total_amount FROM orders WHERE UPPER(order_number) = ? LIMIT 1'
+                        )
                             .bind(orderNumber)
                             .first();
                         await env.DB.prepare(
@@ -2627,13 +3086,29 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
                     }
                 }
             } else {
-                await env.DB.prepare("UPDATE payment_transactions SET status = 'captured' WHERE UPPER(order_number) = ?")
+                await env.DB.prepare(
+                    "UPDATE payment_transactions SET status = 'captured' WHERE UPPER(order_number) = ?"
+                )
                     .bind(orderNumber)
                     .run();
             }
         }
-        await logAudit(env, session.admin.email, `payment_${action}`, 'payment', orderNumber || txId, `Marked ${nextStatus} (${utrRef})`, request);
-        return jsonResponse({ success: true, status: nextStatus, utr: utrRef, order_number: orderNumber, message: `Transaction updated to ${nextStatus}.` });
+        await logAudit(
+            env,
+            session.admin.email,
+            `payment_${action}`,
+            'payment',
+            orderNumber || txId,
+            `Marked ${nextStatus} (${utrRef})`,
+            request
+        );
+        return jsonResponse({
+            success: true,
+            status: nextStatus,
+            utr: utrRef,
+            order_number: orderNumber,
+            message: `Transaction updated to ${nextStatus}.`,
+        });
     }
 
     if (request.method === 'POST' && (action === 'toggle_gateway' || action === 'save_gateway')) {
@@ -2642,18 +3117,33 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
         const dbKey = gKey === 'direct_upi' ? 'upi_direct' : gKey;
         const isActive = body.is_active !== undefined ? (Number(body.is_active) ? 1 : 0) : 1;
         const isTest = body.is_test_mode !== undefined ? (Number(body.is_test_mode) ? 1 : 0) : 0;
-        await env.DB.prepare('UPDATE payment_gateways SET is_active = ?, is_test_mode = ?, config_json = COALESCE(?, config_json) WHERE gateway_key = ?')
+        await env.DB.prepare(
+            'UPDATE payment_gateways SET is_active = ?, is_test_mode = ?, config_json = COALESCE(?, config_json) WHERE gateway_key = ?'
+        )
             .bind(isActive, isTest, body.config ? JSON.stringify(body.config) : null, dbKey)
             .run();
-        return jsonResponse({ success: true, gateway_key: gKey, is_active: isActive, message: 'Gateway configuration updated in D1.' });
+        return jsonResponse({
+            success: true,
+            gateway_key: gKey,
+            is_active: isActive,
+            message: 'Gateway configuration updated in D1.',
+        });
     }
 
-    const qStatus = String(url.searchParams.get('status') || 'all').trim().toLowerCase();
-    const qGateway = String(url.searchParams.get('gateway') || 'all').trim().toLowerCase();
-    const qSearch = String(url.searchParams.get('search') || '').trim().toLowerCase();
+    const qStatus = String(url.searchParams.get('status') || 'all')
+        .trim()
+        .toLowerCase();
+    const qGateway = String(url.searchParams.get('gateway') || 'all')
+        .trim()
+        .toLowerCase();
+    const qSearch = String(url.searchParams.get('search') || '')
+        .trim()
+        .toLowerCase();
     const [txRes, ordPayRes] = await Promise.all([
         env.DB.prepare('SELECT * FROM payment_transactions ORDER BY id DESC LIMIT 200').all(),
-        env.DB.prepare('SELECT id, order_number, customer_name, customer_phone, payment_method, payment_status, total_amount, utr_reference, created_at FROM orders ORDER BY id DESC LIMIT 200').all(),
+        env.DB.prepare(
+            'SELECT id, order_number, customer_name, customer_phone, payment_method, payment_status, total_amount, utr_reference, created_at FROM orders ORDER BY id DESC LIMIT 200'
+        ).all(),
     ]);
     let txList = txRes.results || [];
     if (qStatus && qStatus !== 'all') {
@@ -2663,7 +3153,11 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
         txList = txList.filter((t) => `${t.gateway || ''} ${t.payment_method || ''}`.toLowerCase().includes(qGateway));
     }
     if (qSearch) {
-        txList = txList.filter((t) => `${t.order_number || ''} ${t.customer_name || ''} ${t.utr_reference || ''} ${t.gateway || ''}`.toLowerCase().includes(qSearch));
+        txList = txList.filter((t) =>
+            `${t.order_number || ''} ${t.customer_name || ''} ${t.utr_reference || ''} ${t.gateway || ''}`
+                .toLowerCase()
+                .includes(qSearch)
+        );
     }
     return jsonResponse({
         success: true,
@@ -2676,7 +3170,7 @@ async function handleShipping(request, url, env, session, path) {
     const body = await readRequestBody(request);
     const hasPincode = Boolean(body.pincode || url.searchParams.get('pincode'));
     const rawAction = String(body.action || url.searchParams.get('action') || '').trim();
-    const action = rawAction || (hasPincode ? 'check_pincode' : (request.method === 'GET' ? 'list' : 'check_pincode'));
+    const action = rawAction || (hasPincode ? 'check_pincode' : request.method === 'GET' ? 'list' : 'check_pincode');
 
     if (path === '/api/shipping/test.php') {
         return jsonResponse({ success: true, message: 'Logistics API operational on Cloudflare Workers.' });
@@ -2808,7 +3302,9 @@ async function handleShipping(request, url, env, session, path) {
                 )
                 .run()
                 .catch(() => null);
-            await env.DB.prepare('UPDATE shipping_zones SET states = ?, base_rate = ?, free_above = ?, est_days = ? WHERE name = ?')
+            await env.DB.prepare(
+                'UPDATE shipping_zones SET states = ?, base_rate = ?, free_above = ?, est_days = ? WHERE name = ?'
+            )
                 .bind(
                     String(r.coverage || ''),
                     Number(r.base_rate || 79),
@@ -2818,8 +3314,20 @@ async function handleShipping(request, url, env, session, path) {
                 )
                 .run();
         }
-        await logAudit(env, session.admin.email, 'shipping_update_rates', 'shipping', 'rates', `Updated ${body.rates.length} rate rows`, request);
-        return jsonResponse({ success: true, updated: body.rates.length, message: 'Shipping rate matrix saved to D1.' });
+        await logAudit(
+            env,
+            session.admin.email,
+            'shipping_update_rates',
+            'shipping',
+            'rates',
+            `Updated ${body.rates.length} rate rows`,
+            request
+        );
+        return jsonResponse({
+            success: true,
+            updated: body.rates.length,
+            message: 'Shipping rate matrix saved to D1.',
+        });
     }
     if (action === 'save_zone') {
         const zName = String(body.zone_name || body.name || '').trim();
@@ -2828,17 +3336,31 @@ async function handleShipping(request, url, env, session, path) {
         const baseRate = Number(body.base_rate || 79);
         const freeAbove = Number(body.free_threshold || body.free_above || 1999);
         const estDays = parseInt(String(body.sla || body.est_days || '3'), 10) || 3;
-        const existing = await env.DB.prepare('SELECT id FROM shipping_zones WHERE name = ? LIMIT 1').bind(zName).first();
+        const existing = await env.DB.prepare('SELECT id FROM shipping_zones WHERE name = ? LIMIT 1')
+            .bind(zName)
+            .first();
         if (existing) {
-            await env.DB.prepare('UPDATE shipping_zones SET states = ?, base_rate = ?, free_above = ?, est_days = ? WHERE id = ?')
+            await env.DB.prepare(
+                'UPDATE shipping_zones SET states = ?, base_rate = ?, free_above = ?, est_days = ? WHERE id = ?'
+            )
                 .bind(states, baseRate, freeAbove, estDays, existing.id)
                 .run();
         } else {
-            await env.DB.prepare('INSERT INTO shipping_zones (name, states, base_rate, free_above, est_days) VALUES (?, ?, ?, ?, ?)')
+            await env.DB.prepare(
+                'INSERT INTO shipping_zones (name, states, base_rate, free_above, est_days) VALUES (?, ?, ?, ?, ?)'
+            )
                 .bind(zName, states, baseRate, freeAbove, estDays)
                 .run();
         }
-        await logAudit(env, session.admin.email, 'shipping_save_zone', 'shipping_zone', zName, `Rate ₹${baseRate}`, request);
+        await logAudit(
+            env,
+            session.admin.email,
+            'shipping_save_zone',
+            'shipping_zone',
+            zName,
+            `Rate ₹${baseRate}`,
+            request
+        );
         return jsonResponse({ success: true, zone_name: zName, message: `Zone "${zName}" saved to D1.` });
     }
     if (action === 'audit_logs') {
@@ -2851,14 +3373,20 @@ async function handleShipping(request, url, env, session, path) {
     }
     if (action === 'exceptions') {
         const [ordEx, shipLogs] = await Promise.all([
-            env.DB.prepare("SELECT * FROM orders WHERE LOWER(COALESCE(fulfillment_status,'')) IN ('cancelled','returned','failed') OR LOWER(COALESCE(payment_status,'')) = 'failed' ORDER BY id DESC LIMIT 50").all(),
-            env.DB.prepare("SELECT * FROM shipping_audit_logs WHERE event_type = 'resolve_exception' ORDER BY id DESC LIMIT 50").all(),
+            env.DB.prepare(
+                "SELECT * FROM orders WHERE LOWER(COALESCE(fulfillment_status,'')) IN ('cancelled','returned','failed') OR LOWER(COALESCE(payment_status,'')) = 'failed' ORDER BY id DESC LIMIT 50"
+            ).all(),
+            env.DB.prepare(
+                "SELECT * FROM shipping_audit_logs WHERE event_type = 'resolve_exception' ORDER BY id DESC LIMIT 50"
+            ).all(),
         ]);
         return jsonResponse({ success: true, exceptions: ordEx.results || [], audit_logs: shipLogs.results || [] });
     }
     if (action === 'labels') {
         const [ordRes, shipRes] = await Promise.all([
-            env.DB.prepare("SELECT * FROM orders WHERE COALESCE(fulfillment_status,'unfulfilled') <> 'cancelled' ORDER BY id DESC LIMIT 100").all(),
+            env.DB.prepare(
+                "SELECT * FROM orders WHERE COALESCE(fulfillment_status,'unfulfilled') <> 'cancelled' ORDER BY id DESC LIMIT 100"
+            ).all(),
             env.DB.prepare('SELECT * FROM shipments ORDER BY id DESC LIMIT 100').all(),
         ]);
         return jsonResponse({ success: true, orders: ordRes.results || [], shipments: shipRes.results || [] });
@@ -2880,10 +3408,22 @@ async function handleShipping(request, url, env, session, path) {
         await env.DB.prepare(
             'INSERT INTO shipping_audit_logs (event_type, carrier, order_number, admin_user, details, status_code) VALUES (?, ?, ?, ?, ?, 200)'
         )
-            .bind('resolve_exception', String(body.carrier || 'NDR Desk'), orderNumber || `#${exId}`, session.admin.email, `${st}: ${notes}`)
+            .bind(
+                'resolve_exception',
+                String(body.carrier || 'NDR Desk'),
+                orderNumber || `#${exId}`,
+                session.admin.email,
+                `${st}: ${notes}`
+            )
             .run()
             .catch(() => null);
-        return jsonResponse({ success: true, exception_id: exId, order_number: orderNumber, status: st, message: `Exception updated to ${st}.` });
+        return jsonResponse({
+            success: true,
+            exception_id: exId,
+            order_number: orderNumber,
+            status: st,
+            message: `Exception updated to ${st}.`,
+        });
     }
     if (action === 'create_shipment') {
         const orderNumber = String(body.order_number || '').trim();
@@ -2902,7 +3442,14 @@ async function handleShipping(request, url, env, session, path) {
         await env.DB.prepare(
             'INSERT INTO shipping_audit_logs (event_type, carrier, awb_number, order_number, admin_user, details, status_code) VALUES (?, ?, ?, ?, ?, ?, 200)'
         )
-            .bind('dispatched', carrier, awb, orderNumber, session.admin?.email || 'Admin', `Shipment manifested & handed over to ${carrier} (AWB: ${awb})`)
+            .bind(
+                'dispatched',
+                carrier,
+                awb,
+                orderNumber,
+                session.admin?.email || 'Admin',
+                `Shipment manifested & handed over to ${carrier} (AWB: ${awb})`
+            )
             .run()
             .catch(() => null);
         return jsonResponse({ success: true, order_number: orderNumber, awb_number: awb, carrier });
@@ -2915,7 +3462,9 @@ async function handleShipping(request, url, env, session, path) {
 
     const [ships, ordShips, zones] = await Promise.all([
         env.DB.prepare('SELECT * FROM shipments ORDER BY id DESC LIMIT 100').all(),
-        env.DB.prepare('SELECT id, order_number, customer_name, customer_phone, city, state, pincode, tracking_number, courier_name, total_amount, fulfillment_status, created_at FROM orders ORDER BY id DESC LIMIT 100').all(),
+        env.DB.prepare(
+            'SELECT id, order_number, customer_name, customer_phone, city, state, pincode, tracking_number, courier_name, total_amount, fulfillment_status, created_at FROM orders ORDER BY id DESC LIMIT 100'
+        ).all(),
         env.DB.prepare('SELECT * FROM shipping_zones ORDER BY id ASC').all(),
     ]);
     return jsonResponse({
@@ -3002,9 +3551,9 @@ async function handleMediaAndStorage(request, url, env, session, path) {
         }
         const ext = filename.includes('.')
             ? filename
-                .split('.')
-                .pop()
-                .replace(/[^a-z0-9]/gi, '')
+                  .split('.')
+                  .pop()
+                  .replace(/[^a-z0-9]/gi, '')
             : 'bin';
         const rand = new Uint8Array(4);
         crypto.getRandomValues(rand);
@@ -3070,7 +3619,9 @@ async function handleNotifications(request, url, env, session) {
         return jsonResponse({ success: true, message: 'Template saved.' });
     }
     if (action === 'send_test' || action === 'dispatch') {
-        const channel = String(body.channel || 'email').trim().toLowerCase();
+        const channel = String(body.channel || 'email')
+            .trim()
+            .toLowerCase();
         const to = String(body.recipient || body.to_email || '').trim();
         const recipientName = String(body.recipient_name || 'Customer').trim();
         const subject = String(body.subject || `DT Brand's ${channel.toUpperCase()} Notification`).trim();
@@ -3078,7 +3629,10 @@ async function handleNotifications(request, url, env, session) {
             body.content || body.message || 'Transactional notification from DT Brand Cloudflare Workers.'
         ).trim();
         if (!to) {
-            return jsonResponse({ success: false, error: 'Recipient is required.', message: 'Recipient is required.' }, 400);
+            return jsonResponse(
+                { success: false, error: 'Recipient is required.', message: 'Recipient is required.' },
+                400
+            );
         }
         if (channel === 'email') {
             const res = await sendTransactionalEmail(env, {
@@ -3091,12 +3645,23 @@ async function handleNotifications(request, url, env, session) {
             await env.DB.prepare(
                 'INSERT INTO notifications_log (channel, provider, recipient, recipient_name, subject, message, status, provider_msg_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
             )
-                .bind('email', 'cloudflare_email', to, recipientName, subject, content, res.success ? 'sent' : 'queued', res.message_id || `email-${Date.now()}`)
+                .bind(
+                    'email',
+                    'cloudflare_email',
+                    to,
+                    recipientName,
+                    subject,
+                    content,
+                    res.success ? 'sent' : 'queued',
+                    res.message_id || `email-${Date.now()}`
+                )
                 .run()
                 .catch(() => null);
             return jsonResponse(res);
         }
-        const provider = String(body.provider || (channel === 'sms' ? 'msg91_sms' : channel === 'push' ? 'fcm_push' : 'whatsapp_cloud'));
+        const provider = String(
+            body.provider || (channel === 'sms' ? 'msg91_sms' : channel === 'push' ? 'fcm_push' : 'whatsapp_cloud')
+        );
         const msgId = `${channel}-${Date.now()}`;
         const ins = await env.DB.prepare(
             'INSERT INTO notifications_log (channel, provider, recipient, recipient_name, subject, message, status, provider_msg_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
@@ -3194,8 +3759,34 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                     'SELECT id, sku, title, category_name, fabric, mrp, retail_price, wholesale_price, reseller_price, stock_qty, reviews_count, status FROM products ORDER BY id ASC'
                 ).all();
                 return {
-                    headers: ['id', 'sku', 'title', 'category', 'fabric', 'mrp', 'retail_price', 'wholesale_price', 'reseller_price', 'stock_qty', 'reviews', 'status'],
-                    rows: (r.results || []).map((x) => [x.id, x.sku, x.title, x.category_name, x.fabric, x.mrp, x.retail_price, x.wholesale_price, x.reseller_price, x.stock_qty, x.reviews_count, x.status]),
+                    headers: [
+                        'id',
+                        'sku',
+                        'title',
+                        'category',
+                        'fabric',
+                        'mrp',
+                        'retail_price',
+                        'wholesale_price',
+                        'reseller_price',
+                        'stock_qty',
+                        'reviews',
+                        'status',
+                    ],
+                    rows: (r.results || []).map((x) => [
+                        x.id,
+                        x.sku,
+                        x.title,
+                        x.category_name,
+                        x.fabric,
+                        x.mrp,
+                        x.retail_price,
+                        x.wholesale_price,
+                        x.reseller_price,
+                        x.stock_qty,
+                        x.reviews_count,
+                        x.status,
+                    ]),
                     objects: r.results || [],
                 };
             }
@@ -3205,7 +3796,14 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                 ).all();
                 return {
                     headers: ['id', 'name', 'slug', 'products_count', 'display_order', 'status'],
-                    rows: (r.results || []).map((x) => [x.id, x.name, x.slug, x.products_count, x.display_order, x.status]),
+                    rows: (r.results || []).map((x) => [
+                        x.id,
+                        x.name,
+                        x.slug,
+                        x.products_count,
+                        x.display_order,
+                        x.status,
+                    ]),
                     objects: r.results || [],
                 };
             }
@@ -3215,7 +3813,15 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                 ).all();
                 return {
                     headers: ['id', 'sku', 'title', 'category', 'stock_qty', 'wholesale_value_inr', 'status'],
-                    rows: (r.results || []).map((x) => [x.id, x.sku, x.title, x.category_name, x.stock_qty, Number(x.stock_qty) * Number(x.wholesale_price || 0), x.status]),
+                    rows: (r.results || []).map((x) => [
+                        x.id,
+                        x.sku,
+                        x.title,
+                        x.category_name,
+                        x.stock_qty,
+                        Number(x.stock_qty) * Number(x.wholesale_price || 0),
+                        x.status,
+                    ]),
                     objects: r.results || [],
                 };
             }
@@ -3227,8 +3833,32 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                     (c) => roleFilter === 'all' || !roleFilter || String(c.type || '').toLowerCase() === roleFilter
                 );
                 return {
-                    headers: ['id', 'name', 'phone', 'email', 'type', 'city', 'state', 'tier', 'gstin', 'status', 'created_at'],
-                    rows: list.map((x) => [x.id, x.name, x.phone, x.email, x.type, x.city, x.state, x.tier, x.gstin, x.status, x.created_at]),
+                    headers: [
+                        'id',
+                        'name',
+                        'phone',
+                        'email',
+                        'type',
+                        'city',
+                        'state',
+                        'tier',
+                        'gstin',
+                        'status',
+                        'created_at',
+                    ],
+                    rows: list.map((x) => [
+                        x.id,
+                        x.name,
+                        x.phone,
+                        x.email,
+                        x.type,
+                        x.city,
+                        x.state,
+                        x.tier,
+                        x.gstin,
+                        x.status,
+                        x.created_at,
+                    ]),
                     objects: list,
                 };
             }
@@ -3237,8 +3867,28 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                     'SELECT id, order_number, customer_name, gateway, payment_method, amount, status, utr_reference, created_at FROM payment_transactions ORDER BY id DESC'
                 ).all();
                 return {
-                    headers: ['id', 'order_number', 'customer_name', 'gateway', 'method', 'amount', 'status', 'utr_reference', 'created_at'],
-                    rows: (r.results || []).map((x) => [x.id, x.order_number, x.customer_name, x.gateway, x.payment_method, x.amount, x.status, x.utr_reference, x.created_at]),
+                    headers: [
+                        'id',
+                        'order_number',
+                        'customer_name',
+                        'gateway',
+                        'method',
+                        'amount',
+                        'status',
+                        'utr_reference',
+                        'created_at',
+                    ],
+                    rows: (r.results || []).map((x) => [
+                        x.id,
+                        x.order_number,
+                        x.customer_name,
+                        x.gateway,
+                        x.payment_method,
+                        x.amount,
+                        x.status,
+                        x.utr_reference,
+                        x.created_at,
+                    ]),
                     objects: r.results || [],
                 };
             }
@@ -3248,7 +3898,14 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                 ).all();
                 return {
                     headers: ['id', 'order_number', 'carrier', 'awb_number', 'status', 'created_at'],
-                    rows: (r.results || []).map((x) => [x.id, x.order_number, x.carrier, x.awb_number, x.status, x.created_at]),
+                    rows: (r.results || []).map((x) => [
+                        x.id,
+                        x.order_number,
+                        x.carrier,
+                        x.awb_number,
+                        x.status,
+                        x.created_at,
+                    ]),
                     objects: r.results || [],
                 };
             }
@@ -3259,7 +3916,15 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                 ).all();
                 return {
                     headers: ['id', 'order_number', 'customer_name', 'reason', 'status', 'refund_amount', 'created_at'],
-                    rows: (r.results || []).map((x) => [x.id, x.order_number, x.customer_name, x.reason, x.status, x.refund_amount, x.created_at]),
+                    rows: (r.results || []).map((x) => [
+                        x.id,
+                        x.order_number,
+                        x.customer_name,
+                        x.reason,
+                        x.status,
+                        x.refund_amount,
+                        x.created_at,
+                    ]),
                     objects: r.results || [],
                 };
             }
@@ -3268,8 +3933,28 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                     'SELECT id, code, title, discount_type, discount_value, min_order_value, max_discount, channel, status FROM coupons ORDER BY id DESC'
                 ).all();
                 return {
-                    headers: ['id', 'code', 'title', 'discount_type', 'discount_value', 'min_order_value', 'max_discount', 'channel', 'status'],
-                    rows: (r.results || []).map((x) => [x.id, x.code, x.title, x.discount_type, x.discount_value, x.min_order_value, x.max_discount, x.channel, x.status]),
+                    headers: [
+                        'id',
+                        'code',
+                        'title',
+                        'discount_type',
+                        'discount_value',
+                        'min_order_value',
+                        'max_discount',
+                        'channel',
+                        'status',
+                    ],
+                    rows: (r.results || []).map((x) => [
+                        x.id,
+                        x.code,
+                        x.title,
+                        x.discount_type,
+                        x.discount_value,
+                        x.min_order_value,
+                        x.max_discount,
+                        x.channel,
+                        x.status,
+                    ]),
                     objects: r.results || [],
                 };
             }
@@ -3304,8 +3989,26 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                     };
                 });
                 return {
-                    headers: ['hsn_code', 'category', 'line_count', 'qty', 'taxable_value', 'gst_rate', 'gst_amount', 'gross_value'],
-                    rows: list.map((x) => [x.hsn_code, x.category, x.line_count, x.qty, x.taxable_value, x.gst_rate, x.gst_amount, x.gross_value]),
+                    headers: [
+                        'hsn_code',
+                        'category',
+                        'line_count',
+                        'qty',
+                        'taxable_value',
+                        'gst_rate',
+                        'gst_amount',
+                        'gross_value',
+                    ],
+                    rows: list.map((x) => [
+                        x.hsn_code,
+                        x.category,
+                        x.line_count,
+                        x.qty,
+                        x.taxable_value,
+                        x.gst_rate,
+                        x.gst_amount,
+                        x.gross_value,
+                    ]),
                     objects: list,
                 };
             }
@@ -3317,8 +4020,40 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                 (o) => channel === 'all' || !channel || String(o.channel || '').toLowerCase() === channel
             );
             return {
-                headers: ['order_number', 'customer_name', 'phone', 'city', 'state', 'channel', 'subtotal', 'discount', 'gst_amount', 'shipping_fee', 'total_amount', 'payment_method', 'payment_status', 'fulfillment_status', 'created_at'],
-                rows: list.map((o) => [o.order_number, o.customer_name, o.customer_phone, o.city, o.state, o.channel, o.subtotal, o.discount, o.gst_amount, o.shipping_fee, o.total_amount, o.payment_method, o.payment_status, o.fulfillment_status, o.created_at]),
+                headers: [
+                    'order_number',
+                    'customer_name',
+                    'phone',
+                    'city',
+                    'state',
+                    'channel',
+                    'subtotal',
+                    'discount',
+                    'gst_amount',
+                    'shipping_fee',
+                    'total_amount',
+                    'payment_method',
+                    'payment_status',
+                    'fulfillment_status',
+                    'created_at',
+                ],
+                rows: list.map((o) => [
+                    o.order_number,
+                    o.customer_name,
+                    o.customer_phone,
+                    o.city,
+                    o.state,
+                    o.channel,
+                    o.subtotal,
+                    o.discount,
+                    o.gst_amount,
+                    o.shipping_fee,
+                    o.total_amount,
+                    o.payment_method,
+                    o.payment_status,
+                    o.fulfillment_status,
+                    o.created_at,
+                ]),
                 objects: list,
             };
         }
@@ -3327,7 +4062,9 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
             const ds = await buildReportDataset(type);
             const isExcel = format === 'excel' || format === 'xls' || format === 'xlsx';
             const ext = isExcel ? 'xls' : 'csv';
-            const csv = [ds.headers.map(csvCell).join(','), ...ds.rows.map((row) => row.map(csvCell).join(','))].join('\n');
+            const csv = [ds.headers.map(csvCell).join(','), ...ds.rows.map((row) => row.map(csvCell).join(','))].join(
+                '\n'
+            );
             return new Response(csv, {
                 status: 200,
                 headers: {
@@ -3337,14 +4074,32 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
             });
         }
 
-        const repType = ['sales', 'orders', 'revenue', 'pnl', 'gst', 'hsn', 'tax', 'products', 'categories', 'inventory', 'customers', 'roles', 'role_detail', 'payments', 'shipping', 'returns', 'coupons'].includes(action)
+        const repType = [
+            'sales',
+            'orders',
+            'revenue',
+            'pnl',
+            'gst',
+            'hsn',
+            'tax',
+            'products',
+            'categories',
+            'inventory',
+            'customers',
+            'roles',
+            'role_detail',
+            'payments',
+            'shipping',
+            'returns',
+            'coupons',
+        ].includes(action)
             ? action
             : type;
         const [ds, gstDs] = await Promise.all([
             buildReportDataset(repType),
             repType === 'gst' ? Promise.resolve(null) : buildReportDataset('gst'),
         ]);
-        const hsnList = repType === 'gst' ? ds.objects : (gstDs ? gstDs.objects : []);
+        const hsnList = repType === 'gst' ? ds.objects : gstDs ? gstDs.objects : [];
         const totalOrdersNum = Number(summary?.total_orders || 0);
         const totalRevNum = Number(summary?.revenue || 0);
         const totalTaxNum = Math.round(hsnList.reduce((s, r) => s + Number(r.gst_amount || 0), 0) * 100) / 100;
@@ -3363,7 +4118,13 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
             rows: ds.objects,
             summary: summaryObj,
             hsn_breakdown: hsnList,
-            data: { ...summaryObj, items: ds.objects, headers: ds.headers, hsn_breakdown: hsnList, top_products: repType === 'products' ? ds.objects : [] },
+            data: {
+                ...summaryObj,
+                items: ds.objects,
+                headers: ds.headers,
+                hsn_breakdown: hsnList,
+                top_products: repType === 'products' ? ds.objects : [],
+            },
         });
     }
 
@@ -3425,7 +4186,10 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                 }
                 const suppliedPw = String(body.password || body.new_password || '').trim();
                 if (suppliedPw !== '' && suppliedPw.length < 6) {
-                    return jsonResponse({ success: false, message: 'Portal password must be at least 6 characters.' }, 400);
+                    return jsonResponse(
+                        { success: false, message: 'Portal password must be at least 6 characters.' },
+                        400
+                    );
                 }
                 const hash = await hashPassword(suppliedPw || 'DtCustomer@2026');
                 const ins = await env.DB.prepare(
@@ -3465,7 +4229,7 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                             String(body.postal_code || body.pincode || '')
                         )
                         .run()
-                        .catch(() => { });
+                        .catch(() => {});
                 }
                 return jsonResponse(
                     { success: true, id: cid, message: 'Customer created cleanly in Cloudflare D1.' },
@@ -3477,7 +4241,10 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                 if (!cur) return jsonResponse({ success: false, message: 'Customer not found.' }, 404);
                 const newPw = String(body.new_password || body.password || '').trim();
                 if (newPw !== '' && newPw.length < 6) {
-                    return jsonResponse({ success: false, message: 'Portal password must be at least 6 characters.' }, 400);
+                    return jsonResponse(
+                        { success: false, message: 'Portal password must be at least 6 characters.' },
+                        400
+                    );
                 }
                 await env.DB.prepare(
                     'UPDATE customers SET name = ?, business_name = ?, email = ?, phone = ?, type = ?, city = ?, state = ?, tier = ?, credit_limit = ?, gstin = ?, pan = ?, status = ? WHERE id = ?'
@@ -3502,29 +4269,54 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                     await env.DB.prepare('UPDATE customers SET password_hash = ? WHERE id = ?')
                         .bind(await hashPassword(newPw), id)
                         .run();
-                    await logAudit(env, session.admin?.email || 'admin', 'customer_password_set', 'customer', id, 'Admin set customer portal password', request);
+                    await logAudit(
+                        env,
+                        session.admin?.email || 'admin',
+                        'customer_password_set',
+                        'customer',
+                        id,
+                        'Admin set customer portal password',
+                        request
+                    );
                 }
                 return jsonResponse({
                     success: true,
                     id,
-                    message: newPw !== '' ? 'Customer profile and portal password saved in D1.' : 'Customer updated in D1.',
+                    message:
+                        newPw !== '' ? 'Customer profile and portal password saved in D1.' : 'Customer updated in D1.',
                 });
             }
             if (action === 'set_password' && id > 0) {
                 const newPw = String(body.new_password || body.password || '').trim();
                 if (newPw.length < 6) {
-                    return jsonResponse({ success: false, message: 'Portal password must be at least 6 characters.' }, 400);
+                    return jsonResponse(
+                        { success: false, message: 'Portal password must be at least 6 characters.' },
+                        400
+                    );
                 }
-                const cur = await env.DB.prepare('SELECT id, name FROM customers WHERE id = ? LIMIT 1').bind(id).first();
+                const cur = await env.DB.prepare('SELECT id, name FROM customers WHERE id = ? LIMIT 1')
+                    .bind(id)
+                    .first();
                 if (!cur) return jsonResponse({ success: false, message: 'Customer not found.' }, 404);
                 await env.DB.prepare('UPDATE customers SET password_hash = ? WHERE id = ?')
                     .bind(await hashPassword(newPw), id)
                     .run();
-                await logAudit(env, session.admin?.email || 'admin', 'customer_password_set', 'customer', id, 'Admin reset customer portal password', request);
+                await logAudit(
+                    env,
+                    session.admin?.email || 'admin',
+                    'customer_password_set',
+                    'customer',
+                    id,
+                    'Admin reset customer portal password',
+                    request
+                );
                 return jsonResponse({ success: true, id, message: `Portal password updated for ${cur.name}.` });
             }
             if (action === 'delete' && id > 0) {
-                await env.DB.prepare('DELETE FROM support_tickets WHERE customer_id = ?').bind(id).run().catch(() => {});
+                await env.DB.prepare('DELETE FROM support_tickets WHERE customer_id = ?')
+                    .bind(id)
+                    .run()
+                    .catch(() => {});
                 await env.DB.prepare('DELETE FROM customers WHERE id = ?').bind(id).run();
                 return jsonResponse({ success: true, id, message: 'Customer deleted.' });
             }
@@ -3585,8 +4377,8 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
         const rows =
             cid > 0
                 ? await env.DB.prepare('SELECT * FROM customer_notes WHERE customer_id = ? ORDER BY id DESC LIMIT 100')
-                    .bind(cid)
-                    .all()
+                      .bind(cid)
+                      .all()
                 : await env.DB.prepare('SELECT * FROM customer_notes ORDER BY id DESC LIMIT 100').all();
         return jsonResponse({ success: true, notes: rows.results || [] });
     }
@@ -3628,7 +4420,11 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                 `Saved ${savedCount} configuration keys`,
                 request
             );
-            return jsonResponse({ success: true, saved_count: savedCount, message: 'Settings saved cleanly in Cloudflare D1.' });
+            return jsonResponse({
+                success: true,
+                saved_count: savedCount,
+                message: 'Settings saved cleanly in Cloudflare D1.',
+            });
         }
         const rows = await env.DB.prepare('SELECT key_name, value, category FROM settings ORDER BY id ASC').all();
         const filtered = (rows.results || []).filter((r) => {
@@ -3702,17 +4498,29 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                     await env.DB.prepare('DELETE FROM users WHERE id = ? AND id != ?')
                         .bind(uid, session.admin.id)
                         .run();
-                    await logAudit(env, session.admin.email, 'admin_delete_user', 'user', uid, 'Deleted admin user', request);
+                    await logAudit(
+                        env,
+                        session.admin.email,
+                        'admin_delete_user',
+                        'user',
+                        uid,
+                        'Deleted admin user',
+                        request
+                    );
                     return jsonResponse({ success: true, message: 'User removed.' });
                 }
                 const cur = await env.DB.prepare('SELECT status FROM users WHERE id = ? LIMIT 1').bind(uid).first();
-                const nextStatus = body.status
-                    ? String(body.status)
-                    : cur?.status === 'active'
-                        ? 'inactive'
-                        : 'active';
+                const nextStatus = body.status ? String(body.status) : cur?.status === 'active' ? 'inactive' : 'active';
                 await env.DB.prepare('UPDATE users SET status = ? WHERE id = ?').bind(nextStatus, uid).run();
-                await logAudit(env, session.admin.email, 'admin_toggle_user', 'user', uid, `Status -> ${nextStatus}`, request);
+                await logAudit(
+                    env,
+                    session.admin.email,
+                    'admin_toggle_user',
+                    'user',
+                    uid,
+                    `Status -> ${nextStatus}`,
+                    request
+                );
                 return jsonResponse({ success: true, status: nextStatus, message: `User marked ${nextStatus}.` });
             }
             if (action === 'reset_password') {
@@ -3723,7 +4531,15 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                 }
                 const hash = await hashPassword(pw);
                 await env.DB.prepare('UPDATE users SET password_hash = ? WHERE id = ?').bind(hash, uid).run();
-                await logAudit(env, session.admin.email, 'admin_reset_password', 'user', uid, 'Reset admin password', request);
+                await logAudit(
+                    env,
+                    session.admin.email,
+                    'admin_reset_password',
+                    'user',
+                    uid,
+                    'Reset admin password',
+                    request
+                );
                 return jsonResponse({ success: true, message: 'Admin password updated securely.' });
             }
             if (action === 'save_permissions' && body.role) {
@@ -3735,29 +4551,58 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                 )
                     .bind(roleKey, permsVal, permsVal, 'permissions')
                     .run();
-                await logAudit(env, session.admin.email, 'save_permissions', 'role', body.role, 'Updated permissions matrix', request);
+                await logAudit(
+                    env,
+                    session.admin.email,
+                    'save_permissions',
+                    'role',
+                    body.role,
+                    'Updated permissions matrix',
+                    request
+                );
                 return jsonResponse({ success: true, message: `Permissions matrix saved for ${body.role}.` });
             }
             if (action === 'revoke_session' || action === 'revoke_all_other_sessions') {
-                await logAudit(env, session.admin.email, action, 'session', body.session_id || 'other', 'Session action logged', request);
+                await logAudit(
+                    env,
+                    session.admin.email,
+                    action,
+                    'session',
+                    body.session_id || 'other',
+                    'Session action logged',
+                    request
+                );
                 return jsonResponse({ success: true, message: 'Session termination logged cleanly.' });
             }
         }
         const action = String(url.searchParams.get('action') || '').trim();
         if (action === 'export' || action === 'export_logs') {
             const logType = String(url.searchParams.get('type') || 'audit').trim();
-            const qSearch = String(url.searchParams.get('search') || '').trim().toLowerCase();
-            const qEntity = String(url.searchParams.get('entity_type') || '').trim().toLowerCase();
-            const qActor = String(url.searchParams.get('actor') || '').trim().toLowerCase();
+            const qSearch = String(url.searchParams.get('search') || '')
+                .trim()
+                .toLowerCase();
+            const qEntity = String(url.searchParams.get('entity_type') || '')
+                .trim()
+                .toLowerCase();
+            const qActor = String(url.searchParams.get('actor') || '')
+                .trim()
+                .toLowerCase();
             const rowsRes = await env.DB.prepare('SELECT * FROM audit_logs ORDER BY id DESC LIMIT 1000').all();
             let list = rowsRes.results || [];
             if (logType === 'login') {
                 list = list.filter((r) => String(r.action || '').includes('login'));
             }
             if (qEntity) list = list.filter((r) => String(r.entity_type || '').toLowerCase() === qEntity);
-            if (qActor) list = list.filter((r) => String(r.actor || '').toLowerCase().includes(qActor));
+            if (qActor)
+                list = list.filter((r) =>
+                    String(r.actor || '')
+                        .toLowerCase()
+                        .includes(qActor)
+                );
             if (qSearch) {
-                list = list.filter((r) => `${r.actor} ${r.action} ${r.entity_type} ${r.details}`.toLowerCase().includes(qSearch));
+                list = list.filter((r) =>
+                    `${r.actor} ${r.action} ${r.entity_type} ${r.details}`.toLowerCase().includes(qSearch)
+                );
             }
             const csv = [
                 'id,actor,action,entity_type,entity_id,details,ip_address,created_at',
@@ -4037,16 +4882,26 @@ async function verifyAdminCsrf(request, url, env, session) {
         try {
             if (new URL(originHdr).origin !== url.origin) {
                 return jsonResponse(
-                    { success: false, error: 'csrf_origin_mismatch', message: 'Forbidden: Cross-origin request denied.' },
+                    {
+                        success: false,
+                        error: 'csrf_origin_mismatch',
+                        message: 'Forbidden: Cross-origin request denied.',
+                    },
                     403
                 );
             }
         } catch {
-            return jsonResponse({ success: false, error: 'csrf_origin_invalid', message: 'Forbidden: Invalid Origin.' }, 403);
+            return jsonResponse(
+                { success: false, error: 'csrf_origin_invalid', message: 'Forbidden: Invalid Origin.' },
+                403
+            );
         }
     }
     if (request.headers.get('sec-fetch-site') === 'cross-site') {
-        return jsonResponse({ success: false, error: 'csrf_cross_site', message: 'Forbidden: Cross-site request blocked.' }, 403);
+        return jsonResponse(
+            { success: false, error: 'csrf_cross_site', message: 'Forbidden: Cross-site request blocked.' },
+            403
+        );
     }
 
     if (CSRF_EXEMPT_PATHS.has(p) || !session.isAdmin) return null;
@@ -4063,11 +4918,15 @@ async function verifyAdminCsrf(request, url, env, session) {
     };
 
     // Allow public storefront/checkout actions on shared routes even when browser also holds an admin session cookie.
-    const qpAction = String(url.searchParams.get('action') || '').trim().toLowerCase();
+    const qpAction = String(url.searchParams.get('action') || '')
+        .trim()
+        .toLowerCase();
     const resolveAction = async () => {
         if (qpAction) return qpAction;
         const b = await readParsed();
-        return String(b.action || '').trim().toLowerCase();
+        return String(b.action || '')
+            .trim()
+            .toLowerCase();
     };
     if (p === '/api/orders.php' || p === '/api/orders' || p === '/api/orders/index.php') {
         const act = await resolveAction();
@@ -4092,10 +4951,7 @@ async function verifyAdminCsrf(request, url, env, session) {
         token = String(parsed.csrf_token || parsed._csrf || '');
     }
     if (!token) {
-        return jsonResponse(
-            { success: false, error: 'csrf_missing', message: 'Forbidden: Missing CSRF token.' },
-            403
-        );
+        return jsonResponse({ success: false, error: 'csrf_missing', message: 'Forbidden: Missing CSRF token.' }, 403);
     }
     const secret = await getSigningSecret(env);
     const verified = await verifyToken(token, secret);
@@ -4170,7 +5026,7 @@ export async function routeApiRequest(request, url, env, session) {
         if (lowerQ) {
             const tokens = lowerQ
                 .replace(/\b(sarees|lehengas|gowns|kurtis)\b/g, (m) => m.slice(0, -1))
-                .split(/[\s,+\-]+/)
+                .split(/[\s,+-]+/)
                 .filter(Boolean);
             products = products.filter((p) => {
                 let corpus =
@@ -4229,13 +5085,18 @@ export async function routeApiRequest(request, url, env, session) {
                 const name = String(body.name || '').trim();
                 let categoryId = Number(body.category_id || 0);
                 if (!categoryId && (body.category || body.category_name)) {
-                    const f = await env.DB.prepare('SELECT id FROM categories WHERE LOWER(TRIM(name)) = LOWER(TRIM(?)) LIMIT 1')
+                    const f = await env.DB.prepare(
+                        'SELECT id FROM categories WHERE LOWER(TRIM(name)) = LOWER(TRIM(?)) LIMIT 1'
+                    )
                         .bind(String(body.category || body.category_name))
                         .first();
                     if (f) categoryId = Number(f.id);
                 }
                 if (!name || categoryId <= 0) {
-                    return jsonResponse({ success: false, message: 'Subcategory name and parent category required.' }, 400);
+                    return jsonResponse(
+                        { success: false, message: 'Subcategory name and parent category required.' },
+                        400
+                    );
                 }
                 const slug = slugify(body.slug || name) || `subcat-${Date.now()}`;
                 const ins = await env.DB.prepare(
@@ -4243,11 +5104,23 @@ export async function routeApiRequest(request, url, env, session) {
                 )
                     .bind(categoryId, name, slug, String(body.description || ''), String(body.status || 'active'))
                     .run();
-                return jsonResponse({ success: true, id: Number(ins.meta?.last_row_id || 0), name, slug, category_id: categoryId, message: `Subcategory "${name}" created.` }, 201);
+                return jsonResponse(
+                    {
+                        success: true,
+                        id: Number(ins.meta?.last_row_id || 0),
+                        name,
+                        slug,
+                        category_id: categoryId,
+                        message: `Subcategory "${name}" created.`,
+                    },
+                    201
+                );
             }
 
             if (action === 'update_subcategory' && targetId > 0) {
-                await env.DB.prepare("UPDATE subcategories SET name = COALESCE(NULLIF(?, ''), name), status = COALESCE(NULLIF(?, ''), status) WHERE id = ?")
+                await env.DB.prepare(
+                    "UPDATE subcategories SET name = COALESCE(NULLIF(?, ''), name), status = COALESCE(NULLIF(?, ''), status) WHERE id = ?"
+                )
                     .bind(String(body.name || ''), String(body.status || ''), targetId)
                     .run();
                 return jsonResponse({ success: true, id: targetId, message: 'Subcategory updated.' });
@@ -4259,13 +5132,17 @@ export async function routeApiRequest(request, url, env, session) {
             }
 
             if (action === 'reorder') {
-                const items = Array.isArray(body.items) ? body.items : safeParseJsonArray(body.items || body.order || '[]');
+                const items = Array.isArray(body.items)
+                    ? body.items
+                    : safeParseJsonArray(body.items || body.order || '[]');
                 for (let i = 0; i < items.length; i++) {
                     const it = items[i];
                     const cid = Number(typeof it === 'object' ? it.id : it);
                     const ord = Number(typeof it === 'object' ? (it.display_order ?? i + 1) : i + 1);
                     if (cid > 0) {
-                        await env.DB.prepare('UPDATE categories SET display_order = ? WHERE id = ?').bind(ord, cid).run();
+                        await env.DB.prepare('UPDATE categories SET display_order = ? WHERE id = ?')
+                            .bind(ord, cid)
+                            .run();
                     }
                 }
                 return jsonResponse({ success: true, message: 'Categories reordered in D1.' });
@@ -4273,7 +5150,15 @@ export async function routeApiRequest(request, url, env, session) {
 
             if (action === 'delete' && targetId > 0) {
                 await env.DB.prepare('DELETE FROM categories WHERE id = ?').bind(targetId).run();
-                await logAudit(env, session.admin.email, 'category_delete', 'category', targetId, 'Deleted category', request);
+                await logAudit(
+                    env,
+                    session.admin.email,
+                    'category_delete',
+                    'category',
+                    targetId,
+                    'Deleted category',
+                    request
+                );
                 return jsonResponse({ success: true, id: targetId, message: 'Category deleted.' });
             }
 
@@ -4284,11 +5169,17 @@ export async function routeApiRequest(request, url, env, session) {
                 for (const cid of ids) {
                     await env.DB.prepare('DELETE FROM categories WHERE id = ?').bind(cid).run();
                 }
-                return jsonResponse({ success: true, affected_count: ids.length, message: `Deleted ${ids.length} categories.` });
+                return jsonResponse({
+                    success: true,
+                    affected_count: ids.length,
+                    message: `Deleted ${ids.length} categories.`,
+                });
             }
 
             if (action === 'update' && targetId > 0) {
-                const cur = await env.DB.prepare('SELECT * FROM categories WHERE id = ? LIMIT 1').bind(targetId).first();
+                const cur = await env.DB.prepare('SELECT * FROM categories WHERE id = ? LIMIT 1')
+                    .bind(targetId)
+                    .first();
                 if (!cur) return jsonResponse({ success: false, message: 'Category not found.' }, 404);
                 await env.DB.prepare(
                     'UPDATE categories SET name = ?, slug = ?, description = ?, image = ?, display_order = ?, status = ? WHERE id = ?'
@@ -4356,7 +5247,11 @@ export async function routeApiRequest(request, url, env, session) {
                         body[k] = v;
                     } else if (v && typeof v.arrayBuffer === 'function' && v.size > 0) {
                         const bytes = new Uint8Array(await v.arrayBuffer());
-                        const ext = (v.name || 'logo.png').split('.').pop().replace(/[^a-z0-9]/gi, '') || 'png';
+                        const ext =
+                            (v.name || 'logo.png')
+                                .split('.')
+                                .pop()
+                                .replace(/[^a-z0-9]/gi, '') || 'png';
                         const fileKey = `brands/brand_${Date.now()}.${ext}`;
                         const stored = await storeCloudObject(env, {
                             fileKey,
@@ -4374,11 +5269,16 @@ export async function routeApiRequest(request, url, env, session) {
             const action = String(body.action || 'create').trim();
             const id = Number(body.id || 0);
             if (action === 'upload_logo') {
-                if (!uploadedLogoUrl) return jsonResponse({ success: false, message: 'Valid logo image required.' }, 400);
+                if (!uploadedLogoUrl)
+                    return jsonResponse({ success: false, message: 'Valid logo image required.' }, 400);
                 if (id > 0) {
                     await env.DB.prepare('UPDATE brands SET logo_url = ? WHERE id = ?').bind(uploadedLogoUrl, id).run();
                 }
-                return jsonResponse({ success: true, logo_url: uploadedLogoUrl, message: 'Brand logo uploaded to Cloudflare storage.' });
+                return jsonResponse({
+                    success: true,
+                    logo_url: uploadedLogoUrl,
+                    message: 'Brand logo uploaded to Cloudflare storage.',
+                });
             }
             if (action === 'delete' && id > 0) {
                 await env.DB.prepare('DELETE FROM brands WHERE id = ?').bind(id).run();
@@ -4388,7 +5288,9 @@ export async function routeApiRequest(request, url, env, session) {
                 const cur = await env.DB.prepare('SELECT * FROM brands WHERE id = ? LIMIT 1').bind(id).first();
                 if (!cur) return jsonResponse({ success: false, message: 'Brand not found.' }, 404);
                 const nextLogo = uploadedLogoUrl || String(body.logo_url || cur.logo_url || '');
-                await env.DB.prepare('UPDATE brands SET name = ?, slug = ?, tagline = ?, description = ?, tier = ?, logo_url = ?, status = ? WHERE id = ?')
+                await env.DB.prepare(
+                    'UPDATE brands SET name = ?, slug = ?, tagline = ?, description = ?, tier = ?, logo_url = ?, status = ? WHERE id = ?'
+                )
                     .bind(
                         String(body.name || cur.name),
                         slugify(body.slug || body.name || cur.slug),
@@ -4419,7 +5321,15 @@ export async function routeApiRequest(request, url, env, session) {
                     String(body.status || 'active')
                 )
                 .run();
-            return jsonResponse({ success: true, id: Number(ins.meta?.last_row_id || 0), logo_url: logoUrl, message: `Brand "${name}" saved in D1.` }, 201);
+            return jsonResponse(
+                {
+                    success: true,
+                    id: Number(ins.meta?.last_row_id || 0),
+                    logo_url: logoUrl,
+                    message: `Brand "${name}" saved in D1.`,
+                },
+                201
+            );
         }
         const rows = await env.DB.prepare('SELECT * FROM brands ORDER BY id ASC').all();
         const list = rows.results || [];
@@ -4443,7 +5353,10 @@ export async function routeApiRequest(request, url, env, session) {
                 )
                     .bind(name, slug, String(body.type || 'Text Badge / Pill'), vals)
                     .run();
-                return jsonResponse({ success: true, id: Number(ins.meta?.last_row_id || 0), message: `Attribute "${name}" saved.` }, 201);
+                return jsonResponse(
+                    { success: true, id: Number(ins.meta?.last_row_id || 0), message: `Attribute "${name}" saved.` },
+                    201
+                );
             }
             if (action === 'update' && id > 0) {
                 const cur = await env.DB.prepare('SELECT * FROM attributes WHERE id = ? LIMIT 1').bind(id).first();
@@ -4463,7 +5376,9 @@ export async function routeApiRequest(request, url, env, session) {
                 return jsonResponse({ success: true, id, message: 'Attribute deleted.' });
             }
             if ((action === 'add_term' || action === 'remove_term') && id > 0) {
-                const row = await env.DB.prepare('SELECT values_json FROM attributes WHERE id = ? LIMIT 1').bind(id).first();
+                const row = await env.DB.prepare('SELECT values_json FROM attributes WHERE id = ? LIMIT 1')
+                    .bind(id)
+                    .first();
                 if (!row) return jsonResponse({ success: false, message: 'Attribute not found.' }, 404);
                 let terms = safeParseJsonArray(row.values_json, []);
                 const termName = String(body.term_name || '').trim();
@@ -4513,7 +5428,10 @@ export async function routeApiRequest(request, url, env, session) {
                     Number(body.reseller_price || 1699)
                 )
                 .run();
-            return jsonResponse({ success: true, id: Number(ins.meta?.last_row_id || 0), message: 'Variant saved.' }, 201);
+            return jsonResponse(
+                { success: true, id: Number(ins.meta?.last_row_id || 0), message: 'Variant saved.' },
+                201
+            );
         }
         const pid = Number(url.searchParams.get('product_id') || 0);
         const rows =
@@ -4565,13 +5483,27 @@ export async function routeApiRequest(request, url, env, session) {
             const cats = catRes.results || [];
             const prods = prodRes.results || [];
             const matrix = cats.map((cat) => {
-                const cProds = prods.filter((p) => String(p.category_slug || p.category_name || '').toLowerCase() === String(cat.slug || cat.name || '').toLowerCase() || String(p.category_name || '').toLowerCase() === String(cat.name || '').toLowerCase());
+                const cProds = prods.filter(
+                    (p) =>
+                        String(p.category_slug || p.category_name || '').toLowerCase() ===
+                            String(cat.slug || cat.name || '').toLowerCase() ||
+                        String(p.category_name || '').toLowerCase() === String(cat.name || '').toLowerCase()
+                );
                 const cnt = cProds.length;
-                const avgMrp = cnt > 0 ? Math.round(cProds.reduce((s, p) => s + Number(p.mrp || p.retail_price || 0), 0) / cnt) : 0;
-                const avgRetail = cnt > 0 ? Math.round(cProds.reduce((s, p) => s + Number(p.retail_price || 0), 0) / cnt) : 0;
-                const avgReseller = cnt > 0 ? Math.round(cProds.reduce((s, p) => s + Number(p.reseller_price || 0), 0) / cnt) : 0;
-                const avgWholesale = cnt > 0 ? Math.round(cProds.reduce((s, p) => s + Number(p.wholesale_price || 0), 0) / cnt) : 0;
-                const marginPct = avgRetail > 0 && avgWholesale > 0 ? Math.round(((avgRetail - avgWholesale) / avgRetail) * 1000) / 10 : 0;
+                const avgMrp =
+                    cnt > 0
+                        ? Math.round(cProds.reduce((s, p) => s + Number(p.mrp || p.retail_price || 0), 0) / cnt)
+                        : 0;
+                const avgRetail =
+                    cnt > 0 ? Math.round(cProds.reduce((s, p) => s + Number(p.retail_price || 0), 0) / cnt) : 0;
+                const avgReseller =
+                    cnt > 0 ? Math.round(cProds.reduce((s, p) => s + Number(p.reseller_price || 0), 0) / cnt) : 0;
+                const avgWholesale =
+                    cnt > 0 ? Math.round(cProds.reduce((s, p) => s + Number(p.wholesale_price || 0), 0) / cnt) : 0;
+                const marginPct =
+                    avgRetail > 0 && avgWholesale > 0
+                        ? Math.round(((avgRetail - avgWholesale) / avgRetail) * 1000) / 10
+                        : 0;
                 return {
                     category_id: Number(cat.id),
                     category_name: cat.name,
@@ -4593,14 +5525,22 @@ export async function routeApiRequest(request, url, env, session) {
             });
         }
         if (action === 'summary') {
-            const tot = await env.DB.prepare("SELECT COUNT(*) AS changes FROM audit_logs WHERE action = 'price_change'").first();
+            const tot = await env.DB.prepare(
+                "SELECT COUNT(*) AS changes FROM audit_logs WHERE action = 'price_change'"
+            ).first();
             return jsonResponse({ success: true, stats: { total_changes: Number(tot?.changes || 0) } });
         }
         if (action === 'history' || action === 'product_history') {
             const pid = url.searchParams.get('product_id');
             const rows = pid
-                ? await env.DB.prepare("SELECT * FROM audit_logs WHERE action = 'price_change' AND entity_id = ? ORDER BY id DESC LIMIT 50").bind(String(pid)).all()
-                : await env.DB.prepare("SELECT * FROM audit_logs WHERE action = 'price_change' ORDER BY id DESC LIMIT 50").all();
+                ? await env.DB.prepare(
+                      "SELECT * FROM audit_logs WHERE action = 'price_change' AND entity_id = ? ORDER BY id DESC LIMIT 50"
+                  )
+                      .bind(String(pid))
+                      .all()
+                : await env.DB.prepare(
+                      "SELECT * FROM audit_logs WHERE action = 'price_change' ORDER BY id DESC LIMIT 50"
+                  ).all();
             return jsonResponse({ success: true, data: rows.results || [], history: rows.results || [] });
         }
         const pid = Number(url.searchParams.get('product_id') || url.searchParams.get('id') || 0);
@@ -4646,7 +5586,10 @@ export async function routeApiRequest(request, url, env, session) {
                         Number(body.display_order || 1)
                     )
                     .run();
-                return jsonResponse({ success: true, id: Number(ins.meta?.last_row_id || 0), message: 'Banner/slide saved in D1.' }, 201);
+                return jsonResponse(
+                    { success: true, id: Number(ins.meta?.last_row_id || 0), message: 'Banner/slide saved in D1.' },
+                    201
+                );
             }
             if (action === 'update_banner' && id > 0) {
                 await env.DB.prepare(
@@ -4689,7 +5632,10 @@ export async function routeApiRequest(request, url, env, session) {
                         Number(body.display_order || 1)
                     )
                     .run();
-                return jsonResponse({ success: true, id: Number(ins.meta?.last_row_id || 0), message: 'Announcement saved in D1.' }, 201);
+                return jsonResponse(
+                    { success: true, id: Number(ins.meta?.last_row_id || 0), message: 'Announcement saved in D1.' },
+                    201
+                );
             }
             if (action === 'delete_announcement' && id > 0) {
                 await env.DB.prepare('DELETE FROM announcements WHERE id = ?').bind(id).run();
@@ -4701,9 +5647,19 @@ export async function routeApiRequest(request, url, env, session) {
                 const ins = await env.DB.prepare(
                     'INSERT INTO curated_collections (title, slug, description, image_url, status, display_order) VALUES (?, ?, ?, ?, ?, ?)'
                 )
-                    .bind(title, slug, String(body.description || ''), String(body.image_url || '/assets/images/product1.png'), String(body.status || 'active'), Number(body.display_order || 1))
+                    .bind(
+                        title,
+                        slug,
+                        String(body.description || ''),
+                        String(body.image_url || '/assets/images/product1.png'),
+                        String(body.status || 'active'),
+                        Number(body.display_order || 1)
+                    )
                     .run();
-                return jsonResponse({ success: true, id: Number(ins.meta?.last_row_id || 0), message: 'Collection saved.' }, 201);
+                return jsonResponse(
+                    { success: true, id: Number(ins.meta?.last_row_id || 0), message: 'Collection saved.' },
+                    201
+                );
             }
             if (action === 'delete_collection' && id > 0) {
                 await env.DB.prepare('DELETE FROM curated_collections WHERE id = ?').bind(id).run();
@@ -4733,7 +5689,13 @@ export async function routeApiRequest(request, url, env, session) {
                 await env.DB.prepare(
                     'INSERT INTO share_templates (template_key, channel, title, content_body, status) VALUES (?, ?, ?, ?, ?) ON CONFLICT(template_key) DO UPDATE SET title = excluded.title, content_body = excluded.content_body'
                 )
-                    .bind(tKey, String(body.channel || 'whatsapp'), title, String(body.content_body || body.content || ''), String(body.status || 'active'))
+                    .bind(
+                        tKey,
+                        String(body.channel || 'whatsapp'),
+                        title,
+                        String(body.content_body || body.content || ''),
+                        String(body.status || 'active')
+                    )
                     .run();
                 return jsonResponse({ success: true, template_key: tKey, message: 'Share template saved in D1.' }, 201);
             }
@@ -4746,20 +5708,38 @@ export async function routeApiRequest(request, url, env, session) {
                 await env.DB.prepare(
                     'INSERT INTO homepage_sections (section_key, title, subtitle, display_order, is_active) VALUES (?, ?, ?, ?, 1) ON CONFLICT(section_key) DO UPDATE SET title = excluded.title, subtitle = excluded.subtitle, display_order = excluded.display_order'
                 )
-                    .bind(sKey, String(body.title || sKey), String(body.subtitle || ''), Number(body.display_order || 1))
+                    .bind(
+                        sKey,
+                        String(body.title || sKey),
+                        String(body.subtitle || ''),
+                        Number(body.display_order || 1)
+                    )
                     .run();
                 return jsonResponse({ success: true, message: 'Homepage section saved.' }, 201);
             }
             if (action === 'toggle_active' && id > 0) {
                 const nextActive = String(body.current_active) === '1' ? 0 : 1;
-                await env.DB.prepare('UPDATE homepage_sections SET is_active = ? WHERE id = ?').bind(nextActive, id).run();
-                return jsonResponse({ success: true, is_active: nextActive, message: 'Homepage section visibility updated.' });
+                await env.DB.prepare('UPDATE homepage_sections SET is_active = ? WHERE id = ?')
+                    .bind(nextActive, id)
+                    .run();
+                return jsonResponse({
+                    success: true,
+                    is_active: nextActive,
+                    message: 'Homepage section visibility updated.',
+                });
             }
             if (action === 'create_channel') {
                 await env.DB.prepare(
                     'INSERT INTO social_channels (platform, title, handle, url, display_order, status) VALUES (?, ?, ?, ?, ?, ?)'
                 )
-                    .bind(String(body.platform || 'whatsapp'), String(body.title || 'Channel'), String(body.handle || ''), String(body.url || ''), Number(body.display_order || 1), 'active')
+                    .bind(
+                        String(body.platform || 'whatsapp'),
+                        String(body.title || 'Channel'),
+                        String(body.handle || ''),
+                        String(body.url || ''),
+                        Number(body.display_order || 1),
+                        'active'
+                    )
                     .run();
                 return jsonResponse({ success: true, message: 'Social channel added.' }, 201);
             }
@@ -4768,7 +5748,12 @@ export async function routeApiRequest(request, url, env, session) {
                 return jsonResponse({ success: true, message: 'Social channel removed.' });
             }
             if (action === 'toggle_status' && id > 0) {
-                const tbl = body.target === 'announcement' ? 'announcements' : body.target === 'collection' ? 'curated_collections' : 'banners';
+                const tbl =
+                    body.target === 'announcement'
+                        ? 'announcements'
+                        : body.target === 'collection'
+                          ? 'curated_collections'
+                          : 'banners';
                 const next = body.current_status === 'active' ? 'inactive' : 'active';
                 await env.DB.prepare(`UPDATE ${tbl} SET status = ? WHERE id = ?`).bind(next, id).run();
                 return jsonResponse({ success: true, id, status: next, message: 'Status updated.' });
@@ -4779,7 +5764,12 @@ export async function routeApiRequest(request, url, env, session) {
                 await env.DB.prepare(
                     'INSERT INTO settings (key_name, value, value_text, category) VALUES (?, ?, ?, ?) ON CONFLICT(key_name) DO UPDATE SET value = excluded.value, value_text = excluded.value_text'
                 )
-                    .bind(`merchandising_${slugify(catName)}`, JSON.stringify(items), JSON.stringify(items), 'merchandising')
+                    .bind(
+                        `merchandising_${slugify(catName)}`,
+                        JSON.stringify(items),
+                        JSON.stringify(items),
+                        'merchandising'
+                    )
                     .run();
                 for (const it of items) {
                     const rawId = Number(String(it.id || '').replace(/[^0-9]/g, ''));
@@ -4790,7 +5780,12 @@ export async function routeApiRequest(request, url, env, session) {
                             .catch(() => null);
                     }
                 }
-                return jsonResponse({ success: true, category: catName, saved: items.length, message: `Merchandising layout saved for ${catName} in D1.` });
+                return jsonResponse({
+                    success: true,
+                    category: catName,
+                    saved: items.length,
+                    message: `Merchandising layout saved for ${catName} in D1.`,
+                });
             }
             // Fallback CMS / generic content save to settings
             const pageKey = slugify(body.page || body.slug || 'about_us');
@@ -4809,7 +5804,9 @@ export async function routeApiRequest(request, url, env, session) {
         const [banners, announcements, collections, categories, sections, socials, seo, templates] = await Promise.all([
             env.DB.prepare("SELECT * FROM banners WHERE status = 'active' ORDER BY display_order ASC").all(),
             env.DB.prepare("SELECT * FROM announcements WHERE status = 'active' ORDER BY display_order ASC").all(),
-            env.DB.prepare("SELECT * FROM curated_collections WHERE status = 'active' ORDER BY display_order ASC").all(),
+            env.DB.prepare(
+                "SELECT * FROM curated_collections WHERE status = 'active' ORDER BY display_order ASC"
+            ).all(),
             env.DB.prepare("SELECT * FROM categories WHERE status = 'active' ORDER BY display_order ASC").all(),
             env.DB.prepare('SELECT * FROM homepage_sections ORDER BY display_order ASC').all(),
             env.DB.prepare('SELECT * FROM social_channels ORDER BY display_order ASC').all(),
@@ -4883,11 +5880,11 @@ export async function routeApiRequest(request, url, env, session) {
         const deny = requireAdmin(session, 'manage coupons');
         if (deny) return deny;
         if (action === 'create' || action === 'create_coupon') {
-            const code = String(body.code || '').trim().toUpperCase();
+            const code = String(body.code || '')
+                .trim()
+                .toUpperCase();
             if (!code) return jsonResponse({ success: false, message: 'Coupon code is required.' }, 400);
-            const dup = await env.DB.prepare('SELECT id FROM coupons WHERE UPPER(code) = ? LIMIT 1')
-                .bind(code)
-                .first();
+            const dup = await env.DB.prepare('SELECT id FROM coupons WHERE UPPER(code) = ? LIMIT 1').bind(code).first();
             if (dup) {
                 return jsonResponse({ success: false, message: `Coupon "${code}" already exists.` }, 400);
             }
@@ -4911,7 +5908,12 @@ export async function routeApiRequest(request, url, env, session) {
                 )
                 .run();
             return jsonResponse(
-                { success: true, id: Number(ins.meta?.last_row_id || 0), code, message: `Coupon "${code}" created in D1.` },
+                {
+                    success: true,
+                    id: Number(ins.meta?.last_row_id || 0),
+                    code,
+                    message: `Coupon "${code}" created in D1.`,
+                },
                 201
             );
         }
@@ -4940,7 +5942,15 @@ export async function routeApiRequest(request, url, env, session) {
         }
         if ((action === 'delete' || action === 'delete_coupon') && body.id) {
             await env.DB.prepare('DELETE FROM coupons WHERE id = ?').bind(Number(body.id)).run();
-            await logAudit(env, session.admin.email, 'coupon_delete', 'coupon', Number(body.id), 'Deleted coupon', request);
+            await logAudit(
+                env,
+                session.admin.email,
+                'coupon_delete',
+                'coupon',
+                Number(body.id),
+                'Deleted coupon',
+                request
+            );
             return jsonResponse({ success: true, id: Number(body.id), message: 'Coupon deleted.' });
         }
         if (action === 'usage') {
@@ -5137,7 +6147,9 @@ export async function routeApiRequest(request, url, env, session) {
                 const rid = Number(url.searchParams.get('id') || 0);
                 const rev = await env.DB.prepare('SELECT * FROM reviews WHERE id = ? LIMIT 1').bind(rid).first();
                 if (!rev) return jsonResponse({ success: false, message: 'Review not found.' }, 404);
-                const prod = await env.DB.prepare('SELECT title, sku FROM products WHERE id = ? LIMIT 1').bind(Number(rev.product_id || 0)).first();
+                const prod = await env.DB.prepare('SELECT title, sku FROM products WHERE id = ? LIMIT 1')
+                    .bind(Number(rev.product_id || 0))
+                    .first();
                 return jsonResponse({
                     success: true,
                     review: {
@@ -5153,15 +6165,15 @@ export async function routeApiRequest(request, url, env, session) {
             const showAll = session.isAdmin && url.searchParams.get('status') === 'all';
             const rows = showAll
                 ? await env.DB.prepare(
-                    'SELECT r.*, p.title AS product_title, p.sku AS product_sku FROM reviews r LEFT JOIN products p ON p.id = r.product_id ORDER BY r.id DESC LIMIT 100'
-                ).all()
+                      'SELECT r.*, p.title AS product_title, p.sku AS product_sku FROM reviews r LEFT JOIN products p ON p.id = r.product_id ORDER BY r.id DESC LIMIT 100'
+                  ).all()
                 : pid > 0
-                    ? await env.DB.prepare(
+                  ? await env.DB.prepare(
                         "SELECT * FROM reviews WHERE product_id = ? AND status = 'approved' ORDER BY id DESC LIMIT 50"
                     )
                         .bind(pid)
                         .all()
-                    : await env.DB.prepare(
+                  : await env.DB.prepare(
                         "SELECT * FROM reviews WHERE status = 'approved' ORDER BY id DESC LIMIT 50"
                     ).all();
             const enriched = (rows.results || []).map((r) => ({
@@ -5191,14 +6203,16 @@ export async function routeApiRequest(request, url, env, session) {
                 revAct === 'approve'
                     ? 'approved'
                     : revAct === 'unpublish'
-                        ? 'pending'
-                        : revAct === 'reject'
-                            ? 'rejected'
-                            : revAct === 'flag'
-                                ? 'flagged'
-                                : String(body.status || 'approved');
+                      ? 'pending'
+                      : revAct === 'reject'
+                        ? 'rejected'
+                        : revAct === 'flag'
+                          ? 'flagged'
+                          : String(body.status || 'approved');
             const reason = String(body.reason || '').trim();
-            await env.DB.prepare("UPDATE reviews SET status = ?, rejection_reason = COALESCE(NULLIF(?, ''), rejection_reason) WHERE id = ?")
+            await env.DB.prepare(
+                "UPDATE reviews SET status = ?, rejection_reason = COALESCE(NULLIF(?, ''), rejection_reason) WHERE id = ?"
+            )
                 .bind(nextStatus, reason, rid)
                 .run();
             return jsonResponse({
@@ -5328,7 +6342,10 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
 
     if ((action === 'calculate' || action === 'calculate_margin') && channel === 'reseller') {
         const productId = Number(body.product_id || url.searchParams.get('product_id') || 0);
-        const marginPct = Math.max(5, Math.min(50, Number(body.margin_percent || url.searchParams.get('margin_percent') || 15)));
+        const marginPct = Math.max(
+            5,
+            Math.min(50, Number(body.margin_percent || url.searchParams.get('margin_percent') || 15))
+        );
         if (productId <= 0) return jsonResponse({ success: false, message: 'Product ID is required' }, 400);
         const row = await env.DB.prepare('SELECT * FROM products WHERE id = ? LIMIT 1').bind(productId).first();
         if (!row) return jsonResponse({ success: false, message: 'Product not found' }, 404);
@@ -5368,7 +6385,12 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
 
     if (action === 'get_order_details' || action === 'track_order') {
         const orderKey = String(
-            body.order_id || body.id || url.searchParams.get('id') || url.searchParams.get('order_id') || url.searchParams.get('order_number') || ''
+            body.order_id ||
+                body.id ||
+                url.searchParams.get('id') ||
+                url.searchParams.get('order_id') ||
+                url.searchParams.get('order_number') ||
+                ''
         ).trim();
         if (!orderKey) return jsonResponse({ success: false, error: 'Order ID or order number required' }, 400);
         const ord = await env.DB.prepare('SELECT * FROM orders WHERE id = ? OR UPPER(order_number) = UPPER(?) LIMIT 1')
@@ -5377,7 +6399,10 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
         if (!ord) return jsonResponse({ success: false, error: 'Order not found' }, 404);
         const inputPhone = String(body.phone || url.searchParams.get('phone') || '').trim();
         if (!authorizeB2bOrderView(action, orderKey, ord, session, inputPhone)) {
-            return jsonResponse({ success: false, error: 'Access denied. Order details are restricted to the verified owner.' }, 403);
+            return jsonResponse(
+                { success: false, error: 'Access denied. Order details are restricted to the verified owner.' },
+                403
+            );
         }
         const enriched = await enrichB2bOrders(env, [ord]);
         const enrichedOrd = enriched[0] || ord;
@@ -5398,9 +6423,15 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
         const name = String(body.name || session.user?.name || '').trim();
         const shopName = String(body.shop_name || body.business_name || '').trim();
         const phone = normalizePhone10(body.phone || session.user?.phone || '');
-        const email = String(body.email || session.user?.email || '').trim().toLowerCase();
-        const gstin = String(body.gstin || '').trim().toUpperCase();
-        const pan = String(body.pan || '').trim().toUpperCase();
+        const email = String(body.email || session.user?.email || '')
+            .trim()
+            .toLowerCase();
+        const gstin = String(body.gstin || '')
+            .trim()
+            .toUpperCase();
+        const pan = String(body.pan || '')
+            .trim()
+            .toUpperCase();
         const city = String(body.city || '').trim();
         const state = String(body.state || '').trim();
         if (!name || phone.length < 10) {
@@ -5412,7 +6443,10 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
         const existing = await env.DB.prepare('SELECT id FROM customers WHERE phone = ? LIMIT 1').bind(phone).first();
         if (existing) {
             if (!session.isAdmin && Number(existing.id) !== Number(session.user?.id || 0)) {
-                return jsonResponse({ success: false, error: 'This phone is already registered. Please sign in to submit KYC.' }, 401);
+                return jsonResponse(
+                    { success: false, error: 'This phone is already registered. Please sign in to submit KYC.' },
+                    401
+                );
             }
             await env.DB.prepare(
                 "UPDATE customers SET name = ?, business_name = COALESCE(NULLIF(?, ''), business_name), email = COALESCE(NULLIF(?, ''), email), gstin = COALESCE(NULLIF(?, ''), gstin), pan = COALESCE(NULLIF(?, ''), pan), city = COALESCE(NULLIF(?, ''), city), state = COALESCE(NULLIF(?, ''), state), kyc_status = 'pending' WHERE id = ?"
@@ -5420,9 +6454,17 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
                 .bind(name, shopName, email, gstin, pan, city, state, existing.id)
                 .run();
         } else {
-            return jsonResponse({ success: false, error: 'Please create and sign in to your account before submitting KYC.' }, 401);
+            return jsonResponse(
+                { success: false, error: 'Please create and sign in to your account before submitting KYC.' },
+                401
+            );
         }
-        return jsonResponse({ success: true, message: 'B2B Retailer KYC submitted for verification.', status: 'pending', phone });
+        return jsonResponse({
+            success: true,
+            message: 'B2B Retailer KYC submitted for verification.',
+            status: 'pending',
+            phone,
+        });
     }
 
     if (action === 'admin_list_tickets' || action === 'admin_reply_ticket' || action === 'admin_delete_ticket') {
@@ -5466,7 +6508,9 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
                 await env.DB.prepare('DELETE FROM support_tickets WHERE customer_id = ?').bind(cid).run();
             }
             if (body.cleanup_orphans) {
-                await env.DB.prepare('DELETE FROM support_tickets WHERE customer_id NOT IN (SELECT id FROM customers)').run().catch(() => {});
+                await env.DB.prepare('DELETE FROM support_tickets WHERE customer_id NOT IN (SELECT id FROM customers)')
+                    .run()
+                    .catch(() => {});
             }
             return jsonResponse({ success: true, message: 'Support ticket deleted cleanly.' });
         }
@@ -5482,22 +6526,31 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
     }
 
     if (action === 'get_dashboard') {
-        const cust = userId > 0 ? await env.DB.prepare('SELECT * FROM customers WHERE id = ? LIMIT 1').bind(userId).first() : null;
+        const cust =
+            userId > 0
+                ? await env.DB.prepare('SELECT * FROM customers WHERE id = ? LIMIT 1').bind(userId).first()
+                : null;
         const phone10 = normalizePhone10(cust?.phone || '');
         const [ordRes, addrRes, wallet, tickets, personalLink, taxonomy, prodRows] = await Promise.all([
             userId > 0
-                ? env.DB.prepare("SELECT * FROM orders WHERE customer_id = ? OR (customer_phone != '' AND customer_phone LIKE ?) ORDER BY id DESC LIMIT 50")
+                ? env.DB.prepare(
+                      "SELECT * FROM orders WHERE customer_id = ? OR (customer_phone != '' AND customer_phone LIKE ?) ORDER BY id DESC LIMIT 50"
+                  )
                       .bind(userId, `%${phone10 || '___'}`)
                       .all()
                 : Promise.resolve({ results: [] }),
             userId > 0
-                ? env.DB.prepare('SELECT * FROM addresses WHERE customer_id = ? ORDER BY is_default DESC, id DESC').bind(userId).all()
+                ? env.DB.prepare('SELECT * FROM addresses WHERE customer_id = ? ORDER BY is_default DESC, id DESC')
+                      .bind(userId)
+                      .all()
                 : Promise.resolve({ results: [] }),
             getWalletForCustomer(env, userId),
             getTicketsForCustomer(env, userId, channel),
             cust ? ensurePersonalLinkForUser(env, cust, url.origin) : Promise.resolve(null),
             buildLiveCatalogTaxonomy(env, { channel }),
-            env.DB.prepare("SELECT * FROM products WHERE status != 'draft' ORDER BY id ASC").all().catch(() => ({ results: [] })),
+            env.DB.prepare("SELECT * FROM products WHERE status != 'draft' ORDER BY id ASC")
+                .all()
+                .catch(() => ({ results: [] })),
         ]);
         const orders = await enrichB2bOrders(env, ordRes.results || []);
         const liveProducts = (prodRows.results || [])
@@ -5520,7 +6573,11 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
                 .catch(() => ({ results: [] }));
             crmCustomers = (crmRes.results || []).map((c) => {
                 let parsed = null;
-                try { parsed = JSON.parse(c.notes || '{}'); } catch { parsed = null; }
+                try {
+                    parsed = JSON.parse(c.notes || '{}');
+                } catch {
+                    parsed = null;
+                }
                 return {
                     ...c,
                     id: Number(c.id),
@@ -5554,7 +6611,9 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
 
     if (action === 'get_orders') {
         if (userId <= 0) return jsonResponse({ success: true, count: 0, orders: [] });
-        const cust = await env.DB.prepare('SELECT phone, commission_rate FROM customers WHERE id = ? LIMIT 1').bind(userId).first();
+        const cust = await env.DB.prepare('SELECT phone, commission_rate FROM customers WHERE id = ? LIMIT 1')
+            .bind(userId)
+            .first();
         const phone10 = normalizePhone10(cust?.phone || '');
         const ordRes = await env.DB.prepare(
             "SELECT * FROM orders WHERE customer_id = ? OR (customer_phone != '' AND customer_phone LIKE ?) ORDER BY id DESC LIMIT 50"
@@ -5573,10 +6632,18 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
     }
 
     if (action === 'get_profile') {
-        const cust = userId > 0 ? await env.DB.prepare('SELECT * FROM customers WHERE id = ? LIMIT 1').bind(userId).first() : null;
-        const addrRes = userId > 0
-            ? await env.DB.prepare('SELECT * FROM addresses WHERE customer_id = ? ORDER BY is_default DESC, id DESC').bind(userId).all()
-            : { results: [] };
+        const cust =
+            userId > 0
+                ? await env.DB.prepare('SELECT * FROM customers WHERE id = ? LIMIT 1').bind(userId).first()
+                : null;
+        const addrRes =
+            userId > 0
+                ? await env.DB.prepare(
+                      'SELECT * FROM addresses WHERE customer_id = ? ORDER BY is_default DESC, id DESC'
+                  )
+                      .bind(userId)
+                      .all()
+                : { results: [] };
         return jsonResponse({
             success: true,
             user: cust ? formatAuthUser(cust) : null,
@@ -5585,45 +6652,110 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
     }
 
     if (action === 'update_profile') {
-        if (userId <= 0) return jsonResponse({ success: false, error: 'Authenticated session required.', message: 'Authenticated session required.' }, 401);
+        if (userId <= 0)
+            return jsonResponse(
+                {
+                    success: false,
+                    error: 'Authenticated session required.',
+                    message: 'Authenticated session required.',
+                },
+                401
+            );
         const cur = await env.DB.prepare('SELECT * FROM customers WHERE id = ? LIMIT 1').bind(userId).first();
-        if (!cur) return jsonResponse({ success: false, error: 'Account not found.', message: 'Account not found.' }, 404);
+        if (!cur)
+            return jsonResponse({ success: false, error: 'Account not found.', message: 'Account not found.' }, 404);
         const name = String(body.name || cur.name || '').trim();
-        const email = String(body.email ?? cur.email ?? '').trim().toLowerCase();
+        const email = String(body.email ?? cur.email ?? '')
+            .trim()
+            .toLowerCase();
         const rawPhone = body.phone !== undefined ? String(body.phone || '').trim() : '';
         const normPhone = rawPhone ? normalizePhone10(rawPhone) : normalizePhone10(cur.phone || '');
         const phone = normPhone || cur.phone || '';
         const city = String(body.city ?? cur.city ?? '').trim();
         const state = String(body.state ?? cur.state ?? '').trim();
-        if (!name) return jsonResponse({ success: false, error: 'Full name is required.', message: 'Full name is required.' }, 400);
+        if (!name)
+            return jsonResponse(
+                { success: false, error: 'Full name is required.', message: 'Full name is required.' },
+                400
+            );
         if (rawPhone && normPhone.length < 10) {
-            return jsonResponse({ success: false, error: 'Please enter a valid 10-digit WhatsApp mobile number.', message: 'Please enter a valid 10-digit WhatsApp mobile number.' }, 400);
+            return jsonResponse(
+                {
+                    success: false,
+                    error: 'Please enter a valid 10-digit WhatsApp mobile number.',
+                    message: 'Please enter a valid 10-digit WhatsApp mobile number.',
+                },
+                400
+            );
         }
         if (phone && normPhone.length >= 10) {
-            const dupPhone = await env.DB.prepare("SELECT id FROM customers WHERE (phone = ? OR phone LIKE ?) AND phone != '' AND id != ? LIMIT 1")
+            const dupPhone = await env.DB.prepare(
+                "SELECT id FROM customers WHERE (phone = ? OR phone LIKE ?) AND phone != '' AND id != ? LIMIT 1"
+            )
                 .bind(normPhone, `%${normPhone}`, userId)
                 .first();
             if (dupPhone) {
-                return jsonResponse({ success: false, error: 'Mobile number already registered to another account.', message: 'Mobile number already registered to another account.' }, 409);
+                return jsonResponse(
+                    {
+                        success: false,
+                        error: 'Mobile number already registered to another account.',
+                        message: 'Mobile number already registered to another account.',
+                    },
+                    409
+                );
             }
         }
         if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            return jsonResponse({ success: false, error: 'Please enter a valid email address.', message: 'Please enter a valid email address.' }, 400);
+            return jsonResponse(
+                {
+                    success: false,
+                    error: 'Please enter a valid email address.',
+                    message: 'Please enter a valid email address.',
+                },
+                400
+            );
         }
         if (email) {
-            const dup = await env.DB.prepare("SELECT id FROM customers WHERE LOWER(email) = ? AND email != '' AND id != ? LIMIT 1")
+            const dup = await env.DB.prepare(
+                "SELECT id FROM customers WHERE LOWER(email) = ? AND email != '' AND id != ? LIMIT 1"
+            )
                 .bind(email, userId)
                 .first();
-            if (dup) return jsonResponse({ success: false, error: 'Email already used by another account.', message: 'Email already used by another account.' }, 409);
+            if (dup)
+                return jsonResponse(
+                    {
+                        success: false,
+                        error: 'Email already used by another account.',
+                        message: 'Email already used by another account.',
+                    },
+                    409
+                );
         }
         const curPw = String(body.current_password || '');
         const newPw = String(body.new_password || '');
         if (newPw) {
-            if (newPw.length < 6) return jsonResponse({ success: false, error: 'New password must be 6+ characters.', message: 'New password must be 6+ characters.' }, 400);
+            if (newPw.length < 6)
+                return jsonResponse(
+                    {
+                        success: false,
+                        error: 'New password must be 6+ characters.',
+                        message: 'New password must be 6+ characters.',
+                    },
+                    400
+                );
             if (cur.password_hash && (!curPw || !(await verifyPassword(curPw, cur.password_hash)))) {
-                return jsonResponse({ success: false, error: 'Current password is incorrect.', message: 'Current password is incorrect.' }, 400);
+                return jsonResponse(
+                    {
+                        success: false,
+                        error: 'Current password is incorrect.',
+                        message: 'Current password is incorrect.',
+                    },
+                    400
+                );
             }
-            await env.DB.prepare('UPDATE customers SET password_hash = ? WHERE id = ?').bind(await hashPassword(newPw), userId).run();
+            await env.DB.prepare('UPDATE customers SET password_hash = ? WHERE id = ?')
+                .bind(await hashPassword(newPw), userId)
+                .run();
         }
         await env.DB.prepare('UPDATE customers SET name = ?, phone = ?, email = ?, city = ?, state = ? WHERE id = ?')
             .bind(name, phone, email, city, state, userId)
@@ -5640,9 +6772,17 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
         if (userId <= 0) return jsonResponse({ success: false, error: 'Authenticated session required.' }, 401);
         const gstType = String(body.gst_type || 'gst').toLowerCase();
         const compName = String(body.company_name || body.business_name || '').trim();
-        const gstin = gstType === 'gst' ? String(body.gstin || '').trim().toUpperCase() : '';
+        const gstin =
+            gstType === 'gst'
+                ? String(body.gstin || '')
+                      .trim()
+                      .toUpperCase()
+                : '';
         if (gstType === 'gst' && (!gstin || !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(gstin))) {
-            return jsonResponse({ success: false, error: 'Valid 15-character GSTIN required (e.g. 24AAAAA0000A1Z5).' }, 400);
+            return jsonResponse(
+                { success: false, error: 'Valid 15-character GSTIN required (e.g. 24AAAAA0000A1Z5).' },
+                400
+            );
         }
         await env.DB.prepare(
             "UPDATE customers SET business_name = COALESCE(NULLIF(?, ''), business_name), gstin = ?, gst_verified = 0, kyc_status = CASE WHEN ? != '' THEN 'pending' ELSE kyc_status END WHERE id = ?"
@@ -5658,9 +6798,14 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
     }
 
     if (action === 'get_addresses') {
-        const res = userId > 0
-            ? await env.DB.prepare('SELECT * FROM addresses WHERE customer_id = ? ORDER BY is_default DESC, id DESC').bind(userId).all()
-            : { results: [] };
+        const res =
+            userId > 0
+                ? await env.DB.prepare(
+                      'SELECT * FROM addresses WHERE customer_id = ? ORDER BY is_default DESC, id DESC'
+                  )
+                      .bind(userId)
+                      .all()
+                : { results: [] };
         return jsonResponse({ success: true, addresses: res.results || [] });
     }
 
@@ -5673,16 +6818,34 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
         const pincode = String(body.pincode || body.postal_code || '').trim();
         const recName = String(body.recipient_name || body.company_name || session.user?.name || '').trim();
         const phone = normalizePhone10(body.phone || session.user?.phone || '') || String(session.user?.phone || '');
-        const rawType = String(body.address_type || (Number(body.is_billing) === 1 ? 'billing' : 'shipping')).trim().toLowerCase();
+        const rawType = String(body.address_type || (Number(body.is_billing) === 1 ? 'billing' : 'shipping'))
+            .trim()
+            .toLowerCase();
         const addrType = rawType === 'billing' ? 'billing' : rawType === 'warehouse' ? 'warehouse' : 'shipping';
         const editId = Number(body.id || body.address_id || 0);
         if (!addrLine1 || !city || !pincode) {
-            return jsonResponse({ success: false, message: 'Address line, city, and PIN code are required.', error: 'Address line, city, and PIN code are required.' }, 400);
+            return jsonResponse(
+                {
+                    success: false,
+                    message: 'Address line, city, and PIN code are required.',
+                    error: 'Address line, city, and PIN code are required.',
+                },
+                400
+            );
         }
         if (!/^[0-9]{6}$/.test(pincode)) {
-            return jsonResponse({ success: false, message: 'Please enter a valid 6-digit PIN code.', error: 'Please enter a valid 6-digit PIN code.' }, 400);
+            return jsonResponse(
+                {
+                    success: false,
+                    message: 'Please enter a valid 6-digit PIN code.',
+                    error: 'Please enter a valid 6-digit PIN code.',
+                },
+                400
+            );
         }
-        const gstin = String(body.gstin || '').trim().toUpperCase();
+        const gstin = String(body.gstin || '')
+            .trim()
+            .toUpperCase();
         const compName = String(body.company_name || '').trim();
         if (addrType === 'billing' && (compName || gstin)) {
             await env.DB.prepare(
@@ -5692,7 +6855,9 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
                 .run()
                 .catch(() => {});
         }
-        const cntRow = await env.DB.prepare('SELECT COUNT(*) AS c FROM addresses WHERE customer_id = ?').bind(userId).first();
+        const cntRow = await env.DB.prepare('SELECT COUNT(*) AS c FROM addresses WHERE customer_id = ?')
+            .bind(userId)
+            .first();
         const makeDef =
             Number(body.is_default) === 1 ||
             body.is_default === true ||
@@ -5702,45 +6867,96 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
                 ? 1
                 : 0;
         if (makeDef === 1 && addrType !== 'billing') {
-            await env.DB.prepare("UPDATE addresses SET is_default = 0 WHERE customer_id = ? AND address_type != 'billing'").bind(userId).run();
+            await env.DB.prepare(
+                "UPDATE addresses SET is_default = 0 WHERE customer_id = ? AND address_type != 'billing'"
+            )
+                .bind(userId)
+                .run();
         }
         if (editId > 0) {
             await env.DB.prepare(
                 'UPDATE addresses SET recipient_name = ?, phone = ?, address_line1 = ?, address_line2 = ?, city = ?, state = ?, pincode = ?, address_type = ?, is_default = ? WHERE id = ? AND customer_id = ?'
             )
-                .bind(recName, phone, addrLine1, addrLine2, city, state || 'Gujarat', pincode, addrType, makeDef, editId, userId)
+                .bind(
+                    recName,
+                    phone,
+                    addrLine1,
+                    addrLine2,
+                    city,
+                    state || 'Gujarat',
+                    pincode,
+                    addrType,
+                    makeDef,
+                    editId,
+                    userId
+                )
                 .run();
         } else {
             await env.DB.prepare(
                 'INSERT INTO addresses (customer_id, recipient_name, phone, address_line1, address_line2, city, state, pincode, address_type, is_default) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
             )
-                .bind(userId, recName, phone, addrLine1, addrLine2, city, state || 'Gujarat', pincode, addrType, makeDef)
+                .bind(
+                    userId,
+                    recName,
+                    phone,
+                    addrLine1,
+                    addrLine2,
+                    city,
+                    state || 'Gujarat',
+                    pincode,
+                    addrType,
+                    makeDef
+                )
                 .run();
         }
-        const listRes = await env.DB.prepare('SELECT * FROM addresses WHERE customer_id = ? ORDER BY is_default DESC, id DESC')
+        const listRes = await env.DB.prepare(
+            'SELECT * FROM addresses WHERE customer_id = ? ORDER BY is_default DESC, id DESC'
+        )
             .bind(userId)
             .all();
-        return jsonResponse({ success: true, addresses: listRes.results || [], message: 'Address saved to live D1 database.' });
+        return jsonResponse({
+            success: true,
+            addresses: listRes.results || [],
+            message: 'Address saved to live D1 database.',
+        });
     }
 
     if (action === 'set_default_shipping' || action === 'set_default_address') {
         const addressId = Number(body.address_id || body.id || 0);
-        if (userId <= 0 || addressId <= 0) return jsonResponse({ success: false, message: 'Valid address ID required.' }, 400);
-        await env.DB.prepare("UPDATE addresses SET is_default = 0 WHERE customer_id = ? AND address_type != 'billing'").bind(userId).run();
-        await env.DB.prepare('UPDATE addresses SET is_default = 1 WHERE id = ? AND customer_id = ?').bind(addressId, userId).run();
-        const listRes = await env.DB.prepare('SELECT * FROM addresses WHERE customer_id = ? ORDER BY is_default DESC, id DESC').bind(userId).all();
-        return jsonResponse({ success: true, addresses: listRes.results || [], message: 'Default shipping destination updated!' });
+        if (userId <= 0 || addressId <= 0)
+            return jsonResponse({ success: false, message: 'Valid address ID required.' }, 400);
+        await env.DB.prepare("UPDATE addresses SET is_default = 0 WHERE customer_id = ? AND address_type != 'billing'")
+            .bind(userId)
+            .run();
+        await env.DB.prepare('UPDATE addresses SET is_default = 1 WHERE id = ? AND customer_id = ?')
+            .bind(addressId, userId)
+            .run();
+        const listRes = await env.DB.prepare(
+            'SELECT * FROM addresses WHERE customer_id = ? ORDER BY is_default DESC, id DESC'
+        )
+            .bind(userId)
+            .all();
+        return jsonResponse({
+            success: true,
+            addresses: listRes.results || [],
+            message: 'Default shipping destination updated!',
+        });
     }
 
     if (action === 'delete_address' || action === 'delete') {
         const addressId = Number(body.address_id || body.id || 0);
-        if (userId <= 0 || addressId <= 0) return jsonResponse({ success: false, message: 'Valid address ID required.' }, 400);
-        const row = await env.DB.prepare('SELECT id, address_type FROM addresses WHERE id = ? AND customer_id = ? LIMIT 1')
+        if (userId <= 0 || addressId <= 0)
+            return jsonResponse({ success: false, message: 'Valid address ID required.' }, 400);
+        const row = await env.DB.prepare(
+            'SELECT id, address_type FROM addresses WHERE id = ? AND customer_id = ? LIMIT 1'
+        )
             .bind(addressId, userId)
             .first();
         if (!row) return jsonResponse({ success: false, message: 'Address not found.' }, 404);
         if (String(row.address_type || '').toLowerCase() !== 'billing') {
-            const cntRes = await env.DB.prepare("SELECT COUNT(*) AS c FROM addresses WHERE customer_id = ? AND address_type != 'billing'")
+            const cntRes = await env.DB.prepare(
+                "SELECT COUNT(*) AS c FROM addresses WHERE customer_id = ? AND address_type != 'billing'"
+            )
                 .bind(userId)
                 .first();
             if (Number(cntRes?.c || 0) <= 1) {
@@ -5749,7 +6965,9 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
         }
         await env.DB.prepare('DELETE FROM addresses WHERE id = ? AND customer_id = ?').bind(addressId, userId).run();
         if (String(row.address_type || '').toLowerCase() !== 'billing') {
-            const defCheck = await env.DB.prepare("SELECT id FROM addresses WHERE customer_id = ? AND address_type != 'billing' AND is_default = 1 LIMIT 1")
+            const defCheck = await env.DB.prepare(
+                "SELECT id FROM addresses WHERE customer_id = ? AND address_type != 'billing' AND is_default = 1 LIMIT 1"
+            )
                 .bind(userId)
                 .first();
             if (!defCheck) {
@@ -5761,8 +6979,16 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
                     .catch(() => {});
             }
         }
-        const listRes = await env.DB.prepare('SELECT * FROM addresses WHERE customer_id = ? ORDER BY is_default DESC, id DESC').bind(userId).all();
-        return jsonResponse({ success: true, addresses: listRes.results || [], message: 'Address removed from Address Book.' });
+        const listRes = await env.DB.prepare(
+            'SELECT * FROM addresses WHERE customer_id = ? ORDER BY is_default DESC, id DESC'
+        )
+            .bind(userId)
+            .all();
+        return jsonResponse({
+            success: true,
+            addresses: listRes.results || [],
+            message: 'Address removed from Address Book.',
+        });
     }
 
     if (action === 'get_wallet') {
@@ -5770,7 +6996,8 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
     }
 
     if (action === 'wallet_topup_request' || action === 'wallet_withdraw_request') {
-        if (userId <= 0) return jsonResponse({ success: false, error: 'Wallet requires an active partner account.' }, 401);
+        if (userId <= 0)
+            return jsonResponse({ success: false, error: 'Wallet requires an active partner account.' }, 401);
         const amount = Number(body.amount || 0);
         const kind = action === 'wallet_withdraw_request' ? 'withdraw' : 'topup';
         const extRef = String(body.reference || body.utr || body.transaction_id || '').trim();
@@ -5815,12 +7042,21 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
         const tid = Number(ins.meta?.last_row_id || 0);
         const code = `TCK-${1000 + tid}`;
         await env.DB.prepare('UPDATE support_tickets SET ticket_code = ? WHERE id = ?').bind(code, tid).run();
-        await logAudit(env, session.user?.email || session.user?.phone || 'partner', action, 'support_ticket', tid, message, request);
+        await logAudit(
+            env,
+            session.user?.email || session.user?.phone || 'partner',
+            action,
+            'support_ticket',
+            tid,
+            message,
+            request
+        );
         const tickets = await getTicketsForCustomer(env, userId, channel);
         return jsonResponse(
             {
                 success: true,
-                ticket: tickets.find((t) => t.db_id === tid) || tickets[0] || { id: code, orderId: orderNumber, category, message, status: 'In Progress' },
+                ticket: tickets.find((t) => t.db_id === tid) ||
+                    tickets[0] || { id: code, orderId: orderNumber, category, message, status: 'In Progress' },
                 tickets,
                 message: isBoost
                     ? `Credit limit boost ticket #${code} logged for finance review!`
@@ -5831,16 +7067,21 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
     }
 
     if (action === 'get_crm_customers' && channel === 'reseller') {
-        const crmRes = userId > 0
-            ? await env.DB.prepare(
-                  'SELECT id, name, phone AS mobile, phone AS whatsapp, email, city, state, pincode, address, notes, status, created_at, updated_at FROM reseller_customers WHERE reseller_id = ? ORDER BY updated_at DESC, id DESC LIMIT 200'
-              )
-                  .bind(userId)
-                  .all()
-            : { results: [] };
+        const crmRes =
+            userId > 0
+                ? await env.DB.prepare(
+                      'SELECT id, name, phone AS mobile, phone AS whatsapp, email, city, state, pincode, address, notes, status, created_at, updated_at FROM reseller_customers WHERE reseller_id = ? ORDER BY updated_at DESC, id DESC LIMIT 200'
+                  )
+                      .bind(userId)
+                      .all()
+                : { results: [] };
         const customers = (crmRes.results || []).map((c) => {
             let parsed = null;
-            try { parsed = JSON.parse(c.notes || '{}'); } catch { parsed = null; }
+            try {
+                parsed = JSON.parse(c.notes || '{}');
+            } catch {
+                parsed = null;
+            }
             return {
                 ...c,
                 id: Number(c.id),
@@ -5853,11 +7094,13 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
     }
 
     if (action === 'save_crm_customer' && channel === 'reseller') {
-        if (userId <= 0) return jsonResponse({ success: false, error: 'Authenticated reseller session required.' }, 401);
+        if (userId <= 0)
+            return jsonResponse({ success: false, error: 'Authenticated reseller session required.' }, 401);
         const custId = Number(body.id || 0);
         const cName = String(body.name || '').trim();
         const cPhone = String(body.whatsapp || body.phone || body.mobile || '').trim();
-        if (!cName || !cPhone) return jsonResponse({ success: false, error: 'Customer name and WhatsApp phone required.' }, 400);
+        if (!cName || !cPhone)
+            return jsonResponse({ success: false, error: 'Customer name and WhatsApp phone required.' }, 400);
         const metaJson = JSON.stringify({
             tags: Array.isArray(body.tags) ? body.tags : ['Regular'],
             notes: Array.isArray(body.notes) ? body.notes : [],
@@ -5897,19 +7140,27 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
                 metaJson
             )
             .run();
-        return jsonResponse({ success: true, id: Number(ins.meta?.last_row_id || 0), message: 'CRM customer saved in D1.' }, 201);
+        return jsonResponse(
+            { success: true, id: Number(ins.meta?.last_row_id || 0), message: 'CRM customer saved in D1.' },
+            201
+        );
     }
 
     if (action === 'delete_crm_customer' && channel === 'reseller') {
         const custId = Number(body.id || 0);
-        if (userId <= 0 || custId <= 0) return jsonResponse({ success: false, error: 'Valid CRM customer ID required.' }, 400);
-        await env.DB.prepare('DELETE FROM reseller_customers WHERE id = ? AND reseller_id = ?').bind(custId, userId).run();
+        if (userId <= 0 || custId <= 0)
+            return jsonResponse({ success: false, error: 'Valid CRM customer ID required.' }, 400);
+        await env.DB.prepare('DELETE FROM reseller_customers WHERE id = ? AND reseller_id = ?')
+            .bind(custId, userId)
+            .run();
         return jsonResponse({ success: true, message: 'CRM contact deleted.' });
     }
 
     if (action === 'export_catalog') {
         const format = String(body.format || url.searchParams.get('format') || 'json').toLowerCase();
-        const prods = (await env.DB.prepare("SELECT * FROM products WHERE status != 'draft' ORDER BY id ASC").all()).results || [];
+        const prods =
+            (await env.DB.prepare("SELECT * FROM products WHERE status != 'draft' ORDER BY id ASC").all()).results ||
+            [];
         const catalog = prods.map((r) => {
             const p = normalizeProduct(r, channel);
             return {
@@ -5943,7 +7194,9 @@ async function handleB2bPortalApi(request, url, env, session, channel) {
     }
 
     if (request.method === 'GET') {
-        const prods = (await env.DB.prepare("SELECT * FROM products WHERE status != 'draft' ORDER BY id ASC").all()).results || [];
+        const prods =
+            (await env.DB.prepare("SELECT * FROM products WHERE status != 'draft' ORDER BY id ASC").all()).results ||
+            [];
         return jsonResponse({
             success: true,
             channel,

@@ -65,8 +65,8 @@ $current_subnav = "details";
                             </span>
                         </h1>
                         <p class="adm-page-subtitle">
-                            Action <code><?php echo htmlspecialchars((string)$log['action'], ENT_QUOTES, 'UTF-8'); ?></code> executed on 
-                            <strong><?php echo htmlspecialchars((string)$log['entity_type'], ENT_QUOTES, 'UTF-8'); ?></strong> 
+                            Action <code><?php echo htmlspecialchars((string)$log['action'], ENT_QUOTES, 'UTF-8'); ?></code> executed on
+                            <strong><?php echo htmlspecialchars((string)$log['entity_type'], ENT_QUOTES, 'UTF-8'); ?></strong>
                             (ID: <code><?php echo htmlspecialchars((string)$log['entity_id'], ENT_QUOTES, 'UTF-8'); ?></code>) at <?php echo htmlspecialchars((string)$log['created_at'], ENT_QUOTES, 'UTF-8'); ?>
                         </p>
                     </div>
@@ -148,12 +148,12 @@ $current_subnav = "details";
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
                                 Previous State (Prior to Action)
                             </div>
-                            <pre style="margin: 0; white-space: pre-wrap; font-size:0.78rem;"><?php 
+                            <pre style="margin: 0; white-space: pre-wrap; font-size:0.78rem;"><?php
                                 echo htmlspecialchars(
                                     $log['old_values'] ? json_encode($log['old_values'], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) : "No previous state recorded (Creation / Initial state)",
-                                    ENT_QUOTES, 
+                                    ENT_QUOTES,
                                     'UTF-8'
-                                ); 
+                                );
                             ?></pre>
                         </div>
 
@@ -162,12 +162,12 @@ $current_subnav = "details";
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
                                 New State (Resulting from Action)
                             </div>
-                            <pre style="margin: 0; white-space: pre-wrap; font-size:0.78rem;"><?php 
+                            <pre style="margin: 0; white-space: pre-wrap; font-size:0.78rem;"><?php
                                 echo htmlspecialchars(
                                     $log['new_values'] ? json_encode($log['new_values'], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) : "No subsequent state recorded (Deletion / Termination)",
-                                    ENT_QUOTES, 
+                                    ENT_QUOTES,
                                     'UTF-8'
-                                ); 
+                                );
                             ?></pre>
                         </div>
                     </div>

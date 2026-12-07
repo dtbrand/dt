@@ -1,4 +1,4 @@
 // dashboard.js - DT Brand's Admin Dashboard Module JavaScript
-(function() {
+(function () {
     'use strict';
 })();

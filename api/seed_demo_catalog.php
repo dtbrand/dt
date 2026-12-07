@@ -13,7 +13,6 @@ require_once __DIR__ . '/../src/Database.php';
 require_once __DIR__ . '/../src/ProductCatalog.php';
 
 use DTBrand\Database;
-use DTBrand\ProductCatalog;
 
 $pdo = Database::getConnection();
 
@@ -134,14 +133,14 @@ try {
         $stmt = $pdo->prepare("
             INSERT INTO `categories` (`name`, `slug`, `description`, `image`, `display_order`, `status`)
             VALUES (?, ?, ?, ?, ?, 'active')
-            ON DUPLICATE KEY UPDATE 
+            ON DUPLICATE KEY UPDATE
                 `name` = VALUES(`name`),
                 `description` = VALUES(`description`),
                 `display_order` = VALUES(`display_order`),
                 `status` = 'active'
         ");
         $stmt->execute([$cat['name'], $cat['slug'], $cat['description'], $cat['image'], $cat['display_order']]);
-        
+
         $cRow = $pdo->query("SELECT id FROM `categories` WHERE `slug` = " . $pdo->quote($cat['slug']))->fetch();
         $catId = (int)$cRow['id'];
         $catIdMap[$cat['name']] = $catId;

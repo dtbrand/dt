@@ -23,7 +23,8 @@ function dtShowToast(msg, type) {
     type = type || 'success';
     var toast = document.createElement('div');
     toast.className = 'dt-sec-toast';
-    toast.style.cssText = 'position:fixed; bottom:24px; right:24px; z-index:9999999; padding:12px 20px; border-radius:8px; font-weight:700; font-size:13px; box-shadow:0 10px 25px rgba(0,0,0,0.15); display:flex; align-items:center; gap:8px; animation:fadeIn 0.3s ease;';
+    toast.style.cssText =
+        'position:fixed; bottom:24px; right:24px; z-index:9999999; padding:12px 20px; border-radius:8px; font-weight:700; font-size:13px; box-shadow:0 10px 25px rgba(0,0,0,0.15); display:flex; align-items:center; gap:8px; animation:fadeIn 0.3s ease;';
     if (type === 'success') {
         toast.style.background = '#15803D';
         toast.style.color = '#FFFFFF';
@@ -36,10 +37,12 @@ function dtShowToast(msg, type) {
     }
     toast.textContent = msg;
     document.body.appendChild(toast);
-    setTimeout(function() {
+    setTimeout(function () {
         toast.style.opacity = '0';
         toast.style.transition = 'opacity 0.4s ease';
-        setTimeout(function() { toast.remove(); }, 400);
+        setTimeout(function () {
+            toast.remove();
+        }, 400);
     }, 3200);
 }
 
@@ -57,25 +60,29 @@ function dtSubmitCreateUser(event) {
 
     fetch('/api/admin_security.php', {
         method: 'POST',
-        body: data
+        body: data,
     })
-    .then(function(res) { return res.json(); })
-    .then(function(res) {
-        btn.disabled = false;
-        btn.textContent = originalText;
-        if (res.success) {
-            dtShowToast(res.message, 'success');
-            dtCloseModal('modalCreateUser');
-            setTimeout(function() { location.reload(); }, 600);
-        } else {
-            dtShowToast(res.message || 'Failed to create user', 'error');
-        }
-    })
-    .catch(function(err) {
-        btn.disabled = false;
-        btn.textContent = originalText;
-        dtShowToast('Network error: ' + err.message, 'error');
-    });
+        .then(function (res) {
+            return res.json();
+        })
+        .then(function (res) {
+            btn.disabled = false;
+            btn.textContent = originalText;
+            if (res.success) {
+                dtShowToast(res.message, 'success');
+                dtCloseModal('modalCreateUser');
+                setTimeout(function () {
+                    location.reload();
+                }, 600);
+            } else {
+                dtShowToast(res.message || 'Failed to create user', 'error');
+            }
+        })
+        .catch(function (err) {
+            btn.disabled = false;
+            btn.textContent = originalText;
+            dtShowToast('Network error: ' + err.message, 'error');
+        });
 }
 
 function dtOpenEditUser(id, name, email, phone, role) {
@@ -100,25 +107,29 @@ function dtSubmitEditUser(event) {
 
     fetch('/api/admin_security.php', {
         method: 'POST',
-        body: data
+        body: data,
     })
-    .then(function(res) { return res.json(); })
-    .then(function(res) {
-        btn.disabled = false;
-        btn.textContent = originalText;
-        if (res.success) {
-            dtShowToast(res.message, 'success');
-            dtCloseModal('modalEditUser');
-            setTimeout(function() { location.reload(); }, 600);
-        } else {
-            dtShowToast(res.message || 'Failed to update user', 'error');
-        }
-    })
-    .catch(function(err) {
-        btn.disabled = false;
-        btn.textContent = originalText;
-        dtShowToast('Network error: ' + err.message, 'error');
-    });
+        .then(function (res) {
+            return res.json();
+        })
+        .then(function (res) {
+            btn.disabled = false;
+            btn.textContent = originalText;
+            if (res.success) {
+                dtShowToast(res.message, 'success');
+                dtCloseModal('modalEditUser');
+                setTimeout(function () {
+                    location.reload();
+                }, 600);
+            } else {
+                dtShowToast(res.message || 'Failed to update user', 'error');
+            }
+        })
+        .catch(function (err) {
+            btn.disabled = false;
+            btn.textContent = originalText;
+            dtShowToast('Network error: ' + err.message, 'error');
+        });
 }
 
 function dtToggleUserStatus(id) {
@@ -129,20 +140,24 @@ function dtToggleUserStatus(id) {
 
     fetch('/api/admin_security.php', {
         method: 'POST',
-        body: data
+        body: data,
     })
-    .then(function(res) { return res.json(); })
-    .then(function(res) {
-        if (res.success) {
-            dtShowToast(res.message, 'success');
-            setTimeout(function() { location.reload(); }, 600);
-        } else {
-            dtShowToast(res.message || 'Failed to toggle status', 'error');
-        }
-    })
-    .catch(function(err) {
-        dtShowToast('Network error: ' + err.message, 'error');
-    });
+        .then(function (res) {
+            return res.json();
+        })
+        .then(function (res) {
+            if (res.success) {
+                dtShowToast(res.message, 'success');
+                setTimeout(function () {
+                    location.reload();
+                }, 600);
+            } else {
+                dtShowToast(res.message || 'Failed to toggle status', 'error');
+            }
+        })
+        .catch(function (err) {
+            dtShowToast('Network error: ' + err.message, 'error');
+        });
 }
 
 function dtOpenResetPassword(id, name) {
@@ -165,24 +180,26 @@ function dtSubmitResetPassword(event) {
 
     fetch('/api/admin_security.php', {
         method: 'POST',
-        body: data
+        body: data,
     })
-    .then(function(res) { return res.json(); })
-    .then(function(res) {
-        btn.disabled = false;
-        btn.textContent = originalText;
-        if (res.success) {
-            dtShowToast(res.message, 'success');
-            dtCloseModal('modalResetPassword');
-        } else {
-            dtShowToast(res.message || 'Failed to reset password', 'error');
-        }
-    })
-    .catch(function(err) {
-        btn.disabled = false;
-        btn.textContent = originalText;
-        dtShowToast('Network error: ' + err.message, 'error');
-    });
+        .then(function (res) {
+            return res.json();
+        })
+        .then(function (res) {
+            btn.disabled = false;
+            btn.textContent = originalText;
+            if (res.success) {
+                dtShowToast(res.message, 'success');
+                dtCloseModal('modalResetPassword');
+            } else {
+                dtShowToast(res.message || 'Failed to reset password', 'error');
+            }
+        })
+        .catch(function (err) {
+            btn.disabled = false;
+            btn.textContent = originalText;
+            dtShowToast('Network error: ' + err.message, 'error');
+        });
 }
 
 function dtDeleteUser(id, name) {
@@ -193,45 +210,58 @@ function dtDeleteUser(id, name) {
 
     fetch('/api/admin_security.php', {
         method: 'POST',
-        body: data
+        body: data,
     })
-    .then(function(res) { return res.json(); })
-    .then(function(res) {
-        if (res.success) {
-            dtShowToast(res.message, 'success');
-            setTimeout(function() { location.reload(); }, 600);
-        } else {
-            dtShowToast(res.message || 'Failed to delete account', 'error');
-        }
-    })
-    .catch(function(err) {
-        dtShowToast('Network error: ' + err.message, 'error');
-    });
+        .then(function (res) {
+            return res.json();
+        })
+        .then(function (res) {
+            if (res.success) {
+                dtShowToast(res.message, 'success');
+                setTimeout(function () {
+                    location.reload();
+                }, 600);
+            } else {
+                dtShowToast(res.message || 'Failed to delete account', 'error');
+            }
+        })
+        .catch(function (err) {
+            dtShowToast('Network error: ' + err.message, 'error');
+        });
 }
 
 // ── ACTIVE SESSIONS ──
 function dtRevokeSession(sessionId) {
-    if (!confirm('Are you sure you want to terminate this administrative session? The user will be immediately logged out.')) return;
+    if (
+        !confirm(
+            'Are you sure you want to terminate this administrative session? The user will be immediately logged out.'
+        )
+    )
+        return;
     var data = new FormData();
     data.append('action', 'revoke_session');
     data.append('session_id', sessionId);
 
     fetch('/api/admin_security.php', {
         method: 'POST',
-        body: data
+        body: data,
     })
-    .then(function(res) { return res.json(); })
-    .then(function(res) {
-        if (res.success) {
-            dtShowToast(res.message, 'success');
-            setTimeout(function() { location.reload(); }, 600);
-        } else {
-            dtShowToast(res.message || 'Failed to revoke session', 'error');
-        }
-    })
-    .catch(function(err) {
-        dtShowToast('Network error: ' + err.message, 'error');
-    });
+        .then(function (res) {
+            return res.json();
+        })
+        .then(function (res) {
+            if (res.success) {
+                dtShowToast(res.message, 'success');
+                setTimeout(function () {
+                    location.reload();
+                }, 600);
+            } else {
+                dtShowToast(res.message || 'Failed to revoke session', 'error');
+            }
+        })
+        .catch(function (err) {
+            dtShowToast('Network error: ' + err.message, 'error');
+        });
 }
 
 function dtRevokeAllOtherSessions() {
@@ -241,27 +271,31 @@ function dtRevokeAllOtherSessions() {
 
     fetch('/api/admin_security.php', {
         method: 'POST',
-        body: data
+        body: data,
     })
-    .then(function(res) { return res.json(); })
-    .then(function(res) {
-        if (res.success) {
-            dtShowToast(res.message, 'success');
-            setTimeout(function() { location.reload(); }, 600);
-        } else {
-            dtShowToast(res.message || 'Failed to revoke sessions', 'error');
-        }
-    })
-    .catch(function(err) {
-        dtShowToast('Network error: ' + err.message, 'error');
-    });
+        .then(function (res) {
+            return res.json();
+        })
+        .then(function (res) {
+            if (res.success) {
+                dtShowToast(res.message, 'success');
+                setTimeout(function () {
+                    location.reload();
+                }, 600);
+            } else {
+                dtShowToast(res.message || 'Failed to revoke sessions', 'error');
+            }
+        })
+        .catch(function (err) {
+            dtShowToast('Network error: ' + err.message, 'error');
+        });
 }
 
 // ── PERMISSIONS MATRIX ──
 function dtSavePermissionsMatrix(roleSlug) {
     var checkboxes = document.querySelectorAll('.dt-perm-checkbox:checked');
     var matrix = {};
-    checkboxes.forEach(function(cb) {
+    checkboxes.forEach(function (cb) {
         var mod = cb.getAttribute('data-module');
         var act = cb.getAttribute('data-action');
         if (!matrix[mod]) matrix[mod] = [];
@@ -281,31 +315,48 @@ function dtSavePermissionsMatrix(roleSlug) {
 
     fetch('/api/admin_security.php', {
         method: 'POST',
-        body: data
+        body: data,
     })
-    .then(function(res) { return res.json(); })
-    .then(function(res) {
-        if (btn) {
-            btn.disabled = false;
-            btn.textContent = 'Save Permission Matrix';
-        }
-        if (res.success) {
-            dtShowToast(res.message, 'success');
-        } else {
-            dtShowToast(res.message || 'Failed to save permissions', 'error');
-        }
-    })
-    .catch(function(err) {
-        if (btn) {
-            btn.disabled = false;
-            btn.textContent = 'Save Permission Matrix';
-        }
-        dtShowToast('Network error: ' + err.message, 'error');
-    });
+        .then(function (res) {
+            return res.json();
+        })
+        .then(function (res) {
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = 'Save Permission Matrix';
+            }
+            if (res.success) {
+                dtShowToast(res.message, 'success');
+            } else {
+                dtShowToast(res.message || 'Failed to save permissions', 'error');
+            }
+        })
+        .catch(function (err) {
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = 'Save Permission Matrix';
+            }
+            dtShowToast('Network error: ' + err.message, 'error');
+        });
 }
 
 function dtToggleAllPermissions(check) {
-    document.querySelectorAll('.dt-perm-checkbox:not(:disabled)').forEach(function(cb) {
+    document.querySelectorAll('.dt-perm-checkbox:not(:disabled)').forEach(function (cb) {
         cb.checked = check;
     });
 }
+
+window.dtOpenModal = dtOpenModal;
+window.dtCloseModal = dtCloseModal;
+window.dtShowToast = dtShowToast;
+window.dtSubmitCreateUser = dtSubmitCreateUser;
+window.dtOpenEditUser = dtOpenEditUser;
+window.dtSubmitEditUser = dtSubmitEditUser;
+window.dtToggleUserStatus = dtToggleUserStatus;
+window.dtOpenResetPassword = dtOpenResetPassword;
+window.dtSubmitResetPassword = dtSubmitResetPassword;
+window.dtDeleteUser = dtDeleteUser;
+window.dtRevokeSession = dtRevokeSession;
+window.dtRevokeAllOtherSessions = dtRevokeAllOtherSessions;
+window.dtSavePermissionsMatrix = dtSavePermissionsMatrix;
+window.dtToggleAllPermissions = dtToggleAllPermissions;

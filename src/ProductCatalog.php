@@ -209,30 +209,30 @@ class ProductCatalog
                 'color' => trim((string)($v['color_name'] ?? '')),
                 'size' => trim((string)($v['size_name'] ?? '')),
                 'stock_qty' => (int)($v['stock_qty'] ?? 0),
-                
+
                 // Single Piece Price Fields (per variant)
                 'price' => isset($v['price']) && $v['price'] !== null ? (float)$v['price'] : null,
                 'retail_price' => isset($v['retail_price']) && $v['retail_price'] !== null ? (float)$v['retail_price'] : (isset($v['retailer_price']) && $v['retailer_price'] !== null ? (float)$v['retailer_price'] : null),
                 'retailer_price' => isset($v['retailer_price']) && $v['retailer_price'] !== null ? (float)$v['retailer_price'] : (isset($v['retail_price']) && $v['retail_price'] !== null ? (float)$v['retail_price'] : null),
                 'wholesale_price' => isset($v['wholesale_price']) && $v['wholesale_price'] !== null ? (float)$v['wholesale_price'] : null,
                 'reseller_price' => isset($v['reseller_price']) && $v['reseller_price'] !== null ? (float)$v['reseller_price'] : null,
-                
+
                 // Single Piece Sale Price Fields (per variant)
                 'retail_sale_price' => isset($v['retail_sale_price']) && $v['retail_sale_price'] !== null ? (float)$v['retail_sale_price'] : (isset($v['retailer_sale_price']) && $v['retailer_sale_price'] !== null ? (float)$v['retailer_sale_price'] : null),
                 'retailer_sale_price' => isset($v['retailer_sale_price']) && $v['retailer_sale_price'] !== null ? (float)$v['retailer_sale_price'] : (isset($v['retail_sale_price']) && $v['retail_sale_price'] !== null ? (float)$v['retail_sale_price'] : null),
                 'wholesale_sale_price' => isset($v['wholesale_sale_price']) && $v['wholesale_sale_price'] !== null ? (float)$v['wholesale_sale_price'] : null,
                 'reseller_sale_price' => isset($v['reseller_sale_price']) && $v['reseller_sale_price'] !== null ? (float)$v['reseller_sale_price'] : null,
-                
+
                 // Customer Price Fields (per variant)
                 'customer_price' => isset($v['customer_price']) && $v['customer_price'] !== null ? (float)$v['customer_price'] : null,
                 'customer_sale_price' => isset($v['customer_sale_price']) && $v['customer_sale_price'] !== null ? (float)$v['customer_sale_price'] : null,
-                
+
                 // Full Set Price Fields (per variant)
                 'full_set_retailer_price' => isset($v['full_set_retailer_price']) && $v['full_set_retailer_price'] !== null ? (float)$v['full_set_retailer_price'] : null,
                 'full_set_wholesale_price' => isset($v['full_set_wholesale_price']) && $v['full_set_wholesale_price'] !== null ? (float)$v['full_set_wholesale_price'] : null,
                 'full_set_retailer_sale_price' => isset($v['full_set_retailer_sale_price']) && $v['full_set_retailer_sale_price'] !== null ? (float)$v['full_set_retailer_sale_price'] : null,
                 'full_set_wholesale_sale_price' => isset($v['full_set_wholesale_sale_price']) && $v['full_set_wholesale_sale_price'] !== null ? (float)$v['full_set_wholesale_sale_price'] : null,
-                
+
                 'selling_type' => trim((string)($v['selling_type'] ?? 'single_piece')),
                 'image' => self::mediaPath($v['image'] ?? '')
             ];
@@ -313,7 +313,7 @@ class ProductCatalog
         $rc = (int)($review['count'] ?? 0);
 
         $sellingType = trim((string)($r['selling_type'] ?? 'single_piece')) ?: 'single_piece';
-        
+
         // Read all price fields per master specification
         $custPrice = (isset($r['customer_price']) && $r['customer_price'] !== null && (float)$r['customer_price'] > 0)
             ? (float)$r['customer_price'] : null;
@@ -333,7 +333,7 @@ class ProductCatalog
         $wholesalerMcqVariants = $mcqData['variants'];
 
         $saleDisc = (float)($r['sale_price'] ?? 0);
-        
+
         // Specific role sale prices (Single Piece)
         $retailerSalePrice = (isset($r['retailer_sale_price']) && $r['retailer_sale_price'] !== null && (float)$r['retailer_sale_price'] > 0)
             ? (float)$r['retailer_sale_price'] : null;
@@ -347,7 +347,7 @@ class ProductCatalog
         $effRetail = ($retailerSalePrice !== null) ? max(0, $retailerSalePrice) : max(0, $retail - $saleDisc);
         $effWholesale = ($wholesaleSalePrice !== null) ? max(0, $wholesaleSalePrice) : ($wholesale > 0 ? max(0, $wholesale - $saleDisc) : $effRetail);
         $effReseller = ($resellerSalePrice !== null) ? max(0, $resellerSalePrice) : ($reseller > 0 ? max(0, $reseller - $saleDisc) : $effRetail);
-        
+
         // Customer/Guest effective price
         if ($custSalePrice !== null && $custSalePrice > 0) {
             // Customer Sale Price takes precedence
@@ -392,7 +392,7 @@ class ProductCatalog
             'selling_type' => $sellingType,
             'is_full_set' => ($sellingType === 'full_set'),
             'is_single_piece' => ($sellingType === 'single_piece'),
-            
+
             // Single Piece Price Fields
             'customer_price' => $custPrice,
             'customer_sale_price' => $custSalePrice,
@@ -404,7 +404,7 @@ class ProductCatalog
             'reseller_sale_price' => $resellerSalePrice,
             'sale_price' => $saleDisc,
             'sale_discount' => $saleDisc,
-            
+
             // Effective prices per role (after sale discount)
             'effective_customer_price' => $effCustomer,
             'effective_retail_price' => $effRetail,
@@ -412,26 +412,26 @@ class ProductCatalog
             'effective_reseller_price' => $effReseller,
             'effective_price' => $effRetail,
             'boutique_margin' => $boutiqueMargin,
-            
+
             // Full Set Price Fields
             'full_set_retailer_price' => $fullSetRetailerPrice,
             'full_set_wholesale_price' => $fullSetWholesalePrice,
             'full_set_retailer_sale_price' => $fullSetRetailerSalePrice,
             'full_set_wholesale_sale_price' => $fullSetWholesaleSalePrice,
-            
+
             // Effective full set prices
             'effective_full_set_retailer_price' => max(0, $fullSetRetailerPrice - $fullSetRetailerSalePrice),
             'effective_full_set_wholesale_price' => max(0, $fullSetWholesalePrice - $fullSetWholesaleSalePrice),
-            
+
             'full_set_pieces' => $fullSetPieces,
             'full_set_variants' => $activeVariants,
-            
+
             // Wholesaler MCQ
             'wholesaler_mcq' => $wholesalerMcq,
             'wholesaler_mcq_colors' => $availableColors,
             'wholesaler_mcq_sizes' => $availableSizes,
             'wholesaler_mcq_variants' => $wholesalerMcqVariants,
-            
+
             'mrp' => $mrp,
             'old_price' => $mrp,
             'price' => $effCustomer, // Default display price for Guest/Customer
@@ -856,7 +856,7 @@ class ProductCatalog
             $role = strtolower(trim((string)($criteria['role'] ?? ($criteria['user_role'] ?? ''))));
             if ($role === 'wholesaler') { $role = 'wholesale'; }
             if ($role === 'retail') { $role = 'customer'; }
-            
+
             // Guest, Customer, and Reseller cannot see Full Set products
             if (in_array($role, ['guest', 'customer', 'reseller'], true)) {
                 if (($product['selling_type'] ?? 'single_piece') === 'full_set') {
@@ -1073,18 +1073,18 @@ class ProductCatalog
     /**
      * Resolve the correct price for a product based on user role and product type
      * MASTER PRICE MATRIX:
-     * 
+     *
      * Single Piece:
      * - Guest/Customer: Customer Price (fallback: Customer Sale Price, then Retail Price - Sale Discount)
      * - Retailer: Retail Price (fallback: Retail Price - Sale Discount)
      * - Reseller: Reseller Price (fallback: Reseller Price - Sale Discount)
      * - Wholesaler: Wholesale Price (fallback: Wholesale Price - Sale Discount)
-     * 
+     *
      * Full Set:
      * - Retailer: Full Set Retailer Price (fallback: Full Set Retailer Price - Sale Discount)
      * - Wholesaler: Full Set Wholesale Price (fallback: Full Set Wholesale Price - Sale Discount)
      * - Guest/Customer/Reseller: Not purchasable
-     * 
+     *
      * @param array $product Product data from getById/getBySlug/getAll
      * @param string $role User role: guest, customer, retailer, reseller, wholesale
      * @return float Effective price per unit (for full set, this is per-piece price)
@@ -1094,10 +1094,10 @@ class ProductCatalog
         $role = strtolower(trim($role));
         if ($role === 'wholesaler') { $role = 'wholesale'; }
         if ($role === '' || $role === 'retail') { $role = 'customer'; }
-        
+
         $sellingType = $product['selling_type'] ?? 'single_piece';
         $saleDisc = (float)($product['sale_price'] ?? $product['sale_discount'] ?? 0);
-        
+
         if ($sellingType === 'full_set') {
             // Full Set: Only Retailer and Wholesaler can purchase
             if (!in_array($role, ['retailer', 'wholesale'], true)) {
@@ -1124,13 +1124,13 @@ class ProductCatalog
                         return max(0, (float)$product['customer_price'] - $saleDisc);
                     }
                     return max(0, (float)($product['retail_price'] ?? 0) - $saleDisc);
-                    
+
                 case 'retailer':
                     if (isset($product['retailer_sale_price']) && $product['retailer_sale_price'] !== null && (float)$product['retailer_sale_price'] > 0) {
                         return max(0, (float)$product['retailer_sale_price']);
                     }
                     return max(0, (float)($product['retail_price'] ?? 0) - $saleDisc);
-                    
+
                 case 'reseller':
                     if (isset($product['reseller_sale_price']) && $product['reseller_sale_price'] !== null && (float)$product['reseller_sale_price'] > 0) {
                         return max(0, (float)$product['reseller_sale_price']);
@@ -1138,7 +1138,7 @@ class ProductCatalog
                     $resPrice = (float)($product['reseller_price'] ?? 0);
                     if ($resPrice <= 0) { $resPrice = (float)($product['retail_price'] ?? 0); }
                     return max(0, $resPrice - $saleDisc);
-                    
+
                 case 'wholesale':
                     if (isset($product['wholesale_sale_price']) && $product['wholesale_sale_price'] !== null && (float)$product['wholesale_sale_price'] > 0) {
                         return max(0, (float)$product['wholesale_sale_price']);
@@ -1146,7 +1146,7 @@ class ProductCatalog
                     $whsPrice = (float)($product['wholesale_price'] ?? 0);
                     if ($whsPrice <= 0) { $whsPrice = (float)($product['retail_price'] ?? 0); }
                     return max(0, $whsPrice - $saleDisc);
-                    
+
                 default:
                     return max(0, (float)($product['retail_price'] ?? 0) - $saleDisc);
             }
@@ -1162,10 +1162,10 @@ class ProductCatalog
         $role = strtolower(trim($role));
         if ($role === 'wholesaler') { $role = 'wholesale'; }
         if ($role === '' || $role === 'retail') { $role = 'customer'; }
-        
+
         $sellingType = $product['selling_type'] ?? 'single_piece';
         $saleDisc = (float)($product['sale_price'] ?? $product['sale_discount'] ?? 0);
-        
+
         $result = [
             'base_price' => 0,
             'sale_price' => $saleDisc,
@@ -1174,14 +1174,14 @@ class ProductCatalog
             'show_sale' => false,
             'is_purchasable' => true
         ];
-        
+
         if ($sellingType === 'full_set') {
             if (!in_array($role, ['retailer', 'wholesale'], true)) {
                 $result['is_purchasable'] = false;
                 $result['price_label'] = 'Trade Only';
                 return $result;
             }
-            
+
             if ($role === 'retailer') {
                 $result['base_price'] = (float)($product['full_set_retailer_price'] ?? $product['retail_price'] ?? 0);
                 $result['sale_price'] = (float)($product['full_set_retailer_sale_price'] ?? $saleDisc);
@@ -1217,7 +1217,7 @@ class ProductCatalog
                     }
                     $result['price_label'] = 'Customer Price';
                     return $result;
-                    
+
                 case 'retailer':
                     $result['base_price'] = (float)($product['retail_price'] ?? 0);
                     if (isset($product['retailer_sale_price']) && $product['retailer_sale_price'] !== null && (float)$product['retailer_sale_price'] > 0) {
@@ -1230,7 +1230,7 @@ class ProductCatalog
                     }
                     $result['price_label'] = 'Retail Price';
                     break;
-                    
+
                 case 'reseller':
                     $result['base_price'] = (float)($product['reseller_price'] ?? 0);
                     if ($result['base_price'] <= 0) { $result['base_price'] = (float)($product['retail_price'] ?? 0); }
@@ -1244,7 +1244,7 @@ class ProductCatalog
                     }
                     $result['price_label'] = 'Reseller Price';
                     break;
-                    
+
                 case 'wholesale':
                     $result['base_price'] = (float)($product['wholesale_price'] ?? 0);
                     if ($result['base_price'] <= 0) { $result['base_price'] = (float)($product['retail_price'] ?? 0); }
@@ -1260,10 +1260,10 @@ class ProductCatalog
                     break;
             }
         }
-        
+
         $result['effective_price'] = max(0, $result['base_price'] - $result['sale_price']);
         $result['show_sale'] = $result['sale_price'] > 0 && $result['base_price'] > $result['sale_price'];
-        
+
         return $result;
     }
 
@@ -1293,7 +1293,7 @@ class ProductCatalog
             $s = trim((string)($v['size'] ?? $v['size_name'] ?? ''));
             return $c !== '' || $s !== '';
         });
-        
+
         $colors = array_values(array_filter(array_unique(array_map(static function($v) {
             return trim((string)($v['color'] ?? $v['color_name'] ?? ''));
         }, $validVariants))));
@@ -1318,7 +1318,7 @@ class ProductCatalog
                 $sizes = array_values(array_filter(array_unique(array_map('trim', explode(',', (string)$rawSizes)))));
             }
         }
-        
+
         $colorCount = count($colors);
         $sizeCount = count($sizes);
 
@@ -1331,7 +1331,7 @@ class ProductCatalog
         } else {
             $mcq = max(1, count($validVariants));
         }
-        
+
         return [
             'mcq' => $mcq,
             'colors' => $colors,
@@ -1347,7 +1347,7 @@ class ProductCatalog
     /** The four values products.status may hold. */
     private const VALID_STATUSES = ['in_stock', 'low_stock', 'out_of_stock', 'draft'];
 
-    /** 
+    /**
      * Normalise a submitted status to the ENUM, or '' when unrecognised.
      * @param mixed $raw
      */
@@ -1379,7 +1379,7 @@ class ProductCatalog
         return strlen($p) > 255 ? '' : $p;
     }
 
-    /** 
+    /**
      * Resolve a submitted category to a real categories row where one exists.
      * @param mixed $idRaw
      * @param mixed $nameRaw
@@ -1411,7 +1411,7 @@ class ProductCatalog
         return ['id' => 0, 'name' => $name];
     }
 
-    /** 
+    /**
      * Resolve a submitted subcategory to a real subcategories row where one exists.
      * @param mixed $idRaw
      * @param mixed $nameRaw
@@ -2263,12 +2263,12 @@ class ProductCatalog
      * Adjust stock quantity by delta (increment/decrement) and log to inventory ledger
      */
     public static function adjustStock(
-        int $id, 
-        int $delta, 
-        string $reason = '', 
-        string $operator = 'Admin', 
-        ?int $variantId = null, 
-        string $ref = '', 
+        int $id,
+        int $delta,
+        string $reason = '',
+        string $operator = 'Admin',
+        ?int $variantId = null,
+        string $ref = '',
         string $movementType = ''
     ): array {
         if ($id <= 0) {
@@ -2319,7 +2319,7 @@ class ProductCatalog
                 $sku = (string)($row['sku'] ?? ('SKU-' . $id));
                 $nowExpr = $isSqlite ? "datetime('now')" : "NOW()";
                 $insLedger = $pdo->prepare("
-                    INSERT INTO inventory_ledger 
+                    INSERT INTO inventory_ledger
                     (product_id, variant_id, sku, movement_type, previous_qty, adjustment_qty, new_qty, reason, reference_id, operator, created_at)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, {$nowExpr})
                 ");

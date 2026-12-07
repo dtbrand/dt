@@ -45,7 +45,7 @@ if (in_array($action, ['login', 'register', 'forgot_password', 'reset_password',
         'reset_password' => [3, 60],  // 3 per hour
         'admin_login' => [5, 15],     // 5 per 15 min
     ];
-    
+
     if (isset($limits[$action])) {
         RateLimiter::enforce($action, $clientIp, $limits[$action][0], $limits[$action][1]);
     }
@@ -136,19 +136,19 @@ switch ($action) {
     case 'reset_password':
         $token = trim($_POST['token'] ?? '');
         $newPassword = $_POST['new_password'] ?? '';
-        
+
         if (empty($token) || empty($newPassword)) {
             http_response_code(400);
             echo json_encode(['success' => false, 'message' => 'Token and new password are required.']);
             break;
         }
-        
+
         if (strlen($newPassword) < 6) {
             http_response_code(400);
             echo json_encode(['success' => false, 'message' => 'New password must be at least 6 characters.']);
             break;
         }
-        
+
         $res = Auth::resetPassword($token, $newPassword);
         if (!$res['success']) {
             http_response_code(400);

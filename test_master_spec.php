@@ -2,7 +2,7 @@
 /**
  * Master Specification Test Suite
  * DT Brand's & Jai Hanuman Tex
- * 
+ *
  * Tests all role-based pricing, Wholesaler MCQ, and server-side enforcement
  * Run this on the server: php test_master_spec.php
  */
@@ -29,8 +29,6 @@ require_once __DIR__ . '/src/CustomerManager.php';
 
 use DTBrand\ProductCatalog;
 use DTBrand\OrderManager;
-use DTBrand\Auth;
-use DTBrand\CustomerManager;
 use DTBrand\Database;
 
 echo "═══════════════════════════════════════════════════════════\n";
@@ -47,7 +45,7 @@ if ($pdo && !Database::isMockMode()) {
     $stmt = $pdo->query("SELECT COUNT(*) as cnt FROM products WHERE status != 'draft'");
     $count = $stmt->fetch()['cnt'] ?? 0;
     echo "  ✅ Products table accessible ($count active products)\n";
-    
+
     // Test new columns exist
     $cols = ['customer_sale_price', 'selling_type'];
     foreach ($cols as $col) {
@@ -58,7 +56,7 @@ if ($pdo && !Database::isMockMode()) {
             echo "  ❌ products.$col column MISSING - run migration!\n";
         }
     }
-    
+
     // Test product_variants new columns
     $variantCols = ['reseller_price', 'retailer_price', 'customer_price', 'customer_sale_price', 'full_set_retailer_price', 'full_set_wholesale_price', 'selling_type'];
     foreach ($variantCols as $col) {
@@ -86,7 +84,7 @@ if (empty($products)) {
 } else {
     $testProduct = $products[0];
     $pid = $testProduct['id'];
-    
+
     echo "  Testing with Product #$pid: {$testProduct['name']}\n";
     echo "  Selling Type: {$testProduct['selling_type']}\n";
     echo "  Base Prices:\n";
@@ -96,7 +94,7 @@ if (empty($products)) {
     echo "    - customer_price: " . ($testProduct['customer_price'] ?? 'NULL') . "\n";
     echo "    - customer_sale_price: " . ($testProduct['customer_sale_price'] ?? 'NULL') . "\n";
     echo "    - sale_price: " . ($testProduct['sale_price'] ?? 'NULL') . "\n";
-    
+
     // Test each role
     $roles = ['guest', 'customer', 'retailer', 'reseller', 'wholesale'];
     echo "  Role-based price resolution:\n";
@@ -119,7 +117,7 @@ if (!empty($products)) {
     echo "    Sizes: " . count($mcqResult['sizes']) . " (" . implode(', ', $mcqResult['sizes']) . ")\n";
     echo "    MCQ: {$mcqResult['mcq']} pieces\n";
     echo "    Variants with both color+size: " . count($mcqResult['variants']) . "\n";
-    
+
     // Verify formula
     $expected = count($mcqResult['colors']) * count($mcqResult['sizes']);
     if ($mcqResult['mcq'] === $expected) {
@@ -141,7 +139,7 @@ foreach ($rolesToTest as $role) {
     $apiRole = $apiRoles[$role];
     $criteria = ['role' => $apiRole, 'limit' => 1];
     $filtered = ProductCatalog::filter($criteria);
-    
+
     if (!empty($filtered)) {
         $p = $filtered[0];
         $priceDisplay = ProductCatalog::getPriceDisplay($p, $role);
@@ -189,7 +187,7 @@ if ($pdo) {
     if ($reflection->hasMethod('createOrder')) {
         echo "  ✅ OrderManager::createOrder() method exists\n";
     }
-    
+
     // Check for MCQ validation in createOrder
     $source = file_get_contents(__DIR__ . '/src/OrderManager.php');
     if (strpos($source, 'Wholesale MCQ Validation') !== false || strpos($source, 'requiredMcq') !== false) {
@@ -282,7 +280,7 @@ $migrationPath = __DIR__ . '/database/migrations/2026_09_09_000001_add_master_pr
 if (file_exists($migrationPath)) {
     echo "  ✅ Migration file exists\n";
     $migrationContent = file_get_contents($migrationPath);
-    
+
     $requiredColumns = [
         'products.customer_sale_price',
         'products.selling_type',
@@ -300,7 +298,7 @@ if (file_exists($migrationPath)) {
         'product_variants.full_set_wholesale_sale_price',
         'product_variants.selling_type',
     ];
-    
+
     foreach ($requiredColumns as $col) {
         $parts = explode('.', $col);
         $colName = $parts[1];

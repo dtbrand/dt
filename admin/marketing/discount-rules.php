@@ -13,7 +13,6 @@ elseif ($__dtg3 && is_file($__dtg3)) { require_once $__dtg3; }
  */
 require_once __DIR__ . '/../../src/Database.php';
 
-use DTBrand\Database;
 
 $page_title = "Discount Rules & Volume Policies";
 $active_nav = "marketing";

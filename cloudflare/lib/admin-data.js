@@ -109,14 +109,14 @@ export async function buildAdminDashboardPayload(env) {
         try {
             const res = await env.DB.prepare(sql).all();
             return res?.results || [];
-        } catch (_) {
+        } catch {
             return [];
         }
     };
     const safeFirst = async (sql) => {
         try {
             return (await env.DB.prepare(sql).first()) || {};
-        } catch (_) {
+        } catch {
             return {};
         }
     };
@@ -166,7 +166,9 @@ export async function buildAdminDashboardPayload(env) {
                     AVG(CASE WHEN status = 'approved' THEN rating ELSE NULL END) AS avg_rating
              FROM reviews`
         ),
-        safeAll('SELECT id, name, email, phone, role, status, last_login, created_at FROM users ORDER BY id ASC LIMIT 25'),
+        safeAll(
+            'SELECT id, name, email, phone, role, status, last_login, created_at FROM users ORDER BY id ASC LIMIT 25'
+        ),
         safeAll('SELECT * FROM payment_transactions ORDER BY id DESC LIMIT 25'),
         safeAll('SELECT * FROM notification_templates ORDER BY id DESC LIMIT 25'),
         safeAll("SELECT id, name, slug FROM brands WHERE status = 'active' ORDER BY id ASC"),
@@ -423,14 +425,16 @@ export async function buildAdminDashboardPayload(env) {
             return rt > 0 && ws > 0 && rt > ws ? ((rt - ws) / rt) * 100 : null;
         })
         .filter((v) => v !== null);
-    const avgMarginPct = margins.length > 0 ? Math.round((margins.reduce((a, b) => a + b, 0) / margins.length) * 10) / 10 : 0;
+    const avgMarginPct =
+        margins.length > 0 ? Math.round((margins.reduce((a, b) => a + b, 0) / margins.length) * 10) / 10 : 0;
 
     const shippingOrders = allOrders
-        .filter((o) =>
-            Boolean(o.awb_number) ||
-            ['packed', 'shipped', 'delivered', 'processing', 'dispatched'].includes(
-                String(o.fulfillment_status || o.order_status || '').toLowerCase()
-            )
+        .filter(
+            (o) =>
+                Boolean(o.awb_number) ||
+                ['packed', 'shipped', 'delivered', 'processing', 'dispatched'].includes(
+                    String(o.fulfillment_status || o.order_status || '').toLowerCase()
+                )
         )
         .slice(0, 20);
 
@@ -442,7 +446,10 @@ export async function buildAdminDashboardPayload(env) {
             phone: c.phone || '',
             inquiry: `${(c.type || 'retail').charAt(0).toUpperCase() + (c.type || 'retail').slice(1)} account • ${Number(c.total_orders || 0)} order(s) • ₹${Number(c.lifetime_spend || 0).toLocaleString('en-IN')}`,
             time: c.created_at ? String(c.created_at).slice(0, 10) : 'Active',
-            tag: String(c.status || '').toLowerCase() === 'pending' ? 'Pending KYC' : String(c.type || 'Lead').toUpperCase(),
+            tag:
+                String(c.status || '').toLowerCase() === 'pending'
+                    ? 'Pending KYC'
+                    : String(c.type || 'Lead').toUpperCase(),
         }));
 
     return {

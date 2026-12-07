@@ -11,9 +11,7 @@ require_once __DIR__ . '/../src/Database.php';
 require_once __DIR__ . '/../src/DeveloperManager.php';
 require_once __DIR__ . '/../src/AuditManager.php';
 
-use DTBrand\Database;
 use DTBrand\DeveloperManager;
-use DTBrand\AuditManager;
 
 echo "═══════════════════════════════════════════════════════════════════\n";
 echo "🧪 DT Brand's — Section 37: Developer & API Admin Test Suite\n";

@@ -25,8 +25,8 @@
     flex-direction: column;
 }
 .dt-banner-card:hover {
-    border-color: #D4AF37;
-    box-shadow: 0 4px 14px rgba(212,175,55,0.18);
+    border-color: #d4af37;
+    box-shadow: 0 4px 14px rgba(212, 175, 55, 0.18);
 }
 .dt-banner-preview-box {
     position: relative;
@@ -76,14 +76,14 @@
     border-radius: 12px;
 }
 .dt-size-pill.desktop {
-    background: #EFF6FF;
-    color: #1D4ED8;
-    border: 1px solid #93C5FD;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #93c5fd;
 }
 .dt-size-pill.mobile {
-    background: #FAF5E8;
-    color: #8A681F;
-    border: 1px solid #D4AF37;
+    background: #faf5e8;
+    color: #8a681f;
+    border: 1px solid #d4af37;
 }
 
 /* ── Interactive Device View Switcher ── */
@@ -112,8 +112,8 @@
 }
 .dt-device-btn.active {
     background: #fff;
-    color: #8A681F;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    color: #8a681f;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
 }
 
 /* ── Authentic Smartphone Simulator Frame ── */
@@ -123,11 +123,11 @@
     margin: 0 auto;
     border: 7px solid #181512;
     border-radius: 26px;
-    background: #FDFBF7;
+    background: #fdfbf7;
     position: relative;
     overflow-y: auto;
     overflow-x: hidden;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
     display: flex;
     flex-direction: column;
 }
@@ -145,15 +145,17 @@
     margin-bottom: 2px;
 }
 .dt-mobile-app-header {
-    background: radial-gradient(ellipse at 20% 50%, rgba(212, 175, 55, 0.35) 0%, transparent 60%), linear-gradient(135deg, #261C0E 0%, #3A2C12 50%, #18120A 100%);
-    color: #FFE57F;
+    background:
+        radial-gradient(ellipse at 20% 50%, rgba(212, 175, 55, 0.35) 0%, transparent 60%),
+        linear-gradient(135deg, #261c0e 0%, #3a2c12 50%, #18120a 100%);
+    color: #ffe57f;
     padding: 6px 10px;
     font-size: 10px;
     font-weight: 800;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1.5px solid #D4AF37;
+    border-bottom: 1.5px solid #d4af37;
     flex-shrink: 0;
 }
 .dt-mobile-banner-slot {
@@ -185,7 +187,7 @@
     background: #cbd5e1;
 }
 .dt-mobile-dot.active {
-    background: #8A681F;
+    background: #8a681f;
     width: 12px;
     border-radius: 4px;
 }
@@ -200,7 +202,7 @@
     gap: 6px;
 }
 .dt-mobile-mini-card {
-    background: #FDFBF7;
+    background: #fdfbf7;
     border: 1px solid #e2e8f0;
     border-radius: 4px;
     padding: 4px;

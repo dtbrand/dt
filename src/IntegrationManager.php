@@ -645,7 +645,7 @@ class IntegrationManager
         // Record last request & latency in DB or mock
         if ($this->db) {
             try {
-                $stmt = $this->db->prepare("UPDATE `integrations` SET 
+                $stmt = $this->db->prepare("UPDATE `integrations` SET
                     `last_request_at` = :req_at,
                     `last_request_status` = :req_status,
                     `last_ping_latency_ms` = :latency,
@@ -793,7 +793,7 @@ class IntegrationManager
 
         if ($this->db) {
             try {
-                $stmt = $this->db->prepare("INSERT INTO `integration_logs` 
+                $stmt = $this->db->prepare("INSERT INTO `integration_logs`
                     (`integration_slug`, `action`, `status`, `http_status`, `latency_ms`, `endpoint`, `payload_summary`, `response_summary`, `ip_address`, `created_at`)
                     VALUES (:slug, :action, :status, :http, :latency, :endpoint, :payload, :response, :ip, NOW())");
                 return $stmt->execute([

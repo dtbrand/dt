@@ -2,7 +2,6 @@
 namespace DTBrand;
 
 use PDO;
-use Exception;
 
 /**
  * ContentManager — Central Marketing, Homepage Curation & Content Engine

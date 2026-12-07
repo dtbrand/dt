@@ -27,12 +27,12 @@ npm run lint
 
 ## PHPUnit suites
 
-| Suite | Location | Focus |
-| --- | --- | --- |
-| Unit (PHPUnit) | `tests/Unit/` | Engines: Auth, Pricing, Money, Discount, OrderManager, CustomerManager, ProductCatalog, PaymentManager, MigrationRunner, AppArchitecture |
-| Integration (PHPUnit) | `tests/Integration/OrderFlowTest.php` | End-to-end order flow against a test DB |
-| Custom runners | `tests/test_unit_*.php`, `tests/test_admin_*.php` | Section-based master-spec suites (security, CSRF/IDOR, rate limits, inventory ledger, payment idempotency, admin modules…) run via `php tests/test_*.php` |
-| Bootstrap | `tests/bootstrap.php` | Autoload + mock-DB environment (`Database::$isMockMode`) |
+| Suite                 | Location                                          | Focus                                                                                                                                                     |
+| --------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit (PHPUnit)        | `tests/Unit/`                                     | Engines: Auth, Pricing, Money, Discount, OrderManager, CustomerManager, ProductCatalog, PaymentManager, MigrationRunner, AppArchitecture                  |
+| Integration (PHPUnit) | `tests/Integration/OrderFlowTest.php`             | End-to-end order flow against a test DB                                                                                                                   |
+| Custom runners        | `tests/test_unit_*.php`, `tests/test_admin_*.php` | Section-based master-spec suites (security, CSRF/IDOR, rate limits, inventory ledger, payment idempotency, admin modules…) run via `php tests/test_*.php` |
+| Bootstrap             | `tests/bootstrap.php`                             | Autoload + mock-DB environment (`Database::$isMockMode`)                                                                                                  |
 
 Custom suites are standalone scripts — execute them directly:
 
@@ -61,16 +61,16 @@ Also on GitHub Actions: **CodeQL** (`codeql.yml`), **Trivy** (`trivy.yml`),
 
 ## Verification scripts (live/deployed targets)
 
-| Script | Checks |
-| --- | --- |
-| `scripts/smoke-test.php` | Local smoke: classes load, pages boot |
-| `scripts/check-page-fatals.php` | Boots every page, catches fatals |
-| `scripts/check-class-loads.php` / `check-includes.php` | Include-graph integrity |
-| `scripts/comprehensive-test.php` | 1000+ assertions across engines |
-| `scripts/verify_live.py` (+ `_seo`, `_guard`, `_b2b_security`) | Deployed-site probes |
-| `scripts/verify_variant_order_pipeline.py` | Variant → order pipeline |
-| `scripts/benchmark.php` | Micro-benchmarks |
-| `scripts/restore-test.php` | Backup restore drill |
+| Script                                                         | Checks                                |
+| -------------------------------------------------------------- | ------------------------------------- |
+| `scripts/smoke-test.php`                                       | Local smoke: classes load, pages boot |
+| `scripts/check-page-fatals.php`                                | Boots every page, catches fatals      |
+| `scripts/check-class-loads.php` / `check-includes.php`         | Include-graph integrity               |
+| `scripts/comprehensive-test.php`                               | 1000+ assertions across engines       |
+| `scripts/verify_live.py` (+ `_seo`, `_guard`, `_b2b_security`) | Deployed-site probes                  |
+| `scripts/verify_variant_order_pipeline.py`                     | Variant → order pipeline              |
+| `scripts/benchmark.php`                                        | Micro-benchmarks                      |
+| `scripts/restore-test.php`                                     | Backup restore drill                  |
 
 ## Current known test gap (2026-09-13)
 

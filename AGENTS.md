@@ -50,48 +50,110 @@
 Every icon across all pages, buttons, headers, navigation bars, modals, tables, and metric cards **MUST ALWAYS** be a clean, crisp, inline vector SVG (`stroke-width: 2 - 2.8`). **ZERO EMOJIS in UI buttons or navigation.**
 
 ### 💰 A. Real Indian Rupee (`₹`) Vector SVG (NEVER USE `$`)
+
 ```html
-<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path>
+<svg
+  width="16"
+  height="16"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2.2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path>
 </svg>
 ```
 
 ### ⚡ B. Instant UPI Lightning Bolt Vector SVG
+
 ```html
-<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+<svg
+  width="20"
+  height="20"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2.2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
 </svg>
 ```
 
 ### 💳 C. Cards & Online Payment Gateway Vector SVG
+
 ```html
-<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
-    <line x1="1" y1="10" x2="23" y2="10"></line>
+<svg
+  width="20"
+  height="20"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2.2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+  <line x1="1" y1="10" x2="23" y2="10"></line>
 </svg>
 ```
 
 ### 🚚 D. Cash on Delivery (COD) Doorstep Vector SVG
+
 ```html
-<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="1" y="3" width="15" height="13"></rect>
-    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
-    <circle cx="5.5" cy="18.5" r="2.5"></circle>
-    <circle cx="18.5" cy="18.5" r="2.5"></circle>
+<svg
+  width="20"
+  height="20"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2.2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect x="1" y="3" width="15" height="13"></rect>
+  <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+  <circle cx="5.5" cy="18.5" r="2.5"></circle>
+  <circle cx="18.5" cy="18.5" r="2.5"></circle>
 </svg>
 ```
 
 ### 💬 E. Official WhatsApp Business Concierge Vector SVG
+
 ```html
-<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+<svg
+  width="20"
+  height="20"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2.2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path
+    d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"
+  ></path>
 </svg>
 ```
 
 ### 🛡️ F. Verified Shield & Security Vector SVG
+
 ```html
-<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+<svg
+  width="18"
+  height="18"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2.2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
 </svg>
 ```
 
@@ -100,58 +162,108 @@ Every icon across all pages, buttons, headers, navigation bars, modals, tables, 
 ## ✨ 2. Master CSS Micro-Animations & Running Focus Lines
 
 ### 🌟 A. Gold & Platinum 360° Running Focus Line
+
 ```css
 @property --dt-border-angle {
-    syntax: "<angle>";
-    inherits: false;
-    initial-value: 0deg;
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
 }
 
 @keyframes dtBorderRotate {
-    to { --dt-border-angle: 360deg; }
+  to {
+    --dt-border-angle: 360deg;
+  }
 }
 
 @keyframes dtGoldPlatinumGlow {
-    0% { box-shadow: 0 0 8px rgba(212, 175, 55, 0.45), 0 0 16px rgba(226, 232, 240, 0.35); }
-    100% { box-shadow: 0 0 16px rgba(212, 175, 55, 0.75), 0 0 28px rgba(255, 255, 255, 0.6); }
+  0% {
+    box-shadow:
+      0 0 8px rgba(212, 175, 55, 0.45),
+      0 0 16px rgba(226, 232, 240, 0.35);
+  }
+  100% {
+    box-shadow:
+      0 0 16px rgba(212, 175, 55, 0.75),
+      0 0 28px rgba(255, 255, 255, 0.6);
+  }
 }
 
-input:focus, select:focus, textarea:focus, .co-input:focus, .adm-form-input:focus {
-    outline: none !important;
-    border: 2px solid transparent !important;
-    background: linear-gradient(#FFFFFF, #FFFFFF) padding-box,
-                conic-gradient(from var(--dt-border-angle), #D4AF37 0deg, #FFFFFF 60deg, #E2E8F0 120deg, #D4AF37 180deg, #FFFFFF 240deg, #B8860B 300deg, #D4AF37 360deg) border-box !important;
-    animation: dtBorderRotate 2s linear infinite, dtGoldPlatinumGlow 1.5s ease-in-out infinite alternate !important;
-    color: #111827 !important;
+input:focus,
+select:focus,
+textarea:focus,
+.co-input:focus,
+.adm-form-input:focus {
+  outline: none !important;
+  border: 2px solid transparent !important;
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    conic-gradient(
+        from var(--dt-border-angle),
+        #d4af37 0deg,
+        #ffffff 60deg,
+        #e2e8f0 120deg,
+        #d4af37 180deg,
+        #ffffff 240deg,
+        #b8860b 300deg,
+        #d4af37 360deg
+      )
+      border-box !important;
+  animation:
+    dtBorderRotate 2s linear infinite,
+    dtGoldPlatinumGlow 1.5s ease-in-out infinite alternate !important;
+  color: #111827 !important;
 }
 ```
 
 ### 🔴 B. Dynamic QR Laser Scanner Ray Animation
+
 ```css
 @keyframes dtQrScanLaser {
-    0% { top: 6px; opacity: 0.8; }
-    50% { top: calc(100% - 10px); opacity: 1; }
-    100% { top: 6px; opacity: 0.8; }
+  0% {
+    top: 6px;
+    opacity: 0.8;
+  }
+  50% {
+    top: calc(100% - 10px);
+    opacity: 1;
+  }
+  100% {
+    top: 6px;
+    opacity: 0.8;
+  }
 }
 
 .co-upi-qr-laser {
-    position: absolute;
-    left: 8px;
-    right: 8px;
-    height: 2.5px;
-    background: linear-gradient(90deg, transparent 0%, #DC2626 50%, transparent 100%);
-    box-shadow: 0 0 10px #DC2626, 0 0 20px #DC2626;
-    animation: dtQrScanLaser 2.2s ease-in-out infinite;
-    pointer-events: none;
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 2.5px;
+  background: linear-gradient(90deg, transparent 0%, #dc2626 50%, transparent 100%);
+  box-shadow:
+    0 0 10px #dc2626,
+    0 0 20px #dc2626;
+  animation: dtQrScanLaser 2.2s ease-in-out infinite;
+  pointer-events: none;
 }
 ```
 
 ### 🟢 C. Pulsing Green Beacon / Active Radar Pulse
+
 ```css
 @keyframes dtPulseGlow {
-    0% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(21, 128, 61, 0.5); }
-    70% { transform: scale(1.04); box-shadow: 0 0 0 10px rgba(21, 128, 61, 0); }
-    100% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(21, 128, 61, 0); }
+  0% {
+    transform: scale(0.96);
+    box-shadow: 0 0 0 0 rgba(21, 128, 61, 0.5);
+  }
+  70% {
+    transform: scale(1.04);
+    box-shadow: 0 0 0 10px rgba(21, 128, 61, 0);
+  }
+  100% {
+    transform: scale(0.96);
+    box-shadow: 0 0 0 0 rgba(21, 128, 61, 0);
+  }
 }
 ```
 
@@ -183,6 +295,7 @@ input:focus, select:focus, textarea:focus, .co-input:focus, .adm-form-input:focu
 Every button across all pages, modals, tables, and forms **MUST ALWAYS** follow this exact hierarchy:
 
 ### 👑 A. Primary Radiant Gold Master Button (`.dt-btn-gold` / `.adm-btn-gold` / `.co-submit-btn`)
+
 - **Gradient**: `linear-gradient(135deg, #B8860B 0%, #D4AF37 50%, #E6CA65 100%)`
 - **Border**: `1px solid #8A681F`
 - **Text Color**: High-Contrast Obsidian `#111827` (`font-weight: 800; letter-spacing: -0.011em;`)
@@ -191,18 +304,21 @@ Every button across all pages, modals, tables, and forms **MUST ALWAYS** follow 
 - **Usage**: `+ Add Product`, `+ Add Customer`, `Proceed to Pay`, `Save Changes`, `Update`, `Search`, `AI Generate`
 
 ### ⬛ B. Dark Obsidian Master Hero Button (`.dt-btn-dark` / `.adm-btn-dark`)
+
 - **Gradient**: `linear-gradient(135deg, #181512 0%, #2A241E 100%)`
 - **Border**: `1.2px solid #8A681F`
 - **Text Color**: `#FAF5E8` (`font-weight: 700;`)
 - **Hover**: `border-color: #D4AF37; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,0.35);`
 
 ### 💬 C. WhatsApp B2B Emerald Button (`.dt-btn-emerald` / `.adm-btn-emerald`)
+
 - **Background**: `linear-gradient(135deg, #15803D 0%, #16A34A 100%)`
 - **Text Color**: `#FFFFFF` (`font-weight: 700;`)
 - **Icon**: Official vector WhatsApp SVG icon with white stroke
 - **Usage**: 1-Click WhatsApp Lot Enquiry, Instant Customer Connect
 
 ### ⚪ D. Pale Gold Secondary Action Pill (`.dt-btn-pale` / `.adm-btn-pale`)
+
 - **Background**: `#FAF5E8`
 - **Border**: `1px solid #D4AF37`
 - **Text Color**: Deep Bronze `#705114` (`font-weight: 700;`)
@@ -214,16 +330,29 @@ Every button across all pages, modals, tables, and forms **MUST ALWAYS** follow 
 ## 🔤 5. Typography & Contrast Standard (TailAdmin Benchmark)
 
 1. **Font Family Stack**:
+
    ```css
-   font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+   font-family:
+     'Inter',
+     'Plus Jakarta Sans',
+     -apple-system,
+     BlinkMacSystemFont,
+     'Segoe UI',
+     Roboto,
+     Helvetica,
+     Arial,
+     sans-serif;
    ```
+
 2. **Rendering Engine**:
+
    ```css
    -webkit-font-smoothing: antialiased;
    -moz-osx-font-smoothing: grayscale;
    text-rendering: optimizeLegibility;
    letter-spacing: -0.011em;
    ```
+
 3. **High-Contrast Text Hierarchy**:
    - **Headings (`h1`, `h2`, `h3`)**: `#111827` (Deep Obsidian, `font-weight: 700 - 800;`)
    - **Body, Table Cells & Inputs**: `#1F2937` or `#334155` (`font-weight: 500 - 600;`)
@@ -271,4 +400,3 @@ Before completing any task, verify:
 - [ ] **Zero IDE & PHP Errors**: PHP linted cleanly (`php -l`), 0 syntax errors.
 - [ ] **Git Synced**: Committed and pushed to GitHub `origin main`.
 - [ ] **Live Deployed**: Uploaded to Hostinger FTP server `/public_html/` and verified with `HTTP 200`.
-

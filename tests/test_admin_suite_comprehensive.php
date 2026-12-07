@@ -57,7 +57,7 @@ $brokenLinks = [];
 foreach ($hrefs as $h) {
     $hClean = trim($h);
     if (!$hClean || strpos($hClean, '#') === 0 || strpos($hClean, 'javascript:') === 0) continue;
-    
+
     $cleanPath = explode('?', $hClean)[0];
     if (strpos($cleanPath, '/admin/') === 0) {
         $rel = 'admin/' . substr($cleanPath, 7);
@@ -318,7 +318,7 @@ if ($activePdo === null || Database::isMockMode()) {
 
         INSERT INTO products (title, sku, category, category_id, category_name, mrp, price, retail_price, wholesale_price, reseller_price, customer_price, stock_qty, status, primary_image, created_at)
         VALUES ('Virasat Paithani Silk Saree', 'PAITHANI-001', 'Paithani', 1, 'Paithani', 4999.00, 2499.00, 2499.00, 1850.00, 2100.00, 2499.00, 50, 'in_stock', '/assets/images/paithani-1.jpg', datetime('now'));
-        
+
         INSERT INTO product_variants (product_id, sku, color_name, size_name, stock_qty, price, retail_price, wholesale_price, reseller_price, selling_type)
         VALUES (1, 'PAITHANI-001-RED', 'Royal Red', 'Free Size', 50, 2499.00, 2499.00, 1850.00, 2100.00, 'single_piece');
 

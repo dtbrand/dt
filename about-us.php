@@ -101,7 +101,7 @@ $pageTitle = "About Our Heritage — DT Brand's & Jai Hanuman Tex Surat";
 
     <!-- ════════════ TWO-COLUMN CONTENT GRID ════════════ -->
     <div class="dt-policy-grid">
-        
+
         <!-- MAIN EDITORIAL CONTENT -->
         <div class="dt-policy-content">
 
@@ -176,7 +176,7 @@ $pageTitle = "About Our Heritage — DT Brand's & Jai Hanuman Tex Surat";
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8A681F" stroke-width="2.2"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><line x1="9" y1="22" x2="9" y2="22.01"></line><line x1="15" y1="22" x2="15" y2="22.01"></line></svg>
                     <span>Mill At A Glance</span>
                 </h3>
-                
+
                 <div style="display:flex; flex-direction:column; gap:12px; margin-top:14px; font-size:0.85rem;">
                     <div style="display:flex; justify-content:space-between; border-bottom:1px solid #E2E8F0; padding-bottom:8px;">
                         <span style="color:#64748B;">Headquarters:</span>

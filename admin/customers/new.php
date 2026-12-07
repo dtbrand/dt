@@ -146,7 +146,7 @@ $active_subnav = "new";
     <div class="adm-main">
         <?php include_once __DIR__ . '/../includes/adminheader.php'; ?>
         <main class="adm-content" style="padding: 14px 18px; width: 100%; max-width: 100%; box-sizing: border-box;">
-            
+
             <div class="dt-customers-container" style="max-width: 960px; margin: 0 auto;">
                 <div class="dt-cust-head">
                     <div class="dt-cust-title-group">
@@ -170,7 +170,7 @@ $active_subnav = "new";
                              walk-in buyer was told the account existed and then could not
                              find it. It now posts to /api/customers.php. */ ?>
                     <form id="dtCustNewForm">
-                        
+
                         <!-- ══ SECTION 1: PERSONAL & CONTACT INFORMATION ══ -->
                         <div class="dt-edit-section">
                             <h3 class="dt-edit-section-title">

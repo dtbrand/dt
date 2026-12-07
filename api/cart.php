@@ -16,9 +16,6 @@ require_once __DIR__ . '/../src/CartManager.php';
 require_once __DIR__ . '/../src/WishlistManager.php';
 require_once __DIR__ . '/../src/Auth.php';
 
-use DTBrand\ProductCatalog;
-use DTBrand\PricingCalculator;
-use DTBrand\DiscountEngine;
 use DTBrand\CartManager;
 use DTBrand\WishlistManager;
 use DTBrand\Database;

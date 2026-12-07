@@ -10,7 +10,6 @@ require_once __DIR__ . '/../../src/Database.php';
 require_once __DIR__ . '/../../src/OrderManager.php';
 
 use DTBrand\Database;
-use DTBrand\OrderManager;
 
 // Live Master Order Dataset from Database
 $export_orders = [];
@@ -18,7 +17,7 @@ $db = Database::getConnection();
 if ($db !== null && !Database::isMockMode()) {
     try {
         $dbRows = Database::query("
-            SELECT o.*, 
+            SELECT o.*,
                    CASE WHEN o.customer_name IS NOT NULL AND o.customer_name != '' THEN o.customer_name WHEN c.name IS NOT NULL AND c.name != '' THEN c.name ELSE 'Direct Customer' END as customer_name,
                    COALESCE(c.company_name, 'Direct Wholesale') as firm_name,
                    CASE WHEN o.customer_phone IS NOT NULL AND o.customer_phone != '' THEN o.customer_phone WHEN c.phone IS NOT NULL AND c.phone != '' THEN c.phone ELSE '' END as customer_phone,
@@ -195,7 +194,7 @@ $active_subnav = "export";
     <div class="adm-main">
         <?php include_once __DIR__ . '/../includes/adminheader.php'; ?>
         <main class="adm-content" style="padding: 14px 18px; width: 100%; max-width: 100%; box-sizing: border-box;">
-            
+
             <div class="dt-orders-container">
                 <div class="dt-orders-head">
                     <div class="dt-orders-title-group">
@@ -307,13 +306,13 @@ function getFilteredExportData() {
     const scope = document.getElementById('exportScopeSelect')?.value || 'all';
     const dateFrom = document.getElementById('exportDateFrom')?.value;
     const dateTo = document.getElementById('exportDateTo')?.value;
-    
+
     return (window.REAL_EXPORT_DATA || []).filter(o => {
         const st = (o.status || '').toLowerCase();
         if (scope === 'shipped' && !['shipped', 'delivered'].includes(st)) return false;
         if (scope === 'pending' && !['pending', 'processing'].includes(st)) return false;
         if (scope === 'returns' && !['returned', 'refunded', 'cancelled'].includes(st)) return false;
-        
+
         if (dateFrom && o.date && o.date.slice(0, 10) < dateFrom) return false;
         if (dateTo && o.date && o.date.slice(0, 10) > dateTo) return false;
         return true;
@@ -368,7 +367,7 @@ function downloadCSVSpreadsheet(dataset) {
     let csv = "\uFEFF"; // UTF-8 BOM
     csv += "DT BRAND'S & JAI HANUMAN TEX — MASTER WHOLESALE ORDERS MANIFEST\r\n";
     csv += "Export Date: " + new Date().toLocaleDateString('en-GB') + " • Surat Central Depot\r\n\r\n";
-    
+
     const sanitizeCsvCell = (v) => {
         let s = String(v ?? '');
         if (s.length > 0 && ['=', '+', '-', '@', '\t', '\r'].includes(s[0])) {
@@ -379,7 +378,7 @@ function downloadCSVSpreadsheet(dataset) {
 
     // Headers
     csv += "Order ID,Date & Time,Customer Name,Firm Name,Phone Number,City,State,Shipping Address,SKU,Items Summary,Qty (pcs),Taxable Valuation (INR),CGST 2.5% (INR),SGST 2.5% (INR),Grand Total (INR),Payment Mode,Payment Status,Carrier,Tracking No,Fulfillment Status,Channel\r\n";
-    
+
     data.forEach(o => {
         csv += `${sanitizeCsvCell(o.id)},${sanitizeCsvCell(o.date)},${sanitizeCsvCell(o.customer)},${sanitizeCsvCell(o.firm)},${sanitizeCsvCell(o.phone)},${sanitizeCsvCell(o.city)},${sanitizeCsvCell(o.state)},${sanitizeCsvCell(o.shipping_address)},${sanitizeCsvCell(o.sku)},${sanitizeCsvCell(o.items)},${o.qty},${Number(o.taxable_amount).toFixed(2)},${Number(o.cgst).toFixed(2)},${Number(o.sgst).toFixed(2)},${Number(o.total_amount).toFixed(2)},${sanitizeCsvCell(o.payment_mode)},${sanitizeCsvCell(o.payment_status)},${sanitizeCsvCell(o.carrier)},${sanitizeCsvCell(o.tracking)},${sanitizeCsvCell(o.status)},${sanitizeCsvCell(o.channel)}\r\n`;
     });

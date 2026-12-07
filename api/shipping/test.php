@@ -17,7 +17,6 @@ header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/../../src/Database.php';
 require_once __DIR__ . '/../_guard.php';
 
-use DTBrand\Database;
 
 dt_api_require_admin('test courier webhook routes');
 

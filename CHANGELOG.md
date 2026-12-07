@@ -11,12 +11,14 @@ Project started 2026-08-14; **1,229 commits** as of 2026-09-13.
 ## [Unreleased]
 
 ### Added
+
 - Root documentation suite: `ARCHITECTURE.md`, `API.md`, `DATABASE.md`,
   `DEPLOYMENT.md`, `TESTING.md`, `CODE_OF_CONDUCT.md` and this changelog,
   all verified against the working tree (2026-09-13 audit).
 - `docs/audits/2026-09-13-master-audit.md` — evidence-based master audit.
 
 ### Fixed
+
 - (pending) Known issues logged in the 2026-09-13 master audit:
   `DTBrand\RateLimiter` namespace fatal on the auth API router;
   `api/developer.php` static calls to instance `AuditManager::log()`;
@@ -28,6 +30,7 @@ First recorded release in `.release-please-manifest.json` (installer version `2.
 `.installed` marker). Highlights up to this release, from the commit ledger:
 
 ### Added
+
 - **Admin suite sections 25–40:** customer role hubs, inventory ledger + export
   studio, coupons & discount rules, shipping admin, payment admin with webhook
   replay protection, content/marketing admin, reviews admin, notifications with
@@ -50,6 +53,7 @@ First recorded release in `.release-please-manifest.json` (installer version `2.
   `Database` unified with `config/database.php` fallback.
 
 ### Changed
+
 - Replaced raw browser `alert()` dialogs with luxury toast notifications across
   admin modules, checkout, auth and reseller portals.
 - Admin sidebar navigation overhaul + full admin files audit with CRUD wire-up.

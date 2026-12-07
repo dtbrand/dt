@@ -29,7 +29,7 @@ $active_subnav = "collections";
     <div class="adm-main">
         <?php include_once __DIR__ . '/../../includes/adminheader.php'; ?>
         <main class="adm-content" style="padding: 14px 18px; width: 100%; max-width: 100%; box-sizing: border-box;">
-            
+
             <div class="wp-heading-wrap" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
                 <div>
                     <h1 class="wp-heading-inline" style="font-size:20px; font-weight:800; color:#181512; margin:0;">Collections</h1>

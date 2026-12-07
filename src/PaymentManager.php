@@ -2,7 +2,6 @@
 namespace DTBrand;
 
 use PDO;
-use Exception;
 
 /**
  * PaymentManager — Unified Enterprise Payment Processing & Audit Engine
@@ -585,9 +584,9 @@ class PaymentManager
 
             // 1. Update Order Table
             $stmtOrder = $db->prepare("
-                UPDATE `orders` 
-                SET `payment_status` = 'paid', 
-                    `payment_gateway` = :gateway, 
+                UPDATE `orders`
+                SET `payment_status` = 'paid',
+                    `payment_gateway` = :gateway,
                     `gateway_payment_id` = :pid,
                     `updated_at` = NOW()
                 WHERE `order_number` = :ord
@@ -638,8 +637,8 @@ class PaymentManager
 
                 $selectCols = $hasVarIdCol ? "`product_id`, `quantity`, `variant_id`" : "`product_id`, `quantity`";
                 $stmtItems = $db->prepare("
-                    SELECT {$selectCols} 
-                    FROM `order_items` 
+                    SELECT {$selectCols}
+                    FROM `order_items`
                     WHERE `order_id` = (SELECT `id` FROM `orders` WHERE `order_number` = :ord LIMIT 1)
                 ");
                 $stmtItems->execute([':ord' => $orderNumber]);
@@ -668,7 +667,7 @@ class PaymentManager
 
                     $safeStockExpr = $isSqlite ? "MAX(0, `{$col}` - :qty_dec)" : "GREATEST(0, `{$col}` - :qty_dec)";
                     $stmtDec = $db->prepare("
-                        UPDATE `products` 
+                        UPDATE `products`
                         SET `{$col}` = {$safeStockExpr}
                         WHERE `id` = :pid AND `{$col}` >= :qty_chk
                     ");
@@ -677,7 +676,7 @@ class PaymentManager
                     $stmtDecVar = null;
                     try {
                         $stmtDecVar = $db->prepare("
-                            UPDATE `product_variants` 
+                            UPDATE `product_variants`
                             SET `stock_qty` = {$safeVarStockExpr}
                             WHERE `id` = :vid AND `stock_qty` >= :qty_chk
                         ");
@@ -694,7 +693,7 @@ class PaymentManager
                             try {
                                 $nowSql = $isSqlite ? "datetime('now')" : "NOW()";
                                 $db->prepare("
-                                    INSERT INTO `inventory_ledger` 
+                                    INSERT INTO `inventory_ledger`
                                     (`product_id`, `variant_id`, `sku`, `movement_type`, `previous_qty`, `adjustment_qty`, `new_qty`, `reason`, `reference_id`, `operator`, `created_at`)
                                     SELECT `id`, :vid, `sku`, 'order_deduction', `{$col}` + :qty_prev, :qty_adj, `{$col}`, :reason, :ref, 'System/PaymentManager', {$nowSql}
                                     FROM `products` WHERE `id` = :pid LIMIT 1
@@ -953,7 +952,7 @@ class PaymentManager
             try {
                 if ($db !== null && !Database::isMockMode()) {
                     $db->prepare("
-                        INSERT INTO `payment_webhooks` 
+                        INSERT INTO `payment_webhooks`
                         (`gateway`, `event_id`, `event_type`, `signature_header`, `payload_json`, `status`, `ip_address`, `processed_at`)
                         VALUES (:gw, :eid, :etype, :sig, :payload, 'REPLAY_IGNORED', :ip, NOW())
                     ")->execute([
@@ -982,7 +981,7 @@ class PaymentManager
         try {
             if ($db !== null && !Database::isMockMode()) {
                 $db->prepare("
-                    INSERT INTO `payment_webhooks` 
+                    INSERT INTO `payment_webhooks`
                     (`gateway`, `event_id`, `event_type`, `signature_header`, `payload_json`, `status`, `ip_address`, `processed_at`)
                     VALUES (:gw, :eid, :etype, :sig, :payload, :status, :ip, NOW())
                 ")->execute([
@@ -1029,7 +1028,7 @@ class PaymentManager
 
         try {
             $limit = isset($filters['limit']) ? (int)$filters['limit'] : 100;
-            $orderSql = "SELECT `id`, `order_number`, `total_amount`, `payment_status`, `payment_gateway`, `gateway_payment_id`, `created_at` 
+            $orderSql = "SELECT `id`, `order_number`, `total_amount`, `payment_status`, `payment_gateway`, `gateway_payment_id`, `created_at`
                          FROM `orders` ORDER BY `id` DESC LIMIT {$limit}";
             $orders = $db->query($orderSql)->fetchAll(PDO::FETCH_ASSOC);
 
@@ -1049,8 +1048,8 @@ class PaymentManager
                 // Find corresponding captured transaction
                 $txStmt = $db->prepare("
                     SELECT `id`, `amount`, `status`, `gateway`, `gateway_payment_id`, `utr_reference`, `created_at`
-                    FROM `payment_transactions` 
-                    WHERE `order_number` = :ord 
+                    FROM `payment_transactions`
+                    WHERE `order_number` = :ord
                     ORDER BY `id` DESC LIMIT 1
                 ");
                 $txStmt->execute([':ord' => $orderNum]);

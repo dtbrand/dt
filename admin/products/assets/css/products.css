@@ -5,8 +5,17 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cinzel:wght@600;700;800&display=swap');
 
-*, *::before, *::after {
-    font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+*,
+*::before,
+*::after {
+    font-family:
+        'Inter',
+        'Plus Jakarta Sans',
+        -apple-system,
+        BlinkMacSystemFont,
+        'Segoe UI',
+        Roboto,
+        sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -35,7 +44,7 @@
 
 .dt-prod-title-group p {
     font-size: 0.78rem;
-    color: var(--adm-text-muted, #7A7266);
+    color: var(--adm-text-muted, #7a7266);
     margin: 2px 0 0 0;
 }
 
@@ -60,8 +69,8 @@
     align-items: center;
     gap: 5px;
     padding: 5px 10px;
-    background: #FFFFFF;
-    border: 1.2px solid var(--adm-border-soft, #E5E1D7);
+    background: #ffffff;
+    border: 1.2px solid var(--adm-border-soft, #e5e1d7);
     border-radius: 20px;
     font-size: 0.72rem;
     font-weight: 700;
@@ -69,26 +78,26 @@
     text-decoration: none;
     white-space: nowrap;
     transition: all 0.18s ease;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
 }
 
 .dt-prod-pill:hover {
-    background: #FAF5E8;
-    border-color: var(--adm-gold, #8A681F);
-    color: var(--adm-gold-deep, #5A4210);
+    background: #faf5e8;
+    border-color: var(--adm-gold, #8a681f);
+    color: var(--adm-gold-deep, #5a4210);
     transform: translateY(-1px);
 }
 
 .dt-prod-pill.active {
-    background: var(--adm-gold, #8A681F);
-    border-color: var(--adm-gold, #8A681F);
-    color: #FFFFFF;
+    background: var(--adm-gold, #8a681f);
+    border-color: var(--adm-gold, #8a681f);
+    color: #ffffff;
     box-shadow: 0 2px 6px rgba(138, 104, 31, 0.25);
 }
 
 .dt-prod-pill-badge {
-    background: #FAF5E8;
-    color: var(--adm-gold, #8A681F);
+    background: #faf5e8;
+    color: var(--adm-gold, #8a681f);
     font-size: 0.62rem;
     font-weight: 800;
     padding: 1px 5px;
@@ -97,7 +106,7 @@
 
 .dt-prod-pill.active .dt-prod-pill-badge {
     background: rgba(255, 255, 255, 0.25);
-    color: #FFFFFF;
+    color: #ffffff;
 }
 
 /* ── 3. 9 SUMMARY METRIC CARDS (BALANCED RESPONSIVE GRID — ZERO HORIZONTAL OVERFLOW) ── */
@@ -117,8 +126,8 @@
 }
 
 .dt-summary-card {
-    background: #FFFFFF;
-    border: 1.2px solid var(--adm-border-soft, #E5E1D7);
+    background: #ffffff;
+    border: 1.2px solid var(--adm-border-soft, #e5e1d7);
     border-radius: 10px;
     padding: 10px 12px;
     display: flex;
@@ -133,14 +142,14 @@
 }
 
 .dt-summary-card:hover {
-    border-color: var(--adm-gold, #8A681F);
+    border-color: var(--adm-gold, #8a681f);
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(138, 104, 31, 0.12);
 }
 
 .dt-summary-card.active {
-    background: linear-gradient(135deg, #FAF5E8 0%, #FFFFFF 100%);
-    border-color: var(--adm-gold, #8A681F);
+    background: linear-gradient(135deg, #faf5e8 0%, #ffffff 100%);
+    border-color: var(--adm-gold, #8a681f);
     box-shadow: 0 2px 8px rgba(138, 104, 31, 0.15);
 }
 
@@ -157,7 +166,7 @@
 
 .dt-summary-card.active::before,
 .dt-summary-card:hover::before {
-    background: var(--adm-gold, #8A681F);
+    background: var(--adm-gold, #8a681f);
 }
 
 .dt-sum-top {
@@ -177,14 +186,46 @@
     flex-shrink: 0;
 }
 
-.dt-kpi-icon-box.gold { background: #FAF5E8; color: #8A681F; border: 1px solid rgba(212, 175, 55, 0.3); }
-.dt-kpi-icon-box.green { background: #DCFCE7; color: #15803D; border: 1px solid rgba(34, 197, 94, 0.25); }
-.dt-kpi-icon-box.blue { background: #EFF6FF; color: #1D4ED8; border: 1px solid rgba(59, 130, 246, 0.25); }
-.dt-kpi-icon-box.amber { background: #FEF3C7; color: #B45309; border: 1px solid rgba(245, 158, 11, 0.3); }
-.dt-kpi-icon-box.red { background: #FEE2E2; color: #DC2626; border: 1px solid rgba(239, 68, 68, 0.25); }
-.dt-kpi-icon-box.purple { background: #F3E8FF; color: #7E22CE; border: 1px solid rgba(168, 85, 247, 0.25); }
-.dt-kpi-icon-box.rose { background: #FFE4E6; color: #BE123C; border: 1px solid rgba(244, 63, 94, 0.25); }
-.dt-kpi-icon-box.slate { background: #F1F5F9; color: #475569; border: 1px solid rgba(148, 163, 184, 0.3); }
+.dt-kpi-icon-box.gold {
+    background: #faf5e8;
+    color: #8a681f;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+}
+.dt-kpi-icon-box.green {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid rgba(34, 197, 94, 0.25);
+}
+.dt-kpi-icon-box.blue {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid rgba(59, 130, 246, 0.25);
+}
+.dt-kpi-icon-box.amber {
+    background: #fef3c7;
+    color: #b45309;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+.dt-kpi-icon-box.red {
+    background: #fee2e2;
+    color: #dc2626;
+    border: 1px solid rgba(239, 68, 68, 0.25);
+}
+.dt-kpi-icon-box.purple {
+    background: #f3e8ff;
+    color: #7e22ce;
+    border: 1px solid rgba(168, 85, 247, 0.25);
+}
+.dt-kpi-icon-box.rose {
+    background: #ffe4e6;
+    color: #be123c;
+    border: 1px solid rgba(244, 63, 94, 0.25);
+}
+.dt-kpi-icon-box.slate {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+}
 
 .dt-sum-trend {
     font-size: 0.62rem;
@@ -194,8 +235,14 @@
     white-space: nowrap;
 }
 
-.dt-sum-trend.up { background: #DCFCE7; color: #15803D; }
-.dt-sum-trend.down { background: #FEE2E2; color: #DC2626; }
+.dt-sum-trend.up {
+    background: #dcfce7;
+    color: #15803d;
+}
+.dt-sum-trend.down {
+    background: #fee2e2;
+    color: #dc2626;
+}
 
 .dt-sum-val {
     font-family: var(--adm-font-serif, 'Cinzel', serif);
@@ -211,7 +258,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.03em;
-    color: var(--adm-text-muted, #7A7266);
+    color: var(--adm-text-muted, #7a7266);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -219,10 +266,10 @@
 
 /* ── 4. TABLE CARD & TOOLBAR ── */
 .dt-table-card {
-    background: #FFFFFF;
-    border: 1.2px solid var(--adm-border-soft, #E5E1D7);
+    background: #ffffff;
+    border: 1.2px solid var(--adm-border-soft, #e5e1d7);
     border-radius: 10px;
-    box-shadow: 0 1px 6px rgba(0,0,0,0.03);
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.03);
     padding: 14px;
     margin-bottom: 20px;
     box-sizing: border-box;
@@ -236,7 +283,7 @@
     max-height: 36px !important;
     object-fit: cover !important;
     border-radius: 4px !important;
-    border: 1px solid var(--adm-border-soft, #E5E1D7) !important;
+    border: 1px solid var(--adm-border-soft, #e5e1d7) !important;
     display: block !important;
 }
 
@@ -265,8 +312,8 @@
     width: 100%;
     height: 36px;
     padding: 0 32px 0 12px;
-    background: var(--adm-bg-canvas, #FAF8F4);
-    border: 1.2px solid var(--adm-border-soft, #E5E1D7);
+    background: var(--adm-bg-canvas, #faf8f4);
+    border: 1.2px solid var(--adm-border-soft, #e5e1d7);
     border-radius: 6px;
     font-family: var(--adm-font-sans, 'Plus Jakarta Sans', sans-serif);
     font-size: 0.78rem;
@@ -277,8 +324,8 @@
 
 .dt-search-input:focus {
     outline: none;
-    background: #FFFFFF;
-    border-color: var(--adm-gold, #8A681F);
+    background: #ffffff;
+    border-color: var(--adm-gold, #8a681f);
     box-shadow: 0 0 0 2.5px rgba(138, 104, 31, 0.12);
 }
 
@@ -290,7 +337,7 @@
     background: none;
     border: none;
     font-size: 0.8rem;
-    color: #A39B8E;
+    color: #a39b8e;
     cursor: pointer;
     padding: 3px;
     display: none;
@@ -306,10 +353,10 @@
     top: calc(100% + 4px);
     left: 0;
     right: 0;
-    background: #FFFFFF;
-    border: 1.2px solid var(--adm-border-soft, #E5E1D7);
+    background: #ffffff;
+    border: 1.2px solid var(--adm-border-soft, #e5e1d7);
     border-radius: 6px;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
     z-index: 100;
     display: none;
     padding: 4px 0;
@@ -331,8 +378,8 @@
 }
 
 .dt-suggestion-item:hover {
-    background: #FAF5E8;
-    color: var(--adm-gold-deep, #5A4210);
+    background: #faf5e8;
+    color: var(--adm-gold-deep, #5a4210);
 }
 
 /* ── 6. ADVANCED FILTERS BAR ── */
@@ -343,15 +390,15 @@
     flex-wrap: wrap;
     padding: 8px 0;
     margin-bottom: 10px;
-    border-top: 1px dashed var(--adm-border-soft, #E5E1D7);
-    border-bottom: 1px dashed var(--adm-border-soft, #E5E1D7);
+    border-top: 1px dashed var(--adm-border-soft, #e5e1d7);
+    border-bottom: 1px dashed var(--adm-border-soft, #e5e1d7);
 }
 
 .dt-filter-pill-select {
     height: 32px;
     padding: 0 8px;
-    background: var(--adm-bg-canvas, #FAF8F4);
-    border: 1px solid var(--adm-border-soft, #E5E1D7);
+    background: var(--adm-bg-canvas, #faf8f4);
+    border: 1px solid var(--adm-border-soft, #e5e1d7);
     border-radius: 5px;
     font-size: 0.74rem;
     font-weight: 600;
@@ -363,8 +410,8 @@
 
 .dt-filter-pill-select:focus,
 .dt-filter-pill-select:hover {
-    border-color: var(--adm-gold, #8A681F);
-    background: #FFFFFF;
+    border-color: var(--adm-gold, #8a681f);
+    background: #ffffff;
 }
 
 /* ── 7. DATA TABLE ERGONOMICS (STICKY ACTIONS COLUMN) ── */
@@ -373,7 +420,7 @@
     margin-bottom: 12px;
     scrollbar-width: thin;
     max-width: 100%;
-    border: 1px solid var(--adm-border-soft, #E5E1D7);
+    border: 1px solid var(--adm-border-soft, #e5e1d7);
     border-radius: 8px;
 }
 
@@ -386,25 +433,25 @@
 }
 
 .dt-data-table th {
-    background: var(--adm-bg-canvas, #FAF8F4);
-    color: var(--adm-text-muted, #7A7266);
+    background: var(--adm-bg-canvas, #faf8f4);
+    color: var(--adm-text-muted, #7a7266);
     font-size: 0.66rem;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     padding: 8px 10px;
-    border-bottom: 1.5px solid var(--adm-border-soft, #E5E1D7);
+    border-bottom: 1.5px solid var(--adm-border-soft, #e5e1d7);
 }
 
 .dt-data-table td {
     padding: 8px 10px;
-    border-bottom: 1px solid var(--adm-border-soft, #E5E1D7);
+    border-bottom: 1px solid var(--adm-border-soft, #e5e1d7);
     color: var(--adm-text-main, #181512);
     vertical-align: middle;
 }
 
 .dt-data-table tr:hover td {
-    background: #FAF8F4;
+    background: #faf8f4;
 }
 
 .dt-prod-img {
@@ -412,7 +459,7 @@
     height: 40px;
     border-radius: 5px;
     object-fit: cover;
-    border: 1px solid var(--adm-border-soft, #E5E1D7);
+    border: 1px solid var(--adm-border-soft, #e5e1d7);
 }
 
 .dt-prod-info-name {
@@ -426,12 +473,12 @@
 }
 
 .dt-prod-info-name:hover {
-    color: var(--adm-gold, #8A681F);
+    color: var(--adm-gold, #8a681f);
 }
 
 .dt-prod-info-sku {
     font-size: 0.68rem;
-    color: var(--adm-text-muted, #7A7266);
+    color: var(--adm-text-muted, #7a7266);
     display: block;
     margin-top: 1px;
 }
@@ -441,17 +488,17 @@
 .dt-data-table td:last-child {
     position: sticky;
     right: 0;
-    background: #FFFFFF;
-    box-shadow: -3px 0 6px rgba(0,0,0,0.03);
+    background: #ffffff;
+    box-shadow: -3px 0 6px rgba(0, 0, 0, 0.03);
     z-index: 10;
 }
 
 .dt-data-table th:last-child {
-    background: var(--adm-bg-canvas, #FAF8F4);
+    background: var(--adm-bg-canvas, #faf8f4);
 }
 
 .dt-data-table tr:hover td:last-child {
-    background: #FAF8F4;
+    background: #faf8f4;
 }
 
 /* ── 8. BULK ACTIONS STRIP ── */
@@ -461,13 +508,18 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 8px;
-    background: radial-gradient(ellipse at 20% 50%, rgba(212, 175, 55, 0.40) 0%, transparent 65%), linear-gradient(135deg, rgba(38, 28, 14, 0.98) 0%, rgba(58, 44, 18, 0.95) 50%, rgba(24, 18, 10, 0.98) 100%);
-    border: 1.5px solid #D4AF37;
+    background:
+        radial-gradient(ellipse at 20% 50%, rgba(212, 175, 55, 0.4) 0%, transparent 65%),
+        linear-gradient(135deg, rgba(38, 28, 14, 0.98) 0%, rgba(58, 44, 18, 0.95) 50%, rgba(24, 18, 10, 0.98) 100%);
+    border: 1.5px solid #d4af37;
     border-radius: 8px;
-    color: #FFFFFF;
+    color: #ffffff;
     padding: 8px 14px;
     margin-bottom: 10px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.3), 0 0 15px rgba(212,175,55,0.25);
+    box-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        0 0 15px rgba(212, 175, 55, 0.25);
     animation: admSubmenuSlide 0.2s ease;
 }
 
@@ -485,7 +537,7 @@
 .dt-bulk-btn {
     background: rgba(255, 255, 255, 0.12);
     border: 1px solid rgba(255, 255, 255, 0.2);
-    color: #FFFFFF;
+    color: #ffffff;
     padding: 3px 8px;
     border-radius: 4px;
     font-size: 0.7rem;
@@ -498,13 +550,13 @@
 }
 
 .dt-bulk-btn:hover {
-    background: var(--adm-gold, #8A681F);
-    border-color: var(--adm-gold, #8A681F);
+    background: var(--adm-gold, #8a681f);
+    border-color: var(--adm-gold, #8a681f);
 }
 
 .dt-bulk-btn.danger:hover {
-    background: #DC2626;
-    border-color: #DC2626;
+    background: #dc2626;
+    border-color: #dc2626;
 }
 
 /* ── 9. PAGINATION ── */
@@ -519,7 +571,7 @@
 
 .dt-page-info {
     font-size: 0.74rem;
-    color: var(--adm-text-muted, #7A7266);
+    color: var(--adm-text-muted, #7a7266);
 }
 
 .dt-page-nav {
@@ -532,8 +584,8 @@
     min-width: 26px;
     height: 26px;
     padding: 0 5px;
-    background: #FFFFFF;
-    border: 1px solid var(--adm-border-soft, #E5E1D7);
+    background: #ffffff;
+    border: 1px solid var(--adm-border-soft, #e5e1d7);
     border-radius: 4px;
     font-size: 0.74rem;
     font-weight: 700;
@@ -543,15 +595,15 @@
 }
 
 .dt-page-btn:hover:not(:disabled) {
-    background: #FAF5E8;
-    border-color: var(--adm-gold, #8A681F);
-    color: var(--adm-gold-deep, #5A4210);
+    background: #faf5e8;
+    border-color: var(--adm-gold, #8a681f);
+    color: var(--adm-gold-deep, #5a4210);
 }
 
 .dt-page-btn.active {
-    background: var(--adm-gold, #8A681F);
-    border-color: var(--adm-gold, #8A681F);
-    color: #FFFFFF;
+    background: var(--adm-gold, #8a681f);
+    border-color: var(--adm-gold, #8a681f);
+    color: #ffffff;
 }
 
 .dt-page-btn:disabled {

@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * admin/components/index.php — Admin UI Component Library & Interactive Showcase
  * DT Brand's & Jai Hanuman Tex — Section 39
- * 
+ *
  * Demonstrates all 24 canonical components with zero duplicates,
  * 100% Real Vector SVG icons, Indian Rupee (₹) vector standard,
  * TailAdmin typography, and luxury gold gradient styling.
@@ -125,15 +125,15 @@ $sampleApiResponse = [
     <meta name="csrf-token" content="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
     <title><?= htmlspecialchars($page_title) ?></title>
     <meta name="description" content="DT Brand's & Jai Hanuman Tex — Master 24-Component Admin UI Library & Interactive Showcase.">
-    
+
     <!-- Typography: TailAdmin Benchmark (Inter & Plus Jakarta Sans) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
+
     <link rel="stylesheet" href="/admin/assets/css/admin.css?v=<?= time() ?>">
     <link rel="stylesheet" href="/admin/assets/css/components.css?v=<?= time() ?>">
-    
+
     <style>
         .cmp-showcase-wrap {
             padding: 24px;
@@ -357,7 +357,7 @@ $sampleApiResponse = [
                 <!-- GROUP 1: TABLES, SEARCH, FILTERS & BULK BAR -->
                 <!-- ========================================== -->
                 <div id="tab-sec-tables" class="dt-tab-pane" data-tab-content="sec-tables">
-                    
+
                     <div class="cmp-section-title">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2"><path d="M3 3h18v18H3zM3 9h18M9 21V9"></path></svg>
                         <span>Group 1: Data Tables, Search, Filter Bars &amp; Bulk Actions</span>

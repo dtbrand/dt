@@ -42,7 +42,7 @@ $active_filter = "active";
     <div class="adm-main">
         <?php include_once __DIR__ . '/../includes/adminheader.php'; ?>
         <main class="adm-content" style="padding: 14px 18px; width: 100%; max-width: 100%; box-sizing: border-box;">
-            
+
             <div class="dt-customers-container">
                 <div class="dt-cust-head">
                     <div class="dt-cust-title-group">

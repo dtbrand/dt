@@ -9,7 +9,6 @@ require_once __DIR__ . '/../../src/ProductCatalog.php';
 require_once __DIR__ . '/../../src/Database.php';
 
 use DTBrand\ProductCatalog;
-use DTBrand\Database;
 
 $allProds = ProductCatalog::getAll(true);
 $totalSkus = count($allProds);
@@ -89,7 +88,7 @@ $active_subnav = "overview";
                         <span class="adm-kpi-delta up"><?= number_format($totalStockUnits) ?> Total Depot Units</span>
                     </div>
                 </div>
-                
+
                 <div class="adm-kpi-card">
                     <div class="adm-kpi-top">
                         <span class="adm-kpi-label">Total Inventory Value</span>
@@ -102,7 +101,7 @@ $active_subnav = "overview";
                         <span class="adm-kpi-delta up">At Wholesale Base Price</span>
                     </div>
                 </div>
-                
+
                 <div class="adm-kpi-card">
                     <div class="adm-kpi-top">
                         <span class="adm-kpi-label">Low Stock SKUs</span>
@@ -115,7 +114,7 @@ $active_subnav = "overview";
                         <span class="adm-kpi-delta down">Below 15 pcs threshold</span>
                     </div>
                 </div>
-                
+
                 <div class="adm-kpi-card">
                     <div class="adm-kpi-top">
                         <span class="adm-kpi-label">Out of Stock</span>
@@ -207,7 +206,7 @@ function quickAdjustStock(prodId, delta, sku) {
     const valEl = document.getElementById('stock-val-' + prodId);
     let currentQty = parseInt(valEl ? valEl.textContent.replace(/[^0-9]/g, '') : '0') || 0;
     let newQty = Math.max(0, currentQty + delta);
-    
+
     if (valEl) {
         valEl.textContent = newQty + ' units';
         valEl.style.color = newQty <= 15 ? '#DC2626' : '#15803D';

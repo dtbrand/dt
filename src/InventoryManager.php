@@ -52,7 +52,7 @@ class InventoryManager
             $whereSql = implode(' AND ', $where);
 
             $stmt = $db->prepare("
-                SELECT l.*, 
+                SELECT l.*,
                        COALESCE(p.title, 'Deleted Product') as product_title,
                        COALESCE(p.category, 'Ethnic Sarees') as category,
                        COALESCE(p.wholesale_price, 0) as wholesale_price

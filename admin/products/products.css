@@ -6,25 +6,25 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cinzel:wght@600;700;800&display=swap');
 
 :root {
-    --dt-gold: #8A681F;
-    --dt-gold-radiant: #D4AF37;
-    --dt-gold-pale: #FAF5E8;
-    --dt-gold-deep: #5A4210;
+    --dt-gold: #8a681f;
+    --dt-gold-radiant: #d4af37;
+    --dt-gold-pale: #faf5e8;
+    --dt-gold-deep: #5a4210;
     --dt-obsidian: #181512;
-    --dt-obsidian-card: #221C16;
+    --dt-obsidian-card: #221c16;
     --dt-text-main: #111827;
-    --dt-text-body: #1F2937;
-    --dt-text-muted: #64748B;
-    --dt-border-soft: #E2E8F0;
-    --dt-border-gold: #D4AF37;
-    --dt-emerald: #15803D;
-    --dt-emerald-pale: #DCFCE7;
-    --dt-amber: #B45309;
-    --dt-amber-pale: #FEF3C7;
-    --dt-crimson: #DC2626;
-    --dt-crimson-pale: #FEF2F2;
-    --dt-blue: #1D4ED8;
-    --dt-blue-pale: #EFF6FF;
+    --dt-text-body: #1f2937;
+    --dt-text-muted: #64748b;
+    --dt-border-soft: #e2e8f0;
+    --dt-border-gold: #d4af37;
+    --dt-emerald: #15803d;
+    --dt-emerald-pale: #dcfce7;
+    --dt-amber: #b45309;
+    --dt-amber-pale: #fef3c7;
+    --dt-crimson: #dc2626;
+    --dt-crimson-pale: #fef2f2;
+    --dt-blue: #1d4ed8;
+    --dt-blue-pale: #eff6ff;
     --dt-radius-sm: 6px;
     --dt-radius-md: 8px;
     --dt-radius-lg: 12px;
@@ -35,7 +35,14 @@
 .dt-products-container *,
 .dt-modal-backdrop,
 .dt-modal-backdrop * {
-    font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family:
+        'Inter',
+        'Plus Jakarta Sans',
+        -apple-system,
+        BlinkMacSystemFont,
+        'Segoe UI',
+        Roboto,
+        sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -45,31 +52,54 @@
 
 /* ── 360° Running Focus Line Animation ── */
 @property --dt-border-angle {
-    syntax: "<angle>";
+    syntax: '<angle>';
     inherits: false;
     initial-value: 0deg;
 }
 
 @keyframes dtBorderRotate {
-    to { --dt-border-angle: 360deg; }
+    to {
+        --dt-border-angle: 360deg;
+    }
 }
 
 @keyframes dtGoldPlatinumGlow {
-    0% { box-shadow: 0 0 8px rgba(212, 175, 55, 0.4), 0 0 16px rgba(226, 232, 240, 0.3); }
-    100% { box-shadow: 0 0 16px rgba(212, 175, 55, 0.7), 0 0 24px rgba(255, 255, 255, 0.55); }
+    0% {
+        box-shadow:
+            0 0 8px rgba(212, 175, 55, 0.4),
+            0 0 16px rgba(226, 232, 240, 0.3);
+    }
+    100% {
+        box-shadow:
+            0 0 16px rgba(212, 175, 55, 0.7),
+            0 0 24px rgba(255, 255, 255, 0.55);
+    }
 }
 
 .dt-input-field:focus,
 .wp-select:focus,
-input[type="text"]:focus,
-input[type="number"]:focus,
+input[type='text']:focus,
+input[type='number']:focus,
 select:focus,
 textarea:focus {
     outline: none !important;
     border: 2px solid transparent !important;
-    background: linear-gradient(#FFFFFF, #FFFFFF) padding-box,
-                conic-gradient(from var(--dt-border-angle), #D4AF37 0deg, #FFFFFF 60deg, #E2E8F0 120deg, #D4AF37 180deg, #FFFFFF 240deg, #B8860B 300deg, #D4AF37 360deg) border-box !important;
-    animation: dtBorderRotate 2s linear infinite, dtGoldPlatinumGlow 1.5s ease-in-out infinite alternate !important;
+    background:
+        linear-gradient(#ffffff, #ffffff) padding-box,
+        conic-gradient(
+                from var(--dt-border-angle),
+                #d4af37 0deg,
+                #ffffff 60deg,
+                #e2e8f0 120deg,
+                #d4af37 180deg,
+                #ffffff 240deg,
+                #b8860b 300deg,
+                #d4af37 360deg
+            )
+            border-box !important;
+    animation:
+        dtBorderRotate 2s linear infinite,
+        dtGoldPlatinumGlow 1.5s ease-in-out infinite alternate !important;
     color: #111827 !important;
 }
 
@@ -77,13 +107,15 @@ textarea:focus {
 .dt-btn-gold,
 .adm-btn-gold,
 .wp-button.primary.dt-btn-gold {
-    background: linear-gradient(135deg, #B8860B 0%, #D4AF37 50%, #E6CA65 100%) !important;
-    border: 1px solid #8A681F !important;
+    background: linear-gradient(135deg, #b8860b 0%, #d4af37 50%, #e6ca65 100%) !important;
+    border: 1px solid #8a681f !important;
     color: #111827 !important;
     font-weight: 800 !important;
     letter-spacing: -0.011em !important;
     border-radius: var(--dt-radius-sm);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 2px 8px rgba(184,134,11,0.35);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        0 2px 8px rgba(184, 134, 11, 0.35);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -94,16 +126,18 @@ textarea:focus {
 }
 .dt-btn-gold:hover,
 .adm-btn-gold:hover {
-    background: linear-gradient(135deg, #C59312 0%, #DFC04E 50%, #F0D77B 100%) !important;
+    background: linear-gradient(135deg, #c59312 0%, #dfc04e 50%, #f0d77b 100%) !important;
     transform: translateY(-1px);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 4px 14px rgba(184,134,11,0.48);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        0 4px 14px rgba(184, 134, 11, 0.48);
 }
 
 .dt-btn-dark,
 .adm-btn-dark {
-    background: linear-gradient(135deg, #181512 0%, #2A241E 100%) !important;
-    border: 1.2px solid #8A681F !important;
-    color: #FAF5E8 !important;
+    background: linear-gradient(135deg, #181512 0%, #2a241e 100%) !important;
+    border: 1.2px solid #8a681f !important;
+    color: #faf5e8 !important;
     font-weight: 700 !important;
     border-radius: var(--dt-radius-sm);
     display: inline-flex;
@@ -116,17 +150,17 @@ textarea:focus {
 }
 .dt-btn-dark:hover,
 .adm-btn-dark:hover {
-    border-color: #D4AF37 !important;
+    border-color: #d4af37 !important;
     transform: translateY(-1px);
-    box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
 }
 
 .dt-btn-emerald,
 .adm-btn-emerald,
 .dt-btn-action-sm.emerald {
-    background: linear-gradient(135deg, #15803D 0%, #16A34A 100%) !important;
+    background: linear-gradient(135deg, #15803d 0%, #16a34a 100%) !important;
     border: 1px solid #166534 !important;
-    color: #FFFFFF !important;
+    color: #ffffff !important;
     font-weight: 700 !important;
     border-radius: var(--dt-radius-sm);
     display: inline-flex;
@@ -139,16 +173,16 @@ textarea:focus {
 }
 .dt-btn-emerald:hover,
 .adm-btn-emerald:hover {
-    background: linear-gradient(135deg, #166534 0%, #15803D 100%) !important;
+    background: linear-gradient(135deg, #166534 0%, #15803d 100%) !important;
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(21,128,61,0.35);
+    box-shadow: 0 4px 12px rgba(21, 128, 61, 0.35);
 }
 
 .dt-btn-pale,
 .adm-btn-pale,
 .dt-btn-action-sm.pale-gold {
-    background: #FAF5E8 !important;
-    border: 1px solid #D4AF37 !important;
+    background: #faf5e8 !important;
+    border: 1px solid #d4af37 !important;
     color: #705114 !important;
     font-weight: 700 !important;
     border-radius: var(--dt-radius-sm);
@@ -163,17 +197,17 @@ textarea:focus {
 .dt-btn-pale:hover,
 .adm-btn-pale:hover,
 .dt-btn-action-sm.pale-gold:hover {
-    background: #F5ECCE !important;
-    color: #5A4210 !important;
-    border-color: #8A681F !important;
+    background: #f5ecce !important;
+    color: #5a4210 !important;
+    border-color: #8a681f !important;
     transform: translateY(-1px);
 }
 
 .dt-btn-crimson,
 .dt-btn-action-sm.crimson {
-    background: #FEF2F2 !important;
-    border: 1px solid #F87171 !important;
-    color: #DC2626 !important;
+    background: #fef2f2 !important;
+    border: 1px solid #f87171 !important;
+    color: #dc2626 !important;
     font-weight: 700 !important;
     border-radius: var(--dt-radius-sm);
     display: inline-flex;
@@ -184,8 +218,8 @@ textarea:focus {
     transition: all 0.2s ease;
 }
 .dt-btn-crimson:hover {
-    background: #FEE2E2 !important;
-    border-color: #DC2626 !important;
+    background: #fee2e2 !important;
+    border-color: #dc2626 !important;
     transform: translateY(-1px);
 }
 
@@ -197,19 +231,19 @@ textarea:focus {
     margin-bottom: 14px;
 }
 .dt-kpi-card {
-    background: #FFFFFF;
-    border: 1px solid rgba(212,175,55,0.45);
+    background: #ffffff;
+    border: 1px solid rgba(212, 175, 55, 0.45);
     border-radius: var(--dt-radius-md);
     padding: 10px 14px;
     display: flex;
     align-items: center;
     gap: 12px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
     transition: all 0.2s ease;
 }
 .dt-kpi-card:hover {
     border-color: var(--dt-gold-radiant);
-    box-shadow: 0 4px 14px rgba(212,175,55,0.18);
+    box-shadow: 0 4px 14px rgba(212, 175, 55, 0.18);
     transform: translateY(-1.5px);
 }
 
@@ -225,8 +259,8 @@ textarea:focus {
 
 /* ── High-Contrast Status Badges ── */
 .dt-badge-instock {
-    background: #DCFCE7;
-    color: #15803D;
+    background: #dcfce7;
+    color: #15803d;
     font-size: 11px;
     font-weight: 700;
     padding: 3px 8px;
@@ -236,8 +270,8 @@ textarea:focus {
     gap: 4px;
 }
 .dt-badge-lowstock {
-    background: #FEF3C7;
-    color: #B45309;
+    background: #fef3c7;
+    color: #b45309;
     font-size: 11px;
     font-weight: 700;
     padding: 3px 8px;
@@ -247,8 +281,8 @@ textarea:focus {
     gap: 4px;
 }
 .dt-badge-outofstock {
-    background: #FEF2F2;
-    color: #DC2626;
+    background: #fef2f2;
+    color: #dc2626;
     font-size: 11px;
     font-weight: 700;
     padding: 3px 8px;
@@ -258,7 +292,7 @@ textarea:focus {
     gap: 4px;
 }
 .dt-badge-draft {
-    background: #F1F5F9;
+    background: #f1f5f9;
     color: #475569;
     font-size: 11px;
     font-weight: 700;
@@ -269,9 +303,9 @@ textarea:focus {
     gap: 4px;
 }
 .dt-badge-fullset {
-    background: #FAF5E8;
-    border: 1px solid #D4AF37;
-    color: #8A681F;
+    background: #faf5e8;
+    border: 1px solid #d4af37;
+    color: #8a681f;
     font-size: 10px;
     font-weight: 800;
     padding: 2px 7px;
@@ -279,9 +313,9 @@ textarea:focus {
     text-transform: uppercase;
 }
 .dt-badge-single {
-    background: #EFF6FF;
-    border: 1px solid #BFDBFE;
-    color: #1D4ED8;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1d4ed8;
     font-size: 10px;
     font-weight: 700;
     padding: 2px 7px;
@@ -297,18 +331,18 @@ textarea:focus {
     margin-top: 14px;
 }
 .dt-ws-card {
-    background: #FFFFFF;
-    border: 1px solid #E2DFD7;
+    background: #ffffff;
+    border: 1px solid #e2dfd7;
     border-radius: var(--dt-radius-md);
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
     transition: all 0.22s ease;
 }
 .dt-ws-card:hover {
-    border-color: #D4AF37;
-    box-shadow: 0 6px 18px rgba(184,134,11,0.14);
+    border-color: #d4af37;
+    box-shadow: 0 6px 18px rgba(184, 134, 11, 0.14);
     transform: translateY(-2px);
 }
 .dt-ws-card-img {
@@ -316,7 +350,7 @@ textarea:focus {
     height: 220px;
     object-fit: cover;
     display: block;
-    background: #F8FAFC;
+    background: #f8fafc;
     transition: transform 0.3s ease;
 }
 .dt-ws-card:hover .dt-ws-card-img {
@@ -327,30 +361,30 @@ textarea:focus {
 .dt-products-table {
     width: 100%;
     border-collapse: collapse;
-    background: #FFFFFF;
+    background: #ffffff;
     border-radius: var(--dt-radius-md);
     overflow: hidden;
 }
 .dt-products-table th {
-    background: #F8FAFC;
+    background: #f8fafc;
     color: #475569;
     font-size: 11px;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.4px;
     padding: 10px 12px;
-    border-bottom: 1.5px solid #E2E8F0;
+    border-bottom: 1.5px solid #e2e8f0;
     text-align: left;
 }
 .dt-products-table td {
     padding: 10px 12px;
-    border-bottom: 1px solid #F1F5F9;
-    color: #1F2937;
+    border-bottom: 1px solid #f1f5f9;
+    color: #1f2937;
     font-size: 12.5px;
     vertical-align: middle;
 }
 .dt-products-table tr:hover td {
-    background: #FAF8F5;
+    background: #faf8f5;
 }
 
 /* ── Custom Styled Confirmation Modal (Zero Native confirm()) ── */
@@ -369,28 +403,35 @@ textarea:focus {
     padding: 16px;
 }
 .dt-modal-dialog {
-    background: #FFFFFF;
+    background: #ffffff;
     border-radius: var(--dt-radius-lg);
     width: 100%;
     max-width: 520px;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-    border: 1.5px solid #D4AF37;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    border: 1.5px solid #d4af37;
     overflow: hidden;
     animation: dtModalIn 0.22s ease-out;
 }
 @keyframes dtModalIn {
-    from { opacity: 0; transform: scale(0.96) translateY(-8px); }
-    to { opacity: 1; transform: scale(1) translateY(0); }
+    from {
+        opacity: 0;
+        transform: scale(0.96) translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
 }
 .dt-modal-header {
-    background: radial-gradient(ellipse at 20% 50%, rgba(212, 175, 55, 0.35) 0%, transparent 60%),
-                linear-gradient(135deg, #261C0E 0%, #3A2C12 40%, #2A2010 75%, #18120A 100%);
-    color: #FFFFFF;
+    background:
+        radial-gradient(ellipse at 20% 50%, rgba(212, 175, 55, 0.35) 0%, transparent 60%),
+        linear-gradient(135deg, #261c0e 0%, #3a2c12 40%, #2a2010 75%, #18120a 100%);
+    color: #ffffff;
     padding: 14px 18px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 2px solid #D4AF37;
+    border-bottom: 2px solid #d4af37;
 }
 .dt-modal-title {
     font-size: 14.5px;
@@ -398,12 +439,12 @@ textarea:focus {
     display: flex;
     align-items: center;
     gap: 8px;
-    color: #FFFFFF;
+    color: #ffffff;
 }
 .dt-modal-close {
     background: none;
     border: none;
-    color: #FFFFFF;
+    color: #ffffff;
     font-size: 20px;
     cursor: pointer;
     opacity: 0.85;
@@ -420,17 +461,17 @@ textarea:focus {
 .dt-modal-body {
     padding: 18px;
     font-size: 13px;
-    color: #1F2937;
+    color: #1f2937;
     line-height: 1.5;
 }
 .dt-modal-footer {
-    background: #F8FAFC;
+    background: #f8fafc;
     padding: 12px 18px;
     display: flex;
     justify-content: flex-end;
     align-items: center;
     gap: 8px;
-    border-top: 1px solid #E2E8F0;
+    border-top: 1px solid #e2e8f0;
 }
 
 /* ── Responsive Rules ── */

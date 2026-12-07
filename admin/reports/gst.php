@@ -22,7 +22,7 @@ $hsnRows = [];
 if ($liveDb) {
     try {
         $orders = Database::query("
-            SELECT o.*, 
+            SELECT o.*,
                    COALESCE(c.state, 'Gujarat') as customer_state,
                    COALESCE(c.city, 'Surat') as customer_city
             FROM orders o
@@ -59,7 +59,7 @@ if ($liveDb) {
         }
 
         $itemRows = Database::query("
-            SELECT 
+            SELECT
                 CASE WHEN p.hsn_code IS NOT NULL AND p.hsn_code != '' THEN p.hsn_code ELSE '5007' END as hsn,
                 COALESCE(p.category, 'Silk Sarees') as category,
                 COALESCE(c.state, 'Gujarat') as customer_state,

@@ -10,7 +10,6 @@ require_once __DIR__ . '/../src/Database.php';
 require_once __DIR__ . '/../src/OrderManager.php';
 
 use DTBrand\OrderManager;
-use DTBrand\Database;
 
 $orders = OrderManager::getAll();
 ?>
@@ -64,7 +63,7 @@ $orders = OrderManager::getAll();
     </header>
 
     <main class="dt-adm-container">
-        
+
         <div class="dt-adm-table-card">
             <h3 style="font-size:1.05rem; font-weight:800; color:#0F172A; margin-bottom:16px;">Customer & Wholesale Orders</h3>
             <div style="overflow-x:auto;">

@@ -12,7 +12,6 @@ require_once __DIR__ . '/../src/Database.php';
 require_once __DIR__ . '/../src/ReviewManager.php';
 require_once __DIR__ . '/_guard.php';
 
-use DTBrand\Database;
 use DTBrand\ReviewManager;
 
 try {

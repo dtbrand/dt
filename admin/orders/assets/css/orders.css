@@ -6,26 +6,35 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cinzel:wght@600;700;800&display=swap');
 
 :root {
-    --dt-gold: #8A681F;
-    --dt-gold-radiant: #D4AF37;
-    --dt-gold-bronze: #5A4210;
-    --dt-gold-pale: #FAF5E8;
-    --dt-gold-cream: #FDFBF7;
+    --dt-gold: #8a681f;
+    --dt-gold-radiant: #d4af37;
+    --dt-gold-bronze: #5a4210;
+    --dt-gold-pale: #faf5e8;
+    --dt-gold-cream: #fdfbf7;
     --dt-obsidian: #111827;
-    --dt-obsidian-card: #1F2937;
-    --dt-emerald: #15803D;
-    --dt-emerald-bg: #DCFCE7;
-    --dt-amber: #B45309;
-    --dt-amber-bg: #FEF3C7;
-    --dt-crimson: #DC2626;
-    --dt-crimson-bg: #FEF2F2;
-    --dt-blue: #1D4ED8;
-    --dt-blue-bg: #EFF6FF;
-    --dt-border: #E2DFD7;
+    --dt-obsidian-card: #1f2937;
+    --dt-emerald: #15803d;
+    --dt-emerald-bg: #dcfce7;
+    --dt-amber: #b45309;
+    --dt-amber-bg: #fef3c7;
+    --dt-crimson: #dc2626;
+    --dt-crimson-bg: #fef2f2;
+    --dt-blue: #1d4ed8;
+    --dt-blue-bg: #eff6ff;
+    --dt-border: #e2dfd7;
 }
 
-*, *::before, *::after {
-    font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+*,
+*::before,
+*::after {
+    font-family:
+        'Inter',
+        'Plus Jakarta Sans',
+        -apple-system,
+        BlinkMacSystemFont,
+        'Segoe UI',
+        Roboto,
+        sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -49,7 +58,7 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 10px;
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid var(--dt-border);
     border-radius: 8px;
     padding: 10px 14px;
@@ -78,9 +87,9 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: #FAF5E8;
-    color: #8A681F;
-    border: 1px solid #D4AF37;
+    background: #faf5e8;
+    color: #8a681f;
+    border: 1px solid #d4af37;
     padding: 3px 10px;
     border-radius: 20px;
     font-size: 11px;
@@ -95,20 +104,27 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #15803D;
+    background: #15803d;
     display: inline-block;
     box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.2);
     animation: dtPulseDot 2s infinite ease-in-out;
 }
 
 @keyframes dtPulseDot {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.55; transform: scale(0.85); }
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.55;
+        transform: scale(0.85);
+    }
 }
 
 .dt-orders-subtitle {
     font-size: 11.5px;
-    color: #64748B;
+    color: #64748b;
     margin: 0;
     font-weight: 500;
 }
@@ -146,26 +162,30 @@
 
 /* Primary Gold Master Button */
 .dt-btn-gold {
-    background: linear-gradient(135deg, #B8860B 0%, #D4AF37 50%, #E6CA65 100%) !important;
+    background: linear-gradient(135deg, #b8860b 0%, #d4af37 50%, #e6ca65 100%) !important;
     color: #111827 !important;
-    border: 1px solid #8A681F !important;
+    border: 1px solid #8a681f !important;
     font-weight: 800 !important;
     letter-spacing: -0.011em !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 2px 8px rgba(184, 134, 11, 0.35) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        0 2px 8px rgba(184, 134, 11, 0.35) !important;
 }
 
 .dt-btn-gold:hover {
-    background: linear-gradient(135deg, #C59312 0%, #DFC04E 50%, #F0D77B 100%) !important;
+    background: linear-gradient(135deg, #c59312 0%, #dfc04e 50%, #f0d77b 100%) !important;
     transform: translateY(-1px) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 4px 14px rgba(184, 134, 11, 0.48) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        0 4px 14px rgba(184, 134, 11, 0.48) !important;
     color: #111827 !important;
 }
 
 /* WhatsApp / Emerald Success Button */
 .dt-btn-emerald {
-    background: linear-gradient(135deg, #15803D 0%, #16A34A 100%);
-    color: #FFFFFF;
-    border: 1px solid #15803D;
+    background: linear-gradient(135deg, #15803d 0%, #16a34a 100%);
+    color: #ffffff;
+    border: 1px solid #15803d;
     font-weight: 700;
     box-shadow: 0 2px 6px rgba(22, 163, 74, 0.2);
 }
@@ -173,63 +193,63 @@
 .dt-btn-emerald:hover {
     transform: translateY(-1px);
     box-shadow: 0 4px 10px rgba(22, 163, 74, 0.35);
-    color: #FFFFFF;
+    color: #ffffff;
 }
 
 /* Pale Gold Secondary Pill */
 .dt-btn-pale {
-    background: #FAF5E8;
-    color: #8A681F;
-    border: 1px solid #D4AF37;
+    background: #faf5e8;
+    color: #8a681f;
+    border: 1px solid #d4af37;
     font-weight: 700;
 }
 
 .dt-btn-pale:hover {
-    background: #F5EDD6;
-    color: #5A4210;
-    border-color: #8A681F;
+    background: #f5edd6;
+    color: #5a4210;
+    border-color: #8a681f;
     transform: translateY(-1px);
 }
 
 /* Dark Obsidian Pill */
 .dt-btn-dark {
-    background: linear-gradient(135deg, #181512 0%, #2A241E 100%);
-    color: #FAF5E8;
-    border: 1px solid #3D342A;
+    background: linear-gradient(135deg, #181512 0%, #2a241e 100%);
+    color: #faf5e8;
+    border: 1px solid #3d342a;
     font-weight: 700;
 }
 
 .dt-btn-dark:hover {
-    background: #2A241E;
-    color: #D4AF37;
-    border-color: #8A681F;
+    background: #2a241e;
+    color: #d4af37;
+    border-color: #8a681f;
     transform: translateY(-1px);
 }
 
 /* Soft Blue Pill */
 .dt-btn-blue {
-    background: #EFF6FF;
-    color: #1D4ED8;
-    border: 1px solid #93C5FD;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #93c5fd;
     font-weight: 700;
 }
 
 .dt-btn-blue:hover {
-    background: #DBEAFE;
-    color: #1E40AF;
+    background: #dbeafe;
+    color: #1e40af;
 }
 
 /* Crimson Danger Pill */
 .dt-btn-danger {
-    background: #FEF2F2;
-    color: #DC2626;
-    border: 1px solid #FECACA;
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
     font-weight: 700;
 }
 
 .dt-btn-danger:hover {
-    background: #FEE2E2;
-    color: #B91C1C;
+    background: #fee2e2;
+    color: #b91c1c;
 }
 
 /* ════ 4-CARD MASTER EXECUTIVE KPI RIBBON (DT BRAND'S STANDARD) ════ */
@@ -255,7 +275,7 @@
 }
 
 .dt-master-kpi-card {
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid var(--dt-border);
     border-radius: 8px;
     padding: 11px 13px;
@@ -277,7 +297,7 @@
 }
 
 .dt-master-kpi-card.active {
-    background: linear-gradient(135deg, #FAF5E8 0%, #FFFFFF 100%);
+    background: linear-gradient(135deg, #faf5e8 0%, #ffffff 100%);
     border: 1.5px solid var(--dt-gold);
     box-shadow: 0 4px 12px rgba(138, 104, 31, 0.12);
 }
@@ -291,7 +311,7 @@
 .dt-kpi-tag {
     font-size: 10px;
     font-weight: 800;
-    color: #64748B;
+    color: #64748b;
     letter-spacing: 0.04em;
     text-transform: uppercase;
 }
@@ -311,27 +331,27 @@
 }
 
 .dt-kpi-icon-pill.gold {
-    background: #FAF5E8;
-    color: #8A681F;
-    border: 1px solid #D4AF37;
+    background: #faf5e8;
+    color: #8a681f;
+    border: 1px solid #d4af37;
 }
 
 .dt-kpi-icon-pill.amber {
-    background: #FEF3C7;
-    color: #B45309;
-    border: 1px solid #FCD34D;
+    background: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fcd34d;
 }
 
 .dt-kpi-icon-pill.blue {
-    background: #EFF6FF;
-    color: #1D4ED8;
-    border: 1px solid #93C5FD;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #93c5fd;
 }
 
 .dt-kpi-icon-pill.emerald {
-    background: #DCFCE7;
-    color: #15803D;
-    border: 1px solid #86EFAC;
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #86efac;
 }
 
 .dt-kpi-number-wrap {
@@ -346,7 +366,7 @@
     font-weight: 800;
     color: var(--dt-obsidian);
     line-height: 1;
-    font-feature-settings: "tnum";
+    font-feature-settings: 'tnum';
     letter-spacing: -0.02em;
 }
 
@@ -359,21 +379,21 @@
 
 .dt-kpi-trend-pill.up,
 .dt-kpi-trend-pill.emerald {
-    background: #DCFCE7;
-    color: #15803D;
-    border: 1px solid #BBF7D0;
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
 }
 
 .dt-kpi-trend-pill.amber {
-    background: #FEF3C7;
-    color: #B45309;
-    border: 1px solid #FDE68A;
+    background: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fde68a;
 }
 
 .dt-kpi-trend-pill.blue {
-    background: #EFF6FF;
-    color: #1D4ED8;
-    border: 1px solid #BFDBFE;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
 }
 
 .dt-kpi-footer {
@@ -381,8 +401,8 @@
     align-items: center;
     justify-content: space-between;
     font-size: 10.5px;
-    color: #64748B;
-    border-top: 1px dashed #E2E8F0;
+    color: #64748b;
+    border-top: 1px dashed #e2e8f0;
     padding-top: 5px;
     margin-top: 2px;
 }
@@ -400,7 +420,7 @@
 /* ════ TIER 2: INTERACTIVE FULFILLMENT STATUS FLOW BAR ════ */
 .dt-status-flow-container {
     width: 100%;
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid var(--dt-border);
     border-radius: 10px;
     padding: 8px 12px;
@@ -432,7 +452,7 @@
 
 .dt-flow-scroll-btn:hover {
     opacity: 1;
-    background: #FAF5E8;
+    background: #faf5e8;
     box-shadow: 0 2px 8px rgba(212, 175, 55, 0.35);
 }
 
@@ -444,46 +464,49 @@
     height: 28px;
     box-sizing: border-box;
     border-radius: 20px;
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
     color: #475569;
     font-size: 11px;
     font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
-    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
     flex-shrink: 0;
     cursor: pointer;
 }
 
 .dt-flow-pill svg {
-    color: #64748B;
+    color: #64748b;
     flex-shrink: 0;
     transition: color 0.15s ease;
 }
 
 .dt-flow-pill:hover {
-    background: #FAF5E8;
-    border-color: #D4AF37;
+    background: #faf5e8;
+    border-color: #d4af37;
     color: #181512;
 }
 
 .dt-flow-pill:hover svg {
-    color: #8A681F;
+    color: #8a681f;
 }
 
 .dt-flow-pill.active {
-    background: linear-gradient(135deg, #181512 0%, #2A241E 100%);
-    border-color: #8A681F;
-    color: #FAF5E8;
+    background: linear-gradient(135deg, #181512 0%, #2a241e 100%);
+    border-color: #8a681f;
+    color: #faf5e8;
 }
 
 .dt-flow-pill.active svg {
-    color: #D4AF37;
+    color: #d4af37;
 }
 
 .dt-flow-count {
-    background: #F1F5F9;
+    background: #f1f5f9;
     color: #475569;
     font-size: 9.5px;
     font-weight: 800;
@@ -493,13 +516,13 @@
 }
 
 .dt-flow-pill.active .dt-flow-count {
-    background: #8A681F;
-    color: #FAF5E8;
+    background: #8a681f;
+    color: #faf5e8;
 }
 
 .dt-flow-pill:hover .dt-flow-count {
-    background: #FAF5E8;
-    color: #8A681F;
+    background: #faf5e8;
+    color: #8a681f;
 }
 
 /* ════ INDIAN RUPEE ICON HELPER ════ */
@@ -519,7 +542,7 @@
     align-items: center;
     gap: 6px;
     flex-wrap: wrap;
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid var(--dt-border);
     border-radius: 8px;
     padding: 8px 12px;
@@ -536,8 +559,8 @@
     font-weight: 700;
     color: #475569;
     text-decoration: none;
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
     transition: all 0.18s ease;
 }
 
@@ -548,14 +571,14 @@
 }
 
 .dt-orders-subnav-pill.active {
-    background: linear-gradient(135deg, #181512 0%, #2A241E 100%);
+    background: linear-gradient(135deg, #181512 0%, #2a241e 100%);
     color: var(--dt-gold-radiant);
     border-color: var(--dt-gold);
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 
 .dt-orders-subnav-pill small {
-    background: #E2E8F0;
+    background: #e2e8f0;
     color: #475569;
     border-radius: 10px;
     padding: 1px 6px;
@@ -563,6 +586,6 @@
 }
 
 .dt-orders-subnav-pill.active small {
-    background: #3D342A;
+    background: #3d342a;
     color: var(--dt-gold-radiant);
 }

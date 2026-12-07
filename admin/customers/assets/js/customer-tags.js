@@ -30,13 +30,19 @@
     // Both tables on the page mark their rows .dt-tag-row, so one box filters
     // stored tier labels and derived cohorts together.
     window.filterTagsTable = function (query) {
-        var q = String(query == null ? '' : query).toLowerCase().trim();
+        var q = String(query == null ? '' : query)
+            .toLowerCase()
+            .trim();
 
         var input = document.getElementById('dtTagSearchInput');
-        if (input && input.value !== query) { input.value = q ? query : ''; }
+        if (input && input.value !== query) {
+            input.value = q ? query : '';
+        }
 
         var clearBtn = document.getElementById('dtTagSearchClearBtn');
-        if (clearBtn) { clearBtn.style.display = q ? 'flex' : 'none'; }
+        if (clearBtn) {
+            clearBtn.style.display = q ? 'flex' : 'none';
+        }
 
         var rows = document.querySelectorAll('.dt-tag-row');
         var shown = 0;
@@ -60,5 +66,4 @@
             }
         }
     };
-
 })();

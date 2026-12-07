@@ -3,27 +3,27 @@
  * DT Brand's & Jai Hanuman Tex
  */
 
-(function() {
+(function () {
     'use strict';
 
     window.DT_ORDER_FILTERS = {
-        openDrawer: function() {
+        openDrawer: function () {
             const drawer = document.getElementById('orderFilterDrawer');
             if (drawer) drawer.classList.add('open');
         },
 
-        closeDrawer: function() {
+        closeDrawer: function () {
             const drawer = document.getElementById('orderFilterDrawer');
             if (drawer) drawer.classList.remove('open');
         },
 
-        applyFilters: function() {
+        applyFilters: function () {
             this.closeDrawer();
             if (window.DT_ORDER_LIST) window.DT_ORDER_LIST.filterTable();
             if (window.DT_ORDERS) window.DT_ORDERS.showToast('Advanced filters applied');
         },
 
-        resetFilters: function() {
+        resetFilters: function () {
             const form = document.getElementById('orderFilterForm');
             if (form) form.reset();
             this.closeDrawer();
@@ -31,7 +31,7 @@
             if (window.DT_ORDERS) window.DT_ORDERS.showToast('Filters reset to default');
         },
 
-        setDatePreset: function(preset) {
+        setDatePreset: function (preset) {
             const now = new Date();
             let start = new Date();
             let end = new Date();
@@ -53,6 +53,6 @@
             if (endInput) endInput.value = end.toISOString().split('T')[0];
 
             if (window.DT_ORDERS) window.DT_ORDERS.showToast(`Date preset set to: ${preset}`);
-        }
+        },
     };
 })();

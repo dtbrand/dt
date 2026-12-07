@@ -19,7 +19,6 @@ require_once __DIR__ . '/../src/ProductCatalog.php';
 require_once __DIR__ . '/_guard.php';
 
 use DTBrand\Database;
-use DTBrand\ProductCatalog;
 
 try {
     // ── 1. WRITE ACTIONS (POST / PUT / DELETE) ──
@@ -77,10 +76,10 @@ try {
                 $baseSku = $pRow['sku'] ?? 'PROD' . $productId;
 
                 $stmt = $pdo->prepare("
-                    INSERT INTO product_variants 
+                    INSERT INTO product_variants
                     (product_id, color_id, color_name, size_id, size_name, sku, stock_qty, mrp, price, wholesale_price, reseller_price, status)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')
-                    ON DUPLICATE KEY UPDATE 
+                    ON DUPLICATE KEY UPDATE
                     stock_qty = VALUES(stock_qty), price = VALUES(price), mrp = VALUES(mrp)
                 ");
 
@@ -141,9 +140,9 @@ try {
 
             if ($id > 0 && $pdo !== null) {
                 $stmt = $pdo->prepare("
-                    UPDATE product_variants 
-                    SET color_id = ?, color_name = ?, size_id = ?, size_name = ?, sku = ?, 
-                        stock_qty = ?, mrp = ?, price = ?, wholesale_price = ?, reseller_price = ?, 
+                    UPDATE product_variants
+                    SET color_id = ?, color_name = ?, size_id = ?, size_name = ?, sku = ?,
+                        stock_qty = ?, mrp = ?, price = ?, wholesale_price = ?, reseller_price = ?,
                         image = ?, status = ?
                     WHERE id = ? AND product_id = ?
                 ");
@@ -157,7 +156,7 @@ try {
                     $sku = 'VAR-' . $productId . '-' . time();
                 }
                 $stmt = $pdo->prepare("
-                    INSERT INTO product_variants 
+                    INSERT INTO product_variants
                     (product_id, color_id, color_name, size_id, size_name, sku, stock_qty, mrp, price, wholesale_price, reseller_price, image, status)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ");
@@ -196,7 +195,7 @@ try {
             $updated = 0;
             if ($pdo !== null && !empty($updates)) {
                 $stmt = $pdo->prepare("
-                    UPDATE product_variants 
+                    UPDATE product_variants
                     SET price = ?, mrp = ?, stock_qty = ?
                     WHERE id = ?
                 ");

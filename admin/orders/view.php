@@ -9,7 +9,6 @@ require_once __DIR__ . '/../../src/Database.php';
 require_once __DIR__ . '/../../src/OrderManager.php';
 
 use DTBrand\Database;
-use DTBrand\OrderManager;
 
 $order_id = isset($_GET['id']) ? trim($_GET['id']) : '';
 $order = null;
@@ -179,7 +178,7 @@ $active_subnav = "";
     <div class="adm-main">
         <?php include_once __DIR__ . '/../includes/adminheader.php'; ?>
         <main class="adm-content" style="padding: 14px 18px; width: 100%; max-width: 100%; box-sizing: border-box;">
-            
+
             <div class="dt-orders-container">
                 <!-- Page Top Action Bar -->
                 <div class="dt-orders-head">

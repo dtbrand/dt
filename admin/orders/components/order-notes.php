@@ -64,7 +64,7 @@ if ($rawNotes !== '') {
 
     <!-- Card Body -->
     <div class="dt-detail-card-body" style="padding:14px 16px; display:flex; flex-direction:column; gap:12px;">
-        
+
         <!-- Notes Timeline / Thread List -->
         <div class="dt-notes-list" id="adminNotesList" style="display:flex; flex-direction:column; gap:10px;">
             <?php foreach ($existing_notes as $n): ?>
@@ -82,7 +82,7 @@ if ($rawNotes !== '') {
                             </div>
                         </div>
                     </div>
-                    
+
                     <div style="display:flex; align-items:center; gap:6px;">
                         <span style="font-size:9.5px; font-weight:800; text-transform:uppercase; padding:2px 7px; border-radius:4px; letter-spacing:0.3px; background:<?php echo ($n['tag_class'] === 'emerald') ? '#DCFCE7' : '#FAF5E8'; ?>; color:<?php echo ($n['tag_class'] === 'emerald') ? '#15803D' : '#8A681F'; ?>; border:1px solid <?php echo ($n['tag_class'] === 'emerald') ? '#86EFAC' : '#D4AF37'; ?>;">
                             <?php echo htmlspecialchars($n['tag']); ?>
@@ -116,7 +116,7 @@ if ($rawNotes !== '') {
 
         <!-- Next-Level Note Composer Section -->
         <div style="background:#FDFBF7; border:1.5px solid #D4AF37; border-radius:8px; padding:12px 14px; margin-top:4px; box-shadow:0 2px 6px rgba(212,175,55,0.1);">
-            
+
             <!-- Category Chips Selector -->
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
                 <div style="font-size:10.5px; font-weight:800; color:#8A681F; text-transform:uppercase; letter-spacing:0.4px; display:flex; align-items:center; gap:4px;">

@@ -75,7 +75,7 @@ $reportCatalog = [
     <div class="adm-main">
         <?php include_once __DIR__ . '/../includes/adminheader.php'; ?>
         <main class="adm-content">
-            
+
             <div class="adm-page-head">
                 <div class="adm-page-title-group">
                     <h1 class="adm-page-title">
@@ -107,7 +107,7 @@ $reportCatalog = [
             <!-- Export Form Card -->
             <div class="dt-report-table-card" style="padding:24px; margin-bottom:24px;">
                 <h2 style="font-size:1.1rem; font-weight:800; margin-bottom:16px; color:#111827;">Configure Custom Report Export</h2>
-                
+
                 <form method="GET" action="/admin/reports/export.php" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px; align-items:end;">
                     <div>
                         <label style="display:block; font-size:0.75rem; font-weight:700; color:#475569; text-transform:uppercase; margin-bottom:6px;">Select Report Entity</label>

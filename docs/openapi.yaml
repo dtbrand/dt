@@ -2,25 +2,25 @@ openapi: 3.0.3
 info:
   title: "DT Brand's & Jai Hanuman Tex — Enterprise Commerce & CRM API"
   description: "Official REST API specification for DT Brand's wholesale, reseller, retail, multi-gateway payments, and WhatsApp CRM platform."
-  version: "3.5.0"
+  version: '3.5.0'
   contact:
     name: "DT Brand's & Jai Hanuman Tex Engineering Desk"
-    email: "care@yourdomain.com"
-    url: "https://yourdomain.com/contact"
+    email: 'care@yourdomain.com'
+    url: 'https://yourdomain.com/contact'
 servers:
-  - url: "https://yourdomain.com"
-    description: "Hostinger Production Server"
-  - url: "http://localhost"
-    description: "Local Development Server"
+  - url: 'https://yourdomain.com'
+    description: 'Hostinger Production Server'
+  - url: 'http://localhost'
+    description: 'Local Development Server'
 
 paths:
   /health.php:
     get:
-      summary: "System Health & Database Connectivity"
-      description: "Returns uptime, server timestamp, MySQL connectivity status, and service health."
+      summary: 'System Health & Database Connectivity'
+      description: 'Returns uptime, server timestamp, MySQL connectivity status, and service health.'
       responses:
         '200':
-          description: "System is healthy"
+          description: 'System is healthy'
           content:
             application/json:
               schema:
@@ -28,21 +28,21 @@ paths:
                 properties:
                   status:
                     type: string
-                    example: "healthy"
+                    example: 'healthy'
                   timestamp:
                     type: string
-                    example: "2026-09-06T04:00:00Z"
+                    example: '2026-09-06T04:00:00Z'
                   database:
                     type: string
-                    example: "connected"
+                    example: 'connected'
                   version:
                     type: string
-                    example: "3.5.0"
+                    example: '3.5.0'
 
   /api/cart.php:
     post:
-      summary: "Calculate Shopping Cart & Validate Items"
-      description: "Computes subtotal, tiered volume discounts, promo coupons, role-based pricing (Retail, Wholesaler, Reseller), and Indian GST."
+      summary: 'Calculate Shopping Cart & Validate Items'
+      description: 'Computes subtotal, tiered volume discounts, promo coupons, role-based pricing (Retail, Wholesaler, Reseller), and Indian GST.'
       requestBody:
         required: true
         content:
@@ -63,20 +63,20 @@ paths:
                         example: 2
                       color:
                         type: string
-                        example: "Royal Peacock Blue"
+                        example: 'Royal Peacock Blue'
                       size:
                         type: string
-                        example: "Free Size (6.3m)"
+                        example: 'Free Size (6.3m)'
                 coupon:
                   type: string
-                  example: "WELCOME10"
+                  example: 'WELCOME10'
                 user_type:
                   type: string
                   enum: [customer, wholesale, reseller, retailer]
                   default: customer
       responses:
         '200':
-          description: "Cart calculated successfully"
+          description: 'Cart calculated successfully'
           content:
             application/json:
               schema:
@@ -115,8 +115,8 @@ paths:
 
   /api/orders.php:
     get:
-      summary: "Fetch Orders Ledger"
-      description: "Retrieves customer or admin orders with channel filters and status badges."
+      summary: 'Fetch Orders Ledger'
+      description: 'Retrieves customer or admin orders with channel filters and status badges.'
       parameters:
         - name: channel
           in: query
@@ -132,10 +132,10 @@ paths:
             default: all
       responses:
         '200':
-          description: "Orders array returned"
+          description: 'Orders array returned'
     post:
-      summary: "Create New Order"
-      description: "Submits a new order, creates line items, records customer details, and initializes payment session."
+      summary: 'Create New Order'
+      description: 'Submits a new order, creates line items, records customer details, and initializes payment session.'
       requestBody:
         required: true
         content:
@@ -145,13 +145,13 @@ paths:
               properties:
                 customer_name:
                   type: string
-                  example: "Pooja Sharma"
+                  example: 'Pooja Sharma'
                 customer_phone:
                   type: string
-                  example: "9876543210"
+                  example: '9876543210'
                 shipping_address:
                   type: string
-                  example: "102 Ring Road, Surat, Gujarat"
+                  example: '102 Ring Road, Surat, Gujarat'
                 payment_method:
                   type: string
                   enum: [upi, razorpay, cashfree, cod, whatsapp]
@@ -161,12 +161,12 @@ paths:
                     type: object
       responses:
         '200':
-          description: "Order created successfully"
+          description: 'Order created successfully'
 
   /api/products.php:
     get:
-      summary: "Browse Product Catalogue"
-      description: "Search products by name, SKU, fabric, category, and price range with wholesale lot pricing support."
+      summary: 'Browse Product Catalogue'
+      description: 'Search products by name, SKU, fabric, category, and price range with wholesale lot pricing support.'
       parameters:
         - name: search
           in: query
@@ -182,12 +182,12 @@ paths:
             type: string
       responses:
         '200':
-          description: "Products list returned"
+          description: 'Products list returned'
 
   /api/coupons.php:
     post:
-      summary: "Validate Promotional Coupon"
-      description: "Validates promo code against live `coupons` table and computes discount cap."
+      summary: 'Validate Promotional Coupon'
+      description: 'Validates promo code against live `coupons` table and computes discount cap.'
       requestBody:
         required: true
         content:
@@ -197,18 +197,18 @@ paths:
               properties:
                 code:
                   type: string
-                  example: "FESTIVE20"
+                  example: 'FESTIVE20'
                 subtotal:
                   type: number
                   example: 10000.00
       responses:
         '200':
-          description: "Coupon validation result"
+          description: 'Coupon validation result'
 
   /api/customers.php:
     get:
-      summary: "Fetch Customers Roster"
-      description: "Admin authenticated endpoint to list registered customers with type and tier filtering."
+      summary: 'Fetch Customers Roster'
+      description: 'Admin authenticated endpoint to list registered customers with type and tier filtering.'
       parameters:
         - name: type
           in: query
@@ -222,12 +222,12 @@ paths:
             type: string
       responses:
         '200':
-          description: "Customer roster array returned"
+          description: 'Customer roster array returned'
         '403':
-          description: "Forbidden: Admin session required"
+          description: 'Forbidden: Admin session required'
     post:
-      summary: "Create, Update, or Delete Customer"
-      description: "Performs CRM mutations on customer identity, credit limits, and partnership tiers."
+      summary: 'Create, Update, or Delete Customer'
+      description: 'Performs CRM mutations on customer identity, credit limits, and partnership tiers.'
       requestBody:
         required: true
         content:
@@ -247,16 +247,16 @@ paths:
                   enum: [retail, wholesale, reseller]
       responses:
         '200':
-          description: "Operation executed successfully"
+          description: 'Operation executed successfully'
         '400':
-          description: "Validation error"
+          description: 'Validation error'
         '403':
-          description: "Forbidden: Admin session required"
+          description: 'Forbidden: Admin session required'
 
   /api/payments.php:
     get:
-      summary: "Get Payment Gateway Methods"
-      description: "Returns enabled payment channels (Razorpay, Direct UPI, COD, RTGS Bank Transfer, Reseller Wallet)."
+      summary: 'Get Payment Gateway Methods'
+      description: 'Returns enabled payment channels (Razorpay, Direct UPI, COD, RTGS Bank Transfer, Reseller Wallet).'
       parameters:
         - name: channel
           in: query
@@ -266,10 +266,10 @@ paths:
             default: retail
       responses:
         '200':
-          description: "List of payment gateways and credentials returned"
+          description: 'List of payment gateways and credentials returned'
     post:
-      summary: "Create Order or Verify Signature"
-      description: "Generates server-side payment order or validates gateway callback."
+      summary: 'Create Order or Verify Signature'
+      description: 'Generates server-side payment order or validates gateway callback.'
       requestBody:
         required: true
         content:
@@ -286,18 +286,18 @@ paths:
                   type: string
       responses:
         '200':
-          description: "Payment order created or signature verified"
+          description: 'Payment order created or signature verified'
 
   /api/settings.php:
     get:
-      summary: "Retrieve System & Contact Settings"
-      description: "Returns showroom address, telephone numbers, support emails, business hours, and payment configurations."
+      summary: 'Retrieve System & Contact Settings'
+      description: 'Returns showroom address, telephone numbers, support emails, business hours, and payment configurations.'
       responses:
         '200':
-          description: "Settings object returned"
+          description: 'Settings object returned'
     post:
-      summary: "Update System Settings"
-      description: "Super Admin and Admin action to update company metadata and concierge contact details."
+      summary: 'Update System Settings'
+      description: 'Super Admin and Admin action to update company metadata and concierge contact details.'
       requestBody:
         required: true
         content:
@@ -306,14 +306,14 @@ paths:
               type: object
       responses:
         '200':
-          description: "Settings saved successfully"
+          description: 'Settings saved successfully'
         '403':
-          description: "Forbidden: Insufficient privileges"
+          description: 'Forbidden: Insufficient privileges'
 
   /api/webhooks/razorpay.php:
     post:
-      summary: "Razorpay Webhook Handler"
-      description: "Secure webhook receiver requiring `HTTP_X_RAZORPAY_SIGNATURE` HMAC-SHA256 authentication."
+      summary: 'Razorpay Webhook Handler'
+      description: 'Secure webhook receiver requiring `HTTP_X_RAZORPAY_SIGNATURE` HMAC-SHA256 authentication.'
       parameters:
         - name: X-Razorpay-Signature
           in: header
@@ -322,16 +322,16 @@ paths:
             type: string
       responses:
         '200':
-          description: "Webhook processed and ledger updated"
+          description: 'Webhook processed and ledger updated'
         '401':
-          description: "Unauthorized: Invalid or missing webhook signature"
+          description: 'Unauthorized: Invalid or missing webhook signature'
         '503':
-          description: "Service Unavailable: Webhook secret unconfigured"
+          description: 'Service Unavailable: Webhook secret unconfigured'
 
   /api/webhooks/cashfree.php:
     post:
-      summary: "Cashfree Webhook Handler"
-      description: "Secure webhook receiver requiring `HTTP_X_WEBHOOK_SIGNATURE` and `HTTP_X_WEBHOOK_TIMESTAMP`."
+      summary: 'Cashfree Webhook Handler'
+      description: 'Secure webhook receiver requiring `HTTP_X_WEBHOOK_SIGNATURE` and `HTTP_X_WEBHOOK_TIMESTAMP`.'
       parameters:
         - name: X-Webhook-Signature
           in: header
@@ -345,16 +345,16 @@ paths:
             type: string
       responses:
         '200':
-          description: "Payment captured, stock decremented, and transaction recorded"
+          description: 'Payment captured, stock decremented, and transaction recorded'
         '401':
-          description: "Unauthorized: Invalid or missing signature/timestamp"
+          description: 'Unauthorized: Invalid or missing signature/timestamp'
         '503':
-          description: "Service Unavailable: Webhook secret unconfigured"
+          description: 'Service Unavailable: Webhook secret unconfigured'
 
   /api/system/backup.php:
     get:
-      summary: "Database Backup Snapshots"
-      description: "Super Admin authenticated endpoint to trigger on-demand database dumps or download verified snapshots."
+      summary: 'Database Backup Snapshots'
+      description: 'Super Admin authenticated endpoint to trigger on-demand database dumps or download verified snapshots.'
       parameters:
         - name: action
           in: query
@@ -367,6 +367,6 @@ paths:
             type: string
       responses:
         '200':
-          description: "Backup list or snapshot file stream returned"
+          description: 'Backup list or snapshot file stream returned'
         '403':
-          description: "Forbidden: Authenticated Super Admin session required"
+          description: 'Forbidden: Authenticated Super Admin session required'

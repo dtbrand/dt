@@ -5,6 +5,7 @@
 This document is the FIXED specification for the Product, Pricing, Variant, Quantity/MCQ, Wishlist, Cart, Checkout, Order, Payment, Inventory, Security and Testing modules.
 
 IMPORTANT:
+
 - These business rules are FIXED.
 - Do not invent, add, remove, merge, rename or reinterpret price fields.
 - Do not impose additional business rules.
@@ -83,11 +84,13 @@ ONE selected Color + ONE selected Size = ONE Piece.
 Example product:
 
 Colours:
+
 - Red
 - Mehrun
 - Rama
 
 Sizes:
+
 - S
 - M
 - L
@@ -131,6 +134,7 @@ Size: S
 Quantity: 1 Piece
 
 The system must correctly preserve:
+
 - Product
 - Variant
 - Color
@@ -154,11 +158,13 @@ AVAILABLE COLOUR COUNT × AVAILABLE SIZE COUNT
 Example:
 
 3 Colours:
+
 - Red
 - Mehrun
 - Rama
 
 4 Sizes:
+
 - S
 - M
 - L
@@ -171,18 +177,21 @@ Calculation:
 The complete combination is:
 
 Red:
+
 - S
 - M
 - L
 - XL
 
 Mehrun:
+
 - S
 - M
 - L
 - XL
 
 Rama:
+
 - S
 - M
 - L
@@ -204,6 +213,7 @@ FORMULA:
 
 WHOLESALE SINGLE-PIECE MCQ
 =
+
 AVAILABLE COLOURS × AVAILABLE SIZES
 
 The implementation must count the actual available/sellable Color × Size combinations according to the existing product/variant availability model.
@@ -215,6 +225,7 @@ The implementation must count the actual available/sellable Color × Size combin
 ## SINGLE PIECE
 
 ### Price
+
 Only these roles:
 
 - Reseller
@@ -222,6 +233,7 @@ Only these roles:
 - Wholesaler
 
 ### Sale Price
+
 Only these roles:
 
 - Reseller
@@ -229,12 +241,14 @@ Only these roles:
 - Wholesaler
 
 ### Customer Price
+
 Only these users:
 
 - Guest
 - Customer
 
 ### Customer Sale Price
+
 Only these users:
 
 - Guest
@@ -244,12 +258,12 @@ Only these users:
 
 # 8. SINGLE PIECE PRICE MATRIX
 
-| Single Piece Field | Guest | Customer | Retailer | Reseller | Wholesaler |
-|---|---|---|---|---|---|
-| Price | ❌ | ❌ | ✅ | ✅ | ✅ |
-| Sale Price | ❌ | ❌ | ✅ | ✅ | ✅ |
-| Customer Price | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Customer Sale Price | ✅ | ✅ | ❌ | ❌ | ❌ |
+| Single Piece Field  | Guest | Customer | Retailer | Reseller | Wholesaler |
+| ------------------- | ----- | -------- | -------- | -------- | ---------- |
+| Price               | ❌    | ❌       | ✅       | ✅       | ✅         |
+| Sale Price          | ❌    | ❌       | ✅       | ✅       | ✅         |
+| Customer Price      | ✅    | ✅       | ❌       | ❌       | ❌         |
+| Customer Sale Price | ✅    | ✅       | ❌       | ❌       | ❌         |
 
 This matrix is FIXED.
 
@@ -260,12 +274,14 @@ No additional Single Piece price field may be introduced.
 # 9. FULL SET — FIXED PRICE FIELDS
 
 ## Price
+
 Only:
 
 - Retailer
 - Wholesaler
 
 ## Sale Price
+
 Only:
 
 - Retailer
@@ -276,13 +292,14 @@ Only:
 # 10. FULL SET PRICE MATRIX
 
 | Full Set Field | Guest | Customer | Retailer | Reseller | Wholesaler |
-|---|---|---|---|---|---|
-| Price | ❌ | ❌ | ✅ | ❌ | ✅ |
-| Sale Price | ❌ | ❌ | ✅ | ❌ | ✅ |
+| -------------- | ----- | -------- | -------- | -------- | ---------- |
+| Price          | ❌    | ❌       | ✅       | ❌       | ✅         |
+| Sale Price     | ❌    | ❌       | ✅       | ❌       | ✅         |
 
 This matrix is FIXED.
 
 Do not add:
+
 - Customer Full Set Price
 - Reseller Full Set Price
 - Guest Full Set Price
@@ -294,13 +311,13 @@ unless the owner explicitly changes this specification.
 
 # 11. MASTER PRICE MATRIX
 
-| User | Single Piece Price | Single Piece Sale Price | Full Set Price | Full Set Sale Price |
-|---|---|---|---|---|
-| Guest | Customer Price | Customer Sale Price | Not available | Not available |
-| Customer | Customer Price | Customer Sale Price | Not available | Not available |
-| Retailer | Retailer Price | Retailer Sale Price | Retailer Price | Retailer Sale Price |
-| Reseller | Reseller Price | Reseller Sale Price | Not available | Not available |
-| Wholesaler | Wholesale Price | Wholesale Sale Price | Wholesale Price | Wholesale Sale Price |
+| User       | Single Piece Price | Single Piece Sale Price | Full Set Price  | Full Set Sale Price  |
+| ---------- | ------------------ | ----------------------- | --------------- | -------------------- |
+| Guest      | Customer Price     | Customer Sale Price     | Not available   | Not available        |
+| Customer   | Customer Price     | Customer Sale Price     | Not available   | Not available        |
+| Retailer   | Retailer Price     | Retailer Sale Price     | Retailer Price  | Retailer Sale Price  |
+| Reseller   | Reseller Price     | Reseller Sale Price     | Not available   | Not available        |
+| Wholesaler | Wholesale Price    | Wholesale Sale Price    | Wholesale Price | Wholesale Sale Price |
 
 This is the MASTER PRICE VISIBILITY RULE.
 
@@ -384,6 +401,7 @@ Frontend prices are display values only.
 The final payable price MUST be calculated server-side.
 
 The server must derive the applicable price from:
+
 - authenticated user
 - actual role
 - product
@@ -394,6 +412,7 @@ The server must derive the applicable price from:
 - quantity/MCQ
 
 Never trust:
+
 - hidden input price
 - JavaScript price
 - localStorage price
@@ -435,6 +454,7 @@ Rama / L
 Rama / XL
 
 Every variant must preserve:
+
 - Product ID
 - Variant ID
 - Color
@@ -464,6 +484,7 @@ Size = S
 Quantity = 1
 
 Cart line must preserve:
+
 - Product
 - Variant
 - Color
@@ -495,20 +516,25 @@ The cart must not allow the wholesaler to bypass the fixed MCQ by changing the r
 # 18. FULL SET CART
 
 Retailer:
+
 - Full Set is available.
 - Retailer Price / Retailer Sale Price must be used.
 
 Wholesaler:
+
 - Full Set is available.
 - Wholesale Price / Wholesale Sale Price must be used.
 
 Guest:
+
 - Full Set is not available for purchase.
 
 Customer:
+
 - Full Set is not available for purchase.
 
 Reseller:
+
 - Full Set is not available for purchase.
 
 The existing Full Set quantity/MCQ behavior must be audited end-to-end and must not be replaced with an invented rule.
@@ -526,6 +552,7 @@ All five user types require correct wishlist behavior:
 - Reseller
 
 Wishlist must:
+
 - Add product
 - Remove product
 - Display product card
@@ -625,6 +652,7 @@ Payment callbacks must be idempotent so the same callback cannot decrement stock
 Audit every field and every backend endpoint.
 
 ## Basic Information
+
 - Product name
 - Slug
 - Description
@@ -633,6 +661,7 @@ Audit every field and every backend endpoint.
 - Status
 
 ## Media
+
 - Main image
 - Gallery images
 - Image validation
@@ -642,22 +671,26 @@ Audit every field and every backend endpoint.
 - Alt text where supported
 
 ## Product Type
+
 - Single Piece
 - Full Set
 
 ## Colors
+
 - Add
 - Edit
 - Remove
 - Availability
 
 ## Sizes
+
 - Add
 - Edit
 - Remove
 - Availability
 
 ## Variants
+
 - Color + Size combination
 - Variant ID
 - SKU
@@ -670,20 +703,24 @@ Audit every field and every backend endpoint.
 Exactly:
 
 Price:
+
 - Reseller
 - Retailer
 - Wholesaler
 
 Sale Price:
+
 - Reseller
 - Retailer
 - Wholesaler
 
 Customer Price:
+
 - Guest
 - Customer
 
 Customer Sale Price:
+
 - Guest
 - Customer
 
@@ -692,10 +729,12 @@ Customer Sale Price:
 Exactly:
 
 Price:
+
 - Retailer
 - Wholesaler
 
 Sale Price:
+
 - Retailer
 - Wholesaler
 
@@ -714,6 +753,7 @@ Example:
 3 colours × 4 sizes = 12.
 
 The agent must verify:
+
 - Add Product creates correct variants.
 - Available variants are counted correctly.
 - MCQ is correct.
@@ -747,6 +787,7 @@ Historical orders must retain historical applied prices.
 # 27. SKU
 
 SKU must be:
+
 - Unique
 - Stable
 - Searchable
@@ -817,6 +858,7 @@ Audit:
 ## GUEST
 
 Must audit:
+
 - All product sections
 - All cards
 - All product pages
@@ -839,6 +881,7 @@ Not purchasable.
 ## CUSTOMER
 
 Must audit:
+
 - All product sections
 - All cards
 - All product pages
@@ -862,6 +905,7 @@ Not purchasable.
 ## WHOLESALER
 
 Must audit:
+
 - All product sections
 - All cards
 - All product pages
@@ -888,6 +932,7 @@ Wholesale Price / Wholesale Sale Price
 ## RETAILER
 
 Must audit:
+
 - All product sections
 - All cards
 - All product pages
@@ -911,6 +956,7 @@ Retailer Price / Retailer Sale Price
 ## RESELLER
 
 Must audit:
+
 - All product sections
 - All cards
 - All product pages
@@ -956,6 +1002,7 @@ No unauthorized price is exposed or accepted.
 # 33. API SECURITY
 
 Test:
+
 - Role tampering
 - Price tampering
 - Product ID tampering
@@ -978,6 +1025,7 @@ Test:
 # 34. DUPLICATE / RACE CONDITIONS
 
 Test:
+
 - Double-click Add to Cart
 - Double-click Checkout
 - Duplicate order submission
@@ -994,6 +1042,7 @@ System must not create unintended duplicate orders or double-decrement stock.
 No PHP fatal error, warning, stack trace, SQL error or secret must be shown to the user.
 
 Test:
+
 - Product not found
 - Variant not found
 - Product inactive
@@ -1061,6 +1110,7 @@ AGENT G:
 Testing / Regression / Performance / Bug Fixing
 
 Each agent MUST:
+
 1. Read existing code before changing it.
 2. Identify shared services/classes.
 3. Reuse central logic.
@@ -1078,6 +1128,7 @@ Each agent MUST:
 # 38. COMPLETE TEST MATRIX
 
 Roles:
+
 - Guest
 - Customer
 - Retailer
@@ -1085,10 +1136,12 @@ Roles:
 - Wholesaler
 
 Product types:
+
 - Single Piece
 - Full Set
 
 Surfaces:
+
 - Home
 - Product Sections
 - Category
@@ -1165,6 +1218,7 @@ Product → Selection → Price → Cart → Checkout → Order → Inventory �
 The final Add Product form must NOT accidentally contain:
 
 Single Piece:
+
 - Customer Price under the normal Price group
 - Guest Price as a separate purchasing field
 - Full Set Reseller Price
@@ -1246,41 +1300,27 @@ Do not claim completion only because the UI works.
 
 The module is complete only when:
 
-FRONTEND
-+
-API
-+
-DATABASE
-+
-AUTHORIZATION
-+
-PRICE LOGIC
-+
-VARIANT LOGIC
-+
-QUANTITY/MCQ
-+
-WISHLIST
-+
-CART
-+
-CHECKOUT
-+
-PAYMENT
-+
-ORDER
-+
-INVENTORY
-+
-SECURITY
-+
-PERFORMANCE
-+
+FRONTEND +
+API +
+DATABASE +
+AUTHORIZATION +
+PRICE LOGIC +
+VARIANT LOGIC +
+QUANTITY/MCQ +
+WISHLIST +
+CART +
+CHECKOUT +
+PAYMENT +
+ORDER +
+INVENTORY +
+SECURITY +
+PERFORMANCE +
 TESTS
 
 all follow this master specification.
 
 If existing code conflicts with this document:
+
 1. Identify the conflict.
 2. Fix it according to this document.
 3. Test the affected feature.

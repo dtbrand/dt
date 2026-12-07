@@ -12,9 +12,6 @@ require_once __DIR__ . '/../src/CustomerManager.php';
 require_once __DIR__ . '/../src/AuditManager.php';
 
 use DTBrand\Database;
-use DTBrand\NotificationManager;
-use DTBrand\CustomerManager;
-use DTBrand\AuditManager;
 
 Database::setPdo(null, true);
 

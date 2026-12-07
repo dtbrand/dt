@@ -17,7 +17,7 @@
 }
 
 .dt-analytics-card {
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1.2px solid var(--dt-border-light);
     border-radius: 12px;
     padding: 18px 20px;
@@ -34,7 +34,7 @@
     justify-content: space-between;
     gap: 8px;
     padding-bottom: 4px;
-    border-bottom: 1px solid #FAF5E8;
+    border-bottom: 1px solid #faf5e8;
 }
 
 .dt-analytics-canvas-wrap {
@@ -53,7 +53,7 @@
     justify-content: center;
     font-size: 0.72rem;
     font-weight: 700;
-    color: #4B5563;
+    color: #4b5563;
     flex-wrap: wrap;
 }
 
@@ -72,16 +72,17 @@
     font-size: 0.73rem;
 }
 
-.dt-cohort-table th, .dt-cohort-table td {
+.dt-cohort-table th,
+.dt-cohort-table td {
     padding: 8px 6px;
     text-align: center;
     border-radius: 4px;
 }
 
 .dt-cohort-table th {
-    background: #FAF8F4;
+    background: #faf8f4;
     font-weight: 800;
-    color: #78716C;
+    color: #78716c;
     font-size: 0.68rem;
     text-transform: uppercase;
 }
@@ -89,12 +90,14 @@
 .dt-cohort-cell {
     font-weight: 800;
     color: #111827;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease;
 }
 
 .dt-cohort-cell:hover {
     transform: scale(1.05);
-    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
     z-index: 2;
     position: relative;
 }
@@ -105,7 +108,7 @@
     flex-direction: column;
     gap: 5px;
     padding: 8px 0;
-    border-bottom: 1px solid #F6F3EC;
+    border-bottom: 1px solid #f6f3ec;
 }
 
 .dt-channel-item:last-child {
@@ -125,7 +128,7 @@
 .dt-channel-bar-wrap {
     width: 100%;
     height: 7px;
-    background: #EAE5D9;
+    background: #eae5d9;
     border-radius: 4px;
     overflow: hidden;
 }
@@ -144,8 +147,8 @@
 }
 
 .dt-rfm-tier-card {
-    background: #FAF8F4;
-    border: 1.2px solid #EAE5D9;
+    background: #faf8f4;
+    border: 1.2px solid #eae5d9;
     border-radius: 10px;
     padding: 10px 12px;
     display: flex;
@@ -155,7 +158,7 @@
 }
 
 .dt-rfm-tier-card:hover {
-    border-color: #D4AF37;
+    border-color: #d4af37;
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(184,134,11,0.1);
+    box-shadow: 0 4px 12px rgba(184, 134, 11, 0.1);
 }

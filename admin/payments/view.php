@@ -18,7 +18,6 @@ require_once __DIR__ . '/../../src/Database.php';
 require_once __DIR__ . '/../../src/PaymentManager.php';
 
 use DTBrand\Database;
-use DTBrand\PaymentManager;
 
 $page_title = "Payment Details & Audit Record";
 $active_nav = "payments";
@@ -135,7 +134,7 @@ $rupeeSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke=
                     <h1 class="adm-page-title">
                         <span>Payment Details #<?= $tx ? $tx['id'] : '—' ?></span>
                         <?php if ($tx): ?>
-                            <?php 
+                            <?php
                             $statusBadge = 'gray';
                             if ($tx['status'] === 'captured') $statusBadge = 'success';
                             elseif ($tx['status'] === 'pending') $statusBadge = 'amber';
@@ -172,7 +171,7 @@ $rupeeSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke=
 
                 <!-- Details Grid -->
                 <div class="dt-detail-grid">
-                    
+
                     <!-- 1. Transaction Summary -->
                     <div class="dt-detail-card">
                         <h3>
@@ -260,7 +259,7 @@ $rupeeSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke=
                         <div class="dt-detail-row">
                             <span class="dt-detail-label">Stock Decrement Guard</span>
                             <span class="dt-detail-val">
-                                <?php 
+                                <?php
                                 $isReserved = ($order && strpos((string)$order['notes'], '[stock_reserved]') !== false);
                                 ?>
                                 <span class="adm-badge <?= $isReserved ? 'success' : 'amber' ?>">
@@ -295,7 +294,7 @@ $rupeeSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke=
                     </div>
 
                     <?php if (!empty($tx['webhook_payload'])): ?>
-                        <?php 
+                        <?php
                         $decoded = json_decode($tx['webhook_payload'], true);
                         $formattedJson = $decoded ? json_encode($decoded, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) : $tx['webhook_payload'];
                         ?>

@@ -36,7 +36,11 @@
         var initial = ((parts[0] ? parts[0][0] : '') + (parts[1] ? parts[1][0] : '')).toUpperCase();
         var orders = parseInt(c.total_orders, 10) || 0;
         var spent = parseFloat(c.lifetime_spend) || 0;
-        var place = [c.city, c.state].filter(function (x) { return x && String(x).trim(); }).join(', ');
+        var place = [c.city, c.state]
+            .filter(function (x) {
+                return x && String(x).trim();
+            })
+            .join(', ');
         var type = (c.type || 'retail').toString();
 
         return {
@@ -71,7 +75,7 @@
             // filter on them without a second round trip.
             gstin: (c.gstin || '').toString().trim(),
             balance: parseFloat(c.outstanding_balance) || 0,
-            tags: (c.tier || '').trim() ? [String(c.tier).trim()] : []
+            tags: (c.tier || '').trim() ? [String(c.tier).trim()] : [],
         };
     });
 
@@ -82,10 +86,17 @@
     let currentSort = { col: 'id', dir: 'desc' };
 
     // Format Currency Helper with 100% Real Vector Indian Rupee SVG Standard
-    const RUPEE_SVG_12 = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:1px;" aria-hidden="true"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg>';
+    const RUPEE_SVG_12 =
+        '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:1px;" aria-hidden="true"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg>';
     function formatRupee(num) {
-        if (!num || isNaN(num)) return '<span style="display:inline-flex; align-items:center;">' + RUPEE_SVG_12 + '0</span>';
-        return '<span style="display:inline-flex; align-items:center;">' + RUPEE_SVG_12 + Number(num).toLocaleString('en-IN') + '</span>';
+        if (!num || isNaN(num))
+            return '<span style="display:inline-flex; align-items:center;">' + RUPEE_SVG_12 + '0</span>';
+        return (
+            '<span style="display:inline-flex; align-items:center;">' +
+            RUPEE_SVG_12 +
+            Number(num).toLocaleString('en-IN') +
+            '</span>'
+        );
     }
 
     // Render Table Rows Dynamically
@@ -111,12 +122,16 @@
                                 <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
                             </div>
                             <h4 class="dt-cust-empty-title">${directoryEmpty ? 'No Customers Yet' : 'No Matching Customers'}</h4>
-                            <p class="dt-cust-empty-sub">${directoryEmpty
-                                ? 'Nobody has registered yet. New shoppers appear here as soon as they create an account.'
-                                : 'No customer matches the current search or filters.'}</p>
-                            ${directoryEmpty
-                                ? '<a href="/admin/customers/new.php" class="dt-btn dt-btn-pale">Add a Customer</a>'
-                                : '<button type="button" class="dt-btn dt-btn-pale" onclick="window.resetCustomerFilters()">Reset Filters</button>'}
+                            <p class="dt-cust-empty-sub">${
+                                directoryEmpty
+                                    ? 'Nobody has registered yet. New shoppers appear here as soon as they create an account.'
+                                    : 'No customer matches the current search or filters.'
+                            }</p>
+                            ${
+                                directoryEmpty
+                                    ? '<a href="/admin/customers/new.php" class="dt-btn dt-btn-pale">Add a Customer</a>'
+                                    : '<button type="button" class="dt-btn dt-btn-pale" onclick="window.resetCustomerFilters()">Reset Filters</button>'
+                            }
                         </div>
                     </td>
                 </tr>
@@ -126,17 +141,24 @@
         }
 
         let html = '';
-        pageItems.forEach(c => {
+        pageItems.forEach((c) => {
             const isChecked = selectedIds.has(c.id);
-            const statusClass = c.status === 'active' ? 'active' : (c.status === 'suspended' ? 'suspended' : 'inactive');
-            const statusLabel = c.status === 'active' ? 'Active' : (c.status === 'suspended' ? 'Suspended' : (c.status === 'pending' ? 'Pending Approval' : 'Inactive'));
+            const statusClass = c.status === 'active' ? 'active' : c.status === 'suspended' ? 'suspended' : 'inactive';
+            const statusLabel =
+                c.status === 'active'
+                    ? 'Active'
+                    : c.status === 'suspended'
+                      ? 'Suspended'
+                      : c.status === 'pending'
+                        ? 'Pending Approval'
+                        : 'Inactive';
 
             // Every value below goes through esc(). Names and emails are typed
             // by customers at registration, so an unescaped one would execute
             // in the admin's own logged-in browser.
             const waDigits = c.phone.replace(/[^0-9]/g, '');
             const waBtn = waDigits
-                ? `<a href="https://wa.me/${waDigits}?text=${encodeURIComponent('Hello ' + c.name + ', welcome to DT Brand\'s')}" target="_blank" rel="noopener" class="dt-cust-act-btn wa" title="1-Click WhatsApp Connect">
+                ? `<a href="https://wa.me/${waDigits}?text=${encodeURIComponent('Hello ' + c.name + ", welcome to DT Brand's")}" target="_blank" rel="noopener" class="dt-cust-act-btn wa" title="1-Click WhatsApp Connect">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
                             </a>`
                 : `<span class="dt-cust-act-btn" style="opacity:0.35; cursor:not-allowed;" title="No phone number on file">
@@ -205,9 +227,10 @@
     function updatePaginationInfo(start, end, total) {
         const info = document.getElementById('dtCustPaginationInfo');
         if (info) {
-            info.innerHTML = total === 0
-                ? 'No customers to show'
-                : `Showing <strong>${start}–${end}</strong> of <strong>${total}</strong> Customers`;
+            info.innerHTML =
+                total === 0
+                    ? 'No customers to show'
+                    : `Showing <strong>${start}–${end}</strong> of <strong>${total}</strong> Customers`;
         }
         renderPageButtons(total);
     }
@@ -240,7 +263,7 @@
             first: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="11 17 6 12 11 7"></polyline><polyline points="18 17 13 12 18 7"></polyline></svg>',
             prev: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>',
             next: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>',
-            last: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 17 18 12 13 7"></polyline><polyline points="6 17 11 12 6 7"></polyline></svg>'
+            last: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 17 18 12 13 7"></polyline><polyline points="6 17 11 12 6 7"></polyline></svg>',
         };
 
         if (currentPage > 1) out += btn(1, svgChevrons.first, 'First page');
@@ -270,16 +293,17 @@
             if (!query) {
                 currentList = [...masterCustomers];
             } else {
-                currentList = masterCustomers.filter(c =>
-                    c.name.toLowerCase().includes(query) ||
-                    c.email.toLowerCase().includes(query) ||
-                    c.phone.includes(query) ||
-                    // c.id is the numeric database id now, so match the display
-                    // reference ("CUST-42") rather than calling a string method
-                    // on a number.
-                    c.ref.toLowerCase().includes(query) ||
-                    c.city.toLowerCase().includes(query) ||
-                    c.tier.toLowerCase().includes(query)
+                currentList = masterCustomers.filter(
+                    (c) =>
+                        c.name.toLowerCase().includes(query) ||
+                        c.email.toLowerCase().includes(query) ||
+                        c.phone.includes(query) ||
+                        // c.id is the numeric database id now, so match the display
+                        // reference ("CUST-42") rather than calling a string method
+                        // on a number.
+                        c.ref.toLowerCase().includes(query) ||
+                        c.city.toLowerCase().includes(query) ||
+                        c.tier.toLowerCase().includes(query)
                 );
             }
             window.renderCustomersTable(1);
@@ -340,25 +364,54 @@
         suspended: 'Suspended accounts',
         gstin: 'GSTIN on file',
         balance: 'Outstanding balance',
-        untiered: 'No tier set'
+        untiered: 'No tier set',
     };
 
     function cohortPredicate(key) {
         switch (key) {
-            case 'vip':       return function (c) { return /vip/i.test(c.tier) || c.spent >= 25000; };
-            case 'frequent':  return function (c) { return c.orders >= 3; };
-            case 'no_orders': return function (c) { return c.orders === 0; };
-            case 'gujarat':   return function (c) { var s = c.state.toUpperCase(); return s === 'GJ' || s === 'GUJARAT'; };
+            case 'vip':
+                return function (c) {
+                    return /vip/i.test(c.tier) || c.spent >= 25000;
+                };
+            case 'frequent':
+                return function (c) {
+                    return c.orders >= 3;
+                };
+            case 'no_orders':
+                return function (c) {
+                    return c.orders === 0;
+                };
+            case 'gujarat':
+                return function (c) {
+                    var s = c.state.toUpperCase();
+                    return s === 'GJ' || s === 'GUJARAT';
+                };
             case 'wholesale':
             case 'reseller':
             case 'retailer':
-            case 'retail':    return function (c) { return c.type.toLowerCase() === key; };
+            case 'retail':
+                return function (c) {
+                    return c.type.toLowerCase() === key;
+                };
             case 'pending':
-            case 'suspended': return function (c) { return c.status === key; };
-            case 'gstin':     return function (c) { return c.gstin !== ''; };
-            case 'balance':   return function (c) { return c.balance > 0; };
-            case 'untiered':  return function (c) { return c.tier === ''; };
-            default:          return null;
+            case 'suspended':
+                return function (c) {
+                    return c.status === key;
+                };
+            case 'gstin':
+                return function (c) {
+                    return c.gstin !== '';
+                };
+            case 'balance':
+                return function (c) {
+                    return c.balance > 0;
+                };
+            case 'untiered':
+                return function (c) {
+                    return c.tier === '';
+                };
+            default:
+                return null;
         }
     }
 
@@ -373,13 +426,22 @@
         if (!anchor || !anchor.parentNode) return;
         var div = document.createElement('div');
         div.id = 'dtCustCohortBanner';
-        div.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;'
-            + 'background:#FDF9EF; border:1.2px solid #E7D9AE; border-left:3px solid #B8860B; border-radius:10px;'
-            + 'padding:10px 14px; margin-bottom:12px; font-size:0.8rem; color:#181512;';
-        div.innerHTML = '<span><strong>' + esc(label) + '</strong> &mdash; showing ' + shown
-            + ' of ' + masterCustomers.length + ' customer' + (masterCustomers.length === 1 ? '' : 's') + '.</span>'
-            + '<button type="button" class="dt-btn dt-btn-pale dt-btn-sm" style="padding:3px 10px; font-size:0.72rem;"'
-            + ' onclick="window.resetCustomerFilters()">Show all customers</button>';
+        div.style.cssText =
+            'display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;' +
+            'background:#FDF9EF; border:1.2px solid #E7D9AE; border-left:3px solid #B8860B; border-radius:10px;' +
+            'padding:10px 14px; margin-bottom:12px; font-size:0.8rem; color:#181512;';
+        div.innerHTML =
+            '<span><strong>' +
+            esc(label) +
+            '</strong> &mdash; showing ' +
+            shown +
+            ' of ' +
+            masterCustomers.length +
+            ' customer' +
+            (masterCustomers.length === 1 ? '' : 's') +
+            '.</span>' +
+            '<button type="button" class="dt-btn dt-btn-pale dt-btn-sm" style="padding:3px 10px; font-size:0.72rem;"' +
+            ' onclick="window.resetCustomerFilters()">Show all customers</button>';
         anchor.parentNode.insertBefore(div, anchor.nextSibling);
     }
 
@@ -391,12 +453,18 @@
         if (pageDefaultFilter() !== 'all') return false;
 
         var params;
-        try { params = new URLSearchParams(window.location.search); } catch { return false; }
+        try {
+            params = new URLSearchParams(window.location.search);
+        } catch {
+            return false;
+        }
 
         var tier = (params.get('tier') || '').trim();
         if (tier) {
             var want = tier.toLowerCase();
-            var n = window.applyCustomerListFilter(function (c) { return c.tier.toLowerCase() === want; });
+            var n = window.applyCustomerListFilter(function (c) {
+                return c.tier.toLowerCase() === want;
+            });
             showCohortBanner('Tier: ' + tier, n);
             return true;
         }
@@ -414,7 +482,7 @@
 
     window.filterCustomersByStatus = function (statusKey, btnElement) {
         if (btnElement) {
-            document.querySelectorAll('.dt-cust-pill-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.dt-cust-pill-btn').forEach((b) => b.classList.remove('active'));
             btnElement.classList.add('active');
         }
         highlightFilterCard(statusKey);
@@ -427,24 +495,29 @@
         // ever hold, and there were no branches at all for the Wholesale and
         // Reseller pills -- so those two highlighted themselves and then left
         // whatever list was already on screen.
-        const byType = t => masterCustomers.filter(c => c.type.toLowerCase() === t);
+        const byType = (t) => masterCustomers.filter((c) => c.type.toLowerCase() === t);
 
         if (statusKey === 'active') {
-            currentList = masterCustomers.filter(c => c.status === 'active');
+            currentList = masterCustomers.filter((c) => c.status === 'active');
         } else if (statusKey === 'pending') {
-            currentList = masterCustomers.filter(c => c.status === 'pending');
+            currentList = masterCustomers.filter((c) => c.status === 'pending');
         } else if (statusKey === 'inactive' || statusKey === 'suspended') {
-            currentList = masterCustomers.filter(c => c.status === 'suspended');
-        } else if (statusKey === 'wholesale' || statusKey === 'reseller' || statusKey === 'retailer' || statusKey === 'retail') {
+            currentList = masterCustomers.filter((c) => c.status === 'suspended');
+        } else if (
+            statusKey === 'wholesale' ||
+            statusKey === 'reseller' ||
+            statusKey === 'retailer' ||
+            statusKey === 'retail'
+        ) {
             currentList = byType(statusKey);
         } else if (statusKey === 'new') {
-            currentList = masterCustomers.filter(c => c.orders === 0);
+            currentList = masterCustomers.filter((c) => c.orders === 0);
         } else if (statusKey === 'vip') {
-            currentList = masterCustomers.filter(c => /vip/i.test(c.tier) || c.spent >= 25000);
+            currentList = masterCustomers.filter((c) => /vip/i.test(c.tier) || c.spent >= 25000);
         } else if (statusKey === 'has_orders') {
-            currentList = masterCustomers.filter(c => c.orders > 0);
+            currentList = masterCustomers.filter((c) => c.orders > 0);
         } else if (statusKey === 'no_orders') {
-            currentList = masterCustomers.filter(c => c.orders === 0);
+            currentList = masterCustomers.filter((c) => c.orders === 0);
         } else {
             // Includes 'all'. Never leave a stale list behind an unknown key.
             currentList = [...masterCustomers];
@@ -467,8 +540,9 @@
             currentList = masterCustomers.filter(predicate);
             // The advanced filter is a cohort no KPI card stands for. Leaving a
             // card highlighted would label the result with the wrong cohort.
-            document.querySelectorAll('.dt-cust-kpi-card[data-filter]')
-                .forEach(function (card) { card.classList.remove('active'); });
+            document.querySelectorAll('.dt-cust-kpi-card[data-filter]').forEach(function (card) {
+                card.classList.remove('active');
+            });
         }
         window.renderCustomersTable(1);
         return currentList.length;
@@ -491,13 +565,18 @@
     // confirmed, so re-rendering or re-filtering does not resurrect the old
     // badge. Returns false if that id is not in the list.
     window.setCustomerRowStatus = function (id, status) {
-        var row = masterCustomers.find(function (c) { return c.id === id; });
-        if (row) { row.status = status; }
+        var row = masterCustomers.find(function (c) {
+            return c.id === id;
+        });
+        if (row) {
+            row.status = status;
+        }
         return !!row;
     };
 
     // Sorting
-    window.sortCustomersBy = function (column) {        if (currentSort.col === column) {
+    window.sortCustomersBy = function (column) {
+        if (currentSort.col === column) {
             currentSort.dir = currentSort.dir === 'asc' ? 'desc' : 'asc';
         } else {
             currentSort.col = column;
@@ -530,12 +609,12 @@
 
     window.toggleCustomerSelectAll = function (selectAllChecked) {
         const checkboxes = document.querySelectorAll('.dt-cust-row-chk');
-        checkboxes.forEach(chk => {
+        checkboxes.forEach((chk) => {
             chk.checked = selectAllChecked;
         });
 
         if (selectAllChecked) {
-            currentList.forEach(c => selectedIds.add(c.id));
+            currentList.forEach((c) => selectedIds.add(c.id));
         } else {
             selectedIds.clear();
         }
@@ -583,13 +662,21 @@
 
         var def = pageDefaultFilter();
         window.filterCustomersByStatus(def);
-        window.showToast(def === 'all'
-            ? 'Filters cleared — showing all ' + masterCustomers.length + ' customers.'
-            : 'Filters cleared — showing ' + currentList.length + ' of ' + masterCustomers.length + ' customers.');
+        window.showToast(
+            def === 'all'
+                ? 'Filters cleared — showing all ' + masterCustomers.length + ' customers.'
+                : 'Filters cleared — showing ' + currentList.length + ' of ' + masterCustomers.length + ' customers.'
+        );
     };
 
     window.deleteCustomerSingle = function (id, name) {
-        if (!confirm('Are you sure you want to permanently delete customer "' + name + '" from the database? This action cannot be undone.')) {
+        if (
+            !confirm(
+                'Are you sure you want to permanently delete customer "' +
+                    name +
+                    '" from the database? This action cannot be undone.'
+            )
+        ) {
             return;
         }
         var params = new URLSearchParams();
@@ -599,28 +686,35 @@
         (window.dtAdminFetch || fetch)('/api/customers.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
-            body: params.toString()
+            body: params.toString(),
         })
-        .then(function (r) { return r.json(); })
-        .then(function (res) {
-            if (res && res.success) {
-                if (typeof window.showToast === 'function') window.showToast('Customer "' + name + '" permanently deleted.');
-                masterCustomers = masterCustomers.filter(function (c) { return c.id !== id; });
-                currentList = currentList.filter(function (c) { return c.id !== id; });
-                selectedIds.delete(id);
-                window.renderCustomersTable(currentPage);
-                updateBulkBar();
-            } else {
-                var errMsg = res && res.message ? res.message : 'Failed to delete customer.';
-                if (typeof window.showToast === 'function') window.showToast(errMsg, 'error');
-                else console.warn(errMsg);
-            }
-        })
-        .catch(function (err) {
-            var netMsg = 'Network error deleting customer: ' + err.message;
-            if (typeof window.showToast === 'function') window.showToast(netMsg, 'error');
-            else console.warn(netMsg);
-        });
+            .then(function (r) {
+                return r.json();
+            })
+            .then(function (res) {
+                if (res && res.success) {
+                    if (typeof window.showToast === 'function')
+                        window.showToast('Customer "' + name + '" permanently deleted.');
+                    masterCustomers = masterCustomers.filter(function (c) {
+                        return c.id !== id;
+                    });
+                    currentList = currentList.filter(function (c) {
+                        return c.id !== id;
+                    });
+                    selectedIds.delete(id);
+                    window.renderCustomersTable(currentPage);
+                    updateBulkBar();
+                } else {
+                    var errMsg = res && res.message ? res.message : 'Failed to delete customer.';
+                    if (typeof window.showToast === 'function') window.showToast(errMsg, 'error');
+                    else console.warn(errMsg);
+                }
+            })
+            .catch(function (err) {
+                var netMsg = 'Network error deleting customer: ' + err.message;
+                if (typeof window.showToast === 'function') window.showToast(netMsg, 'error');
+                else console.warn(netMsg);
+            });
     };
 
     // Auto-init on DOM load
@@ -631,5 +725,4 @@
             window.renderCustomersTable(1);
         }
     });
-
 })();

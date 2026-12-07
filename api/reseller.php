@@ -28,7 +28,6 @@ use DTBrand\Auth;
 use DTBrand\CustomerManager;
 use DTBrand\OrderManager;
 use DTBrand\ProductCatalog;
-use DTBrand\PricingCalculator;
 
 try {
     Auth::initSession();

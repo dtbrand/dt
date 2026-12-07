@@ -2,7 +2,7 @@
 /**
  * smartshare.php — 1-Click Direct HD Media (Photos + Videos) Downloader & WhatsApp Share Engine
  * DT Brand's & Jai Hanuman Tex
- * 
+ *
  * In ONE SINGLE CLICK:
  *  1. Auto-downloads ALL available HD Product Photos & ALL available HD Videos DIRECTLY
  *     (as original individual .jpg / .mp4 files into the device's Downloads folder / Gallery).

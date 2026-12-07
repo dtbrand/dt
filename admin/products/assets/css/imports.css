@@ -17,7 +17,7 @@
     left: 40px;
     right: 40px;
     height: 2px;
-    background: #E5E1D7;
+    background: #e5e1d7;
     z-index: 1;
 }
 
@@ -25,7 +25,7 @@
     position: relative;
     z-index: 2;
     text-align: center;
-    background: #F8F6F0;
+    background: #f8f6f0;
     padding: 0 10px;
 }
 
@@ -33,28 +33,28 @@
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: #FFFFFF;
-    border: 2px solid #E5E1D7;
+    background: #ffffff;
+    border: 2px solid #e5e1d7;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 800;
     font-size: 0.85rem;
     margin: 0 auto 6px;
-    color: #7A7266;
+    color: #7a7266;
     transition: all 0.2s ease;
 }
 
 .dt-step-node.active .dt-step-num {
-    background: #8A681F;
-    border-color: #8A681F;
-    color: #FFFFFF;
+    background: #8a681f;
+    border-color: #8a681f;
+    color: #ffffff;
     box-shadow: 0 0 0 4px rgba(138, 104, 31, 0.2);
 }
 
 .dt-step-lbl {
     font-size: 0.72rem;
     font-weight: 700;
-    color: #7A7266;
+    color: #7a7266;
     text-transform: uppercase;
 }

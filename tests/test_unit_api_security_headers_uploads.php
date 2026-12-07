@@ -16,7 +16,6 @@ require_once __DIR__ . '/../src/Database.php';
 require_once __DIR__ . '/../api/_guard.php';
 require_once __DIR__ . '/../api/cors.php';
 
-use DTBrand\Database;
 
 $passed = 0;
 $failed = 0;
@@ -243,7 +242,7 @@ run_test("Sec58.1: api/health.php Returns 200 with Subsystem Statuses", function
     }
 
     $json = $res['json'];
-    return ($json['status'] ?? '') === 'healthy' 
+    return ($json['status'] ?? '') === 'healthy'
         && isset($json['subsystems']['api_router'])
         && isset($json['subsystems']['cart_session']);
 });

@@ -111,14 +111,14 @@ class ReportManager
             try {
                 // Orders & Revenue
                 $stmt = $pdo->prepare("
-                    SELECT 
+                    SELECT
                         COALESCE(SUM(total_amount), 0) as gross_rev,
                         COUNT(*) as order_count,
                         SUM(CASE WHEN order_status = 'delivered' OR fulfillment_status = 'delivered' THEN 1 ELSE 0 END) as deliv_cnt,
                         SUM(CASE WHEN order_status IN ('new', 'processing', 'packed') OR fulfillment_status IN ('new', 'processing', 'packed') THEN 1 ELSE 0 END) as pend_cnt,
                         SUM(CASE WHEN order_status = 'cancelled' OR fulfillment_status = 'cancelled' THEN 1 ELSE 0 END) as canc_cnt,
                         COALESCE(SUM(gst_amount), 0) as total_gst
-                    FROM orders 
+                    FROM orders
                     WHERE created_at BETWEEN :start_date AND :end_date
                 ");
                 $stmt->execute([':start_date' => $startDate, ':end_date' => $endDate]);
@@ -228,7 +228,7 @@ class ReportManager
                 }
 
                 $stmt = $pdo->prepare("
-                    SELECT 
+                    SELECT
                         LOWER(COALESCE(channel, 'retail')) as ch,
                         COUNT(*) as cnt,
                         COALESCE(SUM(total_amount), 0) as rev
@@ -334,7 +334,7 @@ class ReportManager
         if ($pdo !== null && !Database::isMockMode()) {
             try {
                 $stmt = $pdo->prepare("
-                    SELECT 
+                    SELECT
                         COALESCE(fulfillment_status, order_status, 'new') as st,
                         COALESCE(payment_status, 'paid') as pay_st,
                         COUNT(*) as cnt,
@@ -453,7 +453,7 @@ class ReportManager
         if ($pdo !== null && !Database::isMockMode()) {
             try {
                 $stmt = $pdo->prepare("
-                    SELECT 
+                    SELECT
                         p.id,
                         p.title,
                         p.sku,
@@ -535,7 +535,7 @@ class ReportManager
         if ($pdo !== null && !Database::isMockMode()) {
             try {
                 $stmt = $pdo->query("
-                    SELECT 
+                    SELECT
                         COALESCE(p.category, 'Uncategorized') as category_name,
                         COUNT(DISTINCT p.id) as product_count,
                         COALESCE(SUM(oi.quantity), 0) as units_sold,
@@ -604,8 +604,8 @@ class ReportManager
         if ($pdo !== null && !Database::isMockMode()) {
             try {
                 $stmt = $pdo->query("
-                    SELECT 
-                        id, title, sku, 
+                    SELECT
+                        id, title, sku,
                         COALESCE(category, 'Silk Sarees') as category,
                         stock_quantity,
                         single_piece_price,
@@ -707,8 +707,8 @@ class ReportManager
                 }
 
                 $stmt = $pdo->prepare("
-                    SELECT 
-                        c.id, c.name, c.email, c.phone, 
+                    SELECT
+                        c.id, c.name, c.email, c.phone,
                         COALESCE(c.company_name, 'Direct Buyer') as company_name,
                         COALESCE(c.type, c.tier, 'customer') as role,
                         COALESCE(c.city, 'Surat') as city,
@@ -729,10 +729,10 @@ class ReportManager
 
                 // Geographic state split
                 $stmtState = $pdo->query("
-                    SELECT COALESCE(state, 'Gujarat') as st, COUNT(*) as cnt 
-                    FROM customers 
-                    GROUP BY st 
-                    ORDER BY cnt DESC 
+                    SELECT COALESCE(state, 'Gujarat') as st, COUNT(*) as cnt
+                    FROM customers
+                    GROUP BY st
+                    ORDER BY cnt DESC
                     LIMIT 10
                 ");
                 $stateSplit = $stmtState->fetchAll(\PDO::FETCH_ASSOC);
@@ -786,8 +786,8 @@ class ReportManager
             try {
                 // Customer role counts
                 $stmt = $pdo->query("
-                    SELECT LOWER(COALESCE(type, tier, 'customer')) as r, COUNT(*) as cnt 
-                    FROM customers 
+                    SELECT LOWER(COALESCE(type, tier, 'customer')) as r, COUNT(*) as cnt
+                    FROM customers
                     GROUP BY r
                 ");
                 while ($row = $stmt->fetch(\PDO::FETCH_ASSOC)) {
@@ -799,7 +799,7 @@ class ReportManager
 
                 // Orders by role
                 $stmtOrd = $pdo->query("
-                    SELECT 
+                    SELECT
                         LOWER(COALESCE(c.type, c.tier, o.channel, 'customer')) as r,
                         COUNT(o.id) as cnt,
                         COALESCE(SUM(o.total_amount), 0) as rev
@@ -878,7 +878,7 @@ class ReportManager
         if ($pdo !== null && !Database::isMockMode()) {
             try {
                 $stmt = $pdo->prepare("
-                    SELECT 
+                    SELECT
                         c.id, c.name, c.company_name, c.phone, c.city, c.state,
                         COUNT(o.id) as order_count,
                         COALESCE(SUM(o.total_amount), 0) as total_revenue,
@@ -959,7 +959,7 @@ class ReportManager
         if ($pdo !== null && !Database::isMockMode()) {
             try {
                 $stmt = $pdo->prepare("
-                    SELECT 
+                    SELECT
                         LOWER(COALESCE(payment_method, 'upi')) as pm,
                         COUNT(*) as cnt,
                         COALESCE(SUM(total_amount), 0) as tot
@@ -1053,7 +1053,7 @@ class ReportManager
         if ($pdo !== null && !Database::isMockMode()) {
             try {
                 $stmt = $pdo->prepare("
-                    SELECT 
+                    SELECT
                         LOWER(COALESCE(courier_partner, 'delhivery')) as cp,
                         COUNT(*) as total_orders,
                         SUM(CASE WHEN order_status = 'delivered' OR fulfillment_status = 'delivered' THEN 1 ELSE 0 END) as deliv_orders,
@@ -1130,7 +1130,7 @@ class ReportManager
         if ($pdo !== null && !Database::isMockMode()) {
             try {
                 $stmt = $pdo->query("
-                    SELECT 
+                    SELECT
                         c.code, c.title, c.discount_type, c.discount_value,
                         c.used_count, c.status,
                         COALESCE(SUM(o.discount), c.used_count * 250) as total_discount,

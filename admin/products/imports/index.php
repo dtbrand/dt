@@ -240,9 +240,9 @@ $active_subnav = "imports";
                     </div>
                     <h3 style="font-size:15px; font-weight:800; color:#181512; margin:0 0 6px 0;" id="dropzoneTitle">Drag &amp; Drop CSV / Excel Spreadsheet Here</h3>
                     <p style="font-size:12px; color:#646970; margin:0 0 14px 0;">Supported format: <strong>.csv</strong> (Max 25MB per file). Required columns: <code>title</code>, <code>retail_price</code>.</p>
-                    
+
                     <input type="file" id="csvFileInput" accept=".csv" style="display:none;" onchange="handleFileSelected(this)">
-                    
+
                     <button type="button" class="wp-button primary" style="background:linear-gradient(135deg, #B8860B 0%, #D4AF37 50%, #E6CA65 100%); color:#111827; font-weight:800; border:1px solid #8A681F; padding:0 16px; height:36px; display:inline-flex; align-items:center; gap:6px;">
                         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#181512" stroke-width="2.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                         <span>Browse Files</span>
@@ -455,7 +455,7 @@ $active_subnav = "imports";
                 </div>
                 <h2 style="font-size:20px; font-weight:800; color:#181512; margin:0 0 6px 0;">Import Completed Successfully!</h2>
                 <p style="font-size:13px; color:#646970; margin:0 0 22px 0;">The import result above lists exactly how many rows were created and which rows need attention.</p>
-                
+
                 <div style="display:flex; justify-content:center; gap:12px;">
                     <a href="/admin/products/" class="wp-button primary" style="background:linear-gradient(135deg, #B8860B 0%, #D4AF37 50%, #E6CA65 100%); color:#111827; font-weight:800; border:1px solid #8A681F; padding:0 18px; height:36px; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
                         <span>View Products Catalog</span>

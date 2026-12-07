@@ -17,9 +17,10 @@
             document.body.appendChild(toast);
         }
 
-        const iconSvg = type === 'success'
-            ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`
-            : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#EAB308" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
+        const iconSvg =
+            type === 'success'
+                ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`
+                : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#EAB308" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
 
         toast.innerHTML = `${iconSvg} <span>${message}</span>`;
         toast.classList.add('show');
@@ -36,17 +37,20 @@
         }
         if (!corrId) return;
 
-        navigator.clipboard.writeText(corrId).then(() => {
-            window.showAuditToast(`Correlation ID copied: ${corrId}`, 'success');
-        }).catch(() => {
-            window.showAuditToast(`ID: ${corrId}`, 'info');
-        });
+        navigator.clipboard
+            .writeText(corrId)
+            .then(() => {
+                window.showAuditToast(`Correlation ID copied: ${corrId}`, 'success');
+            })
+            .catch(() => {
+                window.showAuditToast(`ID: ${corrId}`, 'info');
+            });
     };
 
     // Close any active modal
     window.closeAuditModal = function () {
         const modals = document.querySelectorAll('.audit-modal-backdrop');
-        modals.forEach(m => m.classList.remove('open'));
+        modals.forEach((m) => m.classList.remove('open'));
     };
 
     // Open Diff Modal for single audit event
@@ -73,8 +77,8 @@
         modal.classList.add('open');
 
         fetch(`/api/audit.php?action=detail&id=${logId}`)
-            .then(res => res.json())
-            .then(res => {
+            .then((res) => res.json())
+            .then((res) => {
                 if (!res.success || !res.data) {
                     modalBody.innerHTML = `<div style="color: #DC2626; padding: 20px; text-align: center;">Error loading event: ${res.message || 'Unknown error'}</div>`;
                     return;
@@ -85,8 +89,12 @@
                     modalSubtitle.textContent = `Event #${item.id} — ${item.action} on ${item.entity_type} (${item.entity_id}) by ${item.user_name}`;
                 }
 
-                const oldState = item.old_values ? JSON.stringify(item.old_values, null, 2) : 'No prior state recorded (creation / external event)';
-                const newState = item.new_values ? JSON.stringify(item.new_values, null, 2) : 'No resulting state recorded (deletion / sign-out)';
+                const oldState = item.old_values
+                    ? JSON.stringify(item.old_values, null, 2)
+                    : 'No prior state recorded (creation / external event)';
+                const newState = item.new_values
+                    ? JSON.stringify(item.new_values, null, 2)
+                    : 'No resulting state recorded (deletion / sign-out)';
 
                 let diffSummaryHtml = '';
                 if (item.diff) {
@@ -134,7 +142,7 @@
                     </div>
                 `;
             })
-            .catch(err => {
+            .catch((err) => {
                 modalBody.innerHTML = `<div style="color: #DC2626; padding: 20px; text-align: center;">Network error while fetching diff: ${err.message}</div>`;
             });
     };
@@ -154,8 +162,8 @@
         modal.classList.add('open');
 
         fetch(`/api/audit.php?action=trace&correlation_id=${encodeURIComponent(corrId)}`)
-            .then(r => r.json())
-            .then(res => {
+            .then((r) => r.json())
+            .then((res) => {
                 if (!res.success || !res.data || res.data.length === 0) {
                     modalBody.innerHTML = `<div style="text-align:center; padding: 20px; color: #64748B;">No chained events found for correlation ID: <code>${escapeHtml(corrId)}</code></div>`;
                     return;
@@ -183,7 +191,7 @@
                 listHtml += `</div>`;
                 modalBody.innerHTML = listHtml;
             })
-            .catch(err => {
+            .catch((err) => {
                 modalBody.innerHTML = `<div style="color:#DC2626; padding:20px; text-align:center;">Failed to trace correlation: ${err.message}</div>`;
             });
     };

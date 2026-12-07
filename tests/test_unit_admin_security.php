@@ -7,7 +7,6 @@
 require_once __DIR__ . '/../src/Database.php';
 require_once __DIR__ . '/../src/AdminSecurityManager.php';
 
-use DTBrand\Database;
 use DTBrand\AdminSecurityManager;
 
 $testsPassed = 0;
@@ -74,7 +73,7 @@ echo "\n--- 3. Admin Users Roster & Governance ---\n";
 $users = $manager->getAdminUsers();
 it("getAdminUsers returns non-empty list of staff accounts", is_array($users) && count($users) > 0);
 $firstUser = $users[0];
-it("First user has expected fields (id, name, email, role, status)", 
+it("First user has expected fields (id, name, email, role, status)",
     isset($firstUser['id'], $firstUser['name'], $firstUser['email'], $firstUser['role'], $firstUser['status'])
 );
 it("First user role is super_admin (highest privilege first)", $firstUser['role'] === 'super_admin');
@@ -100,7 +99,7 @@ echo "\n--- 4. Active Sessions & Device Revocation ---\n";
 $sessions = $manager->getActiveSessions();
 it("getActiveSessions returns list of active sessions", is_array($sessions) && count($sessions) > 0);
 $firstSess = $sessions[0];
-it("Active session contains session_id, user_name, ip_address, device_type", 
+it("Active session contains session_id, user_name, ip_address, device_type",
     isset($firstSess['session_id'], $firstSess['user_name'], $firstSess['ip_address'], $firstSess['device_type'])
 );
 it("Device type is properly detected", in_array($firstSess['device_type'], ['desktop', 'mobile', 'tablet'], true));
@@ -118,12 +117,12 @@ $manager->recordLoginAttempt('intruder@unknown.com', false, null, 'user_not_foun
 $auditLogs = $manager->getLoginAudit(['limit' => 20]);
 it("getLoginAudit returns array of audit records", is_array($auditLogs) && count($auditLogs) > 0);
 $firstLog = $auditLogs[0];
-it("Audit log record contains attempted_identity, ip_address, status", 
+it("Audit log record contains attempted_identity, ip_address, status",
     isset($firstLog['attempted_identity'], $firstLog['ip_address'], $firstLog['status'])
 );
 
 $loginStats = $manager->getLoginStats();
-it("getLoginStats returns total, success_24h, failed_24h, unique_ips_24h", 
+it("getLoginStats returns total, success_24h, failed_24h, unique_ips_24h",
     isset($loginStats['total'], $loginStats['success_24h'], $loginStats['failed_24h'], $loginStats['unique_ips_24h'])
 );
 
@@ -135,12 +134,12 @@ $manager->recordSecurityEvent('brute_force_alert', 'warning', 'Rate limit thresh
 $events = $manager->getSecurityEvents(['limit' => 20]);
 it("getSecurityEvents returns list of security events", is_array($events) && count($events) > 0);
 $firstEvent = $events[0];
-it("Security event contains category, severity, description", 
+it("Security event contains category, severity, description",
     isset($firstEvent['category'], $firstEvent['severity'], $firstEvent['description'])
 );
 
 $overview = $manager->getSecurityOverview();
-it("getSecurityOverview returns comprehensive health dictionary", 
+it("getSecurityOverview returns comprehensive health dictionary",
     isset($overview['total_staff'], $overview['active_sessions'], $overview['health_score'], $overview['status_label'])
 );
 it("Security health score is between 50 and 100", $overview['health_score'] >= 50 && $overview['health_score'] <= 100);
@@ -174,7 +173,7 @@ $adminPages = [
 foreach ($adminPages as $pageRel) {
     $fullPath = dirname(__DIR__) . '/' . $pageRel;
     it("Page exists: {$pageRel}", file_exists($fullPath));
-    
+
     $content = file_get_contents($fullPath);
     it("Page {$pageRel} has relative adminguard check", strpos($content, 'adminguard.php') !== false);
     it("Page {$pageRel} complies with zero emojis in navigation/buttons", !preg_match('/[\x{1F600}-\x{1F64F}\x{1F300}-\x{1F5FF}\x{1F680}-\x{1F6FF}\x{2600}-\x{26FF}\x{2700}-\x{27BF}]/u', $content));

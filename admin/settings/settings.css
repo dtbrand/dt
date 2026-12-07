@@ -1,18 +1,28 @@
 /* settings.css — DT Brand's Store Settings & Configuration Studio */
 
 @property --dt-border-angle {
-    syntax: "<angle>";
+    syntax: '<angle>';
     inherits: false;
     initial-value: 0deg;
 }
 
 @keyframes dtBorderRotate {
-    to { --dt-border-angle: 360deg; }
+    to {
+        --dt-border-angle: 360deg;
+    }
 }
 
 @keyframes dtGoldPlatinumGlow {
-    0% { box-shadow: 0 0 8px rgba(212, 175, 55, 0.45), 0 0 16px rgba(226, 232, 240, 0.35); }
-    100% { box-shadow: 0 0 16px rgba(212, 175, 55, 0.75), 0 0 28px rgba(255, 255, 255, 0.6); }
+    0% {
+        box-shadow:
+            0 0 8px rgba(212, 175, 55, 0.45),
+            0 0 16px rgba(226, 232, 240, 0.35);
+    }
+    100% {
+        box-shadow:
+            0 0 16px rgba(212, 175, 55, 0.75),
+            0 0 28px rgba(255, 255, 255, 0.6);
+    }
 }
 
 /* Master Running Focus Line */
@@ -22,9 +32,22 @@
 .dt-input-field:focus {
     outline: none !important;
     border: 2px solid transparent !important;
-    background: linear-gradient(#FFFFFF, #FFFFFF) padding-box,
-                conic-gradient(from var(--dt-border-angle), #D4AF37 0deg, #FFFFFF 60deg, #E2E8F0 120deg, #D4AF37 180deg, #FFFFFF 240deg, #B8860B 300deg, #D4AF37 360deg) border-box !important;
-    animation: dtBorderRotate 2s linear infinite, dtGoldPlatinumGlow 1.5s ease-in-out infinite alternate !important;
+    background:
+        linear-gradient(#ffffff, #ffffff) padding-box,
+        conic-gradient(
+                from var(--dt-border-angle),
+                #d4af37 0deg,
+                #ffffff 60deg,
+                #e2e8f0 120deg,
+                #d4af37 180deg,
+                #ffffff 240deg,
+                #b8860b 300deg,
+                #d4af37 360deg
+            )
+            border-box !important;
+    animation:
+        dtBorderRotate 2s linear infinite,
+        dtGoldPlatinumGlow 1.5s ease-in-out infinite alternate !important;
     color: #111827 !important;
 }
 
@@ -41,11 +64,11 @@
     align-items: flex-start;
     gap: 14px;
     padding: 16px 18px;
-    background: #FFFFFF;
-    border: 1.2px solid #E2E8F0;
+    background: #ffffff;
+    border: 1.2px solid #e2e8f0;
     border-radius: 12px;
     text-decoration: none;
-    color: #1F2937;
+    color: #1f2937;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
@@ -53,14 +76,14 @@
 }
 
 .dt-settings-nav-card:hover {
-    border-color: #D4AF37;
+    border-color: #d4af37;
     transform: translateY(-2px);
     box-shadow: 0 8px 20px rgba(184, 134, 11, 0.12);
 }
 
 .dt-settings-nav-card.active {
-    border-color: #8A681F;
-    background: #FAF5E8;
+    border-color: #8a681f;
+    background: #faf5e8;
 }
 
 .dt-settings-nav-card::before {
@@ -76,7 +99,7 @@
 
 .dt-settings-nav-card:hover::before,
 .dt-settings-nav-card.active::before {
-    background: linear-gradient(180deg, #8A681F 0%, #D4AF37 100%);
+    background: linear-gradient(180deg, #8a681f 0%, #d4af37 100%);
 }
 
 .dt-settings-nav-icon {
@@ -86,17 +109,17 @@
     width: 42px;
     height: 42px;
     border-radius: 10px;
-    background: #FAF5E8;
+    background: #faf5e8;
     border: 1px solid rgba(212, 175, 55, 0.3);
-    color: #8A681F;
+    color: #8a681f;
     flex-shrink: 0;
     transition: all 0.2s ease;
 }
 
 .dt-settings-nav-card:hover .dt-settings-nav-icon {
-    background: #8A681F;
-    color: #FFFFFF;
-    border-color: #8A681F;
+    background: #8a681f;
+    color: #ffffff;
+    border-color: #8a681f;
 }
 
 .dt-settings-nav-content {
@@ -116,7 +139,7 @@
 
 .dt-settings-nav-desc {
     font-size: 0.78rem;
-    color: #64748B;
+    color: #64748b;
     line-height: 1.35;
 }
 
@@ -124,15 +147,15 @@
 .dt-currency-input-wrap {
     display: flex;
     align-items: center;
-    border: 1px solid #CBD5E1;
+    border: 1px solid #cbd5e1;
     border-radius: 8px;
     overflow: hidden;
-    background: #FFFFFF;
+    background: #ffffff;
     transition: all 0.2s ease;
 }
 
 .dt-currency-input-wrap:focus-within {
-    border-color: #D4AF37;
+    border-color: #d4af37;
     box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
 }
 
@@ -141,8 +164,8 @@
     align-items: center;
     gap: 4px;
     padding: 0 12px;
-    background: #F8FAFC;
-    border-right: 1px solid #CBD5E1;
+    background: #f8fafc;
+    border-right: 1px solid #cbd5e1;
     color: #475569;
     font-size: 0.82rem;
     font-weight: 700;
@@ -183,14 +206,20 @@
 }
 
 @keyframes dtModalFade {
-    from { opacity: 0; transform: scale(0.97); }
-    to { opacity: 1; transform: scale(1); }
+    from {
+        opacity: 0;
+        transform: scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
 }
 
 .dt-modal-card {
-    background: #FFFFFF;
+    background: #ffffff;
     border-radius: 14px;
-    border: 1.5px solid #D4AF37;
+    border: 1.5px solid #d4af37;
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
     width: 100%;
     max-width: 480px;
@@ -199,12 +228,12 @@
 
 .dt-modal-head {
     padding: 16px 20px;
-    background: linear-gradient(135deg, #181512 0%, #2A241E 100%);
-    border-bottom: 1.5px solid #8A681F;
+    background: linear-gradient(135deg, #181512 0%, #2a241e 100%);
+    border-bottom: 1.5px solid #8a681f;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    color: #FAF5E8;
+    color: #faf5e8;
 }
 
 .dt-modal-title {
@@ -218,7 +247,7 @@
 .dt-modal-close {
     background: transparent;
     border: none;
-    color: #A3A3A3;
+    color: #a3a3a3;
     cursor: pointer;
     padding: 4px;
     display: flex;
@@ -227,7 +256,7 @@
 }
 
 .dt-modal-close:hover {
-    color: #FFFFFF;
+    color: #ffffff;
 }
 
 .dt-modal-body {
@@ -239,8 +268,8 @@
 
 .dt-modal-foot {
     padding: 14px 20px;
-    background: #F8FAFC;
-    border-top: 1px solid #E2E8F0;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
     display: flex;
     justify-content: flex-end;
     gap: 10px;

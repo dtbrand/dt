@@ -31,7 +31,7 @@ $gstin = isset($order['gstin']) ? $order['gstin'] : '24AAECJ1928K1Z5';
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#8A681F" stroke-width="2.2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
                 <strong style="color:#8A681F; font-size:11px; text-transform:uppercase; letter-spacing:0.4px;">Shipping / Godown Destination</strong>
             </div>
-            
+
             <div id="shippingAddressFullBlock">
                 <div id="shippingRecipientText" style="color:#181512; font-weight:800; font-size:13px; margin-bottom:2px;"><?php echo htmlspecialchars($customer_name); ?></div>
                 <div id="shippingPhoneText" style="color:#64748B; font-size:11.5px; font-weight:600; margin-bottom:4px;">TEL: <?php echo htmlspecialchars($phone); ?></div>
@@ -46,7 +46,7 @@ $gstin = isset($order['gstin']) ? $order['gstin'] : '24AAECJ1928K1Z5';
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#8A681F" stroke-width="2.2"><path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-4"></path><path d="M9 9h1"></path><path d="M9 13h1"></path><path d="M9 17h1"></path></svg>
                 <strong style="color:#8A681F; font-size:11px; text-transform:uppercase; letter-spacing:0.4px;">GST Invoicing Billing Address</strong>
             </div>
-            
+
             <div id="billingAddressFullBlock">
                 <div id="billingFirmText" style="color:#181512; font-weight:800; font-size:13px; margin-bottom:2px;"><?php echo htmlspecialchars($customer_name); ?></div>
                 <div id="billingGstinText" style="color:#64748B; font-size:11.5px; font-weight:600; margin-bottom:4px;">GSTIN: <span style="color:#8A681F; font-weight:800; font-family:monospace;"><?php echo htmlspecialchars($gstin); ?></span></div>

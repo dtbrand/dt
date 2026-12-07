@@ -8,7 +8,6 @@
 require_once __DIR__ . '/../../src/Database.php';
 require_once __DIR__ . '/../../src/OrderManager.php';
 
-use DTBrand\Database;
 use DTBrand\OrderManager;
 
 $order_id = isset($_GET['id']) ? trim($_GET['id']) : '';

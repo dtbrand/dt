@@ -115,7 +115,7 @@ $hasToken = trim((string)getenv('WHATSAPP_ACCESS_TOKEN')) !== ''
 
             <!-- Two Column Split: Broadcast Form + Live Simulation -->
             <div class="wa-grid-split" style="display:grid; grid-template-columns:1.2fr 1fr; gap:16px;">
-                
+
                 <!-- Campaign Builder Card -->
                 <div class="adm-card" style="background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:18px; margin-bottom:0;">
                     <div class="adm-card-head" style="margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid #F1F5F9; display:flex; justify-content:space-between; align-items:center;">

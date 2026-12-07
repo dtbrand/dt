@@ -9,7 +9,6 @@ require_once __DIR__ . '/../../../src/OrderManager.php';
 require_once __DIR__ . '/../../../src/Database.php';
 
 use DTBrand\OrderManager;
-use DTBrand\Database;
 
 $filter_status = isset($filter_status) ? $filter_status : 'all';
 $orders_list = OrderManager::getAll();

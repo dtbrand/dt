@@ -17,7 +17,6 @@ if (is_file($__dtg)) require_once $__dtg;
 require_once __DIR__ . '/../../src/Database.php';
 require_once __DIR__ . '/../../src/PaymentManager.php';
 
-use DTBrand\Database;
 use DTBrand\PaymentManager;
 
 $page_title = "Financial 3-Way Reconciliation";
@@ -175,7 +174,7 @@ $rupeeSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke=
                                         </td>
                                         <td><code style="font-size:0.75rem;"><?= htmlspecialchars($r['gateway_ref']) ?></code></td>
                                         <td>
-                                            <?php 
+                                            <?php
                                             $bClass = 'gray';
                                             if ($r['status'] === 'matched') $bClass = 'success';
                                             elseif ($r['status'] === 'unpaid_order') $bClass = 'danger';

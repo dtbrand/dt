@@ -133,7 +133,7 @@ $activeCouponsCount = count($couponsList);
                         <span class="adm-kpi-delta up">Festive Silk Mela</span>
                     </div>
                 </div>
-                
+
                 <div class="adm-kpi-card">
                     <div class="adm-kpi-top">
                         <span class="adm-kpi-label">Coupons Redeemed</span>
@@ -146,7 +146,7 @@ $activeCouponsCount = count($couponsList);
                         <span class="adm-kpi-delta up">Verified Checkout Savings</span>
                     </div>
                 </div>
-                
+
                 <div class="adm-kpi-card">
                     <div class="adm-kpi-top">
                         <span class="adm-kpi-label">WhatsApp Campaigns</span>
@@ -159,7 +159,7 @@ $activeCouponsCount = count($couponsList);
                         <span class="adm-kpi-delta up">Live Broadcasts Table</span>
                     </div>
                 </div>
-                
+
                 <div class="adm-kpi-card">
                     <div class="adm-kpi-top">
                         <span class="adm-kpi-label">Avg Redemption</span>

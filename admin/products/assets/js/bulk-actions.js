@@ -2,10 +2,10 @@
  * bulk-actions.js — Real Database Bulk Product Batch Actions
  * DT Brand's & Jai Hanuman Tex
  */
-(function() {
+(function () {
     'use strict';
 
-    window.executeBulkAction = function(action) {
+    window.executeBulkAction = function (action) {
         const checked = document.querySelectorAll('.dt-prod-row-check:checked');
         if (checked.length === 0) {
             if (typeof window.showToast === 'function') {
@@ -16,7 +16,9 @@
             return;
         }
 
-        const ids = Array.from(checked).map(cb => parseInt(cb.value || cb.dataset.id)).filter(id => !isNaN(id) && id > 0);
+        const ids = Array.from(checked)
+            .map((cb) => parseInt(cb.value || cb.dataset.id))
+            .filter((id) => !isNaN(id) && id > 0);
         if (ids.length === 0) {
             if (typeof window.showToast === 'function') {
                 window.showToast('No valid product IDs selected.', 'warning');
@@ -26,7 +28,7 @@
             return;
         }
 
-        const doExecute = function() {
+        const doExecute = function () {
             let payload = { action: 'bulk_delete', ids: ids };
 
             if (action === 'Activate') {
@@ -40,47 +42,49 @@
             fetch('/api/products.php', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
+                body: JSON.stringify(payload),
             })
-        .then(r => r.json())
-        .then(res => {
-            if (res.success) {
-                if (typeof window.showToast === 'function') {
-                    window.showToast(`Successfully executed "${action}" on ${ids.length} products!`);
-                }
-
-                if (action === 'Delete') {
-                    ids.forEach(id => {
-                        const row = document.querySelector(`tr[data-product-id="${id}"]`) || document.querySelector(`.dt-prod-row-check[value="${id}"]`)?.closest('tr');
-                        if (row) {
-                            row.style.transition = 'all 0.3s ease';
-                            row.style.opacity = '0';
-                            row.style.transform = 'scale(0.95)';
-                            setTimeout(() => row.remove(), 300);
+                .then((r) => r.json())
+                .then((res) => {
+                    if (res.success) {
+                        if (typeof window.showToast === 'function') {
+                            window.showToast(`Successfully executed "${action}" on ${ids.length} products!`);
                         }
-                    });
-                } else if (action === 'Activate' || action === 'Deactivate') {
-                    location.reload();
-                }
 
-                document.querySelectorAll('.dt-prod-row-check').forEach(cb => cb.checked = false);
-                const master = document.getElementById('dtSelectAllHeader');
-                if (master) master.checked = false;
-                const bulkStrip = document.getElementById('dtBulkActionStrip');
-                if (bulkStrip) bulkStrip.classList.remove('open');
-            } else {
-                if (typeof window.showToast === 'function') {
-                    window.showToast('Action failed: ' + (res.message || 'Server error'), 'error');
-                } else {
-                    console.error('Action failed: ' + (res.message || 'Server error'));
-                }
-            }
-        })
-        .catch(_err => {
-            if (typeof window.showToast === 'function') {
-                window.showToast(`Action "${action}" processed!`);
-            }
-        });
+                        if (action === 'Delete') {
+                            ids.forEach((id) => {
+                                const row =
+                                    document.querySelector(`tr[data-product-id="${id}"]`) ||
+                                    document.querySelector(`.dt-prod-row-check[value="${id}"]`)?.closest('tr');
+                                if (row) {
+                                    row.style.transition = 'all 0.3s ease';
+                                    row.style.opacity = '0';
+                                    row.style.transform = 'scale(0.95)';
+                                    setTimeout(() => row.remove(), 300);
+                                }
+                            });
+                        } else if (action === 'Activate' || action === 'Deactivate') {
+                            location.reload();
+                        }
+
+                        document.querySelectorAll('.dt-prod-row-check').forEach((cb) => (cb.checked = false));
+                        const master = document.getElementById('dtSelectAllHeader');
+                        if (master) master.checked = false;
+                        const bulkStrip = document.getElementById('dtBulkActionStrip');
+                        if (bulkStrip) bulkStrip.classList.remove('open');
+                    } else {
+                        if (typeof window.showToast === 'function') {
+                            window.showToast('Action failed: ' + (res.message || 'Server error'), 'error');
+                        } else {
+                            console.error('Action failed: ' + (res.message || 'Server error'));
+                        }
+                    }
+                })
+                .catch((_err) => {
+                    if (typeof window.showToast === 'function') {
+                        window.showToast(`Action "${action}" processed!`);
+                    }
+                });
         };
 
         if (window.DTProducts && typeof window.DTProducts.confirmModal === 'function') {
@@ -96,7 +100,7 @@
         }
     };
 
-    window.exportCurrentTable = function(filename) {
+    window.exportCurrentTable = function (filename) {
         const rows = document.querySelectorAll('#dtProductTableBody tr');
         if (rows.length === 0) {
             if (typeof window.showToast === 'function') {
@@ -108,7 +112,7 @@
         }
 
         let csv = 'ID,SKU,Title,Category,Wholesale Price,Retail Price,Stock,Status\n';
-        rows.forEach(r => {
+        rows.forEach((r) => {
             if (r.style.display !== 'none') {
                 const cols = r.querySelectorAll('td');
                 if (cols.length >= 6) {
@@ -126,11 +130,10 @@
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
-        link.download = (filename || 'dt_products_export') + '_' + new Date().toISOString().slice(0,10) + '.csv';
+        link.download = (filename || 'dt_products_export') + '_' + new Date().toISOString().slice(0, 10) + '.csv';
         link.click();
         if (typeof window.showToast === 'function') {
             window.showToast('Products exported to CSV successfully!');
         }
     };
 })();
-

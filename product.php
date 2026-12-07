@@ -10,7 +10,6 @@ require_once __DIR__ . '/src/Database.php';
 require_once __DIR__ . '/src/Auth.php';
 
 use DTBrand\ProductCatalog;
-use DTBrand\Database;
 use DTBrand\Auth;
 
 Auth::initSession();
@@ -250,7 +249,7 @@ function pdp_relative_date(string $ts): string
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    
+
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="csrf-token" content="<?= htmlspecialchars($pdpCsrf, ENT_QUOTES, 'UTF-8') ?>" />
@@ -349,7 +348,7 @@ function pdp_relative_date(string $ts): string
 <!-- ════════════ MAIN PRODUCT DETAIL CONTENT ════════════ -->
 <main class="pdp-main-wrapper">
     <div class="pdp-layout-grid">
-        
+
         <!-- ── Left: Interactive Swipeable Gallery ── -->
         <div class="pdp-gallery-column">
             <div class="pdp-gallery-slider" id="pdpGallerySlider">
@@ -552,7 +551,7 @@ function pdp_relative_date(string $ts): string
                     <input type="hidden" name="pdp_selected_type" id="pdpSelectedType" value="full_set" />
                 </div>
             <?php elseif ($isWholesale): ?>
-                <?php 
+                <?php
                 $wholesalerMcq = max(1, (int)($product['wholesaler_mcq'] ?? 1));
                 $mcqTotalLotRate = round($pPrice * $wholesalerMcq, 2);
                 ?>
@@ -569,7 +568,7 @@ function pdp_relative_date(string $ts): string
                         Each wholesale lot contains all <?= $wholesalerMcq ?> configured Color &times; Size combinations. Rate: <strong>₹<?= number_format($pPrice) ?></strong> / piece (<strong>₹<?= number_format($mcqTotalLotRate) ?></strong> per lot):
                     </div>
                     <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:6px; max-height:160px; overflow-y:auto; padding-right:4px; margin-bottom:10px;">
-                        <?php 
+                        <?php
                         $pVariants = $product['variants'] ?? [];
                         if (empty($pVariants) && (!empty($pColors) || !empty($pSizes))) {
                             $colArr = !empty($pColors) ? $pColors : ['Standard'];
@@ -585,7 +584,7 @@ function pdp_relative_date(string $ts): string
                                 }
                             }
                         }
-                        foreach ($pVariants as $wsv): 
+                        foreach ($pVariants as $wsv):
                         ?>
                         <div style="display:flex; align-items:center; gap:6px; background:rgba(255,255,255,0.06); border:1px solid rgba(212,175,55,0.25); border-radius:4px; padding:6px 8px; font-size:11px;">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -865,7 +864,7 @@ function pdp_relative_date(string $ts): string
             <h2 class="pdp-section-title-large">Verified Customer Reviews</h2>
             <p class="pdp-section-subtitle">Real feedback &amp; styling impressions from our boutique clientele</p>
         </div>
-        
+
         <?php if ($reviewTotal > 0): ?>
         <div class="pdp-rev-header-grid">
             <div class="pdp-overall-score">
@@ -1255,7 +1254,7 @@ function pdp_relative_date(string $ts): string
 
             <!-- Quick Checkout Form -->
             <form id="pdpWhatsAppOrderForm" onsubmit="submitPdpWhatsAppOrder(event)" style="display:flex; flex-direction:column; gap:12px;">
-                
+
                 <!-- Section 1: Customer Contact Details Card (ALWAYS VISIBLE & OPEN) -->
                 <div class="pdp-wa-sec-card">
                     <div class="pdp-wa-card-header">

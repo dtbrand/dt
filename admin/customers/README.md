@@ -1,6 +1,6 @@
 # 👥 DT BRAND'S ADMIN PANEL — MODULE 5: CUSTOMER MANAGEMENT
 
-> **Production Module Documentation & Architecture Specification**  
+> **Production Module Documentation & Architecture Specification**
 > DT Brand's & Jai Hanuman Tex — Master Wholesale & Direct CRM Console
 
 ---

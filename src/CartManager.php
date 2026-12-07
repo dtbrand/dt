@@ -11,7 +11,7 @@ require_once __DIR__ . '/Auth.php';
 /**
  * CartManager — Authoritative Server-Side Cart Audit & Calculation Engine
  * Master Specification V2: Section 44 (Cart Audit)
- * 
+ *
  * Rules:
  * 1. Cart is NEVER the authoritative financial source — every price, discount, tax, and total is recomputed server-side.
  * 2. Stale, drafted, deleted or out-of-stock products are rejected with clear error reports.

@@ -10,7 +10,6 @@ require_once __DIR__ . '/src/Database.php';
 require_once __DIR__ . '/src/Auth.php';
 
 use DTBrand\ProductCatalog;
-use DTBrand\Database;
 use DTBrand\Auth;
 
 // ── Dynamic Database-First Catalog Loader with Role-Based Visibility ──
@@ -40,7 +39,7 @@ $total_products = count($products);
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    
+
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <meta name="description" content="Shop premium Indian ethnic wear — silk sarees, kurtis, lehengas and designer gowns at DT Brand's." />
@@ -112,7 +111,7 @@ $total_products = count($products);
     <section class="hero-banner-section" aria-label="Featured Collections">
         <div class="hero-banner-container" id="heroBannerContainer">
             <div class="hero-banner-track" id="heroBannerTrack">
-                
+
                 <!-- Slide 1: Festive Sarees Edit -->
                 <div class="hero-banner-slide hero-slide-1" onclick="if(typeof window.filterByBanner==='function') window.filterByBanner('Sarees');">
                     <div class="hero-slide-content">
@@ -203,7 +202,7 @@ $total_products = count($products);
             </button>
             <div class="sf-section-body">
                 <div class="sf-chips" role="group" aria-label="Category">
-                    <?php foreach ($categories as $catItem): 
+                    <?php foreach ($categories as $catItem):
                         $isAct = ($catItem === 'All' && empty($selectedCategory)) || (strtolower($catItem) === strtolower($selectedCategory));
                     ?>
                     <button class="sf-chip <?= $isAct ? 'active' : '' ?>" data-sf-type="category" data-sf-val="<?= htmlspecialchars($catItem) ?>" aria-pressed="<?= $isAct ? 'true' : 'false' ?>"><?= htmlspecialchars($catItem) ?></button>
@@ -417,7 +416,7 @@ $total_products = count($products);
                 $pSizes      = array_values(array_filter((array)($p['size'] ?? []), static fn($s) => trim((string)$s) !== ''));
                 $size_str    = implode(',', $pSizes);
                 $pHasVideo   = !empty($p['has_video']);
-                
+
                 // Use centralized price display resolver
                 $priceDisplay = ProductCatalog::getPriceDisplay($p, $currentUserRole);
                 $pDispPrice = $priceDisplay['effective_price'];

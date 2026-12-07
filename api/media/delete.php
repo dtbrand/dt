@@ -15,7 +15,6 @@ header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/../../src/Database.php';
 require_once __DIR__ . '/../_guard.php';
 
-use DTBrand\Database;
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);

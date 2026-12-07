@@ -4,12 +4,12 @@ declare(strict_types=1);
 /**
  * tests/test_unit_database_money_price_history.php — Comprehensive Unit Test Suite
  * Master Specification V2 — Sections 40, 41, 42, 43
- * 
+ *
  * - Section 40: Database Audit (Schema mapping & column completeness)
  * - Section 41: Database Integrity (Primary keys, FK indexes, transaction bounds, decimal precision)
  * - Section 42: Money Storage (Exact paise minor units, zero float drift, Indian grouping, Rupee SVG)
  * - Section 43: Price History (Audit logging, batch change detection, zero customer leakage)
- * 
+ *
  * DT Brand's & Jai Hanuman Tex
  */
 
@@ -63,11 +63,11 @@ assertTest('Migration adds integrity index on order_items', str_contains($migrat
 echo "\n── 2. Section 41: Database Integrity & Precision ──\n";
 
 // Verify DECIMAL(12,2) / DECIMAL(10,2) usage in migrations (NEVER float or double)
-assertTest('Migration uses DECIMAL(12,2) for price history', 
+assertTest('Migration uses DECIMAL(12,2) for price history',
     str_contains($migrationSql, '`old_price` DECIMAL(12,2)') &&
     str_contains($migrationSql, '`new_price` DECIMAL(12,2)')
 );
-assertTest('Migration does not use FLOAT or DOUBLE for money', 
+assertTest('Migration does not use FLOAT or DOUBLE for money',
     !str_contains($migrationSql, 'FLOAT') &&
     !str_contains($migrationSql, 'DOUBLE')
 );
@@ -115,7 +115,7 @@ assertTest('Money::percentage calculates exact 5% GST', $gst5->toDecimal() === '
 $hundred = Money::fromDecimal(100.00);
 $allocated = $hundred->allocate([1, 1, 1]);
 $allocSum = $allocated[0]->getPaise() + $allocated[1]->getPaise() + $allocated[2]->getPaise();
-assertTest('Money::allocate divides ₹100 into 3 parts without losing 1 paisa', 
+assertTest('Money::allocate divides ₹100 into 3 parts without losing 1 paisa',
     $allocSum === 10000 &&
     $allocated[0]->getPaise() === 3334 &&
     $allocated[1]->getPaise() === 3333 &&
@@ -135,7 +135,7 @@ assertTest('Money::formatWithSvg contains ZERO dollar signs ($)', !str_contains(
 
 // PricingCalculator integration
 $orderCalc = PricingCalculator::calculateOrderTotal(10000.00, 1000.00, 250.00, 5.0);
-assertTest('PricingCalculator::calculateOrderTotal uses exact arithmetic', 
+assertTest('PricingCalculator::calculateOrderTotal uses exact arithmetic',
     $orderCalc['subtotal'] === 10000.00 &&
     $orderCalc['discount'] === 1000.00 &&
     $orderCalc['taxable'] === 9000.00 &&
@@ -203,13 +203,13 @@ assertTest('PriceHistoryManager detects and records exactly 2 changed fields', $
 
 // Fetch product price history
 $prodHistory = $phManager->getHistoryForProduct(101);
-assertTest('getHistoryForProduct returns chronological history for product', 
+assertTest('getHistoryForProduct returns chronological history for product',
     is_array($prodHistory) && count($prodHistory) >= 3
 );
 
 // Ledger filtering & pagination
 $ledger = $phManager->getAllHistory(['role_tier' => 'wholesale'], 1, 10);
-assertTest('getAllHistory returns paginated ledger with metadata', 
+assertTest('getAllHistory returns paginated ledger with metadata',
     isset($ledger['items']) &&
     isset($ledger['total_items']) &&
     isset($ledger['total_pages']) &&
@@ -218,7 +218,7 @@ assertTest('getAllHistory returns paginated ledger with metadata',
 
 // KPI stats
 $summaryStats = $phManager->getSummaryStats();
-assertTest('getSummaryStats returns total adjustments and unique products', 
+assertTest('getSummaryStats returns total adjustments and unique products',
     isset($summaryStats['total_adjustments']) &&
     $summaryStats['total_adjustments'] > 0 &&
     isset($summaryStats['products_impacted']) &&

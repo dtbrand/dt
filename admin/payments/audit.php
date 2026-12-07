@@ -186,7 +186,7 @@ $rupeeSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke=
 
             <!-- Two Column Audit Layout -->
             <div class="dt-audit-grid">
-                
+
                 <!-- Left: Section 28 Standards Checklist -->
                 <div class="dt-audit-card">
                     <h3>
@@ -258,7 +258,7 @@ $rupeeSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke=
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
                     </h3>
 
-                    <?php 
+                    <?php
                     $gateways = PaymentManager::getAllGateways(false);
                     foreach ($gateways as $gKey => $g):
                         $isActive = !empty($g['is_active']);

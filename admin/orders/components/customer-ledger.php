@@ -9,7 +9,7 @@
 <!-- ══ Customer Financial Ledger Modal ══ -->
 <div id="customerLedgerModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.65); z-index:999999; backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:16px;" onclick="if(event.target===this)window.DT_ORDER_VIEW.closeLedgerModal()">
     <div style="background:#FFFFFF; border:1px solid #D4AF37; border-radius:12px; width:95%; max-width:920px; max-height:92vh; display:flex; flex-direction:column; box-shadow:0 16px 48px rgba(0,0,0,0.35); overflow:hidden; font-family:'Plus Jakarta Sans', sans-serif; animation:dtModalFadeIn 0.2s ease-out;">
-        
+
         <!-- Modal Header -->
         <div style="padding:12px 20px; background:#FAF8F4; border-bottom:1px solid #E2DFD7; display:flex; align-items:center; justify-content:space-between; flex-shrink:0;">
             <div style="display:flex; align-items:center; gap:12px;">
@@ -29,7 +29,7 @@
 
         <!-- Modal Content Body -->
         <div style="padding:14px 20px; display:flex; flex-direction:column; gap:12px; overflow:hidden;">
-            
+
             <!-- Customer Profile Strip -->
             <div style="background:#FFFFFF; border:1px solid #E2DFD7; border-radius:8px; padding:10px 14px; display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; box-shadow:0 1px 4px rgba(0,0,0,0.02); flex-shrink:0;">
                 <div style="width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg, #2A2010 0%, #443416 50%, #1C150B 100%); color:#FFE57F; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:16px; border:1.5px solid #D4AF37; box-shadow:0 2px 10px rgba(212,175,55,0.3); flex-shrink:0;">
@@ -104,7 +104,7 @@
 
             <!-- Transaction Ledger Table Container with Dedicated Styled Scrollbar -->
             <div style="background:#FFFFFF; border:1px solid #E2DFD7; border-radius:8px; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,0.02); display:flex; flex-direction:column;">
-                
+
                 <!-- Table Card Header -->
                 <div style="padding:10px 16px; background:#FAF8F4; border-bottom:1px solid #E2DFD7; display:flex; justify-content:space-between; align-items:center; flex-shrink:0;">
                     <div style="display:flex; align-items:center; gap:6px;">

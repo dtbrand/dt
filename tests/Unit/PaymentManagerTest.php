@@ -9,7 +9,7 @@ use PDO;
 
 /**
  * PaymentManagerTest — Enterprise Unit tests for the Multi-Gateway Payment Processing Suite.
- * 
+ *
  * Verifies:
  * 1. Gateway catalog discovery and public configuration secret masking.
  * 2. Direct UPI NPCI spec URI generation, formatted Rupee amounts, and 1-tap mobile app deep links.

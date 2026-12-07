@@ -135,7 +135,7 @@ $total_products = count($products);
       }
     }
     </script>
-    
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
@@ -612,7 +612,7 @@ $total_products = count($products);
                     <h2 class="home-section-title rec-title" id="recommendedTitle">Recommended For You</h2>
                     <p class="rec-subtitle">Tailored ethnic collections curated from Surat looms based on your browsing & boutique trends.</p>
                 </div>
-                
+
                 <div class="rec-header-controls">
                     <div class="rec-nav-arrows">
                         <button type="button" class="rec-arrow-btn rec-prev-arrow" onclick="window.slideRecommended(-1)" aria-label="Previous Recommendations">
@@ -636,10 +636,10 @@ $total_products = count($products);
             <!-- 2-Line Horizontal Scrolling Multi-Row Track (Desktop: 5 per row, Mobile: 2 per row) -->
             <div class="rec-scroll-wrap" id="recScrollWrap">
                 <div class="rec-scroll-track" id="recommendedGrid">
-                    <?php 
+                    <?php
                     // Duplicate products for rich continuous 2-row multi-page scroll
                     $allRecProducts = array_merge($products, $products);
-                    foreach ($allRecProducts as $idx => $p): 
+                    foreach ($allRecProducts as $idx => $p):
                         $aiScore = 95 + ($idx % 5);
                         $profit = !empty($p['reseller_profit']) ? $p['reseller_profit'] : round($p['price'] * 0.4);
                         $oldP = !empty($p['old_price']) ? $p['old_price'] : round($p['price'] * 1.5);
@@ -653,7 +653,7 @@ $total_products = count($products);
                             <a href="/product.php?id=<?= $p['id'] ?>" class="rec-img-link" title="<?= htmlspecialchars($p['name']) ?>">
                                 <img src="<?= $p['image'] ?>" alt="<?= htmlspecialchars($p['name']) ?>" class="rec-card-img" loading="lazy" />
                             </a>
-                            
+
                             <!-- AI Match & Discount Badges -->
                             <div class="rec-badges-top">
                                 <span class="rec-badge-ai"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;margin-right:3px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><?= $aiScore ?>% Match</span>
@@ -750,7 +750,7 @@ $total_products = count($products);
                     <h2 class="home-section-title">What Our Customers, Resellers & Wholesalers Say</h2>
                     <p class="home-section-desc">Over 50,000+ verified buyers across India rate us 4.9/5 stars for authenticity, margin & express speed.</p>
                 </div>
-                
+
                 <div class="rev-header-controls">
                     <!-- Tab Filter Navigation -->
                     <div class="reviews-tab-nav">
@@ -827,7 +827,7 @@ $total_products = count($products);
                                 Home Boutique
                             </span>
                         </div>
-                        
+
                         <div class="rev-product-pill">
                             <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
                             <span>Small Batch 4pc Trial Lot • Silk Sarees</span>
@@ -860,7 +860,7 @@ $total_products = count($products);
                                 Small Shop Owner
                             </span>
                         </div>
-                        
+
                         <div class="rev-product-pill">
                             <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                             <span>100% GST ITC Invoices • Direct Surat Rates</span>
@@ -893,7 +893,7 @@ $total_products = count($products);
                                 Boutique Designer
                             </span>
                         </div>
-                        
+
                         <div class="rev-product-pill">
                             <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
                             <span>Mix & Match Lots • Bridal Velvet Lehengas</span>
@@ -926,7 +926,7 @@ $total_products = count($products);
                                 Town Retail Shop
                             </span>
                         </div>
-                        
+
                         <div class="rev-product-pill">
                             <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 8"/></svg>
                             <span>Express Courier • Door Counter Delivery</span>
@@ -959,7 +959,7 @@ $total_products = count($products);
                                 Home Studio Seller
                             </span>
                         </div>
-                        
+
                         <div class="rev-product-pill">
                             <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
                             <span>HD Draping Videos • Advance Client Bookings</span>
@@ -995,7 +995,7 @@ $total_products = count($products);
                                 Top Reseller
                             </span>
                         </div>
-                        
+
                         <div class="rev-product-pill rev-pill-profit">
                             <svg viewBox="0 0 24 24"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg>
                             <span>Monthly Margin: ₹48,200 Pure Profit</span>
@@ -1028,7 +1028,7 @@ $total_products = count($products);
                                 Top Reseller
                             </span>
                         </div>
-                        
+
                         <div class="rev-product-pill rev-pill-profit">
                             <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                             <span>1-Tap Social Smart Share</span>
@@ -1061,7 +1061,7 @@ $total_products = count($products);
                                 Top Reseller
                             </span>
                         </div>
-                        
+
                         <div class="rev-product-pill rev-pill-profit">
                             <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
                             <span>Weekly Direct Bank Payouts</span>
@@ -1094,7 +1094,7 @@ $total_products = count($products);
                                 Top Reseller
                             </span>
                         </div>
-                        
+
                         <div class="rev-product-pill rev-pill-profit">
                             <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
                             <span>HD Live Video Reels Media</span>
@@ -1130,7 +1130,7 @@ $total_products = count($products);
                                 Wholesale Buyer
                             </span>
                         </div>
-                        
+
                         <div class="rev-product-pill rev-pill-b2b">
                             <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                             <span>Monthly 100+ Pieces Lot • GST Invoices</span>
@@ -1163,7 +1163,7 @@ $total_products = count($products);
                                 Wholesale Buyer
                             </span>
                         </div>
-                        
+
                         <div class="rev-product-pill rev-pill-b2b">
                             <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/></svg>
                             <span>Pan-India Transport Parcel Delivery</span>
@@ -1196,7 +1196,7 @@ $total_products = count($products);
                                 Wholesale Buyer
                             </span>
                         </div>
-                        
+
                         <div class="rev-product-pill rev-pill-b2b">
                             <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
                             <span>Low MOQ Trial Packs (4-8 Pcs)</span>
@@ -1248,7 +1248,7 @@ $total_products = count($products);
                     <h2 class="home-section-title">Watch Live Draping & Craftsmanship</h2>
                     <p class="home-section-desc">Experience 100% authentic silk luster, zari shine, and model draping before you buy.</p>
                 </div>
-                
+
                 <div class="reels-header-controls">
                     <button type="button" class="reels-open-all-btn dt-btn dt-btn-gold" onclick="if(typeof window.openReelsModal==='function') window.openReelsModal(0);">
                         <span>Watch Full Reels</span>

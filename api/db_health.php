@@ -11,7 +11,6 @@ require_once __DIR__ . '/../src/ProductCatalog.php';
 require_once __DIR__ . '/_guard.php';
 
 use DTBrand\Database;
-use DTBrand\ProductCatalog;
 
 dt_api_require_admin('run database diagnostics');
 

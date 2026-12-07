@@ -113,7 +113,7 @@ $categories = ProductCatalog::getCategoriesWithDetails();
     </header>
 
     <main class="dt-adm-container">
-        
+
         <?php if (!empty($msg)): ?>
         <div style="background:<?= $msgOk ? '#DCFCE7' : '#FEE2E2' ?>; border:1px solid <?= $msgOk ? '#86EFAC' : '#FECACA' ?>; color:<?= $msgOk ? '#15803D' : '#B91C1C' ?>; padding:10px 16px; border-radius:6px; margin-bottom:16px; font-weight:700;">
             <?= htmlspecialchars($msg) ?>

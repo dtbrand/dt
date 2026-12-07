@@ -30,7 +30,7 @@ if (is_dir($mediaDir)) {
 }
 
 $totalAssetsCount = count($filesList);
-$storageFormatted = $totalBytes >= 1048576 
+$storageFormatted = $totalBytes >= 1048576
     ? number_format($totalBytes / 1048576, 2) . ' MB'
     : number_format($totalBytes / 1024, 1) . ' KB';
 ?>
@@ -78,7 +78,7 @@ $storageFormatted = $totalBytes >= 1048576
                         <span class="adm-kpi-delta up">High-Res Master Photos</span>
                     </div>
                 </div>
-                
+
                 <div class="adm-kpi-card">
                     <div class="adm-kpi-top">
                         <span class="adm-kpi-label">Storage Used</span>
@@ -91,7 +91,7 @@ $storageFormatted = $totalBytes >= 1048576
                         <span class="adm-kpi-delta up">Compressed WebP &amp; PNG</span>
                     </div>
                 </div>
-                
+
                 <div class="adm-kpi-card">
                     <div class="adm-kpi-top">
                         <span class="adm-kpi-label">CDN Performance</span>
@@ -104,7 +104,7 @@ $storageFormatted = $totalBytes >= 1048576
                         <span class="adm-kpi-delta up">30-Day Browser Cache</span>
                     </div>
                 </div>
-                
+
                 <div class="adm-kpi-card">
                     <div class="adm-kpi-top">
                         <span class="adm-kpi-label">Format Distribution</span>

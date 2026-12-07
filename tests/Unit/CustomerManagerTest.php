@@ -9,7 +9,7 @@ use PDO;
 
 /**
  * CustomerManagerTest — Enterprise Unit Test Suite for Customer & B2B Partner Identity Engine.
- * 
+ *
  * Verifies:
  * 1. Offline mock fail-closed contracts (honest empty arrays and rejected mutations rather than fabricated state).
  * 2. In-memory SQLite lifecycle: customer creation, bcrypt hashing, duplicate phone prevention, and address persistence.

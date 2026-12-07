@@ -346,7 +346,7 @@ if (!empty($dossierAddresses) && is_array($dossierAddresses)) {
             $addrId = (int)($a['id'] ?? 0);
             $isDefault = !empty($a['is_default']);
             $type = strtolower((string)($a['address_type'] ?? 'shipping'));
-            
+
             $isBilling = ($type === 'billing') || ($isDefault && ($type === 'work' || empty($type)));
             $isWarehouse = ($type === 'warehouse');
             $isDefaultShipping = $isDefault && !$isBilling;

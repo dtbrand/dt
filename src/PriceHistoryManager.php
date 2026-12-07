@@ -9,7 +9,7 @@ require_once __DIR__ . '/Money.php';
 /**
  * src/PriceHistoryManager.php — Enterprise Price History Audit & Volatility Tracker
  * Master Specification V2 — Section 43: Price History Audit Standard
- * 
+ *
  * Rules:
  * 1. Tracks every price change across Single Piece & Full Set role tiers.
  * 2. Strict Security Isolation: Strictly internal audit data — NEVER exposed to customers/guests.
@@ -52,7 +52,7 @@ class PriceHistoryManager
     {
         $adminLogged = !empty($_SESSION['admin_logged_in']) || !empty($_SESSION['admin_user']);
         $role = strtolower(trim((string)($user['role'] ?? ($user['type'] ?? ($_SESSION['user']['role'] ?? '')))));
-        
+
         if ($adminLogged || $role === 'admin' || $role === 'superadmin') {
             return true;
         }
@@ -107,8 +107,8 @@ class PriceHistoryManager
         }
 
         try {
-            $sql = "INSERT INTO `product_price_history` 
-                (`product_id`, `product_type`, `role_tier`, `field_name`, `old_price`, `new_price`, `currency`, `changed_by`, `changed_by_id`, `change_reason`, `created_at`) 
+            $sql = "INSERT INTO `product_price_history`
+                (`product_id`, `product_type`, `role_tier`, `field_name`, `old_price`, `new_price`, `currency`, `changed_by`, `changed_by_id`, `change_reason`, `created_at`)
                 VALUES (?, ?, ?, ?, ?, ?, 'INR', ?, ?, ?, NOW())";
             $stmt = $this->pdo->prepare($sql);
             return $stmt->execute([
@@ -201,7 +201,7 @@ class PriceHistoryManager
         }
 
         try {
-            $sql = "SELECT h.*, p.title AS product_name, p.sku AS product_sku 
+            $sql = "SELECT h.*, p.title AS product_name, p.sku AS product_sku
                     FROM `product_price_history` h
                     LEFT JOIN `products` p ON p.id = h.product_id
                     WHERE h.product_id = ?
@@ -241,8 +241,8 @@ class PriceHistoryManager
             }
             if (!empty($filters['search'])) {
                 $q = strtolower(trim($filters['search']));
-                $rows = array_filter($rows, fn($r) => 
-                    str_contains(strtolower($r['field_name']), $q) || 
+                $rows = array_filter($rows, fn($r) =>
+                    str_contains(strtolower($r['field_name']), $q) ||
                     str_contains(strtolower($r['changed_by']), $q) ||
                     str_contains(strtolower($r['change_reason'] ?? ''), $q)
                 );
@@ -291,14 +291,14 @@ class PriceHistoryManager
             $total = (int)$countStmt->fetchColumn();
 
             // Fetch items
-            $sql = "SELECT h.*, p.title AS product_name, p.sku AS product_sku 
+            $sql = "SELECT h.*, p.title AS product_name, p.sku AS product_sku
                     FROM `product_price_history` h
                     LEFT JOIN `products` p ON p.id = h.product_id
                     WHERE {$whereSql}
                     ORDER BY h.created_at DESC, h.id DESC
                     LIMIT ? OFFSET ?";
             $stmt = $this->pdo->prepare($sql);
-            
+
             $bindIdx = 1;
             foreach ($params as $param) {
                 $stmt->bindValue($bindIdx++, $param);

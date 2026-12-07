@@ -1,4 +1,4 @@
 // reviews.js - DT Brand's Admin Reviews Module JavaScript
-(function() {
+(function () {
     'use strict';
 })();

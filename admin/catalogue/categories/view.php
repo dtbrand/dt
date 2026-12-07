@@ -15,7 +15,6 @@ require_once __DIR__ . '/../../../src/Database.php';
 require_once __DIR__ . '/../../../src/ProductCatalog.php';
 
 use DTBrand\Database;
-use DTBrand\ProductCatalog;
 
 $page_title = "Category Details";
 $active_nav = "catalogue";

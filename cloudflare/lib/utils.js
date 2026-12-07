@@ -410,12 +410,7 @@ export function normalizeProduct(row, userRole = 'guest') {
     const sizes = safeParseJsonArray(row.sizes_json, ['Free Size']);
 
     const isWholesaleRole = userRole === 'wholesale' || userRole === 'retailer' || userRole === 'admin';
-    const tradePrice =
-        userRole === 'wholesale'
-            ? wholesale
-            : userRole === 'reseller'
-              ? reseller
-              : retail;
+    const tradePrice = userRole === 'wholesale' ? wholesale : userRole === 'reseller' ? reseller : retail;
     const lotParts = [];
     const lotDefs = [
         ['single', 'Single', Number(row.moq_single || 1)],
@@ -537,7 +532,9 @@ export async function getSessionContext(request, env) {
                 .bind(Number(tokenData.uid))
                 .first();
             if (dbUser && dbUser.status === 'active') {
-                const rawType = String(dbUser.type || 'customer').trim().toLowerCase();
+                const rawType = String(dbUser.type || 'customer')
+                    .trim()
+                    .toLowerCase();
                 const normType = rawType === 'wholesaler' ? 'wholesale' : rawType === 'retail' ? 'customer' : rawType;
                 user = {
                     id: Number(dbUser.id),
@@ -703,9 +700,7 @@ export async function ensurePersonalLinkForUser(env, userRow, origin = '') {
     const cid = Number(userRow?.id || 0);
     if (cid <= 0) return null;
     await ensureB2bAndLinkSchema(env);
-    let existing = await env.DB.prepare('SELECT * FROM personal_links WHERE customer_id = ? LIMIT 1')
-        .bind(cid)
-        .first();
+    let existing = await env.DB.prepare('SELECT * FROM personal_links WHERE customer_id = ? LIMIT 1').bind(cid).first();
     if (!existing) {
         const code = generatePrivateLinkCode(cid);
         const channel = String(userRow?.type || 'customer').toLowerCase();
@@ -722,9 +717,7 @@ export async function ensurePersonalLinkForUser(env, userRow, origin = '') {
         )
             .bind(cid, code, defaultTitle, channel)
             .run();
-        existing = await env.DB.prepare('SELECT * FROM personal_links WHERE customer_id = ? LIMIT 1')
-            .bind(cid)
-            .first();
+        existing = await env.DB.prepare('SELECT * FROM personal_links WHERE customer_id = ? LIMIT 1').bind(cid).first();
     }
     return formatPersonalLink(existing, origin);
 }
@@ -734,7 +727,9 @@ export async function getWalletForCustomer(env, customerId) {
     const empty = { balance: 0, pending_payout: 0, lifetime_earned: 0, transactions: [] };
     if (cid <= 0) return empty;
     await ensureB2bAndLinkSchema(env);
-    const w = await env.DB.prepare('SELECT balance, pending_payout, lifetime_earned FROM wallets WHERE customer_id = ? LIMIT 1')
+    const w = await env.DB.prepare(
+        'SELECT balance, pending_payout, lifetime_earned FROM wallets WHERE customer_id = ? LIMIT 1'
+    )
         .bind(cid)
         .first();
     const txRes = await env.DB.prepare(
@@ -890,7 +885,9 @@ export function buildCarrierTrackingUrl(carrier, awb, explicitUrl = '') {
 }
 
 export function mapOrderDisplayStatus(rawStatus) {
-    const st = String(rawStatus || 'processing').toLowerCase().trim();
+    const st = String(rawStatus || 'processing')
+        .toLowerCase()
+        .trim();
     if (['delivered', 'completed', 'fulfilled'].includes(st)) return 'Delivered';
     if (['shipped', 'in_transit', 'in transit', 'dispatched', 'out_for_delivery'].includes(st)) return 'In Transit';
     if (['cancelled', 'canceled', 'refunded', 'failed'].includes(st)) return 'Cancelled';
@@ -924,7 +921,7 @@ export async function enrichB2bOrders(env, rawOrders) {
             if (!itemsByOrder.has(oid)) itemsByOrder.set(oid, []);
             const q = Math.max(1, Number(it.quantity || it.qty || 1));
             const uPrice = Number(it.unit_price ?? it.price ?? 0);
-            const tPrice = Number(it.total_price ?? it.amount ?? (uPrice * q));
+            const tPrice = Number(it.total_price ?? it.amount ?? uPrice * q);
             const img = it.primary_image || it.image || '/assets/images/placeholder-product.svg';
             const title = it.product_title || it.title || it.name || 'Designer Ethnic Garment';
             itemsByOrder.get(oid).push({
@@ -958,31 +955,39 @@ export async function enrichB2bOrders(env, rawOrders) {
     const shipmentsByOrd = new Map();
     const shipLogsByOrd = new Map();
     const orderNums = Array.from(
-        new Set(orders.map((o) => String(o.order_number || '').trim().toUpperCase()).filter(Boolean))
+        new Set(
+            orders
+                .map((o) =>
+                    String(o.order_number || '')
+                        .trim()
+                        .toUpperCase()
+                )
+                .filter(Boolean)
+        )
     );
     for (let i = 0; i < orderNums.length; i += 40) {
         const chunk = orderNums.slice(i, i + 40);
         const ph = chunk.map(() => '?').join(',');
         const [shipRes, logRes] = await Promise.all([
-            env.DB.prepare(
-                `SELECT * FROM shipments WHERE UPPER(order_number) IN (${ph}) ORDER BY id DESC`
-            )
+            env.DB.prepare(`SELECT * FROM shipments WHERE UPPER(order_number) IN (${ph}) ORDER BY id DESC`)
                 .bind(...chunk)
                 .all()
                 .catch(() => ({ results: [] })),
-            env.DB.prepare(
-                `SELECT * FROM shipping_audit_logs WHERE UPPER(order_number) IN (${ph}) ORDER BY id ASC`
-            )
+            env.DB.prepare(`SELECT * FROM shipping_audit_logs WHERE UPPER(order_number) IN (${ph}) ORDER BY id ASC`)
                 .bind(...chunk)
                 .all()
                 .catch(() => ({ results: [] })),
         ]);
         for (const sh of shipRes.results || []) {
-            const key = String(sh.order_number || '').trim().toUpperCase();
+            const key = String(sh.order_number || '')
+                .trim()
+                .toUpperCase();
             if (key && !shipmentsByOrd.has(key)) shipmentsByOrd.set(key, sh);
         }
         for (const lg of logRes.results || []) {
-            const key = String(lg.order_number || '').trim().toUpperCase();
+            const key = String(lg.order_number || '')
+                .trim()
+                .toUpperCase();
             if (!key) continue;
             if (!shipLogsByOrd.has(key)) shipLogsByOrd.set(key, []);
             shipLogsByOrd.get(key).push({
@@ -1026,7 +1031,11 @@ export async function enrichB2bOrders(env, rawOrders) {
         const shipmentEvents = shipLogsByOrd.get(ordNumKey) || [];
         const realAwb = String(ord.tracking_number || latestShip?.awb_number || ord.awb || '').trim();
         const realCourier = String(ord.courier_name || latestShip?.carrier || ord.courier || '').trim();
-        const trackingUrl = buildCarrierTrackingUrl(realCourier, realAwb, latestShip?.tracking_url || ord.tracking_url || '');
+        const trackingUrl = buildCarrierTrackingUrl(
+            realCourier,
+            realAwb,
+            latestShip?.tracking_url || ord.tracking_url || ''
+        );
         const productName = first
             ? `${first.product_title}${items.length > 1 ? ` (+${items.length - 1} more)` : ''}`
             : ord.productName || ord.product_name || `Order #${orderNumber}`;
@@ -1069,7 +1078,8 @@ export async function enrichB2bOrders(env, rawOrders) {
             courier_name: realCourier,
             tracking_url: trackingUrl,
             shipment_status: latestShip?.status || ord.fulfillment_status || rawStatus,
-            shipment_created_at: latestShip?.created_at_display || formatReadableOrderDateTime(latestShip?.created_at || ''),
+            shipment_created_at:
+                latestShip?.created_at_display || formatReadableOrderDateTime(latestShip?.created_at || ''),
             shipment_events: shipmentEvents,
             image: first?.image || ord.image || '/assets/images/placeholder-product.svg',
             items,
@@ -1093,7 +1103,9 @@ export function computeB2bDashboardSummary(orders, cust, wallet, channel = 'whol
         spend += amt;
         totalUnits += q;
         const st = String(o.fulfillment_status || o.status || '').toLowerCase();
-        if (['pending', 'processing', 'unfulfilled', 'in_transit', 'in transit', 'dispatched', 'shipped'].includes(st)) {
+        if (
+            ['pending', 'processing', 'unfulfilled', 'in_transit', 'in transit', 'dispatched', 'shipped'].includes(st)
+        ) {
             pending += 1;
         }
         const dt = new Date(String(o.created_at || o.date || '').replace(' ', 'T'));
@@ -1122,7 +1134,13 @@ export function computeB2bDashboardSummary(orders, cust, wallet, channel = 'whol
             available_balance: Math.max(0, creditLimit - outstandingBalance) + Number(wallet?.balance || 0),
             total_coins: Math.floor(roundedSpend / 100),
             total_units: totalUnits,
-            tier: cust?.tier || (channel === 'reseller' ? 'Verified Reseller Partner' : channel === 'retailer' ? 'Verified Retailer (Tier 1)' : 'Wholesale Gold Partner'),
+            tier:
+                cust?.tier ||
+                (channel === 'reseller'
+                    ? 'Verified Reseller Partner'
+                    : channel === 'retailer'
+                      ? 'Verified Retailer (Tier 1)'
+                      : 'Wholesale Gold Partner'),
             commission_rate: commRate,
             gauge_percent: gaugePercent,
             gauge_offset: gaugeOffset,
@@ -1136,21 +1154,29 @@ export function computeB2bDashboardSummary(orders, cust, wallet, channel = 'whol
 }
 
 export async function buildLiveCatalogTaxonomy(env, options = {}) {
-    const channel = String(options.channel || 'all').toLowerCase().trim();
+    const channel = String(options.channel || 'all')
+        .toLowerCase()
+        .trim();
     const includeInactive = Boolean(options.includeInactive);
 
     const [catRes, subRes, prodRes] = await Promise.all([
         (includeInactive
             ? env.DB.prepare('SELECT * FROM categories ORDER BY display_order ASC, id ASC')
             : env.DB.prepare("SELECT * FROM categories WHERE status = 'active' ORDER BY display_order ASC, id ASC")
-        ).all().catch(() => ({ results: [] })),
+        )
+            .all()
+            .catch(() => ({ results: [] })),
         (includeInactive
             ? env.DB.prepare('SELECT * FROM subcategories ORDER BY id ASC')
             : env.DB.prepare("SELECT * FROM subcategories WHERE status = 'active' ORDER BY id ASC")
-        ).all().catch(() => ({ results: [] })),
+        )
+            .all()
+            .catch(() => ({ results: [] })),
         env.DB.prepare(
             "SELECT id, title, category_id, category_name, subcategory, fabric, primary_image, selling_type, stock_qty, status FROM products WHERE status != 'draft' ORDER BY id ASC"
-        ).all().catch(() => ({ results: [] })),
+        )
+            .all()
+            .catch(() => ({ results: [] })),
     ]);
 
     const rawCats = catRes.results || [];

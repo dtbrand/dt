@@ -9,7 +9,7 @@ use PDO;
 
 /**
  * ProductCatalogTest — Enterprise Unit Test Suite for DT Brand's Ethnic Saree Merchandising Engine.
- * 
+ *
  * Verifies:
  * 1. Offline empty-grid resilience (honest empty catalogue rather than fake merchandise when DB is down).
  * 2. Helper algorithms: slugify, embedUrl (YouTube/Instagram/Vimeo), colorHex & swatches.

@@ -3,7 +3,7 @@
  * DT Brand's & Jai Hanuman Tex
  */
 
-(function() {
+(function () {
     'use strict';
 
     // Live Return Authorization & RMA Store populated from DOM rows & API
@@ -11,7 +11,8 @@
         if (window.DT_RETURNS_MAP && window.DT_RETURNS_MAP[returnId]) {
             return window.DT_RETURNS_MAP[returnId];
         }
-        const row = document.getElementById('returnRow_' + returnId) || document.querySelector('[data-id="' + returnId + '"]');
+        const row =
+            document.getElementById('returnRow_' + returnId) || document.querySelector('[data-id="' + returnId + '"]');
         if (!row) return null;
         return {
             id: row.dataset.id || returnId,
@@ -34,14 +35,14 @@
             note: row.dataset.note || 'No additional notes recorded.',
             videoDuration: row.dataset.videoDuration || 'Not attached',
             photos: [],
-            qcChecklist: []
+            qcChecklist: [],
         };
     }
 
     let activeRmaId = null;
 
     window.DT_RETURNS = {
-        viewRmaDetails: function(returnId) {
+        viewRmaDetails: function (returnId) {
             activeRmaId = returnId;
             const data = getRmaData(returnId);
             if (!data) return;
@@ -50,7 +51,7 @@
 
             const modalBody = document.getElementById('viewRmaModalBody');
             let photosHtml = '';
-            (data.photos || []).forEach(p => {
+            (data.photos || []).forEach((p) => {
                 photosHtml += `
                     <div class="dt-evidence-photo-item" onclick="window.DT_RETURNS.openPhotoLightbox('${p.title}', '${p.tag}', '${data.id}')" title="Click to Open Full View: ${p.title}">
                         <div style="width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; background:linear-gradient(135deg, #FAF8F4 0%, #F5EFE6 100%); text-align:center; padding:5px; box-sizing:border-box;">
@@ -61,11 +62,12 @@
                 `;
             });
             if (!photosHtml) {
-                photosHtml = '<div style="font-size:11px; color:#64748B; padding:10px 0;">No defect photo attachments uploaded yet.</div>';
+                photosHtml =
+                    '<div style="font-size:11px; color:#64748B; padding:10px 0;">No defect photo attachments uploaded yet.</div>';
             }
 
             let qcHtml = '';
-            (data.qcChecklist || []).forEach(qc => {
+            (data.qcChecklist || []).forEach((qc) => {
                 qcHtml += `
                     <div style="display:flex; align-items:center; gap:6px; font-size:11px; color:#181512;">
                         <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#15803D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -74,7 +76,10 @@
                 `;
             });
             if (!qcHtml) {
-                qcHtml = '<div style="font-size:11px; color:#64748B;">Status: ' + (data.statusLabel || 'Pending Review') + '</div>';
+                qcHtml =
+                    '<div style="font-size:11px; color:#64748B;">Status: ' +
+                    (data.statusLabel || 'Pending Review') +
+                    '</div>';
             }
 
             modalBody.innerHTML = `
@@ -172,11 +177,11 @@
             document.getElementById('viewRmaModal').style.display = 'flex';
         },
 
-        closeRmaModal: function() {
+        closeRmaModal: function () {
             document.getElementById('viewRmaModal').style.display = 'none';
         },
 
-        openPhotoLightbox: function(title, tag, rmaId) {
+        openPhotoLightbox: function (title, tag, rmaId) {
             const data = getRmaData(rmaId) || {};
             const lightbox = document.getElementById('dtMediaLightboxModal');
             const badge = document.getElementById('lightboxTypeBadge');
@@ -235,7 +240,7 @@
             if (window.DT_ORDERS) window.DT_ORDERS.showToast(`Opened Full-Screen Inspection: ${title}`);
         },
 
-        openVideoTheater: function(rmaId, duration) {
+        openVideoTheater: function (rmaId, duration) {
             const data = getRmaData(rmaId) || {};
             const lightbox = document.getElementById('dtMediaLightboxModal');
             const badge = document.getElementById('lightboxTypeBadge');
@@ -293,23 +298,22 @@
             if (window.DT_ORDERS) window.DT_ORDERS.showToast(`Opened 4K Video Theater Mode for ${rmaId}`);
         },
 
-        closeLightbox: function() {
+        closeLightbox: function () {
             const lightbox = document.getElementById('dtMediaLightboxModal');
             if (lightbox) lightbox.style.display = 'none';
         },
 
-
-        openRejectModal: function(returnId) {
+        openRejectModal: function (returnId) {
             activeRmaId = returnId;
             document.getElementById('rejectRmaIdText').textContent = returnId;
             document.getElementById('rejectRmaModal').style.display = 'flex';
         },
 
-        closeRejectModal: function() {
+        closeRejectModal: function () {
             document.getElementById('rejectRmaModal').style.display = 'none';
         },
 
-        confirmReject: function(e) {
+        confirmReject: function (e) {
             if (e) e.preventDefault();
             const rmaId = activeRmaId;
             const data = getRmaData(rmaId) || { id: rmaId };
@@ -327,26 +331,30 @@
                     rma_number: rmaId,
                     status: 'rejected',
                     qc_status: 'Rejected: ' + reason,
-                    notes: remarks || reason
-                })
+                    notes: remarks || reason,
+                }),
             })
-            .then(r => r.json().catch(() => ({})))
-            .then(res => {
-                if (!res || !res.success) {
-                    if (window.DT_ORDERS) window.DT_ORDERS.showToast((res && res.message) || 'Failed to update return status.', 'error');
-                    return;
-                }
-                const row = document.getElementById(`returnRow_${rmaId}`);
-                if (row) {
-                    row.dataset.status = 'rejected';
-                    const badge = row.querySelector('.dt-status-badge');
-                    if (badge) {
-                        badge.className = 'dt-status-badge cancelled';
-                        badge.innerHTML = '<span class="dt-status-dot"></span><span>Rejected</span>';
+                .then((r) => r.json().catch(() => ({})))
+                .then((res) => {
+                    if (!res || !res.success) {
+                        if (window.DT_ORDERS)
+                            window.DT_ORDERS.showToast(
+                                (res && res.message) || 'Failed to update return status.',
+                                'error'
+                            );
+                        return;
                     }
-                    const actions = row.querySelector('.col-rma-actions');
-                    if (actions) {
-                        actions.innerHTML = `
+                    const row = document.getElementById(`returnRow_${rmaId}`);
+                    if (row) {
+                        row.dataset.status = 'rejected';
+                        const badge = row.querySelector('.dt-status-badge');
+                        if (badge) {
+                            badge.className = 'dt-status-badge cancelled';
+                            badge.innerHTML = '<span class="dt-status-dot"></span><span>Rejected</span>';
+                        }
+                        const actions = row.querySelector('.col-rma-actions');
+                        if (actions) {
+                            actions.innerHTML = `
                             <div style="display:inline-flex; align-items:center; justify-content:flex-end; gap:5px;">
                                 <button type="button" class="dt-btn dt-btn-pale" style="height:28px; padding:0 8px; font-size:11px; font-weight:700;" onclick="window.DT_RETURNS.viewRmaDetails('${rmaId}')">
                                     <svg viewBox="0 0 24 24" width="11.5" height="11.5" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
@@ -357,22 +365,25 @@
                                 </button>
                             </div>
                         `;
+                        }
                     }
-                }
-                this.closeRejectModal();
-                this.closeRmaModal();
-                if (window.DT_ORDERS) window.DT_ORDERS.showToast(`Return ${rmaId} rejected in database.`);
-                if (sendWhatsApp) {
-                    const fullReason = remarks ? `${reason} (Remarks: ${remarks})` : reason;
-                    this.shareWhatsApp(rmaId, `Return Request ${rmaId} was declined by QC Dept. Reason: ${fullReason}`);
-                }
-            })
-            .catch(() => {
-                if (window.DT_ORDERS) window.DT_ORDERS.showToast('Network error updating return status.', 'error');
-            });
+                    this.closeRejectModal();
+                    this.closeRmaModal();
+                    if (window.DT_ORDERS) window.DT_ORDERS.showToast(`Return ${rmaId} rejected in database.`);
+                    if (sendWhatsApp) {
+                        const fullReason = remarks ? `${reason} (Remarks: ${remarks})` : reason;
+                        this.shareWhatsApp(
+                            rmaId,
+                            `Return Request ${rmaId} was declined by QC Dept. Reason: ${fullReason}`
+                        );
+                    }
+                })
+                .catch(() => {
+                    if (window.DT_ORDERS) window.DT_ORDERS.showToast('Network error updating return status.', 'error');
+                });
         },
 
-        approveReturn: function(returnId) {
+        approveReturn: function (returnId) {
             const data = getRmaData(returnId) || { id: returnId };
             fetch('/api/orders.php?action=return_update', {
                 method: 'POST',
@@ -383,26 +394,27 @@
                     id: data.dbId || undefined,
                     rma_number: returnId,
                     status: 'approved',
-                    qc_status: 'Approved for Reverse Pickup'
-                })
+                    qc_status: 'Approved for Reverse Pickup',
+                }),
             })
-            .then(r => r.json().catch(() => ({})))
-            .then(res => {
-                if (!res || !res.success) {
-                    if (window.DT_ORDERS) window.DT_ORDERS.showToast((res && res.message) || 'Failed to approve return.', 'error');
-                    return;
-                }
-                const row = document.getElementById(`returnRow_${returnId}`);
-                if (row) {
-                    row.dataset.status = 'approved';
-                    const badge = row.querySelector('.dt-status-badge');
-                    if (badge) {
-                        badge.className = 'dt-status-badge confirmed';
-                        badge.innerHTML = '<span class="dt-status-dot"></span><span>Approved for Pickup</span>';
+                .then((r) => r.json().catch(() => ({})))
+                .then((res) => {
+                    if (!res || !res.success) {
+                        if (window.DT_ORDERS)
+                            window.DT_ORDERS.showToast((res && res.message) || 'Failed to approve return.', 'error');
+                        return;
                     }
-                    const actions = row.querySelector('.col-rma-actions');
-                    if (actions) {
-                        actions.innerHTML = `
+                    const row = document.getElementById(`returnRow_${returnId}`);
+                    if (row) {
+                        row.dataset.status = 'approved';
+                        const badge = row.querySelector('.dt-status-badge');
+                        if (badge) {
+                            badge.className = 'dt-status-badge confirmed';
+                            badge.innerHTML = '<span class="dt-status-dot"></span><span>Approved for Pickup</span>';
+                        }
+                        const actions = row.querySelector('.col-rma-actions');
+                        if (actions) {
+                            actions.innerHTML = `
                             <div style="display:inline-flex; align-items:center; justify-content:flex-end; gap:5px;">
                                 <button type="button" class="dt-btn dt-btn-pale" style="height:28px; padding:0 8px; font-size:11px; font-weight:700;" onclick="window.DT_RETURNS.viewRmaDetails('${returnId}')">
                                     <svg viewBox="0 0 24 24" width="11.5" height="11.5" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
@@ -413,36 +425,39 @@
                                 </button>
                             </div>
                         `;
+                        }
                     }
-                }
-                this.closeRmaModal();
-                if (window.DT_ORDERS) window.DT_ORDERS.showToast(`RMA ${returnId} approved for reverse pickup in database.`);
-            })
-            .catch(() => {
-                if (window.DT_ORDERS) window.DT_ORDERS.showToast('Network error approving return.', 'error');
-            });
+                    this.closeRmaModal();
+                    if (window.DT_ORDERS)
+                        window.DT_ORDERS.showToast(`RMA ${returnId} approved for reverse pickup in database.`);
+                })
+                .catch(() => {
+                    if (window.DT_ORDERS) window.DT_ORDERS.showToast('Network error approving return.', 'error');
+                });
         },
 
-        shareWhatsApp: function(returnId, customNote) {
+        shareWhatsApp: function (returnId, customNote) {
             const data = getRmaData(returnId) || { customer: 'Customer', amount: '0', orderId: returnId };
-            const msgText = customNote || `Namaste ${data.customer},\n\nRegarding your Return Request *${returnId}* for Order *${data.orderId}* (Amount: ₹${data.amount}):\n\nDT Brand's & Jai Hanuman Tex wholesale support update.`;
+            const msgText =
+                customNote ||
+                `Namaste ${data.customer},\n\nRegarding your Return Request *${returnId}* for Order *${data.orderId}* (Amount: ₹${data.amount}):\n\nDT Brand's & Jai Hanuman Tex wholesale support update.`;
             const cleanPhone = (data.contact || '').replace(/[^0-9]/g, '');
             const targetUrl = `https://api.whatsapp.com/send?phone=${cleanPhone || '917046363528'}&text=${encodeURIComponent(msgText)}`;
             window.open(targetUrl, '_blank');
         },
 
-        handleSearch: function(query) {
+        handleSearch: function (query) {
             const q = query.trim().toLowerCase();
             const rows = document.querySelectorAll('#rmaTableBody tr');
-            rows.forEach(row => {
+            rows.forEach((row) => {
                 const text = row.textContent.toLowerCase();
                 row.style.display = text.includes(q) ? '' : 'none';
             });
         },
 
-        filterByType: function(type) {
+        filterByType: function (type) {
             const rows = document.querySelectorAll('#rmaTableBody tr');
-            rows.forEach(row => {
+            rows.forEach((row) => {
                 const rowType = row.dataset.type;
                 if (type === 'all' || rowType === type) {
                     row.style.display = '';
@@ -452,7 +467,7 @@
             });
         },
 
-        toggleColumnMenu: function(event) {
+        toggleColumnMenu: function (event) {
             if (event) event.stopPropagation();
             const menu = document.getElementById('rmaColumnVisibilityMenu');
             if (!menu) return;
@@ -460,10 +475,10 @@
             menu.style.display = isVisible ? 'none' : 'block';
         },
 
-        toggleColumn: function(colClass, isChecked) {
+        toggleColumn: function (colClass, isChecked) {
             const cells = document.querySelectorAll('.' + colClass);
-            cells.forEach(c => c.style.display = isChecked ? '' : 'none');
-            
+            cells.forEach((c) => (c.style.display = isChecked ? '' : 'none'));
+
             try {
                 const hiddenCols = JSON.parse(localStorage.getItem('dt_hidden_rma_cols') || '{}');
                 hiddenCols[colClass] = !isChecked;
@@ -478,7 +493,7 @@
             }
         },
 
-        resetAllColumns: function() {
+        resetAllColumns: function () {
             try {
                 localStorage.removeItem('dt_hidden_rma_cols');
             } catch {
@@ -486,26 +501,26 @@
             }
 
             const checkboxes = document.querySelectorAll('#rmaColumnVisibilityMenu input[type="checkbox"]');
-            checkboxes.forEach(cb => {
+            checkboxes.forEach((cb) => {
                 cb.checked = true;
                 const colClass = cb.dataset.col;
                 if (colClass) {
                     const cells = document.querySelectorAll('.' + colClass);
-                    cells.forEach(c => c.style.display = '');
+                    cells.forEach((c) => (c.style.display = ''));
                 }
             });
 
             if (window.DT_ORDERS) window.DT_ORDERS.showToast('All RMA columns restored to default view');
         },
 
-        initColumnPreferences: function() {
+        initColumnPreferences: function () {
             try {
                 const hiddenCols = JSON.parse(localStorage.getItem('dt_hidden_rma_cols') || '{}');
-                Object.keys(hiddenCols).forEach(colClass => {
+                Object.keys(hiddenCols).forEach((colClass) => {
                     const isHidden = hiddenCols[colClass];
                     if (isHidden) {
                         const cells = document.querySelectorAll('.' + colClass);
-                        cells.forEach(c => c.style.display = 'none');
+                        cells.forEach((c) => (c.style.display = 'none'));
                         const cb = document.querySelector(`#rmaColumnVisibilityMenu input[data-col="${colClass}"]`);
                         if (cb) cb.checked = false;
                     }
@@ -513,11 +528,11 @@
             } catch {
                 // Ignore storage error
             }
-        }
+        },
     };
 
     // Close dropdown on click outside
-    document.addEventListener('click', function(e) {
+    document.addEventListener('click', function (e) {
         const menu = document.getElementById('rmaColumnVisibilityMenu');
         const wrap = document.querySelector('.dt-col-dropdown-wrap');
         if (menu && wrap && !wrap.contains(e.target)) {
@@ -531,4 +546,3 @@
         window.DT_RETURNS.initColumnPreferences();
     }
 })();
-

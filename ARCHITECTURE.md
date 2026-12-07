@@ -98,37 +98,37 @@ Payment webhooks → /api/webhooks/razorpay.php (HMAC-SHA256 verify, idempotent)
 
 ## The 25 `src/` Engines
 
-| Engine | Responsibility |
-| --- | --- |
-| `Database` | PDO singleton; loads `.env`; multi-candidate host fallback; mock mode when MySQL is down |
-| `ProductCatalog` | Catalogue reads, category taxonomy, tiered pricing exposure |
-| `OrderManager` | Transactional order placement, channel resolution, stock decrement |
-| `CustomerManager` | Customer CRM, tier resolution, spend analytics |
-| `Auth` | Password auth, session hardening, admin login, rate-limit integration |
-| `PricingCalculator` | The **only** component allowed to round GST and shipping |
-| `Money` | Integer-paisa money arithmetic and storage normalisation |
-| `DiscountEngine` | Coupon validation, usage ledger, caps |
-| `PaymentManager` | Gateway transactions, idempotency, `markOrderPaidAndAdjustStock()` |
-| `InventoryManager` | Stock ledger, movements, adjustments |
-| `AuditManager` | 15-domain audit trail, secret masking, JSON diffs, correlation IDs |
-| `CartManager` / `CheckoutManager` | Cart validation, checkout orchestration, idempotency |
-| `RateLimiter` | Sliding-window limiter (Redis → file fallback) — **global namespace** |
-| `AdminSecurityManager` | Roles, permissions matrix, session checks |
-| `ContentManager` / `NotificationManager` / `ReportManager` / `ReviewManager` | CMS, multi-channel notifications, analytics/exports, review moderation |
-| `SystemManager` / `DeveloperManager` / `IntegrationManager` | System ops, developer tools, gateway integrations |
-| `PriceHistoryManager` / `UIComponent` / `WishlistManager` | Price audit ledger, admin component library, wishlist |
+| Engine                                                                       | Responsibility                                                                           |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `Database`                                                                   | PDO singleton; loads `.env`; multi-candidate host fallback; mock mode when MySQL is down |
+| `ProductCatalog`                                                             | Catalogue reads, category taxonomy, tiered pricing exposure                              |
+| `OrderManager`                                                               | Transactional order placement, channel resolution, stock decrement                       |
+| `CustomerManager`                                                            | Customer CRM, tier resolution, spend analytics                                           |
+| `Auth`                                                                       | Password auth, session hardening, admin login, rate-limit integration                    |
+| `PricingCalculator`                                                          | The **only** component allowed to round GST and shipping                                 |
+| `Money`                                                                      | Integer-paisa money arithmetic and storage normalisation                                 |
+| `DiscountEngine`                                                             | Coupon validation, usage ledger, caps                                                    |
+| `PaymentManager`                                                             | Gateway transactions, idempotency, `markOrderPaidAndAdjustStock()`                       |
+| `InventoryManager`                                                           | Stock ledger, movements, adjustments                                                     |
+| `AuditManager`                                                               | 15-domain audit trail, secret masking, JSON diffs, correlation IDs                       |
+| `CartManager` / `CheckoutManager`                                            | Cart validation, checkout orchestration, idempotency                                     |
+| `RateLimiter`                                                                | Sliding-window limiter (Redis → file fallback) — **global namespace**                    |
+| `AdminSecurityManager`                                                       | Roles, permissions matrix, session checks                                                |
+| `ContentManager` / `NotificationManager` / `ReportManager` / `ReviewManager` | CMS, multi-channel notifications, analytics/exports, review moderation                   |
+| `SystemManager` / `DeveloperManager` / `IntegrationManager`                  | System ops, developer tools, gateway integrations                                        |
+| `PriceHistoryManager` / `UIComponent` / `WishlistManager`                    | Price audit ledger, admin component library, wishlist                                    |
 
 ## Multi-Channel Pricing (never trust the client)
 
 The price tier is decided **server-side** from the signed-in session/customer row:
 
-| Channel | Source column | Gate |
-| --- | --- | --- |
-| Retail | `products.retail_price` | Public |
-| Wholesale | `products.wholesale_price` | `customers.type='wholesale'` |
-| Reseller | `products.reseller_price` | `customers.type='reseller'` |
-| Retailer | `products.retail_price` + MOQ validation | `customers.type='retailer'` |
-| WhatsApp | Same as retail | `OrderManager::resolveChannel()` |
+| Channel   | Source column                            | Gate                             |
+| --------- | ---------------------------------------- | -------------------------------- |
+| Retail    | `products.retail_price`                  | Public                           |
+| Wholesale | `products.wholesale_price`               | `customers.type='wholesale'`     |
+| Reseller  | `products.reseller_price`                | `customers.type='reseller'`      |
+| Retailer  | `products.retail_price` + MOQ validation | `customers.type='retailer'`      |
+| WhatsApp  | Same as retail                           | `OrderManager::resolveChannel()` |
 
 A tampered `channel=wholesale` in the request body cannot obtain bulk pricing.
 
@@ -138,7 +138,7 @@ A tampered `channel=wholesale` in the request body cannot obtain bulk pricing.
 - `<FilesMatch>` denies `.env*`, `.git*`, `*.json`, `*.lock`, `*.neon`, `*.xml`, `*.sql`, `*.md`, `*.yml`, `*.log`, `*.bak`, `*.phar`, `*.cache`.
 - Upload directory `assets/images/uploads/` blocks execution of `*.php`, `*.phtml`, `*.phar`, `*.cgi`, `*.pl`, `*.sh`.
 - Legacy `Frontend/*` routes 301 to the root pages.
-- **Gap (audited 2026-09-13):** `Shared/` is *not* in the deny list; its PHP partials
+- **Gap (audited 2026-09-13):** `Shared/` is _not_ in the deny list; its PHP partials
   render raw HTML/JSON if requested directly. Add it to the protected-dirs rule — see
   `docs/audits/2026-09-13-master-audit.md`.
 

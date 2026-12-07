@@ -19,7 +19,7 @@
 
 /* ════ DETAIL CARD COMPONENT ════ */
 .dt-detail-card {
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid var(--dt-border);
     border-radius: 10px;
     overflow: hidden;
@@ -29,8 +29,8 @@
 
 .dt-detail-card-head {
     padding: 12px 16px;
-    background: #FAF8F4;
-    border-bottom: 1px solid #E2DFD7;
+    background: #faf8f4;
+    border-bottom: 1px solid #e2dfd7;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -60,8 +60,8 @@
 }
 
 .dt-item-table th {
-    background: #FAF8F4;
-    border-bottom: 1px solid #E2DFD7;
+    background: #faf8f4;
+    border-bottom: 1px solid #e2dfd7;
     padding: 8px 10px;
     font-size: 10.5px;
     font-weight: 800;
@@ -72,7 +72,7 @@
 
 .dt-item-table td {
     padding: 10px;
-    border-bottom: 1px solid #F1EFE9;
+    border-bottom: 1px solid #f1efe9;
     vertical-align: middle;
 }
 
@@ -87,8 +87,8 @@
     height: 44px;
     border-radius: 6px;
     object-fit: cover;
-    border: 1px solid #E2E8F0;
-    background: #F8FAFC;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
     flex-shrink: 0;
 }
 
@@ -100,7 +100,7 @@
 
 .dt-item-name {
     font-weight: 700;
-    color: #0F172A;
+    color: #0f172a;
     text-decoration: none;
 }
 
@@ -110,15 +110,15 @@
 
 .dt-item-sku {
     font-size: 10.5px;
-    color: #64748B;
+    color: #64748b;
     font-family: monospace;
 }
 
 .dt-item-variant-pill {
     display: inline-block;
-    background: #FAF5E8;
-    color: #8A681F;
-    border: 1px solid #D4AF37;
+    background: #faf5e8;
+    color: #8a681f;
+    border: 1px solid #d4af37;
     border-radius: 4px;
     padding: 1px 6px;
     font-size: 10px;
@@ -138,18 +138,18 @@
 }
 
 .dt-summary-table .dt-sum-label {
-    color: #64748B;
+    color: #64748b;
     font-weight: 600;
 }
 
 .dt-summary-table .dt-sum-val {
     text-align: right;
     font-weight: 700;
-    color: #1E293B;
+    color: #1e293b;
 }
 
 .dt-summary-table .dt-sum-total {
-    border-top: 1.5px solid #E2DFD7;
+    border-top: 1.5px solid #e2dfd7;
     font-size: 15px;
     font-weight: 800;
     color: var(--dt-obsidian);
@@ -157,15 +157,15 @@
 }
 
 .dt-summary-table .dt-sum-total .dt-sum-val {
-    color: #8A681F;
+    color: #8a681f;
     font-size: 16px;
     font-weight: 800;
 }
 
 /* ════ ADDRESS CARDS & COPY BUTTON ════ */
 .dt-address-box {
-    background: #FAF8F4;
-    border: 1px solid #E2DFD7;
+    background: #faf8f4;
+    border: 1px solid #e2dfd7;
     border-radius: 6px;
     padding: 12px;
     position: relative;
@@ -178,8 +178,8 @@
     position: absolute;
     top: 8px;
     right: 8px;
-    background: #FFFFFF;
-    border: 1px solid #CBD5E1;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
     border-radius: 4px;
     padding: 2px 6px;
     font-size: 10px;
@@ -207,9 +207,9 @@
 }
 
 .dt-smart-note-card {
-    background: #FAF8F4;
-    border: 1px solid #E2DFD7;
-    border-left: 3.5px solid #8A681F;
+    background: #faf8f4;
+    border: 1px solid #e2dfd7;
+    border-left: 3.5px solid #8a681f;
     border-radius: 8px;
     padding: 10px 12px;
     transition: all 0.18s ease;
@@ -218,7 +218,7 @@
 
 .dt-smart-note-card:hover {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-    border-color: #D4AF37;
+    border-color: #d4af37;
 }
 
 @keyframes noteFadeIn {
@@ -233,16 +233,16 @@
 }
 
 .dt-snippet-btn:hover {
-    background: #FAF5E8 !important;
-    border-color: #D4AF37 !important;
-    color: #8A681F !important;
+    background: #faf5e8 !important;
+    border-color: #d4af37 !important;
+    color: #8a681f !important;
     transform: translateY(-1px);
 }
 
 .dt-note-tag-chip:hover:not(.is-active) {
-    background: #FAF5E8 !important;
-    border-color: #D4AF37 !important;
-    color: #8A681F !important;
+    background: #faf5e8 !important;
+    border-color: #d4af37 !important;
+    color: #8a681f !important;
 }
 
 .dt-note-util-btn:hover {
@@ -251,7 +251,7 @@
 }
 
 #newAdminNoteInput:focus {
-    border-color: #8A681F !important;
+    border-color: #8a681f !important;
     box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2) !important;
 }
 
@@ -271,7 +271,7 @@
     top: 4px;
     bottom: 4px;
     width: 2px;
-    background: #E2E8F0;
+    background: #e2e8f0;
 }
 
 .dt-activity-item {
@@ -290,18 +290,18 @@
     height: 10px;
     border-radius: 50%;
     background: var(--dt-gold);
-    border: 2px solid #FFFFFF;
+    border: 2px solid #ffffff;
     box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.25);
 }
 
 .dt-activity-title {
     font-weight: 700;
-    color: #0F172A;
+    color: #0f172a;
 }
 
 .dt-activity-meta {
     font-size: 10.5px;
-    color: #64748B;
+    color: #64748b;
 }
 
 /* ════ MASTER PRINT STYLES (CLEAN 1-PAGE LEDGER PRINT) ════ */
@@ -322,7 +322,7 @@
     }
 
     body.is-printing-ledger {
-        background: #FFFFFF !important;
+        background: #ffffff !important;
         padding: 0 !important;
         margin: 0 !important;
     }
@@ -341,7 +341,7 @@
     }
 
     body.is-printing-ledger #customerLedgerModal > div {
-        border: 1.5px solid #8A681F !important;
+        border: 1.5px solid #8a681f !important;
         border-radius: 6px !important;
         box-shadow: none !important;
         max-width: 100% !important;

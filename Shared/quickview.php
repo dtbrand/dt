@@ -55,11 +55,11 @@ body.qv-modal-open #dtMobileBottomNav {
     .modal-handle { display: block; width: 38px; height: 4.5px; background: var(--soft-platinum, #E5E3DE); border-radius: 3px; margin: 10px auto 4px; }
 }
 
-.modal-content { 
-    padding: 20px 20px 28px; 
-    position: relative; 
-    overflow-y: auto; 
-    flex: 1; 
+.modal-content {
+    padding: 20px 20px 28px;
+    position: relative;
+    overflow-y: auto;
+    flex: 1;
 }
 @media (max-width: 767px) {
     .modal-content {
@@ -840,8 +840,8 @@ body.qv-modal-open #dtMobileBottomNav {
         if (typeof id === 'object' && id !== null) {
             p = id;
         } else {
-            p = products.find(function(x) { 
-                return x && (x.id == id || String(x.id) === String(id) || String(x.sku) === String(id) || (x.name && x.name == id)); 
+            p = products.find(function(x) {
+                return x && (x.id == id || String(x.id) === String(id) || String(x.sku) === String(id) || (x.name && x.name == id));
             });
         }
         if (!p) {
@@ -891,12 +891,12 @@ body.qv-modal-open #dtMobileBottomNav {
         var thumbsHtml = '';
 
         imagesList.forEach(function(imgUrl, idx) {
-            slidesHtml += 
+            slidesHtml +=
                 '<div class="qv-slide-img-wrap">' +
                     '<img class="qv-slide-img" src="' + imgUrl + '" alt="' + p.name + ' - View ' + (idx+1) + '" />' +
                 '</div>';
             dotsHtml += '<div class="qv-dot ' + (idx === 0 ? 'active' : '') + '" data-idx="' + idx + '"></div>';
-            thumbsHtml += 
+            thumbsHtml +=
                 '<div class="qv-thumb ' + (idx === 0 ? 'active' : '') + '" data-idx="' + idx + '">' +
                     '<img src="' + imgUrl + '" alt="Thumb ' + (idx+1) + '" />' +
                 '</div>';
@@ -1268,7 +1268,7 @@ body.qv-modal-open #dtMobileBottomNav {
         document.getElementById('pdCategory').textContent = (p.category || 'Ethnic Wear') + ' &bull; DT Brand\'s Luxury';
         document.getElementById('pdImg').src = p.image || '/assets/images/product1.png';
         document.getElementById('pdPrice').textContent = '₹' + Number(p.price).toLocaleString('en-IN');
-        
+
         var oldPriceEl = document.getElementById('pdOldPrice');
         if (p.old_price) {
             oldPriceEl.textContent = '₹' + Number(p.old_price).toLocaleString('en-IN');

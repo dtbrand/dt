@@ -2,7 +2,7 @@
 /**
  * wholesaler.php — Luxury DT Brand's B2B Wholesaler Dashboard
  * Clean Modern TailAdmin Sizing & Layout + 100% Signature Heritage Gold Brand Colors
- * 
+ *
  * Brand Color System:
  * - Primary Gold: #8A681F
  * - Radiant Accent Gold: #C5A859 / #D4AF37
@@ -223,7 +223,7 @@ if (!empty($userSavedAddresses)) {
 $catalogProducts = [];
 foreach (ProductCatalog::getAll() as $dp) {
     $saleDisc = (float)($dp['sale_discount'] ?? ($dp['sale_price'] ?? 0));
-    
+
     // Use centralized price resolver for Wholesaler role
     $priceDisplay = ProductCatalog::getPriceDisplay($dp, 'wholesale');
     $wsPrice = $priceDisplay['effective_price'];
@@ -281,15 +281,15 @@ $catalogHasProducts = $catalogProducts !== [];
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Wholesaler B2B Dashboard — DT Brand's Couture</title>
-    
+
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#8A681F">
     <meta name="csrf-token" content="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
-    
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -359,7 +359,7 @@ $catalogHasProducts = $catalogProducts !== [];
 
     <!-- ═══ Main App Layout Grid ═══ -->
     <div class="ws-app-layout">
-        
+
         <!-- ── Left Sidebar Navigation (TailAdmin Style with Gold Theme) ── -->
         <aside class="ws-sidebar" id="wsSidebar">
             <div class="ws-sidebar-brand-box">
@@ -464,10 +464,10 @@ $catalogHasProducts = $catalogProducts !== [];
                  TAB 1: OVERVIEW DASHBOARD (TAILADMIN SIZES WITH HERITAGE GOLD)
             ═══════════════════════════════════════ -->
             <section class="ws-tab-pane active" id="tabPaneOverview">
-                
+
                 <!-- Top 4 Primary Metric Stat Cards (3D Frosted Glass Palette with Animated SVGs) -->
                 <div class="ws-metric-cards-grid">
-                    
+
                     <!-- Metric Card 1: Account Tier (Interactive VIP Tier Roadmap Modal Trigger) -->
                     <div class="ws-stat-box" onclick="openVipTierModal()" style="cursor:pointer; position:relative;" title="Tap to view VIP Tier Roadmap">
                         <!-- Left Corner 3D Diagonal Tircha Tag -->
@@ -622,7 +622,7 @@ $catalogHasProducts = $catalogProducts !== [];
 
                 <!-- Middle Analytics Grid (Monthly Sales Bar Chart + Target Gauge) -->
                 <div class="ws-analytics-grid">
-                    
+
                     <!-- Left: Monthly Sales Zigzag Line & Spline Area Chart (Luxury Style) -->
                     <div class="ws-analytics-card">
                         <div class="ws-card-top-bar" style="margin-bottom: 12px;">
@@ -679,11 +679,11 @@ $catalogHasProducts = $catalogProducts !== [];
                                     <line class="ws-chart-gridline" x1="0" y1="158" x2="600" y2="158" />
 
                                     <!-- Dynamic Sales Area Gradient Fill -->
-                                    <path class="ws-chart-zigzag-area" id="svgAreaPath" 
+                                    <path class="ws-chart-zigzag-area" id="svgAreaPath"
                                           d="<?= htmlspecialchars($initialChartArea) ?>" />
 
                                     <!-- Dynamic Sales Line Stroke -->
-                                    <path class="ws-chart-zigzag-line" id="svgLinePath" 
+                                    <path class="ws-chart-zigzag-line" id="svgLinePath"
                                           d="<?= htmlspecialchars($initialChartLine) ?>" />
 
                                     <!-- 12 Month Interactive Nodes (Dynamically Placed) -->
@@ -791,7 +791,7 @@ $catalogHasProducts = $catalogProducts !== [];
 
                     <!-- 3-Column Multi-Dimensional Analytics Grid -->
                     <div class="ws-stats-grid" id="statsDynamicContent">
-                        
+
                         <!-- Column 1: Category Volume Mix & Target Fulfillment -->
                         <div>
                             <div class="ws-stats-col-title">
@@ -900,7 +900,7 @@ $catalogHasProducts = $catalogProducts !== [];
                     <div class="ws-slider-wrap">
                         <button class="ws-slider-nav-btn prev" onclick="slideTrendingProducts(-1)" aria-label="Previous"><svg style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5;" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
                         <div class="ws-slider-track" id="wsTrendingSliderTrack">
-                            <?php foreach ($catalogProducts as $prod): 
+                            <?php foreach ($catalogProducts as $prod):
                                 $badge_raw = $prod['badge'] ?? 'Bestseller';
                                 $badge_slug = strtolower(preg_replace('/[^a-z0-9_-]/i', '', str_replace(' ', '-', (string)$badge_raw)));
                                 // Guarded: retail_price is 0 for a product still awaiting pricing, and
@@ -1025,7 +1025,7 @@ $catalogHasProducts = $catalogProducts !== [];
 
                     <form id="wsDetailsForm" onsubmit="handleSaveWholesalerDetails(event)">
                         <div class="ws-form-grid">
-                            
+
                             <div class="ws-form-group">
                                 <label class="ws-label" for="wsProfName">Full Name / Authorized Rep <span class="req">*</span></label>
                                 <input type="text" id="wsProfName" class="ws-input" placeholder="Enter Full Name" value="<?= htmlspecialchars($activeUserName) ?>" required>
@@ -1109,7 +1109,7 @@ $catalogHasProducts = $catalogProducts !== [];
 
                     <form id="wsGstForm" onsubmit="handleSaveGstProfile(event)">
                         <div class="ws-form-grid">
-                            
+
                             <div class="ws-form-group full" id="wsCompanyNameFieldWrap" style="<?= empty($activeUserGstin) ? 'display:none;' : '' ?>">
                                 <label class="ws-label" for="wsCompanyName">Registered Legal Trade Name / Firm Name <span class="req">*</span></label>
                                 <input type="text" id="wsCompanyName" class="ws-input" placeholder="Enter Registered Business / Enterprise Name" value="<?= htmlspecialchars($activeUserCompanyName) ?>" <?= !empty($activeUserGstin) ? 'required' : '' ?>>
@@ -1200,9 +1200,9 @@ $catalogHasProducts = $catalogProducts !== [];
                                 </div>
                             </div>
                         <?php else: ?>
-                            <?php 
+                            <?php
                             $hasBillingRendered = false;
-                            foreach ($userSavedAddresses as $addr): 
+                            foreach ($userSavedAddresses as $addr):
                                 $aId = (int)($addr['id'] ?? 0);
                                 $aType = strtolower((string)($addr['address_type'] ?? 'shipping'));
                                 $aDef = !empty($addr['is_default']);
@@ -1215,7 +1215,7 @@ $catalogHasProducts = $catalogProducts !== [];
                                 }
                                 $isWh = ($aType === 'warehouse');
                                 $isDefShip = $aDef && !$isBill;
-                                
+
                                 $rName = trim((string)($addr['recipient_name'] ?? ''));
                                 if ($rName === '') $rName = $activeUserCompanyName ?: 'Valued Partner';
                                 $aPhone = trim((string)($addr['phone'] ?? ''));
@@ -1224,7 +1224,7 @@ $catalogHasProducts = $catalogProducts !== [];
                                 $aCity  = trim((string)($addr['city'] ?? 'Surat'));
                                 $aState = trim((string)($addr['state'] ?? 'Gujarat'));
                                 $aPin   = trim((string)($addr['pincode'] ?? '395002'));
-                                
+
                                 $cardJson = htmlspecialchars(json_encode([
                                     'id' => $aId,
                                     'recipient_name' => $rName,
@@ -1335,7 +1335,7 @@ $catalogHasProducts = $catalogProducts !== [];
                     <!-- COLLAPSIBLE EDIT FORM CONTAINER (HIDDEN BY DEFAULT!) -->
                     <div id="wsAddressEditDrawer" style="display:none; margin-top:10px;">
                         <form id="wsAddressForm" onsubmit="handleSaveAddress(event)">
-                            
+
                             <!-- ════ FORM 1: EDIT MAIN REGISTERED BILLING ADDRESS ════ -->
                             <div id="wsMainAddressSectionWrap" style="display:none; background:#FAF8F4; border:1.5px solid var(--ws-gold-border); border-radius:14px; padding:18px; margin-bottom:18px; box-shadow:0 4px 14px rgba(217,119,6,0.08);">
                                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid rgba(212,175,55,0.3);">
@@ -1716,7 +1716,7 @@ $catalogHasProducts = $catalogProducts !== [];
                     </div>
 
                     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(clamp(260px, 45vw, 320px), 1fr)); gap:16px;">
-                        
+
                         <!-- Open New Ticket Form -->
                         <div style="background:#FAF8F4; padding:18px; border-radius:12px; border:1.5px solid var(--ws-border); box-shadow:0 2px 8px rgba(0,0,0,0.02);">
                             <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--ws-border);">
@@ -1927,7 +1927,7 @@ $catalogHasProducts = $catalogProducts !== [];
                     </div>
 
                     <div class="ws-master-catalog-grid" id="wsForYouSliderTrack">
-                        <?php foreach ($catalogProducts as $prod): 
+                        <?php foreach ($catalogProducts as $prod):
                             $badge_raw = $prod['badge'] ?? 'Bestseller';
                             $badge_slug = strtolower(preg_replace('/[^a-z0-9_-]/i', '', str_replace(' ', '-', (string)$badge_raw)));
                             // Guarded: retail_price is 0 for a product still awaiting pricing, and
@@ -2058,7 +2058,7 @@ $catalogHasProducts = $catalogProducts !== [];
     ═══════════════════════════════════════════ -->
     <div class="ws-modal-overlay" id="wsCatalogCategoryModal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeWsCatalogCategoryModal();">
         <div class="ws-modal-box ws-cat-modal-box" style="max-width: 620px; border-radius: 20px; background: linear-gradient(165deg, #FFFFFF 0%, #FDFBF7 100%); border: 1.5px solid rgba(180, 83, 9, 0.28); box-shadow: 0 20px 60px rgba(0,0,0,0.22), 0 0 0 1px rgba(212, 175, 55, 0.25);">
-            
+
             <div class="ws-modal-header" style="padding: 14px 18px 12px; border-bottom: 1px solid rgba(180, 83, 9, 0.15); background: linear-gradient(135deg, #FEFBF4 0%, #FAF5E8 100%); border-radius: 18px 18px 0 0; display:flex; align-items:center; justify-content:space-between;">
                 <div style="display:flex; align-items:center; gap:10px;">
                     <button id="wsCatModalBackBtn" onclick="renderMainCategoriesInModal()" type="button" style="display:none; background:rgba(180,83,9,0.1); border:1px solid rgba(180,83,9,0.25); color:#92400E; font-size:0.72rem; font-weight:800; padding:4px 8px; border-radius:8px; cursor:pointer;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:3px;"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>Main</button>
@@ -2094,7 +2094,7 @@ $catalogHasProducts = $catalogProducts !== [];
     ═══════════════════════════════════════════ -->
     <div class="ws-modal-overlay" id="wsEditMainAddressModal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeEditMainAddressModal();">
         <div class="ws-modal-box" style="max-width: 560px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; background:#FFFFFF; border: 1.5px solid rgba(180, 83, 9, 0.28); box-shadow: 0 20px 60px rgba(0,0,0,0.22);">
-            
+
             <div class="ws-modal-header" style="padding: 14px 18px; border-bottom: 1px solid rgba(180, 83, 9, 0.15); background: linear-gradient(135deg, #FEFBF4 0%, #FAF5E8 100%); border-radius: 16px 16px 0 0; display:flex; align-items:center; justify-content:space-between; flex-shrink: 0;">
                 <div style="display:flex; align-items:center; gap:10px;">
                     <div style="width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg, #FEF3C7, #FDE68A); border:1.5px solid rgba(217,119,6,0.4); display:flex; align-items:center; justify-content:center;">
@@ -2116,7 +2116,7 @@ $catalogHasProducts = $catalogProducts !== [];
                 <input type="hidden" id="wsMainEditAddressId" value="">
                 <div style="overflow-y: auto; flex: 1; padding: 16px 20px; max-height: calc(90vh - 135px);">
                     <div class="ws-form-grid">
-                        
+
                         <div class="ws-form-group">
                             <label class="ws-label" for="wsMainEditCompName">Business / Company Name <span class="req">*</span></label>
                             <input type="text" id="wsMainEditCompName" class="ws-input" required placeholder="Enter Registered Business Name">
@@ -2186,7 +2186,7 @@ $catalogHasProducts = $catalogProducts !== [];
     ═══════════════════════════════════════════ -->
     <div class="ws-modal-overlay" id="wsUserAddressModal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeUserAddressModal();">
         <div class="ws-modal-box" style="max-width: 560px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; background:#FFFFFF; border: 1.5px solid rgba(180, 83, 9, 0.28); box-shadow: 0 20px 60px rgba(0,0,0,0.22);">
-            
+
             <div class="ws-modal-header" style="padding: 14px 18px; border-bottom: 1px solid rgba(180, 83, 9, 0.15); background: linear-gradient(135deg, #FEFBF4 0%, #FAF5E8 100%); border-radius: 16px 16px 0 0; display:flex; align-items:center; justify-content:space-between; flex-shrink: 0;">
                 <div style="display:flex; align-items:center; gap:10px;">
                     <div style="width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg, #FEF3C7, #FDE68A); border:1.5px solid rgba(217,119,6,0.4); display:flex; align-items:center; justify-content:center;">
@@ -2208,7 +2208,7 @@ $catalogHasProducts = $catalogProducts !== [];
                 <input type="hidden" id="wsUserAddrId" value="">
                 <div style="overflow-y: auto; flex: 1; padding: 16px 20px; max-height: calc(90vh - 135px);">
                     <div class="ws-form-grid">
-                        
+
                         <div class="ws-form-group">
                             <label class="ws-label" for="wsUserAddrType">Address Classification <span class="req">*</span></label>
                             <select id="wsUserAddrType" class="ws-select" required>
@@ -2333,7 +2333,7 @@ $catalogHasProducts = $catalogProducts !== [];
                     <button class="ws-modal-close-btn" onclick="closeBillInvoiceModal()" aria-label="Close Modal" style="font-size: 1.4rem; color: #6B7280; width: 28px; height: 28px;">&times;</button>
                 </div>
             </div>
-            
+
             <div class="ws-tax-invoice-wrapper">
                 <div class="ws-tax-invoice-container" id="invoicePrintArea">
                     <!-- Title Header -->
@@ -2894,7 +2894,7 @@ $catalogHasProducts = $catalogProducts !== [];
                 </div>
                 <h3>Wholesaler Authentication Gate</h3>
                 <p>This portal is exclusively authorized for verified <strong>Wholesaler B2B Members</strong>. Please sign in with your registered wholesaler account to access bulk tier pricing, order tracking, and GST invoicing.</p>
-                
+
                 <div style="display:flex; flex-direction:column; gap:10px;">
                     <a href="/account.php?tab=login&role=wholesale" class="ws-btn ws-btn-primary" style="text-decoration:none; justify-content:center;">
                         <span>Sign In to Wholesaler Portal</span>

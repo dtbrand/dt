@@ -126,7 +126,7 @@ $active_subnav = "exports";
 
             <!-- 3. Export Scope Cards -->
             <div class="dt-kpi-ribbon">
-                
+
                 <!-- Card 1: Full Catalog -->
                 <div class="dt-export-card">
                     <div>

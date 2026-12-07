@@ -2,14 +2,14 @@
 /**
  * tests/test_unit_cart_checkout_stock_safety.php
  * Automated Unit & Security Test Suite for Sections 44, 45, 46, 47 & 48
- * 
+ *
  * Tests:
  *  - Section 44: Server-Side Cart Recalculation, Stale Products, Disabled Variants, MCQ, Full Set Role Guard
  *  - Section 45: Wishlist IDOR Prevention, CSRF Validation, Product Availability & Role Price Masking
  *  - Section 46: 14-Step Authoritative Checkout Pipeline & Address Verification
  *  - Section 47: Payment Idempotency Keys, Order Deduplication & Webhook Replay Guard
  *  - Section 48: Atomic Conditional Stock Decrement, Overselling Prevention & Inventory Ledger Audit
- * 
+ *
  * DT Brand's & Jai Hanuman Tex
  */
 
@@ -29,8 +29,6 @@ require_once __DIR__ . '/../src/Auth.php';
 
 use DTBrand\Database;
 use DTBrand\ProductCatalog;
-use DTBrand\PricingCalculator;
-use DTBrand\DiscountEngine;
 use DTBrand\Money;
 use DTBrand\CartManager;
 use DTBrand\WishlistManager;

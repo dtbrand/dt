@@ -246,8 +246,8 @@ class AdminSecurityManager
         if ($this->pdo !== null && !Database::isMockMode()) {
             try {
                 $stmt = $this->pdo->prepare(
-                    "SELECT 1 FROM admin_role_permissions 
-                     WHERE role_slug = ? AND module = ? AND action = ? 
+                    "SELECT 1 FROM admin_role_permissions
+                     WHERE role_slug = ? AND module = ? AND action = ?
                      LIMIT 1"
                 );
                 $stmt->execute([$role, $module, $action]);
@@ -411,7 +411,7 @@ class AdminSecurityManager
             try {
                 $users = Database::query(
                     "SELECT id, name, email, phone, role, status, last_login, created_at
-                     FROM users 
+                     FROM users
                      ORDER BY (role = 'super_admin') DESC, id ASC"
                 );
 
@@ -801,7 +801,7 @@ class AdminSecurityManager
             $stmt = $this->pdo->prepare(
                 "INSERT INTO admin_sessions (session_id, user_id, user_name, role, ip_address, user_agent, device_type, status, last_activity, created_at)
                  VALUES (?, ?, ?, ?, ?, ?, ?, 'active', NOW(), NOW())
-                 ON DUPLICATE KEY UPDATE 
+                 ON DUPLICATE KEY UPDATE
                     `user_name` = VALUES(`user_name`),
                     `role` = VALUES(`role`),
                     `ip_address` = VALUES(`ip_address`),
@@ -824,7 +824,7 @@ class AdminSecurityManager
         if ($this->pdo !== null && !Database::isMockMode()) {
             try {
                 $sql = "SELECT id, session_id, user_id, user_name, role, ip_address, user_agent, device_type, location, status, last_activity, created_at
-                        FROM admin_sessions 
+                        FROM admin_sessions
                         WHERE status = 'active'";
                 $params = [];
                 if ($userId !== null && $userId > 0) {
@@ -1101,7 +1101,7 @@ class AdminSecurityManager
         if ($this->pdo !== null && !Database::isMockMode()) {
             try {
                 $q = $this->pdo->query(
-                    "SELECT 
+                    "SELECT
                         COUNT(*) as total,
                         SUM(CASE WHEN status = 'success' AND created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR) THEN 1 ELSE 0 END) as s24,
                         SUM(CASE WHEN status != 'success' AND created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR) THEN 1 ELSE 0 END) as f24,

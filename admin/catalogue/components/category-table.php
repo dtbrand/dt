@@ -9,7 +9,6 @@ require_once __DIR__ . '/../../../src/ProductCatalog.php';
 require_once __DIR__ . '/../../../src/Database.php';
 
 use DTBrand\ProductCatalog;
-use DTBrand\Database;
 
 $categoriesList = ProductCatalog::getCategoriesWithDetails();
 $allProducts = ProductCatalog::getAll(true);
@@ -56,7 +55,7 @@ $totalCatCount = count($categoriesList);
                     $catName = $cat['name'] ?? 'Category';
                     $catSlug = $cat['slug'] ?? strtolower(str_replace(' ', '-', $catName));
                     $catImg = !empty($cat['image']) ? $cat['image'] : ('/assets/images/product' . (($idx % 6) + 1) . '.png');
-                    
+
                     // Count real products matching this category
                     $matchingProds = count(array_filter($allProducts, function($p) use ($catName) {
                         return strtolower($p['category'] ?? '') === strtolower($catName);

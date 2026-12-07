@@ -12,8 +12,8 @@
 }
 
 .dt-cust-fin-box {
-    background: #FAF8F4;
-    border: 1.2px solid #EAE5D9;
+    background: #faf8f4;
+    border: 1.2px solid #eae5d9;
     border-radius: 10px;
     padding: 10px 12px;
     display: flex;
@@ -24,7 +24,7 @@
 .dt-cust-fin-label {
     font-size: 0.65rem;
     font-weight: 800;
-    color: #78716C;
+    color: #78716c;
     text-transform: uppercase;
 }
 
@@ -43,8 +43,8 @@
 }
 
 .dt-cust-address-card {
-    background: #FAF8F4;
-    border: 1.5px solid #EAE5D9;
+    background: #faf8f4;
+    border: 1.5px solid #eae5d9;
     border-radius: 12px;
     padding: 16px;
     display: flex;
@@ -57,7 +57,7 @@
 
 .dt-cust-address-card.default {
     border-color: var(--dt-gold-primary);
-    background: linear-gradient(135deg, #FAF5E8 0%, #FFFFFF 100%);
+    background: linear-gradient(135deg, #faf5e8 0%, #ffffff 100%);
     box-shadow: 0 4px 12px rgba(138, 104, 31, 0.08);
 }
 
@@ -70,7 +70,7 @@
 .dt-cust-address-type {
     font-size: 0.72rem;
     font-weight: 800;
-    color: #8A681F;
+    color: #8a681f;
     text-transform: uppercase;
     display: flex;
     align-items: center;
@@ -99,7 +99,7 @@
     top: 10px;
     bottom: 10px;
     width: 2px;
-    background: #EAE5D9;
+    background: #eae5d9;
 }
 
 .dt-cust-timeline-item {
@@ -117,9 +117,9 @@
     width: 14px;
     height: 14px;
     border-radius: 50%;
-    background: #FFFFFF;
+    background: #ffffff;
     border: 3px solid var(--dt-gold-primary);
-    box-shadow: 0 0 0 2px #FAF5E8;
+    box-shadow: 0 0 0 2px #faf5e8;
 }
 
 .dt-cust-timeline-dot.green {
@@ -142,7 +142,7 @@
 
 .dt-cust-timeline-meta {
     font-size: 0.68rem;
-    color: #78716C;
+    color: #78716c;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -156,8 +156,8 @@
 }
 
 .dt-cust-note-card {
-    background: #FAF8F4;
-    border: 1.2px solid #EAE5D9;
+    background: #faf8f4;
+    border: 1.2px solid #eae5d9;
     border-radius: 10px;
     padding: 12px 14px;
     display: flex;
@@ -166,8 +166,8 @@
 }
 
 .dt-cust-note-card.important {
-    border-color: #FCD34D;
-    background: #FEF3C7;
+    border-color: #fcd34d;
+    background: #fef3c7;
 }
 
 .dt-cust-note-head {
@@ -175,7 +175,7 @@
     align-items: center;
     justify-content: space-between;
     font-size: 0.68rem;
-    color: #78716C;
+    color: #78716c;
     font-weight: 700;
 }
 
@@ -201,39 +201,39 @@
     border-radius: 20px;
     font-size: 0.72rem;
     font-weight: 700;
-    background: #FAF5E8;
-    color: #8A681F;
-    border: 1px solid #D4AF37;
+    background: #faf5e8;
+    color: #8a681f;
+    border: 1px solid #d4af37;
 }
 
 .dt-cust-tag-chip.gold {
-    background: #FAF5E8;
-    color: #8A681F;
-    border-color: #D4AF37;
+    background: #faf5e8;
+    color: #8a681f;
+    border-color: #d4af37;
 }
 
 .dt-cust-tag-chip.blue {
-    background: #EFF6FF;
-    color: #1D4ED8;
-    border-color: #93C5FD;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-color: #93c5fd;
 }
 
 .dt-cust-tag-chip.green {
-    background: #DCFCE7;
-    color: #15803D;
-    border-color: #86EFAC;
+    background: #dcfce7;
+    color: #15803d;
+    border-color: #86efac;
 }
 
 .dt-cust-tag-chip.purple {
-    background: #F3E8FF;
-    color: #7E22CE;
-    border-color: #D8B4FE;
+    background: #f3e8ff;
+    color: #7e22ce;
+    border-color: #d8b4fe;
 }
 
 .dt-cust-tag-chip.amber {
-    background: #FEF3C7;
-    color: #B45309;
-    border-color: #FCD34D;
+    background: #fef3c7;
+    color: #b45309;
+    border-color: #fcd34d;
 }
 
 .dt-cust-tag-remove {

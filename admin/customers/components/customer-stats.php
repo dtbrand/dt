@@ -9,7 +9,6 @@ require_once __DIR__ . '/../../../src/CustomerManager.php';
 require_once __DIR__ . '/../../../src/Database.php';
 
 use DTBrand\CustomerManager;
-use DTBrand\Database;
 
 $active_filter = isset($active_filter) ? $active_filter : 'all';
 // Reuse the list the including page already read rather than reading the whole

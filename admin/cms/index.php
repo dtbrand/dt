@@ -116,7 +116,7 @@ try {
                         <span class="adm-kpi-delta up">100% SEO Optimized</span>
                     </div>
                 </div>
-                
+
                 <div class="adm-kpi-card">
                     <div class="adm-kpi-top">
                         <span class="adm-kpi-label">Hero Banners</span>
@@ -129,7 +129,7 @@ try {
                         <span class="adm-kpi-delta up">High-Res WebP Slider</span>
                     </div>
                 </div>
-                
+
                 <div class="adm-kpi-card">
                     <div class="adm-kpi-top">
                         <span class="adm-kpi-label">Legal Policies</span>
@@ -142,7 +142,7 @@ try {
                         <span class="adm-kpi-delta up">Compliant with GST Rules</span>
                     </div>
                 </div>
-                
+
                 <div class="adm-kpi-card">
                     <div class="adm-kpi-top">
                         <span class="adm-kpi-label">SEO Indexing</span>

@@ -2,7 +2,7 @@
 /**
  * api/payments/upi_status.php — UPI Payment Status Polling Endpoint
  * DT Brand's & Jai Hanuman Tex
- * 
+ *
  * GET ?order_number=xxx
  * Returns current payment status for UPI orders
  * Used by frontend to poll for payment completion
@@ -30,7 +30,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 require_once __DIR__ . '/../../src/Database.php';
 require_once __DIR__ . '/../../src/PaymentManager.php';
 
-use DTBrand\PaymentManager;
 use DTBrand\Database;
 
 $orderNumber = trim($_GET['order_number'] ?? '');
@@ -58,16 +57,16 @@ try {
     $stmt = $db->prepare("SELECT id, order_number, total_amount, payment_status, payment_gateway, gateway_payment_id, utr_reference, fulfillment_status, updated_at FROM orders WHERE order_number = ?");
     $stmt->execute([$orderNumber]);
     $order = $stmt->fetch(\PDO::FETCH_ASSOC);
-    
+
     if (!$order) {
         http_response_code(404);
         echo json_encode(['success' => false, 'message' => 'Order not found']);
         exit;
     }
-    
+
     $paymentStatus = $order['payment_status'] ?? 'pending';
     $fulfillmentStatus = $order['fulfillment_status'] ?? 'unfulfilled';
-    
+
     // If already paid, return success
     if ($paymentStatus === 'paid') {
         echo json_encode([
@@ -83,18 +82,18 @@ try {
         ]);
         exit;
     }
-    
+
     // Check for recent UPI transactions in payment_transactions
     $stmt = $db->prepare("SELECT status, utr_reference, gateway_payment_id, created_at FROM payment_transactions WHERE order_number = ? AND gateway = 'direct_upi' ORDER BY created_at DESC LIMIT 1");
     $stmt->execute([$orderNumber]);
     $txn = $stmt->fetch(\PDO::FETCH_ASSOC);
-    
+
     if ($txn) {
         if ($txn['status'] === 'paid' || $txn['status'] === 'captured') {
             // Transaction found but order not updated - sync it
             $db->prepare("UPDATE orders SET payment_status = 'paid', payment_gateway = 'direct_upi', gateway_payment_id = ?, utr_reference = ?, updated_at = NOW() WHERE order_number = ?")
                 ->execute([$txn['gateway_payment_id'] ?? $txn['utr_reference'], $txn['utr_reference'], $orderNumber]);
-            
+
             echo json_encode([
                 'success' => true,
                 'order_number' => $orderNumber,
@@ -107,7 +106,7 @@ try {
             ]);
             exit;
         }
-        
+
         if ($txn['status'] === 'failed') {
             echo json_encode([
                 'success' => true,
@@ -118,7 +117,7 @@ try {
             exit;
         }
     }
-    
+
     // Still pending
     echo json_encode([
         'success' => true,
@@ -129,7 +128,7 @@ try {
         'gateway' => 'direct_upi',
         'message' => 'Waiting for payment...'
     ]);
-    
+
 } catch (Throwable $e) {
     error_log('UPI status check error: ' . $e->getMessage());
     http_response_code(500);

@@ -22,7 +22,6 @@ require_once __DIR__ . '/_guard.php';
 
 use DTBrand\Database;
 use DTBrand\Auth;
-use DTBrand\CustomerManager;
 
 // Admin authentication required
 dt_api_require_admin('manage customer addresses');
@@ -165,7 +164,7 @@ if ($method === 'POST') {
 
             // Synchronize with customers table
             $upCust = $pdo->prepare("
-                UPDATE customers 
+                UPDATE customers
                 SET name = CASE WHEN ? != '' THEN ? ELSE name END,
                     city = CASE WHEN ? != '' THEN ? ELSE city END,
                     state = CASE WHEN ? != '' THEN ? ELSE state END

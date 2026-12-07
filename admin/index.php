@@ -43,7 +43,6 @@ require_once __DIR__ . '/../src/OrderManager.php';
 use DTBrand\Database;
 use DTBrand\ProductCatalog;
 use DTBrand\CustomerManager;
-use DTBrand\OrderManager;
 
 $db = Database::getConnection();
 
@@ -597,7 +596,7 @@ $dashPayload = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Executive Admin Dashboard & CRM — DT Brand's Luxury Ethnic</title>
-    
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1317,7 +1316,7 @@ $dashPayload = [
                                         <?php echo $liveOrdersCount > 0 ? number_format($liveOrdersCount) . ' live order' . ($liveOrdersCount === 1 ? '' : 's') : 'No orders yet'; ?>
                                     </span>
                                 </div>
-                                
+
                                 <!-- World-Class Radial Speedometer Dial -->
                                 <div class="adm-ref-gauge-wrap">
                                     <svg viewBox="0 0 240 140" width="200" height="120" style="overflow:visible;">
@@ -1339,7 +1338,7 @@ $dashPayload = [
 
                                         <!-- Background track arc (180 deg) -->
                                         <path d="M 30 125 A 90 90 0 0 1 210 125" fill="none" stroke="url(#gaugeTrackGrad)" stroke-width="14" stroke-linecap="round" />
-                                        
+
                                         <!-- Subtle graduation tick marks -->
                                         <circle cx="30" cy="125" r="2.5" fill="#CBD5E1" />
                                         <circle cx="56" cy="61" r="2.5" fill="#CBD5E1" />
@@ -2268,7 +2267,7 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
                             <tbody id="admCustomersTableBody">
                                 <?php if (!empty($allCustomers)): ?>
                                     <?php foreach (array_slice($allCustomers, 0, 15) as $cust): ?>
-                                    <?php 
+                                    <?php
                                         $cName = htmlspecialchars($cust['name'] ?: 'Customer #' . $cust['id']);
                                         $cPhone = htmlspecialchars($cust['phone'] ?: '-');
                                         $cEmail = htmlspecialchars($cust['email'] ?: 'No email registered');
@@ -2460,7 +2459,7 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
                 </div>
             </section>
 
-        
+
             <!-- ═══════════════════════════════════════════════════════════
                  TAB 9: PRICING & DISCOUNTS MATRIX
             ════════════════════════════════════════════════════════════ -->

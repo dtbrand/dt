@@ -2,7 +2,6 @@
 namespace DTBrand;
 
 use PDO;
-use Exception;
 
 require_once __DIR__ . '/Database.php';
 require_once __DIR__ . '/ProductCatalog.php';
@@ -87,9 +86,9 @@ class WishlistManager
         if ($customerId > 0 && $db !== null && !Database::isMockMode()) {
             try {
                 $stmt = $db->prepare("
-                    SELECT product_id, variant_id 
-                    FROM `wishlist_items` 
-                    WHERE customer_id = ? 
+                    SELECT product_id, variant_id
+                    FROM `wishlist_items`
+                    WHERE customer_id = ?
                     ORDER BY id DESC
                 ");
                 $stmt->execute([$customerId]);
@@ -199,8 +198,8 @@ class WishlistManager
             try {
                 // Check if already in DB
                 $checkStmt = $db->prepare("
-                    SELECT id FROM `wishlist_items` 
-                    WHERE customer_id = ? AND product_id = ? AND (variant_id = ? OR (variant_id IS NULL AND ? IS NULL)) 
+                    SELECT id FROM `wishlist_items`
+                    WHERE customer_id = ? AND product_id = ? AND (variant_id = ? OR (variant_id IS NULL AND ? IS NULL))
                     LIMIT 1
                 ");
                 $checkStmt->execute([$customerId, $productId, $variantId, $variantId]);
@@ -274,8 +273,8 @@ class WishlistManager
         if ($customerId > 0 && $db !== null && !Database::isMockMode()) {
             try {
                 $checkStmt = $db->prepare("
-                    SELECT id FROM `wishlist_items` 
-                    WHERE customer_id = ? AND product_id = ? 
+                    SELECT id FROM `wishlist_items`
+                    WHERE customer_id = ? AND product_id = ?
                     LIMIT 1
                 ");
                 $checkStmt->execute([$customerId, $productId]);

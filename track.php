@@ -13,7 +13,6 @@ require_once __DIR__ . '/src/Database.php';
 require_once __DIR__ . '/src/OrderManager.php';
 require_once __DIR__ . '/src/Auth.php';
 
-use DTBrand\Database;
 use DTBrand\OrderManager;
 use DTBrand\Auth;
 
@@ -520,7 +519,7 @@ $curStage = $statusPipeline[$curStatus] ?? 2;
 
         <!-- Visual Timeline -->
         <h3 style="margin: 0 0 12px; font-size: 1.05rem; font-weight: 800; color: #181512;">Shipment Status Pipeline</h3>
-        
+
         <div class="track-timeline">
             <div class="timeline-step <?= $curStage >= 1 ? ($curStage === 1 ? 'active' : 'completed') : '' ?>">
                 <div class="step-circle">
@@ -575,7 +574,7 @@ $curStage = $statusPipeline[$curStatus] ?? 2;
         </div>
 
         <!-- Logistics Card -->
-        <?php 
+        <?php
         $courierName = !empty($order['courier_name']) ? $order['courier_name'] : 'Delhivery Logistics';
         $trackingNo  = !empty($order['tracking_number']) ? $order['tracking_number'] : ($order['awb_number'] ?? '');
         ?>
@@ -611,7 +610,7 @@ $curStage = $statusPipeline[$curStatus] ?? 2;
                     </tr>
                 </thead>
                 <tbody>
-                    <?php 
+                    <?php
                     $orderItems = $order['items'] ?? [];
                     if (!empty($orderItems)):
                         foreach ($orderItems as $item):

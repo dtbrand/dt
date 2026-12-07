@@ -2,7 +2,7 @@
 /**
  * api/download_product_media.php — High-Performance Product Media ZIP Downloader
  * DT Brand's & Jai Hanuman Tex
- * 
+ *
  * Bundles all HD product photos, videos, and product details into a single
  * downloadable ZIP package in 1 click (or provides JSON metadata).
  */

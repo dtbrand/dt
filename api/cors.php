@@ -2,7 +2,7 @@
 /**
  * api/cors.php — Centralized CORS Configuration
  * DT Brand's & Jai Hanuman Tex
- * 
+ *
  * Include this file at the top of every API endpoint to enforce
  * consistent CORS policy and security headers.
  */
@@ -84,20 +84,20 @@ function cors_headers(): void
     dt_send_header('Access-Control-Allow-Credentials: true');
     dt_send_header('Access-Control-Max-Age: 86400'); // 24 hours
     dt_send_header('Vary: Origin');
-    
+
     // Security headers
     dt_send_header('X-Content-Type-Options: nosniff');
     dt_send_header('X-Frame-Options: SAMEORIGIN');
     dt_send_header('X-XSS-Protection: 1; mode=block');
     dt_send_header('Referrer-Policy: strict-origin-when-cross-origin');
     dt_send_header('Permissions-Policy: geolocation=(), camera=(), microphone=()');
-    
+
     $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ||
                (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
     if ($isHttps) {
         dt_send_header('Strict-Transport-Security: max-age=31536000; includeSubDomains; preload');
     }
-    
+
     dt_send_header('Content-Security-Policy: default-src \'self\'; script-src \'self\' \'unsafe-inline\' https://fonts.googleapis.com https://fonts.gstatic.com; style-src \'self\' \'unsafe-inline\' https://fonts.googleapis.com; font-src \'self\' https://fonts.gstatic.com; img-src \'self\' data: https:; connect-src \'self\' https://api.razorpay.com https://sandbox.cashfree.com https://api.cashfree.com; frame-src \'self\' https://api.razorpay.com;');
 }
 

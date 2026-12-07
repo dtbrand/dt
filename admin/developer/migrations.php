@@ -11,9 +11,7 @@ require_once __DIR__ . '/../../src/Database.php';
 require_once __DIR__ . '/../../src/DeveloperManager.php';
 require_once __DIR__ . '/../../src/SystemManager.php';
 
-use DTBrand\Database;
 use DTBrand\DeveloperManager;
-use DTBrand\SystemManager;
 
 $dev = DeveloperManager::getInstance();
 $migStatus = $dev->getMigrationStatus();

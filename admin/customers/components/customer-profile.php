@@ -8,7 +8,6 @@
 require_once __DIR__ . '/../../../src/Database.php';
 require_once __DIR__ . '/../../../src/CustomerManager.php';
 
-use DTBrand\Database;
 use DTBrand\CustomerManager;
 
 // Accept "42" or "CUST-42" and resolve to the numeric primary key.

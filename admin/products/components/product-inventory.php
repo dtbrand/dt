@@ -21,7 +21,7 @@ $stBadge = trim((string)($prod['badge'] ?? ''));
     </div>
     <div class="dt-form-sec-body">
         <div style="display:flex; flex-direction:column; gap:12px;">
-            
+
             <!-- 1. Stock Status -->
             <div class="adm-form-group">
                 <label class="adm-form-label" for="pFormStockStatus">Catalog Publishing Status</label>

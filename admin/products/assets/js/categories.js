@@ -26,11 +26,16 @@
     var pending = 0;
 
     function toast(msg, type) {
-        if (typeof window.showToast === 'function') { window.showToast(msg, type); }
-        else { console.warn(msg); }
+        if (typeof window.showToast === 'function') {
+            window.showToast(msg, type);
+        } else {
+            console.warn(msg);
+        }
     }
 
-    function el(id) { return document.getElementById(id); }
+    function el(id) {
+        return document.getElementById(id);
+    }
 
     function val(id) {
         var e = el(id);
@@ -38,7 +43,10 @@
     }
 
     window.dtCatSlugify = function (s) {
-        return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+        return String(s || '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/(^-|-$)+/g, '');
     };
     /** POST to the category API; rejects unless the server reports success. */
     function post(payload) {
@@ -46,19 +54,23 @@
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-            body: JSON.stringify(payload)
-        }).then(function (r) {
-            return r.json().catch(function () {
-                throw new Error((r.status === 401 || r.status === 403)
-                    ? 'You are signed out of the admin — sign in again and retry.'
-                    : 'The server did not return a valid response (HTTP ' + r.status + ').');
+            body: JSON.stringify(payload),
+        })
+            .then(function (r) {
+                return r.json().catch(function () {
+                    throw new Error(
+                        r.status === 401 || r.status === 403
+                            ? 'You are signed out of the admin — sign in again and retry.'
+                            : 'The server did not return a valid response (HTTP ' + r.status + ').'
+                    );
+                });
+            })
+            .then(function (res) {
+                if (!res || res.success !== true) {
+                    throw new Error(res && res.message ? res.message : 'The server rejected the request.');
+                }
+                return res;
             });
-        }).then(function (res) {
-            if (!res || res.success !== true) {
-                throw new Error((res && res.message) ? res.message : 'The server rejected the request.');
-            }
-            return res;
-        });
     }
 
     // Exposed so the category list page can reuse one honest POST helper for its
@@ -74,19 +86,23 @@
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'X-Requested-With': 'XMLHttpRequest' },
-            body: fd
-        }).then(function (r) {
-            return r.json().catch(function () {
-                throw new Error((r.status === 401 || r.status === 403)
-                    ? 'You are signed out of the admin — sign in again and retry.'
-                    : 'Upload failed (HTTP ' + r.status + ').');
+            body: fd,
+        })
+            .then(function (r) {
+                return r.json().catch(function () {
+                    throw new Error(
+                        r.status === 401 || r.status === 403
+                            ? 'You are signed out of the admin — sign in again and retry.'
+                            : 'Upload failed (HTTP ' + r.status + ').'
+                    );
+                });
+            })
+            .then(function (res) {
+                if (!res || res.success !== true || !res.url) {
+                    throw new Error(res && res.message ? res.message : 'The file was not stored.');
+                }
+                return res.url;
             });
-        }).then(function (res) {
-            if (!res || res.success !== true || !res.url) {
-                throw new Error((res && res.message) ? res.message : 'The file was not stored.');
-            }
-            return res.url;
-        });
     }
     /**
      * Wires one image picker: file input -> upload -> preview + hidden field
@@ -95,29 +111,43 @@
      */
     window.dtCatBindUpload = function (fileId, previewId, hiddenId, label) {
         var fileEl = el(fileId);
-        if (!fileEl) { return; }
+        if (!fileEl) {
+            return;
+        }
         fileEl.addEventListener('change', function () {
             var f = fileEl.files && fileEl.files[0];
-            if (!f) { return; }
+            if (!f) {
+                return;
+            }
             pending++;
             toast('Uploading ' + label + '…');
-            upload(f).then(function (url) {
-                pending--;
-                var hidden = el(hiddenId);
-                if (hidden) { hidden.value = url; }
-                var prev = el(previewId);
-                if (prev) {
-                    if (prev.tagName === 'IMG') { prev.src = url; prev.style.display = ''; }
-                    else { prev.style.backgroundImage = 'url("' + url + '")'; }
-                }
-                var note = el(previewId + 'Note');
-                if (note) { note.textContent = url; }
-                toast(label + ' uploaded.');
-            }).catch(function (err) {
-                pending--;
-                fileEl.value = '';
-                toast(err && err.message ? err.message : (label + ' was not uploaded.'));
-            });
+            upload(f)
+                .then(function (url) {
+                    pending--;
+                    var hidden = el(hiddenId);
+                    if (hidden) {
+                        hidden.value = url;
+                    }
+                    var prev = el(previewId);
+                    if (prev) {
+                        if (prev.tagName === 'IMG') {
+                            prev.src = url;
+                            prev.style.display = '';
+                        } else {
+                            prev.style.backgroundImage = 'url("' + url + '")';
+                        }
+                    }
+                    var note = el(previewId + 'Note');
+                    if (note) {
+                        note.textContent = url;
+                    }
+                    toast(label + ' uploaded.');
+                })
+                .catch(function (err) {
+                    pending--;
+                    fileEl.value = '';
+                    toast(err && err.message ? err.message : label + ' was not uploaded.');
+                });
         });
     };
 
@@ -125,11 +155,18 @@
     window.dtCatBindSlug = function () {
         var nameEl = el('catName');
         var slugEl = el('catSlug');
-        if (!nameEl || !slugEl) { return; }
+        if (!nameEl || !slugEl) {
+            return;
+        }
         var touched = String(slugEl.value || '').trim() !== '';
-        slugEl.addEventListener('input', function () { touched = true; paintSlug(); });
+        slugEl.addEventListener('input', function () {
+            touched = true;
+            paintSlug();
+        });
         nameEl.addEventListener('input', function () {
-            if (!touched) { slugEl.value = window.dtCatSlugify(nameEl.value); }
+            if (!touched) {
+                slugEl.value = window.dtCatSlugify(nameEl.value);
+            }
             paintSlug();
         });
         paintSlug();
@@ -137,7 +174,9 @@
 
     function paintSlug() {
         var out = el('catSlugLive');
-        if (out) { out.textContent = val('catSlug') || window.dtCatSlugify(val('catName')) || '...'; }
+        if (out) {
+            out.textContent = val('catSlug') || window.dtCatSlugify(val('catName')) || '...';
+        }
     }
     /**
      * Save. Mode and id come from the page's own hidden fields, so add.php and
@@ -148,7 +187,9 @@
         if (!name) {
             toast('Enter the category name before saving.');
             var n = el('catName');
-            if (n) { n.focus(); }
+            if (n) {
+                n.focus();
+            }
             return;
         }
         if (pending > 0) {
@@ -157,39 +198,55 @@
         }
 
         var id = parseInt(val('catId'), 10) || 0;
-        var isUpdate = (val('catMode') === 'update' && id > 0);
+        var isUpdate = val('catMode') === 'update' && id > 0;
 
         var payload = {
             action: isUpdate ? 'update' : 'create',
             name: name,
             slug: val('catSlug') || window.dtCatSlugify(name),
             description: val('catDesc'),
-            status: val('catStatus') || 'active'
+            status: val('catStatus') || 'active',
         };
-        if (isUpdate) { payload.id = id; }
+        if (isUpdate) {
+            payload.id = id;
+        }
         // Only real columns are sent. The old edit form also posted a Parent
         // Category, a Display Type, an HSN code and two SEO boxes; `categories`
         // has none of those, so they were dropped server-side while the page
         // reported everything saved.
         var order = val('catOrder');
-        if (order !== '') { payload.display_order = parseInt(order, 10) || 0; }
+        if (order !== '') {
+            payload.display_order = parseInt(order, 10) || 0;
+        }
         // An empty image field is sent on update so clearing a photo works, but
         // never on create (there is nothing to clear).
         var img = el('catImage');
         var ban = el('catBanner');
-        if (img && (isUpdate || val('catImage') !== '')) { payload.image = val('catImage'); }
-        if (ban && (isUpdate || val('catBanner') !== '')) { payload.banner_image = val('catBanner'); }
+        if (img && (isUpdate || val('catImage') !== '')) {
+            payload.image = val('catImage');
+        }
+        if (ban && (isUpdate || val('catBanner') !== '')) {
+            payload.banner_image = val('catBanner');
+        }
 
         var btns = document.querySelectorAll('[data-dt-cat-save]');
-        for (var i = 0; i < btns.length; i++) { btns[i].disabled = true; }
+        for (var i = 0; i < btns.length; i++) {
+            btns[i].disabled = true;
+        }
 
-        post(payload).then(function (res) {
-            toast(res.message || (isUpdate ? 'Category updated.' : 'Category created.'));
-            setTimeout(function () { window.location.href = '/admin/products/categories/'; }, 700);
-        }).catch(function (err) {
-            for (var j = 0; j < btns.length; j++) { btns[j].disabled = false; }
-            toast(err && err.message ? err.message : 'The category was not saved.');
-        });
+        post(payload)
+            .then(function (res) {
+                toast(res.message || (isUpdate ? 'Category updated.' : 'Category created.'));
+                setTimeout(function () {
+                    window.location.href = '/admin/products/categories/';
+                }, 700);
+            })
+            .catch(function (err) {
+                for (var j = 0; j < btns.length; j++) {
+                    btns[j].disabled = false;
+                }
+                toast(err && err.message ? err.message : 'The category was not saved.');
+            });
     };
     /**
      * Delete. The API refuses while products are still filed under the category
@@ -203,12 +260,16 @@
             return;
         }
         var doDel = function () {
-            post({ action: 'delete', id: catId }).then(function (res) {
-                toast(res.message || 'Category deleted.');
-                setTimeout(function () { window.location.href = '/admin/products/categories/'; }, 700);
-            }).catch(function (err) {
-                toast(err && err.message ? err.message : 'The category was not deleted.');
-            });
+            post({ action: 'delete', id: catId })
+                .then(function (res) {
+                    toast(res.message || 'Category deleted.');
+                    setTimeout(function () {
+                        window.location.href = '/admin/products/categories/';
+                    }, 700);
+                })
+                .catch(function (err) {
+                    toast(err && err.message ? err.message : 'The category was not deleted.');
+                });
         };
 
         if (window.DTProducts && typeof window.DTProducts.confirmModal === 'function') {

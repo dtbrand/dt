@@ -9,51 +9,53 @@
 
 :root {
     /* Brand Gold Palette */
-    --adm-gold: #8A681F;
-    --adm-gold-deep: #5A4210;
-    --adm-gold-bright: #C5A859;
-    --adm-gold-light: #D4AF37;
-    --adm-gold-pale: #FAF5E8;
-    --adm-gold-soft: #F5EDD6;
+    --adm-gold: #8a681f;
+    --adm-gold-deep: #5a4210;
+    --adm-gold-bright: #c5a859;
+    --adm-gold-light: #d4af37;
+    --adm-gold-pale: #faf5e8;
+    --adm-gold-soft: #f5edd6;
     --adm-gold-border: rgba(138, 104, 31, 0.22);
     --adm-gold-glow: rgba(212, 175, 55, 0.18);
 
     /* Dark Charcoal / Obsidian Palette (Sidebar & Accents) */
-    --adm-dark-900: #100E0C;
+    --adm-dark-900: #100e0c;
     --adm-dark-800: #171411;
-    --adm-dark-700: #221E19;
-    --adm-dark-600: #2E2922;
+    --adm-dark-700: #221e19;
+    --adm-dark-600: #2e2922;
     --adm-dark-border: rgba(255, 255, 255, 0.08);
 
     /* Clean Neutral Canvas Palette */
-    --adm-bg-canvas: #F8F6F0;
-    --adm-bg-surface: #FFFFFF;
-    --adm-bg-alt: #F3EFE7;
-    --adm-border-soft: #E5E1D7;
+    --adm-bg-canvas: #f8f6f0;
+    --adm-bg-surface: #ffffff;
+    --adm-bg-alt: #f3efe7;
+    --adm-border-soft: #e5e1d7;
     --adm-border-card: rgba(138, 104, 31, 0.14);
 
     /* Typography — Ultra-Clean High-Visibility Text */
     --adm-text-main: #111827;
-    --adm-text-body: #1F2937;
-    --adm-text-muted: #64748B;
-    --adm-text-light: #94A3B8;
+    --adm-text-body: #1f2937;
+    --adm-text-muted: #64748b;
+    --adm-text-light: #94a3b8;
 
     /* Status Colors */
-    --adm-success: #15803D;
-    --adm-success-bg: #DCFCE7;
-    --adm-warning: #B45309;
-    --adm-warning-bg: #FEF3C7;
-    --adm-danger: #B91C1C;
-    --adm-danger-bg: #FEE2E2;
-    --adm-info: #1D4ED8;
-    --adm-info-bg: #DBEAFE;
-    --adm-wa-green: #25D366;
-    --adm-wa-dark: #075E54;
-    --adm-wa-pale: #E8F8EE;
+    --adm-success: #15803d;
+    --adm-success-bg: #dcfce7;
+    --adm-warning: #b45309;
+    --adm-warning-bg: #fef3c7;
+    --adm-danger: #b91c1c;
+    --adm-danger-bg: #fee2e2;
+    --adm-info: #1d4ed8;
+    --adm-info-bg: #dbeafe;
+    --adm-wa-green: #25d366;
+    --adm-wa-dark: #075e54;
+    --adm-wa-pale: #e8f8ee;
 
     /* Fonts — Ultra-Clean Inter Typography */
     --adm-font-serif: 'Cinzel', Georgia, serif;
-    --adm-font-sans: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --adm-font-sans:
+        'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
+        sans-serif;
 
     /* Dimensions & Shadows */
     --adm-sidebar-w: 240px;
@@ -69,13 +71,16 @@
 }
 
 /* ════ RESET & BASE ════ */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
 }
 
-html, body {
+html,
+body {
     height: 100%;
     background-color: var(--adm-bg-canvas);
     font-family: var(--adm-font-sans);
@@ -83,7 +88,7 @@ html, body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     letter-spacing: -0.011em;
     font-size: 14px;
     line-height: 1.5;
@@ -116,14 +121,16 @@ button.adm-btn-primary,
 a.adm-btn-primary,
 button.wp-button.primary,
 a.wp-button.primary,
-input[type="submit"].wp-button.primary,
-input[type="submit"].adm-btn-primary {
-    background: linear-gradient(135deg, #B8860B 0%, #D4AF37 50%, #E6CA65 100%) !important;
-    border: 1px solid #8A681F !important;
+input[type='submit'].wp-button.primary,
+input[type='submit'].adm-btn-primary {
+    background: linear-gradient(135deg, #b8860b 0%, #d4af37 50%, #e6ca65 100%) !important;
+    border: 1px solid #8a681f !important;
     color: #111827 !important;
     font-weight: 800 !important;
     letter-spacing: -0.011em !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 2px 8px rgba(184, 134, 11, 0.35) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        0 2px 8px rgba(184, 134, 11, 0.35) !important;
     cursor: pointer !important;
     text-shadow: none !important;
     transition: all 0.2s ease !important;
@@ -143,13 +150,15 @@ button.adm-btn-primary:hover,
 a.adm-btn-primary:hover,
 button.wp-button.primary:hover,
 a.wp-button.primary:hover,
-input[type="submit"].wp-button.primary:hover,
-input[type="submit"].adm-btn-primary:hover {
-    background: linear-gradient(135deg, #C59312 0%, #DFC04E 50%, #F0D77B 100%) !important;
+input[type='submit'].wp-button.primary:hover,
+input[type='submit'].adm-btn-primary:hover {
+    background: linear-gradient(135deg, #c59312 0%, #dfc04e 50%, #f0d77b 100%) !important;
     transform: translateY(-1px) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 4px 14px rgba(184, 134, 11, 0.48) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        0 4px 14px rgba(184, 134, 11, 0.48) !important;
     color: #111827 !important;
-    border-color: #8A681F !important;
+    border-color: #8a681f !important;
 }
 
 /* 2. Pale Gold Secondary Action Pill / Button */
@@ -160,11 +169,11 @@ input[type="submit"].adm-btn-primary:hover {
 .dt-btn-action-sm.pale-gold,
 button.adm-btn-secondary,
 a.adm-btn-secondary,
-input[type="submit"].adm-btn-secondary,
+input[type='submit'].adm-btn-secondary,
 a.wp-button:not(.primary),
 button.wp-button:not(.primary) {
-    background: #FAF5E8 !important;
-    border: 1px solid #D4AF37 !important;
+    background: #faf5e8 !important;
+    border: 1px solid #d4af37 !important;
     color: #705114 !important;
     font-weight: 700 !important;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
@@ -183,12 +192,12 @@ button.wp-button:not(.primary) {
 .dt-btn-action-sm.pale-gold:hover,
 button.adm-btn-secondary:hover,
 a.adm-btn-secondary:hover,
-input[type="submit"].adm-btn-secondary:hover,
+input[type='submit'].adm-btn-secondary:hover,
 a.wp-button:hover:not(.primary),
 button.wp-button:hover:not(.primary) {
-    background: #F5ECCE !important;
-    color: #5A4210 !important;
-    border-color: #8A681F !important;
+    background: #f5ecce !important;
+    color: #5a4210 !important;
+    border-color: #8a681f !important;
     transform: translateY(-1px) !important;
     box-shadow: 0 3px 8px rgba(184, 134, 11, 0.2) !important;
 }
@@ -196,9 +205,9 @@ button.wp-button:hover:not(.primary) {
 /* 3. Dark Obsidian Master Hero Button */
 .dt-btn-dark,
 .adm-btn-dark {
-    background: linear-gradient(135deg, #181512 0%, #2A241E 100%) !important;
-    border: 1.2px solid #8A681F !important;
-    color: #FAF5E8 !important;
+    background: linear-gradient(135deg, #181512 0%, #2a241e 100%) !important;
+    border: 1.2px solid #8a681f !important;
+    color: #faf5e8 !important;
     font-weight: 700 !important;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
     cursor: pointer !important;
@@ -211,19 +220,19 @@ button.wp-button:hover:not(.primary) {
 
 .dt-btn-dark:hover,
 .adm-btn-dark:hover {
-    border-color: #D4AF37 !important;
+    border-color: #d4af37 !important;
     transform: translateY(-1px) !important;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
-    color: #FFE57F !important;
+    color: #ffe57f !important;
 }
 
 /* 4. WhatsApp Emerald Button */
 .dt-btn-emerald,
 .adm-btn-emerald,
 .dt-btn-whatsapp {
-    background: linear-gradient(135deg, #15803D 0%, #16A34A 100%) !important;
+    background: linear-gradient(135deg, #15803d 0%, #16a34a 100%) !important;
     border: 1px solid #166534 !important;
-    color: #FFFFFF !important;
+    color: #ffffff !important;
     font-weight: 700 !important;
     box-shadow: 0 2px 8px rgba(22, 163, 74, 0.3) !important;
     cursor: pointer !important;
@@ -237,19 +246,19 @@ button.wp-button:hover:not(.primary) {
 .dt-btn-emerald:hover,
 .adm-btn-emerald:hover,
 .dt-btn-whatsapp:hover {
-    background: linear-gradient(135deg, #166534 0%, #15803D 100%) !important;
+    background: linear-gradient(135deg, #166534 0%, #15803d 100%) !important;
     transform: translateY(-1px) !important;
     box-shadow: 0 4px 12px rgba(22, 163, 74, 0.45) !important;
-    color: #FFFFFF !important;
+    color: #ffffff !important;
 }
 
 /* 5. Soft Blue Info Pill */
 .dt-btn-info,
 .adm-btn-info,
 .dt-btn-action-sm.info {
-    background: #EFF6FF !important;
-    border: 1px solid #BFDBFE !important;
-    color: #1D4ED8 !important;
+    background: #eff6ff !important;
+    border: 1px solid #bfdbfe !important;
+    color: #1d4ed8 !important;
     font-weight: 700 !important;
     box-shadow: 0 1px 3px rgba(29, 78, 216, 0.1) !important;
     cursor: pointer !important;
@@ -263,9 +272,9 @@ button.wp-button:hover:not(.primary) {
 .dt-btn-info:hover,
 .adm-btn-info:hover,
 .dt-btn-action-sm.info:hover {
-    background: #DBEAFE !important;
-    border-color: #93C5FD !important;
-    color: #1E40AF !important;
+    background: #dbeafe !important;
+    border-color: #93c5fd !important;
+    color: #1e40af !important;
     transform: translateY(-1px) !important;
 }
 
@@ -287,9 +296,9 @@ button.wp-button:hover:not(.primary) {
     width: 20px;
     height: 20px;
     border-radius: 50%;
-    background: #FAF5E8 !important;
-    border: 1px solid #D4AF37 !important;
-    color: #8A681F !important;
+    background: #faf5e8 !important;
+    border: 1px solid #d4af37 !important;
+    color: #8a681f !important;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -301,20 +310,25 @@ button.wp-button:hover:not(.primary) {
 
 .adm-search-clear:hover,
 .dt-search-clear-btn:hover {
-    background: #FEE2E2 !important;
-    border-color: #FECACA !important;
-    color: #DC2626 !important;
+    background: #fee2e2 !important;
+    border-color: #fecaca !important;
+    color: #dc2626 !important;
 }
 
-input, select, textarea {
+input,
+select,
+textarea {
     font-family: var(--adm-font-sans);
     -webkit-font-smoothing: antialiased;
     outline: none;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease;
 }
 
 @property --dt-border-angle {
-    syntax: "<angle>";
+    syntax: '<angle>';
     inherits: false;
     initial-value: 0deg;
 }
@@ -327,10 +341,14 @@ input, select, textarea {
 
 @keyframes dtUniversalGoldPlatinumGlow {
     0% {
-        box-shadow: 0 0 8px rgba(212, 175, 55, 0.45), 0 0 16px rgba(226, 232, 240, 0.35);
+        box-shadow:
+            0 0 8px rgba(212, 175, 55, 0.45),
+            0 0 16px rgba(226, 232, 240, 0.35);
     }
     100% {
-        box-shadow: 0 0 16px rgba(212, 175, 55, 0.75), 0 0 28px rgba(255, 255, 255, 0.6);
+        box-shadow:
+            0 0 16px rgba(212, 175, 55, 0.75),
+            0 0 28px rgba(255, 255, 255, 0.6);
     }
 }
 
@@ -345,9 +363,22 @@ textarea:focus,
 .dt-country-search-input:focus {
     outline: none !important;
     border: 2px solid transparent !important;
-    background: linear-gradient(#FFFFFF, #FFFFFF) padding-box,
-                conic-gradient(from var(--dt-border-angle), #D4AF37 0deg, #FFFFFF 60deg, #E2E8F0 120deg, #D4AF37 180deg, #FFFFFF 240deg, #B8860B 300deg, #D4AF37 360deg) border-box !important;
-    animation: dtUniversalBorderRotate 2s linear infinite, dtUniversalGoldPlatinumGlow 1.5s ease-in-out infinite alternate !important;
+    background:
+        linear-gradient(#ffffff, #ffffff) padding-box,
+        conic-gradient(
+                from var(--dt-border-angle),
+                #d4af37 0deg,
+                #ffffff 60deg,
+                #e2e8f0 120deg,
+                #d4af37 180deg,
+                #ffffff 240deg,
+                #b8860b 300deg,
+                #d4af37 360deg
+            )
+            border-box !important;
+    animation:
+        dtUniversalBorderRotate 2s linear infinite,
+        dtUniversalGoldPlatinumGlow 1.5s ease-in-out infinite alternate !important;
     color: #111827 !important;
 }
 
@@ -378,7 +409,7 @@ textarea:focus,
 /* ════ SIDEBAR (WHOLESALER LUXURY LIGHT THEME) ════ */
 .adm-sidebar {
     width: var(--adm-sidebar-w);
-    background: #FFFFFF;
+    background: #ffffff;
     color: var(--adm-text-main);
     display: flex;
     flex-direction: column;
@@ -388,7 +419,7 @@ textarea:focus,
     left: 0;
     z-index: 1000;
     transition: var(--adm-transition);
-    border-right: 1.5px solid #E8E2D5;
+    border-right: 1.5px solid #e8e2d5;
     box-shadow: 2px 0 10px rgba(138, 104, 31, 0.05);
 }
 
@@ -403,7 +434,7 @@ textarea:focus,
     align-items: center;
     justify-content: space-between;
     border-bottom: 1.5px solid rgba(212, 175, 55, 0.2);
-    background: linear-gradient(180deg, #FFFFFF 0%, #FAF8F4 100%);
+    background: linear-gradient(180deg, #ffffff 0%, #faf8f4 100%);
     flex-shrink: 0;
     transition: var(--adm-transition);
 }
@@ -434,7 +465,7 @@ textarea:focus,
 
 .adm-brand-name {
     font-family: var(--adm-font-serif);
-    font-size: 0.90rem;
+    font-size: 0.9rem;
     font-weight: 800;
     letter-spacing: 0.06em;
     color: var(--adm-gold);
@@ -466,7 +497,7 @@ textarea:focus,
 
 .adm-sidebar-toggle-btn:hover {
     background: var(--adm-gold);
-    color: #FFFFFF;
+    color: #ffffff;
 }
 
 .adm-sidebar-scroll {
@@ -483,7 +514,7 @@ textarea:focus,
 .adm-side-user-card {
     margin: 8px 8px 12px;
     padding: 9px 12px;
-    background: linear-gradient(135deg, #FAF5E8 0%, #FFFFFF 100%);
+    background: linear-gradient(135deg, #faf5e8 0%, #ffffff 100%);
     border: 1.2px solid rgba(212, 175, 55, 0.4);
     border-radius: 12px;
     display: flex;
@@ -538,13 +569,13 @@ textarea:focus,
 }
 
 .adm-side-user-tier {
-    font-size: 0.60rem;
+    font-size: 0.6rem;
     font-weight: 800;
-    background: #DCFCE7;
-    color: #15803D;
+    background: #dcfce7;
+    color: #15803d;
     padding: 2px 6px;
     border-radius: 6px;
-    border: 1px solid #BBF7D0;
+    border: 1px solid #bbf7d0;
     flex-shrink: 0;
 }
 
@@ -555,7 +586,7 @@ textarea:focus,
 .adm-sidebar-footer {
     padding: 10px 10px 12px;
     border-top: 1.5px solid rgba(212, 175, 55, 0.22);
-    background: linear-gradient(180deg, #FDFBF7 0%, #FAF5E8 100%);
+    background: linear-gradient(180deg, #fdfbf7 0%, #faf5e8 100%);
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
@@ -571,7 +602,7 @@ textarea:focus,
 .adm-side-user-role {
     font-size: 0.66rem;
     font-weight: 700;
-    color: #8A681F;
+    color: #8a681f;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -585,9 +616,9 @@ textarea:focus,
     gap: 7px;
     padding: 9px 12px;
     border-radius: 9px;
-    border: 1px solid #FCA5A5;
-    background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%);
-    color: #B91C1C;
+    border: 1px solid #fca5a5;
+    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+    color: #b91c1c;
     font-family: inherit;
     font-size: 0.78rem;
     font-weight: 800;
@@ -597,9 +628,9 @@ textarea:focus,
 }
 
 .adm-sidebar-logout-btn:hover {
-    background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
-    border-color: #991B1B;
-    color: #FFFFFF;
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    border-color: #991b1b;
+    color: #ffffff;
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
 }
@@ -614,7 +645,7 @@ textarea:focus,
 
 /* ════ WHOLESALER-STYLE DESKTOP SUBNAV QUICK TABS STRIP ════ */
 .adm-subnav-strip {
-    background: #FFFFFF;
+    background: #ffffff;
     border-bottom: 1.5px solid var(--adm-border-soft);
     padding: 8px 28px;
     display: flex;
@@ -660,11 +691,13 @@ textarea:focus,
 }
 
 .adm-subnav-item.active {
-    background: linear-gradient(135deg, #B8860B 0%, #D4AF37 50%, #E6CA65 100%) !important;
+    background: linear-gradient(135deg, #b8860b 0%, #d4af37 50%, #e6ca65 100%) !important;
     color: #111827 !important;
     font-weight: 800 !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 2px 8px rgba(184, 134, 11, 0.35) !important;
-    border: 1px solid #8A681F !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        0 2px 8px rgba(184, 134, 11, 0.35) !important;
+    border: 1px solid #8a681f !important;
 }
 
 .adm-subnav-item svg {
@@ -678,7 +711,7 @@ textarea:focus,
 /* Command Search (⌘K) styling */
 .adm-cmd-badge {
     padding: 2px 6px;
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid var(--adm-border-soft);
     border-radius: 4px;
     font-size: 0.65rem;
@@ -695,10 +728,10 @@ textarea:focus,
 }
 
 .adm-nav-heading {
-    font-size: 0.60rem;
+    font-size: 0.6rem;
     font-weight: 800;
     letter-spacing: 0.08em;
-    color: #A8A29E;
+    color: #a8a29e;
     text-transform: uppercase;
     padding: 8px 12px 2px;
     transition: opacity 0.2s ease;
@@ -721,9 +754,9 @@ textarea:focus,
     gap: 10px;
     padding: 8px 12px;
     border-radius: 8px;
-    color: #2D2721;
+    color: #2d2721;
     font-weight: 700;
-    font-size: 0.80rem;
+    font-size: 0.8rem;
     transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
     cursor: pointer;
     position: relative;
@@ -733,8 +766,8 @@ textarea:focus,
 }
 
 .adm-nav-item:hover {
-    background: #FAF8F4;
-    color: #8A681F;
+    background: #faf8f4;
+    color: #8a681f;
     border-color: rgba(212, 175, 55, 0.4);
     transform: translateX(3px);
     box-shadow: 0 2px 8px rgba(212, 175, 55, 0.12);
@@ -742,7 +775,7 @@ textarea:focus,
 
 /* ════ GOLD & PLATINUM ANIMATED RUNNING LASER BORDER PROPERTY & KEYFRAMES ════ */
 @property --dt-border-angle {
-    syntax: "<angle>";
+    syntax: '<angle>';
     inherits: false;
     initial-value: 0deg;
 }
@@ -755,10 +788,14 @@ textarea:focus,
 
 @keyframes dtGoldPlatinumGlow {
     0% {
-        box-shadow: 0 0 8px rgba(212, 175, 55, 0.45), 0 0 16px rgba(226, 232, 240, 0.35);
+        box-shadow:
+            0 0 8px rgba(212, 175, 55, 0.45),
+            0 0 16px rgba(226, 232, 240, 0.35);
     }
     100% {
-        box-shadow: 0 0 16px rgba(212, 175, 55, 0.75), 0 0 28px rgba(255, 255, 255, 0.6);
+        box-shadow:
+            0 0 16px rgba(212, 175, 55, 0.75),
+            0 0 28px rgba(255, 255, 255, 0.6);
     }
 }
 
@@ -766,12 +803,25 @@ textarea:focus,
 .adm-nav-has-sub.open > .adm-nav-item {
     outline: none !important;
     border: 2px solid transparent !important;
-    background: linear-gradient(#FAF5E8, #F5EDD6) padding-box,
-                conic-gradient(from var(--dt-border-angle), #D4AF37 0deg, #FFFFFF 60deg, #E2E8F0 120deg, #D4AF37 180deg, #FFFFFF 240deg, #B8860B 300deg, #D4AF37 360deg) border-box !important;
+    background:
+        linear-gradient(#faf5e8, #f5edd6) padding-box,
+        conic-gradient(
+                from var(--dt-border-angle),
+                #d4af37 0deg,
+                #ffffff 60deg,
+                #e2e8f0 120deg,
+                #d4af37 180deg,
+                #ffffff 240deg,
+                #b8860b 300deg,
+                #d4af37 360deg
+            )
+            border-box !important;
     animation: dtBorderRotate 2.5s linear infinite !important;
-    color: #5A4210 !important;
+    color: #5a4210 !important;
     font-weight: 800 !important;
-    box-shadow: 0 0 14px rgba(212, 175, 55, 0.35), 0 3px 10px rgba(138, 104, 31, 0.12) !important;
+    box-shadow:
+        0 0 14px rgba(212, 175, 55, 0.35),
+        0 3px 10px rgba(138, 104, 31, 0.12) !important;
     transform: translateX(3px) !important;
 }
 
@@ -784,24 +834,42 @@ textarea:focus,
     border: 1px solid transparent !important;
     box-shadow: none !important;
     transform: none !important;
-    color: #2D2721 !important;
+    color: #2d2721 !important;
 }
 
 .adm-nav-has-sub:not(.open) > .adm-nav-item:hover {
-    background: #FAF8F4 !important;
-    color: #8A681F !important;
+    background: #faf8f4 !important;
+    color: #8a681f !important;
     border-color: rgba(212, 175, 55, 0.4) !important;
     transform: translateX(3px) !important;
     box-shadow: 0 2px 8px rgba(212, 175, 55, 0.12) !important;
 }
 
 /* 👑 FORM INPUTS RUNNING LASER BORDER ON FOCUS */
-input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-input:focus, .wp-search-input:focus {
+input:focus,
+select:focus,
+textarea:focus,
+.dt-search-input:focus,
+.adm-form-input:focus,
+.wp-search-input:focus {
     outline: none !important;
     border: 2px solid transparent !important;
-    background: linear-gradient(#FFFFFF, #FFFFFF) padding-box,
-                conic-gradient(from var(--dt-border-angle), #D4AF37 0deg, #FFFFFF 60deg, #E2E8F0 120deg, #D4AF37 180deg, #FFFFFF 240deg, #B8860B 300deg, #D4AF37 360deg) border-box !important;
-    animation: dtBorderRotate 2s linear infinite, dtGoldPlatinumGlow 1.5s ease-in-out infinite alternate !important;
+    background:
+        linear-gradient(#ffffff, #ffffff) padding-box,
+        conic-gradient(
+                from var(--dt-border-angle),
+                #d4af37 0deg,
+                #ffffff 60deg,
+                #e2e8f0 120deg,
+                #d4af37 180deg,
+                #ffffff 240deg,
+                #b8860b 300deg,
+                #d4af37 360deg
+            )
+            border-box !important;
+    animation:
+        dtBorderRotate 2s linear infinite,
+        dtGoldPlatinumGlow 1.5s ease-in-out infinite alternate !important;
     color: #111827 !important;
 }
 
@@ -813,7 +881,7 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
     stroke: currentColor;
     fill: none;
     flex-shrink: 0;
-    color: #645D54;
+    color: #645d54;
     display: inline-block !important;
     visibility: visible !important;
     opacity: 1 !important;
@@ -822,8 +890,8 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
 
 .adm-nav-item.active .adm-nav-icon,
 .adm-nav-item:hover .adm-nav-icon {
-    color: #8A681F !important;
-    stroke: #8A681F !important;
+    color: #8a681f !important;
+    stroke: #8a681f !important;
 }
 
 .adm-nav-label {
@@ -848,29 +916,33 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
     font-weight: 800 !important;
     line-height: 1 !important;
     border-radius: 12px !important;
-    background: #FAF5E8 !important;
-    color: #6B4E12 !important;
-    border: 1.2px solid #C5A859 !important;
+    background: #faf5e8 !important;
+    color: #6b4e12 !important;
+    border: 1.2px solid #c5a859 !important;
     box-shadow: 0 1px 3px rgba(138, 104, 31, 0.15) !important;
     margin-left: auto !important;
     letter-spacing: -0.01em !important;
     flex-shrink: 0 !important;
     transition: all 0.18s ease !important;
-    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif !important;
+    font-family:
+        'Plus Jakarta Sans',
+        'Inter',
+        -apple-system,
+        sans-serif !important;
 }
 
 .adm-nav-badge.gold {
-    background: linear-gradient(135deg, #FFE57F 0%, #D4AF37 50%, #B8860B 100%) !important;
+    background: linear-gradient(135deg, #ffe57f 0%, #d4af37 50%, #b8860b 100%) !important;
     color: #111827 !important;
-    border: 1.2px solid #8A681F !important;
+    border: 1.2px solid #8a681f !important;
     font-weight: 800 !important;
     box-shadow: 0 2px 6px rgba(184, 134, 11, 0.28) !important;
 }
 
 .adm-nav-badge.green {
-    background: #DCFCE7 !important;
-    color: #15803D !important;
-    border: 1.2px solid #86EFAC !important;
+    background: #dcfce7 !important;
+    color: #15803d !important;
+    border: 1.2px solid #86efac !important;
     font-weight: 800 !important;
     box-shadow: 0 1px 3px rgba(21, 128, 61, 0.15) !important;
 }
@@ -901,19 +973,21 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
     width: 15px;
     height: 15px;
     stroke-width: 2.5;
-    color: #78716C;
+    color: #78716c;
     flex-shrink: 0;
-    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s ease;
+    transition:
+        transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+        color 0.2s ease;
     cursor: pointer;
 }
 
 .adm-nav-arrow:hover {
-    color: #8A681F;
+    color: #8a681f;
 }
 
 .adm-nav-has-sub.open > .adm-nav-item .adm-nav-arrow {
     transform: rotate(90deg);
-    color: #8A681F;
+    color: #8a681f;
 }
 
 .adm-nav-submenu {
@@ -963,31 +1037,33 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
     height: 14px;
     stroke-width: 2.2;
     stroke: currentColor;
-    color: #5A5348 !important;
+    color: #5a5348 !important;
     flex-shrink: 0;
     transition: color 0.18s ease;
 }
 
 .adm-nav-subitem:hover {
-    background: #FAF5E8 !important;
-    color: #8A681F !important;
+    background: #faf5e8 !important;
+    color: #8a681f !important;
     border-color: rgba(212, 175, 55, 0.4);
     transform: translateX(3px);
-    box-shadow: 0 2px 6px rgba(212,175,55,0.12);
+    box-shadow: 0 2px 6px rgba(212, 175, 55, 0.12);
 }
 
 .adm-nav-subitem:hover svg {
-    color: #8A681F !important;
-    stroke: #8A681F !important;
+    color: #8a681f !important;
+    stroke: #8a681f !important;
 }
 
 .adm-nav-subitem.active {
-    background: linear-gradient(135deg, #B8860B 0%, #D4AF37 50%, #E6CA65 100%) !important;
+    background: linear-gradient(135deg, #b8860b 0%, #d4af37 50%, #e6ca65 100%) !important;
     color: #111827 !important;
     font-weight: 800 !important;
     letter-spacing: -0.011em !important;
-    border: 1px solid #8A681F !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 3px 10px rgba(184, 134, 11, 0.35) !important;
+    border: 1px solid #8a681f !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        0 3px 10px rgba(184, 134, 11, 0.35) !important;
     transform: translateX(3px) !important;
 }
 
@@ -1000,11 +1076,11 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
 .adm-nav-subitem .adm-nav-badge {
     font-size: 11px !important;
     font-weight: 800 !important;
-    color: #6B4E12 !important;
-    background: #FAF5E8 !important;
+    color: #6b4e12 !important;
+    background: #faf5e8 !important;
     padding: 2px 8px !important;
     border-radius: 12px !important;
-    border: 1.2px solid #C5A859 !important;
+    border: 1.2px solid #c5a859 !important;
     margin-left: auto !important;
     box-shadow: 0 1px 3px rgba(138, 104, 31, 0.12) !important;
     letter-spacing: -0.01em !important;
@@ -1013,8 +1089,8 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
 .adm-nav-subitem.active small,
 .adm-nav-subitem.active .adm-nav-badge {
     background: #181512 !important;
-    color: #FFE57F !important;
-    border: 1.2px solid #8A681F !important;
+    color: #ffe57f !important;
+    border: 1.2px solid #8a681f !important;
     font-weight: 800 !important;
     font-size: 11px !important;
     padding: 2px 8px !important;
@@ -1025,22 +1101,22 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
 /* 👑 ONLY OPEN PARENT MENU BADGE SWITCHES TO OBSIDIAN */
 .adm-nav-has-sub.open > .adm-nav-item .adm-nav-badge {
     background: #181512 !important;
-    color: #FFE57F !important;
-    border: 1.2px solid #8A681F !important;
+    color: #ffe57f !important;
+    border: 1.2px solid #8a681f !important;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25) !important;
 }
 
 .adm-nav-has-sub.open > .adm-nav-item .adm-nav-badge.green {
-    background: #DCFCE7 !important;
-    color: #15803D !important;
-    border: 1.2px solid #86EFAC !important;
+    background: #dcfce7 !important;
+    color: #15803d !important;
+    border: 1.2px solid #86efac !important;
 }
 
 /* Closed parent badge remains clean pale gold */
 .adm-nav-has-sub:not(.open) > .adm-nav-item .adm-nav-badge {
-    background: #FAF5E8 !important;
-    color: #6B4E12 !important;
-    border: 1.2px solid #C5A859 !important;
+    background: #faf5e8 !important;
+    color: #6b4e12 !important;
+    border: 1.2px solid #c5a859 !important;
     box-shadow: 0 1px 3px rgba(138, 104, 31, 0.15) !important;
 }
 
@@ -1048,8 +1124,8 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
 @media (min-width: 1025px) {
     .adm-sidebar.collapsed {
         width: 68px !important;
-        background: #FFFFFF !important;
-        border-right: 1.5px solid #EAE5D9 !important;
+        background: #ffffff !important;
+        border-right: 1.5px solid #eae5d9 !important;
         box-shadow: 2px 0 12px rgba(138, 104, 31, 0.04) !important;
     }
 
@@ -1094,7 +1170,7 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
         border: 1.2px solid transparent !important;
         position: relative !important;
         background: transparent !important;
-        color: #5A5348 !important;
+        color: #5a5348 !important;
         transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
     }
 
@@ -1103,33 +1179,33 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
         height: 20px !important;
         min-width: 20px !important;
         stroke-width: 2.2 !important;
-        color: #5A5348 !important;
-        stroke: #5A5348 !important;
+        color: #5a5348 !important;
+        stroke: #5a5348 !important;
         transition: all 0.2s ease !important;
     }
 
     .adm-sidebar.collapsed .adm-nav-item:hover {
-        background: #FAF8F4 !important;
+        background: #faf8f4 !important;
         border-color: rgba(212, 175, 55, 0.4) !important;
         box-shadow: 0 3px 10px rgba(138, 104, 31, 0.12) !important;
         transform: translateY(-1px) !important;
     }
 
     .adm-sidebar.collapsed .adm-nav-item:hover .adm-nav-icon {
-        color: #8A681F !important;
-        stroke: #8A681F !important;
+        color: #8a681f !important;
+        stroke: #8a681f !important;
     }
 
     .adm-sidebar.collapsed .adm-nav-item.active {
-        background: linear-gradient(135deg, #FAF5E8 0%, #F5EDD6 100%) !important;
-        border: 1.5px solid #8A681F !important;
+        background: linear-gradient(135deg, #faf5e8 0%, #f5edd6 100%) !important;
+        border: 1.5px solid #8a681f !important;
         box-shadow: 0 3px 10px rgba(138, 104, 31, 0.2) !important;
         transform: none !important;
     }
 
     .adm-sidebar.collapsed .adm-nav-item.active .adm-nav-icon {
-        color: #8A681F !important;
-        stroke: #8A681F !important;
+        color: #8a681f !important;
+        stroke: #8a681f !important;
     }
 
     /* Floating Luxury Tooltip Bubble on Hover in Collapsed Mode */
@@ -1140,7 +1216,7 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
         top: 50%;
         transform: translateY(-50%) scale(0.92);
         background: #181512;
-        color: #FFF9EE;
+        color: #fff9ee;
         font-size: 0.74rem;
         font-weight: 700;
         letter-spacing: 0.02em;
@@ -1151,7 +1227,9 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
         border: 1.2px solid rgba(212, 175, 55, 0.5);
         opacity: 0;
         pointer-events: none;
-        transition: opacity 0.16s ease, transform 0.16s ease;
+        transition:
+            opacity 0.16s ease,
+            transform 0.16s ease;
         z-index: 99999;
     }
 
@@ -1175,19 +1253,19 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
         font-size: 0 !important;
         line-height: 0 !important;
         color: transparent !important;
-        background: #8A681F !important;
-        border: 1.5px solid #FFFFFF !important;
+        background: #8a681f !important;
+        border: 1.5px solid #ffffff !important;
         box-shadow: 0 0 0 2px rgba(138, 104, 31, 0.25) !important;
         z-index: 5 !important;
     }
 
     .adm-sidebar.collapsed .adm-nav-badge.green {
-        background: #16A34A !important;
+        background: #16a34a !important;
         box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.3) !important;
     }
 
     .adm-sidebar.collapsed .adm-nav-badge.gold {
-        background: #D4AF37 !important;
+        background: #d4af37 !important;
         box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.3) !important;
     }
 
@@ -1210,10 +1288,10 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
         width: 38px !important;
         height: 38px !important;
         margin: 0 auto !important;
-        background: #FAF5E8 !important;
-        border: 1.2px solid #D4AF37 !important;
+        background: #faf5e8 !important;
+        border: 1.2px solid #d4af37 !important;
         border-radius: 9px !important;
-        color: #8A681F !important;
+        color: #8a681f !important;
         align-items: center !important;
         justify-content: center !important;
         cursor: pointer !important;
@@ -1221,8 +1299,8 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
     }
 
     .adm-sidebar.collapsed .adm-sidebar-toggle-btn:hover {
-        background: #8A681F !important;
-        color: #FFFFFF !important;
+        background: #8a681f !important;
+        color: #ffffff !important;
         box-shadow: 0 4px 12px rgba(138, 104, 31, 0.3) !important;
         transform: translateY(-1px);
     }
@@ -1278,7 +1356,7 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
     top: 0;
     z-index: 900;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
-    background: #FFFFFF;
+    background: #ffffff;
 }
 
 .adm-header-normal-view {
@@ -1304,9 +1382,9 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
     border-radius: 8px;
     align-items: center;
     justify-content: center;
-    background: #FAF8F4;
+    background: #faf8f4;
     color: #181512;
-    border: 1px solid #D4AF37;
+    border: 1px solid #d4af37;
     cursor: pointer;
 }
 
@@ -1321,8 +1399,8 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
 .adm-search-amazon-bar {
     display: flex;
     align-items: center;
-    background: #FFFFFF;
-    border: 1.5px solid #8A681F;
+    background: #ffffff;
+    border: 1.5px solid #8a681f;
     border-radius: 8px;
     height: 38px;
     width: 100%;
@@ -1333,8 +1411,10 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
 }
 
 .adm-search-amazon-bar:focus-within {
-    box-shadow: 0 0 0 3px rgba(138, 104, 31, 0.2), 0 4px 14px rgba(0, 0, 0, 0.08);
-    border-color: #6F5218;
+    box-shadow:
+        0 0 0 3px rgba(138, 104, 31, 0.2),
+        0 4px 14px rgba(0, 0, 0, 0.08);
+    border-color: #6f5218;
 }
 
 .adm-search-icon-left {
@@ -1364,7 +1444,7 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
 }
 
 .adm-search-input-amazon::placeholder {
-    color: #94A3B8;
+    color: #94a3b8;
     font-size: 11.5px;
 }
 
@@ -1380,26 +1460,26 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
     align-items: center;
     justify-content: center;
     border: none;
-    background: #FAF5E8;
-    border: 1px solid #D4AF37;
+    background: #faf5e8;
+    border: 1px solid #d4af37;
     border-radius: 50%;
     cursor: pointer;
-    color: #8A681F;
+    color: #8a681f;
     font-size: 9px;
     font-weight: 800;
     transition: all 0.15s ease;
 }
 
 .adm-search-clear-btn:hover {
-    background: #8A681F;
-    color: #FFFFFF;
+    background: #8a681f;
+    color: #ffffff;
 }
 
 /* Right gold submit button */
 .adm-search-submit-btn {
     height: 100%;
     width: 42px;
-    background: linear-gradient(135deg, #8A681F 0%, #B8860B 50%, #D4AF37 100%);
+    background: linear-gradient(135deg, #8a681f 0%, #b8860b 50%, #d4af37 100%);
     border: none;
     border-radius: 0 6px 6px 0;
     cursor: pointer;
@@ -1422,10 +1502,12 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
     top: calc(100% + 6px);
     left: 0;
     right: 0;
-    background: #FFFFFF;
-    border: 1.5px solid #D4AF37;
+    background: #ffffff;
+    border: 1.5px solid #d4af37;
     border-radius: 10px;
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.15), 0 4px 12px rgba(138, 104, 31, 0.1);
+    box-shadow:
+        0 12px 36px rgba(0, 0, 0, 0.15),
+        0 4px 12px rgba(138, 104, 31, 0.1);
     z-index: 100000;
     max-height: 440px;
     overflow-y: auto;
@@ -1434,8 +1516,14 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
 }
 
 @keyframes admDropdownFade {
-    from { opacity: 0; transform: translateY(-6px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .adm-live-search-header {
@@ -1443,17 +1531,17 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
     align-items: center;
     justify-content: space-between;
     padding: 8px 14px;
-    background: #FAF8F4;
-    border-bottom: 1px solid #E2DFD7;
+    background: #faf8f4;
+    border-bottom: 1px solid #e2dfd7;
     font-size: 11px;
     font-weight: 700;
-    color: #8A681F;
+    color: #8a681f;
 }
 
 .adm-live-search-count-badge {
-    background: #FAF5E8;
-    border: 1px solid #D4AF37;
-    color: #8A681F;
+    background: #faf5e8;
+    border: 1px solid #d4af37;
+    color: #8a681f;
     font-size: 9.5px;
     font-weight: 800;
     padding: 2px 6px;
@@ -1462,7 +1550,7 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
 
 .adm-live-search-group {
     padding: 6px 0;
-    border-bottom: 1px solid #F1F5F9;
+    border-bottom: 1px solid #f1f5f9;
 }
 
 .adm-live-search-group:last-child {
@@ -1474,7 +1562,7 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    color: #64748B;
+    color: #64748b;
     padding: 4px 14px 2px;
     display: flex;
     align-items: center;
@@ -1494,8 +1582,8 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
 
 .adm-live-search-item:hover,
 .adm-live-search-item.is-selected {
-    background: #FAF8F4;
-    border-left: 3px solid #8A681F;
+    background: #faf8f4;
+    border-left: 3px solid #8a681f;
     padding-left: 11px;
 }
 
@@ -1503,19 +1591,19 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
     width: 34px;
     height: 34px;
     border-radius: 6px;
-    border: 1px solid #E2DFD7;
+    border: 1px solid #e2dfd7;
     object-fit: cover;
     flex-shrink: 0;
-    background: #FAF5E8;
+    background: #faf5e8;
 }
 
 .adm-live-search-avatar {
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    background: #FAF5E8;
-    border: 1.5px solid #D4AF37;
-    color: #8A681F;
+    background: #faf5e8;
+    border: 1.5px solid #d4af37;
+    color: #8a681f;
     font-size: 11px;
     font-weight: 800;
     display: flex;
@@ -1540,7 +1628,7 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
 
 .adm-live-search-sub {
     font-size: 10.5px;
-    color: #64748B;
+    color: #64748b;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -1557,20 +1645,20 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
 
 .adm-live-search-footer {
     padding: 8px 14px;
-    background: #FAF8F4;
-    border-top: 1px solid #E2DFD7;
+    background: #faf8f4;
+    border-top: 1px solid #e2dfd7;
     display: flex;
     align-items: center;
     justify-content: space-between;
     font-size: 10.5px;
-    color: #64748B;
+    color: #64748b;
     font-weight: 600;
 }
 
 .adm-live-search-empty {
     padding: 24px 16px;
     text-align: center;
-    color: #64748B;
+    color: #64748b;
     font-size: 12px;
 }
 
@@ -1590,16 +1678,16 @@ input:focus, select:focus, textarea:focus, .dt-search-input:focus, .adm-form-inp
     width: 100%;
     max-width: 320px;
     height: 36px;
-    background: #FAF8F4;
-    border: 1.5px solid #D4AF37;
+    background: #faf8f4;
+    border: 1.5px solid #d4af37;
     border-radius: 8px;
     box-sizing: border-box;
     transition: all 0.2s ease;
 }
 
 .adm-search-box:focus-within {
-    background: #FFFFFF;
-    border-color: #8A681F;
+    background: #ffffff;
+    border-color: #8a681f;
     box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
 }
 
@@ -1613,8 +1701,8 @@ svg.adm-search-icon {
     height: 14px !important;
     max-width: 14px !important;
     max-height: 14px !important;
-    color: #8A681F;
-    stroke: #8A681F;
+    color: #8a681f;
+    stroke: #8a681f;
     stroke-width: 2.3;
     pointer-events: none;
     flex-shrink: 0;
@@ -1635,7 +1723,7 @@ svg.adm-search-icon {
 }
 
 .adm-search-input::placeholder {
-    color: #94A3B8;
+    color: #94a3b8;
     font-size: 11.5px;
 }
 
@@ -1647,9 +1735,9 @@ svg.adm-search-icon {
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    background: #FAF5E8;
-    border: 1px solid #D4AF37;
-    color: #8A681F;
+    background: #faf5e8;
+    border: 1px solid #d4af37;
+    color: #8a681f;
     font-size: 9px;
     font-weight: 800;
     display: none;
@@ -1660,8 +1748,8 @@ svg.adm-search-icon {
 }
 
 .adm-search-clear:hover {
-    background: #8A681F;
-    color: #FFFFFF;
+    background: #8a681f;
+    color: #ffffff;
 }
 
 /* Mobile search trigger button */
@@ -1670,9 +1758,9 @@ svg.adm-search-icon {
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: #FAF5E8;
-    border: 1px solid #D4AF37;
-    color: #8A681F;
+    background: #faf5e8;
+    border: 1px solid #d4af37;
+    color: #8a681f;
     align-items: center;
     justify-content: center;
     cursor: pointer;
@@ -1681,8 +1769,8 @@ svg.adm-search-icon {
 }
 
 .adm-mobile-search-trigger-btn:hover {
-    background: #8A681F;
-    color: #FFFFFF;
+    background: #8a681f;
+    color: #ffffff;
 }
 
 /* ── MOBILE FULL-HEADER SEARCH BAR OVERLAY (EXACT SHOP PAGE STYLE) ── */
@@ -1692,14 +1780,20 @@ svg.adm-search-icon {
     width: 100%;
     height: 100%;
     gap: 8px;
-    background: #FFFFFF;
+    background: #ffffff;
     box-sizing: border-box;
     animation: admMobileSearchFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes admMobileSearchFadeIn {
-    from { opacity: 0; transform: translateY(-4px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .adm-header.mobile-search-active .adm-header-normal-view {
@@ -1716,8 +1810,8 @@ svg.adm-search-icon {
     height: 36px;
     display: flex;
     align-items: center;
-    background: #FAF8F4;
-    border: 1.5px solid #8A681F;
+    background: #faf8f4;
+    border: 1.5px solid #8a681f;
     border-radius: 20px;
     padding: 0 8px 0 10px;
     box-shadow: 0 1px 6px rgba(138, 104, 31, 0.08);
@@ -1725,9 +1819,9 @@ svg.adm-search-icon {
 }
 
 .adm-mobile-search-input-wrap:focus-within {
-    border-color: #6F5218;
+    border-color: #6f5218;
     box-shadow: 0 0 0 2.5px rgba(138, 104, 31, 0.2);
-    background: #FFFFFF;
+    background: #ffffff;
 }
 
 .adm-mobile-search-submit-icon-btn {
@@ -1761,7 +1855,7 @@ svg.adm-search-icon {
 }
 
 .adm-mobile-search-input-field::placeholder {
-    color: #94A3B8;
+    color: #94a3b8;
     font-size: 11.5px;
 }
 
@@ -1774,8 +1868,8 @@ svg.adm-search-icon {
     height: 18px;
     border-radius: 50%;
     border: none;
-    background: #FAF5E8;
-    color: #8A681F;
+    background: #faf5e8;
+    color: #8a681f;
     font-size: 9px;
     font-weight: 800;
     display: none;
@@ -1788,21 +1882,21 @@ svg.adm-search-icon {
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    border: 1.5px solid #D4AF37;
-    background: #FAF5E8;
+    border: 1.5px solid #d4af37;
+    background: #faf5e8;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #8A681F;
+    color: #8a681f;
     flex-shrink: 0;
     transition: all 0.15s ease;
 }
 
 .adm-mobile-search-close-btn:hover {
-    background: #8A681F;
-    color: #FFFFFF;
-    border-color: #8A681F;
+    background: #8a681f;
+    color: #ffffff;
+    border-color: #8a681f;
 }
 
 .adm-mobile-search-close-btn svg {
@@ -1843,9 +1937,18 @@ svg.adm-search-icon {
 }
 
 @keyframes admPulse {
-    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
-    70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(37, 211, 102, 0); }
-    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+    0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7);
+    }
+    70% {
+        transform: scale(1);
+        box-shadow: 0 0 0 6px rgba(37, 211, 102, 0);
+    }
+    100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(37, 211, 102, 0);
+    }
 }
 
 /* Header Buttons */
@@ -1877,14 +1980,14 @@ svg.adm-search-icon {
     height: 17px;
     border-radius: 999px;
     background: var(--adm-danger);
-    color: #FFFFFF;
+    color: #ffffff;
     font-size: 0.62rem;
     font-weight: 800;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 0 4px;
-    border: 1.5px solid #FFFFFF;
+    border: 1.5px solid #ffffff;
 }
 
 /* 👑 MASTER RADIANT GOLD PRIMARY ACTION BUTTON (+ Add Product / Main Triggers) */
@@ -1893,13 +1996,15 @@ svg.adm-search-icon {
     align-items: center;
     gap: 7px;
     padding: 7px 16px;
-    background: linear-gradient(135deg, #B8860B 0%, #D4AF37 50%, #E6CA65 100%) !important;
+    background: linear-gradient(135deg, #b8860b 0%, #d4af37 50%, #e6ca65 100%) !important;
     color: #111827 !important;
     font-size: 0.82rem;
     font-weight: 800;
     border-radius: 8px;
-    border: 1px solid #8A681F !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 2px 8px rgba(184, 134, 11, 0.35) !important;
+    border: 1px solid #8a681f !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        0 2px 8px rgba(184, 134, 11, 0.35) !important;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     white-space: nowrap;
     text-decoration: none;
@@ -1908,8 +2013,10 @@ svg.adm-search-icon {
 }
 
 .adm-btn-primary:hover {
-    background: linear-gradient(135deg, #C59312 0%, #DFC04E 50%, #F0D77B 100%) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 4px 14px rgba(184, 134, 11, 0.48) !important;
+    background: linear-gradient(135deg, #c59312 0%, #dfc04e 50%, #f0d77b 100%) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        0 4px 14px rgba(184, 134, 11, 0.48) !important;
     transform: translateY(-1px);
     color: #111827 !important;
 }
@@ -1925,7 +2032,7 @@ svg.adm-search-icon {
     align-items: center;
     gap: 6px;
     padding: 8px 14px;
-    background: #FFFFFF;
+    background: #ffffff;
     color: var(--adm-text-body);
     border: 1.4px solid var(--adm-border-soft);
     font-size: 0.82rem;
@@ -1955,7 +2062,7 @@ svg.adm-search-icon {
 
 .adm-hdr-profile:hover {
     border-color: var(--adm-gold);
-    background: #FFFFFF;
+    background: #ffffff;
 }
 
 .adm-hdr-avatar {
@@ -2046,8 +2153,14 @@ svg.adm-search-icon {
 }
 
 @keyframes admFadeIn {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* ════ 👑 NEXT-LEVEL LUXURY KPI METRIC CARDS GRID ════ */
@@ -2059,8 +2172,8 @@ svg.adm-search-icon {
 }
 
 .adm-kpi-card {
-    background: #FFFFFF;
-    border: 1.5px solid #EAE5D9;
+    background: #ffffff;
+    border: 1.5px solid #eae5d9;
     border-radius: 14px;
     padding: 18px 20px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
@@ -2075,13 +2188,13 @@ svg.adm-search-icon {
 }
 
 .adm-kpi-card::before {
-    content: "";
+    content: '';
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
     height: 3px;
-    background: linear-gradient(90deg, #8A681F 0%, #D4AF37 100%);
+    background: linear-gradient(90deg, #8a681f 0%, #d4af37 100%);
     opacity: 0;
     transition: opacity 0.22s ease;
 }
@@ -2089,7 +2202,7 @@ svg.adm-search-icon {
 .adm-kpi-card:hover {
     transform: translateY(-3px);
     box-shadow: 0 10px 26px rgba(138, 104, 31, 0.12);
-    border-color: #D4AF37;
+    border-color: #d4af37;
 }
 
 .adm-kpi-card:hover::before {
@@ -2105,7 +2218,7 @@ svg.adm-search-icon {
 .adm-kpi-label {
     font-size: 0.74rem;
     font-weight: 700;
-    color: #645D54;
+    color: #645d54;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     font-family: 'Plus Jakarta Sans', sans-serif;
@@ -2127,7 +2240,10 @@ svg.adm-search-icon {
 }
 
 .adm-kpi-val {
-    font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+    font-family:
+        'Plus Jakarta Sans',
+        -apple-system,
+        sans-serif;
     font-size: 1.75rem;
     font-weight: 800;
     color: #181512;
@@ -2155,14 +2271,14 @@ svg.adm-search-icon {
 }
 
 .adm-kpi-delta.up {
-    color: #15803D;
-    background: #DCFCE7;
+    color: #15803d;
+    background: #dcfce7;
     border: 1px solid rgba(22, 163, 74, 0.2);
 }
 
 .adm-kpi-delta.down {
-    color: #DC2626;
-    background: #FEE2E2;
+    color: #dc2626;
+    background: #fee2e2;
     border: 1px solid rgba(220, 38, 38, 0.2);
 }
 
@@ -2237,7 +2353,7 @@ svg.adm-search-icon {
 
 .adm-pill-btn.active {
     background: var(--adm-gold);
-    color: #FFFFFF;
+    color: #ffffff;
 }
 
 .adm-chart-container {
@@ -2265,7 +2381,7 @@ svg.adm-search-icon {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 14px;
-    background: #FFFFFF;
+    background: #ffffff;
 }
 
 .adm-table-filters {
@@ -2342,7 +2458,7 @@ svg.adm-search-icon {
     border-radius: 8px;
     object-fit: cover;
     border: 1px solid var(--adm-border-soft);
-    background: #FFFFFF;
+    background: #ffffff;
     flex-shrink: 0;
 }
 
@@ -2378,11 +2494,31 @@ svg.adm-search-icon {
     white-space: nowrap;
 }
 
-.adm-badge.success { background: var(--adm-success-bg); color: var(--adm-success); border: 1px solid rgba(21, 128, 61, 0.2); }
-.adm-badge.warning { background: var(--adm-warning-bg); color: var(--adm-warning); border: 1px solid rgba(180, 83, 9, 0.2); }
-.adm-badge.danger  { background: var(--adm-danger-bg); color: var(--adm-danger); border: 1px solid rgba(185, 28, 28, 0.2); }
-.adm-badge.info    { background: var(--adm-info-bg); color: var(--adm-info); border: 1px solid rgba(29, 78, 216, 0.2); }
-.adm-badge.gold    { background: var(--adm-gold-pale); color: var(--adm-gold); border: 1px solid rgba(138, 104, 31, 0.25); }
+.adm-badge.success {
+    background: var(--adm-success-bg);
+    color: var(--adm-success);
+    border: 1px solid rgba(21, 128, 61, 0.2);
+}
+.adm-badge.warning {
+    background: var(--adm-warning-bg);
+    color: var(--adm-warning);
+    border: 1px solid rgba(180, 83, 9, 0.2);
+}
+.adm-badge.danger {
+    background: var(--adm-danger-bg);
+    color: var(--adm-danger);
+    border: 1px solid rgba(185, 28, 28, 0.2);
+}
+.adm-badge.info {
+    background: var(--adm-info-bg);
+    color: var(--adm-info);
+    border: 1px solid rgba(29, 78, 216, 0.2);
+}
+.adm-badge.gold {
+    background: var(--adm-gold-pale);
+    color: var(--adm-gold);
+    border: 1px solid rgba(138, 104, 31, 0.25);
+}
 
 /* Table Action Buttons */
 .adm-action-btn-group {
@@ -2459,7 +2595,7 @@ svg.adm-search-icon {
 
 .adm-wa-lead-item:hover {
     border-color: var(--adm-wa-green);
-    background: #FFFFFF;
+    background: #ffffff;
     transform: translateX(3px);
 }
 
@@ -2500,13 +2636,13 @@ svg.adm-search-icon {
 }
 
 .adm-wa-preview-bubble {
-    background: #DCF8C6;
+    background: #dcf8c6;
     border-radius: 12px 12px 2px 12px;
     padding: 14px 16px;
-    color: #111B21;
+    color: #111b21;
     font-size: 0.85rem;
     line-height: 1.45;
-    border: 1px solid #C4E9A4;
+    border: 1px solid #c4e9a4;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
@@ -2532,7 +2668,7 @@ svg.adm-search-icon {
 }
 
 .adm-modal-box {
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1.5px solid var(--adm-gold-border);
     border-radius: var(--adm-radius-lg);
     box-shadow: 0 16px 48px rgba(0, 0, 0, 0.25);
@@ -2547,7 +2683,7 @@ svg.adm-search-icon {
 .adm-modal-head {
     padding: 18px 24px;
     border-bottom: 1px solid var(--adm-border-soft);
-    background: linear-gradient(180deg, var(--adm-gold-pale) 0%, #FFFFFF 100%);
+    background: linear-gradient(180deg, var(--adm-gold-pale) 0%, #ffffff 100%);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -2576,7 +2712,7 @@ svg.adm-search-icon {
 
 .adm-modal-close-btn:hover {
     background: var(--adm-danger);
-    color: #FFFFFF;
+    color: #ffffff;
 }
 
 .adm-modal-body {
@@ -2625,7 +2761,7 @@ svg.adm-search-icon {
 .adm-form-input:focus,
 .adm-form-textarea:focus,
 .adm-form-select:focus {
-    background: #FFFFFF;
+    background: #ffffff;
     border-color: var(--adm-gold);
     box-shadow: 0 0 0 3px var(--adm-gold-glow);
 }
@@ -2656,7 +2792,7 @@ svg.adm-search-icon {
     pointer-events: auto;
     padding: 12px 18px;
     background: var(--adm-dark-900);
-    color: #FFF9EE;
+    color: #fff9ee;
     border-left: 4px solid var(--adm-gold-bright);
     border-radius: 8px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
@@ -2669,8 +2805,14 @@ svg.adm-search-icon {
 }
 
 @keyframes admSlideUp {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* ════ RESPONSIVE BREAKPOINTS ════ */
@@ -2711,7 +2853,7 @@ svg.adm-search-icon {
 
 /* ════ LIVE TICKER STRIP ════ */
 .adm-live-ticker-strip {
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1.5px solid var(--adm-border-soft);
     border-radius: var(--adm-radius-md);
     padding: 12px 18px;
@@ -2720,8 +2862,8 @@ svg.adm-search-icon {
     justify-content: space-between;
     gap: 16px;
     overflow-x: auto;
-    background: #FFFFFF;
-    border: 1.5px solid #EAE5D9;
+    background: #ffffff;
+    border: 1.5px solid #eae5d9;
     border-radius: 12px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
     margin-bottom: 20px;
@@ -2762,7 +2904,7 @@ svg.adm-search-icon {
 
 .adm-live-ticker-lbl {
     font-size: 0.68rem;
-    color: #645D54;
+    color: #645d54;
     text-transform: uppercase;
     font-weight: 700;
     letter-spacing: 0.02em;
@@ -2799,7 +2941,7 @@ svg.adm-search-icon {
 .adm-pipeline-step {
     flex: 1;
     min-width: 100px;
-    background: #FAF8F4;
+    background: #faf8f4;
     border: 1.2px solid var(--adm-border-soft);
     border-radius: var(--adm-radius-sm);
     padding: 10px 12px;
@@ -2886,7 +3028,7 @@ svg.adm-search-icon {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: #FAF8F4;
+    background: #faf8f4;
 }
 
 .adm-modal-title {
@@ -2910,7 +3052,7 @@ svg.adm-search-icon {
 
 .adm-modal-close:hover {
     background: rgba(220, 38, 38, 0.1);
-    color: #DC2626;
+    color: #dc2626;
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -2942,7 +3084,7 @@ svg.adm-search-icon {
     gap: 7px;
     padding: 8px 14px;
     border-radius: 20px;
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1.2px solid var(--adm-border-soft);
     color: var(--adm-text-body);
     font-size: 0.78rem;
@@ -2950,7 +3092,7 @@ svg.adm-search-icon {
     white-space: nowrap;
     text-decoration: none;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
 }
 
 .adm-prod-pill:hover {
@@ -2964,12 +3106,12 @@ svg.adm-search-icon {
 .adm-prod-pill.active {
     background: var(--adm-gold);
     border-color: var(--adm-gold);
-    color: #FFFFFF;
+    color: #ffffff;
     box-shadow: 0 3px 12px rgba(138, 104, 31, 0.25);
 }
 
 .adm-prod-pill-badge {
-    background: #FAF5E8;
+    background: #faf5e8;
     color: var(--adm-gold);
     font-size: 0.68rem;
     font-weight: 800;
@@ -2980,13 +3122,9 @@ svg.adm-search-icon {
 
 .adm-prod-pill.active .adm-prod-pill-badge {
     background: rgba(255, 255, 255, 0.25);
-    color: #FFFFFF;
+    color: #ffffff;
     border-color: transparent;
 }
-
-
-
-
 
 /* ══════════════════════════════════════════════════════════════════════════════
    👑 DT BRAND'S LUXURY HEADER STYLING (WHOLESALE DASHBOARD DESKTOP & MOBILE)
@@ -3014,9 +3152,9 @@ svg.adm-search-icon {
     border-radius: 8px;
     align-items: center;
     justify-content: center;
-    background: #FAF5E8 !important;
-    color: #8A681F !important;
-    border: 1.5px solid #D4AF37 !important;
+    background: #faf5e8 !important;
+    color: #8a681f !important;
+    border: 1.5px solid #d4af37 !important;
     box-shadow: 0 2px 6px rgba(212, 175, 55, 0.25);
     cursor: pointer;
     flex-shrink: 0;
@@ -3024,8 +3162,8 @@ svg.adm-search-icon {
 }
 
 .adm-mobile-menu-btn:hover {
-    background: #8A681F !important;
-    color: #FFFFFF !important;
+    background: #8a681f !important;
+    color: #ffffff !important;
     transform: translateY(-1px);
 }
 
@@ -3046,16 +3184,16 @@ svg.adm-search-icon {
     font-family: var(--adm-font-serif);
     font-size: 0.88rem;
     font-weight: 800;
-    color: #8A681F;
+    color: #8a681f;
     letter-spacing: 0.05em;
     text-transform: uppercase;
 }
 
 .adm-btn-primary {
-    background: linear-gradient(135deg, #B8860B 0%, #D4AF37 50%, #E6CA65 100%) !important;
+    background: linear-gradient(135deg, #b8860b 0%, #d4af37 50%, #e6ca65 100%) !important;
     color: #111827 !important;
     font-weight: 800 !important;
-    border: 1px solid #8A681F !important;
+    border: 1px solid #8a681f !important;
     box-shadow: 0 2px 8px rgba(212, 175, 55, 0.35) !important;
     border-radius: 6px;
     padding: 0 14px;
@@ -3074,9 +3212,9 @@ svg.adm-search-icon {
 }
 
 .adm-btn-secondary {
-    background: #FAF5E8 !important;
-    border: 1px solid #D4AF37 !important;
-    color: #8A681F !important;
+    background: #faf5e8 !important;
+    border: 1px solid #d4af37 !important;
+    color: #8a681f !important;
     font-weight: 700 !important;
     border-radius: 6px;
     padding: 0 12px;
@@ -3089,7 +3227,7 @@ svg.adm-search-icon {
 }
 
 .adm-btn-secondary:hover {
-    background: #F5EDD6 !important;
+    background: #f5edd6 !important;
     transform: translateY(-1px);
 }
 
@@ -3098,7 +3236,7 @@ svg.adm-search-icon {
     align-items: center;
     gap: 8px;
     padding: 4px 10px 4px 4px;
-    background: #FAF5E8;
+    background: #faf5e8;
     border: 1.2px solid rgba(212, 175, 55, 0.4);
     border-radius: 24px;
     cursor: pointer;
@@ -3106,7 +3244,7 @@ svg.adm-search-icon {
 }
 
 .adm-hdr-profile:hover {
-    border-color: #8A681F;
+    border-color: #8a681f;
     box-shadow: 0 2px 8px rgba(212, 175, 55, 0.2);
 }
 
@@ -3114,12 +3252,12 @@ svg.adm-search-icon {
     width: 28px;
     height: 28px;
     border-radius: 50%;
-    border: 1.5px solid #8A681F;
+    border: 1.5px solid #8a681f;
     object-fit: cover;
 }
 
 .adm-hdr-caret {
-    color: #8A681F;
+    color: #8a681f;
 }
 
 /* ════ RESPONSIVE BREAKPOINTS ════ */
@@ -3232,7 +3370,7 @@ svg.adm-search-icon {
         z-index: 99999 !important;
         box-shadow: 10px 0 40px rgba(0, 0, 0, 0.4) !important;
         transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1) !important;
-        background: #FFFFFF !important;
+        background: #ffffff !important;
     }
 
     .adm-sidebar.mobile-open,
@@ -3315,22 +3453,21 @@ svg.adm-search-icon {
     }
 }
 
-
 /* ══════════════════════════════════════════════════════════════════════════════
    👑 DT BRAND'S WHOLESALE-STYLE MOBILE BOTTOM APP NAVIGATION DOCK
    ══════════════════════════════════════════════════════════════════════════════ */
 .adm-desktop-footer {
     margin-top: auto;
     padding: 16px 28px;
-    background: #FFFFFF;
-    border-top: 1px solid #E5E1D7;
+    background: #ffffff;
+    border-top: 1px solid #e5e1d7;
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 12px;
     font-size: 0.75rem;
-    color: #7A7266;
+    color: #7a7266;
 }
 
 .adm-mobile-bottom-dock {
@@ -3370,7 +3507,7 @@ svg.adm-search-icon {
         flex-direction: column !important;
         align-items: center !important;
         justify-content: center !important;
-        color: #7A7266 !important;
+        color: #7a7266 !important;
         text-decoration: none !important;
         font-size: 10px !important;
         font-weight: 700 !important;
@@ -3387,24 +3524,24 @@ svg.adm-search-icon {
     .adm-dock-icon {
         width: 19px !important;
         height: 19px !important;
-        stroke: #7A7266 !important;
+        stroke: #7a7266 !important;
         stroke-width: 2.2 !important;
         fill: none !important;
         transition: all 0.2s ease !important;
     }
 
     .adm-dock-item.active {
-        color: #8A681F !important;
+        color: #8a681f !important;
     }
 
     .adm-dock-item.active .adm-dock-icon {
-        stroke: #8A681F !important;
+        stroke: #8a681f !important;
         stroke-width: 2.5 !important;
         transform: scale(1.1) !important;
     }
 
     .adm-dock-item.active .adm-dock-label {
-        color: #8A681F !important;
+        color: #8a681f !important;
         font-weight: 800 !important;
     }
 
@@ -3424,14 +3561,18 @@ svg.adm-search-icon {
         width: 48px !important;
         height: 48px !important;
         border-radius: 50% !important;
-        background: linear-gradient(135deg, #B8860B 0%, #D4AF37 50%, #E6CA65 100%) !important;
-        border: 2px solid #8A681F !important;
+        background: linear-gradient(135deg, #b8860b 0%, #d4af37 50%, #e6ca65 100%) !important;
+        border: 2px solid #8a681f !important;
         color: #111827 !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
-        box-shadow: 0 6px 20px rgba(184, 134, 11, 0.48), 0 2px 8px rgba(0, 0, 0, 0.2) !important;
-        transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease !important;
+        box-shadow:
+            0 6px 20px rgba(184, 134, 11, 0.48),
+            0 2px 8px rgba(0, 0, 0, 0.2) !important;
+        transition:
+            transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+            box-shadow 0.2s ease !important;
     }
 
     .adm-dock-plus-svg {
@@ -3441,7 +3582,8 @@ svg.adm-search-icon {
         height: 22px !important;
     }
 
-    .adm-dock-orb:hover, .adm-dock-orb:active {
+    .adm-dock-orb:hover,
+    .adm-dock-orb:active {
         transform: scale(1.1) translateY(-2px) !important;
         box-shadow: 0 8px 24px rgba(184, 134, 11, 0.65) !important;
     }
@@ -3457,11 +3599,10 @@ svg.adm-search-icon {
         width: 6px !important;
         height: 6px !important;
         border-radius: 50% !important;
-        background: #16A34A !important;
-        box-shadow: 0 0 6px #16A34A !important;
+        background: #16a34a !important;
+        box-shadow: 0 0 6px #16a34a !important;
     }
 }
-
 
 /* ══════════════════════════════════════════════════════════════════════════════
    👑 DT BRAND'S FLUID RESPONSIVE CHARTS GRID & HIGH-DEFINITION CONTAINERS
@@ -3503,7 +3644,6 @@ svg.adm-search-icon {
     max-width: 100% !important;
 }
 
-
 /* ══════════════════════════════════════════════════════════════════════════════
    👑 DT BRAND'S CATALOG TAB SUMMARY GRID & SUBNAV PILLS ENGINE
    ══════════════════════════════════════════════════════════════════════════════ */
@@ -3526,9 +3666,9 @@ svg.adm-search-icon {
     gap: 6px !important;
     padding: 6px 12px !important;
     border-radius: 20px !important;
-    background: #FAF5E8 !important;
-    border: 1.2px solid #D4AF37 !important;
-    color: #8A681F !important;
+    background: #faf5e8 !important;
+    border: 1.2px solid #d4af37 !important;
+    color: #8a681f !important;
     font-size: 11.5px !important;
     font-weight: 700 !important;
     white-space: nowrap !important;
@@ -3538,14 +3678,14 @@ svg.adm-search-icon {
 }
 
 .adm-prod-pill:hover {
-    background: #F5EDD6 !important;
+    background: #f5edd6 !important;
     transform: translateY(-1px) !important;
     box-shadow: 0 3px 8px rgba(212, 175, 55, 0.2) !important;
 }
 
 .adm-prod-pill.active {
-    background: linear-gradient(135deg, #B8860B 0%, #D4AF37 50%, #E6CA65 100%) !important;
-    border-color: #8A681F !important;
+    background: linear-gradient(135deg, #b8860b 0%, #d4af37 50%, #e6ca65 100%) !important;
+    border-color: #8a681f !important;
     color: #111827 !important;
     font-weight: 800 !important;
     box-shadow: 0 2px 8px rgba(212, 175, 55, 0.35) !important;
@@ -3553,7 +3693,7 @@ svg.adm-search-icon {
 
 .adm-prod-pill-badge {
     background: rgba(255, 255, 255, 0.8) !important;
-    color: #8A681F !important;
+    color: #8a681f !important;
     font-size: 10px !important;
     font-weight: 800 !important;
     padding: 1px 6px !important;
@@ -3562,7 +3702,7 @@ svg.adm-search-icon {
 
 .adm-prod-pill.active .adm-prod-pill-badge {
     background: #181512 !important;
-    color: #FAF5E8 !important;
+    color: #faf5e8 !important;
 }
 
 @media (max-width: 1024px) {
@@ -3608,11 +3748,11 @@ svg.adm-search-icon {
 
     /* ── A. Modern App Hero Greeting Card ── */
     .adm-app-hero-card {
-        background: linear-gradient(135deg, #181512 0%, #2A241E 50%, #181512 100%) !important;
+        background: linear-gradient(135deg, #181512 0%, #2a241e 50%, #181512 100%) !important;
         border: 1.2px solid rgba(212, 175, 55, 0.35) !important;
         border-radius: 20px !important;
         padding: 16px !important;
-        color: #FFFFFF !important;
+        color: #ffffff !important;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15) !important;
         position: relative !important;
         overflow: hidden !important;
@@ -3647,20 +3787,20 @@ svg.adm-search-icon {
         width: 38px;
         height: 38px;
         border-radius: 50%;
-        border: 2px solid #D4AF37;
+        border: 2px solid #d4af37;
         object-fit: cover;
     }
 
     .adm-app-greeting {
         font-size: 13px;
         font-weight: 800;
-        color: #FFFFFF;
+        color: #ffffff;
         line-height: 1.2;
     }
 
     .adm-app-subtext {
         font-size: 11px;
-        color: #C5A859;
+        color: #c5a859;
         font-weight: 500;
     }
 
@@ -3673,7 +3813,7 @@ svg.adm-search-icon {
         border: 1px solid rgba(34, 197, 94, 0.4);
         border-radius: 20px;
         font-size: 10.5px;
-        color: #4ADE80;
+        color: #4ade80;
         font-weight: 700;
     }
 
@@ -3691,24 +3831,24 @@ svg.adm-search-icon {
         font-family: 'Cinzel', serif;
         font-size: 19px;
         font-weight: 800;
-        color: #FAF5E8;
+        color: #faf5e8;
     }
 
     .adm-app-bal-lbl {
         font-size: 10.5px;
-        color: #A8A29E;
+        color: #a8a29e;
         font-weight: 600;
     }
 
     .adm-app-action-btn {
-        background: linear-gradient(135deg, #8A681F 0%, #B8860B 50%, #D4AF37 100%);
+        background: linear-gradient(135deg, #8a681f 0%, #b8860b 50%, #d4af37 100%);
         color: #181512;
         font-weight: 800;
         font-size: 11px;
         padding: 7px 12px;
         border-radius: 8px;
         text-decoration: none;
-        border: 1px solid #8A681F;
+        border: 1px solid #8a681f;
         display: inline-flex;
         align-items: center;
         gap: 5px;
@@ -3717,7 +3857,7 @@ svg.adm-search-icon {
 
     /* ── B. Circular Target Gauge Card ── */
     .adm-app-gauge-card {
-        background: #FFFFFF !important;
+        background: #ffffff !important;
         border: 1.2px solid rgba(212, 175, 55, 0.22) !important;
         border-radius: 20px !important;
         padding: 16px !important;
@@ -3738,9 +3878,9 @@ svg.adm-search-icon {
     }
 
     .adm-app-gauge-badge {
-        background: #FAF5E8;
-        border: 1px solid #D4AF37;
-        color: #8A681F;
+        background: #faf5e8;
+        border: 1px solid #d4af37;
+        color: #8a681f;
         font-size: 10px;
         font-weight: 800;
         padding: 2px 8px;
@@ -3790,7 +3930,7 @@ svg.adm-search-icon {
 
     .adm-app-gauge-sub {
         font-size: 9px;
-        color: #7A7266;
+        color: #7a7266;
         font-weight: 700;
         margin-top: 2px;
     }
@@ -3803,7 +3943,7 @@ svg.adm-search-icon {
     }
 
     .adm-app-stat-pod {
-        background: #FAF5E8;
+        background: #faf5e8;
         border: 1px solid rgba(212, 175, 55, 0.3);
         border-radius: 12px;
         padding: 8px 10px;
@@ -3816,9 +3956,9 @@ svg.adm-search-icon {
         width: 28px;
         height: 28px;
         border-radius: 8px;
-        background: #FFFFFF;
-        border: 1px solid #D4AF37;
-        color: #8A681F;
+        background: #ffffff;
+        border: 1px solid #d4af37;
+        color: #8a681f;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -3832,7 +3972,7 @@ svg.adm-search-icon {
 
     .adm-app-stat-lbl {
         font-size: 9.5px;
-        color: #7A7266;
+        color: #7a7266;
         font-weight: 700;
     }
 
@@ -3859,7 +3999,7 @@ svg.adm-search-icon {
     .adm-app-section-link {
         font-size: 11px;
         font-weight: 700;
-        color: #8A681F;
+        color: #8a681f;
         text-decoration: none;
     }
 
@@ -3870,7 +4010,7 @@ svg.adm-search-icon {
     }
 
     .adm-app-stream-card {
-        background: #FFFFFF;
+        background: #ffffff;
         border: 1.2px solid rgba(212, 175, 55, 0.25);
         border-radius: 16px;
         padding: 12px;
@@ -3884,7 +4024,7 @@ svg.adm-search-icon {
 
     .adm-app-stream-card:hover {
         transform: translateY(-2px);
-        border-color: #8A681F;
+        border-color: #8a681f;
     }
 
     .adm-app-stream-top {
@@ -3911,7 +4051,7 @@ svg.adm-search-icon {
 
     .adm-app-stream-sub {
         font-size: 10px;
-        color: #7A7266;
+        color: #7a7266;
         font-weight: 600;
     }
 
@@ -3927,11 +4067,11 @@ svg.adm-search-icon {
     .adm-app-stream-price {
         font-size: 13px;
         font-weight: 800;
-        color: #8A681F;
+        color: #8a681f;
     }
 
     .adm-app-stream-chevron {
-        color: #B8860B;
+        color: #b8860b;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -3941,7 +4081,7 @@ svg.adm-search-icon {
 
     /* ── D. Recent Activity Stream (List View) ── */
     .adm-app-activity-list {
-        background: #FFFFFF;
+        background: #ffffff;
         border: 1.2px solid rgba(212, 175, 55, 0.22);
         border-radius: 20px;
         padding: 8px 12px;
@@ -3955,7 +4095,7 @@ svg.adm-search-icon {
         align-items: center;
         justify-content: space-between;
         padding: 10px 4px;
-        border-bottom: 1px solid #F3EFE6;
+        border-bottom: 1px solid #f3efe6;
         text-decoration: none;
     }
 
@@ -3992,7 +4132,7 @@ svg.adm-search-icon {
 
     .adm-app-act-sub {
         font-size: 10px;
-        color: #7A7266;
+        color: #7a7266;
         font-weight: 600;
     }
 
@@ -4010,14 +4150,13 @@ svg.adm-search-icon {
     }
 }
 
-
 /* ══════════════════════════════════════════════════════════════════════════════
    👑 MASTER FLUID MOBILE TABLE AUTO-SIZING & CONTAINMENT ENGINE
    ══════════════════════════════════════════════════════════════════════════════ */
 .adm-table-card,
 .wp-table-card,
 .dt-table-card {
-    background: #FFFFFF !important;
+    background: #ffffff !important;
     border: 1px solid rgba(212, 175, 55, 0.25) !important;
     border-radius: 16px !important;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04) !important;
@@ -4053,7 +4192,7 @@ svg.adm-search-icon {
         flex-direction: column !important;
         align-items: stretch !important;
         gap: 10px !important;
-        background: #FDFBF7 !important;
+        background: #fdfbf7 !important;
     }
 
     .adm-table-filters,
@@ -4075,7 +4214,7 @@ svg.adm-search-icon {
         border-radius: 8px !important;
     }
 
-    .adm-table th, 
+    .adm-table th,
     .adm-table td,
     .wp-list-table th,
     .wp-list-table td {
@@ -4083,7 +4222,6 @@ svg.adm-search-icon {
         font-size: 11.5px !important;
     }
 }
-
 
 /* Hide desktop subnav strip on mobile/tablet because bottom dock is used */
 @media (max-width: 1024px) {
@@ -4107,7 +4245,6 @@ svg.adm-search-icon {
     }
 }
 
-
 /* STRICT RULE: Hide top subnav on mobile & tablet across all pages */
 @media (max-width: 1024px) {
     #admSubnavStrip,
@@ -4122,13 +4259,12 @@ svg.adm-search-icon {
     }
 }
 
-
 /* ══════════════════════════════════════════════════════════════════════════════
    👑 DT BRAND'S MODERN SAAS/FINTECH CHARTS CARD DESIGN SYSTEM
    ══════════════════════════════════════════════════════════════════════════════ */
 .adm-saas-chart-card {
-    background: #FFFFFF !important;
-    border: 1.2px solid #E8E5DF !important;
+    background: #ffffff !important;
+    border: 1.2px solid #e8e5df !important;
     border-radius: 20px !important;
     padding: 20px 22px !important;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03) !important;
@@ -4137,7 +4273,9 @@ svg.adm-search-icon {
     gap: 12px !important;
     width: 100% !important;
     box-sizing: border-box !important;
-    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease !important;
 }
 
 .adm-saas-chart-card:hover {
@@ -4163,15 +4301,15 @@ svg.adm-search-icon {
 
 .adm-saas-card-sub {
     font-size: 11px !important;
-    color: #7A7266 !important;
+    color: #7a7266 !important;
     font-weight: 500 !important;
     margin-top: 3px !important;
 }
 
 .adm-saas-pill-btn {
-    background: #FAF5E8 !important;
-    border: 1px solid #D4AF37 !important;
-    color: #8A681F !important;
+    background: #faf5e8 !important;
+    border: 1px solid #d4af37 !important;
+    color: #8a681f !important;
     font-size: 11px !important;
     font-weight: 700 !important;
     padding: 4px 12px !important;
@@ -4182,9 +4320,9 @@ svg.adm-search-icon {
 }
 
 .adm-saas-pill-btn:hover {
-    background: #8A681F !important;
-    color: #FFFFFF !important;
-    border-color: #8A681F !important;
+    background: #8a681f !important;
+    color: #ffffff !important;
+    border-color: #8a681f !important;
     transform: translateY(-1px) !important;
 }
 
@@ -4209,11 +4347,11 @@ svg.adm-search-icon {
     gap: 4px !important;
     font-size: 11.5px !important;
     font-weight: 700 !important;
-    color: #15803D !important;
+    color: #15803d !important;
 }
 
 .adm-saas-delta-badge small {
-    color: #7A7266 !important;
+    color: #7a7266 !important;
     font-weight: 500 !important;
 }
 
@@ -4230,7 +4368,7 @@ svg.adm-search-icon {
     justify-content: flex-start !important;
     gap: 20px !important;
     padding-top: 8px !important;
-    border-top: 1px solid #F0ECE1 !important;
+    border-top: 1px solid #f0ece1 !important;
     flex-wrap: wrap !important;
 }
 
@@ -4249,7 +4387,7 @@ svg.adm-search-icon {
 }
 
 .adm-saas-leg-lbl {
-    color: #7A7266 !important;
+    color: #7a7266 !important;
     font-weight: 600 !important;
 }
 
@@ -4263,12 +4401,12 @@ svg.adm-search-icon {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 10px !important;
     padding-top: 12px !important;
-    border-top: 1.5px solid #F1ECE1 !important;
+    border-top: 1.5px solid #f1ece1 !important;
 }
 
 .adm-saas-cat-pod {
-    background: #FFFFFF !important;
-    border: 1.5px solid #EAE5D9 !important;
+    background: #ffffff !important;
+    border: 1.5px solid #eae5d9 !important;
     border-radius: 12px !important;
     padding: 11px 13px !important;
     display: flex !important;
@@ -4328,7 +4466,7 @@ svg.adm-search-icon {
 .adm-saas-cat-progress {
     width: 100% !important;
     height: 5px !important;
-    background: #F1ECE1 !important;
+    background: #f1ece1 !important;
     border-radius: 4px !important;
     overflow: hidden !important;
     margin: 2px 0 !important;
@@ -4345,7 +4483,7 @@ svg.adm-search-icon {
     align-items: center !important;
     justify-content: space-between !important;
     font-size: 0.64rem !important;
-    color: #78716C !important;
+    color: #78716c !important;
     font-weight: 600 !important;
 }
 .adm-desktop-ref-suite {
@@ -4379,8 +4517,8 @@ svg.adm-search-icon {
 }
 
 .adm-ref-kpi-card {
-    background: #FFFFFF;
-    border: 1.2px solid #EAE5D9;
+    background: #ffffff;
+    border: 1.2px solid #eae5d9;
     border-radius: 10px;
     padding: 12px 14px;
     display: flex;
@@ -4390,7 +4528,9 @@ svg.adm-search-icon {
     min-width: 0;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
     position: relative;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
     cursor: pointer;
     box-sizing: border-box;
 }
@@ -4398,7 +4538,7 @@ svg.adm-search-icon {
 .adm-ref-kpi-card:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
-    border-color: #D4AF37;
+    border-color: #d4af37;
 }
 
 .adm-ref-kpi-card.dark-card {
@@ -4407,24 +4547,38 @@ svg.adm-search-icon {
         radial-gradient(ellipse at 15% 40%, rgba(212, 175, 55, 0.45) 0%, transparent 65%),
         radial-gradient(ellipse at 85% 60%, rgba(245, 208, 92, 0.35) 0%, transparent 60%),
         radial-gradient(ellipse at 50% 10%, rgba(255, 255, 255, 0.12) 0%, transparent 50%),
-        linear-gradient(135deg, rgba(38, 28, 14, 0.96) 0%, rgba(58, 44, 18, 0.92) 40%, rgba(42, 32, 16, 0.94) 75%, rgba(24, 18, 10, 0.98) 100%) !important;
-    background-size: 200% 200%, 200% 200%, 200% 200%, 100% 100% !important;
+        linear-gradient(
+            135deg,
+            rgba(38, 28, 14, 0.96) 0%,
+            rgba(58, 44, 18, 0.92) 40%,
+            rgba(42, 32, 16, 0.94) 75%,
+            rgba(24, 18, 10, 0.98) 100%
+        ) !important;
+    background-size:
+        200% 200%,
+        200% 200%,
+        200% 200%,
+        100% 100% !important;
     animation: dtAdminAmbientGlow 8s ease-in-out infinite alternate !important;
     -webkit-backdrop-filter: blur(20px) !important;
     backdrop-filter: blur(20px) !important;
-    border: 2px solid #D4AF37 !important;
+    border: 2px solid #d4af37 !important;
     border-radius: 12px !important;
-    color: #FFFFFF !important;
-    box-shadow: 0 10px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 0 20px rgba(212, 175, 55, 0.3), 0 0 24px rgba(212, 175, 55, 0.35) !important;
+    color: #ffffff !important;
+    box-shadow:
+        0 10px 36px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        inset 0 0 20px rgba(212, 175, 55, 0.3),
+        0 0 24px rgba(212, 175, 55, 0.35) !important;
 }
 
 .adm-ref-kpi-card.dark-card .adm-ref-kpi-lbl {
-    color: #F5ECCE !important;
+    color: #f5ecce !important;
     font-weight: 800 !important;
 }
 
 .adm-ref-kpi-card.dark-card .adm-ref-kpi-val {
-    color: #FFE57F !important;
+    color: #ffe57f !important;
     font-weight: 900 !important;
 }
 
@@ -4437,7 +4591,7 @@ svg.adm-search-icon {
 
 .adm-ref-kpi-lbl {
     font-size: 0.7rem;
-    color: #645D54;
+    color: #645d54;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.03em;
@@ -4447,11 +4601,14 @@ svg.adm-search-icon {
 }
 
 .adm-ref-kpi-card.dark-card .adm-ref-kpi-lbl {
-    color: #D4AF37;
+    color: #d4af37;
 }
 
 .adm-ref-kpi-val {
-    font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+    font-family:
+        'Plus Jakarta Sans',
+        -apple-system,
+        sans-serif;
     font-size: 1.45rem;
     font-weight: 800;
     color: #181512;
@@ -4461,12 +4618,12 @@ svg.adm-search-icon {
 }
 
 .adm-ref-kpi-card.dark-card .adm-ref-kpi-val {
-    color: #FFFFFF;
+    color: #ffffff;
 }
 
 .adm-ref-kpi-sub {
     font-size: 0.64rem;
-    color: #7A7266;
+    color: #7a7266;
     font-weight: 600;
     white-space: nowrap;
     overflow: hidden;
@@ -4474,7 +4631,7 @@ svg.adm-search-icon {
 }
 
 .adm-ref-kpi-card.dark-card .adm-ref-kpi-sub {
-    color: #E2DFD7;
+    color: #e2dfd7;
 }
 
 .adm-ref-pill {
@@ -4489,26 +4646,26 @@ svg.adm-search-icon {
 }
 
 .adm-ref-pill.purple {
-    background: #FAF5E8;
-    color: #8A681F;
-    border: 1px solid #D4AF37;
+    background: #faf5e8;
+    color: #8a681f;
+    border: 1px solid #d4af37;
 }
 
 .adm-ref-pill.rose {
-    background: #FEF3C7;
-    color: #B45309;
-    border: 1px solid #FCD34D;
+    background: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fcd34d;
 }
 
 .adm-ref-pill.emerald {
-    background: #DCFCE7;
-    color: #15803D;
+    background: #dcfce7;
+    color: #15803d;
     border: 1px solid rgba(22, 163, 74, 0.25);
 }
 
 .adm-ref-pill.danger {
-    background: #FEE2E2;
-    color: #DC2626;
+    background: #fee2e2;
+    color: #dc2626;
     border: 1px solid rgba(220, 38, 38, 0.25);
 }
 
@@ -4539,19 +4696,21 @@ svg.adm-search-icon {
 }
 
 .adm-ref-card {
-    background: #FFFFFF;
-    border: 1.5px solid #EAE5D9;
+    background: #ffffff;
+    border: 1.5px solid #eae5d9;
     border-radius: 12px;
     padding: 16px 18px;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
     min-width: 0;
     width: 100%;
     box-sizing: border-box;
 }
 
 .adm-ref-card:hover {
-    border-color: #D4AF37;
+    border-color: #d4af37;
     box-shadow: 0 6px 18px rgba(138, 104, 31, 0.08);
 }
 
@@ -4575,8 +4734,8 @@ svg.adm-search-icon {
 .adm-ref-time-pills {
     display: inline-flex;
     align-items: center;
-    background: #FAF8F4;
-    border: 1px solid #EAE5D9;
+    background: #faf8f4;
+    border: 1px solid #eae5d9;
     border-radius: 6px;
     padding: 2px;
     gap: 2px;
@@ -4589,7 +4748,7 @@ svg.adm-search-icon {
     border-radius: 5px;
     font-size: 0.68rem;
     font-weight: 700;
-    color: #645D54;
+    color: #645d54;
     cursor: pointer;
     transition: all 0.2s ease;
 }
@@ -4599,9 +4758,9 @@ svg.adm-search-icon {
 }
 
 .adm-ref-time-pill.active {
-    background: #FAF5E8;
-    color: #8A681F;
-    border: 1px solid #D4AF37;
+    background: #faf5e8;
+    color: #8a681f;
+    border: 1px solid #d4af37;
     box-shadow: 0 1px 3px rgba(212, 175, 55, 0.2);
 }
 
@@ -4610,10 +4769,10 @@ svg.adm-search-icon {
     align-items: center;
     gap: 8px;
     font-size: 0.72rem;
-    color: #8A681F;
+    color: #8a681f;
     font-weight: 700;
-    background: #FAF5E8;
-    border: 1px solid #D4AF37;
+    background: #faf5e8;
+    border: 1px solid #d4af37;
     padding: 3px 10px;
     border-radius: 6px;
 }
@@ -4622,7 +4781,7 @@ svg.adm-search-icon {
     background: none;
     border: none;
     cursor: pointer;
-    color: #8A681F;
+    color: #8a681f;
     font-size: 0.82rem;
     font-weight: 800;
     padding: 0 2px;
@@ -4649,7 +4808,7 @@ svg.adm-search-icon {
 
 .adm-ref-sales-growth {
     font-size: 0.74rem;
-    color: #15803D;
+    color: #15803d;
     font-weight: 700;
 }
 
@@ -4665,7 +4824,7 @@ svg.adm-search-icon {
     align-items: center;
     gap: 14px;
     font-size: 0.72rem;
-    color: #645D54;
+    color: #645d54;
     font-weight: 600;
     flex-wrap: wrap;
 }
@@ -4706,16 +4865,16 @@ svg.adm-search-icon {
     padding: 8px 8px;
     font-size: 0.67rem;
     font-weight: 800;
-    color: #78716C;
+    color: #78716c;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    border-bottom: 1.5px solid #EAE5D9;
+    border-bottom: 1.5px solid #eae5d9;
     white-space: nowrap;
 }
 
 .adm-ref-table td {
     padding: 9px 8px;
-    border-bottom: 1px solid #F5F2EA;
+    border-bottom: 1px solid #f5f2ea;
     color: #181512;
     vertical-align: middle;
     white-space: nowrap;
@@ -4730,15 +4889,15 @@ svg.adm-search-icon {
 }
 
 .adm-ref-table tbody tr:hover td {
-    background: #FAF8F4;
+    background: #faf8f4;
 }
 
 .adm-ref-ord-badge {
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    background: #FAF5E8;
-    border: 1px solid #D4AF37;
+    background: #faf5e8;
+    border: 1px solid #d4af37;
     color: #181512;
     font-weight: 800;
     font-family: 'Plus Jakarta Sans', monospace;
@@ -4777,7 +4936,7 @@ svg.adm-search-icon {
 
 .adm-ref-cust-depot {
     font-size: 0.64rem;
-    color: #78716C;
+    color: #78716c;
     font-weight: 600;
     margin-top: 1px;
 }
@@ -4790,8 +4949,8 @@ svg.adm-search-icon {
 }
 
 .adm-ref-wa-btn {
-    background: linear-gradient(135deg, #15803D 0%, #16A34A 100%);
-    color: #FFFFFF;
+    background: linear-gradient(135deg, #15803d 0%, #16a34a 100%);
+    color: #ffffff;
     border: none;
     width: 25px;
     height: 25px;
@@ -4801,7 +4960,9 @@ svg.adm-search-icon {
     justify-content: center;
     cursor: pointer;
     box-shadow: 0 2px 5px rgba(22, 163, 74, 0.35);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
     flex-shrink: 0;
 }
 
@@ -4811,9 +4972,9 @@ svg.adm-search-icon {
 }
 
 .adm-ref-view-ord-btn {
-    background: #FAF5E8;
-    border: 1px solid #D4AF37;
-    color: #8A681F;
+    background: #faf5e8;
+    border: 1px solid #d4af37;
+    color: #8a681f;
     font-size: 0.68rem;
     font-weight: 800;
     padding: 3px 7px;
@@ -4827,15 +4988,15 @@ svg.adm-search-icon {
 }
 
 .adm-ref-view-ord-btn:hover {
-    background: #8A681F;
-    color: #FFFFFF;
-    border-color: #8A681F;
+    background: #8a681f;
+    color: #ffffff;
+    border-color: #8a681f;
 }
 
 /* Right Performance Speedometer Card - World-Class Luxury Design */
 .adm-ref-perf-card {
-    background: radial-gradient(circle at top right, rgba(212, 175, 55, 0.07) 0%, #FFFFFF 65%);
-    border: 1.5px solid #EAE5D9;
+    background: radial-gradient(circle at top right, rgba(212, 175, 55, 0.07) 0%, #ffffff 65%);
+    border: 1.5px solid #eae5d9;
     border-radius: 12px;
     padding: 16px 16px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
@@ -4858,11 +5019,11 @@ svg.adm-search-icon {
     left: 0;
     right: 0;
     height: 3px;
-    background: linear-gradient(90deg, #8A681F 0%, #D4AF37 50%, #15803D 100%);
+    background: linear-gradient(90deg, #8a681f 0%, #d4af37 50%, #15803d 100%);
 }
 
 .adm-ref-perf-card:hover {
-    border-color: #D4AF37;
+    border-color: #d4af37;
     box-shadow: 0 8px 22px rgba(138, 104, 31, 0.1);
     transform: translateY(-2px);
 }
@@ -4889,7 +5050,7 @@ svg.adm-search-icon {
 
 .adm-ref-gauge-score-lbl {
     font-size: 0.63rem;
-    color: #8A681F;
+    color: #8a681f;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -4911,9 +5072,9 @@ svg.adm-search-icon {
     gap: 3px;
     font-size: 0.62rem;
     font-weight: 800;
-    color: #15803D;
-    background: #DCFCE7;
-    border: 1px solid #86EFAC;
+    color: #15803d;
+    background: #dcfce7;
+    border: 1px solid #86efac;
     padding: 1px 7px;
     border-radius: 10px;
     margin-top: 3px;
@@ -4921,7 +5082,7 @@ svg.adm-search-icon {
 
 .adm-ref-perf-text {
     font-size: 0.74rem;
-    color: #645D54;
+    color: #645d54;
     font-weight: 600;
     margin-bottom: 12px;
     line-height: 1.4;
@@ -4930,13 +5091,13 @@ svg.adm-search-icon {
 
 .adm-ref-view-btn {
     width: 100%;
-    background: linear-gradient(135deg, #B8860B 0%, #D4AF37 50%, #E6CA65 100%);
+    background: linear-gradient(135deg, #b8860b 0%, #d4af37 50%, #e6ca65 100%);
     color: #111827;
     font-weight: 800;
     font-size: 0.78rem;
     padding: 9px 14px;
     border-radius: 7px;
-    border: 1px solid #8A681F;
+    border: 1px solid #8a681f;
     cursor: pointer;
     box-shadow: 0 2px 8px rgba(212, 175, 55, 0.35);
     transition: all 0.2s ease;
@@ -4950,7 +5111,7 @@ svg.adm-search-icon {
 .adm-ref-view-btn:hover {
     transform: translateY(-1px);
     box-shadow: 0 4px 14px rgba(212, 175, 55, 0.5);
-    border-color: #D4AF37;
+    border-color: #d4af37;
 }
 
 .adm-ref-perf-stats-grid {
@@ -4991,7 +5152,7 @@ svg.adm-search-icon {
 }
 
 .adm-ref-prev-btn:hover {
-    background: #F5ECCE;
+    background: #f5ecce;
     color: #181512;
     transform: translateY(-1px);
 }
@@ -5027,14 +5188,14 @@ svg.adm-search-icon {
 
 .adm-ref-cat-val {
     font-weight: 800;
-    color: #645D54;
+    color: #645d54;
     font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
 .adm-ref-progress-track {
     width: 100%;
     height: 6px;
-    background: #F1ECE1;
+    background: #f1ece1;
     border-radius: 4px;
     overflow: hidden;
 }
@@ -5046,8 +5207,8 @@ svg.adm-search-icon {
 }
 
 .adm-ref-depot-banner {
-    background: #DCFCE7;
-    border: 1px solid #86EFAC;
+    background: #dcfce7;
+    border: 1px solid #86efac;
     border-radius: 8px;
     padding: 8px 12px;
     display: flex;
@@ -5056,7 +5217,9 @@ svg.adm-search-icon {
 }
 
 /* ════ UNIVERSAL MASTER LUXURY BUTTON ARCHITECTURE (TAILADMIN BENCHMARK) ════ */
-.dt-btn, .adm-btn, .dt-btn-action-sm {
+.dt-btn,
+.adm-btn,
+.dt-btn-action-sm {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -5080,102 +5243,131 @@ svg.adm-search-icon {
 }
 
 /* 👑 Master Radiant Gold Button */
-.dt-btn-gold, .adm-btn-gold, .dt-btn-action-sm.gold {
-    background: linear-gradient(135deg, #B8860B 0%, #D4AF37 50%, #E6CA65 100%) !important;
+.dt-btn-gold,
+.adm-btn-gold,
+.dt-btn-action-sm.gold {
+    background: linear-gradient(135deg, #b8860b 0%, #d4af37 50%, #e6ca65 100%) !important;
     color: #111827 !important;
-    border: 1px solid #8A681F !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 2px 8px rgba(184, 134, 11, 0.35) !important;
+    border: 1px solid #8a681f !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        0 2px 8px rgba(184, 134, 11, 0.35) !important;
     font-weight: 800 !important;
 }
 
-.dt-btn-gold:hover, .adm-btn-gold:hover, .dt-btn-action-sm.gold:hover {
-    background: linear-gradient(135deg, #C59312 0%, #DFC04E 50%, #F0D77B 100%) !important;
+.dt-btn-gold:hover,
+.adm-btn-gold:hover,
+.dt-btn-action-sm.gold:hover {
+    background: linear-gradient(135deg, #c59312 0%, #dfc04e 50%, #f0d77b 100%) !important;
     transform: translateY(-1px);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 4px 14px rgba(184, 134, 11, 0.48) !important;
-    color: #0F0E0C !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        0 4px 14px rgba(184, 134, 11, 0.48) !important;
+    color: #0f0e0c !important;
 }
 
 /* ⬛ Dark Obsidian Master Hero Button */
-.dt-btn-dark, .adm-btn-dark {
-    background: linear-gradient(135deg, #181512 0%, #2A241E 100%) !important;
-    color: #FAF5E8 !important;
-    border: 1.2px solid #8A681F !important;
+.dt-btn-dark,
+.adm-btn-dark {
+    background: linear-gradient(135deg, #181512 0%, #2a241e 100%) !important;
+    color: #faf5e8 !important;
+    border: 1.2px solid #8a681f !important;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
     font-weight: 700 !important;
 }
 
-.dt-btn-dark:hover, .adm-btn-dark:hover {
-    background: linear-gradient(135deg, #2A241E 0%, #3D342A 100%) !important;
-    border-color: #D4AF37 !important;
+.dt-btn-dark:hover,
+.adm-btn-dark:hover {
+    background: linear-gradient(135deg, #2a241e 0%, #3d342a 100%) !important;
+    border-color: #d4af37 !important;
     transform: translateY(-1px);
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
 }
 
 /* ⚪ Pale Gold Secondary Action Pill */
-.dt-btn-pale, .adm-btn-pale, .dt-btn-action-sm.pale-gold {
-    background: #FAF5E8 !important;
+.dt-btn-pale,
+.adm-btn-pale,
+.dt-btn-action-sm.pale-gold {
+    background: #faf5e8 !important;
     color: #705114 !important;
-    border: 1px solid #D4AF37 !important;
+    border: 1px solid #d4af37 !important;
     font-weight: 700 !important;
 }
 
-.dt-btn-pale:hover, .adm-btn-pale:hover, .dt-btn-action-sm.pale-gold:hover {
-    background: #F5ECCE !important;
-    color: #5A4210 !important;
-    border-color: #8A681F !important;
+.dt-btn-pale:hover,
+.adm-btn-pale:hover,
+.dt-btn-action-sm.pale-gold:hover {
+    background: #f5ecce !important;
+    color: #5a4210 !important;
+    border-color: #8a681f !important;
     transform: translateY(-1px);
     box-shadow: 0 2px 8px rgba(138, 104, 31, 0.15) !important;
 }
 
 /* 💬 WhatsApp B2B Emerald Button */
-.dt-btn-emerald, .adm-btn-emerald, .dt-btn-action-sm.emerald {
-    background: linear-gradient(135deg, #15803D 0%, #16A34A 100%) !important;
-    color: #FFFFFF !important;
-    border: 1px solid #15803D !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 8px rgba(21, 128, 61, 0.3) !important;
+.dt-btn-emerald,
+.adm-btn-emerald,
+.dt-btn-action-sm.emerald {
+    background: linear-gradient(135deg, #15803d 0%, #16a34a 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid #15803d !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 2px 8px rgba(21, 128, 61, 0.3) !important;
     font-weight: 700 !important;
 }
 
-.dt-btn-emerald:hover, .adm-btn-emerald:hover, .dt-btn-action-sm.emerald:hover {
-    background: linear-gradient(135deg, #166534 0%, #15803D 100%) !important;
+.dt-btn-emerald:hover,
+.adm-btn-emerald:hover,
+.dt-btn-action-sm.emerald:hover {
+    background: linear-gradient(135deg, #166534 0%, #15803d 100%) !important;
     transform: translateY(-1px);
     box-shadow: 0 4px 14px rgba(21, 128, 61, 0.45) !important;
 }
 
 /* 🗑️ Crimson Danger Action Button */
-.dt-btn-danger, .adm-btn-danger, .dt-btn-action-sm.danger {
-    background: #FEF2F2 !important;
-    color: #DC2626 !important;
-    border: 1px solid #FECACA !important;
+.dt-btn-danger,
+.adm-btn-danger,
+.dt-btn-action-sm.danger {
+    background: #fef2f2 !important;
+    color: #dc2626 !important;
+    border: 1px solid #fecaca !important;
     font-weight: 700 !important;
 }
 
-.dt-btn-danger:hover, .adm-btn-danger:hover, .dt-btn-action-sm.danger:hover {
-    background: #FEE2E2 !important;
-    border-color: #F87171 !important;
-    color: #B91C1C !important;
+.dt-btn-danger:hover,
+.adm-btn-danger:hover,
+.dt-btn-action-sm.danger:hover {
+    background: #fee2e2 !important;
+    border-color: #f87171 !important;
+    color: #b91c1c !important;
     transform: translateY(-1px);
     box-shadow: 0 2px 8px rgba(220, 38, 38, 0.15) !important;
 }
 
 /* 👁️ Soft Blue Info Action Button */
-.dt-btn-info, .adm-btn-info, .dt-btn-action-sm.blue {
-    background: #EFF6FF !important;
-    color: #1D4ED8 !important;
-    border: 1px solid #BFDBFE !important;
+.dt-btn-info,
+.adm-btn-info,
+.dt-btn-action-sm.blue {
+    background: #eff6ff !important;
+    color: #1d4ed8 !important;
+    border: 1px solid #bfdbfe !important;
     font-weight: 700 !important;
 }
 
-.dt-btn-info:hover, .adm-btn-info:hover, .dt-btn-action-sm.blue:hover {
-    background: #DBEAFE !important;
-    border-color: #93C5FD !important;
-    color: #1E40AF !important;
+.dt-btn-info:hover,
+.adm-btn-info:hover,
+.dt-btn-action-sm.blue:hover {
+    background: #dbeafe !important;
+    border-color: #93c5fd !important;
+    color: #1e40af !important;
     transform: translateY(-1px);
     box-shadow: 0 2px 8px rgba(29, 78, 216, 0.15) !important;
 }
 
 /* Small Button Variant */
-.dt-btn-sm, .adm-btn-sm {
+.dt-btn-sm,
+.adm-btn-sm {
     padding: 5px 12px !important;
     font-size: 0.74rem !important;
     border-radius: 6px !important;
@@ -5184,13 +5376,25 @@ svg.adm-search-icon {
 /* ════ MASTER RADIANT GOLD & SILVER LUXURY GLASS HERO BOX ════ */
 @keyframes dtAdminAmbientGlow {
     0% {
-        background-position: 0% 0%, 100% 100%, 50% 0%, 0% 0%;
+        background-position:
+            0% 0%,
+            100% 100%,
+            50% 0%,
+            0% 0%;
     }
     50% {
-        background-position: 100% 50%, 0% 50%, 0% 100%, 0% 0%;
+        background-position:
+            100% 50%,
+            0% 50%,
+            0% 100%,
+            0% 0%;
     }
     100% {
-        background-position: 0% 0%, 100% 100%, 50% 0%, 0% 0%;
+        background-position:
+            0% 0%,
+            100% 100%,
+            50% 0%,
+            0% 0%;
     }
 }
 
@@ -5202,14 +5406,28 @@ svg.adm-search-icon {
         radial-gradient(ellipse at 15% 40%, rgba(212, 175, 55, 0.45) 0%, transparent 65%),
         radial-gradient(ellipse at 85% 60%, rgba(245, 208, 92, 0.35) 0%, transparent 60%),
         radial-gradient(ellipse at 50% 10%, rgba(255, 255, 255, 0.12) 0%, transparent 50%),
-        linear-gradient(135deg, rgba(38, 28, 14, 0.96) 0%, rgba(58, 44, 18, 0.92) 40%, rgba(42, 32, 16, 0.94) 75%, rgba(24, 18, 10, 0.98) 100%) !important;
-    background-size: 200% 200%, 200% 200%, 200% 200%, 100% 100% !important;
+        linear-gradient(
+            135deg,
+            rgba(38, 28, 14, 0.96) 0%,
+            rgba(58, 44, 18, 0.92) 40%,
+            rgba(42, 32, 16, 0.94) 75%,
+            rgba(24, 18, 10, 0.98) 100%
+        ) !important;
+    background-size:
+        200% 200%,
+        200% 200%,
+        200% 200%,
+        100% 100% !important;
     animation: dtAdminAmbientGlow 8s ease-in-out infinite alternate !important;
     -webkit-backdrop-filter: blur(20px) !important;
     backdrop-filter: blur(20px) !important;
-    border: 2px solid #D4AF37 !important;
+    border: 2px solid #d4af37 !important;
     border-radius: 12px !important;
-    box-shadow: 0 10px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 0 20px rgba(212, 175, 55, 0.3), 0 0 24px rgba(212, 175, 55, 0.35) !important;
+    box-shadow:
+        0 10px 36px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        inset 0 0 20px rgba(212, 175, 55, 0.3),
+        0 0 24px rgba(212, 175, 55, 0.35) !important;
     padding: 15px 20px !important;
     display: flex !important;
     align-items: center !important;
@@ -5227,7 +5445,7 @@ svg.adm-search-icon {
     left: 0;
     right: 0;
     height: 2px;
-    background: linear-gradient(90deg, transparent 0%, #FFE57F 20%, #FFFFFF 50%, #D4AF37 80%, transparent 100%);
+    background: linear-gradient(90deg, transparent 0%, #ffe57f 20%, #ffffff 50%, #d4af37 80%, transparent 100%);
     box-shadow: 0 0 10px rgba(255, 229, 127, 0.9);
     opacity: 1;
     z-index: 1;
@@ -5241,14 +5459,14 @@ svg.adm-search-icon {
     left: 0;
     right: 0;
     height: 1px;
-    background: linear-gradient(90deg, transparent 0%, #D4AF37 30%, #FFE57F 50%, #D4AF37 70%, transparent 100%);
+    background: linear-gradient(90deg, transparent 0%, #d4af37 30%, #ffe57f 50%, #d4af37 70%, transparent 100%);
     opacity: 0.6;
     z-index: 1;
 }
 
 .dt-hero-title {
     font-size: 1.15rem !important;
-    color: #FFFFFF !important;
+    color: #ffffff !important;
     font-weight: 800 !important;
     letter-spacing: -0.011em !important;
     text-shadow: 0 2px 5px rgba(0, 0, 0, 0.9) !important;
@@ -5256,7 +5474,7 @@ svg.adm-search-icon {
 
 .dt-hero-subtitle {
     font-size: 0.78rem !important;
-    color: #FEE685 !important;
+    color: #fee685 !important;
     margin-top: 3px !important;
     font-weight: 700 !important;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8) !important;
@@ -5264,7 +5482,7 @@ svg.adm-search-icon {
 
 .dt-hero-metric-label {
     font-size: 0.68rem !important;
-    color: #F5ECCE !important;
+    color: #f5ecce !important;
     text-transform: uppercase !important;
     font-weight: 800 !important;
     letter-spacing: 0.06em !important;
@@ -5274,16 +5492,20 @@ svg.adm-search-icon {
 
 .dt-hero-metric-gold {
     font-size: 1.28rem !important;
-    color: #FFE57F !important;
+    color: #ffe57f !important;
     font-weight: 900 !important;
     letter-spacing: -0.01em !important;
-    text-shadow: 0 2px 10px rgba(255, 229, 127, 0.6), 0 1px 3px rgba(0,0,0,0.9) !important;
+    text-shadow:
+        0 2px 10px rgba(255, 229, 127, 0.6),
+        0 1px 3px rgba(0, 0, 0, 0.9) !important;
 }
 
 .dt-hero-metric-white {
     font-size: 1.28rem !important;
-    color: #FFFFFF !important;
+    color: #ffffff !important;
     font-weight: 900 !important;
     letter-spacing: -0.01em !important;
-    text-shadow: 0 2px 10px rgba(255, 255, 255, 0.5), 0 1px 3px rgba(0,0,0,0.9) !important;
+    text-shadow:
+        0 2px 10px rgba(255, 255, 255, 0.5),
+        0 1px 3px rgba(0, 0, 0, 0.9) !important;
 }

@@ -85,7 +85,7 @@ $isSuper = ($sessionRole === 'super_admin');
     <div class="adm-main">
         <?php include_once __DIR__ . '/../includes/adminheader.php'; ?>
         <main class="adm-content">
-            
+
             <div class="adm-page-head">
                 <div class="adm-page-title-group">
                     <h1 class="adm-page-title">
@@ -121,7 +121,7 @@ $isSuper = ($sessionRole === 'super_admin');
 
             <!-- Permission Matrix Container -->
             <div class="adm-card" style="border-radius:0 8px 8px 8px; border-top-color:#D4AF37;">
-                
+
                 <!-- Notice Banner -->
                 <div style="padding:14px 20px; background:#FAF5E8; border-bottom:1px solid #E6CA65; display:flex; justify-content:space-between; align-items:center;">
                     <div>
@@ -166,7 +166,7 @@ $isSuper = ($sessionRole === 'super_admin');
                                     <div style="font-size:0.7rem; color:#94A3B8;"><?php echo htmlspecialchars($mod); ?></div>
                                 </td>
                                 <?php foreach ($actions as $act => $actDesc): ?>
-                                <?php 
+                                <?php
                                     $isAllowed = false;
                                     if ($currentRoleSlug === 'super_admin') {
                                         $isAllowed = true;
@@ -176,9 +176,9 @@ $isSuper = ($sessionRole === 'super_admin');
                                     $isDisabled = ($currentRoleSlug === 'super_admin' || !$isSuper);
                                 ?>
                                 <td>
-                                    <input type="checkbox" 
-                                           class="dt-perm-checkbox" 
-                                           data-module="<?php echo htmlspecialchars($mod); ?>" 
+                                    <input type="checkbox"
+                                           class="dt-perm-checkbox"
+                                           data-module="<?php echo htmlspecialchars($mod); ?>"
                                            data-action="<?php echo htmlspecialchars($act); ?>"
                                            <?php echo $isAllowed ? 'checked' : ''; ?>
                                            <?php echo $isDisabled ? 'disabled' : ''; ?>

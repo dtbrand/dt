@@ -181,10 +181,10 @@ if ($cur_brand === null) {
             <!-- 2. Dual Column Master Brand Studio Layout -->
             <form id="editBrandForm" onsubmit="event.preventDefault(); handleSaveBrand();">
                 <div class="dt-edit-grid">
-                    
+
                     <!-- LEFT / MAIN COLUMN -->
                     <div>
-                        
+
                         <!-- Core Brand Details Card -->
                         <div class="dt-card">
                             <div class="dt-card-header">
@@ -252,7 +252,7 @@ if ($cur_brand === null) {
 
                     <!-- RIGHT COLUMN: Media & Wholesale Insights -->
                     <div>
-                        
+
                         <!-- Emblem Media Card -->
                         <div class="dt-card">
                             <div class="dt-card-header">

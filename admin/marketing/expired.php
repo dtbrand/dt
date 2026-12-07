@@ -140,7 +140,7 @@ $rupeeSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke=
                             </tr>
                         </thead>
                         <tbody>
-                            <?php foreach ($expiredCoupons as $c): 
+                            <?php foreach ($expiredCoupons as $c):
                                 $type = strtolower((string)($c['discount_type'] ?? 'percentage'));
                                 $val = (float)($c['discount_value'] ?? 0);
                                 $used = (int)($c['used_count'] ?? $c['times_used'] ?? 0);

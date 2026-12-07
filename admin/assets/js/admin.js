@@ -3,70 +3,101 @@
  * DT Brand's & Jai Hanuman Tex
  */
 
-(function() {
+(function () {
     'use strict';
 
     // ════ LIVE DATASETS & REAL DYNAMIC ENGINE (No Demo Fallbacks) ════
-    let products = (window.DT_DASH && Array.isArray(window.DT_DASH.products))
-        ? window.DT_DASH.products
-        : ((window.DT_GLOBAL_PRODS && Array.isArray(window.DT_GLOBAL_PRODS)) ? window.DT_GLOBAL_PRODS : []);
+    let products =
+        window.DT_DASH && Array.isArray(window.DT_DASH.products)
+            ? window.DT_DASH.products
+            : window.DT_GLOBAL_PRODS && Array.isArray(window.DT_GLOBAL_PRODS)
+              ? window.DT_GLOBAL_PRODS
+              : [];
 
-    let orders = (window.DT_DASH && Array.isArray(window.DT_DASH.orders))
-        ? window.DT_DASH.orders
-        : ((window.DT_GLOBAL_ORDERS && Array.isArray(window.DT_GLOBAL_ORDERS)) ? window.DT_GLOBAL_ORDERS : []);
+    let orders =
+        window.DT_DASH && Array.isArray(window.DT_DASH.orders)
+            ? window.DT_DASH.orders
+            : window.DT_GLOBAL_ORDERS && Array.isArray(window.DT_GLOBAL_ORDERS)
+              ? window.DT_GLOBAL_ORDERS
+              : [];
 
-    let partners = (window.DT_DASH && Array.isArray(window.DT_DASH.partners))
-        ? window.DT_DASH.partners
-        : ((window.DT_GLOBAL_PARTNERS && Array.isArray(window.DT_GLOBAL_PARTNERS)) ? window.DT_GLOBAL_PARTNERS : []);
+    let partners =
+        window.DT_DASH && Array.isArray(window.DT_DASH.partners)
+            ? window.DT_DASH.partners
+            : window.DT_GLOBAL_PARTNERS && Array.isArray(window.DT_GLOBAL_PARTNERS)
+              ? window.DT_GLOBAL_PARTNERS
+              : [];
 
-    let waLeads = (window.DT_DASH && Array.isArray(window.DT_DASH.wa_leads)) ? window.DT_DASH.wa_leads : [];
+    let waLeads = window.DT_DASH && Array.isArray(window.DT_DASH.wa_leads) ? window.DT_DASH.wa_leads : [];
 
     function admConfirmAction(msg, onConfirm) {
         var old = document.getElementById('admInlineConfirmBox');
         if (old) old.remove();
         var el = document.createElement('div');
         el.id = 'admInlineConfirmBox';
-        el.style.cssText = 'position:fixed;inset:0;background:rgba(17,24,39,0.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;';
-        el.innerHTML = '<div style="background:#fff;border-radius:12px;max-width:390px;width:100%;border:1.5px solid #D4AF37;box-shadow:0 20px 45px rgba(0,0,0,0.3);overflow:hidden;font-family:Inter,sans-serif;">' +
+        el.style.cssText =
+            'position:fixed;inset:0;background:rgba(17,24,39,0.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;';
+        el.innerHTML =
+            '<div style="background:#fff;border-radius:12px;max-width:390px;width:100%;border:1.5px solid #D4AF37;box-shadow:0 20px 45px rgba(0,0,0,0.3);overflow:hidden;font-family:Inter,sans-serif;">' +
             '<div style="padding:13px 18px;background:#181512;color:#D4AF37;font-weight:800;font-size:14px;">Confirm Action</div>' +
             '<div class="adm-confirm-msg" style="padding:18px;font-size:13.5px;color:#1F2937;line-height:1.5;"></div>' +
             '<div style="padding:12px 18px;display:flex;justify-content:flex-end;gap:10px;background:#F9FAFB;border-top:1px solid #E5E7EB;">' +
-                '<button type="button" class="adm-btn-secondary adm-cnf-cancel">Cancel</button>' +
-                '<button type="button" class="adm-btn-primary adm-cnf-ok">Confirm</button>' +
+            '<button type="button" class="adm-btn-secondary adm-cnf-cancel">Cancel</button>' +
+            '<button type="button" class="adm-btn-primary adm-cnf-ok">Confirm</button>' +
             '</div></div>';
         el.querySelector('.adm-confirm-msg').textContent = msg;
-        el.querySelector('.adm-cnf-cancel').onclick = function() { el.remove(); };
-        el.querySelector('.adm-cnf-ok').onclick = function() { el.remove(); onConfirm(); };
-        el.onclick = function(e) { if (e.target === el) el.remove(); };
+        el.querySelector('.adm-cnf-cancel').onclick = function () {
+            el.remove();
+        };
+        el.querySelector('.adm-cnf-ok').onclick = function () {
+            el.remove();
+            onConfirm();
+        };
+        el.onclick = function (e) {
+            if (e.target === el) el.remove();
+        };
         document.body.appendChild(el);
     }
     window.dtShowConfirmModal = admConfirmAction;
-    window.dtShowPromptModal = function(msg, defVal, onSubmit) {
+    window.dtShowPromptModal = function (msg, defVal, onSubmit) {
         var old = document.getElementById('admInlinePromptBox');
         if (old) old.remove();
         var el = document.createElement('div');
         el.id = 'admInlinePromptBox';
-        el.style.cssText = 'position:fixed;inset:0;background:rgba(17,24,39,0.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;';
-        el.innerHTML = '<div style="background:#fff;border-radius:12px;max-width:410px;width:100%;border:1.5px solid #D4AF37;box-shadow:0 20px 45px rgba(0,0,0,0.3);overflow:hidden;font-family:Inter,sans-serif;">' +
+        el.style.cssText =
+            'position:fixed;inset:0;background:rgba(17,24,39,0.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;';
+        el.innerHTML =
+            '<div style="background:#fff;border-radius:12px;max-width:410px;width:100%;border:1.5px solid #D4AF37;box-shadow:0 20px 45px rgba(0,0,0,0.3);overflow:hidden;font-family:Inter,sans-serif;">' +
             '<div style="padding:13px 18px;background:#181512;color:#D4AF37;font-weight:800;font-size:14px;">Input Required</div>' +
             '<div style="padding:18px;"><div class="adm-prm-msg" style="font-size:13px;color:#1F2937;margin-bottom:10px;"></div><input type="text" class="adm-form-input adm-prm-inp" style="width:100%;box-sizing:border-box;"></div>' +
             '<div style="padding:12px 18px;display:flex;justify-content:flex-end;gap:10px;background:#F9FAFB;border-top:1px solid #E5E7EB;">' +
-                '<button type="button" class="adm-btn-secondary adm-prm-cancel">Cancel</button>' +
-                '<button type="button" class="adm-btn-primary adm-prm-ok">Submit</button>' +
+            '<button type="button" class="adm-btn-secondary adm-prm-cancel">Cancel</button>' +
+            '<button type="button" class="adm-btn-primary adm-prm-ok">Submit</button>' +
             '</div></div>';
         el.querySelector('.adm-prm-msg').textContent = msg;
         var inp = el.querySelector('.adm-prm-inp');
         inp.value = defVal || '';
-        el.querySelector('.adm-prm-cancel').onclick = function() { el.remove(); };
-        el.querySelector('.adm-prm-ok').onclick = function() { var v = inp.value.trim(); el.remove(); if (v && typeof onSubmit === 'function') onSubmit(v); };
-        inp.onkeydown = function(e) { if (e.key === 'Enter') el.querySelector('.adm-prm-ok').click(); if (e.key === 'Escape') el.remove(); };
-        el.onclick = function(e) { if (e.target === el) el.remove(); };
+        el.querySelector('.adm-prm-cancel').onclick = function () {
+            el.remove();
+        };
+        el.querySelector('.adm-prm-ok').onclick = function () {
+            var v = inp.value.trim();
+            el.remove();
+            if (v && typeof onSubmit === 'function') onSubmit(v);
+        };
+        inp.onkeydown = function (e) {
+            if (e.key === 'Enter') el.querySelector('.adm-prm-ok').click();
+            if (e.key === 'Escape') el.remove();
+        };
+        el.onclick = function (e) {
+            if (e.target === el) el.remove();
+        };
         document.body.appendChild(el);
         inp.focus();
     };
 
     // ════ INITIALIZATION ════
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         initSidebar();
         initTabs();
         initCharts();
@@ -84,7 +115,7 @@
             renderRefSalesChart();
         }
 
-        window.addEventListener('resize', function() {
+        window.addEventListener('resize', function () {
             renderRefSalesChart();
         });
     });
@@ -95,7 +126,7 @@
     //  file, so the graphs never matched the KPI numbers above them.
     // ════════════════════════════════════════════════════════════════
     function dtDash() {
-        return (window.DT_DASH && typeof window.DT_DASH === 'object') ? window.DT_DASH : null;
+        return window.DT_DASH && typeof window.DT_DASH === 'object' ? window.DT_DASH : null;
     }
 
     function dtInr(n) {
@@ -156,12 +187,20 @@
         if (!canvas) return;
         const c = dtPrepCanvas(canvas, 180);
         if (!c) return;
-        const ctx = c.ctx, width = c.width, height = c.height;
+        const ctx = c.ctx,
+            width = c.width,
+            height = c.height;
 
         const dash = dtDash();
-        const series = (dash && dash.sales) ? dash.sales[admRefRange] : null;
-        if (!series) { dtEmptyCanvas(ctx, width, height, 'Sales data unavailable'); return; }
-        if (!series.hasData) { dtEmptyCanvas(ctx, width, height, 'No sales recorded in this period yet'); return; }
+        const series = dash && dash.sales ? dash.sales[admRefRange] : null;
+        if (!series) {
+            dtEmptyCanvas(ctx, width, height, 'Sales data unavailable');
+            return;
+        }
+        if (!series.hasData) {
+            dtEmptyCanvas(ctx, width, height, 'No sales recorded in this period yet');
+            return;
+        }
 
         const padLeft = 52;
         const padRight = 20;
@@ -173,8 +212,12 @@
         const cur = series.current || [];
         const prev = series.previous || [];
         let peakVal = 0;
-        cur.forEach(function(v) { if (Number(v) > peakVal) peakVal = Number(v); });
-        prev.forEach(function(v) { if (Number(v) > peakVal) peakVal = Number(v); });
+        cur.forEach(function (v) {
+            if (Number(v) > peakVal) peakVal = Number(v);
+        });
+        prev.forEach(function (v) {
+            if (Number(v) > peakVal) peakVal = Number(v);
+        });
         const axisMax = dtNiceMax(peakVal);
 
         // Y-axis grid & labels scaled to the real peak. The old fixed
@@ -211,8 +254,11 @@
             if (pH > 0.4) {
                 ctx.fillStyle = '#E2E8F0';
                 ctx.beginPath();
-                if (ctx.roundRect) { ctx.roundRect(x, padTop + chartH - pH, barW, pH, [3, 3, 0, 0]); }
-                else { ctx.rect(x, padTop + chartH - pH, barW, pH); }
+                if (ctx.roundRect) {
+                    ctx.roundRect(x, padTop + chartH - pH, barW, pH, [3, 3, 0, 0]);
+                } else {
+                    ctx.rect(x, padTop + chartH - pH, barW, pH);
+                }
                 ctx.fill();
             }
 
@@ -229,8 +275,11 @@
                     ctx.fillStyle = goldGrad;
                 }
                 ctx.beginPath();
-                if (ctx.roundRect) { ctx.roundRect(x + barW + 2, padTop + chartH - cH, barW, cH, [3, 3, 0, 0]); }
-                else { ctx.rect(x + barW + 2, padTop + chartH - cH, barW, cH); }
+                if (ctx.roundRect) {
+                    ctx.roundRect(x + barW + 2, padTop + chartH - cH, barW, cH, [3, 3, 0, 0]);
+                } else {
+                    ctx.rect(x + barW + 2, padTop + chartH - cH, barW, cH);
+                }
                 ctx.fill();
             }
 
@@ -248,14 +297,16 @@
     // with no network round trip. The old version fetched
     // /api/orders.php?action=analytics&range=... which ignored `range` and
     // returned lifetime totals, then re-drew the same fake chart regardless.
-    window.switchAdmRefTimeRange = function(range, btn) {
+    window.switchAdmRefTimeRange = function (range, btn) {
         const dash = dtDash();
         if (!dash || !dash.sales || !dash.sales[range]) {
-            if (window.showToast) { window.showToast('Sales data is not available on this page', 'error'); }
+            if (window.showToast) {
+                window.showToast('Sales data is not available on this page', 'error');
+            }
             return;
         }
 
-        document.querySelectorAll('.adm-ref-time-pill').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.adm-ref-time-pill').forEach((p) => p.classList.remove('active'));
         if (btn) btn.classList.add('active');
 
         admRefRange = range;
@@ -272,12 +323,20 @@
             } else {
                 const g = Number(s.growth) || 0;
                 const sign = g >= 0 ? '+ ' : '- ';
-                const arrowSvg = g >= 0
-                    ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline-block; vertical-align:middle; margin-right:3px;"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>'
-                    : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline-block; vertical-align:middle; margin-right:3px;"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline><polyline points="17 18 23 18 23 12"></polyline></svg>';
-                growthEl.innerHTML = arrowSvg + sign + Math.abs(g).toFixed(1)
-                    + '% vs the previous ' + words + ' · ' + s.count
-                    + ' order' + (s.count === 1 ? '' : 's');
+                const arrowSvg =
+                    g >= 0
+                        ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline-block; vertical-align:middle; margin-right:3px;"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>'
+                        : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline-block; vertical-align:middle; margin-right:3px;"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline><polyline points="17 18 23 18 23 12"></polyline></svg>';
+                growthEl.innerHTML =
+                    arrowSvg +
+                    sign +
+                    Math.abs(g).toFixed(1) +
+                    '% vs the previous ' +
+                    words +
+                    ' · ' +
+                    s.count +
+                    ' order' +
+                    (s.count === 1 ? '' : 's');
             }
         }
 
@@ -303,7 +362,6 @@
         renderRefSalesChart();
     };
 
-
     function renderKPISparklines() {
         const sparkContainers = document.querySelectorAll('.adm-kpi-sparkline');
         if (!sparkContainers.length) return;
@@ -311,18 +369,18 @@
         // Realistic financial waveforms for distinct KPI metrics
         const waveProfiles = {
             up: [
-                { path: "M 2 28 C 16 26, 26 30, 40 18 C 54 8, 68 14, 88 4", endX: 88, endY: 4 },
-                { path: "M 2 26 C 14 28, 28 16, 44 18 C 58 20, 70 8, 88 3", endX: 88, endY: 3 },
-                { path: "M 2 30 C 18 20, 32 22, 48 12 C 62 6, 74 10, 88 5", endX: 88, endY: 5 },
-                { path: "M 2 24 C 16 30, 30 14, 46 16 C 60 18, 74 6, 88 2", endX: 88, endY: 2 }
+                { path: 'M 2 28 C 16 26, 26 30, 40 18 C 54 8, 68 14, 88 4', endX: 88, endY: 4 },
+                { path: 'M 2 26 C 14 28, 28 16, 44 18 C 58 20, 70 8, 88 3', endX: 88, endY: 3 },
+                { path: 'M 2 30 C 18 20, 32 22, 48 12 C 62 6, 74 10, 88 5', endX: 88, endY: 5 },
+                { path: 'M 2 24 C 16 30, 30 14, 46 16 C 60 18, 74 6, 88 2', endX: 88, endY: 2 },
             ],
             down: [
-                { path: "M 2 4 C 16 6, 28 16, 44 14 C 58 20, 72 24, 88 28", endX: 88, endY: 28 },
-                { path: "M 2 6 C 18 4, 30 20, 48 18 C 62 24, 74 22, 88 30", endX: 88, endY: 30 }
-            ]
+                { path: 'M 2 4 C 16 6, 28 16, 44 14 C 58 20, 72 24, 88 28', endX: 88, endY: 28 },
+                { path: 'M 2 6 C 18 4, 30 20, 48 18 C 62 24, 74 22, 88 30', endX: 88, endY: 30 },
+            ],
         };
 
-        sparkContainers.forEach(function(el, idx) {
+        sparkContainers.forEach(function (el, idx) {
             const isUp = el.getAttribute('data-trend') !== 'down';
             const profiles = isUp ? waveProfiles.up : waveProfiles.down;
             const profile = profiles[idx % profiles.length];
@@ -330,22 +388,51 @@
             const strokeColor = isUp ? '#16A34A' : '#DC2626';
             const fillColor = isUp ? '#22C55E' : '#EF4444';
 
-            const svgHtml = '<svg viewBox="0 0 92 32" width="90" height="32" style="overflow:visible; display:block;">' +
+            const svgHtml =
+                '<svg viewBox="0 0 92 32" width="90" height="32" style="overflow:visible; display:block;">' +
                 '<defs>' +
-                    '<linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="1">' +
-                        '<stop offset="0%" stop-color="' + fillColor + '" stop-opacity="0.32" />' +
-                        '<stop offset="100%" stop-color="' + fillColor + '" stop-opacity="0.0" />' +
-                    '</linearGradient>' +
+                '<linearGradient id="' +
+                gradId +
+                '" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="' +
+                fillColor +
+                '" stop-opacity="0.32" />' +
+                '<stop offset="100%" stop-color="' +
+                fillColor +
+                '" stop-opacity="0.0" />' +
+                '</linearGradient>' +
                 '</defs>' +
                 // Area fill under curve
-                '<path d="' + profile.path + ' L ' + profile.endX + ' 32 L 2 32 Z" fill="url(#' + gradId + ')" stroke="none" />' +
+                '<path d="' +
+                profile.path +
+                ' L ' +
+                profile.endX +
+                ' 32 L 2 32 Z" fill="url(#' +
+                gradId +
+                ')" stroke="none" />' +
                 // Smooth curved line
-                '<path d="' + profile.path + '" fill="none" stroke="' + strokeColor + '" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />' +
+                '<path d="' +
+                profile.path +
+                '" fill="none" stroke="' +
+                strokeColor +
+                '" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />' +
                 // Glowing outer pulse ring
-                '<circle cx="' + profile.endX + '" cy="' + profile.endY + '" r="5.5" fill="none" stroke="' + strokeColor + '" stroke-width="1.2" opacity="0.35" />' +
+                '<circle cx="' +
+                profile.endX +
+                '" cy="' +
+                profile.endY +
+                '" r="5.5" fill="none" stroke="' +
+                strokeColor +
+                '" stroke-width="1.2" opacity="0.35" />' +
                 // Crisp end point dot
-                '<circle cx="' + profile.endX + '" cy="' + profile.endY + '" r="3" fill="' + strokeColor + '" stroke="#FFFFFF" stroke-width="1.5" />' +
-            '</svg>';
+                '<circle cx="' +
+                profile.endX +
+                '" cy="' +
+                profile.endY +
+                '" r="3" fill="' +
+                strokeColor +
+                '" stroke="#FFFFFF" stroke-width="1.5" />' +
+                '</svg>';
 
             el.innerHTML = svgHtml;
         });
@@ -363,7 +450,7 @@
     }
 
     // ════ TAB ROUTING ════
-    window.switchAdmTab = function(tabId) {
+    window.switchAdmTab = function (tabId) {
         if (tabId === 'catalogue' && !document.getElementById('tab-catalogue')) {
             tabId = 'products';
         }
@@ -402,10 +489,10 @@
         const subnavItems = document.querySelectorAll('.adm-subnav-item');
         const dockItems = document.querySelectorAll('.adm-mobile-bottom-dock .adm-dock-item');
 
-        tabs.forEach(tab => tab.classList.remove('active'));
-        navItems.forEach(item => item.classList.remove('active'));
-        subnavItems.forEach(item => item.classList.remove('active'));
-        dockItems.forEach(item => item.classList.remove('active'));
+        tabs.forEach((tab) => tab.classList.remove('active'));
+        navItems.forEach((item) => item.classList.remove('active'));
+        subnavItems.forEach((item) => item.classList.remove('active'));
+        dockItems.forEach((item) => item.classList.remove('active'));
 
         const targetNav = document.getElementById('navItem-' + tabId);
         const targetSubnav = document.getElementById('subnav-' + tabId);
@@ -415,10 +502,14 @@
         if (targetSubnav) targetSubnav.classList.add('active');
 
         // Sync mobile bottom dock active tab
-        dockItems.forEach(item => {
+        dockItems.forEach((item) => {
             const onclick = item.getAttribute('onclick') || '';
             const href = item.getAttribute('href') || '';
-            if (onclick.includes(tabId) || (tabId === 'overview' && href.includes('admin.php')) || (tabId === 'products' && href.includes('products'))) {
+            if (
+                onclick.includes(tabId) ||
+                (tabId === 'overview' && href.includes('admin.php')) ||
+                (tabId === 'products' && href.includes('products'))
+            ) {
                 item.classList.add('active');
             }
         });
@@ -448,7 +539,7 @@
     }
 
     // ════ MOBILE SEARCH BAR CONTROLS (SHOP PAGE STYLE) ════
-    window.openAdmMobileSearch = function() {
+    window.openAdmMobileSearch = function () {
         const header = document.getElementById('admHeaderMain') || document.querySelector('.adm-header');
         if (header) {
             header.classList.add('mobile-search-active');
@@ -459,7 +550,7 @@
         }
     };
 
-    window.closeAdmMobileSearch = function() {
+    window.closeAdmMobileSearch = function () {
         const header = document.getElementById('admHeaderMain') || document.querySelector('.adm-header');
         if (header) {
             header.classList.remove('mobile-search-active');
@@ -474,8 +565,8 @@
 
     // ════ NEXT-LEVEL LIVE SEARCH ENGINE WITH AUTOCOMPLETE DROPDOWN ════
     function handleGlobalSearch(query, isMobile) {
-        const targetContainer = isMobile 
-            ? document.getElementById('admMobileGlobalSearchResults') 
+        const targetContainer = isMobile
+            ? document.getElementById('admMobileGlobalSearchResults')
             : document.getElementById('admGlobalSearchResults');
 
         if (!targetContainer) return;
@@ -487,29 +578,38 @@
         }
 
         const q = query.trim().toLowerCase();
-        
+
         // Match Products
-        const matchingProds = (products || []).filter(p => 
-            (p.name && p.name.toLowerCase().includes(q)) || 
-            (p.sku && p.sku.toLowerCase().includes(q)) ||
-            (p.category && p.category.toLowerCase().includes(q)) ||
-            (p.fabric && p.fabric.toLowerCase().includes(q))
-        ).slice(0, 4);
+        const matchingProds = (products || [])
+            .filter(
+                (p) =>
+                    (p.name && p.name.toLowerCase().includes(q)) ||
+                    (p.sku && p.sku.toLowerCase().includes(q)) ||
+                    (p.category && p.category.toLowerCase().includes(q)) ||
+                    (p.fabric && p.fabric.toLowerCase().includes(q))
+            )
+            .slice(0, 4);
 
         // Match Orders
-        const matchingOrders = (orders || []).filter(o => 
-            (o.id && o.id.toLowerCase().includes(q)) || 
-            (o.customer && o.customer.toLowerCase().includes(q)) ||
-            (o.city && o.city.toLowerCase().includes(q)) ||
-            (o.status && o.status.toLowerCase().includes(q))
-        ).slice(0, 3);
+        const matchingOrders = (orders || [])
+            .filter(
+                (o) =>
+                    (o.id && o.id.toLowerCase().includes(q)) ||
+                    (o.customer && o.customer.toLowerCase().includes(q)) ||
+                    (o.city && o.city.toLowerCase().includes(q)) ||
+                    (o.status && o.status.toLowerCase().includes(q))
+            )
+            .slice(0, 3);
 
         // Match Partners / Wholesalers
-        const matchingPartners = (partners || []).filter(pt => 
-            (pt.name && pt.name.toLowerCase().includes(q)) || 
-            (pt.city && pt.city.toLowerCase().includes(q)) ||
-            (pt.phone && pt.phone.toLowerCase().includes(q))
-        ).slice(0, 3);
+        const matchingPartners = (partners || [])
+            .filter(
+                (pt) =>
+                    (pt.name && pt.name.toLowerCase().includes(q)) ||
+                    (pt.city && pt.city.toLowerCase().includes(q)) ||
+                    (pt.phone && pt.phone.toLowerCase().includes(q))
+            )
+            .slice(0, 3);
 
         const totalMatches = matchingProds.length + matchingOrders.length + matchingPartners.length;
 
@@ -541,7 +641,7 @@
                         <span>Products &amp; SKUs (${matchingProds.length})</span>
                     </div>
             `;
-            matchingProds.forEach(p => {
+            matchingProds.forEach((p) => {
                 html += `
                     <div class="adm-live-search-item" onclick="window.selectSearchProduct('${p.id}', '${p.sku}')">
                         <img src="${p.image}" onerror="this.src='/assets/images/product1.png';" alt="${p.name}" class="adm-live-search-thumb">
@@ -571,9 +671,11 @@
                         <span>Wholesale Orders (${matchingOrders.length})</span>
                     </div>
             `;
-            matchingOrders.forEach(o => {
-                const statusColor = o.status === 'Delivered' ? '#15803D' : (o.status === 'Processing' ? '#B45309' : '#1D4ED8');
-                const statusBg = o.status === 'Delivered' ? '#DCFCE7' : (o.status === 'Processing' ? '#FEF3C7' : '#EFF6FF');
+            matchingOrders.forEach((o) => {
+                const statusColor =
+                    o.status === 'Delivered' ? '#15803D' : o.status === 'Processing' ? '#B45309' : '#1D4ED8';
+                const statusBg =
+                    o.status === 'Delivered' ? '#DCFCE7' : o.status === 'Processing' ? '#FEF3C7' : '#EFF6FF';
                 html += `
                     <div class="adm-live-search-item" onclick="window.selectSearchOrder('${o.id}')">
                         <div class="adm-live-search-avatar" style="border-radius:6px; display:inline-flex; align-items:center; justify-content:center;">
@@ -603,8 +705,15 @@
                         <span>Wholesalers &amp; Partners (${matchingPartners.length})</span>
                     </div>
             `;
-            matchingPartners.forEach(pt => {
-                const initials = pt.name ? pt.name.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase() : 'PT';
+            matchingPartners.forEach((pt) => {
+                const initials = pt.name
+                    ? pt.name
+                          .split(' ')
+                          .map((w) => w[0])
+                          .join('')
+                          .substring(0, 2)
+                          .toUpperCase()
+                    : 'PT';
                 html += `
                     <div class="adm-live-search-item" onclick="window.selectSearchPartner('${pt.name}')">
                         <div class="adm-live-search-avatar">${initials}</div>
@@ -635,7 +744,7 @@
         targetContainer.style.display = 'block';
     }
 
-    window.selectSearchProduct = function(prodId, sku) {
+    window.selectSearchProduct = function (prodId, sku) {
         hideAllLiveSearchResults();
         if (typeof window.switchAdmTab === 'function') {
             window.switchAdmTab('products');
@@ -648,12 +757,12 @@
         if (window.showToast) window.showToast(`Navigated to Product SKU: ${sku}`);
     };
 
-    window.selectSearchOrder = function(orderId) {
+    window.selectSearchOrder = function (orderId) {
         hideAllLiveSearchResults();
         window.location.href = `/admin/orders/view.php?id=${encodeURIComponent(orderId)}`;
     };
 
-    window.selectSearchPartner = function(partnerName) {
+    window.selectSearchPartner = function (partnerName) {
         hideAllLiveSearchResults();
         if (typeof window.switchAdmTab === 'function') {
             window.switchAdmTab('partners');
@@ -666,20 +775,24 @@
         if (window.showToast) window.showToast(`Navigated to Partner: ${partnerName}`);
     };
 
-    window.executeGlobalSearch = function(query) {
+    window.executeGlobalSearch = function (query) {
         hideAllLiveSearchResults();
         if (!query || !query.trim()) return;
         const q = query.trim().toLowerCase();
 
         // Check matching order first
-        const foundOrder = (orders || []).find(o => o.id.toLowerCase().includes(q) || o.customer.toLowerCase().includes(q));
+        const foundOrder = (orders || []).find(
+            (o) => o.id.toLowerCase().includes(q) || o.customer.toLowerCase().includes(q)
+        );
         if (foundOrder) {
             window.location.href = `/admin/orders/view.php?id=${encodeURIComponent(foundOrder.id)}`;
             return;
         }
 
         // Check products
-        const foundProd = (products || []).find(p => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q));
+        const foundProd = (products || []).find(
+            (p) => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q)
+        );
         if (foundProd) {
             if (typeof window.switchAdmTab === 'function') {
                 window.switchAdmTab('products');
@@ -711,14 +824,14 @@
     }
 
     // Auto-dismiss live search on click outside
-    document.addEventListener('click', function(e) {
+    document.addEventListener('click', function (e) {
         if (!e.target.closest('#admHeaderSearchContainer') && !e.target.closest('#admMobileFullSearchBar')) {
             hideAllLiveSearchResults();
         }
     });
 
     // Auto-dismiss on ESC key
-    document.addEventListener('keydown', function(e) {
+    document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
             hideAllLiveSearchResults();
             if (typeof window.closeAdmMobileSearch === 'function') window.closeAdmMobileSearch();
@@ -728,20 +841,28 @@
     // ════ SEARCH INPUTS & 1-TAP CLEAR BUTTON ENGINE (STRICT RULE) ════
     function initSearchInputs() {
         const searchConfigs = [
-            { inputId: 'admGlobalSearch', clearId: 'admGlobalSearchClear', handler: (q) => handleGlobalSearch(q, false) },
-            { inputId: 'admMobileGlobalSearch', clearId: 'admMobileGlobalSearchClear', handler: (q) => handleGlobalSearch(q, true) },
+            {
+                inputId: 'admGlobalSearch',
+                clearId: 'admGlobalSearchClear',
+                handler: (q) => handleGlobalSearch(q, false),
+            },
+            {
+                inputId: 'admMobileGlobalSearch',
+                clearId: 'admMobileGlobalSearchClear',
+                handler: (q) => handleGlobalSearch(q, true),
+            },
             { inputId: 'admProdSearch', clearId: 'admProdSearchClear', handler: filterProducts },
             { inputId: 'admOrderSearch', clearId: 'admOrderSearchClear', handler: filterOrders },
             { inputId: 'admPartnerSearch', clearId: 'admPartnerSearchClear', handler: filterPartners },
-            { inputId: 'admCustomerSearch', clearId: 'admCustomerSearchClear', handler: filterCustomers }
+            { inputId: 'admCustomerSearch', clearId: 'admCustomerSearchClear', handler: filterCustomers },
         ];
 
-        searchConfigs.forEach(cfg => {
+        searchConfigs.forEach((cfg) => {
             const input = document.getElementById(cfg.inputId);
             const clearBtn = document.getElementById(cfg.clearId);
 
             if (input) {
-                input.addEventListener('input', function() {
+                input.addEventListener('input', function () {
                     if (clearBtn) {
                         clearBtn.style.display = this.value.trim() ? 'flex' : 'none';
                     }
@@ -749,14 +870,14 @@
                 });
 
                 // Focus trigger to reopen if query present
-                input.addEventListener('focus', function() {
+                input.addEventListener('focus', function () {
                     if (this.value.trim().length > 0 && typeof cfg.handler === 'function') {
                         cfg.handler(this.value.trim());
                     }
                 });
 
                 // Enter key to execute search directly
-                input.addEventListener('keydown', function(e) {
+                input.addEventListener('keydown', function (e) {
                     if (e.key === 'Enter') {
                         e.preventDefault();
                         if (typeof window.executeGlobalSearch === 'function') {
@@ -766,7 +887,7 @@
                 });
 
                 if (clearBtn) {
-                    clearBtn.addEventListener('click', function() {
+                    clearBtn.addEventListener('click', function () {
                         input.value = '';
                         clearBtn.style.display = 'none';
                         input.focus();
@@ -778,7 +899,7 @@
     }
 
     // ════ HIGH-DEFINITION DYNAMIC RESPONSIVE CANVAS CHARTS ════
-    
+
     function renderAppCircularGauge() {
         const canvas = document.getElementById('admAppCircularGauge');
         if (!canvas) return;
@@ -791,7 +912,9 @@
         canvas.style.height = size + 'px';
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const cx = size / 2, cy = size / 2, r = (size / 2) - 10;
+        const cx = size / 2,
+            cy = size / 2,
+            r = size / 2 - 10;
         ctx.clearRect(0, 0, size, size);
 
         // Background track arc
@@ -810,7 +933,7 @@
         const progress = target > 0 ? Math.max(0, Math.min(1, Number(gauge.value) / target)) : 0;
         if (progress <= 0) return;
         const totalAngle = Math.PI * 1.6;
-        const endAngle = (-Math.PI * 0.8) + (totalAngle * progress);
+        const endAngle = -Math.PI * 0.8 + totalAngle * progress;
 
         const grad = ctx.createLinearGradient(0, 0, size, size);
         grad.addColorStop(0, '#8A681F');
@@ -833,7 +956,7 @@
 
     // Auto resize listener with debouncing
     let chartResizeTimer;
-    window.addEventListener('resize', function() {
+    window.addEventListener('resize', function () {
         clearTimeout(chartResizeTimer);
         chartResizeTimer = setTimeout(initCharts, 120);
     });
@@ -843,28 +966,40 @@
         if (!canvas) return;
         const c = dtPrepCanvas(canvas, 150);
         if (!c) return;
-        const ctx = c.ctx, w = c.width, h = c.height;
+        const ctx = c.ctx,
+            w = c.width,
+            h = c.height;
 
         // Was labels ['01'..'07'] with b2bBars [65,80,50,95,70,110,85],
         // b2cBars [40,55,35,60,45,75,55] and maxVal 120 - a fixed picture that
         // contradicted the B2B/B2C totals printed directly beneath it.
         const dash = dtDash();
         const rev = dash ? dash.revenue : null;
-        if (!rev) { dtEmptyCanvas(ctx, w, h, 'Revenue data unavailable'); return; }
+        if (!rev) {
+            dtEmptyCanvas(ctx, w, h, 'Revenue data unavailable');
+            return;
+        }
 
         const labels = rev.labels || [];
         const b2bBars = rev.b2b || [];
         const b2cBars = rev.b2c || [];
         let peak = 0;
-        b2bBars.forEach(function(v) { if (Number(v) > peak) peak = Number(v); });
-        b2cBars.forEach(function(v) { if (Number(v) > peak) peak = Number(v); });
+        b2bBars.forEach(function (v) {
+            if (Number(v) > peak) peak = Number(v);
+        });
+        b2cBars.forEach(function (v) {
+            if (Number(v) > peak) peak = Number(v);
+        });
         if (!labels.length || peak <= 0) {
             dtEmptyCanvas(ctx, w, h, 'No sales in the last 7 days');
             return;
         }
         const maxVal = dtNiceMax(peak);
 
-        const padL = 20, padR = 20, padT = 15, padB = 25;
+        const padL = 20,
+            padR = 20,
+            padT = 15,
+            padB = 25;
         const chartW = w - padL - padR;
         const chartH = h - padT - padB;
 
@@ -888,9 +1023,9 @@
         const gap = 3;
 
         labels.forEach((lbl, i) => {
-            const centerX = padL + (i * slotW) + (slotW / 2);
-            const x1 = centerX - barW - (gap / 2);
-            const x2 = centerX + (gap / 2);
+            const centerX = padL + i * slotW + slotW / 2;
+            const x1 = centerX - barW - gap / 2;
+            const x2 = centerX + gap / 2;
 
             // B2B Gold Bar
             const barH1 = (b2bBars[i] / maxVal) * chartH;
@@ -922,7 +1057,7 @@
         const canvas = document.getElementById('admCategoryChart');
         if (!canvas) return;
         const parent = canvas.parentElement;
-        const containerWidth = parent ? (parent.clientWidth || parent.getBoundingClientRect().width || 280) : 280;
+        const containerWidth = parent ? parent.clientWidth || parent.getBoundingClientRect().width || 280 : 280;
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
         const dpr = window.devicePixelRatio || 1;
@@ -938,7 +1073,7 @@
         ctx.clearRect(0, 0, w, h);
 
         const dash = dtDash();
-        const cats = (dash && dash.categories && dash.categories.items) ? dash.categories.items : [];
+        const cats = dash && dash.categories && dash.categories.items ? dash.categories.items : [];
         if (!cats.length) {
             dtEmptyCanvas(ctx, w, h, 'No categories to chart yet');
             return;
@@ -948,7 +1083,18 @@
         const cy = h / 2;
 
         // Helper to draw a luxury 3D glass bubble with specular highlights
-        function drawLuxuryGlassBubble(x, y, r, fillGrad, strokeColor, shadowColor, pctText, labelText, pctColor, lblColor) {
+        function drawLuxuryGlassBubble(
+            x,
+            y,
+            r,
+            fillGrad,
+            strokeColor,
+            shadowColor,
+            pctText,
+            labelText,
+            pctColor,
+            lblColor
+        ) {
             ctx.save();
             ctx.shadowColor = shadowColor || 'rgba(138, 104, 31, 0.18)';
             ctx.shadowBlur = 12;
@@ -975,7 +1121,10 @@
 
             // Main Percentage Typography
             ctx.fillStyle = pctColor;
-            ctx.font = '800 ' + (r > 45 ? '19px' : (r > 30 ? '15px' : (r > 22 ? '13px' : '11px'))) + ' Plus Jakarta Sans, sans-serif';
+            ctx.font =
+                '800 ' +
+                (r > 45 ? '19px' : r > 30 ? '15px' : r > 22 ? '13px' : '11px') +
+                ' Plus Jakarta Sans, sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText(pctText, x, y - (r > 28 ? 6 : 0));
@@ -992,14 +1141,50 @@
         // Lehengas and 7% Dress Materials. They now come from real sold value,
         // or from real catalogue counts when nothing has sold yet.
         const bubbleSlots = [
-            { x: cx - 44, y: cy - 4,  r: 52, tint: ['#FAF5E8', '#EBD8A5'], stroke: '#8A681F', shadow: 'rgba(138, 104, 31, 0.25)', pct: '#5A4210', lbl: '#8A681F' },
-            { x: cx + 42, y: cy - 24, r: 38, tint: ['#DCFCE7', '#A7F3D0'], stroke: '#15803D', shadow: 'rgba(22, 163, 74, 0.25)',  pct: '#15803D', lbl: '#16A34A' },
-            { x: cx + 32, y: cy + 38, r: 27, tint: ['#FEF3C7', '#FDE68A'], stroke: '#D97706', shadow: 'rgba(217, 119, 6, 0.25)',  pct: '#B45309', lbl: '#D97706' },
-            { x: cx + 74, y: cy + 24, r: 19, tint: ['#F3E8FF', '#DDD6FE'], stroke: '#7E22CE', shadow: 'rgba(126, 34, 206, 0.25)', pct: '#6B21A8', lbl: '#7E22CE' }
+            {
+                x: cx - 44,
+                y: cy - 4,
+                r: 52,
+                tint: ['#FAF5E8', '#EBD8A5'],
+                stroke: '#8A681F',
+                shadow: 'rgba(138, 104, 31, 0.25)',
+                pct: '#5A4210',
+                lbl: '#8A681F',
+            },
+            {
+                x: cx + 42,
+                y: cy - 24,
+                r: 38,
+                tint: ['#DCFCE7', '#A7F3D0'],
+                stroke: '#15803D',
+                shadow: 'rgba(22, 163, 74, 0.25)',
+                pct: '#15803D',
+                lbl: '#16A34A',
+            },
+            {
+                x: cx + 32,
+                y: cy + 38,
+                r: 27,
+                tint: ['#FEF3C7', '#FDE68A'],
+                stroke: '#D97706',
+                shadow: 'rgba(217, 119, 6, 0.25)',
+                pct: '#B45309',
+                lbl: '#D97706',
+            },
+            {
+                x: cx + 74,
+                y: cy + 24,
+                r: 19,
+                tint: ['#F3E8FF', '#DDD6FE'],
+                stroke: '#7E22CE',
+                shadow: 'rgba(126, 34, 206, 0.25)',
+                pct: '#6B21A8',
+                lbl: '#7E22CE',
+            },
         ];
         const topPct = Math.max(1, Number(cats[0].pct) || 1);
 
-        cats.slice(0, 4).forEach(function(cat, i) {
+        cats.slice(0, 4).forEach(function (cat, i) {
             const s = bubbleSlots[i];
             // Rank picks the slot; the real share scales the radius within it.
             const share = Math.max(0, Number(cat.pct) || 0) / topPct;
@@ -1011,8 +1196,16 @@
             const rawName = String(cat.name || '');
             const label = rawName.length > 12 ? rawName.slice(0, 11) + '…' : rawName;
             drawLuxuryGlassBubble(
-                s.x, s.y, r, grad, s.stroke, s.shadow,
-                (Number(cat.pct) || 0).toFixed(1) + '%', label, s.pct, s.lbl
+                s.x,
+                s.y,
+                r,
+                grad,
+                s.stroke,
+                s.shadow,
+                (Number(cat.pct) || 0).toFixed(1) + '%',
+                label,
+                s.pct,
+                s.lbl
             );
         });
     }
@@ -1028,14 +1221,22 @@
             return;
         }
 
-        tbody.innerHTML = list.map(p => {
-            const badgeClass = p.status === 'In Stock' ? 'success' : (p.status === 'Low Stock' ? 'warning' : 'danger');
-            const brand = p.brand || (p.category === 'Silk Sarees' || p.category === 'Sarees' ? 'DT Signature' : (p.category === 'Lehengas' ? 'DT Couture' : 'Arniya Heritage'));
-            const variants = p.variants || (p.color ? `Color: ${p.color}` : '3 Colors');
-            const resellerPrice = p.reseller_price || Math.round(p.retail_price * 0.77);
-            const rating = p.rating ? String(p.rating).replace(/[★\s]/g, '') : '5.0';
+        tbody.innerHTML = list
+            .map((p) => {
+                const badgeClass =
+                    p.status === 'In Stock' ? 'success' : p.status === 'Low Stock' ? 'warning' : 'danger';
+                const brand =
+                    p.brand ||
+                    (p.category === 'Silk Sarees' || p.category === 'Sarees'
+                        ? 'DT Signature'
+                        : p.category === 'Lehengas'
+                          ? 'DT Couture'
+                          : 'Arniya Heritage');
+                const variants = p.variants || (p.color ? `Color: ${p.color}` : '3 Colors');
+                const resellerPrice = p.reseller_price || Math.round(p.retail_price * 0.77);
+                const rating = p.rating ? String(p.rating).replace(/[★\s]/g, '') : '5.0';
 
-            return `
+                return `
                 <tr>
                     <td style="text-align:center;">
                         <input type="checkbox" class="dt-prod-row-check" onchange="if(typeof window.handleRowSelect==='function') window.handleRowSelect();" style="cursor:pointer;">
@@ -1074,21 +1275,43 @@
                     </td>
                 </tr>
             `;
-        }).join('');
+            })
+            .join('');
     }
 
     function filterProducts(query) {
-        const catFilter = document.getElementById('admProdCatFilter') ? document.getElementById('admProdCatFilter').value : 'all';
-        const brandFilter = document.getElementById('admProdBrandFilter') ? document.getElementById('admProdBrandFilter').value : 'all';
-        const stockFilter = document.getElementById('admProdStockFilter') ? document.getElementById('admProdStockFilter').value : 'all';
-        const q = (query || (document.getElementById('admProdSearch') ? document.getElementById('admProdSearch').value : '')).toLowerCase();
+        const catFilter = document.getElementById('admProdCatFilter')
+            ? document.getElementById('admProdCatFilter').value
+            : 'all';
+        const brandFilter = document.getElementById('admProdBrandFilter')
+            ? document.getElementById('admProdBrandFilter').value
+            : 'all';
+        const stockFilter = document.getElementById('admProdStockFilter')
+            ? document.getElementById('admProdStockFilter').value
+            : 'all';
+        const q = (
+            query || (document.getElementById('admProdSearch') ? document.getElementById('admProdSearch').value : '')
+        ).toLowerCase();
 
-        const filtered = products.filter(p => {
-            const brand = p.brand || (p.category === 'Silk Sarees' || p.category === 'Sarees' ? 'DT Signature' : (p.category === 'Lehengas' ? 'DT Couture' : 'Arniya Heritage'));
-            const matchesQuery = !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || (p.fabric && p.fabric.toLowerCase().includes(q));
+        const filtered = products.filter((p) => {
+            const brand =
+                p.brand ||
+                (p.category === 'Silk Sarees' || p.category === 'Sarees'
+                    ? 'DT Signature'
+                    : p.category === 'Lehengas'
+                      ? 'DT Couture'
+                      : 'Arniya Heritage');
+            const matchesQuery =
+                !q ||
+                p.name.toLowerCase().includes(q) ||
+                p.sku.toLowerCase().includes(q) ||
+                p.category.toLowerCase().includes(q) ||
+                (p.fabric && p.fabric.toLowerCase().includes(q));
             const matchesCat = catFilter === 'all' || p.category.toLowerCase().includes(catFilter.toLowerCase());
             const matchesBrand = brandFilter === 'all' || brand.toLowerCase().includes(brandFilter.toLowerCase());
-            const matchesStock = stockFilter === 'all' || p.status.toLowerCase().replace(' ', '') === stockFilter.toLowerCase().replace(' ', '');
+            const matchesStock =
+                stockFilter === 'all' ||
+                p.status.toLowerCase().replace(' ', '') === stockFilter.toLowerCase().replace(' ', '');
             return matchesQuery && matchesCat && matchesBrand && matchesStock;
         });
 
@@ -1108,9 +1331,17 @@
             return;
         }
 
-        tbody.innerHTML = list.map(o => {
-            const statusClass = o.status === 'Delivered' ? 'success' : (o.status === 'In Transit' || o.status === 'Packed' ? 'info' : (o.status === 'Confirmed' ? 'gold' : 'warning'));
-            return `
+        tbody.innerHTML = list
+            .map((o) => {
+                const statusClass =
+                    o.status === 'Delivered'
+                        ? 'success'
+                        : o.status === 'In Transit' || o.status === 'Packed'
+                          ? 'info'
+                          : o.status === 'Confirmed'
+                            ? 'gold'
+                            : 'warning';
+                return `
                 <tr>
                     <td>
                         <div style="display:flex; flex-direction:column; gap:2px;">
@@ -1140,18 +1371,27 @@
                     </td>
                 </tr>
             `;
-        }).join('');
+            })
+            .join('');
     }
 
     function filterOrders(query) {
-        const channel = document.getElementById('admOrderChannelFilter') ? document.getElementById('admOrderChannelFilter').value : 'all';
-        const status = document.getElementById('admOrderStatusFilter') ? document.getElementById('admOrderStatusFilter').value : 'all';
-        const q = (query || (document.getElementById('admOrderSearch') ? document.getElementById('admOrderSearch').value : '')).toLowerCase();
+        const channel = document.getElementById('admOrderChannelFilter')
+            ? document.getElementById('admOrderChannelFilter').value
+            : 'all';
+        const status = document.getElementById('admOrderStatusFilter')
+            ? document.getElementById('admOrderStatusFilter').value
+            : 'all';
+        const q = (
+            query || (document.getElementById('admOrderSearch') ? document.getElementById('admOrderSearch').value : '')
+        ).toLowerCase();
 
-        const filtered = orders.filter(o => {
-            const matchesQuery = !q || o.id.toLowerCase().includes(q) || o.customer.toLowerCase().includes(q) || o.phone.includes(q);
+        const filtered = orders.filter((o) => {
+            const matchesQuery =
+                !q || o.id.toLowerCase().includes(q) || o.customer.toLowerCase().includes(q) || o.phone.includes(q);
             const matchesChannel = channel === 'all' || o.channel.toLowerCase().includes(channel.toLowerCase());
-            const matchesStatus = status === 'all' || o.status.toLowerCase().replace(' ', '') === status.toLowerCase().replace(' ', '');
+            const matchesStatus =
+                status === 'all' || o.status.toLowerCase().replace(' ', '') === status.toLowerCase().replace(' ', '');
             return matchesQuery && matchesChannel && matchesStatus;
         });
 
@@ -1166,9 +1406,10 @@
         const tbody = document.getElementById('admPartnersTableBody');
         if (!tbody) return;
 
-        tbody.innerHTML = list.map(p => {
-            const kycClass = p.kyc === 'Verified' ? 'success' : 'warning';
-            return `
+        tbody.innerHTML = list
+            .map((p) => {
+                const kycClass = p.kyc === 'Verified' ? 'success' : 'warning';
+                return `
                 <tr>
                     <td><strong>${p.id}</strong></td>
                     <td>
@@ -1192,12 +1433,23 @@
                     </td>
                 </tr>
             `;
-        }).join('');
+            })
+            .join('');
     }
 
     function filterPartners(query) {
-        const q = (query || (document.getElementById('admPartnerSearch') ? document.getElementById('admPartnerSearch').value : '')).toLowerCase();
-        const filtered = partners.filter(p => !q || p.name.toLowerCase().includes(q) || p.phone.includes(q) || p.id.toLowerCase().includes(q) || p.type.toLowerCase().includes(q));
+        const q = (
+            query ||
+            (document.getElementById('admPartnerSearch') ? document.getElementById('admPartnerSearch').value : '')
+        ).toLowerCase();
+        const filtered = partners.filter(
+            (p) =>
+                !q ||
+                p.name.toLowerCase().includes(q) ||
+                p.phone.includes(q) ||
+                p.id.toLowerCase().includes(q) ||
+                p.type.toLowerCase().includes(q)
+        );
         renderPartnersTable(filtered);
     }
     window.filterPartners = filterPartners;
@@ -1206,7 +1458,7 @@
         // Customer directory filter
         const q = (query || '').toLowerCase();
         const rows = document.querySelectorAll('#admCustomersTableBody tr');
-        rows.forEach(r => {
+        rows.forEach((r) => {
             const text = r.textContent.toLowerCase();
             r.style.display = !q || text.includes(q) ? '' : 'none';
         });
@@ -1219,13 +1471,15 @@
         if (!container) return;
 
         if (!waLeads || !waLeads.length) {
-            container.innerHTML = '<div style="text-align:center; padding:26px 14px; color:#64748B; font-size:0.84rem;">No registered customer WhatsApp inquiries yet. Trade registrations and buyer inquiries will appear here live.</div>';
+            container.innerHTML =
+                '<div style="text-align:center; padding:26px 14px; color:#64748B; font-size:0.84rem;">No registered customer WhatsApp inquiries yet. Trade registrations and buyer inquiries will appear here live.</div>';
             return;
         }
 
-        container.innerHTML = waLeads.map(lead => {
-            const initial = (lead.name || 'L').charAt(0).toUpperCase();
-            return `
+        container.innerHTML = waLeads
+            .map((lead) => {
+                const initial = (lead.name || 'L').charAt(0).toUpperCase();
+                return `
                 <div class="adm-wa-lead-item" onclick="window.openDirectWhatsApp('${lead.phone}', 'Hello ${lead.name}, regarding your inquiry with DT Brand...')">
                     <div class="adm-wa-lead-left">
                         <div class="adm-wa-avatar">${initial}</div>
@@ -1240,10 +1494,11 @@
                     </div>
                 </div>
             `;
-        }).join('');
+            })
+            .join('');
     }
 
-    window.moderateTabReview = function(id, status, btn) {
+    window.moderateTabReview = function (id, status, btn) {
         const rid = Number(id) || 0;
         if (rid <= 0) return;
         if (btn) btn.disabled = true;
@@ -1251,30 +1506,40 @@
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'update_status', id: rid, status: status || 'approved' })
+            body: JSON.stringify({ action: 'update_status', id: rid, status: status || 'approved' }),
         })
-        .then(function(r) { return r.json().catch(function() { return {}; }); })
-        .then(function(res) {
-            if (res && res.success) {
-                if (typeof window.showToast === 'function') window.showToast('Review status updated to ' + (status || 'approved') + '.');
-                const row = btn ? btn.closest('tr') : null;
-                if (row) {
-                    const badge = row.querySelector('.adm-badge');
-                    if (badge) {
-                        badge.className = 'adm-badge ' + (status === 'approved' ? 'success' : status === 'rejected' ? 'danger' : 'warning');
-                        badge.textContent = (status || 'approved').replace(/^[a-z]/, function(c) { return c.toUpperCase(); });
+            .then(function (r) {
+                return r.json().catch(function () {
+                    return {};
+                });
+            })
+            .then(function (res) {
+                if (res && res.success) {
+                    if (typeof window.showToast === 'function')
+                        window.showToast('Review status updated to ' + (status || 'approved') + '.');
+                    const row = btn ? btn.closest('tr') : null;
+                    if (row) {
+                        const badge = row.querySelector('.adm-badge');
+                        if (badge) {
+                            badge.className =
+                                'adm-badge ' +
+                                (status === 'approved' ? 'success' : status === 'rejected' ? 'danger' : 'warning');
+                            badge.textContent = (status || 'approved').replace(/^[a-z]/, function (c) {
+                                return c.toUpperCase();
+                            });
+                        }
                     }
+                } else {
+                    if (typeof window.showToast === 'function')
+                        window.showToast(res && res.message ? res.message : 'Could not update review.');
                 }
-            } else {
-                if (typeof window.showToast === 'function') window.showToast((res && res.message) ? res.message : 'Could not update review.');
-            }
-        })
-        .catch(function() {
-            if (typeof window.showToast === 'function') window.showToast('Network error updating review.');
-        })
-        .finally(function() {
-            if (btn) btn.disabled = false;
-        });
+            })
+            .catch(function () {
+                if (typeof window.showToast === 'function') window.showToast('Network error updating review.');
+            })
+            .finally(function () {
+                if (btn) btn.disabled = false;
+            });
     };
 
     function initBroadcaster() {
@@ -1284,13 +1549,18 @@
         const originShop = (window.location && window.location.origin ? window.location.origin : '') + '/shop/';
 
         const templates = {
-            'catalogue': "*DT BRAND'S LUXURY ETHNIC FRESH CATALOGUE*\n\nDear {Name},\nExplore our latest Pure Silk Sarees & Designer Lehengas crafted for premium festive collections.\n\n*View & Order Online:* " + originShop + "\n\n_Special Wholesale & VIP Member Pricing Available!_",
-            'festive': "*EXCLUSIVE FESTIVE BONANZA — 40% OFF*\n\nNamaste {Name},\nStock up your boutique with high-margin Silk Sarees & Sharara Suits before wedding season rush.\n\n*Wholesale MOQ:* Only 8 pcs\n*Dispatch:* 24 Hours Express",
-            'wholesale_drop': "*WHOLESALE BULK LOT PRICE DROP ALERT*\n\nDear Partner,\nPrices on Chanderi & Dola Silk lots reduced by up to ₹250/pc for 30+ pc lots.\n\nReply YES to receive full PDF Catalogue with HSN codes."
+            catalogue:
+                "*DT BRAND'S LUXURY ETHNIC FRESH CATALOGUE*\n\nDear {Name},\nExplore our latest Pure Silk Sarees & Designer Lehengas crafted for premium festive collections.\n\n*View & Order Online:* " +
+                originShop +
+                '\n\n_Special Wholesale & VIP Member Pricing Available!_',
+            festive:
+                '*EXCLUSIVE FESTIVE BONANZA — 40% OFF*\n\nNamaste {Name},\nStock up your boutique with high-margin Silk Sarees & Sharara Suits before wedding season rush.\n\n*Wholesale MOQ:* Only 8 pcs\n*Dispatch:* 24 Hours Express',
+            wholesale_drop:
+                '*WHOLESALE BULK LOT PRICE DROP ALERT*\n\nDear Partner,\nPrices on Chanderi & Dola Silk lots reduced by up to ₹250/pc for 30+ pc lots.\n\nReply YES to receive full PDF Catalogue with HSN codes.',
         };
 
         if (templateSelect && msgTextarea && previewBox) {
-            templateSelect.addEventListener('change', function() {
+            templateSelect.addEventListener('change', function () {
                 const key = this.value;
                 if (templates[key]) {
                     msgTextarea.value = templates[key];
@@ -1303,13 +1573,16 @@
             function updatePreview() {
                 let text = msgTextarea.value || '';
                 text = text.replace('{Name}', 'Customer Name');
-                previewBox.innerHTML = text.replace(/\n/g, '<br>').replace(/\*(.*?)\*/g, '<strong>$1</strong>').replace(/_(.*?)_/g, '<em>$1</em>');
+                previewBox.innerHTML = text
+                    .replace(/\n/g, '<br>')
+                    .replace(/\*(.*?)\*/g, '<strong>$1</strong>')
+                    .replace(/_(.*?)_/g, '<em>$1</em>');
             }
         }
     }
 
     // ════ MODALS & POPUPS ════
-    window.openAddProductModal = function() {
+    window.openAddProductModal = function () {
         document.getElementById('admProductModalTitle').textContent = 'Add New Ethnic Product';
         document.getElementById('admProductId').value = '';
         document.getElementById('admProductName').value = '';
@@ -1326,8 +1599,8 @@
         document.getElementById('admProductModal').classList.add('open');
     };
 
-    window.openEditProductModal = function(id) {
-        const prod = products.find(p => Number(p.id) === Number(id));
+    window.openEditProductModal = function (id) {
+        const prod = products.find((p) => Number(p.id) === Number(id));
         if (!prod) return;
 
         document.getElementById('admProductModalTitle').textContent = 'Edit Product — ' + prod.name;
@@ -1346,12 +1619,12 @@
         document.getElementById('admProductModal').classList.add('open');
     };
 
-    window.closeAdmModal = function(modalId) {
+    window.closeAdmModal = function (modalId) {
         const modal = document.getElementById(modalId);
         if (modal) modal.classList.remove('open');
     };
 
-    window.saveProductForm = function(e) {
+    window.saveProductForm = function (e) {
         e.preventDefault();
         const id = document.getElementById('admProductId').value;
         const name = document.getElementById('admProductName').value.trim();
@@ -1364,7 +1637,8 @@
         const stock = parseInt(document.getElementById('admProductStock').value, 10) || 0;
         const fabric = document.getElementById('admProductFabric').value.trim();
         const statusLabel = document.getElementById('admProductStatus').value;
-        const dbStatus = statusLabel === 'Out of Stock' ? 'out_of_stock' : (statusLabel === 'Low Stock' ? 'low_stock' : 'in_stock');
+        const dbStatus =
+            statusLabel === 'Out of Stock' ? 'out_of_stock' : statusLabel === 'Low Stock' ? 'low_stock' : 'in_stock';
 
         const payload = {
             action: id ? 'update' : 'create',
@@ -1380,110 +1654,128 @@
             moq: moq,
             stock_qty: stock,
             fabric: fabric,
-            status: dbStatus
+            status: dbStatus,
         };
 
         fetch('/api/products.php', {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(payload),
         })
-        .then(function(r) { return r.json().catch(function() { return {}; }).then(function(d) { return { ok: r.ok, d: d }; }); })
-        .then(function(res) {
-            if (!res.ok || !res.d || !res.d.success) {
-                window.showToast((res.d && res.d.message) ? res.d.message : 'Failed to save product in database.');
-                return;
-            }
-            const saved = res.d.product || {};
-            const row = {
-                id: Number(saved.id || id || Date.now()),
-                sku: saved.sku || sku,
-                hsn: saved.hsn_code || hsn,
-                name: saved.title || saved.name || name,
-                category: saved.category_name || category,
-                retail_price: Number(saved.retail_price ?? retail),
-                wholesale_price: Number(saved.wholesale_price ?? wholesale),
-                reseller_price: Number(saved.reseller_price ?? (wholesale + 200)),
-                moq: Number(saved.moq ?? moq),
-                stock: Number(saved.stock_qty ?? stock),
-                image: saved.primary_image || '/assets/images/no-image.svg',
-                fabric: saved.fabric || fabric,
-                status: stock <= 0 ? 'Out of Stock' : statusLabel
-            };
-            if (id) {
-                const idx = products.findIndex(prod => Number(prod.id) === Number(id));
-                if (idx >= 0) products[idx] = Object.assign({}, products[idx], row);
-            } else {
-                products.unshift(row);
-            }
-            window.showToast(res.d.message || ('Product saved to database: ' + name));
-            window.closeAdmModal('admProductModal');
-            renderProductsTable();
-        })
-        .catch(function() {
-            window.showToast('Network error while saving product.');
-        });
-    };
-
-    window.deleteProduct = function(id) {
-        admConfirmAction('Are you sure you want to permanently remove this product from the database catalog?', function() {
-            fetch('/api/products.php', {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'delete', id: Number(id) })
+            .then(function (r) {
+                return r
+                    .json()
+                    .catch(function () {
+                        return {};
+                    })
+                    .then(function (d) {
+                        return { ok: r.ok, d: d };
+                    });
             })
-            .then(function(r) { return r.json(); })
-            .then(function(res) {
-                if (!res || !res.success) {
-                    window.showToast((res && res.message) ? res.message : 'Failed to delete product.');
+            .then(function (res) {
+                if (!res.ok || !res.d || !res.d.success) {
+                    window.showToast(res.d && res.d.message ? res.d.message : 'Failed to save product in database.');
                     return;
                 }
-                products = products.filter(p => Number(p.id) !== Number(id));
+                const saved = res.d.product || {};
+                const row = {
+                    id: Number(saved.id || id || Date.now()),
+                    sku: saved.sku || sku,
+                    hsn: saved.hsn_code || hsn,
+                    name: saved.title || saved.name || name,
+                    category: saved.category_name || category,
+                    retail_price: Number(saved.retail_price ?? retail),
+                    wholesale_price: Number(saved.wholesale_price ?? wholesale),
+                    reseller_price: Number(saved.reseller_price ?? wholesale + 200),
+                    moq: Number(saved.moq ?? moq),
+                    stock: Number(saved.stock_qty ?? stock),
+                    image: saved.primary_image || '/assets/images/no-image.svg',
+                    fabric: saved.fabric || fabric,
+                    status: stock <= 0 ? 'Out of Stock' : statusLabel,
+                };
+                if (id) {
+                    const idx = products.findIndex((prod) => Number(prod.id) === Number(id));
+                    if (idx >= 0) products[idx] = Object.assign({}, products[idx], row);
+                } else {
+                    products.unshift(row);
+                }
+                window.showToast(res.d.message || 'Product saved to database: ' + name);
+                window.closeAdmModal('admProductModal');
                 renderProductsTable();
-                window.showToast(res.message || 'Product removed from live database.');
             })
-            .catch(function() {
-                window.showToast('Network error while deleting product.');
+            .catch(function () {
+                window.showToast('Network error while saving product.');
             });
-        });
     };
 
-    window.approveKYC = function(partnerId) {
-        const partner = partners.find(p => String(p.id) === String(partnerId) || Number(p.raw_id) === Number(partnerId));
+    window.deleteProduct = function (id) {
+        admConfirmAction(
+            'Are you sure you want to permanently remove this product from the database catalog?',
+            function () {
+                fetch('/api/products.php', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'delete', id: Number(id) }),
+                })
+                    .then(function (r) {
+                        return r.json();
+                    })
+                    .then(function (res) {
+                        if (!res || !res.success) {
+                            window.showToast(res && res.message ? res.message : 'Failed to delete product.');
+                            return;
+                        }
+                        products = products.filter((p) => Number(p.id) !== Number(id));
+                        renderProductsTable();
+                        window.showToast(res.message || 'Product removed from live database.');
+                    })
+                    .catch(function () {
+                        window.showToast('Network error while deleting product.');
+                    });
+            }
+        );
+    };
+
+    window.approveKYC = function (partnerId) {
+        const partner = partners.find(
+            (p) => String(p.id) === String(partnerId) || Number(p.raw_id) === Number(partnerId)
+        );
         if (!partner) return;
         const dbId = Number(partner.raw_id || String(partner.id).replace(/[^0-9]/g, ''));
         fetch('/api/customers.php', {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'update_status', id: dbId, status: 'active' })
+            body: JSON.stringify({ action: 'update_status', id: dbId, status: 'active' }),
         })
-        .then(function(r) { return r.json(); })
-        .then(function(res) {
-            if (!res || !res.success) {
-                window.showToast((res && res.message) ? res.message : 'Failed to approve KYC in database.');
-                return;
-            }
-            partner.kyc = 'Verified';
-            renderPartnersTable();
-            window.showToast(`Partner KYC Approved in database for ${partner.name}!`);
-        })
-        .catch(function() {
-            window.showToast('Network error approving partner KYC.');
-        });
+            .then(function (r) {
+                return r.json();
+            })
+            .then(function (res) {
+                if (!res || !res.success) {
+                    window.showToast(res && res.message ? res.message : 'Failed to approve KYC in database.');
+                    return;
+                }
+                partner.kyc = 'Verified';
+                renderPartnersTable();
+                window.showToast(`Partner KYC Approved in database for ${partner.name}!`);
+            })
+            .catch(function () {
+                window.showToast('Network error approving partner KYC.');
+            });
     };
 
     // ════ WHATSAPP ACTIONS ════
-    window.openDirectWhatsApp = function(phone, msg) {
+    window.openDirectWhatsApp = function (phone, msg) {
         const cleanPhone = phone.replace(/[^0-9]/g, '');
         const encoded = encodeURIComponent(msg || 'Hello from DT Brand Admin');
         window.open(`https://wa.me/91${cleanPhone}?text=${encoded}`, '_blank');
     };
 
-    window.sendOrderWhatsApp = function(orderId) {
-        const order = orders.find(o => o.id === orderId);
+    window.sendOrderWhatsApp = function (orderId) {
+        const order = orders.find((o) => o.id === orderId);
         if (!order) return;
 
         const msg = `*DT BRAND'S ORDER UPDATE — ${order.id}*\n\nNamaste ${order.customer},\nYour order for *${order.items}* (Total: ₹${order.total.toLocaleString('en-IN')}) is now *${order.status}*.\n\n*Tracking:* ${order.tracking}\n\nThank you for choosing DT Brand's Heritage Luxury.`;
@@ -1496,7 +1788,7 @@
     // real product id. It was shadowed by the definition further down anyway.
     // The surviving one fetches the product from /api/products.php.
 
-    window.launchBroadcast = function() {
+    window.launchBroadcast = function () {
         const rawAud = (document.getElementById('admBroadcastAudience')?.value || 'all').toLowerCase();
         const audienceMap = { wholesalers: 'wholesale', resellers: 'reseller', vip: 'retail', all: 'all' };
         const audience = audienceMap[rawAud] || rawAud;
@@ -1511,24 +1803,33 @@
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'broadcast', audience: audience, message: message, template_key: templateKey })
+            body: JSON.stringify({
+                action: 'broadcast',
+                audience: audience,
+                message: message,
+                template_key: templateKey,
+            }),
         })
-        .then(function(r) { return r.json(); })
-        .then(function(res) {
-            if (!res || !res.success) {
-                window.showToast((res && (res.error || res.message)) ? (res.error || res.message) : 'Broadcast failed.');
-                return;
-            }
-            const cnt = res.recipients_count ?? res.recipient_count ?? 0;
-            const cmp = res.campaign_id ? ` (${res.campaign_id})` : '';
-            window.showToast(`Broadcast queued${cmp} to ${cnt} verified contact(s).`);
-        })
-        .catch(function() {
-            window.showToast('Network error launching WhatsApp broadcast.');
-        });
+            .then(function (r) {
+                return r.json();
+            })
+            .then(function (res) {
+                if (!res || !res.success) {
+                    window.showToast(
+                        res && (res.error || res.message) ? res.error || res.message : 'Broadcast failed.'
+                    );
+                    return;
+                }
+                const cnt = res.recipients_count ?? res.recipient_count ?? 0;
+                const cmp = res.campaign_id ? ` (${res.campaign_id})` : '';
+                window.showToast(`Broadcast queued${cmp} to ${cnt} verified contact(s).`);
+            })
+            .catch(function () {
+                window.showToast('Network error launching WhatsApp broadcast.');
+            });
     };
 
-    window.saveAdminStoreSettings = function(e) {
+    window.saveAdminStoreSettings = function (e) {
         if (e && e.preventDefault) e.preventDefault();
         const btn = document.getElementById('admSaveStoreSettingsBtn');
         const settings = {
@@ -1537,32 +1838,41 @@
             company_gstin: document.getElementById('admSetGstin')?.value.trim() || '',
             company_address: document.getElementById('admSetAddress')?.value.trim() || '',
             whatsapp_number: document.getElementById('admSetWhatsapp')?.value.trim() || '',
-            support_email: document.getElementById('admSetEmail')?.value.trim() || ''
+            support_email: document.getElementById('admSetEmail')?.value.trim() || '',
         };
         if (btn) btn.disabled = true;
         fetch('/api/settings.php', {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'save', settings: settings })
+            body: JSON.stringify({ action: 'save', settings: settings }),
         })
-        .then(function(r) { return r.json().catch(function() { return {}; }).then(function(d) { return { ok: r.ok, d: d }; }); })
-        .then(function(res) {
-            if (btn) btn.disabled = false;
-            if (!res.ok || !res.d || !res.d.success) {
-                window.showToast((res.d && res.d.message) ? res.d.message : 'Failed to save settings.');
-                return;
-            }
-            window.showToast(res.d.message || 'Store settings saved to MariaDB.');
-        })
-        .catch(function() {
-            if (btn) btn.disabled = false;
-            window.showToast('Network error saving settings.');
-        });
+            .then(function (r) {
+                return r
+                    .json()
+                    .catch(function () {
+                        return {};
+                    })
+                    .then(function (d) {
+                        return { ok: r.ok, d: d };
+                    });
+            })
+            .then(function (res) {
+                if (btn) btn.disabled = false;
+                if (!res.ok || !res.d || !res.d.success) {
+                    window.showToast(res.d && res.d.message ? res.d.message : 'Failed to save settings.');
+                    return;
+                }
+                window.showToast(res.d.message || 'Store settings saved to MariaDB.');
+            })
+            .catch(function () {
+                if (btn) btn.disabled = false;
+                window.showToast('Network error saving settings.');
+            });
         return false;
     };
 
-    window.triggerDashboardDbBackup = function(btn) {
+    window.triggerDashboardDbBackup = function (btn) {
         if (btn) btn.disabled = true;
         window.showToast('Creating real MariaDB SQL backup snapshot...');
         const body = new URLSearchParams({ action: 'create' });
@@ -1570,26 +1880,35 @@
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: body.toString()
+            body: body.toString(),
         })
-        .then(function(r) { return r.json().catch(function() { return {}; }).then(function(d) { return { ok: r.ok, d: d }; }); })
-        .then(function(res) {
-            if (btn) btn.disabled = false;
-            if (!res.ok || !res.d || !res.d.success) {
-                window.showToast((res.d && res.d.message) ? res.d.message : 'Backup failed.');
-                return;
-            }
-            window.showToast(res.d.message || ('Snapshot created: ' + res.d.name));
-        })
-        .catch(function() {
-            if (btn) btn.disabled = false;
-            window.showToast('Network error creating database snapshot.');
-        });
+            .then(function (r) {
+                return r
+                    .json()
+                    .catch(function () {
+                        return {};
+                    })
+                    .then(function (d) {
+                        return { ok: r.ok, d: d };
+                    });
+            })
+            .then(function (res) {
+                if (btn) btn.disabled = false;
+                if (!res.ok || !res.d || !res.d.success) {
+                    window.showToast(res.d && res.d.message ? res.d.message : 'Backup failed.');
+                    return;
+                }
+                window.showToast(res.d.message || 'Snapshot created: ' + res.d.name);
+            })
+            .catch(function () {
+                if (btn) btn.disabled = false;
+                window.showToast('Network error creating database snapshot.');
+            });
     };
 
     // ════ INVOICE MODAL ════
-    window.openInvoiceModal = function(orderId) {
-        const order = orders.find(o => o.id === orderId);
+    window.openInvoiceModal = function (orderId) {
+        const order = orders.find((o) => o.id === orderId);
         if (!order) return;
 
         document.getElementById('invOrderNumber').textContent = order.id;
@@ -1605,18 +1924,18 @@
     };
 
     // ════ EXPORT TO CSV ════
-    window.exportTableToCSV = function(type) {
+    window.exportTableToCSV = function (type) {
         let csv = '';
         let filename = `${type}_report_${Date.now()}.csv`;
 
         if (type === 'products') {
             csv = 'ID,SKU,Name,Category,RetailPrice,WholesalePrice,MOQ,Stock,Status\n';
-            products.forEach(p => {
+            products.forEach((p) => {
                 csv += `"${p.id}","${p.sku}","${p.name}","${p.category}",${p.retail_price},${p.wholesale_price},${p.moq},${p.stock},"${p.status}"\n`;
             });
         } else if (type === 'orders') {
             csv = 'OrderID,Date,Customer,Phone,Channel,Items,Total,Payment,Status,Tracking\n';
-            orders.forEach(o => {
+            orders.forEach((o) => {
                 csv += `"${o.id}","${o.date}","${o.customer}","${o.phone}","${o.channel}","${o.items}",${o.total},"${o.payment}","${o.status}","${o.tracking}"\n`;
             });
         }
@@ -1630,13 +1949,13 @@
     };
 
     // ════ UNIVERSAL MODULE TABLE FILTER & SEARCH ════
-    window.filterModuleTable = function(query, _type) {
+    window.filterModuleTable = function (query, _type) {
         const table = document.querySelector('.adm-table') || document.getElementById('moduleDataTable');
         if (!table) return;
         const rows = table.querySelectorAll('tbody tr');
         const q = (query || '').toLowerCase().trim();
 
-        rows.forEach(row => {
+        rows.forEach((row) => {
             if (q === 'all' || !q) {
                 row.style.display = '';
                 return;
@@ -1646,7 +1965,7 @@
         });
     };
 
-    window.exportCurrentTable = function(customName) {
+    window.exportCurrentTable = function (customName) {
         const table = document.querySelector('.adm-table');
         if (!table) {
             window.showToast('No table data available to export.');
@@ -1654,10 +1973,10 @@
         }
         let csv = [];
         const rows = table.querySelectorAll('tr');
-        rows.forEach(r => {
+        rows.forEach((r) => {
             let rowData = [];
             const cols = r.querySelectorAll('th, td');
-            cols.forEach(c => {
+            cols.forEach((c) => {
                 let text = c.innerText.replace(/"/g, '""').replace(/\n/g, ' ').trim();
                 rowData.push(`"${text}"`);
             });
@@ -1675,7 +1994,7 @@
     };
 
     // ════ COMMAND PALETTE (CTRL+K / CMD+K) ════
-    document.addEventListener('keydown', function(e) {
+    document.addEventListener('keydown', function (e) {
         if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
             e.preventDefault();
             const searchInput = document.getElementById('admGlobalSearch');
@@ -1688,7 +2007,7 @@
     });
 
     // ════ GLOBAL QUICK MODAL HELPER ════
-    window.openUniversalModal = function(title, bodyHtml) {
+    window.openUniversalModal = function (title, bodyHtml) {
         let modal = document.getElementById('admUniversalModal');
         if (!modal) {
             modal = document.createElement('div');
@@ -1704,7 +2023,7 @@
                 </div>
             `;
             document.body.appendChild(modal);
-            modal.addEventListener('click', function(e) {
+            modal.addEventListener('click', function (e) {
                 if (e.target === modal) window.closeUniversalModal();
             });
         }
@@ -1713,13 +2032,13 @@
         modal.classList.add('open');
     };
 
-    window.closeUniversalModal = function() {
+    window.closeUniversalModal = function () {
         const modal = document.getElementById('admUniversalModal');
         if (modal) modal.classList.remove('open');
     };
 
     // ════ TOAST SYSTEM ════
-    window.showToast = function(msg) {
+    window.showToast = function (msg) {
         let box = document.getElementById('admToastBox');
         if (!box) {
             box = document.createElement('div');
@@ -1748,14 +2067,17 @@
     // and fell back to product id 101 when no id was passed. duplicateProduct
     // only navigated to add.php?duplicated_from=... (nothing reads that) and
     // archiveProduct said "archived successfully" without touching the database.
-    window.shareProductWhatsApp = function(id) {
+    window.shareProductWhatsApp = function (id) {
         var pid = Number(id) || 0;
         if (pid <= 0) return;
         fetch('/api/products.php?id=' + encodeURIComponent(pid))
-            .then(function(res) { return res.json(); })
-            .then(function(data) {
+            .then(function (res) {
+                return res.json();
+            })
+            .then(function (data) {
                 if (!data || !data.success || !data.product) {
-                    if (typeof window.showToast === 'function') window.showToast('That product could not be loaded, so nothing was shared.');
+                    if (typeof window.showToast === 'function')
+                        window.showToast('That product could not be loaded, so nothing was shared.');
                     return;
                 }
                 var p = data.product;
@@ -1763,67 +2085,82 @@
                 if (p.sku) lines.push('SKU: ' + p.sku);
                 if (p.category) lines.push('Category: ' + p.category);
                 if (p.fabric) lines.push('Fabric: ' + p.fabric);
-                if (Number(p.retail_price) > 0) lines.push('Retail: ₹' + Number(p.retail_price).toLocaleString('en-IN'));
+                if (Number(p.retail_price) > 0)
+                    lines.push('Retail: ₹' + Number(p.retail_price).toLocaleString('en-IN'));
                 if (Number(p.wholesale_price) > 0) {
-                    lines.push('Wholesale: ₹' + Number(p.wholesale_price).toLocaleString('en-IN') + '/pc'
-                        + (Number(p.moq) > 0 ? ' (MOQ ' + Number(p.moq) + ' pcs)' : ''));
+                    lines.push(
+                        'Wholesale: ₹' +
+                            Number(p.wholesale_price).toLocaleString('en-IN') +
+                            '/pc' +
+                            (Number(p.moq) > 0 ? ' (MOQ ' + Number(p.moq) + ' pcs)' : '')
+                    );
                 }
                 lines.push('', window.location.origin + '/product.php?id=' + pid);
                 window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(lines.join('\n')), '_blank');
             })
-            .catch(function() {
+            .catch(function () {
                 if (typeof window.showToast === 'function') window.showToast('Network error - nothing was shared.');
             });
     };
 
-    window.duplicateProduct = function(id) {
+    window.duplicateProduct = function (id) {
         var pid = Number(id) || 0;
         if (pid <= 0) return;
         if (typeof window.showToast === 'function') window.showToast('Duplicating product in the database...');
         fetch('/api/products.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: 'action=duplicate&id=' + encodeURIComponent(pid)
+            body: 'action=duplicate&id=' + encodeURIComponent(pid),
         })
-            .then(function(res) { return res.json(); })
-            .then(function(data) {
+            .then(function (res) {
+                return res.json();
+            })
+            .then(function (data) {
                 if (data && data.success) {
                     if (typeof window.showToast === 'function') window.showToast('Duplicated. Reloading...');
-                    setTimeout(function() { window.location.reload(); }, 500);
+                    setTimeout(function () {
+                        window.location.reload();
+                    }, 500);
                 } else {
-                    if (typeof window.showToast === 'function') window.showToast('Could not duplicate: ' + ((data && data.message) || 'unknown error'));
+                    if (typeof window.showToast === 'function')
+                        window.showToast('Could not duplicate: ' + ((data && data.message) || 'unknown error'));
                 }
             })
-            .catch(function() {
-                if (typeof window.showToast === 'function') window.showToast('Network error while duplicating the product.');
+            .catch(function () {
+                if (typeof window.showToast === 'function')
+                    window.showToast('Network error while duplicating the product.');
             });
     };
 
-    window.archiveProduct = function(id) {
+    window.archiveProduct = function (id) {
         var pid = Number(id) || 0;
         if (pid <= 0) return;
         // The products table has no "archived" state; draft is the one that
         // takes a product off the storefront while keeping the row.
-        admConfirmAction('Move this product to draft so it no longer appears on the storefront?', function() {
-        fetch('/api/products.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: 'action=toggle_status&id=' + encodeURIComponent(pid) + '&status=draft'
-        })
-            .then(function(res) { return res.json(); })
-            .then(function(data) {
-                if (data && data.success) {
-                    if (typeof window.showToast === 'function') window.showToast('Product moved to draft.');
-                    setTimeout(function() { window.location.reload(); }, 500);
-                } else {
-                    if (typeof window.showToast === 'function') window.showToast('Could not archive: ' + ((data && data.message) || 'unknown error'));
-                }
+        admConfirmAction('Move this product to draft so it no longer appears on the storefront?', function () {
+            fetch('/api/products.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'action=toggle_status&id=' + encodeURIComponent(pid) + '&status=draft',
             })
-            .catch(function() {
-                if (typeof window.showToast === 'function') window.showToast('Network error while archiving the product.');
-            });
+                .then(function (res) {
+                    return res.json();
+                })
+                .then(function (data) {
+                    if (data && data.success) {
+                        if (typeof window.showToast === 'function') window.showToast('Product moved to draft.');
+                        setTimeout(function () {
+                            window.location.reload();
+                        }, 500);
+                    } else {
+                        if (typeof window.showToast === 'function')
+                            window.showToast('Could not archive: ' + ((data && data.message) || 'unknown error'));
+                    }
+                })
+                .catch(function () {
+                    if (typeof window.showToast === 'function')
+                        window.showToast('Network error while archiving the product.');
+                });
         });
     };
-
 })();
-

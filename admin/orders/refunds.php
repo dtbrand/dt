@@ -22,14 +22,14 @@ try {
     $pdo = \DTBrand\Database::getConnection();
     if ($pdo !== null && !\DTBrand\Database::isMockMode()) {
         $stmt = $pdo->query("
-            SELECT o.*, c.name as buyer_name, c.phone as buyer_phone, c.type as buyer_type, c.city as buyer_city 
-            FROM orders o 
-            LEFT JOIN customers c ON o.customer_id = c.id 
+            SELECT o.*, c.name as buyer_name, c.phone as buyer_phone, c.type as buyer_type, c.city as buyer_city
+            FROM orders o
+            LEFT JOIN customers c ON o.customer_id = c.id
             WHERE o.payment_status IN ('refunded', 'partially_refunded') OR o.fulfillment_status = 'cancelled'
             ORDER BY o.id DESC
         ");
         $refundOrders = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-        
+
         foreach ($refundOrders as $ro) {
             $amt = (float)($ro['total_amount'] ?? 0);
             $paySt = strtolower($ro['payment_status'] ?? '');
@@ -73,7 +73,7 @@ try {
     <div class="adm-main">
         <?php include_once __DIR__ . '/../includes/adminheader.php'; ?>
         <main class="adm-content" style="padding: 14px 18px; width: 100%; max-width: 100%; box-sizing: border-box;">
-            
+
             <div class="dt-orders-container">
                 <div class="dt-orders-head">
                     <div class="dt-orders-title-group">
@@ -220,7 +220,7 @@ try {
                                 <span>Columns</span>
                                 <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
                             </button>
-                            
+
                             <div id="refundColumnVisibilityMenu" class="dt-col-menu" style="display:none; position:absolute; right:0; top:calc(100% + 6px); width:230px; background:#FFFFFF; border:1px solid #D4AF37; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.14); padding:10px 12px; z-index:99999;">
                                 <div style="font-size:10.5px; font-weight:800; color:#8A681F; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed #E2DFD7; padding-bottom:6px;">
                                     <span>Toggle Visible Columns</span>
@@ -277,7 +277,7 @@ try {
                                         </td>
                                     </tr>
                                 <?php else: ?>
-                                    <?php foreach ($refundOrders as $ro): 
+                                    <?php foreach ($refundOrders as $ro):
                                         $refId = 'REF-' . (4000 + (int)$ro['id']);
                                         $ordNum = htmlspecialchars($ro['order_number'] ?: ('DTB-' . $ro['id']));
                                         $custName = htmlspecialchars($ro['customer_name'] ?: ($ro['buyer_name'] ?: 'Direct Customer'));

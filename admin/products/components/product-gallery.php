@@ -24,10 +24,10 @@ $mainPhotoUrl = $prod['primary_image'] ?? ($prod['image'] ?? '');
     </div>
 
     <div class="dt-form-sec-body">
-        
+
         <!-- Top Row: Main Photo Uploader + Product Video Studio -->
         <div class="dt-media-top-grid">
-            
+
             <!-- ════════════ 1. MAIN / PRIMARY PHOTO (COVER IMAGE) ════════════ -->
             <div class="dt-media-card dt-main-photo-box">
                 <div class="dt-media-card-header">
@@ -46,7 +46,7 @@ $mainPhotoUrl = $prod['primary_image'] ?? ($prod['image'] ?? '');
                     <div class="dt-main-photo-preview-wrap" id="mainPhotoPreviewWrap" style="<?php echo $hasMainPhoto ? '' : 'display:none;'; ?>">
                         <div class="dt-main-photo-img-holder">
                             <img id="mainPhotoImg" src="<?php echo htmlspecialchars($mainPhotoUrl); ?>" alt="Main Product Photo">
-                            
+
                             <!-- Overlay on Hover -->
                             <div class="dt-main-photo-overlay">
                                 <button type="button" class="dt-media-pill-btn gold" onclick="document.getElementById('mainPhotoFileInput').click();">
@@ -119,10 +119,10 @@ $mainPhotoUrl = $prod['primary_image'] ?? ($prod['image'] ?? '');
                 </div>
 
                 <div class="dt-media-card-body">
-                    
+
                     <!-- TAB 1: Direct MP4 Multi-Video Upload View -->
                     <div id="videoUploadTabPane" class="dt-vtab-pane active">
-                        
+
                         <!-- Dynamic List of Uploaded Videos (Starts Clean & Empty) -->
                         <div class="dt-video-items-list" id="dtVideoItemsContainer"></div>
 
@@ -174,7 +174,7 @@ $mainPhotoUrl = $prod['primary_image'] ?? ($prod['image'] ?? '');
 
             <!-- Dynamic Gallery Thumbnails Grid (Starts Clean & Empty) -->
             <div class="dt-gallery-preview-grid" id="dtGalleryPreviewGrid" style="margin-top:10px;">
-                
+
                 <!-- Quick "Add Photo" Drop Slot -->
                 <div class="dt-gallery-add-slot" id="dtGalleryAddSlot" onclick="document.getElementById('dtGalleryFileInput').click();" title="Click to upload more photos">
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#8A681F" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>

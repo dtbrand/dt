@@ -71,7 +71,7 @@ class PaymentAdminTestSuite
     private function testSecretMasking(): void
     {
         echo "── 1. Provider Secret Masking (Zero Plain Secret Exposure) ──\n";
-        
+
         $masked1 = PaymentManager::maskSecret('rzp_live_secretkey123456');
         $this->assert("Long secret masked properly with trailing 4 chars", $masked1 === '••••••••••••3456');
 
@@ -217,7 +217,7 @@ class PaymentAdminTestSuite
         foreach ($paymentFiles as $filePath) {
             $baseName = basename($filePath);
             $this->assert("File exists: {$baseName}", file_exists($filePath));
-            
+
             $content = file_get_contents($filePath);
             $hasDualRelative = (
                 strpos($content, '$__dtg = $_SERVER[\'DOCUMENT_ROOT\']') !== false &&

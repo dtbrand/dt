@@ -5,27 +5,30 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 :root {
-    --dt-gold: #8A681F;
-    --dt-gold-radiant: #D4AF37;
-    --dt-gold-light: #F5D77F;
-    --dt-gold-pale: #FAF5E8;
-    --dt-cream-bg: #FDFBF7;
-    --dt-dark-obsidian: #14110E;
-    --dt-dark-velvet: #1C1814;
-    --dt-text-main: #1F2937;
+    --dt-gold: #8a681f;
+    --dt-gold-radiant: #d4af37;
+    --dt-gold-light: #f5d77f;
+    --dt-gold-pale: #faf5e8;
+    --dt-cream-bg: #fdfbf7;
+    --dt-dark-obsidian: #14110e;
+    --dt-dark-velvet: #1c1814;
+    --dt-text-main: #1f2937;
     --dt-text-dark: #111827;
-    --dt-text-muted: #64748B;
-    --dt-emerald: #15803D;
-    --dt-emerald-glow: #16A34A;
+    --dt-text-muted: #64748b;
+    --dt-emerald: #15803d;
+    --dt-emerald-glow: #16a34a;
     --dt-border-subtle: rgba(212, 175, 55, 0.22);
     --dt-card-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
 }
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
     box-sizing: border-box !important;
 }
 
-html, body {
+html,
+body {
     overflow-x: hidden !important;
     max-width: 100vw !important;
     width: 100% !important;
@@ -35,9 +38,16 @@ html, body {
 }
 
 body {
-    background-color: var(--dt-cream-bg, #FDFBF7);
-    color: var(--dt-text-main, #1F2937);
-    font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--dt-cream-bg, #fdfbf7);
+    color: var(--dt-text-main, #1f2937);
+    font-family:
+        'Inter',
+        'Plus Jakarta Sans',
+        -apple-system,
+        BlinkMacSystemFont,
+        'Segoe UI',
+        Roboto,
+        sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -52,7 +62,7 @@ body {
 }
 
 @property --dt-border-angle {
-    syntax: "<angle>";
+    syntax: '<angle>';
     inherits: false;
     initial-value: 0deg;
 }
@@ -71,13 +81,25 @@ body {
 
 @keyframes dtAdminAmbientGlow {
     0% {
-        background-position: 0% 0%, 100% 100%, 50% 0%, 0% 0%;
+        background-position:
+            0% 0%,
+            100% 100%,
+            50% 0%,
+            0% 0%;
     }
     50% {
-        background-position: 100% 50%, 0% 50%, 0% 100%, 0% 0%;
+        background-position:
+            100% 50%,
+            0% 50%,
+            0% 100%,
+            0% 0%;
     }
     100% {
-        background-position: 0% 0%, 100% 100%, 50% 0%, 0% 0%;
+        background-position:
+            0% 0%,
+            100% 100%,
+            50% 0%,
+            0% 0%;
     }
 }
 
@@ -91,12 +113,16 @@ body {
         radial-gradient(ellipse at 85% 60%, rgba(245, 208, 92, 0.3) 0%, transparent 60%),
         radial-gradient(ellipse at 50% 10%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
         linear-gradient(135deg, rgba(28, 22, 14, 0.98) 0%, rgba(42, 32, 18, 0.96) 50%, rgba(20, 16, 10, 0.98) 100%);
-    background-size: 200% 200%, 200% 200%, 200% 200%, 100% 100%;
+    background-size:
+        200% 200%,
+        200% 200%,
+        200% 200%,
+        100% 100%;
     animation: dtAdminAmbientGlow 10s ease-in-out infinite alternate;
-    border-bottom: 2px solid #8A681F;
+    border-bottom: 2px solid #8a681f;
     padding: 38px 16px 42px;
     text-align: center;
-    color: #FAF5E8;
+    color: #faf5e8;
     overflow: hidden;
     width: 100%;
     max-width: 100%;
@@ -120,7 +146,7 @@ body {
     gap: 6px;
     font-size: 0.72rem;
     font-weight: 600;
-    color: #CBD5E1;
+    color: #cbd5e1;
     margin-bottom: 12px;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(212, 175, 55, 0.3);
@@ -132,13 +158,13 @@ body {
 }
 
 .dt-policy-breadcrumb a {
-    color: #F5D77F;
+    color: #f5d77f;
     text-decoration: none;
     transition: color 0.2s ease;
 }
 
 .dt-policy-breadcrumb a:hover {
-    color: #FFFFFF;
+    color: #ffffff;
     text-decoration: underline;
 }
 
@@ -152,8 +178,8 @@ body {
     align-items: center;
     gap: 6px;
     background: linear-gradient(135deg, rgba(212, 175, 55, 0.25) 0%, rgba(138, 104, 31, 0.4) 100%);
-    border: 1px solid #D4AF37;
-    color: #F5D77F;
+    border: 1px solid #d4af37;
+    color: #f5d77f;
     font-size: 0.68rem;
     font-weight: 800;
     letter-spacing: 0.06em;
@@ -170,7 +196,7 @@ body {
     font-family: 'Cinzel', serif;
     font-size: 2rem;
     font-weight: 800;
-    color: #FFFFFF;
+    color: #ffffff;
     letter-spacing: 0.02em;
     margin: 0 0 8px;
     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
@@ -179,14 +205,14 @@ body {
 }
 
 .dt-policy-title span.gold {
-    background: linear-gradient(135deg, #F5D77F 0%, #D4AF37 50%, #B8860B 100%);
+    background: linear-gradient(135deg, #f5d77f 0%, #d4af37 50%, #b8860b 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 
 .dt-policy-subtitle {
     font-size: 0.86rem;
-    color: #CBD5E1;
+    color: #cbd5e1;
     max-width: 680px;
     margin: 0 auto 14px;
     line-height: 1.5;
@@ -199,8 +225,8 @@ body {
     flex-wrap: wrap;
     justify-content: center;
     gap: 12px;
-    font-size: 0.70rem;
-    color: #94A3B8;
+    font-size: 0.7rem;
+    color: #94a3b8;
     max-width: 100%;
     box-sizing: border-box;
 }
@@ -209,12 +235,12 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    color: #FAF5E8;
+    color: #faf5e8;
     white-space: nowrap;
 }
 
 .dt-policy-meta-item svg {
-    stroke: #D4AF37;
+    stroke: #d4af37;
     flex-shrink: 0;
 }
 
@@ -242,7 +268,7 @@ body {
 .dt-policy-sidebar {
     position: sticky;
     top: 90px;
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid rgba(212, 175, 55, 0.25);
     border-radius: 12px;
     padding: 16px 14px;
@@ -267,7 +293,7 @@ body {
 }
 
 .dt-sidebar-heading svg {
-    stroke: #8A681F;
+    stroke: #8a681f;
     flex-shrink: 0;
 }
 
@@ -295,8 +321,8 @@ body {
 
 .dt-sidebar-nav li a:hover,
 .dt-sidebar-nav li a.active {
-    background: var(--dt-gold-pale, #FAF5E8);
-    color: #8A681F;
+    background: var(--dt-gold-pale, #faf5e8);
+    color: #8a681f;
     font-weight: 700;
     transform: translateX(2px);
 }
@@ -304,12 +330,14 @@ body {
 .dt-sidebar-nav li a svg {
     stroke: rgba(212, 175, 55, 0.5);
     flex-shrink: 0;
-    transition: transform 0.2s ease, stroke 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        stroke 0.2s ease;
 }
 
 .dt-sidebar-nav li a:hover svg,
 .dt-sidebar-nav li a.active svg {
-    stroke: #8A681F;
+    stroke: #8a681f;
     transform: translateX(2px);
 }
 
@@ -317,24 +345,24 @@ body {
 .dt-sidebar-concierge {
     margin-top: 14px;
     padding: 12px;
-    background: linear-gradient(135deg, #1C1814 0%, #14110E 100%);
-    border: 1px solid #8A681F;
+    background: linear-gradient(135deg, #1c1814 0%, #14110e 100%);
+    border: 1px solid #8a681f;
     border-radius: 10px;
-    color: #FAF5E8;
+    color: #faf5e8;
     text-align: center;
     box-sizing: border-box;
 }
 
 .dt-sidebar-concierge h4 {
-    font-size: 0.80rem;
+    font-size: 0.8rem;
     font-weight: 800;
-    color: #D4AF37;
+    color: #d4af37;
     margin: 0 0 3px;
 }
 
 .dt-sidebar-concierge p {
     font-size: 0.68rem;
-    color: #94A3B8;
+    color: #94a3b8;
     margin: 0 0 8px;
     line-height: 1.35;
 }
@@ -352,12 +380,14 @@ body {
 }
 
 .dt-policy-card {
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid rgba(212, 175, 55, 0.22);
     border-radius: 12px;
     padding: 22px 20px;
     box-shadow: var(--dt-card-shadow);
-    transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    transition:
+        box-shadow 0.25s ease,
+        border-color 0.25s ease;
     position: relative;
     scroll-margin-top: 90px;
     width: 100%;
@@ -367,7 +397,7 @@ body {
 }
 
 .dt-policy-card:hover {
-    border-color: #D4AF37;
+    border-color: #d4af37;
     box-shadow: 0 6px 22px rgba(138, 104, 31, 0.08);
 }
 
@@ -384,11 +414,11 @@ body {
     width: 30px;
     height: 30px;
     border-radius: 7px;
-    background: linear-gradient(135deg, #FAF5E8 0%, #F5ECCE 100%);
-    border: 1.2px solid #D4AF37;
+    background: linear-gradient(135deg, #faf5e8 0%, #f5ecce 100%);
+    border: 1.2px solid #d4af37;
     color: #705114;
     font-family: 'Cinzel', serif;
-    font-size: 0.80rem;
+    font-size: 0.8rem;
     font-weight: 800;
     display: flex;
     align-items: center;
@@ -417,7 +447,8 @@ body {
     margin-bottom: 0;
 }
 
-.dt-policy-card ul, .dt-policy-card ol {
+.dt-policy-card ul,
+.dt-policy-card ol {
     margin: 8px 0 12px 16px;
     padding: 0;
     color: #334155;
@@ -431,8 +462,8 @@ body {
 
 /* Callout Highlight Box */
 .dt-policy-callout {
-    background: var(--dt-gold-pale, #FAF5E8);
-    border-left: 3.5px solid #D4AF37;
+    background: var(--dt-gold-pale, #faf5e8);
+    border-left: 3.5px solid #d4af37;
     border-radius: 0 8px 8px 0;
     padding: 12px 14px;
     margin: 12px 0;
@@ -447,8 +478,8 @@ body {
     width: 20px;
     height: 20px;
     border-radius: 50%;
-    background: #8A681F;
-    color: #FFFFFF;
+    background: #8a681f;
+    color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -457,19 +488,19 @@ body {
 }
 
 .dt-callout-icon svg {
-    stroke: #FFFFFF;
+    stroke: #ffffff;
 }
 
 .dt-callout-text {
-    font-size: 0.80rem;
-    color: #5A4210;
+    font-size: 0.8rem;
+    color: #5a4210;
     line-height: 1.45;
     font-weight: 500;
     flex: 1;
 }
 
 .dt-callout-text strong {
-    color: #2A1D06;
+    color: #2a1d06;
     font-weight: 800;
 }
 
@@ -488,12 +519,14 @@ body {
    💬 4. BUTTONS & ACTIONS
    ═══════════════════════════════════════════════════════════════════════════ */
 .dt-btn-gold {
-    background: linear-gradient(135deg, #B8860B 0%, #D4AF37 50%, #E6CA65 100%);
-    border: 1px solid #8A681F;
+    background: linear-gradient(135deg, #b8860b 0%, #d4af37 50%, #e6ca65 100%);
+    border: 1px solid #8a681f;
     color: #111827;
     font-weight: 800;
     letter-spacing: -0.011em;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 2px 8px rgba(184,134,11,0.35);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        0 2px 8px rgba(184, 134, 11, 0.35);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -503,24 +536,28 @@ body {
     text-decoration: none;
     cursor: pointer;
     font-family: inherit;
-    font-size: 0.80rem;
+    font-size: 0.8rem;
     transition: all 0.25s ease;
     box-sizing: border-box;
 }
 
 .dt-btn-gold:hover {
-    background: linear-gradient(135deg, #C59312 0%, #DFC04E 50%, #F0D77B 100%);
+    background: linear-gradient(135deg, #c59312 0%, #dfc04e 50%, #f0d77b 100%);
     transform: translateY(-1px);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 4px 14px rgba(184,134,11,0.48);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        0 4px 14px rgba(184, 134, 11, 0.48);
 }
 
 .dt-btn-emerald {
-    background: linear-gradient(135deg, #15803D 0%, #16A34A 50%, #22C55E 100%);
-    border: 1.2px solid #D4AF37;
-    color: #FFFFFF;
+    background: linear-gradient(135deg, #15803d 0%, #16a34a 50%, #22c55e 100%);
+    border: 1.2px solid #d4af37;
+    color: #ffffff;
     font-weight: 800;
     letter-spacing: 0.02em;
-    box-shadow: 0 4px 14px rgba(22, 163, 74, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    box-shadow:
+        0 4px 14px rgba(22, 163, 74, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -530,21 +567,21 @@ body {
     text-decoration: none;
     cursor: pointer;
     font-family: inherit;
-    font-size: 0.80rem;
+    font-size: 0.8rem;
     transition: all 0.25s ease;
     box-sizing: border-box;
 }
 
 .dt-btn-emerald:hover {
-    background: linear-gradient(135deg, #16A34A 0%, #22C55E 100%);
+    background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
     transform: translateY(-1px);
     box-shadow: 0 6px 18px rgba(22, 163, 74, 0.55);
-    color: #FFFFFF;
+    color: #ffffff;
 }
 
 .dt-btn-pale {
-    background: #FAF5E8;
-    border: 1px solid #D4AF37;
+    background: #faf5e8;
+    border: 1px solid #d4af37;
     color: #705114;
     font-weight: 700;
     display: inline-flex;
@@ -561,9 +598,9 @@ body {
 }
 
 .dt-btn-pale:hover {
-    background: #F5ECCE;
-    color: #5A4210;
-    border-color: #8A681F;
+    background: #f5ecce;
+    color: #5a4210;
+    border-color: #8a681f;
     transform: translateY(-1px);
 }
 
@@ -580,7 +617,7 @@ body {
 }
 
 .dt-contact-hub-card {
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid rgba(212, 175, 55, 0.25);
     border-radius: 12px;
     padding: 20px 16px;
@@ -594,7 +631,7 @@ body {
 }
 
 .dt-contact-hub-card:hover {
-    border-color: #D4AF37;
+    border-color: #d4af37;
     transform: translateY(-2px);
     box-shadow: 0 8px 24px rgba(138, 104, 31, 0.12);
 }
@@ -603,8 +640,8 @@ body {
     width: 38px;
     height: 38px;
     border-radius: 8px;
-    background: linear-gradient(135deg, #FAF5E8 0%, #F5ECCE 100%);
-    border: 1.5px solid #D4AF37;
+    background: linear-gradient(135deg, #faf5e8 0%, #f5ecce 100%);
+    border: 1.5px solid #d4af37;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -614,7 +651,7 @@ body {
 }
 
 .dt-hub-icon-wrap svg {
-    stroke: #8A681F;
+    stroke: #8a681f;
 }
 
 .dt-hub-title {
@@ -626,7 +663,7 @@ body {
 
 .dt-hub-desc {
     font-size: 0.78rem;
-    color: #64748B;
+    color: #64748b;
     line-height: 1.4;
     margin: 0 0 12px;
     flex: 1;
@@ -635,7 +672,7 @@ body {
 .dt-hub-value {
     font-size: 0.82rem;
     font-weight: 800;
-    color: #8A681F;
+    color: #8a681f;
     text-decoration: none;
     display: inline-flex;
     align-items: center;
@@ -645,13 +682,13 @@ body {
 }
 
 .dt-hub-value:hover {
-    color: #B8860B;
+    color: #b8860b;
     text-decoration: underline;
 }
 
 /* Contact Form Card & Field Icons */
 .dt-contact-form-card {
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid rgba(212, 175, 55, 0.28);
     border-radius: 12px;
     padding: 22px 18px;
@@ -693,7 +730,7 @@ body {
 }
 
 .dt-req-star {
-    color: #B8860B;
+    color: #b8860b;
     font-weight: 800;
 }
 
@@ -709,7 +746,7 @@ body {
     left: 12px;
     pointer-events: none;
     z-index: 2;
-    stroke: #8A681F;
+    stroke: #8a681f;
     opacity: 0.85;
 }
 
@@ -721,7 +758,7 @@ body {
     padding: 8px 12px;
     font-size: 0.82rem;
     color: #111827;
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid rgba(212, 175, 55, 0.3);
     border-radius: 8px;
     box-sizing: border-box;
@@ -743,7 +780,7 @@ body {
 
 .dt-form-input::placeholder,
 .dt-form-textarea::placeholder {
-    color: #94A3B8;
+    color: #94a3b8;
     font-size: 0.78rem;
 }
 
@@ -762,9 +799,9 @@ body {
     font-size: 0.84rem;
     font-weight: 800;
     border-radius: 10px;
-    border: 1.5px solid #D4AF37;
-    background: linear-gradient(135deg, #15803D 0%, #16A34A 50%, #22C55E 100%);
-    color: #FFFFFF;
+    border: 1.5px solid #d4af37;
+    background: linear-gradient(135deg, #15803d 0%, #16a34a 50%, #22c55e 100%);
+    color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -775,7 +812,7 @@ body {
 }
 
 .dt-form-submit-btn:hover {
-    background: linear-gradient(135deg, #16A34A 0%, #22C55E 100%);
+    background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
     transform: translateY(-1px);
     box-shadow: 0 6px 20px rgba(22, 163, 74, 0.5);
 }
@@ -786,7 +823,7 @@ body {
     justify-content: center;
     gap: 6px;
     font-size: 0.68rem;
-    color: #64748B;
+    color: #64748b;
     background: rgba(212, 175, 55, 0.08);
     border: 1px solid rgba(212, 175, 55, 0.2);
     border-radius: 20px;
@@ -800,8 +837,8 @@ body {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #16A34A;
-    box-shadow: 0 0 6px #16A34A;
+    background: #16a34a;
+    box-shadow: 0 0 6px #16a34a;
     flex-shrink: 0;
 }
 
@@ -813,8 +850,19 @@ body {
 .dt-form-select:focus {
     outline: none !important;
     border: 2px solid transparent !important;
-    background: linear-gradient(#FFFFFF, #FFFFFF) padding-box,
-                conic-gradient(from var(--dt-border-angle), #D4AF37 0deg, #FFFFFF 60deg, #E2E8F0 120deg, #D4AF37 180deg, #FFFFFF 240deg, #B8860B 300deg, #D4AF37 360deg) border-box !important;
+    background:
+        linear-gradient(#ffffff, #ffffff) padding-box,
+        conic-gradient(
+                from var(--dt-border-angle),
+                #d4af37 0deg,
+                #ffffff 60deg,
+                #e2e8f0 120deg,
+                #d4af37 180deg,
+                #ffffff 240deg,
+                #b8860b 300deg,
+                #d4af37 360deg
+            )
+            border-box !important;
     animation: dtGoldPlatinumRun 2s linear infinite !important;
     box-shadow: 0 0 12px rgba(212, 175, 55, 0.4) !important;
     color: #111827 !important;
@@ -865,9 +913,9 @@ body {
     }
     .dt-sidebar-nav li a {
         padding: 5px 8px;
-        font-size: 0.70rem;
-        background: #F8FAFC;
-        border: 1px solid #E2E8F0;
+        font-size: 0.7rem;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
         white-space: nowrap;
     }
     .dt-sidebar-concierge {
@@ -895,12 +943,13 @@ body {
         font-size: 0.94rem;
     }
     .dt-policy-card p {
-        font-size: 0.80rem;
+        font-size: 0.8rem;
         line-height: 1.5;
     }
-    .dt-policy-card ul, .dt-policy-card ol {
+    .dt-policy-card ul,
+    .dt-policy-card ol {
         margin-left: 14px;
-        font-size: 0.80rem;
+        font-size: 0.8rem;
     }
     .dt-policy-callout {
         padding: 10px 12px;

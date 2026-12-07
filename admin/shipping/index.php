@@ -15,7 +15,6 @@ if (is_file($__dtg)) {
 require_once __DIR__ . '/../../src/OrderManager.php';
 require_once __DIR__ . '/../../src/Database.php';
 
-use DTBrand\OrderManager;
 use DTBrand\Database;
 
 $page_title = "Shipping Logistics & Courier Hub";
@@ -137,7 +136,7 @@ $rupeeSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke=
                         <span class="adm-kpi-delta up">Live Database Orders</span>
                     </div>
                 </div>
-                
+
                 <div class="adm-kpi-card">
                     <div class="adm-kpi-top">
                         <span class="adm-kpi-label">Avg Delivery SLA</span>
@@ -150,7 +149,7 @@ $rupeeSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke=
                         <span class="adm-kpi-delta up">Express Air &amp; Surface</span>
                     </div>
                 </div>
-                
+
                 <div class="adm-kpi-card">
                     <div class="adm-kpi-top">
                         <span class="adm-kpi-label">Live In Transit</span>
@@ -163,7 +162,7 @@ $rupeeSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke=
                         <span class="adm-kpi-delta up">Active Shipment Stream</span>
                     </div>
                 </div>
-                
+
                 <div class="adm-kpi-card">
                     <div class="adm-kpi-top">
                         <span class="adm-kpi-label">Delivered Orders</span>
@@ -230,7 +229,7 @@ $rupeeSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke=
                                 $badgeClass = $fStatus === 'delivered' ? 'success' : ($fStatus === 'cancelled' || $fStatus === 'returned' || $fStatus === 'failed' ? 'danger' : 'info');
                                 $orderTotal = (float)($sh['total_amount'] ?? 0);
                                 $orderId = (int)($sh['id'] ?? 0);
-                                
+
                                 $externalTrackUrl = 'https://track.delhivery.com/?wbn=' . urlencode($tracking);
                                 if (stripos($courier, 'bluedart') !== false) {
                                     $externalTrackUrl = 'https://www.bluedart.com/tracking';

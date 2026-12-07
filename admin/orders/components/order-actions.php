@@ -25,7 +25,7 @@
 
         <!-- Modal Scrollable Body -->
         <div style="padding:18px 20px; overflow-y:auto; display:flex; flex-direction:column; gap:14px; font-size:12px; color:#181512;">
-            
+
             <!-- Current Status & Quick Presets -->
             <div style="background:#FAF8F4; border:1px solid #E2DFD7; border-radius:8px; padding:12px 14px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -35,7 +35,7 @@
                         <span id="modalCurrentStatusBadgeText">SHIPPED</span>
                     </span>
                 </div>
-                
+
                 <!-- Recommended 1-Click Fast Presets (100% Real Vector SVGs) -->
                 <div style="font-size:11px; color:#64748B; margin-bottom:6px; font-weight:700;">Recommended Fast Transitions:</div>
                 <div style="display:flex; flex-wrap:wrap; gap:6px;">
@@ -260,7 +260,7 @@
 <div id="orderInvoiceModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.65); z-index:999999; backdrop-filter:blur(4px); align-items:center; justify-content:center;" onclick="if(event.target===this)window.DT_ORDER_VIEW.closeInvoiceModal()">
     <div style="background:#FFFFFF; border:1.5px solid #D4AF37; border-radius:12px; width:95%; max-width:700px; max-height:90vh; box-shadow:0 12px 40px rgba(0,0,0,0.3); display:flex; flex-direction:column; overflow:hidden; font-family:'Plus Jakarta Sans', sans-serif; position:relative;">
         <span id="invoiceModalOrderId" style="display:none;">—</span>
-        
+
         <!-- Top Action Controls (Fixed Luxury Full Page Box) -->
         <div style="position:absolute; top:16px; right:18px; z-index:20;">
             <a id="invoiceModalFullPageLink" href="#" target="_blank" style="display:inline-flex; align-items:center; gap:5px; height:28px; padding:0 10px; font-size:11px; font-weight:700; color:#8A681F; background:#FAF5E8; border:1px solid #D4AF37; border-radius:6px; text-decoration:none; box-shadow:0 1px 4px rgba(212,175,55,0.18); transition:all 0.15s ease;" title="Open Tax Invoice in Full Tab">
@@ -292,7 +292,7 @@
 <div id="orderPackingSlipModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.65); z-index:999999; backdrop-filter:blur(4px); align-items:center; justify-content:center;" onclick="if(event.target===this)window.DT_ORDER_VIEW.closePackingSlipModal()">
     <div style="background:#FFFFFF; border:1.5px solid #D4AF37; border-radius:12px; width:95%; max-width:700px; max-height:90vh; box-shadow:0 12px 40px rgba(0,0,0,0.3); display:flex; flex-direction:column; overflow:hidden; font-family:'Plus Jakarta Sans', sans-serif; position:relative;">
         <span id="packingModalOrderId" style="display:none;">—</span>
-        
+
         <!-- Top Action Controls (Fixed Luxury Full Page Box) -->
         <div style="position:absolute; top:16px; right:18px; z-index:20;">
             <a id="packingModalFullPageLink" href="#" target="_blank" style="display:inline-flex; align-items:center; gap:5px; height:28px; padding:0 10px; font-size:11px; font-weight:700; color:#8A681F; background:#FAF5E8; border:1px solid #D4AF37; border-radius:6px; text-decoration:none; box-shadow:0 1px 4px rgba(212,175,55,0.18); transition:all 0.15s ease;" title="Open Packing Manifest in Full Tab">
@@ -324,7 +324,7 @@
 <div id="orderShippingLabelModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.65); z-index:999999; backdrop-filter:blur(4px); align-items:center; justify-content:center;" onclick="if(event.target===this)window.DT_ORDER_VIEW.closeShippingLabelModal()">
     <div style="background:#FFFFFF; border:1.5px solid #D4AF37; border-radius:12px; width:95%; max-width:540px; max-height:92vh; box-shadow:0 14px 44px rgba(0,0,0,0.35); display:flex; flex-direction:column; overflow:hidden; font-family:'Plus Jakarta Sans', sans-serif; position:relative;">
         <span id="shippingLabelModalOrderId" style="display:none;">—</span>
-        
+
         <!-- Top Action Controls -->
         <div style="position:absolute; top:14px; right:16px; z-index:20;">
             <a id="shippingLabelModalFullPageLink" href="#" target="_blank" style="display:inline-flex; align-items:center; gap:5px; height:28px; padding:0 10px; font-size:11px; font-weight:700; color:#8A681F; background:#FAF5E8; border:1px solid #D4AF37; border-radius:6px; text-decoration:none; box-shadow:0 1px 4px rgba(212,175,55,0.18); transition:all 0.15s ease;" title="Open Label in Full Tab">

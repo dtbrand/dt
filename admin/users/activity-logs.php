@@ -126,9 +126,9 @@ function dt_log_action_label(string $action, string $entityType, string $entityI
                                         </div>
                                     </td>
                                     <td>
-                                        <?php 
-                                            $ip = (string)($e['ip_address'] ?? ''); 
-                                            echo $ip !== '' ? '<code>' . htmlspecialchars($ip) . '</code>' : '<span style="color:#94A3B8;">—</span>'; 
+                                        <?php
+                                            $ip = (string)($e['ip_address'] ?? '');
+                                            echo $ip !== '' ? '<code>' . htmlspecialchars($ip) . '</code>' : '<span style="color:#94A3B8;">—</span>';
                                         ?>
                                     </td>
                                     <td>

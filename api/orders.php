@@ -133,7 +133,7 @@ try {
                 echo json_encode(['success' => false, 'error' => 'unauthorized', 'message' => 'Customer authentication required. Please sign in to view your orders.']);
                 exit;
             }
-            
+
             $orders = OrderManager::getByCustomerOrPhone($targetId, $targetPhone);
             echo json_encode([
                 'success' => true,
@@ -284,9 +284,9 @@ try {
             $ok = OrderManager::updateStatus($orderId, $status, $tracking, $courier);
             $updatedOrder = $ok ? OrderManager::getOrderDetails($orderId) : null;
             echo json_encode([
-                'success' => $ok, 
-                'order_id' => $orderId, 
-                'status' => $status, 
+                'success' => $ok,
+                'order_id' => $orderId,
+                'status' => $status,
                 'order' => $updatedOrder,
                 'message' => $ok ? 'Order status updated in live database.' : 'Failed to update order status.'
             ]);

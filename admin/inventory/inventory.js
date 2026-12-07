@@ -1,4 +1,4 @@
 // inventory.js - DT Brand's Admin Inventory Module JavaScript
-(function() {
+(function () {
     'use strict';
 })();

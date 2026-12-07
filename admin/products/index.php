@@ -280,7 +280,7 @@ $active_subnav = "";
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <h1 class="wp-heading-inline" style="font-size:18px; font-weight:800; color:#181512; margin:0;">Products &amp; Wholesale Hub</h1>
                     <span class="adm-badge gold" style="font-weight:700; font-size:10.5px; padding:2px 7px;"><?php echo $totalProductsCount; ?> Total</span>
-                    
+
                     <!-- Add Product Primary Gold Button -->
                     <a href="/admin/products/add.php" class="dt-btn-action-sm gold" style="height:28px; padding:0 12px; font-size:11px;">
                         <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.8"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
@@ -575,7 +575,7 @@ $active_subnav = "";
                                 <code style="font-size:10.5px; background:#f1f5f9; padding:2px 5px; border-radius:3px;"><?= htmlspecialchars($sku) ?></code>
                             </div>
                             <h4 style="margin:4px 0 8px 0; font-size:13px; font-weight:700; color:#181512; line-height:1.3;"><?= htmlspecialchars($p['title']) ?></h4>
-                            
+
                             <div style="background:#FAF5E8; border:1px solid rgba(212,175,55,0.4); border-radius:6px; padding:6px 8px; margin-bottom:8px;">
                                 <div style="display:flex; justify-content:space-between; align-items:baseline;">
                                     <div>
@@ -788,7 +788,7 @@ function applyWpFilters() {
     const cat = (document.getElementById('wpCategoryFilter')?.value || '').toLowerCase();
     const stock = (document.getElementById('wpStockFilter')?.value || '').toLowerCase();
     const brand = (document.getElementById('wpBrandFilter')?.value || '').toLowerCase();
-    
+
     const rows = document.querySelectorAll('#wpProductsTableBody tr');
     let matchCount = 0;
 
@@ -1102,7 +1102,7 @@ function processBulkAction(action) {
                 if (row) row.remove();
             });
         });
-    } 
+    }
     else if (action === 'edit') {
         openBulkEditModal(selected.length);
     }

@@ -9,7 +9,7 @@
 <!-- ══ Slide-Out Quick View Order Drawer ══ -->
 <div id="orderQuickViewDrawer" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); z-index:999999; backdrop-filter:blur(4px); justify-content:flex-end; align-items:stretch;" onclick="if(event.target===this)window.DT_ORDER_VIEW.closeDrawer()">
     <div style="width:100%; max-width:520px; height:100vh; background:#FFFFFF; box-shadow:-8px 0 32px rgba(0,0,0,0.25); display:flex; flex-direction:column; animation:dtSlideInRight 0.22s cubic-bezier(0.4, 0, 0.2, 1); box-sizing:border-box; font-family:'Plus Jakarta Sans', sans-serif;">
-        
+
         <!-- Drawer Header -->
         <div style="padding:14px 18px; border-bottom:1px solid #E2DFD7; background:#FAF8F4; display:flex; align-items:center; justify-content:space-between; flex-shrink:0;">
             <div style="display:flex; align-items:center; gap:10px;">
@@ -37,7 +37,7 @@
 
         <!-- Drawer Body (Scrollable) -->
         <div style="flex:1; overflow-y:auto; padding:16px 18px; display:flex; flex-direction:column; gap:12px;">
-            
+
             <!-- Quick Action 1-Tap Row -->
             <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:8px;">
                 <a id="drawerInvoiceLink" href="#" target="_blank" class="dt-btn dt-btn-emerald" style="height:30px; font-size:11px; padding:0 8px;">

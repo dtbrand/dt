@@ -9,7 +9,6 @@ require_once __DIR__ . '/../../src/ProductCatalog.php';
 require_once __DIR__ . '/../../src/Database.php';
 
 use DTBrand\ProductCatalog;
-use DTBrand\Database;
 
 $page_title = "Stock Outward & Dispatch Log";
 $active_nav = "inventory";
@@ -95,7 +94,7 @@ $products = ProductCatalog::getAll(true);
                             <input type="text" class="adm-form-input" value="Surat Dispatch Lead" style="width:100%; height:38px; border:1.5px solid #EAE5D9; border-radius:8px; font-weight:600; padding:0 12px; box-sizing:border-box;">
                         </div>
                     </div>
-                    
+
                     <div style="margin-top:20px; display:flex; justify-content:flex-end; gap:10px;">
                         <a href="/admin/inventory/" class="dt-btn dt-btn-pale" style="text-decoration:none;">Cancel</a>
                         <button type="submit" class="dt-btn dt-btn-danger" style="display:inline-flex; align-items:center; gap:6px;">

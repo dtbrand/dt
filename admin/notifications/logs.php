@@ -14,7 +14,6 @@ if (is_file($__dtg)) require_once $__dtg;
 require_once __DIR__ . '/../../src/Database.php';
 require_once __DIR__ . '/../../src/NotificationManager.php';
 
-use DTBrand\Database;
 use DTBrand\NotificationManager;
 
 $page_title = "Delivery Logs Ledger";

@@ -46,22 +46,24 @@
     async function devGet(action, params = {}) {
         const query = new URLSearchParams({ action, ...params }).toString();
         const res = await fetch(`/api/developer.php?${query}`, {
-            headers: { 'Accept': 'application/json' }
+            headers: { Accept: 'application/json' },
         });
         return await res.json();
     }
 
     async function devPost(action, data = {}) {
-        const csrfToken = window.DT_ADMIN_CSRF_TOKEN || 
-            document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 
-            document.querySelector('input[name="csrf_token"]')?.value || '';
+        const csrfToken =
+            window.DT_ADMIN_CSRF_TOKEN ||
+            document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+            document.querySelector('input[name="csrf_token"]')?.value ||
+            '';
         const formData = new FormData();
         formData.append('action', action);
         formData.append('csrf_token', csrfToken);
 
         for (const [k, v] of Object.entries(data)) {
             if (Array.isArray(v)) {
-                v.forEach(item => formData.append(`${k}[]`, item));
+                v.forEach((item) => formData.append(`${k}[]`, item));
             } else {
                 formData.append(k, v);
             }
@@ -72,8 +74,8 @@
             body: formData,
             headers: {
                 'X-CSRF-Token': csrfToken,
-                'Accept': 'application/json'
-            }
+                Accept: 'application/json',
+            },
         });
         return await res.json();
     }
@@ -90,7 +92,8 @@
             if (res.status === 'success' && res.ping) {
                 const p = res.ping;
                 const isFast = p.latency_ms < 120;
-                const statusClass = p.status_code >= 200 && p.status_code < 400 ? 'dev-status-success' : 'dev-status-danger';
+                const statusClass =
+                    p.status_code >= 200 && p.status_code < 400 ? 'dev-status-success' : 'dev-status-danger';
                 if (badge) {
                     badge.innerHTML = `
                         <span class="dev-status ${statusClass}">${p.status_code} OK</span>
@@ -104,7 +107,7 @@
                 if (badge) badge.innerHTML = '<span class="dev-status dev-status-danger">Error</span>';
                 devToast('Ping failed: ' + (res.message || 'Unknown'), 'error');
             }
-        } catch (err) {
+        } catch {
             if (badge) badge.innerHTML = '<span class="dev-status dev-status-danger">Offline</span>';
             devToast('Ping request network error', 'error');
         }
@@ -120,7 +123,7 @@
             } else {
                 devToast('Could not generate cURL snippet', 'error');
             }
-        } catch (err) {
+        } catch {
             devToast('Failed to copy to clipboard', 'error');
         }
     }
@@ -154,7 +157,7 @@
         try {
             const parsed = typeof jsonPayload === 'string' ? JSON.parse(jsonPayload) : jsonPayload;
             formatted = JSON.stringify(parsed, null, 2);
-        } catch (e) {
+        } catch {
             formatted = String(jsonPayload);
         }
 
@@ -188,7 +191,7 @@
                     btnElem.textContent = 'Retry';
                 }
             }
-        } catch (e) {
+        } catch {
             devToast('Network error retrying webhook', 'error');
             if (btnElem) {
                 btnElem.disabled = false;
@@ -223,7 +226,7 @@
                     btnElem.textContent = 'Run Now';
                 }
             }
-        } catch (e) {
+        } catch {
             devToast('Network error running job', 'error');
             if (btnElem) {
                 btnElem.disabled = false;
@@ -251,7 +254,7 @@
                     btnElem.textContent = 'Run Pending Jobs';
                 }
             }
-        } catch (e) {
+        } catch {
             devToast('Network error processing queue', 'error');
             if (btnElem) {
                 btnElem.disabled = false;
@@ -269,7 +272,7 @@
         input.addEventListener('input', function () {
             const term = this.value.toLowerCase().trim();
             const rows = table.querySelectorAll('tbody tr');
-            rows.forEach(r => {
+            rows.forEach((r) => {
                 const text = r.textContent.toLowerCase();
                 r.style.display = text.includes(term) ? '' : 'none';
             });
@@ -287,6 +290,6 @@
         retryWebhook,
         runQueueJob,
         runAllPendingJobs,
-        setupFilter
+        setupFilter,
     };
 })();

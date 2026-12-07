@@ -40,7 +40,7 @@ $pageTitle = "Contact Atelier & Concierge — DT Brand's & Jai Hanuman Tex";
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <meta name="description" content="Connect directly with DT Brand's manufacturing atelier and Jai Hanuman Tex headquarters in Surat Textile Market." />
     <title><?= htmlspecialchars($pageTitle) ?></title>
-    
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
@@ -91,10 +91,10 @@ $pageTitle = "Contact Atelier & Concierge — DT Brand's & Jai Hanuman Tex";
 
     <!-- ════════════ MAIN CONTACT CONTENT ════════════ -->
     <div class="dt-policy-main-wrap">
-        
+
         <!-- 4-Card Contact Hub -->
         <div class="dt-contact-grid">
-            
+
             <!-- Hub 1: Manufacturing Atelier -->
             <div class="dt-contact-hub-card">
                 <div class="dt-hub-icon-wrap">
@@ -241,7 +241,7 @@ function handleDtContactSubmit(e) {
     const msg = document.getElementById('contactMessage').value.trim();
 
     const waText = `*New Atelier Inquiry — DT Brand's*%0A%0A*Name:* ${encodeURIComponent(name)}%0A*Phone:* ${encodeURIComponent(phone)}%0A*Firm/Shop:* ${encodeURIComponent(business)}%0A*Category:* ${encodeURIComponent(type)}%0A*Message:* ${encodeURIComponent(msg)}`;
-    
+
     window.open(`https://wa.me/<?= htmlspecialchars($cleanPhone) ?>?text=${waText}`, '_blank');
 }
 </script>

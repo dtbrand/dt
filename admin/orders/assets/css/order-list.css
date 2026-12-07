@@ -10,7 +10,7 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 8px;
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid var(--dt-border);
     border-radius: 8px;
     padding: 8px 12px;
@@ -31,12 +31,12 @@
     width: 100%;
     height: 32px;
     padding: 0 28px 0 10px;
-    border: 1px solid #CBD5E1;
+    border: 1px solid #cbd5e1;
     border-radius: 6px;
     font-size: 11.5px;
     font-weight: 500;
-    color: #1E293B;
-    background: #FAF8F4;
+    color: #1e293b;
+    background: #faf8f4;
     outline: none;
     box-sizing: border-box;
     transition: all 0.2s ease;
@@ -44,7 +44,7 @@
 
 .dt-order-search-input:focus {
     border-color: var(--dt-gold-radiant);
-    background: #FFFFFF;
+    background: #ffffff;
     box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.18);
 }
 
@@ -53,7 +53,7 @@
     right: 8px;
     top: 50%;
     transform: translateY(-50%);
-    background: #E2E8F0;
+    background: #e2e8f0;
     border: none;
     border-radius: 50%;
     width: 16px;
@@ -84,12 +84,17 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 8px;
-    background: radial-gradient(ellipse at 20% 50%, rgba(212, 175, 55, 0.40) 0%, transparent 65%), linear-gradient(135deg, rgba(38, 28, 14, 0.98) 0%, rgba(58, 44, 18, 0.95) 50%, rgba(24, 18, 10, 0.98) 100%);
-    border: 1.5px solid #D4AF37;
+    background:
+        radial-gradient(ellipse at 20% 50%, rgba(212, 175, 55, 0.4) 0%, transparent 65%),
+        linear-gradient(135deg, rgba(38, 28, 14, 0.98) 0%, rgba(58, 44, 18, 0.95) 50%, rgba(24, 18, 10, 0.98) 100%);
+    border: 1.5px solid #d4af37;
     border-radius: 8px;
     padding: 8px 14px;
-    color: #FFFFFF;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.3), 0 0 15px rgba(212,175,55,0.25);
+    color: #ffffff;
+    box-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        0 0 15px rgba(212, 175, 55, 0.25);
     animation: dtFadeInDown 0.2s ease-out;
 }
 
@@ -98,8 +103,14 @@
 }
 
 @keyframes dtFadeInDown {
-    from { opacity: 0; transform: translateY(-6px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .dt-bulk-info {
@@ -120,7 +131,7 @@
 
 /* ════ ORDER TABLE CARD & CONTAINER ════ */
 .dt-order-table-card {
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid var(--dt-border);
     border-radius: 8px;
     overflow: hidden;
@@ -142,8 +153,8 @@
 }
 
 .dt-order-table thead th {
-    background: #FAF8F4;
-    border-bottom: 1.5px solid #E2DFD7;
+    background: #faf8f4;
+    border-bottom: 1.5px solid #e2dfd7;
     padding: 8px 10px;
     font-size: 10px;
     font-weight: 800;
@@ -155,25 +166,25 @@
 }
 
 .dt-order-table tbody tr {
-    border-bottom: 1px solid #F1EFE9;
+    border-bottom: 1px solid #f1efe9;
     border-left: 2.5px solid transparent;
     transition: all 0.12s ease;
 }
 
 .dt-order-table tbody tr:hover {
-    background: #FDFBF7;
+    background: #fdfbf7;
     border-left-color: var(--dt-gold-radiant);
 }
 
 .dt-order-table tbody tr.selected {
-    background: #FAF5E8;
+    background: #faf5e8;
     border-left-color: var(--dt-gold);
 }
 
 .dt-order-table td {
     padding: 7px 10px;
     vertical-align: middle;
-    color: #1E293B;
+    color: #1e293b;
 }
 
 /* Checkbox Style */
@@ -214,7 +225,7 @@
 
 .dt-customer-name {
     font-weight: 700;
-    color: #0F172A;
+    color: #0f172a;
     font-size: 11.5px;
     line-height: 1.2;
     white-space: nowrap;
@@ -224,7 +235,7 @@
 
 .dt-customer-phone {
     font-size: 10px;
-    color: #64748B;
+    color: #64748b;
     display: inline-flex;
     align-items: center;
     gap: 3px;
@@ -235,13 +246,13 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    background: #FAF5E8;
-    border: 1px solid #D4AF37;
+    background: #faf5e8;
+    border: 1px solid #d4af37;
     border-radius: 4px;
     padding: 2px 6px;
     font-size: 10.5px;
     font-weight: 700;
-    color: #8A681F;
+    color: #8a681f;
     white-space: nowrap;
 }
 
@@ -254,7 +265,7 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    font-feature-settings: "tnum";
+    font-feature-settings: 'tnum';
 }
 
 /* Table Row Action Menu */
@@ -269,8 +280,8 @@
     width: 26px;
     height: 26px;
     border-radius: 6px;
-    border: 1px solid #E2E8F0;
-    background: #FFFFFF;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
     color: #475569;
     display: inline-flex;
     align-items: center;
@@ -293,75 +304,75 @@
 }
 
 .dt-action-btn.view {
-    background: #EFF6FF;
-    border-color: #BFDBFE;
-    color: #1D4ED8;
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #1d4ed8;
 }
 
 .dt-action-btn.view:hover {
-    background: #DBEAFE;
-    border-color: #93C5FD;
-    color: #1E40AF;
+    background: #dbeafe;
+    border-color: #93c5fd;
+    color: #1e40af;
 }
 
 .dt-action-btn.edit {
-    background: #FAF5E8;
-    border-color: #D4AF37;
-    color: #8A681F;
+    background: #faf5e8;
+    border-color: #d4af37;
+    color: #8a681f;
 }
 
 .dt-action-btn.edit:hover {
-    background: #F5EDD6;
-    border-color: #8A681F;
-    color: #5A4210;
+    background: #f5edd6;
+    border-color: #8a681f;
+    color: #5a4210;
 }
 
 .dt-action-btn.invoice {
-    background: #DCFCE7;
-    border-color: #86EFAC;
-    color: #15803D;
+    background: #dcfce7;
+    border-color: #86efac;
+    color: #15803d;
 }
 
 .dt-action-btn.invoice:hover {
-    background: #BBF7D0;
-    border-color: #4ADE80;
+    background: #bbf7d0;
+    border-color: #4ade80;
     color: #166534;
 }
 
 .dt-action-btn.packing {
-    background: #FEF3C7;
-    border-color: #FCD34D;
-    color: #B45309;
+    background: #fef3c7;
+    border-color: #fcd34d;
+    color: #b45309;
 }
 
 .dt-action-btn.packing:hover {
-    background: #FDE68A;
-    border-color: #F59E0B;
-    color: #92400E;
+    background: #fde68a;
+    border-color: #f59e0b;
+    color: #92400e;
 }
 
 .dt-action-btn.label {
-    background: #FAF5E8;
-    border-color: #D4AF37;
-    color: #8A681F;
+    background: #faf5e8;
+    border-color: #d4af37;
+    color: #8a681f;
 }
 
 .dt-action-btn.label:hover {
-    background: #F5EDD6;
-    border-color: #8A681F;
-    color: #5A4210;
+    background: #f5edd6;
+    border-color: #8a681f;
+    color: #5a4210;
 }
 
 .dt-action-btn.danger {
-    background: #FEF2F2;
-    border-color: #FECACA;
-    color: #DC2626;
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #dc2626;
 }
 
 .dt-action-btn.danger:hover {
-    background: #FEE2E2;
-    border-color: #F87171;
-    color: #991B1B;
+    background: #fee2e2;
+    border-color: #f87171;
+    color: #991b1b;
 }
 
 /* ════ PAGINATION BAR ════ */
@@ -372,14 +383,14 @@
     flex-wrap: wrap;
     gap: 12px;
     padding: 12px 16px;
-    background: #FAF8F4;
-    border-top: 1px solid #E2DFD7;
+    background: #faf8f4;
+    border-top: 1px solid #e2dfd7;
 }
 
 .dt-pagination-info {
     font-size: 11.5px;
     font-weight: 600;
-    color: #64748B;
+    color: #64748b;
 }
 
 .dt-pagination-controls {
@@ -393,8 +404,8 @@
     height: 28px;
     padding: 0 8px;
     border-radius: 4px;
-    border: 1px solid #CBD5E1;
-    background: #FFFFFF;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
     font-size: 11px;
     font-weight: 700;
     color: #475569;
@@ -412,7 +423,7 @@
 }
 
 .dt-page-btn.active {
-    background: linear-gradient(135deg, #181512 0%, #2A241E 100%);
+    background: linear-gradient(135deg, #181512 0%, #2a241e 100%);
     color: var(--dt-gold-radiant);
     border-color: var(--dt-gold);
 }
@@ -430,7 +441,7 @@
     width: 380px;
     max-width: 90vw;
     height: 100vh;
-    background: #FFFFFF;
+    background: #ffffff;
     box-shadow: -4px 0 24px rgba(0, 0, 0, 0.2);
     z-index: 99999;
     display: flex;
@@ -444,11 +455,11 @@
 
 .dt-drawer-head {
     padding: 16px;
-    border-bottom: 1px solid #E2E8F0;
+    border-bottom: 1px solid #e2e8f0;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: #FAF8F4;
+    background: #faf8f4;
 }
 
 .dt-drawer-title {
@@ -465,7 +476,7 @@
     background: transparent;
     border: none;
     cursor: pointer;
-    color: #64748B;
+    color: #64748b;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -475,8 +486,8 @@
 }
 
 .dt-drawer-close:hover {
-    background: #E2E8F0;
-    color: #0F172A;
+    background: #e2e8f0;
+    color: #0f172a;
 }
 
 .dt-drawer-body {
@@ -490,10 +501,10 @@
 
 .dt-drawer-foot {
     padding: 14px 16px;
-    border-top: 1px solid #E2E8F0;
+    border-top: 1px solid #e2e8f0;
     display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: 8px;
-    background: #FAF8F4;
+    background: #faf8f4;
 }

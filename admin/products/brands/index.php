@@ -469,13 +469,13 @@ function submitEditBrandModal() {
     const name = document.getElementById('modalBrandName').value.trim();
     const tier = document.getElementById('modalBrandTier').value;
     const tagline = document.getElementById('modalBrandTagline').value.trim();
-    if (!name) { 
+    if (!name) {
         if (typeof window.showToast === 'function') {
             window.showToast('Brand name is required', 'warning');
         } else {
             console.warn('Brand name is required');
         }
-        return; 
+        return;
     }
 
     const formData = new FormData();
@@ -526,13 +526,13 @@ function submitNewBrand() {
     const name = document.getElementById('newBrandName').value.trim();
     const tier = document.getElementById('newBrandTier').value;
     const tagline = document.getElementById('newBrandTagline').value.trim();
-    if (!name) { 
+    if (!name) {
         if (typeof window.showToast === 'function') {
             window.showToast('Brand name is required', 'warning');
         } else {
             console.warn('Brand name is required');
         }
-        return; 
+        return;
     }
 
     const formData = new FormData();

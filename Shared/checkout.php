@@ -149,6 +149,7 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
     max-width: 1140px;
     height: 100%;
     max-height: 100vh;
+    max-height: 100dvh;
     display: flex;
     flex-direction: column;
     box-shadow: var(--co-shadow-lg);
@@ -272,11 +273,26 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
     height: 2px;
     background: #DDD8CD;
 }
+@media (max-width: 600px) {
+    .co-progress-bar {
+        gap: 10px;
+        padding: 8px 12px;
+    }
+    .co-step-pill {
+        font-size: 0.68rem;
+        gap: 5px;
+    }
+    .co-step-divider {
+        width: 18px;
+    }
+}
 
 /* Body Layout */
 .co-content-body {
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     display: flex;
     flex-direction: column;
 }
@@ -284,6 +300,7 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
     .co-content-body {
         display: grid;
         grid-template-columns: 1.38fr 1fr;
+        grid-template-rows: minmax(0, 1fr);
         overflow: hidden;
     }
 }
@@ -291,10 +308,15 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
 /* Form Section */
 .co-form-column {
     padding: clamp(14px, 3vw, 24px);
-    overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 16px;
+}
+@media (min-width: 900px) {
+    .co-form-column {
+        overflow-y: auto;
+        min-height: 0;
+    }
 }
 .co-section-card {
     background: #FFFFFF;
@@ -407,7 +429,8 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 10px 12px;
     padding: 10px 14px;
     background: linear-gradient(135deg, #FAF5E8 0%, #FFFFFF 100%);
     border: 1.5px solid rgba(138, 104, 31, 0.35);
@@ -835,28 +858,39 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
 /* Right Summary Column */
 .co-summary-column {
     background: #FFFFFF;
-    padding: clamp(14px, 3vw, 26px);
+    padding: clamp(12px, 2.2vw, 22px);
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 12px;
     border-top: 1px solid var(--co-gold-border);
-    overflow-y: auto;
+    overflow-y: visible;
+}
+.co-summary-column > * {
+    flex-shrink: 0;
 }
 @media (min-width: 900px) {
-    .co-summary-column { border-top: none; }
+    .co-summary-column {
+        border-top: none;
+        overflow-y: auto;
+        min-height: 0;
+    }
 }
 .co-items-list {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    max-height: 230px;
+    flex: 0 0 auto;
+    min-height: 86px;
+    max-height: 250px;
     overflow-y: auto;
     scrollbar-width: thin;
+    padding-right: 2px;
 }
 .co-item-row {
     display: flex;
     gap: 12px;
     align-items: center;
+    flex-shrink: 0;
     padding: 10px;
     border-radius: 10px;
     background: #FAF8F4;
@@ -866,6 +900,7 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
     width: 48px;
     height: 64px;
     aspect-ratio: 3/4;
+    flex-shrink: 0;
     border-radius: 6px;
     object-fit: cover;
     border: 1px solid var(--co-gold-border);
@@ -880,21 +915,24 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
     text-overflow: ellipsis;
 }
 .co-item-meta { font-size: 0.7rem; color: #64748B; font-weight: 500; }
-.co-item-price { font-size: 0.82rem; font-weight: 800; color: #8A681F; }
+.co-item-price { font-size: 0.84rem; font-weight: 800; color: #8A681F; margin-top: 2px; }
 
 /* Coupon & Price Breakdown */
-.co-coupon-wrap { display: flex; gap: 8px; }
+.co-coupon-wrap { display: flex; gap: 8px; width: 100%; }
 .co-coupon-input {
     flex: 1;
+    min-width: 0;
     padding: 9px 12px;
     border-radius: 8px;
     border: 1.5px solid #DDD8CD;
     background: #FAF9F5;
     font-size: 0.82rem;
     font-weight: 700;
+    color: #111827;
     text-transform: uppercase;
 }
 .co-coupon-btn {
+    flex-shrink: 0;
     padding: 9px 18px;
     border-radius: 8px;
     background: linear-gradient(135deg, #B8860B 0%, #D4AF37 100%);
@@ -904,6 +942,10 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
     font-size: 0.78rem;
     cursor: pointer;
     transition: all 0.2s;
+}
+.co-coupon-btn:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
 }
 .co-price-breakdown {
     background: #FAF9F5;
@@ -1029,6 +1071,12 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
     transform: translateY(-1px);
 }
 
+@media (max-width: 480px) {
+    .co-upi-modal-card { padding: 16px; }
+    .co-upi-qr-wrapper { width: 160px; height: 160px; }
+    .co-upi-app-grid { grid-template-columns: 1fr; }
+}
+
 /* Success Overlay */
 .co-success-overlay {
     position: absolute;
@@ -1064,7 +1112,7 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
 ════════════════════════════════════════════════════ -->
 <div class="checkout-backdrop" id="checkoutBackdrop" role="dialog" aria-modal="true" aria-label="Secure Checkout" aria-hidden="true" inert>
     <div class="checkout-wrapper">
-        
+
         <!-- Header -->
         <div class="co-header">
             <div class="co-header-brand">
@@ -1094,10 +1142,10 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
 
         <!-- Body Grid -->
         <div class="co-content-body">
-            
+
             <!-- Left Column: Details & Payment -->
             <div class="co-form-column">
-                
+
                 <!-- 1. Customer Details -->
                 <div class="co-section-card">
                     <div class="co-sec-header">
@@ -1138,7 +1186,7 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
                             <span id="coNewAddressBtnIcon" style="display:inline-flex; align-items:center;">
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                             </span>
-                            <span id="coNewAddressBtnText">+ New Address</span>
+                            <span id="coNewAddressBtnText">New Address</span>
                         </button>
                     </div>
 
@@ -1174,7 +1222,45 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
                         <div class="co-grid-2">
                             <div class="co-input-group">
                                 <label class="co-label" for="coState">State <span class="required">*</span></label>
-                                <input type="text" id="coState" class="co-input" placeholder="Maharashtra" required>
+                                <select id="coState" class="co-input" required>
+                                    <option value="">Select State / UT</option>
+                                    <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
+                                    <option value="Andhra Pradesh">Andhra Pradesh</option>
+                                    <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                                    <option value="Assam">Assam</option>
+                                    <option value="Bihar">Bihar</option>
+                                    <option value="Chandigarh">Chandigarh</option>
+                                    <option value="Chhattisgarh">Chhattisgarh</option>
+                                    <option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu</option>
+                                    <option value="Delhi">Delhi</option>
+                                    <option value="Goa">Goa</option>
+                                    <option value="Gujarat">Gujarat</option>
+                                    <option value="Haryana">Haryana</option>
+                                    <option value="Himachal Pradesh">Himachal Pradesh</option>
+                                    <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+                                    <option value="Jharkhand">Jharkhand</option>
+                                    <option value="Karnataka">Karnataka</option>
+                                    <option value="Kerala">Kerala</option>
+                                    <option value="Ladakh">Ladakh</option>
+                                    <option value="Lakshadweep">Lakshadweep</option>
+                                    <option value="Madhya Pradesh">Madhya Pradesh</option>
+                                    <option value="Maharashtra">Maharashtra</option>
+                                    <option value="Manipur">Manipur</option>
+                                    <option value="Meghalaya">Meghalaya</option>
+                                    <option value="Mizoram">Mizoram</option>
+                                    <option value="Nagaland">Nagaland</option>
+                                    <option value="Odisha">Odisha</option>
+                                    <option value="Puducherry">Puducherry</option>
+                                    <option value="Punjab">Punjab</option>
+                                    <option value="Rajasthan">Rajasthan</option>
+                                    <option value="Sikkim">Sikkim</option>
+                                    <option value="Tamil Nadu">Tamil Nadu</option>
+                                    <option value="Telangana">Telangana</option>
+                                    <option value="Tripura">Tripura</option>
+                                    <option value="Uttar Pradesh">Uttar Pradesh</option>
+                                    <option value="Uttarakhand">Uttarakhand</option>
+                                    <option value="West Bengal">West Bengal</option>
+                                </select>
                             </div>
                             <div class="co-input-group">
                                 <label class="co-label" for="coLandmark">Landmark (Optional)</label>
@@ -1207,7 +1293,7 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
                         <h3 class="co-sec-title">3. Payment Method</h3>
                     </div>
                     <div class="co-payment-options">
-                        
+
                         <!-- Option 1: Instant Direct UPI (Recommended - 0% Fee) -->
                         <div class="co-pay-option selected" data-method="direct_upi" onclick="window.selectPaymentMethod('direct_upi')">
                             <div class="co-pay-radio"></div>
@@ -1272,7 +1358,7 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
 
             <!-- Right Column: Order Summary & Place Order -->
             <div class="co-summary-column">
-                
+
                 <div class="co-sec-header">
                     <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
                     <h3 class="co-sec-title">Order Items (<span id="coItemCount">0</span>)</h3>
@@ -1301,7 +1387,7 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
                     </div>
                     <div class="co-price-row">
                         <span style="display:inline-flex; align-items:center; gap:5px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>Express Priority Delivery</span>
-                        <span style="color: var(--co-green); font-weight: 800;">FREE DISPATCH</span>
+                        <span id="coShippingVal" style="color: var(--co-green); font-weight: 800;">FREE DISPATCH</span>
                     </div>
                     <div class="co-price-row">
                         <span>GST &amp; Taxes</span>
@@ -1315,8 +1401,8 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
 
                 <!-- Master Place Order Button -->
                 <button class="co-submit-btn" id="coPlaceOrderBtn">
-                    <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
-                    <span>Proceed to Pay (Instant UPI)</span>
+                    <span id="coPlaceOrderIcon" style="display:inline-flex; align-items:center;"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg></span>
+                    <span id="coPlaceOrderText">Proceed to Pay (Instant UPI)</span>
                 </button>
 
                 <div style="font-size: 0.72rem; color: #64748B; font-weight: 600; text-align: center; display: flex; align-items: center; justify-content: center; gap: 6px;">
@@ -1433,6 +1519,116 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
     window.coActiveOrderNumber = null;
 
     var BRAND_WHATSAPP_NUMBER = '917046363528';
+    var FREE_SHIPPING_THRESHOLD = 1999;
+    var STANDARD_SHIPPING_RATE = 99;
+    var coUserEditedFields = {};
+
+    function setCoStateValue(val) {
+        var el = document.getElementById('coState');
+        if (!el) return;
+        var clean = String(val || '').trim();
+        if (!clean) {
+            el.value = '';
+            return;
+        }
+        var lower = clean.toLowerCase();
+        var opts = el.options ? Array.prototype.slice.call(el.options) : [];
+        var matched = opts.find(function(opt) {
+            return String(opt.value || '').toLowerCase() === lower || String(opt.textContent || '').toLowerCase() === lower;
+        });
+        if (matched) {
+            el.value = matched.value;
+            return;
+        }
+        if (el.tagName === 'SELECT') {
+            var opt = document.createElement('option');
+            opt.value = clean;
+            opt.textContent = clean;
+            el.appendChild(opt);
+        }
+        el.value = clean;
+    }
+
+    function setPlaceOrderButtonState(isLoading, method) {
+        var placeBtn = document.getElementById('coPlaceOrderBtn');
+        var iconEl = document.getElementById('coPlaceOrderIcon');
+        var txtEl = document.getElementById('coPlaceOrderText');
+        if (!placeBtn) return;
+
+        if (isLoading) {
+            placeBtn.disabled = true;
+            placeBtn.style.opacity = '0.78';
+            placeBtn.style.cursor = 'not-allowed';
+            if (iconEl) {
+                iconEl.innerHTML = '<svg class="dt-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path></svg>';
+            }
+            if (txtEl) txtEl.textContent = 'Securing Order...';
+            return;
+        }
+
+        placeBtn.disabled = false;
+        placeBtn.style.opacity = '1';
+        placeBtn.style.cursor = 'pointer';
+
+        var activeM = method || activePaymentMethod;
+        var iconSvg = '<svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>';
+        var label = 'Proceed to Pay (Instant UPI)';
+        if (activeM === 'razorpay') {
+            iconSvg = '<svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>';
+            label = 'Pay with Cards / NetBanking';
+        } else if (activeM === 'cod') {
+            iconSvg = '<svg viewBox="0 0 24 24"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg>';
+            label = 'Confirm Cash on Delivery Order';
+        } else if (activeM === 'whatsapp') {
+            iconSvg = '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>';
+            label = 'Confirm & Order via WhatsApp';
+        }
+        if (iconEl) iconEl.innerHTML = iconSvg;
+        if (txtEl) txtEl.textContent = label;
+    }
+
+    function refreshCheckoutFromSql() {
+        var prevUserSig = JSON.stringify(window.DT_LOGGED_USER || null);
+        var prevAddrSig = JSON.stringify(window.DT_SAVED_ADDRESSES || []);
+        return fetch('/api/auth.php?action=me', { credentials: 'same-origin' })
+            .then(function(r) { return r.json().catch(function() { return null; }); })
+            .then(function(meRes) {
+                if (!meRes || !meRes.success) return null;
+                if (meRes.csrf_token) window.DT_CSRF_TOKEN = meRes.csrf_token;
+                if (meRes.authenticated && meRes.user && meRes.user.id) {
+                    window.DT_LOGGED_USER = meRes.user;
+                    window.DT_CURRENT_USER = meRes.user;
+                    window.DT_CUSTOMER_PROFILE = meRes.user;
+                    return fetch('/api/auth.php?action=get_addresses', { credentials: 'same-origin' })
+                        .then(function(r2) { return r2.json().catch(function() { return null; }); })
+                        .then(function(addrRes) {
+                            if (addrRes && addrRes.success && Array.isArray(addrRes.addresses)) {
+                                window.DT_SAVED_ADDRESSES = addrRes.addresses;
+                                if (Array.isArray(window.b2bAddresses)) {
+                                    window.b2bAddresses = addrRes.addresses;
+                                }
+                            }
+                            var nextUserSig = JSON.stringify(window.DT_LOGGED_USER || null);
+                            var nextAddrSig = JSON.stringify(window.DT_SAVED_ADDRESSES || []);
+                            var manualForm = document.getElementById('coManualAddressForm');
+                            var userAddingManual = !!(manualForm && manualForm.style.display === 'block' && Object.keys(coUserEditedFields).length > 0);
+                            if (nextUserSig !== prevUserSig || nextAddrSig !== prevAddrSig) {
+                                syncCheckoutAuthUser(true, !userAddingManual && nextAddrSig !== prevAddrSig);
+                            }
+                            return true;
+                        });
+                } else {
+                    window.DT_LOGGED_USER = null;
+                    window.DT_CUSTOMER_PROFILE = null;
+                    window.DT_SAVED_ADDRESSES = [];
+                    if (prevUserSig !== 'null') {
+                        syncCheckoutAuthUser(true, true);
+                    }
+                    return false;
+                }
+            })
+            .catch(function() { return null; });
+    }
 
     /* Global open/close triggers */
     window.openCheckout = function() {
@@ -1453,13 +1649,15 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
             return;
         }
 
+        coUserEditedFields = {};
         var successOverlay = document.getElementById('coSuccessOverlay');
         if (successOverlay) successOverlay.classList.remove('active');
         var upiOverlay = document.getElementById('coUpiModalOverlay');
         if (upiOverlay) upiOverlay.classList.remove('active');
 
         window.renderCheckoutItems();
-        syncCheckoutAuthUser();
+        syncCheckoutAuthUser(false, true);
+        refreshCheckoutFromSql();
         modal.removeAttribute('inert');
         modal.setAttribute('aria-hidden', 'false');
         modal.classList.add('active');
@@ -1472,7 +1670,7 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
     window.openCheckoutModal = window.openCheckout;
 
     /* ── Logged-in Customer Profile & Saved Address Book Controller ── */
-    function syncCheckoutAuthUser() {
+    function syncCheckoutAuthUser(preserveEdited, shouldRenderAddrs) {
         var user = window.DT_LOGGED_USER;
         var profile = window.DT_CUSTOMER_PROFILE;
         var banner = document.getElementById('coAuthUserBanner');
@@ -1525,17 +1723,25 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
             `;
         }
 
-        if (fullNameInput && !fullNameInput.value.trim() && displayName) {
-            fullNameInput.value = displayName;
+        if (fullNameInput && displayName && (!preserveEdited || !coUserEditedFields.coFullName)) {
+            if (!fullNameInput.value.trim() || fullNameInput.value.trim() === 'Guest' || preserveEdited) {
+                fullNameInput.value = displayName;
+            }
         }
-        if (whatsAppInput && !whatsAppInput.value.trim() && phone) {
-            whatsAppInput.value = phone.replace(/\D/g, '').slice(-10);
+        if (whatsAppInput && phone && (!preserveEdited || !coUserEditedFields.coWhatsApp)) {
+            if (!whatsAppInput.value.trim() || preserveEdited) {
+                whatsAppInput.value = String(phone).replace(/\D/g, '').slice(-10);
+            }
         }
-        if (emailInput && !emailInput.value.trim() && email) {
-            emailInput.value = email;
+        if (emailInput && (!preserveEdited || !coUserEditedFields.coEmail)) {
+            if (email && (!emailInput.value.trim() || preserveEdited)) {
+                emailInput.value = email;
+            }
         }
 
-        renderCustomerAddresses();
+        if (shouldRenderAddrs !== false) {
+            renderCustomerAddresses();
+        }
     }
 
     function renderCustomerAddresses() {
@@ -1641,7 +1847,6 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
         var addrInput = document.getElementById('coAddress');
         var pinInput = document.getElementById('coPincode');
         var cityInput = document.getElementById('coCity');
-        var stateInput = document.getElementById('coState');
         var landmarkInput = document.getElementById('coLandmark');
         var manualForm = document.getElementById('coManualAddressForm');
         var saveRow = document.getElementById('coSaveAddressRow');
@@ -1653,7 +1858,7 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
         if (addrInput) addrInput.value = fullLine;
         if (pinInput) pinInput.value = addr.pincode || '';
         if (cityInput) cityInput.value = addr.city || '';
-        if (stateInput) stateInput.value = addr.state || '';
+        setCoStateValue(addr.state || '');
         if (landmarkInput) landmarkInput.value = addr.landmark || '';
 
         if (addr.recipient_name && (!document.getElementById('coFullName').value.trim() || document.getElementById('coFullName').value === 'Guest')) {
@@ -1673,7 +1878,7 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
     function resetNewAddressBtn() {
         var txt = document.getElementById('coNewAddressBtnText');
         var icon = document.getElementById('coNewAddressBtnIcon');
-        if (txt) txt.textContent = '+ New Address';
+        if (txt) txt.textContent = 'New Address';
         if (icon) icon.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>';
     }
 
@@ -1705,7 +1910,6 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
             var addrInput = document.getElementById('coAddress');
             var pinInput = document.getElementById('coPincode');
             var cityInput = document.getElementById('coCity');
-            var stateInput = document.getElementById('coState');
             var landmarkInput = document.getElementById('coLandmark');
             var saveRow = document.getElementById('coSaveAddressRow');
             var saveCb = document.getElementById('coSaveAddressCheckbox');
@@ -1713,7 +1917,7 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
             if (addrInput) { addrInput.value = ''; }
             if (pinInput) pinInput.value = '';
             if (cityInput) cityInput.value = '';
-            if (stateInput) stateInput.value = '';
+            setCoStateValue('');
             if (landmarkInput) landmarkInput.value = '';
 
             // Reveal manual input form
@@ -1725,7 +1929,7 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
 
             var txt = document.getElementById('coNewAddressBtnText');
             var icon = document.getElementById('coNewAddressBtnIcon');
-            if (txt) txt.textContent = '← Use Saved Address';
+            if (txt) txt.textContent = 'Use Saved Address';
             if (icon) icon.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>';
 
             if (addrInput) addrInput.focus();
@@ -1760,13 +1964,7 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
         }
         if (upiTimerInterval) clearInterval(upiTimerInterval);
         coIsPlacingOrder = false;
-        var placeBtn = document.getElementById('coPlaceOrderBtn');
-        if (placeBtn) {
-            placeBtn.disabled = false;
-            placeBtn.style.opacity = '1';
-            placeBtn.style.cursor = 'pointer';
-            window.selectPaymentMethod(activePaymentMethod);
-        }
+        setPlaceOrderButtonState(false, activePaymentMethod);
     };
 
     window.closeCheckoutModal = window.closeCheckout;
@@ -1776,13 +1974,7 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
         if (modal) modal.classList.remove('active');
         if (upiTimerInterval) clearInterval(upiTimerInterval);
         coIsPlacingOrder = false;
-        var placeBtn = document.getElementById('coPlaceOrderBtn');
-        if (placeBtn) {
-            placeBtn.disabled = false;
-            placeBtn.style.opacity = '1';
-            placeBtn.style.cursor = 'pointer';
-            window.selectPaymentMethod(activePaymentMethod);
-        }
+        setPlaceOrderButtonState(false, activePaymentMethod);
     };
 
     window.selectPaymentMethod = function(method) {
@@ -1790,19 +1982,7 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
         document.querySelectorAll('.co-pay-option').forEach(function(opt) {
             opt.classList.toggle('selected', opt.dataset.method === method);
         });
-
-        var btnTxt = document.querySelector('#coPlaceOrderBtn span');
-        if (btnTxt) {
-            if (method === 'direct_upi') {
-                btnTxt.textContent = 'Proceed to Pay (Instant UPI)';
-            } else if (method === 'razorpay') {
-                btnTxt.textContent = 'Pay with Cards / NetBanking';
-            } else if (method === 'cod') {
-                btnTxt.textContent = 'Confirm Cash on Delivery Order';
-            } else {
-                btnTxt.textContent = 'Confirm & Order via WhatsApp';
-            }
-        }
+        setPlaceOrderButtonState(false, method);
     };
 
     /* Render Cart Items */
@@ -1845,10 +2025,13 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
 
         listContainer.innerHTML = html;
 
-        var grandTotal = Math.max(0, subtotal - appliedDiscountAmount);
+        var afterDisc = Math.max(0, subtotal - appliedDiscountAmount);
+        var shippingFee = (subtotal > 0 && afterDisc < FREE_SHIPPING_THRESHOLD) ? STANDARD_SHIPPING_RATE : 0;
+        var grandTotal = afterDisc + shippingFee;
         var subtotalEl = document.getElementById('coSubtotalVal');
         var discountRow = document.getElementById('coDiscountRow');
         var discountEl = document.getElementById('coDiscountVal');
+        var shippingEl = document.getElementById('coShippingVal');
         var grandTotalEl = document.getElementById('coGrandTotalVal');
 
         if (subtotalEl) subtotalEl.textContent = '₹' + subtotal.toLocaleString('en-IN');
@@ -1858,6 +2041,15 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
                 discountEl.textContent = '-₹' + appliedDiscountAmount.toLocaleString('en-IN');
             } else {
                 discountRow.style.display = 'none';
+            }
+        }
+        if (shippingEl) {
+            if (shippingFee > 0) {
+                shippingEl.textContent = '₹' + shippingFee.toLocaleString('en-IN');
+                shippingEl.style.color = '#111827';
+            } else {
+                shippingEl.textContent = 'FREE DISPATCH';
+                shippingEl.style.color = '#15803D';
             }
         }
         if (grandTotalEl) grandTotalEl.textContent = '₹' + grandTotal.toLocaleString('en-IN');
@@ -1991,7 +2183,9 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
             var p = parseFloat(String(item.price || '0').replace(/[^0-9.]/g, '')) || 0;
             return sum + (p * (parseInt(item.qty || item.quantity || 1, 10) || 1));
         }, 0);
-        var grandTotal = Math.max(0, subtotal - appliedDiscountAmount);
+        var afterDisc = Math.max(0, subtotal - appliedDiscountAmount);
+        var shippingFee = (subtotal > 0 && afterDisc < FREE_SHIPPING_THRESHOLD) ? STANDARD_SHIPPING_RATE : 0;
+        var grandTotal = afterDisc + shippingFee;
 
         // Reuse active session order number if user switches gateways, otherwise generate fresh
         if (!coActiveOrderNumber) {
@@ -2029,13 +2223,7 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
             items: cart
         };
 
-        var placeBtn = document.getElementById('coPlaceOrderBtn');
-        if (placeBtn) {
-            placeBtn.disabled = true;
-            placeBtn.style.opacity = '0.7';
-            placeBtn.style.cursor = 'not-allowed';
-            placeBtn.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px;"><svg class="dt-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path></svg>Securing Order...</span>';
-        }
+        setPlaceOrderButtonState(true, activePaymentMethod);
 
         var coCsrfTok = (document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')) || window.DT_CSRF_TOKEN || window.DT_ADMIN_CSRF_TOKEN || '';
 
@@ -2043,6 +2231,7 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
         var saveRow = document.getElementById('coSaveAddressRow');
         var saveCheckbox = document.getElementById('coSaveAddressCheckbox');
         if (saveRow && saveRow.style.display !== 'none' && saveCheckbox && saveCheckbox.checked && window.DT_LOGGED_USER) {
+            var makeDef = (!window.DT_SAVED_ADDRESSES || window.DT_SAVED_ADDRESSES.length === 0) ? 1 : 0;
             fetch('/api/auth.php', {
                 method: 'POST',
                 credentials: 'same-origin',
@@ -2062,16 +2251,22 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
                     state: state,
                     pincode: pincode,
                     address_type: 'shipping',
-                    is_default: (window.DT_SAVED_ADDRESSES && window.DT_SAVED_ADDRESSES.length === 0) ? 1 : 0
+                    is_default: makeDef,
+                    is_default_shipping: makeDef
                 })
             }).then(function(r) { return r.json(); }).then(function(res) {
                 if (res && res.addresses) {
                     window.DT_SAVED_ADDRESSES = res.addresses;
+                    if (Array.isArray(window.b2bAddresses)) {
+                        window.b2bAddresses = res.addresses;
+                        if (typeof window.renderAddresses === 'function') window.renderAddresses();
+                    }
+                    renderCustomerAddresses();
                 }
             }).catch(function() {});
         }
 
-        // 1. Save or Reuse Base Order in MySQL with full Idempotency
+        // 1. Save or Reuse Base Order in MySQL / D1 with full Idempotency
         var orderFormData = new URLSearchParams();
         orderFormData.append('action', 'create');
         orderFormData.append('csrf_token', coCsrfTok);
@@ -2094,6 +2289,9 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
         }
         orderFormData.append('payment_method', activePaymentMethod);
         orderFormData.append('shipping_address', fullAddr);
+        orderFormData.append('city', city);
+        orderFormData.append('state', state);
+        orderFormData.append('pincode', pincode);
         orderFormData.append('shipping_city', city);
         orderFormData.append('shipping_state', state);
         orderFormData.append('shipping_pincode', pincode);
@@ -2114,11 +2312,17 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
             });
         })
         .then(function(res) {
-            if (res.order && res.order.order_number) {
-                orderNum = res.order.order_number;
-                coActiveOrderNumber = orderNum;
-                window.coActiveOrderNumber = orderNum;
-                orderPayload.order_number = orderNum;
+            if (res.order) {
+                if (res.order.order_number) {
+                    orderNum = res.order.order_number;
+                    coActiveOrderNumber = orderNum;
+                    window.coActiveOrderNumber = orderNum;
+                    orderPayload.order_number = orderNum;
+                }
+                if (Number(res.order.total_amount) > 0) {
+                    grandTotal = Number(res.order.total_amount);
+                    orderPayload.amount = grandTotal;
+                }
             }
             if (activePaymentMethod === 'cod' || activePaymentMethod === 'whatsapp') {
                 return { success: true, gateway: activePaymentMethod, order_created: true };
@@ -2140,18 +2344,14 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
         })
         .then(function(data) {
             coIsPlacingOrder = false;
-            if (placeBtn) {
-                placeBtn.disabled = false;
-                placeBtn.style.opacity = '1';
-                placeBtn.style.cursor = 'pointer';
-                window.selectPaymentMethod(activePaymentMethod);
-            }
+            setPlaceOrderButtonState(false, activePaymentMethod);
 
             currentOrderData = {
                 order_number: orderNum,
                 amount: grandTotal,
                 customer_name: fullName,
                 customer_phone: whatsApp,
+                customer_email: email,
                 address: `${address}, ${city}, ${state} - ${pincode}`,
                 note: note,
                 cart: cart
@@ -2168,12 +2368,7 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
         })
         .catch(function(err) {
             coIsPlacingOrder = false;
-            if (placeBtn) {
-                placeBtn.disabled = false;
-                placeBtn.style.opacity = '1';
-                placeBtn.style.cursor = 'pointer';
-                window.selectPaymentMethod(activePaymentMethod);
-            }
+            setPlaceOrderButtonState(false, activePaymentMethod);
             showCoNotice((err && err.message) ? err.message : 'Unable to place order right now. Please try again.', false);
         });
     }
@@ -2200,8 +2395,8 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
 
         modal.classList.add('active');
 
-        // On mobile devices, automatically trigger deep link
-        if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 768) {
+        // On physical mobile devices, automatically trigger native UPI intent
+        if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
             setTimeout(function() {
                 window.location.href = upiData.upi_uri;
             }, 300);
@@ -2316,13 +2511,7 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
                 modal: {
                     ondismiss: function() {
                         coIsPlacingOrder = false;
-                        var placeBtn = document.getElementById('coPlaceOrderBtn');
-                        if (placeBtn) {
-                            placeBtn.disabled = false;
-                            placeBtn.style.opacity = '1';
-                            placeBtn.style.cursor = 'pointer';
-                            window.selectPaymentMethod(activePaymentMethod);
-                        }
+                        setPlaceOrderButtonState(false, activePaymentMethod);
                     }
                 },
                 handler: function(response) {
@@ -2399,6 +2588,37 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
         if (successWaLink) successWaLink.href = waUrl;
         if (successOverlay) successOverlay.classList.add('active');
 
+        appliedDiscountAmount = 0;
+        appliedCouponCode = '';
+        var coCouponInp = document.getElementById('coCouponInput');
+        if (coCouponInp) coCouponInp.value = '';
+        var coCouponMsg = document.getElementById('coCouponMessage');
+        if (coCouponMsg) {
+            coCouponMsg.style.display = 'none';
+            coCouponMsg.textContent = '';
+        }
+
+        // Update in-memory catalog stock & emit live order event for zero-refresh PDP/B2B stock badges
+        try {
+            (order.cart || []).forEach(function(ordIt) {
+                var pid = parseInt(ordIt.product_id || ordIt.id, 10);
+                var qty = parseInt(ordIt.qty || ordIt.quantity || 1, 10) || 1;
+                if (Array.isArray(window.shopProductsData)) {
+                    window.shopProductsData.forEach(function(p) {
+                        if (parseInt(p.id, 10) === pid && typeof p.stock_qty === 'number') {
+                            p.stock_qty = Math.max(0, p.stock_qty - qty);
+                        }
+                    });
+                }
+                if (window.currentProductData && parseInt(window.currentProductData.id, 10) === pid && typeof window.currentProductData.stock_qty === 'number') {
+                    window.currentProductData.stock_qty = Math.max(0, window.currentProductData.stock_qty - qty);
+                }
+            });
+            window.dispatchEvent(new CustomEvent('dt:order-completed', {
+                detail: { order_number: orderNum, amount: order.amount, items: order.cart || [] }
+            }));
+        } catch (e) {}
+
         // Clear cart and sync all storefront widgets + SQL backend immediately without reload
         localStorage.removeItem('dtbrands_cart');
         window.cartState = [];
@@ -2438,7 +2658,41 @@ window.DT_SAVED_ADDRESSES = <?php echo json_encode($coSavedAddresses ?? []); ?>;
 
     /* Event Listeners */
     document.addEventListener('DOMContentLoaded', function() {
-        syncCheckoutAuthUser();
+        syncCheckoutAuthUser(false);
+
+        ['coFullName', 'coWhatsApp', 'coEmail', 'coAddress', 'coPincode', 'coCity', 'coState', 'coLandmark'].forEach(function(fid) {
+            var el = document.getElementById(fid);
+            if (el) {
+                el.addEventListener('input', function() { coUserEditedFields[fid] = true; });
+                el.addEventListener('change', function() { coUserEditedFields[fid] = true; });
+            }
+        });
+
+        var pinEl = document.getElementById('coPincode');
+        if (pinEl) {
+            pinEl.addEventListener('input', function() {
+                var cleanPin = pinEl.value.replace(/\D/g, '').slice(0, 6);
+                if (pinEl.value !== cleanPin) pinEl.value = cleanPin;
+                if (cleanPin.length !== 6) return;
+                var cityEl = document.getElementById('coCity');
+                var stateEl = document.getElementById('coState');
+                if ((cityEl && cityEl.value.trim()) && (stateEl && stateEl.value.trim())) return;
+                fetch('https://api.postalpincode.in/pincode/' + cleanPin)
+                    .then(function(r) { return r.json(); })
+                    .then(function(arr) {
+                        var rec = Array.isArray(arr) && arr[0];
+                        var po = rec && Array.isArray(rec.PostOffice) && rec.PostOffice[0];
+                        if (!po) return;
+                        if (cityEl && !cityEl.value.trim() && (po.District || po.Block || po.Region)) {
+                            cityEl.value = po.District || po.Block || po.Region;
+                        }
+                        if (stateEl && !stateEl.value.trim() && po.State) {
+                            setCoStateValue(po.State);
+                        }
+                    })
+                    .catch(function() {});
+            });
+        }
 
         var closeBtn = document.getElementById('closeCheckoutBtn');
         if (closeBtn) closeBtn.addEventListener('click', window.closeCheckout);

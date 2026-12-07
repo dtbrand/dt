@@ -20,7 +20,6 @@ require_once __DIR__ . '/../src/Auth.php';
 require_once __DIR__ . '/../src/PaymentManager.php';
 
 use DTBrand\Database;
-use DTBrand\Auth;
 use DTBrand\PaymentManager;
 
 $rpCfg = PaymentManager::getConfig('razorpay');
@@ -158,8 +157,8 @@ try {
         if ($isValid) {
             if ($pdo !== null && !empty($orderNumber)) {
                 $stmt = $pdo->prepare("
-                    UPDATE orders 
-                    SET payment_status = 'paid', order_status = 'processing', updated_at = NOW() 
+                    UPDATE orders
+                    SET payment_status = 'paid', order_status = 'processing', updated_at = NOW()
                     WHERE order_number = ?
                 ");
                 $stmt->execute([$orderNumber]);
@@ -170,8 +169,8 @@ try {
                 $ordRow = $ordStmt->fetch();
                 if ($ordRow) {
                     $histStmt = $pdo->prepare("
-                        INSERT INTO order_status_history 
-                        (order_id, previous_status, new_status, comment, updated_by) 
+                        INSERT INTO order_status_history
+                        (order_id, previous_status, new_status, comment, updated_by)
                         VALUES (?, 'pending', 'paid', ?, 'Razorpay Gateway')
                     ");
                     $histStmt->execute([
@@ -210,8 +209,8 @@ try {
 
         if ($pdo !== null) {
             $stmt = $pdo->prepare("
-                UPDATE orders 
-                SET payment_method = 'cod', payment_status = 'pending', order_status = 'new', updated_at = NOW() 
+                UPDATE orders
+                SET payment_method = 'cod', payment_status = 'pending', order_status = 'new', updated_at = NOW()
                 WHERE order_number = ?
             ");
             $stmt->execute([$orderNumber]);

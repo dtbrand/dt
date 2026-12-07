@@ -1,10 +1,12 @@
 # DT Brand's — Module 2: Products & Catalogue Management Suite
 
 ## 🌟 Overview
+
 Module 2 is a desktop-first, production-grade Product Management and Catalog Suite built specifically for **DT Brand's & Jai Hanuman Tex**.
 
 ## 📁 Architecture & File Layout
-```
+
+```text
 Frontend/Admin/products/
 ├── index.php                 # Master Products Catalogue & 11-col Data Table
 ├── add.php                   # Add Product Studio with live pricing & SEO previews
@@ -96,6 +98,7 @@ Frontend/Admin/products/
 ```
 
 ## 💎 Features Included
+
 - **9 KPI Summary Cards** with real-time percentages and trend indicators.
 - **16-Column Desktop Data Table** with responsive overflow, sticky headers, and action menus.
 - **Multi-Tier Pricing Calculator** for live MRP discount and gross margin preview.

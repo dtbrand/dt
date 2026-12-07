@@ -3,7 +3,7 @@
  * DT Brand's & Jai Hanuman Tex
  */
 window.DT_COLLECTIONS = {
-    addProductToCollection: function(id, title, sku, price, img) {
+    addProductToCollection: function (id, title, sku, price, img) {
         const list = document.getElementById('assignedProductsList');
         if (!list) return;
 
@@ -34,7 +34,7 @@ window.DT_COLLECTIONS = {
         }
     },
 
-    removeProductFromCollection: function(elementId, title) {
+    removeProductFromCollection: function (elementId, title) {
         const el = document.getElementById(elementId);
         if (el) {
             el.style.transition = 'all 0.2s ease';
@@ -49,10 +49,12 @@ window.DT_COLLECTIONS = {
         }
     },
 
-    toggleFeatured: function(btn, id, title) {
+    toggleFeatured: function (btn, id, title) {
         const isFeatured = btn.classList.toggle('active');
         if (window.DT_CATALOGUE) {
-            window.DT_CATALOGUE.showToast(isFeatured ? `Marked "${title}" as Featured` : `Removed "${title}" from Featured`);
+            window.DT_CATALOGUE.showToast(
+                isFeatured ? `Marked "${title}" as Featured` : `Removed "${title}" from Featured`
+            );
         }
-    }
+    },
 };

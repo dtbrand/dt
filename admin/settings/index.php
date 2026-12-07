@@ -169,7 +169,7 @@ if ($pdo !== null && !Database::isMockMode()) {
                         <span class="adm-kpi-delta up">Live Production Mode</span>
                     </div>
                 </div>
-                
+
                 <div class="adm-kpi-card">
                     <div class="adm-kpi-top">
                         <span class="adm-kpi-label">GST Active</span>
@@ -182,7 +182,7 @@ if ($pdo !== null && !Database::isMockMode()) {
                         <span class="adm-kpi-delta up">Verified Surat Hub</span>
                     </div>
                 </div>
-                
+
                 <div class="adm-kpi-card">
                     <div class="adm-kpi-top">
                         <span class="adm-kpi-label">Payment Gateway</span>
@@ -195,7 +195,7 @@ if ($pdo !== null && !Database::isMockMode()) {
                         <span class="adm-kpi-delta up">UPI / Cards / Netbanking / COD</span>
                     </div>
                 </div>
-                
+
                 <div class="adm-kpi-card">
                     <div class="adm-kpi-top">
                         <span class="adm-kpi-label">WhatsApp API</span>

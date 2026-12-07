@@ -9,7 +9,7 @@ use PDO;
 
 /**
  * OrderManagerTest — Enterprise Unit Test Suite for Multi-Channel Order Processing & Stock Engine.
- * 
+ *
  * Verifies:
  * 1. Order calculation, GST calculation, discounts, and Indian Rupee WhatsApp dispatch receipts.
  * 2. Offline mock resilience and client discount bounds clamping.
@@ -403,7 +403,7 @@ class OrderManagerTest extends TestCase
 
         $pdo->exec("
             INSERT INTO products (id, sku, title, mrp, retail_price, stock_qty, status, created_at)
-            VALUES 
+            VALUES
             (401, 'DT-DRAFT-01', 'Upcoming Festive Launch Saree', 5000.00, 3500.00, 20, 'draft', datetime('now')),
             (402, 'DT-SOLD-01', 'Rare Vintage Brocade Saree', 8000.00, 6000.00, 0, 'out_of_stock', datetime('now'))
         ");
@@ -443,7 +443,7 @@ class OrderManagerTest extends TestCase
         // Active 10% coupon with max discount of 2,000, minimum order 5,000
         $pdo->exec("
             INSERT INTO coupons (id, code, discount_type, discount_value, min_order_value, max_discount, status, created_at)
-            VALUES 
+            VALUES
             (1, 'DIWALI10', 'percentage', 10.0, 5000.0, 2000.0, 'active', datetime('now')),
             (2, 'FLAT500', 'flat', 500.0, 3000.0, 0.0, 'active', datetime('now')),
             (3, 'EXPIRED20', 'percentage', 20.0, 1000.0, 5000.0, 'inactive', datetime('now'))

@@ -45,7 +45,7 @@ $rupeeSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke=
     <div class="adm-main">
         <?php include_once __DIR__ . '/../includes/adminheader.php'; ?>
         <main class="adm-content">
-            
+
             <div class="adm-page-head">
                 <div class="adm-page-title-group">
                     <h1 class="adm-page-title">
@@ -148,7 +148,7 @@ $rupeeSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke=
                             </tr>
                         </thead>
                         <tbody>
-                            <?php foreach ($payData['gateways'] as $gid => $g): 
+                            <?php foreach ($payData['gateways'] as $gid => $g):
                                 $netDisbursed = $g['amount'] - $g['fee_amount'];
                             ?>
                             <tr>

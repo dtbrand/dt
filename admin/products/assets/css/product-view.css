@@ -9,11 +9,13 @@
 }
 
 @media (max-width: 1024px) {
-    .dt-view-grid { grid-template-columns: 1fr; }
+    .dt-view-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 .dt-view-sticky-card {
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid #c3c4c7;
     border-radius: 4px;
     padding: 14px;
@@ -79,7 +81,7 @@
     height: 8px;
     border-radius: 50%;
     background: #2271b1;
-    border: 1.5px solid #FFFFFF;
+    border: 1.5px solid #ffffff;
 }
 
 .dt-timeline-meta {

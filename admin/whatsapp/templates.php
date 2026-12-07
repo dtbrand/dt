@@ -8,7 +8,6 @@
 require_once __DIR__ . '/../../src/Database.php';
 require_once __DIR__ . '/../../src/NotificationManager.php';
 
-use DTBrand\Database;
 use DTBrand\NotificationManager;
 
 $page_title = "WhatsApp Templates & Meta Cloud API Studio";
@@ -92,7 +91,7 @@ $waLogs = NotificationManager::getLogs(['channel' => 'whatsapp', 'limit' => 20])
             <?php if ($activeTab === 'templates'): ?>
             <!-- TAB 1: MESSAGE TEMPLATES & LIVE HSM COMPOSER -->
             <div class="wa-grid-split" style="display:grid; grid-template-columns:1.2fr 1fr; gap:16px; margin-bottom:20px;">
-                
+
                 <!-- Composer & Template Selector -->
                 <div class="adm-card" style="background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:18px; margin-bottom:0;">
                     <div class="adm-card-head" style="margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid #F1F5F9; display:flex; justify-content:space-between; align-items:center;">
@@ -180,7 +179,7 @@ $waLogs = NotificationManager::getLogs(['channel' => 'whatsapp', 'limit' => 20])
                     <span class="adm-badge gold" style="font-size:11px;">Meta Verified</span>
                 </div>
                 <div class="wa-template-grid">
-                    <?php foreach ($waTemplates as $tpl): 
+                    <?php foreach ($waTemplates as $tpl):
                         $cat = strtolower((string)($tpl['category'] ?? 'utility'));
                     ?>
                     <div class="wa-template-card">

@@ -11,7 +11,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>My Account — DT Brand's | Ethnic Luxury</title>
-    
+
     <!-- Google Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -150,7 +150,7 @@
             box-shadow: 0 12px 40px rgba(0,0,0,0.1);
             overflow: visible;
         }
-        
+
         /* ── Luxury Form Card Header with Brand Logo & Royal Seal ── */
         .auth-card-header {
             background: linear-gradient(135deg, #FAF4E6 0%, #F5EAD4 50%, #FAF6ED 100%);
@@ -168,7 +168,7 @@
             height: 3px;
             background: linear-gradient(90deg, transparent 0%, var(--dark-gold) 50%, transparent 100%);
         }
-        
+
         /* Royal Logo Seal */
         .auth-brand-seal-wrap {
             display: inline-flex;
@@ -287,7 +287,7 @@
             margin-bottom: 18px;
             position: relative;
         }
-        
+
         /* Ultra Clear Labels */
         .auth-label {
             font-size: 0.76rem;
@@ -305,7 +305,7 @@
             font-size: 0.9rem;
             margin-left: 2px;
         }
-        
+
         /* Inputs */
         .auth-input {
             width: 100%;
@@ -517,7 +517,7 @@
             box-shadow: 0 4px 18px rgba(138,104,31,0.28);
             transform: translateY(-2px);
         }
-        
+
         /* Active Checkmark Pill Indicator */
         .role-pill-btn.selected::after {
             content: '';
@@ -879,7 +879,7 @@
         }
         .status-processing { background: #FFF3E0; color: #E65100; border: 1px solid #FFE082; }
         .status-delivered { background: #E8F5E9; color: #2E7D32; border: 1px solid #A5D6A7; }
-        
+
         .order-item-detail {
             display: flex;
             align-items: center;
@@ -1039,7 +1039,7 @@
 
             <!-- Forms -->
             <div class="auth-body">
-                
+
                 <!-- 1. LOGIN FORM -->
                 <form id="loginForm" onsubmit="event.preventDefault(); handleLoginSubmit();">
                     <div class="auth-form-group">
@@ -1061,7 +1061,7 @@
 
                 <!-- 2. REGISTER FORM -->
                 <form id="registerForm" style="display:none;" onsubmit="event.preventDefault(); handleRegisterSubmit();">
-                    
+
                     <!-- Full Name -->
                     <div class="auth-form-group">
                         <label class="auth-label" for="regName">Full Name <span class="req">*</span></label>
@@ -1232,7 +1232,7 @@
 
         <!-- ════════ VIEW 2: LOGGED IN MEMBER DASHBOARD ════════ -->
         <div class="dashboard-wrap" id="dashboardWrap">
-            
+
             <!-- Hero Profile Banner -->
             <div class="profile-hero">
                 <div class="profile-main-group">
@@ -1274,7 +1274,7 @@
 
             <!-- Dashboard Grid -->
             <div class="dash-grid">
-                
+
                 <!-- Left: Orders History & Details -->
                 <div class="dash-card">
                     <div class="dash-card-header">
@@ -1338,7 +1338,7 @@
 
                 <!-- Right: Quick Stat Tiles & Concierge -->
                 <div style="display:flex; flex-direction:column; gap:16px;">
-                    
+
                     <div class="stat-tiles">
                         <a href="/cart.php" class="stat-tile" onclick="if(typeof window.openCartDrawer==='function'){window.openCartDrawer();return false;}">
                             <div class="stat-tile-num" id="dashCartCount">0</div>
@@ -1382,12 +1382,12 @@
             {
                 code: 'in', name: 'India', flagImg: 'https://flagcdn.com/w40/in.png', dial: '+91', digits: 10,
                 states: [
-                    'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 
-                    'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 
-                    'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 
-                    'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab', 
-                    'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 
-                    'Uttar Pradesh', 'Uttarakhand', 'West Bengal', 'Delhi (NCT)', 
+                    'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh',
+                    'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand',
+                    'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur',
+                    'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab',
+                    'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura',
+                    'Uttar Pradesh', 'Uttarakhand', 'West Bengal', 'Delhi (NCT)',
                     'Jammu & Kashmir', 'Ladakh', 'Chandigarh', 'Puducherry', 'Dadra and Nagar Haveli and Daman and Diu', 'Andaman and Nicobar Islands', 'Lakshadweep'
                 ]
             },
@@ -1456,7 +1456,7 @@
         window.toggleDropdown = function(boxId) {
             var box = document.getElementById(boxId);
             var isCurrentlyActive = box.classList.contains('active');
-            
+
             /* Close all dropdowns first */
             document.querySelectorAll('.custom-select-box').forEach(function(b){
                 b.classList.remove('active');

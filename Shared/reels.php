@@ -453,7 +453,7 @@ body.reels-open #dtMobileBottomNav {
 <!-- ════════════ REELS MODAL OVERLAY ════════════ -->
 <div class="reels-overlay" id="reelsModalOverlay" role="dialog" aria-modal="true" aria-label="DT Brand's Video Reels" aria-hidden="true" inert>
     <div class="reels-wrapper" id="reelsWrapper">
-        
+
         <!-- Top Bar Header -->
         <div class="reels-top-bar">
             <div class="reels-brand-tag">

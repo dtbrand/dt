@@ -40,7 +40,7 @@ try {
                 // Update transaction in DB
                 if ($db) {
                     $stmt = $db->prepare("
-                        UPDATE `payment_transactions` 
+                        UPDATE `payment_transactions`
                         SET `status` = 'captured', `gateway_payment_id` = :pid, `gateway_signature` = :sig, `updated_at` = NOW()
                         WHERE `order_number` = :ord AND `gateway` = 'razorpay'
                     ");
@@ -71,14 +71,14 @@ try {
 
             if ($db) {
                 $stmt = $db->prepare("
-                    UPDATE `payment_transactions` 
+                    UPDATE `payment_transactions`
                     SET `utr_reference` = :utr, `status` = 'authorized', `notes` = 'Customer submitted UTR reference', `updated_at` = NOW()
                     WHERE `order_number` = :ord AND `gateway` = 'direct_upi'
                 ");
                 $stmt->execute([':utr' => $utr, ':ord' => $orderNumber]);
 
                 $stmtOrder = $db->prepare("
-                    UPDATE `orders` 
+                    UPDATE `orders`
                     SET `payment_status` = 'pending', `payment_gateway` = 'direct_upi', `payment_utr` = :utr
                     WHERE `order_number` = :ord
                 ");
@@ -109,7 +109,7 @@ try {
 
             if ($db) {
                 $stmt = $db->prepare("
-                    UPDATE `payment_transactions` 
+                    UPDATE `payment_transactions`
                     SET `status` = 'captured', `gateway_payment_id` = :pid, `updated_at` = NOW()
                     WHERE `order_number` = :ord AND `gateway` = 'cashfree'
                 ");

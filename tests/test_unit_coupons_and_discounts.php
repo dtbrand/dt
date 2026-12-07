@@ -88,7 +88,7 @@ $nextMonth = date('Y-m-d H:i:s', strtotime('+30 days'));
 
 $sqlite->exec("
 INSERT INTO coupons (code, title, discount_type, discount_value, min_order_value, max_discount, usage_limit, used_count, channel, status, starts_at, expires_at)
-VALUES 
+VALUES
 ('UNIVERSAL10', 'Universal 10%', 'percentage', 10, 1000, 500, 100, 5, 'all', 'active', '{$yesterday}', '{$nextMonth}'),
 ('WHOLESALE500', 'Wholesale Depot Flat', 'flat', 500, 10000, 500, 50, 10, 'wholesaler', 'active', '{$yesterday}', '{$nextMonth}'),
 ('RESELLER15', 'Reseller VIP Tier', 'percentage', 15, 2000, 1000, 50, 5, 'reseller', 'active', '{$yesterday}', '{$nextMonth}'),

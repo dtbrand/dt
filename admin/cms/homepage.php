@@ -53,7 +53,7 @@ try {
             </div>
 
             <!-- Page Specific Content -->
-            
+
         <div class="adm-card">
             <div class="adm-card-head">
                 <h3 class="adm-card-title" style="display:inline-flex; align-items:center; gap:8px;">
@@ -91,7 +91,7 @@ try {
                 <?php endif; ?>
             </div>
         </div>
-        
+
         </main>
         <?php include_once __DIR__ . '/../includes/adminfooter.php'; ?>
     </div>

@@ -1,4 +1,4 @@
 // shipping.js - DT Brand's Admin Shipping Module JavaScript
-(function() {
+(function () {
     'use strict';
 })();

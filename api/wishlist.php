@@ -12,7 +12,6 @@ require_once __DIR__ . '/../src/ProductCatalog.php';
 require_once __DIR__ . '/../src/WishlistManager.php';
 require_once __DIR__ . '/../src/Auth.php';
 
-use DTBrand\ProductCatalog;
 use DTBrand\WishlistManager;
 use DTBrand\Auth;
 

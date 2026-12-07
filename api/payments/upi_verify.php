@@ -2,7 +2,7 @@
 /**
  * api/payments/upi_verify.php — UPI UTR Manual Verification Endpoint
  * DT Brand's & Jai Hanuman Tex
- * 
+ *
  * POST { order_number, utr_reference }
  * Verifies UTR against bank statement / payment gateway
  * Marks order paid, adjusts stock, sends confirmation
@@ -71,18 +71,18 @@ try {
     $stmt = $db->prepare("SELECT id, order_number, total_amount, payment_status, fulfillment_status FROM orders WHERE order_number = ?");
     $stmt->execute([$orderNumber]);
     $order = $stmt->fetch(\PDO::FETCH_ASSOC);
-    
+
     if (!$order) {
         http_response_code(404);
         echo json_encode(['success' => false, 'message' => 'Order not found']);
         exit;
     }
-    
+
     if ($order['payment_status'] === 'paid') {
         echo json_encode(['success' => true, 'message' => 'Order already marked as paid', 'already_paid' => true]);
         exit;
     }
-    
+
     // Check if UTR already used (prevent duplicate)
     $stmt = $db->prepare("SELECT id FROM payment_transactions WHERE utr_reference = ? AND status IN ('captured', 'paid')");
     $stmt->execute([$utrReference]);
@@ -91,7 +91,7 @@ try {
         echo json_encode(['success' => false, 'message' => 'This UTR reference has already been used for another payment']);
         exit;
     }
-    
+
     // Record the UPI transaction
     $txnId = PaymentManager::recordTransaction([
         'order_number' => $orderNumber,
@@ -103,17 +103,17 @@ try {
         'utr_reference' => $utrReference,
         'notes' => 'Manually verified via admin UPI verification',
     ]);
-    
+
     // Mark order paid and adjust stock
     $stockOk = PaymentManager::markOrderPaidAndAdjustStock($orderNumber, 'direct_upi', $utrReference);
-    
+
     // Update order fulfillment status
     $fulfillmentOk = OrderManager::updateStatus($orderNumber, 'processing', null, null, 'Admin UPI Verification');
-    
+
     // Update payment status in orders table
     $stmt = $db->prepare("UPDATE orders SET payment_status = 'paid', payment_gateway = 'direct_upi', gateway_payment_id = ?, updated_at = NOW() WHERE order_number = ?");
     $stmt->execute([$utrReference, $orderNumber]);
-    
+
     // Send WhatsApp notification if possible
     $waSent = false;
     try {
@@ -124,7 +124,7 @@ try {
             $waSent = true;
         }
     } catch (Throwable $e) {}
-    
+
     echo json_encode([
         'success' => true,
         'message' => 'UPI payment verified successfully. Order marked as paid and stock adjusted.',
@@ -135,7 +135,7 @@ try {
         'fulfillment_updated' => $fulfillmentOk,
         'whatsapp_notification' => $waSent
     ]);
-    
+
 } catch (Throwable $e) {
     error_log('UPI verify error: ' . $e->getMessage());
     http_response_code(500);

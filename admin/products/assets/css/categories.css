@@ -9,7 +9,7 @@
 }
 
 .dt-cat-card {
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid #c3c4c7;
     border-radius: 4px;
     padding: 10px 12px;
@@ -22,15 +22,15 @@
 
 .dt-cat-card:hover {
     border-color: #2271b1;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
 .dt-cat-icon {
     width: 36px;
     height: 36px;
     border-radius: 4px;
-    background: #FAF5E8;
-    color: #8A681F;
+    background: #faf5e8;
+    color: #8a681f;
     display: flex;
     align-items: center;
     justify-content: center;

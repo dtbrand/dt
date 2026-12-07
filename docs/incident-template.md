@@ -1,9 +1,9 @@
 # Incident Postmortem Template
 
-**Incident ID:** INC-YYYYMMDD-01  
-**Date:** YYYY-MM-DD  
-**Severity:** P1 (Critical) / P2 (High) / P3 (Medium)  
-**Author:** DT Brand's Engineering  
+**Incident ID:** INC-YYYYMMDD-01
+**Date:** YYYY-MM-DD
+**Severity:** P1 (Critical) / P2 (High) / P3 (Medium)
+**Author:** DT Brand's Engineering
 **Status:** Resolved
 
 ---

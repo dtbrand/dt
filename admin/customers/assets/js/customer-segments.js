@@ -32,7 +32,9 @@
     var lastMatches = rows.slice();
 
     function toast(msg) {
-        if (typeof window.showToast === 'function') { window.showToast(msg); }
+        if (typeof window.showToast === 'function') {
+            window.showToast(msg);
+        }
     }
 
     function esc(v) {
@@ -84,7 +86,7 @@
             minOrders: num('dtSegMinOrders'),
             ordering: val('dtSegOrdering'),
             dormantDays: num('dtSegDormantDays'),
-            extra: val('dtSegExtra')
+            extra: val('dtSegExtra'),
         };
     }
 
@@ -112,7 +114,7 @@
             var t = parseTs(r.last);
             // A customer with no order at all has not ordered in any window, so
             // they belong in a dormancy cohort rather than being excluded.
-            if (!isNaN(t) && t >= (Date.now() - c.dormantDays * 86400000)) return false;
+            if (!isNaN(t) && t >= Date.now() - c.dormantDays * 86400000) return false;
         }
 
         if (c.extra === 'gstin' && String(r.gstin).trim() === '') return false;
@@ -147,15 +149,17 @@
         if (!body) return;
 
         if (!rows.length) {
-            body.innerHTML = '<tr><td colspan="7" style="padding:26px 16px; text-align:center; color:#78716C; font-size:0.82rem;">'
-                + 'There are no customers in the database yet, so no cohort can have members.</td></tr>';
+            body.innerHTML =
+                '<tr><td colspan="7" style="padding:26px 16px; text-align:center; color:#78716C; font-size:0.82rem;">' +
+                'There are no customers in the database yet, so no cohort can have members.</td></tr>';
             if (note) note.textContent = '';
             return;
         }
 
         if (!list.length) {
-            body.innerHTML = '<tr><td colspan="7" style="padding:26px 16px; text-align:center; color:#78716C; font-size:0.82rem;">'
-                + 'No customer matches these criteria. Loosen one of them &mdash; nothing has been hidden.</td></tr>';
+            body.innerHTML =
+                '<tr><td colspan="7" style="padding:26px 16px; text-align:center; color:#78716C; font-size:0.82rem;">' +
+                'No customer matches these criteria. Loosen one of them &mdash; nothing has been hidden.</td></tr>';
             if (note) note.textContent = '';
             return;
         }
@@ -163,35 +167,65 @@
         var shown = list.slice(0, PREVIEW_LIMIT);
         var html = '';
         shown.forEach(function (r) {
-            var place = [r.city, r.state].filter(function (x) { return x && String(x).trim(); }).join(', ');
-            html += '<tr style="border-bottom:1px solid #F1ECE1;">'
-                + '<td style="padding:11px 16px;">'
-                +   '<a href="/admin/customers/view.php?id=' + encodeURIComponent(r.id) + '" style="font-size:0.82rem; font-weight:800; color:#181512; text-decoration:none;">'
-                +   esc(r.name || 'Unnamed customer') + '</a>'
-                +   (r.email ? '<div style="font-size:0.7rem; color:#78716C;">' + esc(r.email) + '</div>' : '')
-                + '</td>'
-                + '<td style="padding:11px 16px; font-size:0.8rem; color:#181512;">' + (r.phone ? esc(r.phone) : '<span style="color:#A8A29E;">—</span>') + '</td>'
-                + '<td style="padding:11px 16px; font-size:0.78rem; color:#181512;">' + esc(r.type)
-                +   (String(r.tier).trim() ? '<div style="font-size:0.7rem; color:#8A681F; font-weight:700;">' + esc(r.tier) + '</div>' : '')
-                + '</td>'
-                + '<td style="padding:11px 16px; font-size:0.78rem; color:#181512;">' + (place ? esc(place) : '<span style="color:#A8A29E;">—</span>') + '</td>'
-                + '<td style="padding:11px 16px; font-size:0.8rem; font-weight:700; text-align:right; color:#181512;">' + Number(r.orders || 0) + '</td>'
-                + '<td style="padding:11px 16px; font-size:0.8rem; font-weight:800; text-align:right; color:#181512;">' + fmtMoney(r.spend) + '</td>'
-                + '<td style="padding:11px 16px; font-size:0.78rem; color:#181512;">' + fmtDate(r.last) + '</td>'
-                + '</tr>';
+            var place = [r.city, r.state]
+                .filter(function (x) {
+                    return x && String(x).trim();
+                })
+                .join(', ');
+            html +=
+                '<tr style="border-bottom:1px solid #F1ECE1;">' +
+                '<td style="padding:11px 16px;">' +
+                '<a href="/admin/customers/view.php?id=' +
+                encodeURIComponent(r.id) +
+                '" style="font-size:0.82rem; font-weight:800; color:#181512; text-decoration:none;">' +
+                esc(r.name || 'Unnamed customer') +
+                '</a>' +
+                (r.email ? '<div style="font-size:0.7rem; color:#78716C;">' + esc(r.email) + '</div>' : '') +
+                '</td>' +
+                '<td style="padding:11px 16px; font-size:0.8rem; color:#181512;">' +
+                (r.phone ? esc(r.phone) : '<span style="color:#A8A29E;">—</span>') +
+                '</td>' +
+                '<td style="padding:11px 16px; font-size:0.78rem; color:#181512;">' +
+                esc(r.type) +
+                (String(r.tier).trim()
+                    ? '<div style="font-size:0.7rem; color:#8A681F; font-weight:700;">' + esc(r.tier) + '</div>'
+                    : '') +
+                '</td>' +
+                '<td style="padding:11px 16px; font-size:0.78rem; color:#181512;">' +
+                (place ? esc(place) : '<span style="color:#A8A29E;">—</span>') +
+                '</td>' +
+                '<td style="padding:11px 16px; font-size:0.8rem; font-weight:700; text-align:right; color:#181512;">' +
+                Number(r.orders || 0) +
+                '</td>' +
+                '<td style="padding:11px 16px; font-size:0.8rem; font-weight:800; text-align:right; color:#181512;">' +
+                fmtMoney(r.spend) +
+                '</td>' +
+                '<td style="padding:11px 16px; font-size:0.78rem; color:#181512;">' +
+                fmtDate(r.last) +
+                '</td>' +
+                '</tr>';
         });
         body.innerHTML = html;
 
         if (note) {
-            note.textContent = list.length > PREVIEW_LIMIT
-                ? 'Previewing the first ' + PREVIEW_LIMIT + ' of ' + list.length + ' matches. Export CSV writes all ' + list.length + '.'
-                : 'All ' + list.length + ' match' + (list.length === 1 ? '' : 'es') + ' shown.';
+            note.textContent =
+                list.length > PREVIEW_LIMIT
+                    ? 'Previewing the first ' +
+                      PREVIEW_LIMIT +
+                      ' of ' +
+                      list.length +
+                      ' matches. Export CSV writes all ' +
+                      list.length +
+                      '.'
+                    : 'All ' + list.length + ' match' + (list.length === 1 ? '' : 'es') + ' shown.';
         }
     }
 
     window.runSegmentMatch = function () {
         var c = readCriteria();
-        lastMatches = rows.filter(function (r) { return matches(c, r); });
+        lastMatches = rows.filter(function (r) {
+            return matches(c, r);
+        });
 
         var countEl = document.getElementById('dtSegMatchCount');
         if (countEl) countEl.textContent = lastMatches.length.toLocaleString('en-IN');
@@ -215,20 +249,31 @@
     };
 
     window.resetSegmentCriteria = function () {
-        ['dtSegType', 'dtSegStatus', 'dtSegState', 'dtSegTier', 'dtSegOrdering', 'dtSegExtra',
-         'dtSegMinSpend', 'dtSegMinOrders', 'dtSegDormantDays'].forEach(function (id) { setVal(id, ''); });
+        [
+            'dtSegType',
+            'dtSegStatus',
+            'dtSegState',
+            'dtSegTier',
+            'dtSegOrdering',
+            'dtSegExtra',
+            'dtSegMinSpend',
+            'dtSegMinOrders',
+            'dtSegDormantDays',
+        ].forEach(function (id) {
+            setVal(id, '');
+        });
         window.runSegmentMatch();
     };
 
     // Presets fill the same controls an admin would set by hand, so the count
     // they advertise and the count they produce are the same number.
     var PRESETS = {
-        vip:     { dtSegMinSpend: '25000' },
-        repeat:  { dtSegMinOrders: '3' },
-        never:   { dtSegOrdering: 'never' },
+        vip: { dtSegMinSpend: '25000' },
+        repeat: { dtSegMinOrders: '3' },
+        never: { dtSegOrdering: 'never' },
         dormant: { dtSegDormantDays: '60' },
         gujarat: { dtSegState: 'GJ' },
-        trade:   { dtSegType: 'trade' }
+        trade: { dtSegType: 'trade' },
     };
 
     window.applySegmentPreset = function (key) {
@@ -246,7 +291,8 @@
             if (sel) {
                 for (var i = 0; i < sel.options.length; i++) {
                     if (wanted.indexOf(String(sel.options[i].value).toUpperCase()) !== -1) {
-                        found = sel.options[i].value; break;
+                        found = sel.options[i].value;
+                        break;
                     }
                 }
             }
@@ -256,12 +302,17 @@
             }
             setVal('dtSegState', found);
         } else {
-            Object.keys(preset).forEach(function (id) { setVal(id, preset[id]); });
+            Object.keys(preset).forEach(function (id) {
+                setVal(id, preset[id]);
+            });
         }
 
         var n = window.runSegmentMatch();
-        toast(n === 0 ? 'That preset matches no customer right now.'
-                      : n + ' customer' + (n === 1 ? '' : 's') + ' match this preset.');
+        toast(
+            n === 0
+                ? 'That preset matches no customer right now.'
+                : n + ' customer' + (n === 1 ? '' : 's') + ' match this preset.'
+        );
     };
     // ── Actions ─────────────────────────────────────────────────────────────
     // A spreadsheet needs the raw number, not "48,500", or the column will not
@@ -276,19 +327,52 @@
         if (!lastMatches.length) {
             // Writing a headers-only file and calling it an export would read as
             // "these customers were exported" when there were none.
-            toast(rows.length === 0
-                ? 'There are no customers in the database yet, so nothing was exported.'
-                : 'No customer matches these criteria — nothing was exported.');
+            toast(
+                rows.length === 0
+                    ? 'There are no customers in the database yet, so nothing was exported.'
+                    : 'No customer matches these criteria — nothing was exported.'
+            );
             return;
         }
 
-        var header = ['Customer ID', 'Name', 'Phone', 'Email', 'Type', 'Tier', 'Status',
-                      'City', 'State', 'Orders', 'Lifetime Spend (INR)', 'Outstanding (INR)',
-                      'GSTIN', 'Last Order'];
+        var header = [
+            'Customer ID',
+            'Name',
+            'Phone',
+            'Email',
+            'Type',
+            'Tier',
+            'Status',
+            'City',
+            'State',
+            'Orders',
+            'Lifetime Spend (INR)',
+            'Outstanding (INR)',
+            'GSTIN',
+            'Last Order',
+        ];
         var lines = [header.map(csvCell).join(',')];
         lastMatches.forEach(function (r) {
-            lines.push([r.id, r.name, r.phone, r.email, r.type, r.tier, r.status, r.city, r.state,
-                        r.orders, r.spend, r.balance, r.gstin, r.last].map(csvCell).join(','));
+            lines.push(
+                [
+                    r.id,
+                    r.name,
+                    r.phone,
+                    r.email,
+                    r.type,
+                    r.tier,
+                    r.status,
+                    r.city,
+                    r.state,
+                    r.orders,
+                    r.spend,
+                    r.balance,
+                    r.gstin,
+                    r.last,
+                ]
+                    .map(csvCell)
+                    .join(',')
+            );
         });
 
         // BOM so Excel opens Indian names and the rupee sign correctly.
@@ -307,28 +391,43 @@
 
     window.copySegmentPhones = function () {
         var phones = lastMatches
-            .map(function (r) { return String(r.phone || '').trim(); })
-            .filter(function (p) { return p !== ''; });
+            .map(function (r) {
+                return String(r.phone || '').trim();
+            })
+            .filter(function (p) {
+                return p !== '';
+            });
 
         if (!phones.length) {
-            toast(lastMatches.length
-                ? 'None of the ' + lastMatches.length + ' matching customers has a phone number recorded.'
-                : 'No customer matches these criteria.');
+            toast(
+                lastMatches.length
+                    ? 'None of the ' + lastMatches.length + ' matching customers has a phone number recorded.'
+                    : 'No customer matches these criteria.'
+            );
             return;
         }
 
         var text = phones.join('\n');
         var done = function () {
-            toast('' + phones.length + ' phone number' + (phones.length === 1 ? '' : 's') + ' copied — paste into WhatsApp Business.');
+            toast(
+                '' +
+                    phones.length +
+                    ' phone number' +
+                    (phones.length === 1 ? '' : 's') +
+                    ' copied — paste into WhatsApp Business.'
+            );
         };
 
         // Report a copy only once the clipboard actually accepted it: the API
         // rejects on an insecure origin or without focus, and claiming success
         // there would leave the admin pasting whatever was there before.
         if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(done).catch(function () {
-                fallbackCopy(text, phones.length, done);
-            });
+            navigator.clipboard
+                .writeText(text)
+                .then(done)
+                .catch(function () {
+                    fallbackCopy(text, phones.length, done);
+                });
         } else {
             fallbackCopy(text, phones.length, done);
         }
@@ -342,15 +441,20 @@
         document.body.appendChild(ta);
         ta.select();
         var ok = false;
-        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        try {
+            ok = document.execCommand('copy');
+        } catch {
+            ok = false;
+        }
         document.body.removeChild(ta);
-        if (ok) { done(); return; }
+        if (ok) {
+            done();
+            return;
+        }
         toast('The browser blocked the clipboard. Use Export CSV instead — the phone column is in the file.');
     }
 
     document.addEventListener('DOMContentLoaded', function () {
         window.runSegmentMatch();
     });
-
-
 })();

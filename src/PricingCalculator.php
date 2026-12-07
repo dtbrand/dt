@@ -85,7 +85,7 @@ class PricingCalculator
         }
 
         $activeTiers = !empty($tiers) ? $tiers : self::DEFAULT_WHOLESALE_TIERS;
-        
+
         // Sort tiers descending by min_qty
         usort($activeTiers, function ($a, $b) {
             return ($b['min_qty'] ?? 0) <=> ($a['min_qty'] ?? 0);
@@ -218,7 +218,7 @@ class PricingCalculator
         if (strlen($integerPart) > 3) {
             $lastThree = substr($integerPart, -3);
             $remaining = substr($integerPart, 0, -3);
-            
+
             // Format remaining digits in groups of 2 from right to left
             $groups = [];
             while (strlen($remaining) > 2) {

@@ -5,13 +5,13 @@
 
 window.DT_NAVIGATION = {
     // Quick Add Preset
-    quickAdd: function(title, url) {
+    quickAdd: function (title, url) {
         this.insertItem(title, url, false);
         if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast(`Added "${title}" to navigation tree!`);
     },
 
     // Add Custom Item from Inputs
-    addMenuItem: function() {
+    addMenuItem: function () {
         const titleInput = document.getElementById('newMenuTitle');
         const urlInput = document.getElementById('newMenuUrl');
         if (!titleInput || !titleInput.value.trim()) {
@@ -21,7 +21,10 @@ window.DT_NAVIGATION = {
         }
 
         const title = titleInput.value.trim();
-        const url = urlInput && urlInput.value.trim() ? urlInput.value.trim() : '#' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        const url =
+            urlInput && urlInput.value.trim()
+                ? urlInput.value.trim()
+                : '#' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
         this.insertItem(title, url, false);
 
@@ -32,7 +35,7 @@ window.DT_NAVIGATION = {
     },
 
     // Insert Item DOM
-    insertItem: function(title, url, isChild) {
+    insertItem: function (title, url, isChild) {
         const list = document.getElementById('navMenuList');
         if (!list) return;
 
@@ -63,24 +66,26 @@ window.DT_NAVIGATION = {
     },
 
     // Toggle Indent / Outdent Sub-level
-    toggleIndent: function(btn) {
+    toggleIndent: function (btn) {
         const item = btn.closest('.dt-menu-nest-item');
         if (!item) return;
 
         if (item.classList.contains('is-child')) {
             item.classList.remove('is-child');
-            btn.innerHTML = '<span>Indent</span> <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+            btn.innerHTML =
+                '<span>Indent</span> <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>';
             if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Promoted to Top-Level Menu Link');
         } else {
             item.classList.add('is-child');
-            btn.innerHTML = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg> <span>Outdent</span>';
+            btn.innerHTML =
+                '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg> <span>Outdent</span>';
             if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Converted to Submenu Item');
         }
         this.updateBadge();
     },
 
     // Remove Item
-    removeItem: function(btn) {
+    removeItem: function (btn) {
         const item = btn.closest('.dt-menu-nest-item');
         if (!item) return;
 
@@ -95,7 +100,7 @@ window.DT_NAVIGATION = {
     },
 
     // Update Top Item Count Badge
-    updateBadge: function() {
+    updateBadge: function () {
         const list = document.getElementById('navMenuList');
         const badge = document.getElementById('menuCountBadge');
         if (!list || !badge) return;
@@ -106,7 +111,7 @@ window.DT_NAVIGATION = {
     },
 
     // Switch Preview (Desktop Mega Menu vs Mobile Off-Canvas Drawer)
-    switchNavPreview: function(device) {
+    switchNavPreview: function (device) {
         const btnDesk = document.getElementById('btnNavDesk');
         const btnMob = document.getElementById('btnNavMob');
         const prevDesk = document.getElementById('navPrevDesk');
@@ -126,34 +131,37 @@ window.DT_NAVIGATION = {
     },
 
     // Save Menu to MariaDB settings
-    saveMenu: function() {
-        const items = Array.from(document.querySelectorAll('#navMenuList .dt-menu-nest-item')).map(function(li, idx) {
+    saveMenu: function () {
+        const items = Array.from(document.querySelectorAll('#navMenuList .dt-menu-nest-item')).map(function (li, idx) {
             return {
                 order: idx + 1,
                 label: (li.querySelector('.dt-menu-label')?.textContent || '').trim(),
                 url: (li.querySelector('.dt-menu-url')?.textContent || '#').trim(),
-                is_child: li.classList.contains('is-child')
+                is_child: li.classList.contains('is-child'),
             };
         });
         fetch('/api/content.php', {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'save_menu', items: items })
+            body: JSON.stringify({ action: 'save_menu', items: items }),
         })
-        .then(function(r) { return r.json(); })
-        .then(function(res) {
-            if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast((res && res.message) || 'Navigation menu saved!');
-        })
-        .catch(function() {
-            if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Network error saving navigation menu.');
-        });
+            .then(function (r) {
+                return r.json();
+            })
+            .then(function (res) {
+                if (window.DT_CATALOGUE)
+                    window.DT_CATALOGUE.showToast((res && res.message) || 'Navigation menu saved!');
+            })
+            .catch(function () {
+                if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Network error saving navigation menu.');
+            });
     },
 
     // Direct Mouse HTML5 Drag and Drop
     draggedItem: null,
 
-    bindDragEvents: function(item) {
+    bindDragEvents: function (item) {
         item.addEventListener('dragstart', (e) => {
             this.draggedItem = item;
             item.classList.add('is-dragging');
@@ -203,18 +211,18 @@ window.DT_NAVIGATION = {
                 this.draggedItem.classList.remove('is-dragging');
                 this.draggedItem = null;
             }
-            document.querySelectorAll('.dt-menu-nest-item').forEach(el => {
+            document.querySelectorAll('.dt-menu-nest-item').forEach((el) => {
                 el.classList.remove('drag-over-top', 'drag-over-bottom');
             });
         });
     },
 
-    init: function() {
-        document.querySelectorAll('.dt-menu-nest-list .dt-menu-nest-item').forEach(item => {
+    init: function () {
+        document.querySelectorAll('.dt-menu-nest-list .dt-menu-nest-item').forEach((item) => {
             this.bindDragEvents(item);
         });
         this.updateBadge();
-    }
+    },
 };
 
 document.addEventListener('DOMContentLoaded', () => {

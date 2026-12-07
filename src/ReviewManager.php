@@ -344,11 +344,11 @@ class ReviewManager
             $limit = isset($filters['limit']) ? max(1, min(500, (int)$filters['limit'])) : 100;
             $offset = isset($filters['offset']) ? max(0, (int)$filters['offset']) : 0;
 
-            $sql = "SELECT r.*, p.title AS product_title, p.sku AS product_sku, COALESCE(NULLIF(p.customer_price, 0), p.retail_price, 0) AS product_price 
-                    FROM reviews r 
-                    LEFT JOIN products p ON p.id = r.product_id 
-                    $whereSql 
-                    $sortSql 
+            $sql = "SELECT r.*, p.title AS product_title, p.sku AS product_sku, COALESCE(NULLIF(p.customer_price, 0), p.retail_price, 0) AS product_price
+                    FROM reviews r
+                    LEFT JOIN products p ON p.id = r.product_id
+                    $whereSql
+                    $sortSql
                     LIMIT $limit OFFSET $offset";
 
             $stmt = $db->prepare($sql);
@@ -449,9 +449,9 @@ class ReviewManager
         $db = Database::getConnection();
         if ($db !== null && !Database::isMockMode()) {
             try {
-                $stmt = $db->prepare("SELECT r.*, p.title AS product_title, p.sku AS product_sku, COALESCE(NULLIF(p.customer_price, 0), p.retail_price, 0) AS product_price 
-                                      FROM reviews r 
-                                      LEFT JOIN products p ON p.id = r.product_id 
+                $stmt = $db->prepare("SELECT r.*, p.title AS product_title, p.sku AS product_sku, COALESCE(NULLIF(p.customer_price, 0), p.retail_price, 0) AS product_price
+                                      FROM reviews r
+                                      LEFT JOIN products p ON p.id = r.product_id
                                       WHERE r.id = ? LIMIT 1");
                 $stmt->execute([$id]);
                 $res = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -476,7 +476,7 @@ class ReviewManager
         if ($db !== null && !Database::isMockMode()) {
             try {
                 $stmt = $db->query("
-                    SELECT 
+                    SELECT
                         COUNT(*) as total,
                         SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending,
                         SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) as approved,
@@ -588,10 +588,10 @@ class ReviewManager
                 self::ensureModerationColumns($db);
 
                 $stmt = $db->prepare("
-                    UPDATE reviews 
-                    SET status = ?, 
-                        moderated_by = ?, 
-                        moderated_at = ?, 
+                    UPDATE reviews
+                    SET status = ?,
+                        moderated_by = ?,
+                        moderated_at = ?,
                         moderation_notes = ?,
                         flag_reason = CASE WHEN ? = 'flagged' THEN ? ELSE flag_reason END,
                         updated_at = ?
@@ -666,9 +666,9 @@ class ReviewManager
                 self::ensureModerationColumns($db);
 
                 $stmt = $db->prepare("
-                    UPDATE reviews 
-                    SET store_reply = ?, 
-                        store_replied_at = ?, 
+                    UPDATE reviews
+                    SET store_reply = ?,
+                        store_replied_at = ?,
                         store_replied_by = ?,
                         updated_at = ?
                     WHERE id = ?

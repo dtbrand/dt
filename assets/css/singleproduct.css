@@ -1,22 +1,27 @@
-
 /* ── Design Tokens ── */
 :root {
-    --off-white:      #F8F6F0;
-    --off-white-2:    #F2EFE8;
-    --dark-gold:      #8A681F;
-    --deep-gold:      #6F5218;
-    --gold-pale:      #FAF3E0;
-    --gold-border:    rgba(138,104,31,0.25);
-    --soft-platinum:  #E5E3DE;
-    --dark-text:      #24211C;
-    --mid-text:       #5A5348;
-    --light-text:     #9A9490;
-    --font-serif:     'Cinzel', serif;
-    --font-sans:      'Inter', sans-serif;
-    --transition:     0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    --off-white: #f8f6f0;
+    --off-white-2: #f2efe8;
+    --dark-gold: #8a681f;
+    --deep-gold: #6f5218;
+    --gold-pale: #faf3e0;
+    --gold-border: rgba(138, 104, 31, 0.25);
+    --soft-platinum: #e5e3de;
+    --dark-text: #24211c;
+    --mid-text: #5a5348;
+    --light-text: #9a9490;
+    --font-serif: 'Cinzel', serif;
+    --font-sans: 'Inter', sans-serif;
+    --transition: 0.28s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 html {
     max-width: 100vw;
     overflow-x: clip;
@@ -39,9 +44,23 @@ html.dt-scroll-locked,
 body.dt-scroll-locked {
     overflow: hidden !important;
 }
-img { display: block; max-width: 100%; height: auto; }
-a { text-decoration: none; color: inherit; touch-action: manipulation; }
-button { font-family: inherit; cursor: pointer; border: none; background: none; touch-action: manipulation; }
+img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+a {
+    text-decoration: none;
+    color: inherit;
+    touch-action: manipulation;
+}
+button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
+    touch-action: manipulation;
+}
 
 /* ── Main Layout ── */
 .pdp-main-wrapper {
@@ -68,7 +87,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
         gap: 28px;
     }
 }
-.pdp-gallery-column, .pdp-details-column {
+.pdp-gallery-column,
+.pdp-details-column {
     min-width: 0;
     width: 100%;
     max-width: 100%;
@@ -100,13 +120,13 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     position: relative;
     border-radius: 12px;
     overflow: hidden;
-    background: #FAF8F4;
+    background: #faf8f4;
     aspect-ratio: 3 / 4;
     max-height: 490px;
     width: 100%;
     margin: 0 auto;
     border: 1px solid rgba(138, 104, 31, 0.22);
-    box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
 }
 
 @media (max-width: 767px) {
@@ -121,7 +141,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
         aspect-ratio: 3 / 4;
         max-height: 480px;
         border-radius: 12px;
-        box-shadow: 0 4px 16px rgba(0,0,0,0.07);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.07);
     }
 }
 
@@ -150,8 +170,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     -webkit-user-select: none;
     user-select: none;
 }
-.pdp-slider-track::-webkit-scrollbar { display: none; }
-.pdp-slider-track.dragging, .pdp-slider-track:active {
+.pdp-slider-track::-webkit-scrollbar {
+    display: none;
+}
+.pdp-slider-track.dragging,
+.pdp-slider-track:active {
     cursor: grabbing;
 }
 
@@ -177,15 +200,18 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     background: var(--dark-gold);
 }
 
-.pdp-reviews-track, .pdp-rel-track {
+.pdp-reviews-track,
+.pdp-rel-track {
     cursor: grab;
     -moz-user-select: none;
     -ms-user-select: none;
     -webkit-user-select: none;
     user-select: none;
 }
-.pdp-reviews-track.dragging, .pdp-reviews-track:active,
-.pdp-rel-track.dragging, .pdp-rel-track:active {
+.pdp-reviews-track.dragging,
+.pdp-reviews-track:active,
+.pdp-rel-track.dragging,
+.pdp-rel-track:active {
     cursor: grabbing;
 }
 
@@ -199,7 +225,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #FAF8F4;
+    background: #faf8f4;
 }
 .pdp-slide img {
     width: 100%;
@@ -223,7 +249,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #0B0907;
+    background: #0b0907;
 }
 .pdp-slide-video,
 .pdp-slide-embed {
@@ -231,9 +257,12 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     height: 100%;
     display: block;
     border: 0;
-    background: #0B0907;
+    background: #0b0907;
 }
-.pdp-slide-video { object-fit: cover; cursor: default; }
+.pdp-slide-video {
+    object-fit: cover;
+    cursor: default;
+}
 
 /* Myntra-style Video Floating Pill on Main Slide */
 .pdp-video-tag-pill {
@@ -243,8 +272,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     background: rgba(17, 24, 39, 0.88);
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
-    border: 1.2px solid #D4AF37;
-    color: #FAF5E8;
+    border: 1.2px solid #d4af37;
+    color: #faf5e8;
     font-size: 0.68rem;
     font-weight: 700;
     padding: 4px 11px;
@@ -253,32 +282,41 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     align-items: center;
     gap: 6px;
     z-index: 5;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     letter-spacing: 0.04em;
     pointer-events: none;
 }
 .pdp-video-tag-pill svg {
     width: 11px;
     height: 11px;
-    fill: #D4AF37;
+    fill: #d4af37;
 }
 
 /* Shown when a product has no uploaded photo at all, in place of borrowing
    another product's photograph. */
-.pdp-slide-empty { flex-direction: column; gap: 12px; background: #F5F1EA; }
-.pdp-slide-empty img { width: 84px; height: 84px; object-fit: contain; cursor: default; }
+.pdp-slide-empty {
+    flex-direction: column;
+    gap: 12px;
+    background: #f5f1ea;
+}
+.pdp-slide-empty img {
+    width: 84px;
+    height: 84px;
+    object-fit: contain;
+    cursor: default;
+}
 .pdp-empty-media-note {
     font-size: 0.78rem;
     font-weight: 600;
-    color: #6B6355;
+    color: #6b6355;
     text-align: center;
     padding: 0 18px;
     line-height: 1.5;
 }
 
 /* Myntra-style Video Thumbnail Badges & Play Icon Overlay */
-.pdp-thumb-item[data-kind="video"],
-.pdp-thumb-item[data-kind="embed"] {
+.pdp-thumb-item[data-kind='video'],
+.pdp-thumb-item[data-kind='embed'] {
     border-color: rgba(212, 175, 55, 0.6);
 }
 .pdp-thumb-play-overlay {
@@ -292,26 +330,28 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     background: rgba(17, 24, 39, 0.78);
     -webkit-backdrop-filter: blur(4px);
     backdrop-filter: blur(4px);
-    border: 1.5px solid #D4AF37;
+    border: 1.5px solid #d4af37;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
     pointer-events: none;
-    transition: transform 0.2s ease, background 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        background 0.2s ease;
 }
 .pdp-thumb-play-overlay svg {
     width: 10px;
     height: 10px;
-    fill: #D4AF37;
+    fill: #d4af37;
     margin-left: 1.5px;
 }
 .pdp-thumb-item:hover .pdp-thumb-play-overlay {
     transform: translate(-50%, -50%) scale(1.15);
-    background: #B8860B;
+    background: #b8860b;
 }
 .pdp-thumb-item:hover .pdp-thumb-play-overlay svg {
-    fill: #FFFFFF;
+    fill: #ffffff;
 }
 .pdp-thumb-video-badge {
     position: absolute;
@@ -321,28 +361,28 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     background: rgba(17, 24, 39, 0.92);
     -webkit-backdrop-filter: blur(4px);
     backdrop-filter: blur(4px);
-    border: 1px solid #D4AF37;
+    border: 1px solid #d4af37;
     border-radius: 10px;
     padding: 1.5px 5px;
     display: flex;
     align-items: center;
     gap: 3px;
-    color: #D4AF37;
+    color: #d4af37;
     font-size: 0.55rem;
     font-weight: 800;
     letter-spacing: 0.06em;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
     pointer-events: none;
     white-space: nowrap;
 }
 .pdp-thumb-video-svg {
     width: 7px;
     height: 7px;
-    fill: #D4AF37;
+    fill: #d4af37;
 }
 .pdp-thumb-item.active .pdp-thumb-video-badge {
-    background: linear-gradient(135deg, #B8860B 0%, #D4AF37 100%);
-    border-color: #FFFFFF;
+    background: linear-gradient(135deg, #b8860b 0%, #d4af37 100%);
+    border-color: #ffffff;
     color: #111827;
 }
 .pdp-thumb-item.active .pdp-thumb-video-svg {
@@ -357,15 +397,15 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     background: rgba(24, 21, 18, 0.78);
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
-    color: #FFFFFF;
+    color: #ffffff;
     font-size: 0.68rem;
     font-weight: 700;
     padding: 3px 10px;
     border-radius: 20px;
-    border: 1px solid rgba(255,255,255,0.25);
+    border: 1px solid rgba(255, 255, 255, 0.25);
     letter-spacing: 0.08em;
     z-index: 5;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
 /* Slider Navigation Arrows */
@@ -373,47 +413,78 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    width: 38px; height: 38px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
-    background: rgba(255,255,255,0.92);
+    background: rgba(255, 255, 255, 0.92);
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
     border: 1px solid var(--gold-border);
     color: var(--dark-gold);
-    display: flex; align-items: center; justify-content: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
     z-index: 6;
     transition: all 0.2s ease;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.14);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
 }
 .pdp-slider-arrow:hover {
     background: var(--dark-gold);
-    color: #FFFFFF;
+    color: #ffffff;
     transform: translateY(-50%) scale(1.08);
 }
-.pdp-slider-arrow.prev { left: 12px; }
-.pdp-slider-arrow.next { right: 12px; }
-.pdp-slider-arrow svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.4; }
+.pdp-slider-arrow.prev {
+    left: 12px;
+}
+.pdp-slider-arrow.next {
+    right: 12px;
+}
+.pdp-slider-arrow svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2.4;
+}
 
 @media (max-width: 767px) {
-    .pdp-slider-arrow { display: none; }
+    .pdp-slider-arrow {
+        display: none;
+    }
 }
 
 /* ════════════════════════════════════════════════════
    3D LUXURY HD VIDEO PILL (SLEEK COMPACT AUTO-SIZING)
 ════════════════════════════════════════════════════ */
 @keyframes pdpDotBlink {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.35; transform: scale(0.75); }
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.35;
+        transform: scale(0.75);
+    }
 }
 
 @keyframes pdpPulseGlow {
-    0% { transform: scale(0.95); opacity: 0.7; }
-    50% { opacity: 0.2; }
-    100% { transform: scale(1.15); opacity: 0; }
+    0% {
+        transform: scale(0.95);
+        opacity: 0.7;
+    }
+    50% {
+        opacity: 0.2;
+    }
+    100% {
+        transform: scale(1.15);
+        opacity: 0;
+    }
 }
 
-.pdp-3d-reel-btn, .pdp-3d-video-btn {
+.pdp-3d-reel-btn,
+.pdp-3d-video-btn {
     position: absolute;
     bottom: 12px;
     left: 12px;
@@ -432,11 +503,13 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     -webkit-tap-highlight-color: transparent;
 }
 
-.pdp-3d-reel-btn:hover, .pdp-3d-video-btn:hover {
+.pdp-3d-reel-btn:hover,
+.pdp-3d-video-btn:hover {
     transform: translateY(-2px) scale(1.03);
 }
 
-.pdp-3d-reel-btn:active, .pdp-3d-video-btn:active {
+.pdp-3d-reel-btn:active,
+.pdp-3d-video-btn:active {
     transform: translateY(1px) scale(0.97);
 }
 
@@ -451,19 +524,20 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 
 /* 3D Glass Capsule with Gold Bevel */
-.pdp-3d-btn-capsule, .pdp-3d-btn-inner {
+.pdp-3d-btn-capsule,
+.pdp-3d-btn-inner {
     position: relative;
     display: flex;
     align-items: center;
     gap: 7px;
     height: 32px;
     padding: 0 11px 0 4px;
-    background: linear-gradient(135deg, rgba(20, 16, 12, 0.92) 0%, rgba(38, 30, 22, 0.90) 100%);
+    background: linear-gradient(135deg, rgba(20, 16, 12, 0.92) 0%, rgba(38, 30, 22, 0.9) 100%);
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
-    border: 1.2px solid #D4AF37;
+    border: 1.2px solid #d4af37;
     border-radius: 20px;
-    box-shadow: 
+    box-shadow:
         0 4px 14px rgba(0, 0, 0, 0.35),
         0 1px 4px rgba(212, 175, 55, 0.25),
         inset 0 1px 0 rgba(255, 255, 255, 0.35),
@@ -473,26 +547,36 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 .pdp-3d-reel-btn:hover .pdp-3d-btn-capsule,
 .pdp-3d-video-btn:hover .pdp-3d-btn-inner {
-    border-color: #F5D05C;
+    border-color: #f5d05c;
     background: linear-gradient(135deg, rgba(28, 22, 16, 0.96) 0%, rgba(48, 38, 26, 0.94) 100%);
-    box-shadow: 
+    box-shadow:
         0 6px 18px rgba(0, 0, 0, 0.45),
         0 0 12px rgba(212, 175, 55, 0.5),
         inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
 /* 3D Metallic Gold Play Disc */
-.pdp-3d-icon-disc, .pdp-3d-btn-icon {
+.pdp-3d-icon-disc,
+.pdp-3d-btn-icon {
     position: relative;
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    background: conic-gradient(from 180deg at 50% 50%, #B8860B 0deg, #F5D05C 70deg, #FFFFFF 120deg, #D4AF37 180deg, #8A681F 270deg, #F5D05C 330deg, #B8860B 360deg);
-    border: 1px solid #FFFFFF;
+    background: conic-gradient(
+        from 180deg at 50% 50%,
+        #b8860b 0deg,
+        #f5d05c 70deg,
+        #ffffff 120deg,
+        #d4af37 180deg,
+        #8a681f 270deg,
+        #f5d05c 330deg,
+        #b8860b 360deg
+    );
+    border: 1px solid #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 
+    box-shadow:
         0 2px 6px rgba(0, 0, 0, 0.3),
         0 0 8px rgba(212, 175, 55, 0.7),
         inset 0 1px 1px rgba(255, 255, 255, 0.8);
@@ -512,37 +596,41 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     margin-left: 1.5px;
 }
 
-.pdp-3d-btn-text, .pdp-3d-title {
+.pdp-3d-btn-text,
+.pdp-3d-title {
     font-size: 0.72rem;
     font-weight: 700;
-    color: #FAF5E8;
+    color: #faf5e8;
     letter-spacing: 0.02em;
     white-space: nowrap;
     line-height: 1;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
 }
 
 .pdp-3d-live-dot {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #22C55E;
-    box-shadow: 0 0 6px #22C55E;
+    background: #22c55e;
+    box-shadow: 0 0 6px #22c55e;
     animation: pdpDotBlink 1.5s ease-in-out infinite;
     flex-shrink: 0;
 }
 
 @media (max-width: 600px) {
-    .pdp-3d-reel-btn, .pdp-3d-video-btn {
+    .pdp-3d-reel-btn,
+    .pdp-3d-video-btn {
         bottom: 10px;
         left: 10px;
     }
-    .pdp-3d-btn-capsule, .pdp-3d-btn-inner {
+    .pdp-3d-btn-capsule,
+    .pdp-3d-btn-inner {
         height: 28px;
         padding: 0 9px 0 3px;
         gap: 6px;
     }
-    .pdp-3d-icon-disc, .pdp-3d-btn-icon {
+    .pdp-3d-icon-disc,
+    .pdp-3d-btn-icon {
         width: 22px;
         height: 22px;
     }
@@ -550,7 +638,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
         width: 9px;
         height: 9px;
     }
-    .pdp-3d-btn-text, .pdp-3d-title {
+    .pdp-3d-btn-text,
+    .pdp-3d-title {
         font-size: 0.66rem;
     }
 }
@@ -558,20 +647,21 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 /* Badge Tag */
 .pdp-badge-tag {
     position: absolute;
-    top: 12px; left: 12px;
+    top: 12px;
+    left: 12px;
     background: rgba(138, 104, 31, 0.94);
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
-    color: #FFFFFF;
+    color: #ffffff;
     font-size: 0.62rem;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.12em;
     padding: 4px 11px;
     border-radius: 20px;
-    border: 1px solid rgba(255,255,255,0.3);
+    border: 1px solid rgba(255, 255, 255, 0.3);
     z-index: 5;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
 }
 
 /* ════════════════════════════════════════════════════
@@ -588,23 +678,27 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
     border: 1.2px solid rgba(212, 175, 55, 0.7);
-    color: #FAF5E8;
+    color: #faf5e8;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     z-index: 15;
     transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    box-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
     outline: none;
     padding: 0;
 }
 .pdp-zoom-btn:hover {
-    background: linear-gradient(135deg, #B8860B 0%, #D4AF37 50%, #F5D05C 100%);
-    border-color: #FFFFFF;
+    background: linear-gradient(135deg, #b8860b 0%, #d4af37 50%, #f5d05c 100%);
+    border-color: #ffffff;
     color: #111827;
     transform: scale(1.1) rotate(45deg);
-    box-shadow: 0 6px 20px rgba(212, 175, 55, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    box-shadow:
+        0 6px 20px rgba(212, 175, 55, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 .pdp-zoom-btn svg {
     width: 17px;
@@ -629,7 +723,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     flex-direction: column;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.3s ease, visibility 0.3s ease;
+    transition:
+        opacity 0.3s ease,
+        visibility 0.3s ease;
     user-select: none;
 }
 .pdp-lightbox-overlay.open {
@@ -653,8 +749,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .pdp-lightbox-counter {
     background: rgba(212, 175, 55, 0.2);
-    border: 1px solid #D4AF37;
-    color: #F5D05C;
+    border: 1px solid #d4af37;
+    color: #f5d05c;
     font-size: 0.72rem;
     font-weight: 800;
     padding: 3px 10px;
@@ -662,7 +758,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     letter-spacing: 0.08em;
 }
 .pdp-lightbox-title {
-    color: #FAF5E8;
+    color: #faf5e8;
     font-size: 0.92rem;
     font-weight: 700;
     letter-spacing: -0.01em;
@@ -676,13 +772,14 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     align-items: center;
     gap: 8px;
 }
-.pdp-lb-act-btn, .pdp-lb-close-btn {
+.pdp-lb-act-btn,
+.pdp-lb-close-btn {
     width: 38px;
     height: 38px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(212, 175, 55, 0.35);
-    color: #FAF5E8;
+    color: #faf5e8;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -693,23 +790,24 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .pdp-lb-act-btn:hover {
     background: rgba(212, 175, 55, 0.25);
-    border-color: #D4AF37;
-    color: #F5D05C;
+    border-color: #d4af37;
+    color: #f5d05c;
     transform: scale(1.08);
 }
 .pdp-lb-close-btn {
     background: rgba(220, 38, 38, 0.2);
     border-color: rgba(220, 38, 38, 0.5);
-    color: #FCA5A5;
+    color: #fca5a5;
     margin-left: 6px;
 }
 .pdp-lb-close-btn:hover {
-    background: #DC2626;
-    border-color: #FFFFFF;
-    color: #FFFFFF;
+    background: #dc2626;
+    border-color: #ffffff;
+    color: #ffffff;
     transform: scale(1.1) rotate(90deg);
 }
-.pdp-lb-act-btn svg, .pdp-lb-close-btn svg {
+.pdp-lb-act-btn svg,
+.pdp-lb-close-btn svg {
     width: 18px;
     height: 18px;
     stroke: currentColor;
@@ -808,7 +906,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
     border: 1.5px solid rgba(212, 175, 55, 0.6);
-    color: #FAF5E8;
+    color: #faf5e8;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -818,14 +916,24 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 .pdp-lb-nav-btn:hover {
-    background: linear-gradient(135deg, #B8860B 0%, #D4AF37 100%);
-    border-color: #FFFFFF;
+    background: linear-gradient(135deg, #b8860b 0%, #d4af37 100%);
+    border-color: #ffffff;
     color: #111827;
     transform: translateY(-50%) scale(1.1);
 }
-.pdp-lb-nav-btn.prev { left: 24px; }
-.pdp-lb-nav-btn.next { right: 24px; }
-.pdp-lb-nav-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2.5; }
+.pdp-lb-nav-btn.prev {
+    left: 24px;
+}
+.pdp-lb-nav-btn.next {
+    right: 24px;
+}
+.pdp-lb-nav-btn svg {
+    width: 22px;
+    height: 22px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2.5;
+}
 
 /* Footer Thumbnails Strip */
 .pdp-lightbox-footer {
@@ -843,7 +951,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     padding: 4px 6px;
     scrollbar-width: none;
 }
-.pdp-lightbox-thumbs-strip::-webkit-scrollbar { display: none; }
+.pdp-lightbox-thumbs-strip::-webkit-scrollbar {
+    display: none;
+}
 .pdp-lb-thumb {
     position: relative;
     width: 52px;
@@ -868,7 +978,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .pdp-lb-thumb.active {
     opacity: 1;
-    border-color: #D4AF37;
+    border-color: #d4af37;
     box-shadow: 0 0 12px rgba(212, 175, 55, 0.8);
     transform: scale(1.08);
 }
@@ -883,17 +993,34 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .pdp-lb-thumb-video-badge svg {
     width: 14px;
     height: 14px;
-    fill: #F5D05C;
+    fill: #f5d05c;
 }
 
 @media (max-width: 768px) {
-    .pdp-lb-slide { padding: 10px; }
-    .pdp-lb-nav-btn { width: 38px; height: 38px; }
-    .pdp-lb-nav-btn.prev { left: 8px; }
-    .pdp-lb-nav-btn.next { right: 8px; }
-    .pdp-lightbox-header { padding: 10px 14px; }
-    .pdp-lightbox-title { font-size: 0.78rem; max-width: 180px; }
-    .pdp-lb-thumb { width: 44px; height: 54px; }
+    .pdp-lb-slide {
+        padding: 10px;
+    }
+    .pdp-lb-nav-btn {
+        width: 38px;
+        height: 38px;
+    }
+    .pdp-lb-nav-btn.prev {
+        left: 8px;
+    }
+    .pdp-lb-nav-btn.next {
+        right: 8px;
+    }
+    .pdp-lightbox-header {
+        padding: 10px 14px;
+    }
+    .pdp-lightbox-title {
+        font-size: 0.78rem;
+        max-width: 180px;
+    }
+    .pdp-lb-thumb {
+        width: 44px;
+        height: 54px;
+    }
 }
 
 /* Thumbnails Strip */
@@ -905,14 +1032,16 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     padding: 3px 2px;
     scrollbar-width: none;
 }
-.pdp-thumbnails-strip::-webkit-scrollbar { display: none; }
+.pdp-thumbnails-strip::-webkit-scrollbar {
+    display: none;
+}
 .pdp-thumb-item {
     width: 48px;
     height: 64px;
     border-radius: 6px;
     overflow: hidden;
     border: 1.5px solid var(--soft-platinum);
-    background: #FAF8F4;
+    background: #faf8f4;
     cursor: pointer;
     flex-shrink: 0;
     opacity: 0.75;
@@ -929,7 +1058,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .pdp-thumb-item.active {
     opacity: 1;
     border-color: var(--dark-gold);
-    box-shadow: 0 0 0 2px rgba(138,104,31,0.35);
+    box-shadow: 0 0 0 2px rgba(138, 104, 31, 0.35);
     transform: translateY(-2px);
 }
 .pdp-thumb-item img {
@@ -963,7 +1092,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .pdp-title {
     font-family: var(--font-serif);
-    font-size: clamp(1.15rem, 1.8vw, 1.40rem);
+    font-size: clamp(1.15rem, 1.8vw, 1.4rem);
     font-weight: 800;
     color: var(--dark-text);
     line-height: 1.15;
@@ -986,12 +1115,16 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     gap: 3px;
     padding: 2px 7px;
     border-radius: 12px;
-    background: #15803D;
-    color: #FFFFFF;
+    background: #15803d;
+    color: #ffffff;
     font-weight: 800;
-    font-size: 0.70rem;
+    font-size: 0.7rem;
 }
-.pdp-rating-pill svg { width: 11px; height: 11px; fill: #FFFFFF; }
+.pdp-rating-pill svg {
+    width: 11px;
+    height: 11px;
+    fill: #ffffff;
+}
 .pdp-review-count {
     color: var(--mid-text);
     font-weight: 600;
@@ -1000,11 +1133,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .pdp-sku-badge {
     margin-left: auto;
     font-size: 0.65rem;
-    color: #64748B;
+    color: #64748b;
     font-weight: 700;
     letter-spacing: 0.04em;
     padding: 1.5px 6px;
-    background: #FAF8F4;
+    background: #faf8f4;
     border: 1px solid rgba(212, 175, 55, 0.25);
     border-radius: 4px;
     white-space: nowrap;
@@ -1012,12 +1145,14 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 /* ════ Price Card (Next-Level Clean Smart Luxury UI & Clear Visibility) ════ */
 .pdp-price-card {
-    background: linear-gradient(145deg, #FFFFFF 0%, #FDFCF9 60%, #FAF6EE 100%);
-    border: 1.2px solid rgba(212, 175, 55, 0.40);
-    border-left: 3.5px solid var(--dark-gold, #8A681F);
+    background: linear-gradient(145deg, #ffffff 0%, #fdfcf9 60%, #faf6ee 100%);
+    border: 1.2px solid rgba(212, 175, 55, 0.4);
+    border-left: 3.5px solid var(--dark-gold, #8a681f);
     border-radius: 8px;
     padding: 8px 12px;
-    box-shadow: 0 2px 10px rgba(138, 104, 31, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    box-shadow:
+        0 2px 10px rgba(138, 104, 31, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -1040,7 +1175,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .pdp-mrp-val {
     font-size: 0.78rem;
-    color: #78716C;
+    color: #78716c;
     text-decoration: line-through;
     font-weight: 500;
 }
@@ -1057,18 +1192,18 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     letter-spacing: 0.02em;
     white-space: nowrap;
     line-height: 1.2;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
     transition: transform 0.2s ease;
 }
 .pdp-discount-badge.save-amount {
-    background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
-    color: #92400E;
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    color: #92400e;
     border: 1px solid rgba(217, 119, 6, 0.45);
     box-shadow: 0 2px 5px rgba(217, 119, 6, 0.12);
 }
 .pdp-discount-badge.percent-off {
-    background: linear-gradient(135deg, #DCFCE7 0%, #BBF7D0 100%);
-    color: #15803D;
+    background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+    color: #15803d;
     border: 1px solid rgba(22, 163, 74, 0.45);
     box-shadow: 0 2px 5px rgba(22, 163, 74, 0.12);
 }
@@ -1081,7 +1216,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 .pdp-tax-line {
     font-size: 0.63rem;
-    color: var(--mid-text, #64748B);
+    color: var(--mid-text, #64748b);
     font-weight: 600;
     display: flex;
     align-items: center;
@@ -1090,12 +1225,12 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     margin-top: -1px;
 }
 .pdp-tax-line span.green {
-    color: #15803D;
+    color: #15803d;
     font-weight: 700;
-    background: #DCFCE7;
+    background: #dcfce7;
     padding: 1px 5px;
     border-radius: 4px;
-    border: 1px solid #BBF7D0;
+    border: 1px solid #bbf7d0;
     display: inline-flex;
     align-items: center;
     gap: 3px;
@@ -1121,17 +1256,17 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     gap: 5px;
     padding: 3.5px 6px;
     border-radius: 6px;
-    background: #FAF8F4;
+    background: #faf8f4;
     border: 1px solid rgba(212, 175, 55, 0.22);
     transition: all 0.22s ease;
     min-width: 0;
     box-sizing: border-box;
 }
 .pdp-trust-badge:hover {
-    background: #FFFFFF;
-    border-color: var(--dark-gold, #8A681F);
+    background: #ffffff;
+    border-color: var(--dark-gold, #8a681f);
     transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(138, 104, 31, 0.10);
+    box-shadow: 0 2px 6px rgba(138, 104, 31, 0.1);
 }
 
 .pdp-trust-icon-box {
@@ -1144,14 +1279,14 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     flex-shrink: 0;
 }
 .pdp-trust-icon-box.gold {
-    background: linear-gradient(135deg, #FAF5E8 0%, #F5ECCE 100%);
+    background: linear-gradient(135deg, #faf5e8 0%, #f5ecce 100%);
     border: 1px solid rgba(212, 175, 55, 0.45);
-    color: #8A681F;
+    color: #8a681f;
 }
 .pdp-trust-icon-box.emerald {
-    background: linear-gradient(135deg, #DCFCE7 0%, #BBF7D0 100%);
-    border: 1px solid #86EFAC;
-    color: #15803D;
+    background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+    border: 1px solid #86efac;
+    color: #15803d;
 }
 
 .pdp-trust-svg {
@@ -1163,17 +1298,29 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 /* Animations */
 @keyframes pdpGentlePulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.15); }
+    0%,
+    100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.15);
+    }
 }
 .pulse-gentle {
     animation: pdpGentlePulse 2.2s infinite ease-in-out;
 }
 
 @keyframes pdpTruckBounce {
-    0%, 100% { transform: translateX(0); }
-    30% { transform: translateX(2px); }
-    60% { transform: translateX(-1px); }
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+    30% {
+        transform: translateX(2px);
+    }
+    60% {
+        transform: translateX(-1px);
+    }
 }
 .truck-bounce {
     animation: pdpTruckBounce 2s infinite ease-in-out;
@@ -1196,9 +1343,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     line-height: 1.12;
 }
 .pdp-trust-sub {
-    font-size: clamp(0.50rem, 1.5vw, 0.56rem);
+    font-size: clamp(0.5rem, 1.5vw, 0.56rem);
     font-weight: 600;
-    color: #64748B;
+    color: #64748b;
     white-space: normal;
     word-break: normal;
     line-height: 1.12;
@@ -1209,7 +1356,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 0.70rem;
+    font-size: 0.7rem;
     font-weight: 800;
     color: var(--dark-text, #111827);
     letter-spacing: 0.05em;
@@ -1224,14 +1371,14 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    color: #4B5563;
+    color: #4b5563;
     font-weight: 800;
     font-size: 0.68rem;
 }
 .pdp-selected-txt {
-    color: #8A681F;
+    color: #8a681f;
     font-weight: 900;
-    background: linear-gradient(135deg, #FAF5E8 0%, #F5ECCE 100%);
+    background: linear-gradient(135deg, #faf5e8 0%, #f5ecce 100%);
     padding: 1.5px 8px;
     border-radius: 12px;
     border: 1px solid rgba(212, 175, 55, 0.45);
@@ -1254,8 +1401,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     width: 28px;
     height: 28px;
     border-radius: 50%;
-    border: 2.5px solid #FFFFFF;
-    outline: 1.5px solid rgba(212, 175, 55, 0.40);
+    border: 2.5px solid #ffffff;
+    outline: 1.5px solid rgba(212, 175, 55, 0.4);
     cursor: pointer;
     transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
@@ -1267,26 +1414,28 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     -webkit-tap-highlight-color: transparent;
 }
 .pdp-color-btn:hover {
-    outline-color: var(--dark-gold, #8A681F);
+    outline-color: var(--dark-gold, #8a681f);
     outline-width: 2px;
     transform: translateY(-2px) scale(1.1);
     box-shadow: 0 4px 12px rgba(138, 104, 31, 0.25);
 }
 .pdp-color-btn.active {
-    outline: 2.5px solid var(--dark-gold, #8A681F);
+    outline: 2.5px solid var(--dark-gold, #8a681f);
     outline-offset: 1px;
-    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.35), 0 4px 12px rgba(0, 0, 0, 0.20);
+    box-shadow:
+        0 0 0 3px rgba(212, 175, 55, 0.35),
+        0 4px 12px rgba(0, 0, 0, 0.2);
     transform: scale(1.12);
 }
 .pdp-color-btn .pdp-color-inner-dot {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #FFFFFF;
+    background: #ffffff;
     opacity: 0;
     transform: scale(0);
     transition: all 0.2s ease;
-    box-shadow: 0 0 3px rgba(0,0,0,0.5);
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.5);
 }
 .pdp-color-btn.active .pdp-color-inner-dot {
     opacity: 1;
@@ -1306,7 +1455,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     gap: 5px;
     padding: 3px 9px;
     border-radius: 6px;
-    background: #FAF5E8;
+    background: #faf5e8;
     border: 1px solid rgba(212, 175, 55, 0.45);
     box-shadow: 0 1px 3px rgba(138, 104, 31, 0.08);
     transition: all 0.2s ease;
@@ -1314,16 +1463,16 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     letter-spacing: 0.04em;
 }
 .pdp-size-guide-link:hover {
-    background: #F5ECCE;
-    border-color: #8A681F;
-    color: #5A4210;
+    background: #f5ecce;
+    border-color: #8a681f;
+    color: #5a4210;
     transform: translateY(-1px);
     box-shadow: 0 2px 6px rgba(138, 104, 31, 0.16);
 }
 .pdp-ruler-svg {
     width: 13px;
     height: 13px;
-    stroke: #8A681F;
+    stroke: #8a681f;
     flex-shrink: 0;
 }
 
@@ -1339,11 +1488,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     height: 33px;
     border-radius: 7px;
     border: 1.5px solid rgba(212, 175, 55, 0.45);
-    background: #FFFFFF;
+    background: #ffffff;
     font-family: var(--font-sans, 'Inter', sans-serif);
     font-size: 0.76rem;
     font-weight: 700;
-    color: #1F2937;
+    color: #1f2937;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1356,24 +1505,27 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     -webkit-tap-highlight-color: transparent;
 }
 .pdp-size-btn:hover {
-    border-color: var(--dark-gold, #8A681F);
-    color: var(--dark-gold, #8A681F);
-    background: #FAF8F2;
+    border-color: var(--dark-gold, #8a681f);
+    color: var(--dark-gold, #8a681f);
+    background: #faf8f2;
     transform: translateY(-1.5px);
     box-shadow: 0 3px 8px rgba(138, 104, 31, 0.16);
 }
 .pdp-size-btn.active {
-    border-color: #8A681F !important;
-    background: linear-gradient(135deg, #B8860B 0%, #D4AF37 50%, #E6CA65 100%) !important;
+    border-color: #8a681f !important;
+    background: linear-gradient(135deg, #b8860b 0%, #d4af37 50%, #e6ca65 100%) !important;
     color: #111827 !important;
     font-weight: 900 !important;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 3px 10px rgba(184,134,11,0.35) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        0 3px 10px rgba(184, 134, 11, 0.35) !important;
     transform: translateY(-1px) scale(1.03);
 }
-.pdp-size-btn:disabled, .pdp-size-btn[disabled] {
-    background: #F8FAFC !important;
-    border-color: #E2E8F0 !important;
-    color: #94A3B8 !important;
+.pdp-size-btn:disabled,
+.pdp-size-btn[disabled] {
+    background: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+    color: #94a3b8 !important;
     text-decoration: line-through;
     cursor: not-allowed;
     opacity: 0.55;
@@ -1392,7 +1544,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 0.70rem;
+    font-size: 0.7rem;
     font-weight: 800;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -1402,20 +1554,25 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     align-items: center;
     border: 1.5px solid var(--soft-platinum);
     border-radius: 6px;
-    background: #FFFFFF;
+    background: #ffffff;
     overflow: hidden;
 }
 .pdp-qty-btn {
-    width: 26px; height: 26px;
-    background: #FAF8F4;
+    width: 26px;
+    height: 26px;
+    background: #faf8f4;
     font-size: 0.88rem;
     font-weight: 800;
     color: var(--dark-gold);
-    display: flex; align-items: center; justify-content: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
     transition: background 0.15s;
 }
-.pdp-qty-btn:hover { background: var(--gold-pale); }
+.pdp-qty-btn:hover {
+    background: var(--gold-pale);
+}
 .pdp-qty-num {
     width: 28px;
     text-align: center;
@@ -1433,24 +1590,32 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     padding: 0 12px;
     border-radius: 8px;
     border: 1.8px solid var(--dark-gold);
-    background: #FFFFFF;
+    background: #ffffff;
     color: var(--dark-gold);
     font-family: var(--font-sans);
     font-size: 0.75rem;
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    display: flex; align-items: center; justify-content: center; gap: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     transition: all 0.2s ease;
     cursor: pointer;
 }
-.pdp-atc-btn:hover, .pdp-atc-btn:active {
-    background: #FAF3E0;
+.pdp-atc-btn:hover,
+.pdp-atc-btn:active {
+    background: #faf3e0;
     transform: translateY(-1px);
     box-shadow: 0 3px 10px rgba(138, 104, 31, 0.14);
 }
 .pdp-atc-btn svg {
-    width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.2;
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2.2;
     animation: pdpBagSwing 2.4s infinite ease-in-out;
     transform-origin: top center;
     flex-shrink: 0;
@@ -1461,25 +1626,33 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     padding: 0 12px;
     border-radius: 8px;
     border: none;
-    background: linear-gradient(135deg, #947124 0%, #684E17 100%);
-    color: #FFFFFF;
+    background: linear-gradient(135deg, #947124 0%, #684e17 100%);
+    color: #ffffff;
     font-family: var(--font-sans);
     font-size: 0.75rem;
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    display: flex; align-items: center; justify-content: center; gap: 6px;
-    box-shadow: 0 3px 10px rgba(138,104,31,0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 3px 10px rgba(138, 104, 31, 0.28);
     transition: all 0.2s ease;
     cursor: pointer;
 }
-.pdp-buy-btn:hover, .pdp-buy-btn:active {
-    background: linear-gradient(135deg, #7A5C1B 0%, #4D390E 100%);
+.pdp-buy-btn:hover,
+.pdp-buy-btn:active {
+    background: linear-gradient(135deg, #7a5c1b 0%, #4d390e 100%);
     transform: translateY(-1px);
-    box-shadow: 0 5px 14px rgba(138,104,31,0.38);
+    box-shadow: 0 5px 14px rgba(138, 104, 31, 0.38);
 }
 .pdp-buy-btn svg {
-    width: 13px; height: 13px; fill: currentColor; stroke: currentColor; stroke-width: 1;
+    width: 13px;
+    height: 13px;
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 1;
     animation: pdpBoltPulse 1.6s infinite ease-in-out;
     flex-shrink: 0;
 }
@@ -1491,7 +1664,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     padding: 0 14px;
     border-radius: 8px;
     border: 1.5px solid var(--soft-platinum);
-    background: #FFFFFF;
+    background: #ffffff;
     color: var(--dark-text);
     font-family: var(--font-sans);
     font-size: 0.74rem;
@@ -1507,13 +1680,13 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .pdp-wish-btn:hover {
     border-color: var(--dark-gold);
-    background: #FAF8F2;
+    background: #faf8f2;
     color: var(--dark-gold);
 }
 .pdp-wish-btn.active {
-    border-color: #FECACA;
-    background: #FEF2F2;
-    color: #DC2626;
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #dc2626;
 }
 
 /* Direct WhatsApp Order CTA */
@@ -1522,26 +1695,35 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     height: 38px;
     padding: 0 12px;
     border-radius: 8px;
-    background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
-    color: #FFFFFF;
+    background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+    color: #ffffff;
     font-weight: 800;
     font-size: 0.72rem;
     letter-spacing: 0.05em;
     text-transform: uppercase;
-    display: flex; align-items: center; justify-content: center; gap: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     text-decoration: none;
-    box-shadow: 0 2px 8px rgba(37,211,102,0.25);
+    box-shadow: 0 2px 8px rgba(37, 211, 102, 0.25);
     transition: all 0.2s ease;
 }
-.pdp-wa-order-btn:hover, .pdp-wa-order-btn:active {
+.pdp-wa-order-btn:hover,
+.pdp-wa-order-btn:active {
     transform: scale(0.98);
-    box-shadow: 0 4px 12px rgba(37,211,102,0.35);
+    box-shadow: 0 4px 12px rgba(37, 211, 102, 0.35);
 }
-.pdp-wa-order-btn svg { width: 15px; height: 15px; fill: currentColor; flex-shrink: 0; }
+.pdp-wa-order-btn svg {
+    width: 15px;
+    height: 15px;
+    fill: currentColor;
+    flex-shrink: 0;
+}
 
 /* Pincode Delivery Estimator */
 .pdp-delivery-box {
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1.5px solid var(--soft-platinum);
     border-radius: 10px;
     padding: 12px 14px;
@@ -1552,10 +1734,19 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     color: var(--dark-text);
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    display: flex; align-items: center; gap: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
     margin-bottom: 8px;
 }
-.pdp-del-title svg { width: 16px; height: 16px; stroke: var(--dark-gold); fill: none; stroke-width: 2; flex-shrink: 0; }
+.pdp-del-title svg {
+    width: 16px;
+    height: 16px;
+    stroke: var(--dark-gold);
+    fill: none;
+    stroke-width: 2;
+    flex-shrink: 0;
+}
 .pdp-pincode-input-row {
     display: flex;
     gap: 6px;
@@ -1567,7 +1758,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     border-radius: 7px;
     padding: 0 12px;
     font-family: var(--font-sans);
-    font-size: 0.80rem;
+    font-size: 0.8rem;
     font-weight: 600;
     outline: none;
 }
@@ -1579,7 +1770,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     height: 36px;
     border-radius: 7px;
     background: var(--dark-gold);
-    color: #FFFFFF;
+    color: #ffffff;
     font-size: 0.75rem;
     font-weight: 800;
     text-transform: uppercase;
@@ -1587,7 +1778,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     cursor: pointer;
     transition: all 0.2s;
 }
-.pdp-pincode-btn:hover { background: var(--deep-gold); }
+.pdp-pincode-btn:hover {
+    background: var(--deep-gold);
+}
 .pdp-pincode-result {
     font-size: 0.74rem;
     font-weight: 600;
@@ -1605,7 +1798,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 
 .pdp-acc-item {
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1.5px solid var(--gold-border, rgba(138, 104, 31, 0.22));
     border-radius: 12px;
     overflow: hidden;
@@ -1613,12 +1806,12 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     transition: all 0.25s ease;
 }
 .pdp-acc-item:hover {
-    border-color: var(--dark-gold, #8A681F);
+    border-color: var(--dark-gold, #8a681f);
     box-shadow: 0 4px 16px rgba(138, 104, 31, 0.08);
 }
 .pdp-acc-item.open {
-    border-color: var(--dark-gold, #8A681F);
-    background: #FFFFFF;
+    border-color: var(--dark-gold, #8a681f);
+    background: #ffffff;
     box-shadow: 0 4px 18px rgba(138, 104, 31, 0.1);
 }
 
@@ -1650,19 +1843,19 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     width: 32px;
     height: 32px;
     border-radius: 8px;
-    background: var(--gold-pale, #FAF4E6);
+    background: var(--gold-pale, #faf4e6);
     border: 1px solid var(--gold-border, rgba(138, 104, 31, 0.25));
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--dark-gold, #8A681F);
+    color: var(--dark-gold, #8a681f);
     flex-shrink: 0;
     transition: all 0.25s ease;
 }
 .pdp-acc-item.open .pdp-acc-icon-box {
-    background: var(--dark-gold, #8A681F);
-    color: #FFFFFF;
-    border-color: var(--dark-gold, #8A681F);
+    background: var(--dark-gold, #8a681f);
+    color: #ffffff;
+    border-color: var(--dark-gold, #8a681f);
 }
 .pdp-acc-icon-box svg {
     width: 16px;
@@ -1676,7 +1869,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     font-family: var(--font-sans, 'Inter', sans-serif);
     font-size: 0.82rem;
     font-weight: 800;
-    color: var(--dark-text, #24211C);
+    color: var(--dark-text, #24211c);
     text-transform: uppercase;
     letter-spacing: 0.05em;
     line-height: 1.3;
@@ -1686,11 +1879,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    background: #FAF8F4;
+    background: #faf8f4;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--dark-gold, #8A681F);
+    color: var(--dark-gold, #8a681f);
     flex-shrink: 0;
     transition: all 0.25s ease;
 }
@@ -1710,7 +1903,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     display: none;
     padding: 0 16px 16px;
     font-size: 0.82rem;
-    color: var(--mid-text, #5A5348);
+    color: var(--mid-text, #5a5348);
     line-height: 1.65;
     border-top: 1px dashed rgba(138, 104, 31, 0.15);
     margin-top: 2px;
@@ -1718,8 +1911,14 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     animation: pdpFadeSlide 0.25s ease-out;
 }
 @keyframes pdpFadeSlide {
-    from { opacity: 0; transform: translateY(-4px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 .pdp-acc-item.open .pdp-acc-body {
     display: block;
@@ -1737,12 +1936,12 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     align-items: center;
     gap: 5px;
     padding: 4px 9px;
-    background: #FAF8F4;
-    border: 1px solid var(--soft-platinum, #E5E3DE);
+    background: #faf8f4;
+    border: 1px solid var(--soft-platinum, #e5e3de);
     border-radius: 6px;
     font-size: 0.72rem;
     font-weight: 700;
-    color: var(--dark-gold, #8A681F);
+    color: var(--dark-gold, #8a681f);
 }
 .pdp-desc-pill svg {
     width: 13px;
@@ -1766,7 +1965,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .pdp-myntra-heading {
     font-size: 0.88rem;
     font-weight: 800;
-    color: #282C3F;
+    color: #282c3f;
     letter-spacing: 0.02em;
     margin: 0;
 }
@@ -1782,12 +1981,12 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .pdp-myntra-disclaimer {
     font-size: 0.77rem;
-    color: #7E818C;
+    color: #7e818c;
     line-height: 1.45;
-    background: #FAF9F6;
+    background: #faf9f6;
     padding: 8px 12px;
     border-radius: 6px;
-    border-left: 3px solid var(--dark-gold, #8A681F);
+    border-left: 3px solid var(--dark-gold, #8a681f);
     margin-top: 4px;
 }
 
@@ -1802,11 +2001,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     display: flex;
     flex-direction: column;
     padding: 10px 0;
-    border-bottom: 1px solid #EAEAEC;
+    border-bottom: 1px solid #eaeaec;
 }
 .pdp-myntra-spec-title {
     font-size: 0.74rem;
-    color: #7E818C;
+    color: #7e818c;
     font-weight: 500;
     margin-bottom: 3px;
     letter-spacing: 0.01em;
@@ -1814,7 +2013,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .pdp-myntra-spec-val {
     font-size: 0.86rem;
     font-weight: 600;
-    color: #282C3F;
+    color: #282c3f;
     line-height: 1.3;
 }
 @media (max-width: 480px) {
@@ -1844,19 +2043,19 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     gap: 11px;
     padding: 10px 12px;
     border-radius: 9px;
-    background: #FAF8F4;
+    background: #faf8f4;
     border: 1px solid rgba(138, 104, 31, 0.15);
 }
 .pdp-trust-mini-card.gold {
-    background: linear-gradient(135deg, #FFFDF7 0%, #FAF4E6 100%);
+    background: linear-gradient(135deg, #fffdf7 0%, #faf4e6 100%);
     border-color: rgba(212, 175, 55, 0.35);
 }
 .pdp-trust-mini-card.green {
-    background: linear-gradient(135deg, #F8FCF8 0%, #E8F5E9 100%);
+    background: linear-gradient(135deg, #f8fcf8 0%, #e8f5e9 100%);
     border-color: rgba(46, 125, 50, 0.25);
 }
 .pdp-trust-mini-card.blue {
-    background: linear-gradient(135deg, #F8FAFD 0%, #E3F2FD 100%);
+    background: linear-gradient(135deg, #f8fafd 0%, #e3f2fd 100%);
     border-color: rgba(25, 118, 210, 0.25);
 }
 
@@ -1871,15 +2070,15 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .pdp-trust-mini-card.gold .pdp-trust-mini-icon {
     background: rgba(138, 104, 31, 0.12);
-    color: #8A681F;
+    color: #8a681f;
 }
 .pdp-trust-mini-card.green .pdp-trust-mini-icon {
     background: rgba(46, 125, 50, 0.12);
-    color: #2E7D32;
+    color: #2e7d32;
 }
 .pdp-trust-mini-card.blue .pdp-trust-mini-icon {
     background: rgba(25, 118, 210, 0.12);
-    color: #1976D2;
+    color: #1976d2;
 }
 .pdp-trust-mini-icon svg {
     width: 15px;
@@ -1892,12 +2091,12 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .pdp-trust-mini-text h5 {
     font-size: 0.78rem;
     font-weight: 800;
-    color: var(--dark-text, #24211C);
+    color: var(--dark-text, #24211c);
     margin: 0 0 2px 0;
 }
 .pdp-trust-mini-text p {
     font-size: 0.72rem;
-    color: var(--mid-text, #5A5348);
+    color: var(--mid-text, #5a5348);
     margin: 0;
     line-height: 1.4;
 }
@@ -1919,9 +2118,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     gap: 5px;
     padding: 4px 12px;
     border-radius: 20px;
-    background: #FAF5E8;
-    border: 1px solid #D4AF37;
-    color: #8A681F;
+    background: #faf5e8;
+    border: 1px solid #d4af37;
+    color: #8a681f;
     font-size: 0.72rem;
     font-weight: 800;
     letter-spacing: 0.08em;
@@ -1938,7 +2137,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .pdp-section-subtitle {
     font-size: 0.82rem;
-    color: #64748B;
+    color: #64748b;
     font-weight: 500;
     margin: 0;
 }
@@ -1948,11 +2147,13 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     display: grid;
     grid-template-columns: 1fr;
     gap: 22px;
-    background: linear-gradient(135deg, #FFFFFF 0%, #FDFBF7 50%, #FAF5E8 100%);
+    background: linear-gradient(135deg, #ffffff 0%, #fdfbf7 50%, #faf5e8 100%);
     border: 1.5px solid rgba(212, 175, 55, 0.35);
     border-radius: 16px;
     padding: 24px 28px;
-    box-shadow: 0 10px 30px rgba(138, 104, 31, 0.06), 0 1px 3px rgba(0,0,0,0.02);
+    box-shadow:
+        0 10px 30px rgba(138, 104, 31, 0.06),
+        0 1px 3px rgba(0, 0, 0, 0.02);
     align-items: center;
 }
 @media (min-width: 768px) {
@@ -1966,22 +2167,24 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #181512 0%, #2A241E 100%);
+    background: linear-gradient(135deg, #181512 0%, #2a241e 100%);
     border-radius: 14px;
     padding: 20px 16px;
     text-align: center;
-    border: 1.5px solid #8A681F;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.15);
+    border: 1.5px solid #8a681f;
+    box-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 .pdp-big-rating {
     font-size: 3rem;
     font-weight: 900;
-    color: #F5D061;
+    color: #f5d061;
     line-height: 1;
     letter-spacing: -0.02em;
 }
 .pdp-big-stars {
-    color: #D4AF37;
+    color: #d4af37;
     font-size: 1.25rem;
     margin: 6px 0;
     letter-spacing: 2px;
@@ -1993,7 +2196,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     gap: 4px;
     background: rgba(21, 128, 61, 0.25);
     border: 1px solid rgba(34, 197, 94, 0.45);
-    color: #86EFAC;
+    color: #86efac;
     font-size: 0.68rem;
     font-weight: 700;
     padding: 2px 8px;
@@ -2002,7 +2205,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .pdp-score-sub {
     font-size: 0.74rem;
-    color: #CBD5E1;
+    color: #cbd5e1;
     font-weight: 600;
 }
 
@@ -2020,7 +2223,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     gap: 12px;
     font-size: 0.78rem;
     font-weight: 700;
-    color: #1F2937;
+    color: #1f2937;
 }
 .pdp-bar-star-label {
     min-width: 50px;
@@ -2031,14 +2234,14 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .pdp-bar-track {
     flex: 1;
     height: 9px;
-    background: #E5E7EB;
+    background: #e5e7eb;
     border-radius: 6px;
     overflow: hidden;
-    box-shadow: inset 0 1px 2px rgba(0,0,0,0.06);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 .pdp-bar-fill {
     height: 100%;
-    background: linear-gradient(90deg, #D4AF37 0%, #B8860B 100%);
+    background: linear-gradient(90deg, #d4af37 0%, #b8860b 100%);
     border-radius: 6px;
     box-shadow: 0 1px 4px rgba(184, 134, 11, 0.35);
     transition: width 0.4s ease;
@@ -2048,7 +2251,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     text-align: right;
     font-size: 0.76rem;
     font-weight: 700;
-    color: #64748B;
+    color: #64748b;
 }
 
 .pdp-rev-cta-col {
@@ -2060,8 +2263,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 /* Master Gold Write Review Button */
 .pdp-write-rev-gold-btn {
-    background: linear-gradient(135deg, #B8860B 0%, #D4AF37 50%, #E6CA65 100%);
-    border: 1px solid #8A681F;
+    background: linear-gradient(135deg, #b8860b 0%, #d4af37 50%, #e6ca65 100%);
+    border: 1px solid #8a681f;
     color: #111827;
     font-family: 'Inter', sans-serif;
     font-size: 0.86rem;
@@ -2069,7 +2272,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     letter-spacing: 0.01em;
     padding: 13px 24px;
     border-radius: 10px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 4px 14px rgba(184,134,11,0.35);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        0 4px 14px rgba(184, 134, 11, 0.35);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -2079,9 +2284,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     white-space: nowrap;
 }
 .pdp-write-rev-gold-btn:hover {
-    background: linear-gradient(135deg, #C59312 0%, #DFC04E 50%, #F0D77B 100%);
+    background: linear-gradient(135deg, #c59312 0%, #dfc04e 50%, #f0d77b 100%);
     transform: translateY(-2px);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 6px 20px rgba(184,134,11,0.48);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        0 6px 20px rgba(184, 134, 11, 0.48);
 }
 .pdp-write-rev-gold-btn svg {
     stroke: #111827;
@@ -2092,7 +2299,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
    ═════════════════════════════════════════════════════════════ */
 
 @keyframes pdpFloat3dOdd {
-    0%, 100% {
+    0%,
+    100% {
         transform: translateY(0px) rotateX(0deg) rotateZ(0deg);
     }
     50% {
@@ -2101,7 +2309,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 
 @keyframes pdpFloat3dEven {
-    0%, 100% {
+    0%,
+    100% {
         transform: translateY(-4px) rotateX(1deg) rotateZ(-0.2deg);
     }
     50% {
@@ -2129,7 +2338,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     pointer-events: none;
     z-index: 8;
     opacity: 0;
-    transition: opacity 0.35s ease, width 0.35s ease;
+    transition:
+        opacity 0.35s ease,
+        width 0.35s ease;
 }
 
 .pdp-reviews-carousel-wrap::after,
@@ -2144,7 +2355,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     pointer-events: none;
     z-index: 8;
     opacity: 0;
-    transition: opacity 0.35s ease, width 0.35s ease;
+    transition:
+        opacity 0.35s ease,
+        width 0.35s ease;
 }
 
 .pdp-reviews-carousel-wrap.has-left-shadow::before,
@@ -2172,7 +2385,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     user-select: none;
 }
 .pdp-reviews-track::-webkit-scrollbar,
-.pdp-rel-track::-webkit-scrollbar { display: none; }
+.pdp-rel-track::-webkit-scrollbar {
+    display: none;
+}
 
 .pdp-reviews-track.dragging,
 .pdp-rel-track.dragging {
@@ -2183,7 +2398,10 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 /* Kinetic Scrolling State Visual Feedback */
 .pdp-reviews-track.is-scrolling .pdp-review-card {
-    transition: transform 0.2s ease-out, box-shadow 0.2s ease-out, border-color 0.2s ease;
+    transition:
+        transform 0.2s ease-out,
+        box-shadow 0.2s ease-out,
+        border-color 0.2s ease;
     transform: scale(0.985) translateY(-2px);
 }
 
@@ -2198,11 +2416,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     max-width: 440px;
     scroll-snap-align: center;
     scroll-snap-stop: normal;
-    background: linear-gradient(175deg, #FFFFFF 0%, #FDFBF7 60%, #FAF5E8 100%);
+    background: linear-gradient(175deg, #ffffff 0%, #fdfbf7 60%, #faf5e8 100%);
     border-radius: 16px;
     padding: 22px 24px;
     border: 1.5px solid rgba(212, 175, 55, 0.32);
-    box-shadow: 
+    box-shadow:
         0 10px 28px -6px rgba(138, 104, 31, 0.12),
         0 4px 12px rgba(0, 0, 0, 0.04),
         0 0 0 1px rgba(212, 175, 55, 0.18),
@@ -2212,7 +2430,10 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     gap: 12px;
     position: relative;
     transform-style: preserve-3d;
-    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
+    transition:
+        transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.3s ease;
     box-sizing: border-box;
     animation: pdpFloat3dOdd 6s ease-in-out infinite;
 }
@@ -2227,9 +2448,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     right: 0;
     height: 3.5px;
     border-radius: 16px 16px 0 0;
-    background: linear-gradient(90deg, transparent, #D4AF37 25%, #FFFFFF 50%, #B8860B 75%, transparent);
+    background: linear-gradient(90deg, transparent, #d4af37 25%, #ffffff 50%, #b8860b 75%, transparent);
     opacity: 0.6;
-    transition: opacity 0.3s ease, transform 0.3s ease;
+    transition:
+        opacity 0.3s ease,
+        transform 0.3s ease;
 }
 
 /* Floating Ground Reflection Shadow */
@@ -2250,8 +2473,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 /* Active Center Card Highlight on Scroll */
 .pdp-review-card.is-active-card {
-    border-color: #D4AF37;
-    box-shadow: 
+    border-color: #d4af37;
+    box-shadow:
         0 18px 38px -8px rgba(138, 104, 31, 0.22),
         0 6px 16px rgba(0, 0, 0, 0.05),
         0 0 0 1.5px rgba(212, 175, 55, 0.4),
@@ -2272,9 +2495,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .pdp-review-card:hover {
     animation-play-state: paused;
-    border-color: #D4AF37;
+    border-color: #d4af37;
     transform: translateY(-8px) scale(1.02) rotateX(2deg) !important;
-    box-shadow: 
+    box-shadow:
         0 22px 48px -10px rgba(138, 104, 31, 0.28),
         0 10px 22px rgba(0, 0, 0, 0.08),
         0 0 0 1.5px rgba(212, 175, 55, 0.5),
@@ -2296,16 +2519,19 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     gap: 12px;
 }
 .pdp-rc-avatar {
-    width: 40px; height: 40px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #8A681F 0%, #D4AF37 100%);
-    color: #FFFFFF;
+    background: linear-gradient(135deg, #8a681f 0%, #d4af37 100%);
+    color: #ffffff;
     font-size: 0.92rem;
     font-weight: 800;
-    display: flex; align-items: center; justify-content: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
-    box-shadow: 0 3px 10px rgba(138,104,31,0.25);
-    border: 2px solid #FFFFFF;
+    box-shadow: 0 3px 10px rgba(138, 104, 31, 0.25);
+    border: 2px solid #ffffff;
 }
 .pdp-rc-meta {
     display: flex;
@@ -2332,20 +2558,20 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     gap: 3px;
     font-size: 0.65rem;
     color: #047857;
-    background: #ECFDF5;
+    background: #ecfdf5;
     padding: 2px 7px;
     border-radius: 12px;
     font-weight: 700;
     line-height: 1.1;
-    border: 1px solid #A7F3D0;
+    border: 1px solid #a7f3d0;
 }
 .pdp-rc-loc-date {
     font-size: 0.72rem;
-    color: #64748B;
+    color: #64748b;
     font-weight: 500;
 }
 .pdp-rc-stars {
-    color: #F59E0B;
+    color: #f59e0b;
     font-size: 0.95rem;
     letter-spacing: 1.5px;
     line-height: 1;
@@ -2404,7 +2630,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     font-family: 'Inter', sans-serif;
     font-size: 0.72rem;
     font-weight: 800;
-    color: #8A681F;
+    color: #8a681f;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -2416,7 +2642,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 
 .pdp-rev-read-more-btn:hover {
-    color: #B8860B;
+    color: #b8860b;
     text-decoration: underline;
 }
 
@@ -2434,7 +2660,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 
 .pdp-review-card.expanded .pdp-rev-read-more-btn {
-    color: #DC2626;
+    color: #dc2626;
 }
 
 .pdp-rc-bottom {
@@ -2459,18 +2685,19 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     gap: 4px;
     padding: 4px 10px;
     border-radius: 6px;
-    border: 1px solid #E2E8F0;
-    background: #FFFFFF;
-    color: #4B5563;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #4b5563;
     font-size: 0.72rem;
     font-weight: 700;
     cursor: pointer;
     transition: all 0.2s;
 }
-.pdp-rc-helpful-btn:hover, .pdp-rc-helpful-btn.voted {
-    border-color: #D4AF37;
-    color: #8A681F;
-    background: #FAF5E8;
+.pdp-rc-helpful-btn:hover,
+.pdp-rc-helpful-btn.voted {
+    border-color: #d4af37;
+    color: #8a681f;
+    background: #faf5e8;
 }
 
 /* Carousel Navigation Arrows */
@@ -2478,29 +2705,43 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    width: 38px; height: 38px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
-    background: #FFFFFF;
-    border: 1.5px solid #D4AF37;
-    color: #8A681F;
-    display: flex; align-items: center; justify-content: center;
+    background: #ffffff;
+    border: 1.5px solid #d4af37;
+    color: #8a681f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
     z-index: 10;
     transition: all 0.2s ease;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
 }
 .pdp-rev-arrow:hover {
-    background: linear-gradient(135deg, #B8860B 0%, #D4AF37 100%);
-    color: #FFFFFF;
-    border-color: #8A681F;
+    background: linear-gradient(135deg, #b8860b 0%, #d4af37 100%);
+    color: #ffffff;
+    border-color: #8a681f;
     transform: translateY(-50%) scale(1.08);
 }
-.pdp-rev-arrow.prev { left: -16px; }
-.pdp-rev-arrow.next { right: -16px; }
-.pdp-rev-arrow svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.5; }
+.pdp-rev-arrow.prev {
+    left: -16px;
+}
+.pdp-rev-arrow.next {
+    right: -16px;
+}
+.pdp-rev-arrow svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2.5;
+}
 
 @media (max-width: 900px) {
-    .pdp-rev-arrow, .pdp-rel-arrow {
+    .pdp-rev-arrow,
+    .pdp-rel-arrow {
         display: none !important;
     }
 }
@@ -2514,16 +2755,17 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     margin-top: 10px;
 }
 .pdp-rev-dot {
-    width: 7px; height: 7px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
-    background: #E2E8F0;
+    background: #e2e8f0;
     cursor: pointer;
     transition: all 0.25s ease;
 }
 .pdp-rev-dot.active {
     width: 20px;
     border-radius: 8px;
-    background: #D4AF37;
+    background: #d4af37;
 }
 
 /* ════════════════════════════════════════════════════
@@ -2572,7 +2814,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     cursor: grab;
     user-select: none;
 }
-.pdp-rel-track::-webkit-scrollbar { display: none; }
+.pdp-rel-track::-webkit-scrollbar {
+    display: none;
+}
 
 .pdp-rel-track.dragging {
     cursor: grabbing;
@@ -2582,7 +2826,10 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 /* Kinetic Scrolling State Visual Feedback */
 .pdp-rel-track.is-scrolling .pdp-rel-card {
-    transition: transform 0.2s ease-out, box-shadow 0.2s ease-out, border-color 0.2s ease;
+    transition:
+        transform 0.2s ease-out,
+        box-shadow 0.2s ease-out,
+        border-color 0.2s ease;
     transform: scale(0.985) translateY(-2px);
 }
 
@@ -2596,7 +2843,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     max-width: 240px;
     scroll-snap-align: center;
     scroll-snap-stop: normal;
-    background: linear-gradient(175deg, #FFFFFF 0%, #FDFBF7 60%, #FAF5E8 100%);
+    background: linear-gradient(175deg, #ffffff 0%, #fdfbf7 60%, #faf5e8 100%);
     border-radius: 16px;
     border: 1.5px solid rgba(212, 175, 55, 0.32);
     overflow: hidden;
@@ -2605,15 +2852,16 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     text-decoration: none;
     color: inherit;
     position: relative;
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
-    box-shadow: 
+    transition:
+        transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.25s ease;
+    box-shadow:
         0 10px 28px -6px rgba(138, 104, 31, 0.12),
         0 4px 12px rgba(0, 0, 0, 0.04),
         0 0 0 1px rgba(212, 175, 55, 0.18),
         inset 0 1px 0 rgba(255, 255, 255, 0.95);
     box-sizing: border-box;
-}
-.pdp-rel-card:nth-child(even) {
 }
 
 /* Radiant Gold Top Shimmer Line */
@@ -2625,9 +2873,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     right: 0;
     height: 3.5px;
     border-radius: 16px 16px 0 0;
-    background: linear-gradient(90deg, transparent, #D4AF37 25%, #FFFFFF 50%, #B8860B 75%, transparent);
+    background: linear-gradient(90deg, transparent, #d4af37 25%, #ffffff 50%, #b8860b 75%, transparent);
     opacity: 0.6;
-    transition: opacity 0.3s ease, transform 0.3s ease;
+    transition:
+        opacity 0.3s ease,
+        transform 0.3s ease;
     z-index: 3;
 }
 
@@ -2649,8 +2899,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 /* Active Center Card Highlight on Scroll */
 .pdp-rel-card.is-active-card {
-    border-color: #D4AF37;
-    box-shadow: 
+    border-color: #d4af37;
+    box-shadow:
         0 18px 38px -8px rgba(138, 104, 31, 0.22),
         0 6px 16px rgba(0, 0, 0, 0.05),
         0 0 0 1.5px rgba(212, 175, 55, 0.4),
@@ -2679,9 +2929,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 .pdp-rel-card:hover {
     animation-play-state: paused;
-    border-color: #D4AF37;
+    border-color: #d4af37;
     transform: translateY(-8px) scale(1.02) rotateX(2deg) !important;
-    box-shadow: 
+    box-shadow:
         0 22px 48px -10px rgba(138, 104, 31, 0.28),
         0 10px 22px rgba(0, 0, 0, 0.08),
         0 0 0 1.5px rgba(212, 175, 55, 0.5),
@@ -2701,13 +2951,18 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     aspect-ratio: 3/4;
     overflow: hidden;
     position: relative;
-    background: #FAF8F5;
+    background: #faf8f5;
 }
 .pdp-rel-img-wrap img {
-    width: 100%; height: 100%; object-fit: cover; object-position: top;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
     transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.pdp-rel-card:hover .pdp-rel-img-wrap img { transform: scale(1.08); }
+.pdp-rel-card:hover .pdp-rel-img-wrap img {
+    transform: scale(1.08);
+}
 
 /* Photo Bottom-Left Footer Corner Luxury Gold Available Tag */
 .pdp-rel-avail-tag {
@@ -2717,15 +2972,17 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    background: linear-gradient(135deg, #B8860B 0%, #D4AF37 50%, #E6CA65 100%);
-    border: 1px solid #8A681F;
+    background: linear-gradient(135deg, #b8860b 0%, #d4af37 50%, #e6ca65 100%);
+    border: 1px solid #8a681f;
     color: #111827;
     font-size: 0.58rem;
     font-weight: 800;
     padding: 2.5px 7px;
     border-radius: 6px;
     z-index: 2;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 8px rgba(184, 134, 11, 0.35);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        0 2px 8px rgba(184, 134, 11, 0.35);
     letter-spacing: 0.03em;
     text-transform: uppercase;
 }
@@ -2741,8 +2998,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     width: 5px;
     height: 5px;
     border-radius: 50%;
-    background: #15803D;
-    box-shadow: 0 0 5px #15803D;
+    background: #15803d;
+    box-shadow: 0 0 5px #15803d;
     display: inline-block;
 }
 
@@ -2768,9 +3025,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 
 .pdp-rel-cat {
-    font-size: 0.60rem;
+    font-size: 0.6rem;
     font-weight: 800;
-    color: #8A681F;
+    color: #8a681f;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     white-space: nowrap;
@@ -2781,11 +3038,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .pdp-rel-disc-pill {
     font-size: 0.58rem;
     font-weight: 800;
-    color: #15803D;
-    background: #ECFDF5;
+    color: #15803d;
+    background: #ecfdf5;
     padding: 1.5px 5px;
     border-radius: 4px;
-    border: 1px solid #A7F3D0;
+    border: 1px solid #a7f3d0;
     white-space: nowrap;
     line-height: 1.1;
     flex-shrink: 0;
@@ -2816,9 +3073,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     flex-wrap: wrap;
 }
 .pdp-rel-price {
-    font-size: 0.90rem;
+    font-size: 0.9rem;
     font-weight: 900;
-    color: #8A681F;
+    color: #8a681f;
     line-height: 1;
 }
 @media (max-width: 600px) {
@@ -2828,17 +3085,17 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .pdp-rel-mrp {
     font-size: 0.68rem;
-    color: #9CA3AF;
+    color: #9ca3af;
     text-decoration: line-through;
 }
 .pdp-rel-disc {
     font-size: 0.62rem;
     font-weight: 800;
-    color: #15803D;
-    background: #ECFDF5;
+    color: #15803d;
+    background: #ecfdf5;
     padding: 1px 5px;
     border-radius: 4px;
-    border: 1px solid #A7F3D0;
+    border: 1px solid #a7f3d0;
 }
 
 /* Related Navigation Arrows */
@@ -2846,29 +3103,44 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    width: 38px; height: 38px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
-    background: #FFFFFF;
-    border: 1.5px solid #D4AF37;
-    color: #8A681F;
-    display: flex; align-items: center; justify-content: center;
+    background: #ffffff;
+    border: 1.5px solid #d4af37;
+    color: #8a681f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
     z-index: 10;
     transition: all 0.2s ease;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
 }
 .pdp-rel-arrow:hover {
-    background: linear-gradient(135deg, #B8860B 0%, #D4AF37 100%);
-    color: #FFFFFF;
-    border-color: #8A681F;
+    background: linear-gradient(135deg, #b8860b 0%, #d4af37 100%);
+    color: #ffffff;
+    border-color: #8a681f;
     transform: translateY(-50%) scale(1.08);
 }
-.pdp-rel-arrow.prev { left: -16px; }
-.pdp-rel-arrow.next { right: -16px; }
-.pdp-rel-arrow svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.5; }
+.pdp-rel-arrow.prev {
+    left: -16px;
+}
+.pdp-rel-arrow.next {
+    right: -16px;
+}
+.pdp-rel-arrow svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2.5;
+}
 
 @media (max-width: 900px) {
-    .pdp-rel-arrow { display: none !important; }
+    .pdp-rel-arrow {
+        display: none !important;
+    }
 }
 
 /* Related Dots */
@@ -2882,7 +3154,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     z-index: 5;
 }
 .pdp-rel-dot {
-    width: 8px; height: 8px;
+    width: 8px;
+    height: 8px;
     border-radius: 4px;
     background: rgba(212, 175, 55, 0.25);
     cursor: pointer;
@@ -2891,8 +3164,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .pdp-rel-dot.active {
     width: 24px;
-    background: linear-gradient(135deg, #B8860B 0%, #D4AF37 100%);
-    border-color: #8A681F;
+    background: linear-gradient(135deg, #b8860b 0%, #d4af37 100%);
+    border-color: #8a681f;
     box-shadow: 0 2px 8px rgba(184, 134, 11, 0.4);
     transform: scale(1.1);
 }
@@ -2901,44 +3174,60 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
    SIZE GUIDE MODAL (LUXURY RESPONSIVE MEASUREMENT GUIDE)
 ════════════════════════════════════════════════════ */
 .pdp-modal-overlay {
-    position: fixed; inset: 0; z-index: 1000000;
+    position: fixed;
+    inset: 0;
+    z-index: 1000000;
     background: rgba(18, 15, 12, 0.75);
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
-    display: none; align-items: center; justify-content: center;
+    display: none;
+    align-items: center;
+    justify-content: center;
     padding: 14px;
     box-sizing: border-box;
 }
-.pdp-modal-overlay.open { display: flex !important; }
+.pdp-modal-overlay.open {
+    display: flex !important;
+}
 .pdp-modal-box {
-    background: #FFFFFF;
+    background: #ffffff;
     border-radius: 14px;
-    max-width: 580px; width: 100%;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    max-width: 580px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
     overflow: hidden;
-    border: 1.5px solid rgba(212, 175, 55, 0.40);
+    border: 1.5px solid rgba(212, 175, 55, 0.4);
     animation: modalPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
     box-sizing: border-box;
 }
 @keyframes modalPop {
-    from { opacity: 0; transform: scale(0.92) translateY(20px); }
-    to { opacity: 1; transform: scale(1) translateY(0); }
+    from {
+        opacity: 0;
+        transform: scale(0.92) translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
 }
 .pdp-modal-header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 12px 18px; border-bottom: 1.5px solid rgba(212, 175, 55, 0.25);
-    background: linear-gradient(135deg, #FAF8F4 0%, #F5ECCE 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    border-bottom: 1.5px solid rgba(212, 175, 55, 0.25);
+    background: linear-gradient(135deg, #faf8f4 0%, #f5ecce 100%);
 }
 .pdp-modal-icon-badge {
     width: 32px;
     height: 32px;
     border-radius: 8px;
-    background: linear-gradient(135deg, #B8860B 0%, #D4AF37 100%);
+    background: linear-gradient(135deg, #b8860b 0%, #d4af37 100%);
     color: #111827;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 2px 8px rgba(184,134,11,0.3);
+    box-shadow: 0 2px 8px rgba(184, 134, 11, 0.3);
     flex-shrink: 0;
 }
 .pdp-modal-title {
@@ -2951,19 +3240,29 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .pdp-modal-subtitle {
     font-size: 0.68rem;
-    color: #64748B;
+    color: #64748b;
     margin: 1px 0 0;
     font-weight: 500;
 }
 .pdp-modal-close-btn {
-    width: 28px; height: 28px; border-radius: 50%;
-    background: #FFFFFF; border: 1px solid rgba(212, 175, 55, 0.35);
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer; color: #111827; transition: all 0.2s;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #111827;
+    transition: all 0.2s;
     flex-shrink: 0;
 }
 .pdp-modal-close-btn:hover {
-    background: #FAF5E8; border-color: #8A681F; color: #8A681F; transform: rotate(90deg);
+    background: #faf5e8;
+    border-color: #8a681f;
+    color: #8a681f;
+    transform: rotate(90deg);
 }
 .pdp-modal-body {
     padding: 14px 18px;
@@ -2977,17 +3276,17 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     display: inline-flex;
     gap: 4px;
     margin-bottom: 10px;
-    background: #F1F5F9;
+    background: #f1f5f9;
     padding: 3px;
     border-radius: 8px;
-    border: 1px solid #E2E8F0;
+    border: 1px solid #e2e8f0;
 }
 .pdp-unit-tab {
     padding: 4px 12px;
     font-size: 0.68rem;
     font-weight: 800;
     border-radius: 6px;
-    color: #64748B;
+    color: #64748b;
     border: none;
     background: transparent;
     cursor: pointer;
@@ -2995,9 +3294,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     letter-spacing: 0.04em;
 }
 .pdp-unit-tab.active {
-    background: #FFFFFF;
-    color: #8A681F;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    background: #ffffff;
+    color: #8a681f;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
     border: 1px solid rgba(212, 175, 55, 0.35);
 }
 
@@ -3008,7 +3307,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     -webkit-overflow-scrolling: touch;
     border-radius: 8px;
     border: 1px solid rgba(212, 175, 55, 0.25);
-    background: #FFFFFF;
+    background: #ffffff;
     box-sizing: border-box;
 }
 .pdp-size-table {
@@ -3019,10 +3318,10 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     text-align: center;
 }
 .pdp-size-table thead th {
-    background: linear-gradient(135deg, #FAF8F4 0%, #F5ECCE 100%);
-    color: #5A4210;
+    background: linear-gradient(135deg, #faf8f4 0%, #f5ecce 100%);
+    color: #5a4210;
     font-weight: 800;
-    font-size: 0.70rem;
+    font-size: 0.7rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     padding: 9px 8px;
@@ -3036,14 +3335,14 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     font-size: 0.74rem;
 }
 .pdp-size-table tbody tr:nth-child(even) {
-    background: #FAF8F4;
+    background: #faf8f4;
 }
 .pdp-size-table tbody tr:hover {
-    background: #FFFDF7;
+    background: #fffdf7;
 }
 .pdp-size-table tbody tr.highlight-selected {
-    background: #FEF9E7 !important;
-    border-left: 3px solid #8A681F;
+    background: #fef9e7 !important;
+    border-left: 3px solid #8a681f;
 }
 .pdp-size-code-badge {
     display: inline-flex;
@@ -3053,11 +3352,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     height: 22px;
     padding: 0 6px;
     border-radius: 4px;
-    background: #FAF5E8;
+    background: #faf5e8;
     border: 1px solid rgba(212, 175, 55, 0.45);
     font-weight: 800;
-    color: #8A681F;
-    font-size: 0.70rem;
+    color: #8a681f;
+    font-size: 0.7rem;
 }
 
 /* WhatsApp Concierge Banner */
@@ -3068,7 +3367,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     gap: 10px;
     margin-top: 12px;
     padding: 9px 12px;
-    background: linear-gradient(135deg, #FAF8F4 0%, #F5ECCE 100%);
+    background: linear-gradient(135deg, #faf8f4 0%, #f5ecce 100%);
     border: 1px solid rgba(212, 175, 55, 0.35);
     border-radius: 8px;
     flex-wrap: wrap;
@@ -3077,21 +3376,21 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
-    color: #FFFFFF;
+    background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+    color: #ffffff;
     font-weight: 800;
-    font-size: 0.70rem;
+    font-size: 0.7rem;
     padding: 5px 10px;
     border-radius: 5px;
     text-decoration: none;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    box-shadow: 0 2px 6px rgba(37,211,102,0.25);
+    box-shadow: 0 2px 6px rgba(37, 211, 102, 0.25);
     transition: all 0.2s;
 }
 .pdp-size-wa-btn:hover {
     transform: translateY(-1px);
-    box-shadow: 0 4px 10px rgba(37,211,102,0.35);
+    box-shadow: 0 4px 10px rgba(37, 211, 102, 0.35);
 }
 
 /* ════════════════════════════════════════════════════
@@ -3099,7 +3398,10 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 ════════════════════════════════════════════════════ */
 #pdpWhatsAppOrderModal.pdp-modal-overlay {
     position: fixed;
-    top: 0; left: 0; width: 100%; height: 100%;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
     background: rgba(20, 16, 12, 0.82);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
@@ -3109,7 +3411,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     justify-content: center;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.3s ease, visibility 0.3s ease;
+    transition:
+        opacity 0.3s ease,
+        visibility 0.3s ease;
     padding: 0;
     box-sizing: border-box;
 }
@@ -3120,7 +3424,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 /* ── Fullscreen on Mobile by Default ── */
 .pdp-wa-modal-box {
-    background: #FCFBF8;
+    background: #fcfbf8;
     width: 100%;
     height: 100%;
     max-width: 100%;
@@ -3134,10 +3438,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     transform: translateY(100%);
     transition: transform 0.32s cubic-bezier(0.34, 1.2, 0.64, 1);
     font-family: var(--font-sans, 'Inter', -apple-system, sans-serif);
-    color: #24211C;
+    color: #24211c;
     overflow: hidden;
     position: fixed;
-    top: 0; left: 0;
+    top: 0;
+    left: 0;
 }
 #pdpWhatsAppOrderModal.open .pdp-wa-modal-box {
     transform: translateY(0);
@@ -3150,12 +3455,13 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     }
     .pdp-wa-modal-box {
         position: relative;
-        top: auto; left: auto;
+        top: auto;
+        left: auto;
         max-width: 500px;
         height: auto;
         max-height: 92vh;
         border-radius: 16px;
-        box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
         border: 1.5px solid rgba(138, 104, 31, 0.3);
         transform: translateY(20px) scale(0.97);
         transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -3167,8 +3473,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 /* ── Modal Header (Slim, Compact, Luxury Header) ── */
 .pdp-wa-co-header {
-    background: #FFFFFF;
-    border-bottom: 1.5px solid var(--gold-primary, #8A681F);
+    background: #ffffff;
+    border-bottom: 1.5px solid var(--gold-primary, #8a681f);
     padding: 9px 14px;
     display: flex;
     align-items: center;
@@ -3186,12 +3492,12 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     width: 26px;
     height: 26px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #8A681F 0%, #6F5218 100%);
+    background: linear-gradient(135deg, #8a681f 0%, #6f5218 100%);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #FFFFFF;
-    box-shadow: 0 2px 6px rgba(138,104,31,0.25);
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(138, 104, 31, 0.25);
     flex-shrink: 0;
 }
 .pdp-wa-co-icon svg {
@@ -3205,14 +3511,14 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     font-family: var(--font-serif, 'Cinzel', serif);
     font-size: 0.88rem;
     font-weight: 800;
-    color: #8A681F;
+    color: #8a681f;
     margin: 0;
     letter-spacing: 0.05em;
     line-height: 1.1;
 }
 .pdp-wa-co-title-group span {
     font-size: 0.56rem;
-    color: #5A5348;
+    color: #5a5348;
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -3221,9 +3527,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     width: 26px;
     height: 26px;
     border-radius: 50%;
-    border: 1px solid rgba(138,104,31,0.25);
-    background: #FAF8F4;
-    color: #8A681F;
+    border: 1px solid rgba(138, 104, 31, 0.25);
+    background: #faf8f4;
+    color: #8a681f;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -3234,9 +3540,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     flex-shrink: 0;
 }
 .pdp-wa-co-close-btn:hover {
-    background: #8A681F;
-    color: #FFFFFF;
-    border-color: #8A681F;
+    background: #8a681f;
+    color: #ffffff;
+    border-color: #8a681f;
     transform: rotate(90deg);
 }
 
@@ -3250,16 +3556,18 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     gap: 8px;
 }
 .pdp-wa-sec-card {
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1.2px solid rgba(138, 104, 31, 0.22);
     border-radius: 10px;
     padding: 9px 11px;
-    box-shadow: 0 1px 6px rgba(0,0,0,0.03);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.03);
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
 }
 .pdp-wa-sec-card:hover {
-    border-color: #8A681F;
-    box-shadow: 0 3px 10px rgba(138,104,31,0.08);
+    border-color: #8a681f;
+    box-shadow: 0 3px 10px rgba(138, 104, 31, 0.08);
 }
 .pdp-wa-card-header {
     display: flex;
@@ -3267,7 +3575,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     justify-content: space-between;
     margin-bottom: 7px;
     padding-bottom: 4px;
-    border-bottom: 1px dashed rgba(138,104,31,0.22);
+    border-bottom: 1px dashed rgba(138, 104, 31, 0.22);
 }
 .pdp-wa-card-title {
     display: flex;
@@ -3276,14 +3584,14 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     font-family: var(--font-serif, 'Cinzel', serif);
     font-size: 0.72rem;
     font-weight: 800;
-    color: #8A681F;
+    color: #8a681f;
     letter-spacing: 0.04em;
     text-transform: uppercase;
 }
 .pdp-wa-card-title svg {
     width: 14px;
     height: 14px;
-    stroke: #8A681F;
+    stroke: #8a681f;
     stroke-width: 2;
     fill: none;
     flex-shrink: 0;
@@ -3302,7 +3610,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     object-fit: cover;
     object-position: center top;
     flex-shrink: 0;
-    border: 1px solid #F0EAD8;
+    border: 1px solid #f0ead8;
 }
 .pdp-wa-modal-info {
     flex: 1;
@@ -3315,7 +3623,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     font-family: var(--font-serif, 'Cinzel', serif);
     font-size: 0.82rem;
     font-weight: 700;
-    color: #24211C;
+    color: #24211c;
     line-height: 1.15;
     white-space: nowrap;
     overflow: hidden;
@@ -3323,22 +3631,22 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .pdp-wa-modal-meta {
     font-size: 0.64rem;
-    color: #5A5348;
+    color: #5a5348;
     display: flex;
     gap: 4px;
     flex-wrap: wrap;
 }
 .pdp-wa-modal-meta span {
-    background: #FAF8F4;
+    background: #faf8f4;
     border: 1px solid rgba(138, 104, 31, 0.15);
     padding: 0 5px;
     border-radius: 3px;
     font-weight: 700;
 }
 .pdp-wa-modal-price {
-    font-size: 0.90rem;
+    font-size: 0.9rem;
     font-weight: 900;
-    color: #8A681F;
+    color: #8a681f;
 }
 
 /* ── Form Inputs (Matching checkout.php) ── */
@@ -3354,60 +3662,60 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .pdp-wa-label {
     font-size: 0.68rem;
     font-weight: 800;
-    color: #24211C;
+    color: #24211c;
     letter-spacing: 0.02em;
     display: flex;
     align-items: center;
     justify-content: space-between;
 }
 .pdp-wa-label .required {
-    color: #D32F2F;
+    color: #d32f2f;
 }
 .pdp-wa-input {
     width: 100%;
     height: 35px;
-    border: 1.2px solid #DDD8CD;
+    border: 1.2px solid #ddd8cd;
     border-radius: 7px;
     padding: 0 10px;
     font-family: var(--font-sans, 'Inter', sans-serif);
-    font-size: 0.80rem;
-    color: #24211C;
-    background: #FAF9F5;
+    font-size: 0.8rem;
+    color: #24211c;
+    background: #faf9f5;
     outline: none;
     box-sizing: border-box;
     transition: all 0.2s ease;
 }
 .pdp-wa-input:focus {
-    border-color: #8A681F;
-    background: #FFFFFF;
-    box-shadow: 0 0 0 2.5px rgba(138,104,31,0.14);
+    border-color: #8a681f;
+    background: #ffffff;
+    box-shadow: 0 0 0 2.5px rgba(138, 104, 31, 0.14);
 }
 
 /* Phone input with country code */
 .pdp-wa-phone-wrap {
     display: flex;
     align-items: center;
-    border: 1.2px solid #DDD8CD;
+    border: 1.2px solid #ddd8cd;
     border-radius: 7px;
-    background: #FAF9F5;
+    background: #faf9f5;
     overflow: hidden;
     transition: all 0.2s ease;
 }
 .pdp-wa-phone-wrap:focus-within {
-    border-color: #8A681F;
-    background: #FFFFFF;
-    box-shadow: 0 0 0 2.5px rgba(138,104,31,0.14);
+    border-color: #8a681f;
+    background: #ffffff;
+    box-shadow: 0 0 0 2.5px rgba(138, 104, 31, 0.14);
 }
 .pdp-wa-phone-prefix {
     padding: 0 8px;
     font-size: 0.78rem;
     font-weight: 800;
-    color: #8A681F;
-    background: #F0EAD8;
+    color: #8a681f;
+    background: #f0ead8;
     height: 35px;
     display: flex;
     align-items: center;
-    border-right: 1px solid #DDD8CD;
+    border-right: 1px solid #ddd8cd;
     flex-shrink: 0;
 }
 .pdp-wa-phone-input {
@@ -3467,8 +3775,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     gap: 8px;
     padding: 8px 10px;
     border-radius: 8px;
-    border: 1.2px solid #DDD8CD;
-    background: #FAF9F5;
+    border: 1.2px solid #ddd8cd;
+    background: #faf9f5;
     cursor: pointer;
     transition: all 0.2s ease;
     -moz-user-select: none;
@@ -3477,19 +3785,19 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     user-select: none;
 }
 .pdp-wa-pay-card:hover {
-    border-color: #8A681F;
-    background: #FFFFFF;
+    border-color: #8a681f;
+    background: #ffffff;
 }
 .pdp-wa-pay-card.selected {
-    border-color: #8A681F;
-    background: #FCF8EE;
-    box-shadow: 0 1px 8px rgba(138,104,31,0.12);
+    border-color: #8a681f;
+    background: #fcf8ee;
+    box-shadow: 0 1px 8px rgba(138, 104, 31, 0.12);
 }
 .pdp-wa-pay-radio {
     width: 15px;
     height: 15px;
     border-radius: 50%;
-    border: 1.8px solid #C5BBAA;
+    border: 1.8px solid #c5bbaa;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -3497,14 +3805,14 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     transition: all 0.2s ease;
 }
 .pdp-wa-pay-card.selected .pdp-wa-pay-radio {
-    border-color: #8A681F;
+    border-color: #8a681f;
 }
 .pdp-wa-pay-card.selected .pdp-wa-pay-radio::after {
     content: '';
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #8A681F;
+    background: #8a681f;
 }
 .pdp-wa-pay-icon {
     width: 25px;
@@ -3515,17 +3823,27 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     justify-content: center;
     flex-shrink: 0;
 }
-.pdp-wa-pay-icon.cod { background: #FFF3E0; color: #E65100; }
-.pdp-wa-pay-icon.upi { background: #EDE7F6; color: #673AB7; }
-.pdp-wa-pay-icon svg { width: 14px; height: 14px; fill: currentColor; }
+.pdp-wa-pay-icon.cod {
+    background: #fff3e0;
+    color: #e65100;
+}
+.pdp-wa-pay-icon.upi {
+    background: #ede7f6;
+    color: #673ab7;
+}
+.pdp-wa-pay-icon svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+}
 
 /* ── CTA Button ── */
 .pdp-wa-submit-btn {
     width: 100%;
     height: 42px;
     border-radius: 8px;
-    background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
-    color: #FFFFFF;
+    background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+    color: #ffffff;
     font-family: var(--font-sans);
     font-size: 0.82rem;
     font-weight: 800;
@@ -3537,16 +3855,20 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     gap: 8px;
     border: none;
     cursor: pointer;
-    box-shadow: 0 4px 16px rgba(37,211,102,0.35);
+    box-shadow: 0 4px 16px rgba(37, 211, 102, 0.35);
     transition: all 0.2s ease;
     margin-top: 2px;
 }
 .pdp-wa-submit-btn:hover {
-    background: linear-gradient(135deg, #20BD5A 0%, #0E7063 100%);
+    background: linear-gradient(135deg, #20bd5a 0%, #0e7063 100%);
     transform: translateY(-1px);
-    box-shadow: 0 8px 22px rgba(37,211,102,0.45);
+    box-shadow: 0 8px 22px rgba(37, 211, 102, 0.45);
 }
-.pdp-wa-submit-btn svg { width: 18px; height: 18px; fill: currentColor; }
+.pdp-wa-submit-btn svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+}
 
 /* ── Trust Badges Single Line on Mobile ── */
 .pdp-wa-trust-row {
@@ -3555,7 +3877,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     justify-content: center;
     gap: 6px;
     font-size: clamp(0.52rem, 2vw, 0.62rem);
-    color: #6E675D;
+    color: #6e675d;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -3605,13 +3927,16 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.97) 0%, rgba(250, 245, 235, 0.98) 100%) !important;
     -webkit-backdrop-filter: blur(16px) !important;
     backdrop-filter: blur(16px) !important;
-    color: #1C1917 !important;
+    color: #1c1917 !important;
     padding: 10px 14px 10px 12px !important;
     border-radius: 20px !important;
     font-family: var(--pdp-font-body, 'Plus Jakarta Sans', sans-serif) !important;
     font-size: 0.82rem !important;
     font-weight: 700 !important;
-    box-shadow: 0 12px 36px rgba(138, 104, 31, 0.18), 0 4px 12px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+    box-shadow:
+        0 12px 36px rgba(138, 104, 31, 0.18),
+        0 4px 12px rgba(0, 0, 0, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
     border: 1.5px solid rgba(212, 175, 55, 0.45) !important;
     display: inline-flex !important;
     align-items: center !important;
@@ -3658,105 +3983,141 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 .ws-toast-icon-badge.badge-cart,
 .toast-icon-badge.badge-cart {
-    background: linear-gradient(135deg, #FAF5E8 0%, #F5ECCE 100%) !important;
+    background: linear-gradient(135deg, #faf5e8 0%, #f5ecce 100%) !important;
     border: 1.2px solid rgba(212, 175, 55, 0.6) !important;
-    color: #8A681F !important;
+    color: #8a681f !important;
 }
 
 .ws-toast-icon-badge.badge-wishlist,
 .toast-icon-badge.badge-wishlist {
-    background: linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 100%) !important;
+    background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%) !important;
     border: 1.2px solid rgba(244, 63, 94, 0.4) !important;
-    color: #E11D48 !important;
+    color: #e11d48 !important;
 }
 
 .ws-toast-icon-badge.badge-filter,
 .toast-icon-badge.badge-filter {
-    background: linear-gradient(135deg, #FAF5E8 0%, #FDF4DC 100%) !important;
+    background: linear-gradient(135deg, #faf5e8 0%, #fdf4dc 100%) !important;
     border: 1.2px solid rgba(212, 175, 55, 0.6) !important;
-    color: #8A681F !important;
+    color: #8a681f !important;
 }
 
 .ws-toast-icon-badge.badge-success,
 .toast-icon-badge.badge-success {
-    background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%) !important;
+    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%) !important;
     border: 1.2px solid rgba(34, 197, 94, 0.4) !important;
-    color: #15803D !important;
+    color: #15803d !important;
 }
 
 .ws-toast-icon-badge.badge-order,
 .toast-icon-badge.badge-order {
-    background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%) !important;
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%) !important;
     border: 1.2px solid rgba(59, 130, 246, 0.4) !important;
-    color: #1D4ED8 !important;
+    color: #1d4ed8 !important;
 }
 
 /* SVG Icon Micro-Animations */
 .toast-svg-cart {
     width: 17px !important;
     height: 17px !important;
-    stroke: #8A681F !important;
+    stroke: #8a681f !important;
     animation: toastCartBounce 1.4s infinite ease-in-out !important;
 }
 @keyframes toastCartBounce {
-    0%, 100% { transform: translateY(0) scale(1); }
-    50% { transform: translateY(-2.5px) scale(1.08); }
+    0%,
+    100% {
+        transform: translateY(0) scale(1);
+    }
+    50% {
+        transform: translateY(-2.5px) scale(1.08);
+    }
 }
 
 .toast-svg-heart {
     width: 17px !important;
     height: 17px !important;
-    fill: #E11D48 !important;
-    stroke: #BE123C !important;
+    fill: #e11d48 !important;
+    stroke: #be123c !important;
     animation: toastHeartPulse 1.2s infinite cubic-bezier(0.25, 0.1, 0.25, 1) !important;
 }
 @keyframes toastHeartPulse {
-    0%, 100% { transform: scale(1); }
-    14% { transform: scale(1.22); }
-    28% { transform: scale(1.05); }
-    42% { transform: scale(1.18); }
-    70% { transform: scale(1); }
+    0%,
+    100% {
+        transform: scale(1);
+    }
+    14% {
+        transform: scale(1.22);
+    }
+    28% {
+        transform: scale(1.05);
+    }
+    42% {
+        transform: scale(1.18);
+    }
+    70% {
+        transform: scale(1);
+    }
 }
 
 .toast-svg-sparkle {
     width: 17px !important;
     height: 17px !important;
-    stroke: #8A681F !important;
+    stroke: #8a681f !important;
     animation: toastSparkleSpin 3s infinite linear !important;
 }
 @keyframes toastSparkleSpin {
-    0% { transform: rotate(0deg) scale(1); }
-    50% { transform: rotate(180deg) scale(1.12); }
-    100% { transform: rotate(360deg) scale(1); }
+    0% {
+        transform: rotate(0deg) scale(1);
+    }
+    50% {
+        transform: rotate(180deg) scale(1.12);
+    }
+    100% {
+        transform: rotate(360deg) scale(1);
+    }
 }
 
 .toast-svg-check {
     width: 17px !important;
     height: 17px !important;
-    stroke: #15803D !important;
+    stroke: #15803d !important;
     animation: toastCheckPop 0.5s ease forwards !important;
 }
 @keyframes toastCheckPop {
-    0% { transform: scale(0.6); opacity: 0; }
-    70% { transform: scale(1.2); opacity: 1; }
-    100% { transform: scale(1); opacity: 1; }
+    0% {
+        transform: scale(0.6);
+        opacity: 0;
+    }
+    70% {
+        transform: scale(1.2);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
 }
 
 .toast-svg-package {
     width: 17px !important;
     height: 17px !important;
-    stroke: #1D4ED8 !important;
+    stroke: #1d4ed8 !important;
     animation: toastPackageFloat 1.6s infinite ease-in-out !important;
 }
 @keyframes toastPackageFloat {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-2px); }
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-2px);
+    }
 }
 
 /* Toast Content Message */
 .ws-toast-msg,
 .toast-msg {
-    color: #1C1917 !important;
+    color: #1c1917 !important;
     font-size: 0.82rem !important;
     line-height: 1.35 !important;
     font-weight: 700 !important;
@@ -3764,7 +4125,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .ws-toast-msg strong,
 .toast-msg strong {
-    color: var(--pdp-gold-deep, #5A4210) !important;
+    color: var(--pdp-gold-deep, #5a4210) !important;
 }
 
 /* 1-Tap Dismiss Button */
@@ -3772,7 +4133,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .toast-close-btn {
     background: transparent !important;
     border: none !important;
-    color: #8C827A !important;
+    color: #8c827a !important;
     font-size: 13px !important;
     font-weight: 800 !important;
     width: 22px !important;
@@ -3790,7 +4151,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .ws-toast-close-btn:hover,
 .toast-close-btn:hover {
     background: rgba(138, 104, 31, 0.12) !important;
-    color: #5A4210 !important;
+    color: #5a4210 !important;
     transform: scale(1.1) !important;
 }
 
@@ -3802,13 +4163,17 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     left: 0 !important;
     height: 2.5px !important;
     width: 100% !important;
-    background: linear-gradient(90deg, #D4AF37 0%, #8A681F 50%, #E6CA65 100%) !important;
+    background: linear-gradient(90deg, #d4af37 0%, #8a681f 50%, #e6ca65 100%) !important;
     transform-origin: left !important;
     animation: toastDrainProgress var(--toast-duration, 3.2s) linear forwards !important;
 }
 @keyframes toastDrainProgress {
-    from { transform: scaleX(1); }
-    to { transform: scaleX(0); }
+    from {
+        transform: scaleX(1);
+    }
+    to {
+        transform: scaleX(0);
+    }
 }
 
 /* ════════════════════════════════════════════════════
@@ -3820,21 +4185,23 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .pdp-section-subtitle {
     font-size: 0.74rem !important;
-    color: #64748B !important;
+    color: #64748b !important;
     font-weight: 500 !important;
     margin: 4px 0 0 !important;
 }
 
 /* Luxury Reviews 0-State Hero Box */
 .pdp-reviews-empty-hero {
-    background: linear-gradient(145deg, #FFFFFF 0%, #FDFCF8 50%, #FAF5E8 100%) !important;
+    background: linear-gradient(145deg, #ffffff 0%, #fdfcf8 50%, #faf5e8 100%) !important;
     border: 1.5px solid rgba(212, 175, 55, 0.45) !important;
     border-radius: 14px !important;
     padding: 24px 20px !important;
     text-align: center !important;
     max-width: 560px !important;
     margin: 10px auto 0 !important;
-    box-shadow: 0 4px 20px rgba(138, 104, 31, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+    box-shadow:
+        0 4px 20px rgba(138, 104, 31, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
@@ -3848,10 +4215,12 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     justify-content: center !important;
     gap: 7px !important;
     padding: 7px 16px !important;
-    background: linear-gradient(135deg, #FAF5E8 0%, #F5ECCE 100%) !important;
+    background: linear-gradient(135deg, #faf5e8 0%, #f5ecce 100%) !important;
     border: 1.2px solid rgba(212, 175, 55, 0.6) !important;
     border-radius: 22px !important;
-    box-shadow: 0 3px 12px rgba(184, 134, 11, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+    box-shadow:
+        0 3px 12px rgba(184, 134, 11, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
     margin-bottom: 4px !important;
     perspective: 500px !important;
 }
@@ -3859,8 +4228,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .pdp-anim-star {
     width: 20px !important;
     height: 20px !important;
-    fill: #D4AF37 !important;
-    stroke: #8A681F !important;
+    fill: #d4af37 !important;
+    stroke: #8a681f !important;
     stroke-width: 1px !important;
     display: inline-block !important;
     transform-origin: center center !important;
@@ -3869,37 +4238,49 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 
 @keyframes pdpStarFlipGoldCascade {
-    0%, 12% {
+    0%,
+    12% {
         transform: perspective(400px) rotateY(0deg) scale(1);
-        fill: #D4AF37;
-        stroke: #8A681F;
+        fill: #d4af37;
+        stroke: #8a681f;
         filter: drop-shadow(0 1px 2px rgba(184, 134, 11, 0.3));
     }
     22% {
         transform: perspective(400px) rotateY(180deg) scale(1.38);
-        fill: #FDE047;
-        stroke: #F59E0B;
-        filter: drop-shadow(0 0 8px #FACC15) drop-shadow(0 0 14px rgba(245, 158, 11, 0.9));
+        fill: #fde047;
+        stroke: #f59e0b;
+        filter: drop-shadow(0 0 8px #facc15) drop-shadow(0 0 14px rgba(245, 158, 11, 0.9));
     }
     32% {
         transform: perspective(400px) rotateY(360deg) scale(1.15);
-        fill: #F59E0B;
-        stroke: #B45309;
+        fill: #f59e0b;
+        stroke: #b45309;
         filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.8));
     }
-    45%, 100% {
+    45%,
+    100% {
         transform: perspective(400px) rotateY(360deg) scale(1);
-        fill: #D4AF37;
-        stroke: #8A681F;
+        fill: #d4af37;
+        stroke: #8a681f;
         filter: drop-shadow(0 1px 2px rgba(184, 134, 11, 0.3));
     }
 }
 
-.pdp-anim-star.star-1 { animation: pdpStarFlipGoldCascade 3.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite 0.0s !important; }
-.pdp-anim-star.star-2 { animation: pdpStarFlipGoldCascade 3.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite 0.22s !important; }
-.pdp-anim-star.star-3 { animation: pdpStarFlipGoldCascade 3.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite 0.44s !important; }
-.pdp-anim-star.star-4 { animation: pdpStarFlipGoldCascade 3.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite 0.66s !important; }
-.pdp-anim-star.star-5 { animation: pdpStarFlipGoldCascade 3.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite 0.88s !important; }
+.pdp-anim-star.star-1 {
+    animation: pdpStarFlipGoldCascade 3.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite 0s !important;
+}
+.pdp-anim-star.star-2 {
+    animation: pdpStarFlipGoldCascade 3.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite 0.22s !important;
+}
+.pdp-anim-star.star-3 {
+    animation: pdpStarFlipGoldCascade 3.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite 0.44s !important;
+}
+.pdp-anim-star.star-4 {
+    animation: pdpStarFlipGoldCascade 3.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite 0.66s !important;
+}
+.pdp-anim-star.star-5 {
+    animation: pdpStarFlipGoldCascade 3.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite 0.88s !important;
+}
 
 .pdp-rev-empty-heading {
     font-family: var(--font-serif, 'Cinzel', serif) !important;
@@ -3911,7 +4292,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .pdp-rev-empty-text {
     font-size: 0.75rem !important;
-    color: #64748B !important;
+    color: #64748b !important;
     line-height: 1.45 !important;
     max-width: 440px !important;
     margin: 0 !important;
@@ -3920,8 +4301,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .pdp-write-rev-gold-btn {
     padding: 9px 18px !important;
     border-radius: 7px !important;
-    border: 1px solid #8A681F !important;
-    background: linear-gradient(135deg, #B8860B 0%, #D4AF37 50%, #E6CA65 100%) !important;
+    border: 1px solid #8a681f !important;
+    background: linear-gradient(135deg, #b8860b 0%, #d4af37 50%, #e6ca65 100%) !important;
     color: #111827 !important;
     font-family: var(--font-sans, 'Inter', sans-serif) !important;
     font-size: 0.74rem !important;
@@ -3933,14 +4314,18 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     justify-content: center !important;
     gap: 7px !important;
     cursor: pointer !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 3px 10px rgba(184, 134, 11, 0.30) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        0 3px 10px rgba(184, 134, 11, 0.3) !important;
     margin-top: 4px !important;
     transition: all 0.2s ease !important;
 }
 .pdp-write-rev-gold-btn:hover {
-    background: linear-gradient(135deg, #C59312 0%, #DFC04E 50%, #F0D77B 100%) !important;
+    background: linear-gradient(135deg, #c59312 0%, #dfc04e 50%, #f0d77b 100%) !important;
     transform: translateY(-1.5px) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 5px 14px rgba(184, 134, 11, 0.42) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        0 5px 14px rgba(184, 134, 11, 0.42) !important;
 }
 
 /* ════════════════════════════════════════════════════
@@ -3948,13 +4333,15 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 ════════════════════════════════════════════════════ */
 .pdp-atelier-discovery-banner {
     position: relative !important;
-    background: linear-gradient(135deg, #181512 0%, #2A241E 50%, #181512 100%) !important;
-    border: 1.5px solid #D4AF37 !important;
+    background: linear-gradient(135deg, #181512 0%, #2a241e 50%, #181512 100%) !important;
+    border: 1.5px solid #d4af37 !important;
     border-radius: 14px !important;
     padding: 24px 28px !important;
     margin: 12px auto 0 !important;
     max-width: 860px !important;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+    box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
     overflow: hidden !important;
 }
 .pdp-atelier-banner-glow {
@@ -3988,7 +4375,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     height: 52px !important;
     border-radius: 14px !important;
     background: linear-gradient(135deg, rgba(212, 175, 55, 0.25) 0%, rgba(138, 104, 31, 0.45) 100%) !important;
-    border: 1.5px solid #D4AF37 !important;
+    border: 1.5px solid #d4af37 !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -4005,7 +4392,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .pdp-atelier-eyebrow {
     font-size: 0.64rem !important;
     font-weight: 800 !important;
-    color: #E6CA65 !important;
+    color: #e6ca65 !important;
     letter-spacing: 0.12em !important;
     text-transform: uppercase !important;
 }
@@ -4013,19 +4400,19 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     font-family: var(--font-serif, 'Cinzel', serif) !important;
     font-size: 1.15rem !important;
     font-weight: 800 !important;
-    color: #FFFFFF !important;
+    color: #ffffff !important;
     margin: 0 !important;
     letter-spacing: 0.02em !important;
     line-height: 1.25 !important;
 }
 @media (max-width: 600px) {
     .pdp-atelier-heading {
-        font-size: 1.0rem !important;
+        font-size: 1rem !important;
     }
 }
 .pdp-atelier-desc {
     font-size: 0.76rem !important;
-    color: #D1D5DB !important;
+    color: #d1d5db !important;
     line-height: 1.45 !important;
     margin: 2px 0 6px !important;
     font-weight: 400 !important;
@@ -4043,7 +4430,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .pdp-atelier-tag {
     font-size: 0.65rem !important;
     font-weight: 700 !important;
-    color: #FAF5E8 !important;
+    color: #faf5e8 !important;
     background: rgba(255, 255, 255, 0.08) !important;
     border: 1px solid rgba(212, 175, 55, 0.35) !important;
     padding: 3px 8px !important;
@@ -4056,8 +4443,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .pdp-explore-boutique-btn {
     padding: 11px 22px !important;
     border-radius: 8px !important;
-    border: 1px solid #8A681F !important;
-    background: linear-gradient(135deg, #B8860B 0%, #D4AF37 50%, #E6CA65 100%) !important;
+    border: 1px solid #8a681f !important;
+    background: linear-gradient(135deg, #b8860b 0%, #d4af37 50%, #e6ca65 100%) !important;
     color: #111827 !important;
     font-family: var(--font-sans, 'Inter', sans-serif) !important;
     font-size: 0.78rem !important;
@@ -4070,42 +4457,50 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     justify-content: center !important;
     gap: 8px !important;
     cursor: pointer !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 4px 16px rgba(184, 134, 11, 0.4) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        0 4px 16px rgba(184, 134, 11, 0.4) !important;
     transition: all 0.25s ease !important;
     white-space: nowrap !important;
 }
 .pdp-explore-boutique-btn:hover {
-    background: linear-gradient(135deg, #C59312 0%, #DFC04E 50%, #F0D77B 100%) !important;
+    background: linear-gradient(135deg, #c59312 0%, #dfc04e 50%, #f0d77b 100%) !important;
     transform: translateY(-2px) !important;
     color: #111827 !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 6px 20px rgba(184, 134, 11, 0.55) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.6),
+        0 6px 20px rgba(184, 134, 11, 0.55) !important;
 }
 
 /* Modal Form Elements */
-.pdp-review-input, .pdp-review-textarea {
+.pdp-review-input,
+.pdp-review-textarea {
     width: 100% !important;
-    border: 1.5px solid #E2E8F0 !important;
+    border: 1.5px solid #e2e8f0 !important;
     border-radius: 8px !important;
     padding: 9px 12px !important;
     font-family: var(--font-sans, 'Inter', sans-serif) !important;
-    font-size: 0.80rem !important;
+    font-size: 0.8rem !important;
     font-weight: 500 !important;
     color: #111827 !important;
-    background: #FFFFFF !important;
+    background: #ffffff !important;
     outline: none !important;
     box-sizing: border-box !important;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease !important;
 }
-.pdp-review-input:focus, .pdp-review-textarea:focus {
-    border-color: var(--dark-gold, #8A681F) !important;
+.pdp-review-input:focus,
+.pdp-review-textarea:focus {
+    border-color: var(--dark-gold, #8a681f) !important;
     box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.16) !important;
 }
 .pdp-submit-rev-btn {
     width: 100% !important;
     height: 38px !important;
     border-radius: 8px !important;
-    border: 1px solid #8A681F !important;
-    background: linear-gradient(135deg, #B8860B 0%, #D4AF37 50%, #E6CA65 100%) !important;
+    border: 1px solid #8a681f !important;
+    background: linear-gradient(135deg, #b8860b 0%, #d4af37 50%, #e6ca65 100%) !important;
     color: #111827 !important;
     font-family: var(--font-sans, 'Inter', sans-serif) !important;
     font-size: 0.76rem !important;
@@ -4117,12 +4512,16 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     justify-content: center !important;
     gap: 6px !important;
     cursor: pointer !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 3px 10px rgba(184, 134, 11, 0.30) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        0 3px 10px rgba(184, 134, 11, 0.3) !important;
     margin-top: 4px !important;
     transition: all 0.2s ease !important;
 }
 .pdp-submit-rev-btn:hover {
-    background: linear-gradient(135deg, #C59312 0%, #DFC04E 50%, #F0D77B 100%) !important;
+    background: linear-gradient(135deg, #c59312 0%, #dfc04e 50%, #f0d77b 100%) !important;
     transform: translateY(-1px) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 5px 14px rgba(184, 134, 11, 0.42) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        0 5px 14px rgba(184, 134, 11, 0.42) !important;
 }

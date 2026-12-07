@@ -31,7 +31,6 @@ require_once __DIR__ . '/../../../src/ProductCatalog.php';
 require_once __DIR__ . '/../../../src/Database.php';
 
 use DTBrand\ProductCatalog;
-use DTBrand\Database;
 
 $page_title = "Product Categories";
 $active_nav = "products";
@@ -301,7 +300,7 @@ $catNextOrder++;
 
             <!-- 3. Dual Column Layout: Add Category Form (Left) & Categories List Table (Right) -->
             <div class="wp-cat-layout">
-                
+
                 <!-- LEFT: Add New Category Form Card -->
                 <div class="dt-cat-form-card">
                     <div class="dt-cat-form-header">
@@ -360,7 +359,7 @@ $catNextOrder++;
 
                 <!-- RIGHT: Categories Taxonomy Table Card -->
                 <div class="wp-table-card">
-                    
+
                     <!-- Table Top Toolbar with Clean Search & Filter -->
                     <div style="padding:8px 12px; background:#f6f7f7; border-bottom:1px solid #c3c4c7; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">

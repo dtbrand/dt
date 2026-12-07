@@ -201,9 +201,9 @@ $pfSellingType = trim((string)($prod['selling_type'] ?? 'single_piece')) ?: 'sin
                 </div>
                 <select class="adm-form-select" id="pFormSubCat">
                     <option value="" <?php echo $pfSubCat === '' ? 'selected' : ''; ?>>&mdash; None / Choose Subcategory &mdash;</option>
-                    <?php 
+                    <?php
                     $hasMatchedSubCat = false;
-                    foreach ($pfAllSubCats as $sc): 
+                    foreach ($pfAllSubCats as $sc):
                         $scName = $sc['name'] ?? '';
                         $scCatName = $sc['category_name'] ?? '';
                         $scLabel = $scName . ($scCatName ? " ({$scCatName})" : '');

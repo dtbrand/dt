@@ -146,7 +146,7 @@ $rupeeSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke=
 
             <!-- Configuration & Health Specs -->
             <div class="dt-config-grid">
-                
+
                 <!-- 1. Credentials & Masking Security -->
                 <div class="dt-config-card">
                     <h3>

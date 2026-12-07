@@ -5,32 +5,42 @@
  */
 
 @property --dt-border-angle {
-    syntax: "<angle>";
+    syntax: '<angle>';
     inherits: false;
     initial-value: 0deg;
 }
 
 @keyframes dtBorderRotate {
-    to { --dt-border-angle: 360deg; }
+    to {
+        --dt-border-angle: 360deg;
+    }
 }
 
 @keyframes dtGoldPlatinumGlow {
-    0% { box-shadow: 0 0 8px rgba(212, 175, 55, 0.45), 0 0 16px rgba(226, 232, 240, 0.35); }
-    100% { box-shadow: 0 0 16px rgba(212, 175, 55, 0.75), 0 0 28px rgba(255, 255, 255, 0.6); }
+    0% {
+        box-shadow:
+            0 0 8px rgba(212, 175, 55, 0.45),
+            0 0 16px rgba(226, 232, 240, 0.35);
+    }
+    100% {
+        box-shadow:
+            0 0 16px rgba(212, 175, 55, 0.75),
+            0 0 28px rgba(255, 255, 255, 0.6);
+    }
 }
 
 :root {
     --dev-font: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --dev-gold: #8A681F;
-    --dev-gold-accent: #D4AF37;
-    --dev-gold-pale: #FAF5E8;
+    --dev-gold: #8a681f;
+    --dev-gold-accent: #d4af37;
+    --dev-gold-pale: #faf5e8;
     --dev-obsidian: #111827;
-    --dev-slate-dark: #1F2937;
-    --dev-slate-mid: #4B5563;
-    --dev-slate-light: #64748B;
-    --dev-border: #E2E8F0;
-    --dev-bg: #F8FAFC;
-    --dev-card-bg: #FFFFFF;
+    --dev-slate-dark: #1f2937;
+    --dev-slate-mid: #4b5563;
+    --dev-slate-light: #64748b;
+    --dev-border: #e2e8f0;
+    --dev-bg: #f8fafc;
+    --dev-card-bg: #ffffff;
 }
 
 .dev-container {
@@ -103,7 +113,7 @@
     font-size: 0.84rem;
     font-weight: 600;
     color: var(--dev-slate-light);
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid var(--dev-border);
     text-decoration: none;
     transition: all 0.2s ease;
@@ -118,7 +128,7 @@
 
 .dev-tab.active {
     background: var(--dev-obsidian);
-    color: #FAF5E8;
+    color: #faf5e8;
     border-color: var(--dev-gold-accent);
     box-shadow: 0 2px 8px rgba(17, 24, 39, 0.15);
 }
@@ -132,18 +142,20 @@
 }
 
 .dev-kpi-card {
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid var(--dev-border);
     border-radius: 12px;
     padding: 20px;
     position: relative;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    transition:
+        transform 0.2s,
+        box-shadow 0.2s;
 }
 
 .dev-kpi-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
 }
 
 .dev-kpi-label {
@@ -173,12 +185,12 @@
 
 /* Main Cards */
 .dev-card {
-    background: #FFFFFF;
+    background: #ffffff;
     border: 1px solid var(--dev-border);
     border-radius: 12px;
     padding: 24px;
     margin-bottom: 24px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
 }
 
 .dev-card-header {
@@ -213,10 +225,26 @@
     letter-spacing: 0.04em;
 }
 
-.dev-method-get { background: #EFF6FF; color: #1D4ED8; border: 1px solid #93C5FD; }
-.dev-method-post { background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC; }
-.dev-method-put { background: #FEF3C7; color: #B45309; border: 1px solid #FCD34D; }
-.dev-method-delete { background: #FEF2F2; color: #DC2626; border: 1px solid #FCA5A5; }
+.dev-method-get {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #93c5fd;
+}
+.dev-method-post {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #86efac;
+}
+.dev-method-put {
+    background: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fcd34d;
+}
+.dev-method-delete {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fca5a5;
+}
 
 /* Status Badges */
 .dev-status {
@@ -229,10 +257,26 @@
     font-weight: 700;
 }
 
-.dev-status-success { background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC; }
-.dev-status-warning { background: #FEF3C7; color: #B45309; border: 1px solid #FCD34D; }
-.dev-status-danger { background: #FEF2F2; color: #DC2626; border: 1px solid #FCA5A5; }
-.dev-status-info { background: #EFF6FF; color: #1D4ED8; border: 1px solid #93C5FD; }
+.dev-status-success {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #86efac;
+}
+.dev-status-warning {
+    background: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fcd34d;
+}
+.dev-status-danger {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fca5a5;
+}
+.dev-status-info {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #93c5fd;
+}
 
 /* Tables */
 .dev-table-wrapper {
@@ -249,7 +293,7 @@
 }
 
 .dev-table th {
-    background: #F8FAFC;
+    background: #f8fafc;
     color: var(--dev-slate-mid);
     font-weight: 700;
     padding: 12px 16px;
@@ -259,13 +303,13 @@
 
 .dev-table td {
     padding: 14px 16px;
-    border-bottom: 1px solid #F1F5F9;
+    border-bottom: 1px solid #f1f5f9;
     color: var(--dev-slate-dark);
     vertical-align: middle;
 }
 
 .dev-table tr:hover td {
-    background: #F8FAFC;
+    background: #f8fafc;
 }
 
 /* Endpoint Code Pill */
@@ -274,10 +318,10 @@
     font-size: 0.82rem;
     font-weight: 600;
     color: var(--dev-obsidian);
-    background: #F1F5F9;
+    background: #f1f5f9;
     padding: 4px 8px;
     border-radius: 6px;
-    border: 1px solid #E2E8F0;
+    border: 1px solid #e2e8f0;
     word-break: break-all;
 }
 
@@ -286,8 +330,8 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: linear-gradient(135deg, #B8860B 0%, #D4AF37 50%, #E6CA65 100%);
-    border: 1px solid #8A681F;
+    background: linear-gradient(135deg, #b8860b 0%, #d4af37 50%, #e6ca65 100%);
+    border: 1px solid #8a681f;
     color: #111827;
     font-weight: 800;
     font-size: 0.84rem;
@@ -296,23 +340,27 @@
     border-radius: 8px;
     cursor: pointer;
     text-decoration: none;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 2px 8px rgba(184,134,11,0.35);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        0 2px 8px rgba(184, 134, 11, 0.35);
     transition: all 0.2s ease;
 }
 
 .dt-btn-gold:hover {
-    background: linear-gradient(135deg, #C59312 0%, #DFC04E 50%, #F0D77B 100%);
+    background: linear-gradient(135deg, #c59312 0%, #dfc04e 50%, #f0d77b 100%);
     transform: translateY(-1px);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 4px 14px rgba(184,134,11,0.48);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        0 4px 14px rgba(184, 134, 11, 0.48);
 }
 
 .dt-btn-dark {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: linear-gradient(135deg, #181512 0%, #2A241E 100%);
-    border: 1.2px solid #8A681F;
-    color: #FAF5E8;
+    background: linear-gradient(135deg, #181512 0%, #2a241e 100%);
+    border: 1.2px solid #8a681f;
+    color: #faf5e8;
     font-weight: 700;
     font-size: 0.84rem;
     padding: 8px 16px;
@@ -323,18 +371,18 @@
 }
 
 .dt-btn-dark:hover {
-    border-color: #D4AF37;
+    border-color: #d4af37;
     transform: translateY(-1px);
-    box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
 }
 
 .dt-btn-emerald {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: linear-gradient(135deg, #15803D 0%, #16A34A 100%);
-    border: 1px solid #14532D;
-    color: #FFFFFF;
+    background: linear-gradient(135deg, #15803d 0%, #16a34a 100%);
+    border: 1px solid #14532d;
+    color: #ffffff;
     font-weight: 700;
     font-size: 0.84rem;
     padding: 8px 16px;
@@ -345,7 +393,7 @@
 }
 
 .dt-btn-emerald:hover {
-    background: linear-gradient(135deg, #16A34A 0%, #22C55E 100%);
+    background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
     transform: translateY(-1px);
 }
 
@@ -353,8 +401,8 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: #FAF5E8;
-    border: 1px solid #D4AF37;
+    background: #faf5e8;
+    border: 1px solid #d4af37;
     color: #705114;
     font-weight: 700;
     font-size: 0.8rem;
@@ -366,19 +414,35 @@
 }
 
 .dt-btn-pale:hover {
-    background: #F5ECCE;
-    color: #5A4210;
-    border-color: #8A681F;
+    background: #f5ecce;
+    color: #5a4210;
+    border-color: #8a681f;
     transform: translateY(-1px);
 }
 
 /* Inputs & Form Controls with Running Focus Line */
-input:focus, select:focus, textarea:focus, .dev-input:focus {
+input:focus,
+select:focus,
+textarea:focus,
+.dev-input:focus {
     outline: none !important;
     border: 2px solid transparent !important;
-    background: linear-gradient(#FFFFFF, #FFFFFF) padding-box,
-                conic-gradient(from var(--dt-border-angle), #D4AF37 0deg, #FFFFFF 60deg, #E2E8F0 120deg, #D4AF37 180deg, #FFFFFF 240deg, #B8860B 300deg, #D4AF37 360deg) border-box !important;
-    animation: dtBorderRotate 2s linear infinite, dtGoldPlatinumGlow 1.5s ease-in-out infinite alternate !important;
+    background:
+        linear-gradient(#ffffff, #ffffff) padding-box,
+        conic-gradient(
+                from var(--dt-border-angle),
+                #d4af37 0deg,
+                #ffffff 60deg,
+                #e2e8f0 120deg,
+                #d4af37 180deg,
+                #ffffff 240deg,
+                #b8860b 300deg,
+                #d4af37 360deg
+            )
+            border-box !important;
+    animation:
+        dtBorderRotate 2s linear infinite,
+        dtGoldPlatinumGlow 1.5s ease-in-out infinite alternate !important;
     color: #111827 !important;
 }
 
@@ -388,7 +452,7 @@ input:focus, select:focus, textarea:focus, .dev-input:focus {
     font-size: 0.85rem;
     border: 1px solid var(--dev-border);
     border-radius: 8px;
-    background: #FFFFFF;
+    background: #ffffff;
     color: var(--dev-slate-dark);
     box-sizing: border-box;
 }
@@ -396,7 +460,7 @@ input:focus, select:focus, textarea:focus, .dev-input:focus {
 /* Latency Bar Indicator */
 .dev-latency-bar-wrap {
     width: 100px;
-    background: #E2E8F0;
+    background: #e2e8f0;
     height: 8px;
     border-radius: 4px;
     overflow: hidden;
@@ -411,22 +475,28 @@ input:focus, select:focus, textarea:focus, .dev-input:focus {
     transition: width 0.3s ease;
 }
 
-.dev-latency-fast { background: #15803D; }
-.dev-latency-moderate { background: #D97706; }
-.dev-latency-slow { background: #DC2626; }
+.dev-latency-fast {
+    background: #15803d;
+}
+.dev-latency-moderate {
+    background: #d97706;
+}
+.dev-latency-slow {
+    background: #dc2626;
+}
 
 /* Terminal & Code Block */
 .dev-terminal {
-    background: #0F172A;
+    background: #0f172a;
     border-radius: 10px;
     padding: 16px;
-    color: #E2E8F0;
+    color: #e2e8f0;
     font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
     font-size: 0.82rem;
     line-height: 1.5;
     position: relative;
     overflow-x: auto;
-    border: 1px solid #1E293B;
+    border: 1px solid #1e293b;
 }
 
 .dev-terminal-header {
@@ -435,7 +505,7 @@ input:focus, select:focus, textarea:focus, .dev-input:focus {
     align-items: center;
     padding-bottom: 10px;
     margin-bottom: 12px;
-    border-bottom: 1px solid #1E293B;
+    border-bottom: 1px solid #1e293b;
 }
 
 .dev-terminal-dots {
@@ -449,9 +519,15 @@ input:focus, select:focus, textarea:focus, .dev-input:focus {
     border-radius: 50%;
 }
 
-.dot-red { background: #EF4444; }
-.dot-yellow { background: #F59E0B; }
-.dot-green { background: #10B981; }
+.dot-red {
+    background: #ef4444;
+}
+.dot-yellow {
+    background: #f59e0b;
+}
+.dot-green {
+    background: #10b981;
+}
 
 .dev-terminal pre {
     margin: 0;
@@ -483,7 +559,7 @@ input:focus, select:focus, textarea:focus, .dev-input:focus {
 }
 
 .dev-modal {
-    background: #FFFFFF;
+    background: #ffffff;
     border-radius: 12px;
     width: 90%;
     max-width: 650px;
@@ -539,12 +615,12 @@ input:focus, select:focus, textarea:focus, .dev-input:focus {
     align-items: center;
     gap: 10px;
     background: var(--dev-obsidian);
-    color: #FFFFFF;
+    color: #ffffff;
     padding: 12px 18px;
     border-radius: 8px;
     font-size: 0.84rem;
     font-weight: 600;
-    box-shadow: 0 10px 15px -3px rgba(0,0,0,0.2);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
     border-left: 4px solid var(--dev-gold-accent);
     transform: translateY(20px);
     opacity: 0;

@@ -446,7 +446,7 @@ class OrderManager
                     ? "created_at >= datetime('now', '-15 seconds')"
                     : "created_at >= (NOW() - INTERVAL 15 SECOND)";
                 $dedupStmt = $pdo->prepare("
-                    SELECT * FROM orders 
+                    SELECT * FROM orders
                     WHERE (customer_phone LIKE ? OR customer_phone = ?)
                       AND channel = ?
                       AND ABS(total_amount - ?) < 0.01
@@ -769,9 +769,9 @@ class OrderManager
                 if ($customerId > 0) {
                     try {
                         $pdo->prepare("
-                            UPDATE customers 
-                            SET total_orders = COALESCE(total_orders, 0) + 1, 
-                                lifetime_spend = COALESCE(lifetime_spend, 0) + ? 
+                            UPDATE customers
+                            SET total_orders = COALESCE(total_orders, 0) + 1,
+                                lifetime_spend = COALESCE(lifetime_spend, 0) + ?
                             WHERE id = ?
                         ")->execute([$grandTotal, $customerId]);
                     } catch (\Exception $ce) {}
@@ -934,15 +934,15 @@ class OrderManager
                            COALESCE(o.fulfillment_status, o.order_status, 'processing') as status,
                            COALESCE(o.courier_name, 'Delhivery Logistics') as courier,
                            COALESCE(o.tracking_number, '') as awb,
-                           CASE 
-                               WHEN o.customer_name IS NOT NULL AND o.customer_name != '' THEN o.customer_name 
-                               WHEN c.name IS NOT NULL AND c.name != '' THEN c.name 
-                               ELSE 'Valued Customer' 
+                           CASE
+                               WHEN o.customer_name IS NOT NULL AND o.customer_name != '' THEN o.customer_name
+                               WHEN c.name IS NOT NULL AND c.name != '' THEN c.name
+                               ELSE 'Valued Customer'
                            END as display_customer_name,
-                           CASE 
-                               WHEN o.customer_phone IS NOT NULL AND o.customer_phone != '' THEN o.customer_phone 
-                               WHEN c.phone IS NOT NULL AND c.phone != '' THEN c.phone 
-                               ELSE '' 
+                           CASE
+                               WHEN o.customer_phone IS NOT NULL AND o.customer_phone != '' THEN o.customer_phone
+                               WHEN c.phone IS NOT NULL AND c.phone != '' THEN c.phone
+                               ELSE ''
                            END as display_customer_phone,
                            (SELECT COUNT(*) FROM order_items WHERE order_id = o.id) as items_count
                     FROM orders o
@@ -1051,16 +1051,16 @@ class OrderManager
         if ($db !== null && !Database::isMockMode()) {
             try {
                 $rows = Database::query("
-                    SELECT o.*, 
-                           CASE 
-                               WHEN o.customer_name IS NOT NULL AND o.customer_name != '' THEN o.customer_name 
-                               WHEN c.name IS NOT NULL AND c.name != '' THEN c.name 
-                               ELSE 'Direct Customer' 
+                    SELECT o.*,
+                           CASE
+                               WHEN o.customer_name IS NOT NULL AND o.customer_name != '' THEN o.customer_name
+                               WHEN c.name IS NOT NULL AND c.name != '' THEN c.name
+                               ELSE 'Direct Customer'
                            END as display_name,
-                           CASE 
-                               WHEN o.customer_phone IS NOT NULL AND o.customer_phone != '' THEN o.customer_phone 
-                               WHEN c.phone IS NOT NULL AND c.phone != '' THEN c.phone 
-                               ELSE '+91 70463 63528' 
+                           CASE
+                               WHEN o.customer_phone IS NOT NULL AND o.customer_phone != '' THEN o.customer_phone
+                               WHEN c.phone IS NOT NULL AND c.phone != '' THEN c.phone
+                               ELSE '+91 70463 63528'
                            END as display_phone,
                            COALESCE(c.type, o.channel, 'Retail') as display_type,
                            (SELECT COUNT(*) FROM order_items WHERE order_id = o.id) as real_items_count,
@@ -1113,8 +1113,8 @@ class OrderManager
         if ($db !== null && !Database::isMockMode()) {
             try {
                 return Database::query("
-                    SELECT * FROM orders 
-                    WHERE customer_id = ? 
+                    SELECT * FROM orders
+                    WHERE customer_id = ?
                     ORDER BY id DESC
                 ", [$customerId]);
             } catch (\Exception $e) {
@@ -1290,10 +1290,10 @@ class OrderManager
                 if ($order) {
                     $orderId = (int)$order['id'];
                     $itemsStmt = $db->prepare("
-                        SELECT oi.*, p.primary_image 
-                        FROM order_items oi 
-                        LEFT JOIN products p ON oi.product_id = p.id 
-                        WHERE oi.order_id = ? 
+                        SELECT oi.*, p.primary_image
+                        FROM order_items oi
+                        LEFT JOIN products p ON oi.product_id = p.id
+                        WHERE oi.order_id = ?
                         ORDER BY oi.id ASC
                     ");
                     $itemsStmt->execute([$orderId]);

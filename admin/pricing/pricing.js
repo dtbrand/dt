@@ -1,4 +1,4 @@
 // pricing.js - DT Brand's Admin Pricing Module JavaScript
-(function() {
+(function () {
     'use strict';
 })();

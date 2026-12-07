@@ -9,7 +9,6 @@ require_once __DIR__ . '/../../src/CustomerManager.php';
 require_once __DIR__ . '/../../src/Database.php';
 
 use DTBrand\CustomerManager;
-use DTBrand\Database;
 
 $customersList = CustomerManager::getAll();
 $retailerCount = 0;
@@ -45,7 +44,7 @@ $active_filter = "retailer";
     <div class="adm-main">
         <?php include_once __DIR__ . '/../includes/adminheader.php'; ?>
         <main class="adm-content" style="padding: 14px 18px; width: 100%; max-width: 100%; box-sizing: border-box;">
-            
+
             <div class="dt-customers-container">
                 <div class="dt-cust-head">
                     <div class="dt-cust-title-group">

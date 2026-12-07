@@ -182,7 +182,7 @@
         { code: 'VN', name: 'Vietnam', flag: '🇻🇳', dial: '+84' },
         { code: 'YE', name: 'Yemen', flag: '🇾🇪', dial: '+967' },
         { code: 'ZM', name: 'Zambia', flag: '🇿🇲', dial: '+260' },
-        { code: 'ZW', name: 'Zimbabwe', flag: '🇿🇼', dial: '+263' }
+        { code: 'ZW', name: 'Zimbabwe', flag: '🇿🇼', dial: '+263' },
     ];
 
     // ══════════════════════════════════════════════════════════════════════════════
@@ -227,8 +227,8 @@
                 { code: 'HP', name: 'Himachal Pradesh' },
                 { code: 'JK', name: 'Jammu & Kashmir' },
                 { code: 'CH', name: 'Chandigarh' },
-                { code: 'OTHER', name: 'Other State / UT' }
-            ]
+                { code: 'OTHER', name: 'Other State / UT' },
+            ],
         },
         US: {
             code: 'US',
@@ -294,8 +294,8 @@
                 { code: 'AK', name: 'Alaska (AK)' },
                 { code: 'VT', name: 'Vermont (VT)' },
                 { code: 'WY', name: 'Wyoming (WY)' },
-                { code: 'OTHER', name: 'Other US Territory' }
-            ]
+                { code: 'OTHER', name: 'Other US Territory' },
+            ],
         },
         AE: {
             code: 'AE',
@@ -317,8 +317,8 @@
                 { code: 'AJM', name: 'Ajman' },
                 { code: 'RAK', name: 'Ras Al Khaimah' },
                 { code: 'FUJ', name: 'Fujairah' },
-                { code: 'UAQ', name: 'Umm Al Quwain' }
-            ]
+                { code: 'UAQ', name: 'Umm Al Quwain' },
+            ],
         },
         GB: {
             code: 'GB',
@@ -345,8 +345,8 @@
                 { code: 'SCO', name: 'Scotland (Glasgow / Edinburgh)' },
                 { code: 'WAL', name: 'Wales (Cardiff / Swansea)' },
                 { code: 'NIR', name: 'Northern Ireland (Belfast)' },
-                { code: 'OTHER', name: 'Other UK Region' }
-            ]
+                { code: 'OTHER', name: 'Other UK Region' },
+            ],
         },
         CA: {
             code: 'CA',
@@ -374,8 +374,8 @@
                 { code: 'PE', name: 'Prince Edward Island' },
                 { code: 'NT', name: 'Northwest Territories' },
                 { code: 'YT', name: 'Yukon' },
-                { code: 'NU', name: 'Nunavut' }
-            ]
+                { code: 'NU', name: 'Nunavut' },
+            ],
         },
         AU: {
             code: 'AU',
@@ -398,8 +398,8 @@
                 { code: 'SA', name: 'South Australia (Adelaide)' },
                 { code: 'TAS', name: 'Tasmania (Hobart)' },
                 { code: 'ACT', name: 'Australian Capital Territory (Canberra)' },
-                { code: 'NT', name: 'Northern Territory (Darwin)' }
-            ]
+                { code: 'NT', name: 'Northern Territory (Darwin)' },
+            ],
         },
         SG: {
             code: 'SG',
@@ -419,8 +419,8 @@
                 { code: 'SG-ER', name: 'East Region (Tampines / Bedok)' },
                 { code: 'SG-WR', name: 'West Region (Jurong / Clementi)' },
                 { code: 'SG-NR', name: 'North Region (Woodlands / Yishun)' },
-                { code: 'SG-NER', name: 'North-East Region (Serangoon / Sengkang)' }
-            ]
+                { code: 'SG-NER', name: 'North-East Region (Serangoon / Sengkang)' },
+            ],
         },
         MY: {
             code: 'MY',
@@ -448,8 +448,8 @@
                 { code: 'KTN', name: 'Kelantan (Kota Bharu)' },
                 { code: 'TRG', name: 'Terengganu (Kuala Terengganu)' },
                 { code: 'SBH', name: 'Sabah (Kota Kinabalu)' },
-                { code: 'SWK', name: 'Sarawak (Kuching)' }
-            ]
+                { code: 'SWK', name: 'Sarawak (Kuching)' },
+            ],
         },
         SA: {
             code: 'SA',
@@ -471,8 +471,8 @@
                 { code: 'MDN', name: 'Al Madinah Province' },
                 { code: 'ASR', name: 'Asir (Abha)' },
                 { code: 'TBK', name: 'Tabuk' },
-                { code: 'QSM', name: 'Al-Qassim (Buraidah)' }
-            ]
+                { code: 'QSM', name: 'Al-Qassim (Buraidah)' },
+            ],
         },
         KW: {
             code: 'KW',
@@ -493,8 +493,8 @@
                 { code: 'KWT-FR', name: 'Farwaniya' },
                 { code: 'KWT-AH', name: 'Ahmadi (Fahaheel)' },
                 { code: 'KWT-JH', name: 'Jahra' },
-                { code: 'KWT-MB', name: 'Mubarak Al-Kabeer' }
-            ]
+                { code: 'KWT-MB', name: 'Mubarak Al-Kabeer' },
+            ],
         },
         QA: {
             code: 'QA',
@@ -514,8 +514,8 @@
                 { code: 'QAT-RY', name: 'Al Rayyan' },
                 { code: 'QAT-WA', name: 'Al Wakrah' },
                 { code: 'QAT-KH', name: 'Al Khor' },
-                { code: 'QAT-US', name: 'Umm Salal' }
-            ]
+                { code: 'QAT-US', name: 'Umm Salal' },
+            ],
         },
         OM: {
             code: 'OM',
@@ -534,8 +534,8 @@
                 { code: 'OMN-MA', name: 'Muscat (Seeb / Muttrah / Bawshar)' },
                 { code: 'OMN-DH', name: 'Dhofar (Salalah)' },
                 { code: 'OMN-BS', name: 'Al Batinah North (Sohar)' },
-                { code: 'OMN-DA', name: 'Ad Dakhiliyah (Nizwa)' }
-            ]
+                { code: 'OMN-DA', name: 'Ad Dakhiliyah (Nizwa)' },
+            ],
         },
         BH: {
             code: 'BH',
@@ -554,8 +554,8 @@
                 { code: 'BHR-CA', name: 'Capital Governorate (Manama / Juffair / Seef)' },
                 { code: 'BHR-MU', name: 'Muharraq Governorate' },
                 { code: 'BHR-NO', name: 'Northern Governorate' },
-                { code: 'BHR-SO', name: 'Southern Governorate (Riffa)' }
-            ]
+                { code: 'BHR-SO', name: 'Southern Governorate (Riffa)' },
+            ],
         },
         NZ: {
             code: 'NZ',
@@ -576,8 +576,8 @@
                 { code: 'NZ-WGN', name: 'Wellington Region' },
                 { code: 'NZ-WKO', name: 'Waikato (Hamilton)' },
                 { code: 'NZ-BOP', name: 'Bay of Plenty (Tauranga)' },
-                { code: 'NZ-OTA', name: 'Otago (Dunedin / Queenstown)' }
-            ]
+                { code: 'NZ-OTA', name: 'Otago (Dunedin / Queenstown)' },
+            ],
         },
         ZA: {
             code: 'ZA',
@@ -596,8 +596,8 @@
                 { code: 'ZA-GP', name: 'Gauteng (Johannesburg / Pretoria)' },
                 { code: 'ZA-WC', name: 'Western Cape (Cape Town)' },
                 { code: 'ZA-KZN', name: 'KwaZulu-Natal (Durban)' },
-                { code: 'ZA-EC', name: 'Eastern Cape (Gqeberha)' }
-            ]
+                { code: 'ZA-EC', name: 'Eastern Cape (Gqeberha)' },
+            ],
         },
         NP: {
             code: 'NP',
@@ -619,8 +619,8 @@
                 { code: 'NP-P2', name: 'Madhesh Province (Birgunj / Janakpur)' },
                 { code: 'NP-P5', name: 'Lumbini Province (Butwal)' },
                 { code: 'NP-P6', name: 'Karnali Province' },
-                { code: 'NP-P7', name: 'Sudurpashchim Province' }
-            ]
+                { code: 'NP-P7', name: 'Sudurpashchim Province' },
+            ],
         },
         BD: {
             code: 'BD',
@@ -643,8 +643,8 @@
                 { code: 'BD-E', name: 'Khulna Division' },
                 { code: 'BD-F', name: 'Barisal Division' },
                 { code: 'BD-G', name: 'Rangpur Division' },
-                { code: 'BD-H', name: 'Mymensingh Division' }
-            ]
+                { code: 'BD-H', name: 'Mymensingh Division' },
+            ],
         },
         DE: {
             code: 'DE',
@@ -668,8 +668,8 @@
                 { code: 'NI', name: 'Lower Saxony (Hannover)' },
                 { code: 'SN', name: 'Saxony (Leipzig / Dresden)' },
                 { code: 'HH', name: 'Hamburg' },
-                { code: 'OTHER', name: 'Other German State' }
-            ]
+                { code: 'OTHER', name: 'Other German State' },
+            ],
         },
         FR: {
             code: 'FR',
@@ -687,12 +687,12 @@
             states: [
                 { code: 'IDF', name: 'Île-de-France (Paris)' },
                 { code: 'ARA', name: 'Auvergne-Rhône-Alpes (Lyon)' },
-                { code: 'PACA', name: 'Provence-Alpes-Côte d\'Azur (Marseille / Nice)' },
+                { code: 'PACA', name: "Provence-Alpes-Côte d'Azur (Marseille / Nice)" },
                 { code: 'OCC', name: 'Occitanie (Toulouse / Montpellier)' },
                 { code: 'NAQ', name: 'Nouvelle-Aquitaine (Bordeaux)' },
-                { code: 'OTHER', name: 'Other French Region' }
-            ]
-        }
+                { code: 'OTHER', name: 'Other French Region' },
+            ],
+        },
     };
 
     // ══════════════════════════════════════════════════════════════════════════════
@@ -701,7 +701,7 @@
     function applyCountryAutoFields(containerOrForm, countryCode, isInitial = false) {
         if (!containerOrForm) return;
 
-        const baseMatch = allWorldCountries.find(c => c.code === countryCode);
+        const baseMatch = allWorldCountries.find((c) => c.code === countryCode);
         const richData = countryContextData[countryCode] || {
             code: countryCode,
             name: baseMatch ? baseMatch.name : countryCode,
@@ -717,19 +717,20 @@
             defaultLang: 'English',
             states: [
                 { code: 'MAIN', name: 'Capital Region / Main State' },
-                { code: 'OTHER', name: 'Other / International State' }
-            ]
+                { code: 'OTHER', name: 'Other / International State' },
+            ],
         };
 
         const form = containerOrForm.closest('form') || containerOrForm;
 
         // 1. Phone Input & Dial Code
-        const phoneInput = form.querySelector('input[type="tel"]') || 
-                           form.querySelector('input[name="phone"]') || 
-                           form.querySelector('#custNewPhone') || 
-                           form.querySelector('#custEditPhone') ||
-                           form.querySelector('.dt-input-field[placeholder*="+"]');
-        
+        const phoneInput =
+            form.querySelector('input[type="tel"]') ||
+            form.querySelector('input[name="phone"]') ||
+            form.querySelector('#custNewPhone') ||
+            form.querySelector('#custEditPhone') ||
+            form.querySelector('.dt-input-field[placeholder*="+"]');
+
         if (phoneInput) {
             phoneInput.placeholder = richData.phonePlaceholder;
             const currentVal = phoneInput.value.trim();
@@ -741,18 +742,20 @@
         }
 
         // 2. State / Province Label & Dropdown
-        const stateLabel = form.querySelector('#custNewStateLabel') ||
-                           form.querySelector('#custEditStateLabel') ||
-                           form.querySelector('.dt-state-label');
+        const stateLabel =
+            form.querySelector('#custNewStateLabel') ||
+            form.querySelector('#custEditStateLabel') ||
+            form.querySelector('.dt-state-label');
         if (stateLabel) {
             stateLabel.textContent = richData.stateLabel;
             flashHighlight(stateLabel);
         }
 
-        const stateSelect = form.querySelector('select[name="state"]') || 
-                            form.querySelector('#custNewState') || 
-                            form.querySelector('#custEditState') ||
-                            form.querySelector('.dt-cust-select.dt-state-select');
+        const stateSelect =
+            form.querySelector('select[name="state"]') ||
+            form.querySelector('#custNewState') ||
+            form.querySelector('#custEditState') ||
+            form.querySelector('.dt-cust-select.dt-state-select');
 
         if (stateSelect) {
             const prevState = stateSelect.getAttribute('data-initial-state') || stateSelect.value;
@@ -763,12 +766,10 @@
                included in the save payload, that silently rewrote a customer's
                state to whichever province happened to be first for the country.
                Only fall back to the first entry when nothing is set. */
-            const hasMatch = richData.states.some(st => st.code === prevState || st.name === prevState);
+            const hasMatch = richData.states.some((st) => st.code === prevState || st.name === prevState);
 
             richData.states.forEach((st, idx) => {
-                const isSelected = hasMatch
-                    ? (st.code === prevState || st.name === prevState)
-                    : (!prevState && idx === 0);
+                const isSelected = hasMatch ? st.code === prevState || st.name === prevState : !prevState && idx === 0;
                 optionsHtml += `<option value="${st.code}" ${isSelected ? 'selected' : ''}>${st.name}</option>`;
             });
 
@@ -783,61 +784,72 @@
         }
 
         // 3. City Input Placeholder
-        const cityInput = form.querySelector('input[name="city"]') || 
-                          form.querySelector('#custNewCity') || 
-                          form.querySelector('#custEditCity') ||
-                          form.querySelector('.dt-input-field[placeholder*="Surat"], .dt-input-field[placeholder*="Delhi"]');
+        const cityInput =
+            form.querySelector('input[name="city"]') ||
+            form.querySelector('#custNewCity') ||
+            form.querySelector('#custEditCity') ||
+            form.querySelector('.dt-input-field[placeholder*="Surat"], .dt-input-field[placeholder*="Delhi"]');
         if (cityInput) {
             cityInput.placeholder = richData.cityPlaceholder;
             flashHighlight(cityInput);
         }
 
         // 4. Postal / PIN Code Label & Placeholder
-        const postalLabel = form.querySelector('#custNewPostalLabel') ||
-                            form.querySelector('#custEditPostalLabel') ||
-                            form.querySelector('.dt-postal-label');
+        const postalLabel =
+            form.querySelector('#custNewPostalLabel') ||
+            form.querySelector('#custEditPostalLabel') ||
+            form.querySelector('.dt-postal-label');
         if (postalLabel) {
             postalLabel.textContent = richData.postalLabel;
             flashHighlight(postalLabel);
         }
 
-        const postalInput = form.querySelector('input[name="postal_code"]') || 
-                            form.querySelector('input[name="pincode"]') || 
-                            form.querySelector('#custNewPostalCode') || 
-                            form.querySelector('#custEditPostalCode') ||
-                            form.querySelector('.dt-input-field[placeholder*="PIN"], .dt-input-field[placeholder*="Zip"], .dt-input-field[placeholder*="Pincode"]');
+        const postalInput =
+            form.querySelector('input[name="postal_code"]') ||
+            form.querySelector('input[name="pincode"]') ||
+            form.querySelector('#custNewPostalCode') ||
+            form.querySelector('#custEditPostalCode') ||
+            form.querySelector(
+                '.dt-input-field[placeholder*="PIN"], .dt-input-field[placeholder*="Zip"], .dt-input-field[placeholder*="Pincode"]'
+            );
         if (postalInput) {
             postalInput.placeholder = richData.postalPlaceholder;
             flashHighlight(postalInput);
         }
 
         // 5. Nearby Landmark Placeholder
-        const landmarkInput = form.querySelector('input[name="landmark"]') || 
-                              form.querySelector('#custNewLandmark') || 
-                              form.querySelector('#custEditLandmark') ||
-                              form.querySelector('.dt-input-field[placeholder*="Landmark"], .dt-input-field[placeholder*="Bus Stand"]');
+        const landmarkInput =
+            form.querySelector('input[name="landmark"]') ||
+            form.querySelector('#custNewLandmark') ||
+            form.querySelector('#custEditLandmark') ||
+            form.querySelector('.dt-input-field[placeholder*="Landmark"], .dt-input-field[placeholder*="Bus Stand"]');
         if (landmarkInput) {
             landmarkInput.placeholder = richData.landmarkPlaceholder;
             flashHighlight(landmarkInput);
         }
 
         // 6. Street Address Placeholder
-        const addressInput = form.querySelector('input[name="address"]') || 
-                             form.querySelector('#custNewAddress') || 
-                             form.querySelector('#custEditAddress') ||
-                             form.querySelector('.dt-input-field[placeholder*="Building"], .dt-input-field[placeholder*="House"]');
+        const addressInput =
+            form.querySelector('input[name="address"]') ||
+            form.querySelector('#custNewAddress') ||
+            form.querySelector('#custEditAddress') ||
+            form.querySelector('.dt-input-field[placeholder*="Building"], .dt-input-field[placeholder*="House"]');
         if (addressInput) {
             addressInput.placeholder = richData.addressPlaceholder;
             flashHighlight(addressInput);
         }
 
         // 7. Preferred Language auto-suggestion
-        const langSelect = form.querySelector('select[name="language"]') || 
-                           form.querySelector('#custNewLanguage') || 
-                           form.querySelector('#custEditLanguage');
+        const langSelect =
+            form.querySelector('select[name="language"]') ||
+            form.querySelector('#custNewLanguage') ||
+            form.querySelector('#custEditLanguage');
         if (langSelect && !isInitial) {
             for (let i = 0; i < langSelect.options.length; i++) {
-                if (langSelect.options[i].value === richData.defaultLang || langSelect.options[i].text.includes(richData.defaultLang)) {
+                if (
+                    langSelect.options[i].value === richData.defaultLang ||
+                    langSelect.options[i].text.includes(richData.defaultLang)
+                ) {
                     langSelect.selectedIndex = i;
                     flashHighlight(langSelect);
                     break;
@@ -850,8 +862,8 @@
             bubbles: true,
             detail: {
                 countryCode: richData.code,
-                countryData: richData
-            }
+                countryData: richData,
+            },
         });
         containerOrForm.dispatchEvent(event);
     }
@@ -880,10 +892,11 @@
 
         function renderList(searchQuery = '') {
             const query = searchQuery.trim().toLowerCase();
-            const filtered = allWorldCountries.filter(c => 
-                c.name.toLowerCase().includes(query) || 
-                c.code.toLowerCase().includes(query) ||
-                (c.dial && c.dial.includes(query))
+            const filtered = allWorldCountries.filter(
+                (c) =>
+                    c.name.toLowerCase().includes(query) ||
+                    c.code.toLowerCase().includes(query) ||
+                    (c.dial && c.dial.includes(query))
             );
 
             if (filtered.length === 0) {
@@ -896,7 +909,7 @@
             }
 
             let html = '';
-            filtered.forEach(c => {
+            filtered.forEach((c) => {
                 const isSelected = c.code === (hiddenInput.value || selectedCode);
                 html += `
                     <div class="dt-country-opt ${isSelected ? 'active' : ''}" data-code="${c.code}" data-name="${c.name}" data-flag="${c.flag}" data-dial="${c.dial || ''}">
@@ -911,7 +924,7 @@
             listContainer.innerHTML = html;
 
             // Bind click events on options
-            listContainer.querySelectorAll('.dt-country-opt').forEach(opt => {
+            listContainer.querySelectorAll('.dt-country-opt').forEach((opt) => {
                 opt.addEventListener('click', function () {
                     const code = this.getAttribute('data-code');
                     const name = this.getAttribute('data-name');
@@ -948,8 +961,8 @@
         }
 
         function escapeHtml(str) {
-            return (str || '').replace(/[&<>"']/g, function(m) {
-                return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'}[m];
+            return (str || '').replace(/[&<>"']/g, function (m) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
             });
         }
 
@@ -976,7 +989,7 @@
         });
 
         // Set initial selection
-        const initialMatch = allWorldCountries.find(c => c.code === selectedCode) || allWorldCountries[0];
+        const initialMatch = allWorldCountries.find((c) => c.code === selectedCode) || allWorldCountries[0];
         if (initialMatch) {
             if (hiddenInput) hiddenInput.value = initialMatch.code;
             if (selectedFlag) selectedFlag.innerText = initialMatch.flag;
@@ -991,7 +1004,7 @@
 
     // Auto-init all country pickers on page
     document.addEventListener('DOMContentLoaded', function () {
-        document.querySelectorAll('.dt-country-picker-wrap').forEach(wrap => {
+        document.querySelectorAll('.dt-country-picker-wrap').forEach((wrap) => {
             const pickerId = wrap.id;
             const initCode = wrap.getAttribute('data-selected-code') || 'IN';
             if (pickerId) {
@@ -999,5 +1012,4 @@
             }
         });
     });
-
 })();

@@ -5,8 +5,6 @@
  */
 if (file_exists(__DIR__ . '/../config/session.php')) {
     require_once __DIR__ . '/../config/session.php';
-} elseif (file_exists(__DIR__ . '/../../config/session.php')) {
-    require_once __DIR__ . '/../../config/session.php';
 }
 dt_session_start();
 
@@ -69,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Admin Sign In — DT Brand's Executive Portal</title>
-    
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -618,7 +616,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <!-- ══ Main Login Form ══ -->
     <main class="adm-login-container">
         <div class="adm-login-card">
-            
+
             <!-- Card Head -->
             <div class="adm-card-header">
                 <div class="adm-seal-icon">
@@ -657,7 +655,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 to explain it. Nothing about the credentials was ever wrong.
             -->
             <form action="/admin/login/" method="POST" class="adm-login-form">
-                
+
                 <!-- Email Field -->
                 <div class="adm-field-group">
                     <label class="adm-field-label" for="adminEmail">Admin Email / Username</label>

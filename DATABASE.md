@@ -6,24 +6,24 @@ Production database: `u602484543_demodt121` (MySQL, utf8mb4).
 
 ## Migration Ledger
 
-| # | Migration | Purpose |
-| --- | --- | --- |
-| 1 | `2026_08_23_000001_create_initial_schema.sql` | Core schema |
-| 2 | `2026_08_24_000001_full_production_schema.sql` | Full production tables |
-| 3 | `2026_08_25_production_upgrade.sql` | Production upgrade pass |
-| 4 | `2026_08_29_000001_reconcile_full_schema.sql` | Schema reconciliation |
-| 5 | `2026_08_30_000001_add_brands_and_admin_tables.sql` | Brands, admins |
-| 6 | `2026_08_31_000001_seed_ethnic_pillars_and_subcategories.sql` | Category seed |
-| 7 | `2026_09_02_000001_create_payment_gateways_and_webhooks.sql` | Gateway tables |
-| 8 | `2026_09_07_000001_add_missing_columns_indexes_and_fixes.sql` | Columns + indexes |
-| 9 | `2026_09_09_000001_add_master_price_fields.sql` | Master price fields |
-| 10 | `2026_09_11_000001_add_full_price_matrix_columns.sql` | Full price matrix |
-| 11–14 | `2026_09_12_000001…000004` | Inventory ledger, coupon usages + audit, shipping admin, payment admin |
-| 15–17 | `2026_09_12_000005…000007` | Marketing/content, reviews, notifications admin |
-| 18–20 | `2026_09_12_000008…000010` | Integrations, returns + reports, admin security roles |
-| 21–22 | `2026_09_12_000011…000012` | Audit log enhancement, governance + feature flags |
-| 23–24 | `2026_09_12_000013…000014` | Developer/webhook queue, price history + DB integrity |
-| 25 | `2026_09_13_000015_add_idempotency_and_stock_safety.sql` | Idempotency keys, stock safety |
+| #     | Migration                                                     | Purpose                                                                |
+| ----- | ------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| 1     | `2026_08_23_000001_create_initial_schema.sql`                 | Core schema                                                            |
+| 2     | `2026_08_24_000001_full_production_schema.sql`                | Full production tables                                                 |
+| 3     | `2026_08_25_production_upgrade.sql`                           | Production upgrade pass                                                |
+| 4     | `2026_08_29_000001_reconcile_full_schema.sql`                 | Schema reconciliation                                                  |
+| 5     | `2026_08_30_000001_add_brands_and_admin_tables.sql`           | Brands, admins                                                         |
+| 6     | `2026_08_31_000001_seed_ethnic_pillars_and_subcategories.sql` | Category seed                                                          |
+| 7     | `2026_09_02_000001_create_payment_gateways_and_webhooks.sql`  | Gateway tables                                                         |
+| 8     | `2026_09_07_000001_add_missing_columns_indexes_and_fixes.sql` | Columns + indexes                                                      |
+| 9     | `2026_09_09_000001_add_master_price_fields.sql`               | Master price fields                                                    |
+| 10    | `2026_09_11_000001_add_full_price_matrix_columns.sql`         | Full price matrix                                                      |
+| 11–14 | `2026_09_12_000001…000004`                                    | Inventory ledger, coupon usages + audit, shipping admin, payment admin |
+| 15–17 | `2026_09_12_000005…000007`                                    | Marketing/content, reviews, notifications admin                        |
+| 18–20 | `2026_09_12_000008…000010`                                    | Integrations, returns + reports, admin security roles                  |
+| 21–22 | `2026_09_12_000011…000012`                                    | Audit log enhancement, governance + feature flags                      |
+| 23–24 | `2026_09_12_000013…000014`                                    | Developer/webhook queue, price history + DB integrity                  |
+| 25    | `2026_09_13_000015_add_idempotency_and_stock_safety.sql`      | Idempotency keys, stock safety                                         |
 
 ## Core Table Map
 

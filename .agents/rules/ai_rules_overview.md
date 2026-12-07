@@ -7,7 +7,7 @@ description: AI Architecture & Project Memory Authority — Mandatory reference 
 > **MANDATORY INSTRUCTION FOR ALL AI AGENTS & DEVELOPERS:**
 > The AI/ folder in the workspace root (c:\\Users\\sai\\Desktop\\WhatsApp CRM\\AI) is the authoritative source of truth for all architectural decisions, business rules, API contracts, schema definitions, and design systems.
 
-## 📚 27 Authoritative AI Rulebooks to Follow:
+## 📚 27 Authoritative AI Rulebooks to Follow
 
 1. **[AI/MASTER.md](file:///c:/Users/sai/Desktop/WhatsApp%20CRM/AI/MASTER.md)**: Master System Architecture & Domain Model
 2. **[AI/AGENT_PROTOCOL.md](file:///c:/Users/sai/Desktop/WhatsApp%20CRM/AI/AGENT_PROTOCOL.md)**: Execution protocol, task lifecycle, and scope discipline

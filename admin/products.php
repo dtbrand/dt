@@ -10,7 +10,6 @@ require_once __DIR__ . '/../src/Database.php';
 require_once __DIR__ . '/../src/ProductCatalog.php';
 
 use DTBrand\ProductCatalog;
-use DTBrand\Database;
 
 // Handle CRUD operations.
 // This page used to run its own INSERT with invented defaults ('New Ethnic Saree',
@@ -88,7 +87,7 @@ $categories = ProductCatalog::getCategories();
     </header>
 
     <main class="dt-adm-container">
-        
+
         <?php if (!empty($msg)): ?>
         <div style="background:<?= $msgOk ? '#DCFCE7' : '#FEE2E2' ?>; border:1px solid <?= $msgOk ? '#86EFAC' : '#FCA5A5' ?>; color:<?= $msgOk ? '#15803D' : '#B91C1C' ?>; padding:10px 16px; border-radius:6px; margin-bottom:16px; font-weight:700;">
             <?= htmlspecialchars($msg) ?>

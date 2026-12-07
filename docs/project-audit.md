@@ -52,24 +52,24 @@ PHP/MySQL/Apache tree deployed on Hostinger.
 
 ## 4. Backend Engines (`src/`, PSR-4 `DTBrand\`)
 
-| Engine | Responsibility |
-| --- | --- |
-| `Database` | PDO singleton, `.env` loader, host-fallback, honest mock mode |
-| `ProductCatalog` / `OrderManager` / `CustomerManager` | Catalogue, transactional orders, CRM |
-| `PricingCalculator` / `Money` | Single source of truth for GST/shipping rounding; integer-paisa math |
-| `DiscountEngine` / `PaymentManager` / `InventoryManager` | Coupons + usage ledger, gateway capture + idempotency, stock ledger |
-| `Auth` / `AdminSecurityManager` / `RateLimiter` | Sessions, roles/permissions, sliding-window limits |
-| `AuditManager` | 15-domain audit trail, secret masking, JSON diff, correlation IDs |
-| Cart / Checkout / Content / Notification / Report / Review / System / Developer / Integration managers | Domain suites (Sections 25–40 of the master spec) |
+| Engine                                                                                                 | Responsibility                                                       |
+| ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| `Database`                                                                                             | PDO singleton, `.env` loader, host-fallback, honest mock mode        |
+| `ProductCatalog` / `OrderManager` / `CustomerManager`                                                  | Catalogue, transactional orders, CRM                                 |
+| `PricingCalculator` / `Money`                                                                          | Single source of truth for GST/shipping rounding; integer-paisa math |
+| `DiscountEngine` / `PaymentManager` / `InventoryManager`                                               | Coupons + usage ledger, gateway capture + idempotency, stock ledger  |
+| `Auth` / `AdminSecurityManager` / `RateLimiter`                                                        | Sessions, roles/permissions, sliding-window limits                   |
+| `AuditManager`                                                                                         | 15-domain audit trail, secret masking, JSON diff, correlation IDs    |
+| Cart / Checkout / Content / Notification / Report / Review / System / Developer / Integration managers | Domain suites (Sections 25–40 of the master spec)                    |
 
 ## 5. Quality Baseline (measured 2026-09-13)
 
-| Check | Result |
-| --- | --- |
-| `php -l` (root, src, api, config, includes, admin) | 0 errors |
-| PHPUnit | 131 tests / 770 assertions / 1 failure / 14 deprecations |
-| PHPStan level 1 | 22 errors (4 files) — all listed in the master audit |
-| CI | Lint + PHPUnit + PHPStan + ESLint/Stylelint + Playwright + CodeQL + Trivy + Scorecard |
+| Check                                              | Result                                                                                |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `php -l` (root, src, api, config, includes, admin) | 0 errors                                                                              |
+| PHPUnit                                            | 131 tests / 770 assertions / 1 failure / 14 deprecations                              |
+| PHPStan level 1                                    | 22 errors (4 files) — all listed in the master audit                                  |
+| CI                                                 | Lint + PHPUnit + PHPStan + ESLint/Stylelint + Playwright + CodeQL + Trivy + Scorecard |
 
 ## 6. Multi-Channel Security Model
 

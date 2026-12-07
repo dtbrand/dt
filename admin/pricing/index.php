@@ -10,8 +10,6 @@ require_once __DIR__ . '/../../src/PricingCalculator.php';
 require_once __DIR__ . '/../../src/Database.php';
 
 use DTBrand\ProductCatalog;
-use DTBrand\PricingCalculator;
-use DTBrand\Database;
 
 $page_title = "Multi-Tier Price & Margin Matrix";
 $active_nav = "pricing";
@@ -63,7 +61,7 @@ $allProducts = ProductCatalog::getAll(true);
                         <span class="adm-kpi-delta up">On MOQs of 8-24 pcs</span>
                     </div>
                 </div>
-                
+
                 <div class="adm-kpi-card">
                     <div class="adm-kpi-top">
                         <span class="adm-kpi-label">Reseller Margin Pool</span>
@@ -76,7 +74,7 @@ $allProducts = ProductCatalog::getAll(true);
                         <span class="adm-kpi-delta up">Earned Per Piece</span>
                     </div>
                 </div>
-                
+
                 <div class="adm-kpi-card">
                     <div class="adm-kpi-top">
                         <span class="adm-kpi-label">Active Categories</span>
@@ -89,7 +87,7 @@ $allProducts = ProductCatalog::getAll(true);
                         <span class="adm-kpi-delta up">Live Database Taxonomies</span>
                     </div>
                 </div>
-                
+
                 <div class="adm-kpi-card">
                     <div class="adm-kpi-top">
                         <span class="adm-kpi-label">Bulk Lot Discount</span>

@@ -5,7 +5,7 @@
 window.DT_HIERARCHY = {
     draggedNode: null,
 
-    toggleNode: function(btn, childrenId) {
+    toggleNode: function (btn, childrenId) {
         const children = document.getElementById(childrenId);
         if (!children) return;
         const isHidden = children.style.display === 'none';
@@ -13,19 +13,19 @@ window.DT_HIERARCHY = {
         btn.textContent = isHidden ? '−' : '+';
     },
 
-    expandAll: function() {
-        document.querySelectorAll('.dt-tree-children').forEach(el => el.style.display = 'block');
-        document.querySelectorAll('.dt-tree-toggle').forEach(btn => btn.textContent = '−');
+    expandAll: function () {
+        document.querySelectorAll('.dt-tree-children').forEach((el) => (el.style.display = 'block'));
+        document.querySelectorAll('.dt-tree-toggle').forEach((btn) => (btn.textContent = '−'));
         if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Expanded all category levels');
     },
 
-    collapseAll: function() {
-        document.querySelectorAll('.dt-tree-children').forEach(el => el.style.display = 'none');
-        document.querySelectorAll('.dt-tree-toggle').forEach(btn => btn.textContent = '+');
+    collapseAll: function () {
+        document.querySelectorAll('.dt-tree-children').forEach((el) => (el.style.display = 'none'));
+        document.querySelectorAll('.dt-tree-toggle').forEach((btn) => (btn.textContent = '+'));
         if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Collapsed all category levels');
     },
 
-    moveUp: function(nodeId) {
+    moveUp: function (nodeId) {
         const node = document.getElementById(nodeId);
         if (node && node.previousElementSibling) {
             node.parentNode.insertBefore(node, node.previousElementSibling);
@@ -33,7 +33,7 @@ window.DT_HIERARCHY = {
         }
     },
 
-    moveDown: function(nodeId) {
+    moveDown: function (nodeId) {
         const node = document.getElementById(nodeId);
         if (node && node.nextElementSibling) {
             node.parentNode.insertBefore(node.nextElementSibling, node);
@@ -42,10 +42,10 @@ window.DT_HIERARCHY = {
     },
 
     // ════ Native Direct Mouse Drag & Drop ════
-    initDragAndDrop: function() {
+    initDragAndDrop: function () {
         const nodes = document.querySelectorAll('.dt-tree-node');
-        
-        nodes.forEach(node => {
+
+        nodes.forEach((node) => {
             node.setAttribute('draggable', 'true');
 
             // Drag Start
@@ -104,8 +104,9 @@ window.DT_HIERARCHY = {
                     } else {
                         node.parentNode.insertBefore(dragged, node.nextElementSibling);
                     }
-                    
-                    const title = dragged.querySelector('.dt-tree-item a, .dt-tree-item span')?.textContent?.trim() || 'Category';
+
+                    const title =
+                        dragged.querySelector('.dt-tree-item a, .dt-tree-item span')?.textContent?.trim() || 'Category';
                     if (window.DT_CATALOGUE) {
                         window.DT_CATALOGUE.showToast(`Reordered: ${title}`);
                     }
@@ -118,13 +119,13 @@ window.DT_HIERARCHY = {
             node.addEventListener('dragend', (e) => {
                 e.stopPropagation();
                 node.classList.remove('is-dragging');
-                document.querySelectorAll('.dt-tree-node').forEach(n => {
+                document.querySelectorAll('.dt-tree-node').forEach((n) => {
                     n.classList.remove('drag-over-top', 'drag-over-bottom', 'is-dragging');
                 });
                 window.DT_HIERARCHY.draggedNode = null;
             });
         });
-    }
+    },
 };
 
 // Auto-initialize on load

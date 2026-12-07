@@ -3,13 +3,13 @@
  * DT Brand's & Jai Hanuman Tex
  */
 
-(function() {
+(function () {
     'use strict';
 
     window.DT_BULK_ACTIONS = {
-        toggleSelectAll: function(masterCheckbox) {
+        toggleSelectAll: function (masterCheckbox) {
             const checkboxes = document.querySelectorAll('.dt-order-check');
-            checkboxes.forEach(cb => {
+            checkboxes.forEach((cb) => {
                 cb.checked = masterCheckbox.checked;
                 const row = cb.closest('tr');
                 if (row) {
@@ -20,7 +20,7 @@
             this.updateBulkBar();
         },
 
-        onRowCheckChange: function(checkbox) {
+        onRowCheckChange: function (checkbox) {
             const row = checkbox.closest('tr');
             if (row) {
                 if (checkbox.checked) row.classList.add('selected');
@@ -32,29 +32,30 @@
             const checked = document.querySelectorAll('.dt-order-check:checked').length;
             const masterCb = document.querySelector('.col-check input[type="checkbox"]');
             if (masterCb) {
-                masterCb.checked = (total > 0 && checked === total);
-                masterCb.indeterminate = (checked > 0 && checked < total);
+                masterCb.checked = total > 0 && checked === total;
+                masterCb.indeterminate = checked > 0 && checked < total;
             }
 
             this.updateBulkBar();
         },
 
-        updateBulkBar: function() {
+        updateBulkBar: function () {
             const checked = document.querySelectorAll('.dt-order-check:checked');
             const bulkBar = document.getElementById('ordersBulkBar');
             const countText = document.getElementById('bulkSelectedCount');
 
             if (checked.length > 0) {
                 if (bulkBar) bulkBar.classList.add('active');
-                if (countText) countText.textContent = `${checked.length} Order${checked.length > 1 ? 's' : ''} Selected`;
+                if (countText)
+                    countText.textContent = `${checked.length} Order${checked.length > 1 ? 's' : ''} Selected`;
             } else {
                 if (bulkBar) bulkBar.classList.remove('active');
             }
         },
 
-        clearSelection: function() {
+        clearSelection: function () {
             const checkboxes = document.querySelectorAll('.dt-order-check, .col-check input[type="checkbox"]');
-            checkboxes.forEach(cb => {
+            checkboxes.forEach((cb) => {
                 cb.checked = false;
                 cb.indeterminate = false;
                 const row = cb.closest('tr');
@@ -63,21 +64,27 @@
             this.updateBulkBar();
         },
 
-        getSelectedOrders: function() {
+        getSelectedOrders: function () {
             const checked = document.querySelectorAll('.dt-order-check:checked');
-            const orders = (window.DT_ORDERS && window.DT_ORDERS.orders) ? window.DT_ORDERS.orders : [];
+            const orders = window.DT_ORDERS && window.DT_ORDERS.orders ? window.DT_ORDERS.orders : [];
             const result = [];
 
-            checked.forEach(cb => {
+            checked.forEach((cb) => {
                 const row = cb.closest('tr');
                 if (!row) return;
                 const id = row.getAttribute('data-id') || row.querySelector('.dt-order-id-link')?.textContent?.trim();
-                const found = orders.find(o => o.id === id);
+                const found = orders.find((o) => o.id === id);
                 if (found) {
                     result.push(found);
                 } else {
-                    const cust = row.getAttribute('data-customer') || row.querySelector('.dt-customer-name')?.textContent?.trim() || 'Consignee';
-                    const ph = row.getAttribute('data-phone') || row.querySelector('.dt-customer-phone')?.textContent?.trim() || '';
+                    const cust =
+                        row.getAttribute('data-customer') ||
+                        row.querySelector('.dt-customer-name')?.textContent?.trim() ||
+                        'Consignee';
+                    const ph =
+                        row.getAttribute('data-phone') ||
+                        row.querySelector('.dt-customer-phone')?.textContent?.trim() ||
+                        '';
                     const amt = row.querySelector('.dt-amount-cell span')?.textContent?.replace(/,/g, '') || '0';
                     const items = row.querySelector('.dt-items-pill')?.textContent?.trim() || '1 pcs';
                     result.push({
@@ -91,7 +98,7 @@
                         shipping: 'Logistics Partner',
                         tracking: '—',
                         status: row.getAttribute('data-status') || 'pending',
-                        date: new Date().toLocaleDateString('en-GB')
+                        date: new Date().toLocaleDateString('en-GB'),
                     });
                 }
             });
@@ -99,18 +106,20 @@
             return result;
         },
 
-        executeBulkStatus: function(newStatus) {
+        executeBulkStatus: function (newStatus) {
             const checked = document.querySelectorAll('.dt-order-check:checked');
             if (checked.length === 0) {
-                if (window.DT_ORDERS) window.DT_ORDERS.showToast('Please select at least 1 order to update status', 'warning');
+                if (window.DT_ORDERS)
+                    window.DT_ORDERS.showToast('Please select at least 1 order to update status', 'warning');
                 return;
             }
 
             const ids = [];
-            checked.forEach(cb => {
+            checked.forEach((cb) => {
                 const row = cb.closest('tr');
                 if (row) {
-                    const id = row.getAttribute('data-id') || row.querySelector('.dt-order-id-link')?.textContent?.trim();
+                    const id =
+                        row.getAttribute('data-id') || row.querySelector('.dt-order-id-link')?.textContent?.trim();
                     if (id) ids.push(id);
                     const badge = row.querySelector('.dt-status-badge');
                     if (badge) {
@@ -118,7 +127,7 @@
                         badge.innerHTML = `<span class="dt-status-dot"></span><span>${newStatus.replace(/_/g, ' ')}</span>`;
                     }
                     if (window.DT_ORDERS && window.DT_ORDERS.orders && id) {
-                        const target = window.DT_ORDERS.orders.find(o => o.id === id);
+                        const target = window.DT_ORDERS.orders.find((o) => o.id === id);
                         if (target) target.status = newStatus;
                     }
                 }
@@ -133,33 +142,40 @@
                 body: JSON.stringify({
                     action: 'bulk_update_status',
                     order_ids: ids,
-                    status: newStatus
+                    status: newStatus,
+                }),
+            })
+                .then((r) => r.json())
+                .then((res) => {
+                    if (res && res.success) {
+                        if (window.DT_ORDERS) {
+                            window.DT_ORDERS.showToast(
+                                `Updated ${res.updated_count || ids.length} order(s) to ${newStatus.replace(/_/g, ' ').toUpperCase()} in live database!`,
+                                'success'
+                            );
+                        }
+                    } else {
+                        if (window.DT_ORDERS) {
+                            window.DT_ORDERS.showToast(
+                                res && res.message ? res.message : 'Failed to update order status on server',
+                                'danger'
+                            );
+                        }
+                    }
                 })
-            })
-            .then(r => r.json())
-            .then(res => {
-                if (res && res.success) {
+                .catch((err) => {
+                    console.error('Bulk update status error:', err);
                     if (window.DT_ORDERS) {
-                        window.DT_ORDERS.showToast(`Updated ${res.updated_count || ids.length} order(s) to ${newStatus.replace(/_/g, ' ').toUpperCase()} in live database!`, 'success');
+                        window.DT_ORDERS.showToast('Network error while updating order status on server', 'danger');
                     }
-                } else {
-                    if (window.DT_ORDERS) {
-                        window.DT_ORDERS.showToast((res && res.message) ? res.message : 'Failed to update order status on server', 'danger');
-                    }
-                }
-            })
-            .catch(err => {
-                console.error('Bulk update status error:', err);
-                if (window.DT_ORDERS) {
-                    window.DT_ORDERS.showToast('Network error while updating order status on server', 'danger');
-                }
-            });
+                });
         },
 
-        executeBulkPrintLabels: function() {
+        executeBulkPrintLabels: function () {
             const selectedOrders = this.getSelectedOrders();
             if (selectedOrders.length === 0) {
-                if (window.DT_ORDERS) window.DT_ORDERS.showToast('Please select at least 1 order to print shipping labels');
+                if (window.DT_ORDERS)
+                    window.DT_ORDERS.showToast('Please select at least 1 order to print shipping labels');
                 return;
             }
 
@@ -178,11 +194,14 @@
 
             let labelsHtml = '';
             selectedOrders.forEach((order, idx) => {
-                const isLast = (idx === selectedOrders.length - 1);
-                const shippingAddr = (order.address && order.address.shipping) ? order.address.shipping : 'Shop 42, Textile Market, Ring Road, Surat, Gujarat - 395002';
+                const isLast = idx === selectedOrders.length - 1;
+                const shippingAddr =
+                    order.address && order.address.shipping
+                        ? order.address.shipping
+                        : 'Shop 42, Textile Market, Ring Road, Surat, Gujarat - 395002';
                 const itemSummary = order.items_summary || 'Kanjivaram Pure Silk Zari Weave Saree';
                 const sizeVal = order.size || 'Free Size (6.3m with Blouse)';
-                const skuVal = order.sku || ('DTB-KANJI-' + String(order.id || '1624').slice(-4));
+                const skuVal = order.sku || 'DTB-KANJI-' + String(order.id || '1624').slice(-4);
                 const qtyVal = order.items_count || 25;
 
                 labelsHtml += `
@@ -361,14 +380,17 @@
             }, 300);
 
             if (window.DT_ORDERS) {
-                window.DT_ORDERS.showToast(`Multi-Label batch print generated for ${selectedOrders.length} selected orders!`);
+                window.DT_ORDERS.showToast(
+                    `Multi-Label batch print generated for ${selectedOrders.length} selected orders!`
+                );
             }
         },
 
-        executeBulkPrintInvoices: function() {
+        executeBulkPrintInvoices: function () {
             const selectedOrders = this.getSelectedOrders();
             if (selectedOrders.length === 0) {
-                if (window.DT_ORDERS) window.DT_ORDERS.showToast('Please select at least 1 order to print tax invoices');
+                if (window.DT_ORDERS)
+                    window.DT_ORDERS.showToast('Please select at least 1 order to print tax invoices');
                 return;
             }
 
@@ -387,8 +409,8 @@
 
             let invoicesHtml = '';
             selectedOrders.forEach((order, idx) => {
-                const isLast = (idx === selectedOrders.length - 1);
-                const taxable = (Number(order.amount || 45000) / 1.05);
+                const isLast = idx === selectedOrders.length - 1;
+                const taxable = Number(order.amount || 45000) / 1.05;
                 const grandTotal = Number(order.amount || 45000);
 
                 invoicesHtml += `
@@ -435,14 +457,14 @@
                                         <small style="color:#64748B;">Surat Central Depot Verified Lot • Silk Mark Certified</small>
                                     </td>
                                     <td style="padding:8px; text-align:center; font-weight:800;">${order.items_count || '15 pcs'}</td>
-                                    <td style="padding:8px; text-align:right; font-weight:700;"><span style="display:inline-flex; align-items:center; justify-content:flex-end;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:1px;" aria-hidden="true"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg>${taxable.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</span></td>
+                                    <td style="padding:8px; text-align:right; font-weight:700;"><span style="display:inline-flex; align-items:center; justify-content:flex-end;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:1px;" aria-hidden="true"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg>${taxable.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></td>
                                 </tr>
                             </tbody>
                         </table>
 
                         <div style="display:flex; justify-content:space-between; align-items:center; background:#FAF5E8; border:1.5px solid #8A681F; border-radius:6px; padding:10px 14px;">
                             <div style="font-size:10.5px; color:#8A681F; font-weight:700;">Includes 5% Textile GST (2.5% CGST + 2.5% SGST)</div>
-                            <div style="font-size:14px; font-weight:800; color:#181512; display:inline-flex; align-items:center;">Grand Total:&nbsp;<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:2px;" aria-hidden="true"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg>${grandTotal.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</div>
+                            <div style="font-size:14px; font-weight:800; color:#181512; display:inline-flex; align-items:center;">Grand Total:&nbsp;<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:2px;" aria-hidden="true"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg>${grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                         </div>
                     </div>
                 `;
@@ -477,14 +499,17 @@
             }, 300);
 
             if (window.DT_ORDERS) {
-                window.DT_ORDERS.showToast(`Multi-Invoice batch print generated for ${selectedOrders.length} selected orders!`);
+                window.DT_ORDERS.showToast(
+                    `Multi-Invoice batch print generated for ${selectedOrders.length} selected orders!`
+                );
             }
         },
 
-        executeBulkPrintPackingSlips: function() {
+        executeBulkPrintPackingSlips: function () {
             const selectedOrders = this.getSelectedOrders();
             if (selectedOrders.length === 0) {
-                if (window.DT_ORDERS) window.DT_ORDERS.showToast('Please select at least 1 order to print packing slips');
+                if (window.DT_ORDERS)
+                    window.DT_ORDERS.showToast('Please select at least 1 order to print packing slips');
                 return;
             }
 
@@ -503,7 +528,7 @@
 
             let slipsHtml = '';
             selectedOrders.forEach((order, idx) => {
-                const isLast = (idx === selectedOrders.length - 1);
+                const isLast = idx === selectedOrders.length - 1;
                 slipsHtml += `
                     <div class="slip-page" style="page-break-after: ${isLast ? 'auto' : 'always'}; margin-bottom: 24px; padding: 20px; font-family: 'Plus Jakarta Sans', Arial, sans-serif; font-size: 11.5px; color: #181512; box-sizing: border-box;">
                         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #8A681F; padding-bottom:12px; margin-bottom:14px;">
@@ -581,19 +606,31 @@
             }, 300);
 
             if (window.DT_ORDERS) {
-                window.DT_ORDERS.showToast(`Multi-Packing Manifest batch print generated for ${selectedOrders.length} selected orders!`);
+                window.DT_ORDERS.showToast(
+                    `Multi-Packing Manifest batch print generated for ${selectedOrders.length} selected orders!`
+                );
             }
         },
 
-        executeBulkExport: function() {
+        executeBulkExport: function () {
             const selectedOrders = this.getSelectedOrders();
             if (selectedOrders.length === 0) {
                 if (window.DT_ORDERS) window.DT_ORDERS.showToast('Please select at least 1 order to export', 'warning');
                 return;
             }
 
-            const headers = ['Order ID', 'Date', 'Customer Name', 'Phone', 'Items Count', 'Total Amount (INR)', 'Status', 'Courier', 'Tracking AWB'];
-            const rows = selectedOrders.map(o => [
+            const headers = [
+                'Order ID',
+                'Date',
+                'Customer Name',
+                'Phone',
+                'Items Count',
+                'Total Amount (INR)',
+                'Status',
+                'Courier',
+                'Tracking AWB',
+            ];
+            const rows = selectedOrders.map((o) => [
                 o.id || '',
                 o.date || '',
                 o.customer || '',
@@ -602,12 +639,12 @@
                 o.amount || 0,
                 o.status || 'pending',
                 o.shipping || 'Logistics Partner',
-                o.tracking || '—'
+                o.tracking || '—',
             ]);
 
             const csvRows = [headers.join(',')];
-            rows.forEach(r => {
-                const escaped = r.map(field => {
+            rows.forEach((r) => {
+                const escaped = r.map((field) => {
                     const str = String(field == null ? '' : field);
                     return `"${str.replace(/"/g, '""')}"`;
                 });
@@ -619,7 +656,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `DT_Orders_Export_${new Date().toISOString().slice(0,10)}.csv`;
+            a.download = `DT_Orders_Export_${new Date().toISOString().slice(0, 10)}.csv`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -630,7 +667,7 @@
             }
         },
 
-        executeBulkDelete: function() {
+        executeBulkDelete: function () {
             const selectedOrders = this.getSelectedOrders();
             if (selectedOrders.length === 0) {
                 if (window.DT_ORDERS) window.DT_ORDERS.showToast('Please select at least 1 order to delete');
@@ -647,12 +684,12 @@
             }
         },
 
-        closeBulkDeleteModal: function() {
+        closeBulkDeleteModal: function () {
             const modal = document.getElementById('bulkDeleteOrderModal');
             if (modal) modal.style.display = 'none';
         },
 
-        confirmBulkDelete: function() {
+        confirmBulkDelete: function () {
             const checkedBoxes = document.querySelectorAll('.dt-order-check:checked');
             if (checkedBoxes.length === 0) {
                 this.closeBulkDeleteModal();
@@ -660,10 +697,11 @@
             }
 
             const ids = [];
-            checkedBoxes.forEach(cb => {
+            checkedBoxes.forEach((cb) => {
                 const row = cb.closest('tr');
                 if (row) {
-                    const id = row.getAttribute('data-id') || row.querySelector('.dt-order-id-link')?.textContent?.trim();
+                    const id =
+                        row.getAttribute('data-id') || row.querySelector('.dt-order-id-link')?.textContent?.trim();
                     if (id) ids.push(id);
                 }
             });
@@ -678,7 +716,8 @@
             if (submitBtn) {
                 submitBtn.disabled = true;
                 submitBtn.style.opacity = '0.6';
-                submitBtn.innerHTML = '<span class="dt-spin" style="display:inline-block; width:12px; height:12px; border:2px solid #FFF; border-top-color:transparent; border-radius:50%; animation:dtSpin 0.6s linear infinite;"></span> <span>Purging Records...</span>';
+                submitBtn.innerHTML =
+                    '<span class="dt-spin" style="display:inline-block; width:12px; height:12px; border:2px solid #FFF; border-top-color:transparent; border-radius:50%; animation:dtSpin 0.6s linear infinite;"></span> <span>Purging Records...</span>';
             }
 
             const dtAdminFetch = window.dtAdminFetch || fetch;
@@ -688,71 +727,76 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     action: 'bulk_delete',
-                    order_ids: ids
-                })
+                    order_ids: ids,
+                }),
             })
-            .then(r => r.json())
-            .then(res => {
-                if (submitBtn) {
-                    submitBtn.disabled = false;
-                    submitBtn.style.opacity = '1';
-                    submitBtn.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg> <span>Permanently Delete Selected</span>';
-                }
+                .then((r) => r.json())
+                .then((res) => {
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.style.opacity = '1';
+                        submitBtn.innerHTML =
+                            '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg> <span>Permanently Delete Selected</span>';
+                    }
 
-                if (res && res.success) {
-                    const deletedIds = (res.deleted_ids && res.deleted_ids.length > 0) ? res.deleted_ids : ids;
+                    if (res && res.success) {
+                        const deletedIds = res.deleted_ids && res.deleted_ids.length > 0 ? res.deleted_ids : ids;
 
-                    // 1. Animate and remove all deleted rows from the DOM
-                    deletedIds.forEach(id => {
-                        const row = document.querySelector(`tr.dt-order-row[data-id="${id}"]`);
-                        const detailsRow = document.getElementById(`detailsRow_${id}`);
-                        if (row) {
-                            row.setAttribute('data-deleted', 'true');
-                            row.style.transition = 'all 0.3s ease';
-                            row.style.opacity = '0';
-                            row.style.transform = 'translateX(20px)';
-                            row.style.background = '#FEE2E2';
-                            setTimeout(() => {
-                                row.remove();
-                                if (detailsRow) detailsRow.remove();
-                            }, 300);
-                        } else if (detailsRow) {
-                            detailsRow.remove();
+                        // 1. Animate and remove all deleted rows from the DOM
+                        deletedIds.forEach((id) => {
+                            const row = document.querySelector(`tr.dt-order-row[data-id="${id}"]`);
+                            const detailsRow = document.getElementById(`detailsRow_${id}`);
+                            if (row) {
+                                row.setAttribute('data-deleted', 'true');
+                                row.style.transition = 'all 0.3s ease';
+                                row.style.opacity = '0';
+                                row.style.transform = 'translateX(20px)';
+                                row.style.background = '#FEE2E2';
+                                setTimeout(() => {
+                                    row.remove();
+                                    if (detailsRow) detailsRow.remove();
+                                }, 300);
+                            } else if (detailsRow) {
+                                detailsRow.remove();
+                            }
+                        });
+
+                        // 2. Clear bulk selection state and reset bulk bar
+                        this.clearSelection();
+
+                        // 3. Synchronize in-memory orders and all page counters in real-time
+                        if (window.DT_ORDERS && typeof window.DT_ORDERS.syncCountersAfterDeletion === 'function') {
+                            window.DT_ORDERS.syncCountersAfterDeletion(deletedIds);
                         }
-                    });
 
-                    // 2. Clear bulk selection state and reset bulk bar
-                    this.clearSelection();
-
-                    // 3. Synchronize in-memory orders and all page counters in real-time
-                    if (window.DT_ORDERS && typeof window.DT_ORDERS.syncCountersAfterDeletion === 'function') {
-                        window.DT_ORDERS.syncCountersAfterDeletion(deletedIds);
+                        // 4. Close modal and show feedback toast
+                        this.closeBulkDeleteModal();
+                        if (window.DT_ORDERS) {
+                            window.DT_ORDERS.showToast(
+                                `Successfully permanently deleted ${deletedIds.length} order(s) from live database.`
+                            );
+                        }
+                    } else {
+                        const msg = res && res.message ? res.message : 'Bulk deletion failed.';
+                        if (window.DT_ORDERS) {
+                            window.DT_ORDERS.showToast(`Bulk Delete Error: ${msg}`, 'error');
+                        }
                     }
-
-                    // 4. Close modal and show feedback toast
-                    this.closeBulkDeleteModal();
+                })
+                .catch((err) => {
+                    console.error('Bulk delete error:', err);
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.style.opacity = '1';
+                        submitBtn.innerHTML = '<span>Permanently Delete Selected</span>';
+                    }
                     if (window.DT_ORDERS) {
-                        window.DT_ORDERS.showToast(`Successfully permanently deleted ${deletedIds.length} order(s) from live database.`);
+                        window.DT_ORDERS.showToast(
+                            `Network error while performing bulk delete: ${err.message}`,
+                            'error'
+                        );
                     }
-                } else {
-                    const msg = (res && res.message) ? res.message : 'Bulk deletion failed.';
-                    if (window.DT_ORDERS) {
-                        window.DT_ORDERS.showToast(`Bulk Delete Error: ${msg}`, 'error');
-                    }
-                }
-            })
-            .catch(err => {
-                console.error('Bulk delete error:', err);
-                if (submitBtn) {
-                    submitBtn.disabled = false;
-                    submitBtn.style.opacity = '1';
-                    submitBtn.innerHTML = '<span>Permanently Delete Selected</span>';
-                }
-                if (window.DT_ORDERS) {
-                    window.DT_ORDERS.showToast(`Network error while performing bulk delete: ${err.message}`, 'error');
-                }
-            });
-        }
+                });
+        },
     };
 })();
-

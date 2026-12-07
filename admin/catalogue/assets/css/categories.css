@@ -40,7 +40,9 @@
     color: #1e293b;
     margin-bottom: 5px;
 }
-.dt-form-input, .dt-form-select, .dt-form-textarea {
+.dt-form-input,
+.dt-form-select,
+.dt-form-textarea {
     width: 100%;
     padding: 7px 10px;
     font-size: 12px;
@@ -50,10 +52,12 @@
     font-family: inherit;
     transition: border 0.15s ease;
 }
-.dt-form-input:focus, .dt-form-select:focus, .dt-form-textarea:focus {
-    border-color: #8A681F;
+.dt-form-input:focus,
+.dt-form-select:focus,
+.dt-form-textarea:focus {
+    border-color: #8a681f;
     outline: none;
-    box-shadow: 0 0 0 2px rgba(212,175,55,0.2);
+    box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
 }
 .dt-upload-zone {
     border: 2px dashed #cbd5e1;
@@ -65,8 +69,8 @@
     transition: all 0.2s ease;
 }
 .dt-upload-zone:hover {
-    border-color: #8A681F;
-    background: #FAF5E8;
+    border-color: #8a681f;
+    background: #faf5e8;
 }
 .dt-preview-thumb {
     width: 60px;

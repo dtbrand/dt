@@ -16,7 +16,6 @@ elseif ($__dtg3 && is_file($__dtg3)) { require_once $__dtg3; }
 require_once __DIR__ . '/../../src/Database.php';
 require_once __DIR__ . '/../../src/ContentManager.php';
 
-use DTBrand\Database;
 use DTBrand\ContentManager;
 
 $page_title = "Reseller & WhatsApp Share Templates";
