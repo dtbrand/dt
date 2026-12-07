@@ -1380,7 +1380,8 @@
             if (qvBtn) {
                 e.stopPropagation();
                 e.preventDefault();
-                var qvId = qvBtn.dataset.id;
+                var hostCard = qvBtn.closest('[data-product-id], [data-id]');
+                var qvId = qvBtn.dataset.id || (hostCard && (hostCard.dataset.productId || hostCard.dataset.id));
                 if (typeof window.openQV === 'function') {
                     window.openQV(qvId);
                 }

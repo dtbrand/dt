@@ -658,7 +658,81 @@ async function handleProducts(request, url, env, session, path) {
                 .first();
         if (!row) return jsonResponse({ success: false, message: 'Product not found.' }, 404);
         const product = normalizeProduct(row, session.userRole);
-        const recRows = await env.DB.prepare('SELECT * FROM products WHERE id != ? LIMIT 4').bind(product.id).all();
+        const [mediaRes, variantsRes, recRows] = await Promise.all([
+            env.DB.prepare(
+                'SELECT image_url, is_primary, sort_order FROM product_media WHERE product_id = ? ORDER BY is_primary DESC, sort_order ASC, id ASC'
+            )
+                .bind(product.id)
+                .all()
+                .catch(() => ({ results: [] })),
+            env.DB.prepare(
+                `SELECT pv.*, pc.name AS joined_color_name, pc.hex_code AS color_hex, ps.name AS joined_size_name
+                 FROM product_variants pv
+                 LEFT JOIN product_colors pc ON pc.id = pv.color_id
+                 LEFT JOIN product_sizes ps ON ps.id = pv.size_id
+                 WHERE pv.product_id = ?
+                 ORDER BY pv.id ASC`
+            )
+                .bind(product.id)
+                .all()
+                .catch(() => ({ results: [] })),
+            env.DB.prepare('SELECT * FROM products WHERE id != ? LIMIT 4').bind(product.id).all(),
+        ]);
+
+        const mergedGallery = [];
+        const pushImg = (u) => {
+            const clean = String(u || '').trim();
+            if (clean && !mergedGallery.includes(clean)) mergedGallery.push(clean);
+        };
+        pushImg(product.primary_image);
+        for (const img of product.gallery || []) pushImg(img);
+        for (const m of mediaRes.results || []) pushImg(m.image_url);
+
+        const colorHexMap = {};
+        const variantColors = [];
+        const variantSizes = [];
+        const normalizedVariants = (variantsRes.results || []).map((v) => {
+            const cName = String(v.color_name || v.joined_color_name || '').trim();
+            const sName = String(v.size_name || v.joined_size_name || '').trim();
+            if (cName && v.color_hex) colorHexMap[cName] = v.color_hex;
+            if (cName && !variantColors.includes(cName)) variantColors.push(cName);
+            if (sName && !variantSizes.includes(sName)) variantSizes.push(sName);
+            if (v.image) pushImg(v.image);
+            let vPrice = Number(v.retail_price || v.price || product.effective_price || 0);
+            if (session.userRole === 'wholesale' && Number(v.wholesale_price) > 0) {
+                vPrice = Number(v.wholesale_price);
+            } else if (session.userRole === 'reseller' && Number(v.reseller_price) > 0) {
+                vPrice = Number(v.reseller_price);
+            }
+            return {
+                id: Number(v.id),
+                product_id: Number(v.product_id),
+                color_name: cName,
+                color_hex: v.color_hex || colorHexMap[cName] || '',
+                size_name: sName,
+                sku: v.sku || product.sku,
+                stock_qty: Number(v.stock_qty ?? product.stock_qty ?? 0),
+                mrp: Number(v.mrp || product.mrp || 0),
+                price: vPrice,
+                image: v.image || '',
+            };
+        });
+
+        product.gallery = mergedGallery;
+        product.images = mergedGallery;
+        product.variants = normalizedVariants;
+        product.color_hex_map = colorHexMap;
+        if (variantColors.length > 0) {
+            const baseColors = Array.isArray(product.colors) ? product.colors : [];
+            product.colors = [...new Set([...variantColors, ...baseColors])].filter(Boolean);
+            product.color = product.colors.join(', ');
+        }
+        if (variantSizes.length > 0) {
+            const baseSizes = Array.isArray(product.sizes) ? product.sizes : [];
+            product.sizes = [...new Set([...variantSizes, ...baseSizes])].filter(Boolean);
+            product.size = product.sizes;
+        }
+
         return jsonResponse({
             success: true,
             product,

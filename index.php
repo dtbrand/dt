@@ -399,12 +399,12 @@ $total_products = count($products);
                         <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
                     </button>
 
-                    <button class="card-mobile-qv-btn quick-view-btn" data-id="<?= $p['id'] ?>" aria-label="Quick View" onclick="openQuickViewModal(<?= $p['id'] ?>)">
+                    <button type="button" class="card-mobile-qv-btn quick-view-btn" data-id="<?= (int)$p['id'] ?>" aria-label="Quick View" onclick="openQuickViewModal(<?= (int)$p['id'] ?>)">
                         <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                     </button>
 
                     <div class="card-quick-view" aria-hidden="true">
-                        <button class="quick-view-btn" onclick="openQuickViewModal(<?= $p['id'] ?>)">Quick View</button>
+                        <button type="button" class="quick-view-btn" data-id="<?= (int)$p['id'] ?>" onclick="openQuickViewModal(<?= (int)$p['id'] ?>)">Quick View</button>
                     </div>
 
                     <!-- 1-Tap Share Button (Opens SmartShare) -->
