@@ -52,6 +52,52 @@
             .replace(/"/g, '&quot;');
     }
 
+    function formatShortInr(val) {
+        const num = Number(val || 0);
+        if (num >= 10000000) return '₹' + (num / 10000000).toFixed(2) + 'Cr';
+        if (num >= 100000) return '₹' + (num / 100000).toFixed(1) + 'L';
+        if (num >= 1000) return '₹' + (num / 1000).toFixed(1) + 'K';
+        return '₹' + Math.round(num).toLocaleString('en-IN');
+    }
+
+    function normalizeWaPhone(raw) {
+        const d = String(raw || '').replace(/[^0-9]/g, '');
+        if (!d) return '';
+        if (d.length === 10) return '91' + d;
+        return d;
+    }
+
+    function formatDateShort(raw) {
+        const s = String(raw || '').trim();
+        if (!s) return 'Recent';
+        const parsed = new Date(s.replace(' ', 'T') + (s.includes('T') ? '' : 'Z'));
+        if (Number.isNaN(parsed.getTime())) return s.slice(0, 16);
+        return parsed.toLocaleDateString('en-IN', {
+            day: '2-digit',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true,
+        });
+    }
+
+    function isOverviewDashboard() {
+        return Boolean(document.getElementById('tab-overview'));
+    }
+
+    window.dtFilterOrdersByPipeline = function (statusVal) {
+        if (typeof window.switchAdmTab === 'function') {
+            window.switchAdmTab('orders');
+        }
+        const sel = document.getElementById('admOrderStatusFilter');
+        if (sel) {
+            const target = String(statusVal || 'all').toLowerCase();
+            const matchOpt = Array.from(sel.options).find((opt) => opt.value.toLowerCase() === target);
+            sel.value = matchOpt ? matchOpt.value : 'all';
+            if (typeof window.filterOrders === 'function') window.filterOrders();
+        }
+    };
+
     // 1. Login Page Handler (/admin/login/)
     function initLoginBridge() {
         const loginForm = document.querySelector('form.adm-login-form');
@@ -199,7 +245,11 @@
                     if (data && data.success) {
                         notify(data.message || 'Saved to Cloudflare D1!');
                         if (window.closeAdmModal) window.closeAdmModal('admProductModal');
-                        setTimeout(() => window.location.reload(), 450);
+                        if (isOverviewDashboard() && typeof window.dtRefreshLiveDashboard === 'function') {
+                            window.dtRefreshLiveDashboard({ quiet: true });
+                        } else {
+                            setTimeout(() => window.location.reload(), 450);
+                        }
                         return;
                     }
                     notify((data && data.message) || 'Save failed', 'error');
@@ -224,7 +274,11 @@
                 const data = await res.json();
                 if (data && data.success) {
                     notify('Product deleted from Cloudflare D1.');
-                    setTimeout(() => window.location.reload(), 350);
+                    if (isOverviewDashboard() && typeof window.dtRefreshLiveDashboard === 'function') {
+                        window.dtRefreshLiveDashboard({ quiet: true });
+                    } else {
+                        setTimeout(() => window.location.reload(), 350);
+                    }
                 }
             };
         }
@@ -241,7 +295,11 @@
                     });
                 }
                 notify('Partner status set to Active in D1.');
-                setTimeout(() => window.location.reload(), 400);
+                if (isOverviewDashboard() && typeof window.dtRefreshLiveDashboard === 'function') {
+                    window.dtRefreshLiveDashboard({ quiet: true });
+                } else {
+                    setTimeout(() => window.location.reload(), 400);
+                }
             };
         }
 
@@ -448,6 +506,25 @@
         if (!dash) return;
         const sc = dash.sidebar_counts || {};
         const k = dash.kpis || {};
+        const setHtml = (id, h) => {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = h;
+        };
+        const setEl = (id, t) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = t;
+        };
+
+        // Sync global search & module arrays on every refresh
+        if (Array.isArray(dash.products)) {
+            window.DT_GLOBAL_PRODS = dash.products;
+        }
+        if (Array.isArray(dash.orders)) {
+            window.DT_GLOBAL_ORDERS = dash.orders;
+        }
+        if (Array.isArray(dash.partners)) {
+            window.DT_GLOBAL_PARTNERS = dash.partners;
+        }
 
         // Live Header Bell Alert Count & Popover
         const openOrdersCnt = Number(
@@ -465,18 +542,42 @@
         window.dtOpenHeaderAlerts = function (ev) {
             if (ev) ev.preventDefault();
             const items = [
-                { label: `${openOrdersCnt} order(s) awaiting fulfillment`, href: '/admin/orders/' },
-                { label: `${pendTradeCnt} pending trade KYC approval(s)`, href: '/admin/customers/pending.php' },
-                { label: `${pendRevCnt} product review(s) awaiting moderation`, href: '/admin/reviews/pending.php' },
-                { label: `${failedNotifCnt} failed notification delivery log(s)`, href: '/admin/notifications/' },
+                {
+                    label: `${openOrdersCnt} order(s) awaiting fulfillment`,
+                    href: '/admin/orders/',
+                    tab: 'orders',
+                    pipe: 'unfulfilled',
+                },
+                {
+                    label: `${pendTradeCnt} pending trade KYC approval(s)`,
+                    href: '/admin/customers/pending.php',
+                    tab: 'partners',
+                },
+                {
+                    label: `${pendRevCnt} product review(s) awaiting moderation`,
+                    href: '/admin/reviews/pending.php',
+                    tab: 'reviews',
+                },
+                {
+                    label: `${failedNotifCnt} failed notification delivery log(s)`,
+                    href: '/admin/notifications/',
+                    tab: 'notifications',
+                },
             ];
             const html =
                 '<div style="display:flex;flex-direction:column;gap:10px;">' +
                 items
-                    .map(
-                        (it) =>
-                            `<a href="${it.href}" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:8px;border:1px solid #EAE5D9;background:#FAF8F4;color:#111827;text-decoration:none;font-weight:600;font-size:0.86rem;"><span>${escapeText(it.label)}</span><span style="color:#8A681F;font-weight:800;">Open &rarr;</span></a>`
-                    )
+                    .map((it) => {
+                        const actionAttr =
+                            isOverviewDashboard() && typeof window.switchAdmTab === 'function'
+                                ? `href="javascript:void(0)" onclick="if(window.closeUniversalModal)window.closeUniversalModal();${
+                                      it.pipe
+                                          ? `window.dtFilterOrdersByPipeline('${it.pipe}');`
+                                          : `window.switchAdmTab('${it.tab}');`
+                                  }"`
+                                : `href="${it.href}"`;
+                        return `<a ${actionAttr} style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:8px;border:1px solid #EAE5D9;background:#FAF8F4;color:#111827;text-decoration:none;font-weight:600;font-size:0.86rem;"><span>${escapeText(it.label)}</span><span style="color:#8A681F;font-weight:800;">Open &rarr;</span></a>`;
+                    })
                     .join('') +
                 '</div>';
             if (typeof window.openUniversalModal === 'function') {
@@ -504,66 +605,597 @@
             }
         });
 
+        const totalOrdersAll = Number(k.total_orders || 0);
+        const totalSalesAll = Number(k.total_sales || 0);
+        const netRevenueAll = Number(k.net_revenue || 0);
+        const gstCollectedAll = Number(k.gst_collected || 0);
+        const totalProductsAll = Number(k.total_products || 0);
+        const totalCategoriesAll = Number(k.total_categories || 0);
+        const fulfil = k.fulfillment || {};
+        const cancelledCnt = Number(fulfil.cancelled || 0);
+        const delCnt = Number(fulfil.delivered || 0);
+        const shipCnt = Number(fulfil.dispatched || 0);
+        const unfulCnt = Number(fulfil.unfulfilled || 0);
+        const procCnt = Number(fulfil.processing || 0);
+        const refundCnt = Number(fulfil.refunded || 0);
+        const openCnt = unfulCnt + procCnt;
+        const totalNonCancelled = Math.max(0, totalOrdersAll - cancelledCnt);
+        const shippedTotal = shipCnt + delCnt;
+
         if (k) {
-            const kpiVals = document.querySelectorAll('.adm-desktop-ref-suite .adm-ref-kpi-card .adm-ref-kpi-val');
-            if (kpiVals.length >= 5) {
-                kpiVals[0].textContent = Number(k.total_orders || 0).toLocaleString('en-IN');
-                kpiVals[1].textContent = '₹' + Number(k.total_sales || 0).toLocaleString('en-IN');
-                kpiVals[2].textContent = '₹' + Number(k.net_revenue || 0).toLocaleString('en-IN');
-                kpiVals[3].textContent = Number(k.total_products || 0).toLocaleString('en-IN');
-                kpiVals[4].textContent = Number(k.total_categories || 0).toLocaleString('en-IN');
+            const kpiCards = document.querySelectorAll('.adm-desktop-ref-suite .adm-ref-kpi-card');
+            if (kpiCards.length >= 5) {
+                const v0 = kpiCards[0].querySelector('.adm-ref-kpi-val');
+                const v1 = kpiCards[1].querySelector('.adm-ref-kpi-val');
+                const v2 = kpiCards[2].querySelector('.adm-ref-kpi-val');
+                const sub2 = kpiCards[2].querySelector('.adm-ref-kpi-sub');
+                const v3 = kpiCards[3].querySelector('.adm-ref-kpi-val');
+                const pill3 = kpiCards[3].querySelector('.adm-ref-pill');
+                const v4 = kpiCards[4].querySelector('.adm-ref-kpi-val');
+                const pill4 = kpiCards[4].querySelector('.adm-ref-pill');
+                if (v0) v0.textContent = totalOrdersAll.toLocaleString('en-IN');
+                if (v1) v1.textContent = '₹' + Math.round(totalSalesAll).toLocaleString('en-IN');
+                if (v2) v2.textContent = '₹' + Math.round(netRevenueAll).toLocaleString('en-IN');
+                if (sub2) {
+                    sub2.textContent =
+                        'Goods value billed, ex-GST' +
+                        (gstCollectedAll > 0
+                            ? ' · ₹' + Math.round(gstCollectedAll).toLocaleString('en-IN') + ' GST'
+                            : '');
+                }
+                if (v3) v3.textContent = totalProductsAll.toLocaleString('en-IN');
+                if (pill3) pill3.textContent = totalProductsAll > 0 ? 'Live' : 'Empty';
+                if (v4) v4.textContent = totalCategoriesAll.toLocaleString('en-IN');
+                if (pill4) pill4.textContent = totalCategoriesAll > 0 ? 'Active' : 'Empty';
             }
-            const tickers = document.querySelectorAll('.adm-live-ticker-strip .adm-live-ticker-val');
-            if (tickers.length >= 7 && k.fulfillment) {
-                tickers[0].textContent = Number(
-                    (k.fulfillment.unfulfilled || 0) + (k.fulfillment.processing || 0)
-                ).toLocaleString('en-IN');
-                tickers[1].textContent = Number(k.live_orders_today || 0).toLocaleString('en-IN');
-                tickers[2].textContent = Number(k.fulfillment.dispatched || 0).toLocaleString('en-IN');
-                tickers[3].textContent = '₹' + Number(k.pending_payments || 0).toLocaleString('en-IN');
-                tickers[4].textContent = '₹' + Number(k.today_sales || 0).toLocaleString('en-IN');
-                tickers[5].textContent = '+' + Number(k.new_customers_today || 0).toLocaleString('en-IN');
-                tickers[6].textContent = Number(k.low_stock_count || 0).toLocaleString('en-IN') + ' Items';
+
+            const tickerItems = document.querySelectorAll('.adm-live-ticker-strip .adm-live-ticker-item');
+            if (tickerItems.length >= 7 && k.fulfillment) {
+                const setTicker = (idx, valText, lblText) => {
+                    const valEl = tickerItems[idx]?.querySelector('.adm-live-ticker-val');
+                    if (valEl) valEl.textContent = valText;
+                    if (lblText) {
+                        const lblEl = tickerItems[idx]?.querySelector('.adm-live-ticker-lbl');
+                        if (lblEl) lblEl.textContent = lblText;
+                    }
+                };
+                setTicker(0, openCnt.toLocaleString('en-IN'));
+                setTicker(1, Number(k.live_orders_today || 0).toLocaleString('en-IN'));
+                setTicker(2, shipCnt.toLocaleString('en-IN'));
+                const pendPayCnt = Number(k.pending_pay_count || 0);
+                setTicker(
+                    3,
+                    '₹' + Math.round(Number(k.pending_payments || 0)).toLocaleString('en-IN'),
+                    'Pending Payments' + (pendPayCnt > 0 ? ` (${pendPayCnt.toLocaleString('en-IN')})` : '')
+                );
+                setTicker(4, '₹' + Math.round(Number(k.today_sales || 0)).toLocaleString('en-IN'));
+                setTicker(5, '+' + Number(k.new_customers_today || 0).toLocaleString('en-IN'));
+                setTicker(6, Number(k.low_stock_count || 0).toLocaleString('en-IN') + ' Items');
             }
         }
 
-        // Re-sync Overview chart caption/period/amount from live DT_DASH.sales
-        if (typeof window.switchAdmRefTimeRange === 'function' && dash.sales && dash.sales['1M']) {
+        // Preserve active 1W/1M/1Y selection and sync chart + KPI datasets
+        if (typeof window.dtSyncAdminDatasets === 'function') {
+            window.dtSyncAdminDatasets(dash);
+        } else if (typeof window.switchAdmRefTimeRange === 'function' && dash.sales) {
             const activePill = document.querySelector('.adm-ref-time-pill.active');
-            window.switchAdmRefTimeRange('1M', activePill);
+            const activeRange = (activePill && activePill.textContent.trim()) || '1M';
+            window.switchAdmRefTimeRange(activeRange, activePill);
         }
 
-        // Hydrate Overview Store Performance dial boxes
-        if (k.fulfillment) {
-            const delivEl = document.querySelectorAll('.adm-ref-perf-stats-grid .adm-ref-stat-box-val');
-            const totalNonCancelled = Math.max(0, Number(k.total_orders || 0) - Number(k.fulfillment.cancelled || 0));
-            const delCnt = Number(k.fulfillment.delivered || 0);
-            const shipCnt = Number(k.fulfillment.dispatched || 0);
-            const openCnt = Number((k.fulfillment.unfulfilled || 0) + (k.fulfillment.processing || 0));
-            if (delivEl.length >= 3) {
-                delivEl[0].textContent = delCnt.toLocaleString('en-IN');
-                delivEl[1].textContent = shipCnt.toLocaleString('en-IN');
-                delivEl[2].textContent = openCnt.toLocaleString('en-IN');
-            }
-            const scoreVal = document.querySelector('.adm-ref-gauge-score-val');
-            if (scoreVal && totalNonCancelled > 0) {
-                const pct = ((shipCnt + delCnt) / totalNonCancelled) * 100;
-                scoreVal.innerHTML = `${pct.toFixed(1)}<span style="font-size:1.25rem; color:#8A681F; font-weight:800;">%</span>`;
+        // Hydrate Overview Recent Orders (All Channels) card
+        const overviewOrders = Array.isArray(dash.orders) ? dash.orders : [];
+        const refTableBody = document.querySelector('#tab-overview .adm-ref-table tbody');
+        const viewAllOrdersBtn = document.querySelector('#tab-overview .adm-ref-left-col .adm-ref-view-ord-btn');
+        if (viewAllOrdersBtn) {
+            viewAllOrdersBtn.innerHTML = `View All Orders (${totalOrdersAll.toLocaleString('en-IN')}) <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="margin-left:3px;" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>`;
+        }
+        const recentHeading = document.querySelector(
+            '#tab-overview .adm-ref-left-col .adm-ref-card:nth-of-type(2) .adm-ref-card-title'
+        );
+        if (recentHeading) {
+            const hasWholesale = overviewOrders
+                .slice(0, 7)
+                .some((o) => String(o.channel || '').toLowerCase() === 'wholesale');
+            recentHeading.textContent = hasWholesale ? 'Recent Wholesale Orders' : 'Recent Orders (All Channels)';
+        }
+        if (refTableBody) {
+            const payBadgeMap = {
+                paid: ['emerald', 'Paid'],
+                pending: ['rose', 'Pending'],
+                credit: ['purple', 'On credit'],
+                refunded: ['danger', 'Refunded'],
+            };
+            const fulBadgeMap = {
+                delivered: ['emerald', 'Delivered'],
+                dispatched: ['purple', 'Dispatched'],
+                processing: ['rose', 'Processing'],
+                unfulfilled: ['rose', 'Unfulfilled'],
+                cancelled: ['danger', 'Cancelled'],
+            };
+            if (overviewOrders.length === 0) {
+                refTableBody.innerHTML =
+                    '<tr><td colspan="7" style="text-align:center; padding:28px 10px; color:#8A8378; font-weight:600; font-size:0.8rem;">No orders have been placed yet. Completed checkouts will appear here automatically.</td></tr>';
+            } else {
+                refTableBody.innerHTML = overviewOrders
+                    .slice(0, 7)
+                    .map((ord) => {
+                        const custName = String(ord.customer || 'Direct customer');
+                        const initials =
+                            custName
+                                .split(/\s+/)
+                                .filter(Boolean)
+                                .slice(0, 2)
+                                .map((w) => w.charAt(0).toUpperCase())
+                                .join('') || 'DT';
+                        const ch = String(ord.channel || 'retail');
+                        const chLabel = ch.charAt(0).toUpperCase() + ch.slice(1);
+                        const rawPhone = normalizeWaPhone(ord.phone);
+                        const [payCls, payTxt] = payBadgeMap[String(ord.payment_status || 'pending').toLowerCase()] || [
+                            'rose',
+                            'Pending',
+                        ];
+                        const [fulCls, fulTxt] = fulBadgeMap[String(ord.status || 'unfulfilled').toLowerCase()] || [
+                            'purple',
+                            String(ord.status || 'Pending'),
+                        ];
+                        const itemMeta =
+                            Number(ord.items_count || 0) > 0
+                                ? `${Number(ord.items_units || 0).toLocaleString('en-IN')} pc${Number(ord.items_units || 0) === 1 ? '' : 's'} · ${Number(ord.items_count).toLocaleString('en-IN')} item${Number(ord.items_count) === 1 ? '' : 's'}`
+                                : escapeText(ord.items || 'Order items');
+                        const ordUrl = `/admin/orders/view.php?id=${encodeURIComponent(ord.db_id || ord.id)}`;
+                        const waHtml = rawPhone
+                            ? `<a href="https://wa.me/${escapeText(rawPhone)}?text=${encodeURIComponent(`Hello ${custName}, regarding Order ${ord.id}`)}" target="_blank" rel="noopener" class="adm-ref-wa-btn" title="Message this customer on WhatsApp"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg></a>`
+                            : '';
+                        return `<tr>
+                            <td><span class="adm-ref-ord-badge">#${escapeText(ord.id)}</span></td>
+                            <td style="color:#645D54; font-weight:600; font-size:12px;">${escapeText(formatDateShort(ord.date))}</td>
+                            <td>
+                                <div class="adm-ref-cust-cell">
+                                    <div class="adm-ref-cust-avatar" style="background:#FAF5E8; color:#8A681F; border:1px solid #D4AF37;">${escapeText(initials)}</div>
+                                    <div>
+                                        <div class="adm-ref-cust-name">${escapeText(custName)}</div>
+                                        <div class="adm-ref-cust-depot">${escapeText(chLabel)}${rawPhone ? ' · +' + escapeText(rawPhone) : ''}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="adm-ref-pill ${payCls}">${escapeText(payTxt)}</span></td>
+                            <td><span class="adm-ref-pill ${fulCls}">${escapeText(fulTxt)}</span></td>
+                            <td style="text-align:right;">
+                                <div style="font-weight:800; color:#181512; font-size:0.92rem; font-family:'Plus Jakarta Sans', sans-serif;">₹${Math.round(Number(ord.total || 0)).toLocaleString('en-IN')}</div>
+                                <div style="font-size:0.65rem; color:#78716C; font-weight:600;">${itemMeta}</div>
+                            </td>
+                            <td style="text-align:right;">
+                                <div class="adm-ref-actions-cell">${waHtml}<a href="${ordUrl}" class="adm-ref-view-ord-btn dt-btn dt-btn-pale">View <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="margin-left:2px;" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg></a></div>
+                            </td>
+                        </tr>`;
+                    })
+                    .join('');
             }
         }
 
-        // Hydrate SPA Tabs on `/admin/`
-        const setHtml = (id, h) => {
-            const el = document.getElementById(id);
-            if (el) el.innerHTML = h;
-        };
-        const setEl = (id, t) => {
-            const el = document.getElementById(id);
-            if (el) el.textContent = t;
-        };
+        // Hydrate Overview Store Performance dial, arc geometry, badge, caption, and boxes
+        const perfCard = document.querySelector('.adm-ref-perf-card');
+        if (perfCard && k.fulfillment) {
+            const perfPct =
+                totalNonCancelled > 0 ? Math.min(100, Math.max(0, (shippedTotal / totalNonCancelled) * 100)) : 0;
+            const fulfillRate =
+                totalNonCancelled > 0 ? Math.min(100, Math.max(0, (delCnt / totalNonCancelled) * 100)) : 0;
 
-        // Tab: Products metrics & filter selects
+            const topPill = perfCard.querySelector('.adm-ref-card-head .adm-ref-pill');
+            if (topPill) {
+                topPill.className = `adm-ref-pill ${totalNonCancelled > 0 ? 'emerald' : 'purple'}`;
+                topPill.innerHTML = `<span style="width:6px; height:6px; border-radius:50%; background:${totalNonCancelled > 0 ? '#15803D' : '#7E22CE'}; display:inline-block;"></span> ${
+                    totalNonCancelled > 0
+                        ? `${totalNonCancelled.toLocaleString('en-IN')} live order${totalNonCancelled === 1 ? '' : 's'}`
+                        : 'No orders yet'
+                }`;
+            }
+
+            const perfFrac = perfPct / 100;
+            const perfOffset = (282.74 * (1 - perfFrac)).toFixed(2);
+            const perfAngle = Math.PI * (1 - perfFrac);
+            const perfHeadX = (120 + 90 * Math.cos(perfAngle)).toFixed(1);
+            const perfHeadY = (125 - 90 * Math.sin(perfAngle)).toFixed(1);
+            const gaugePath = perfCard.querySelector('.adm-ref-gauge-wrap svg path[stroke-dasharray="282.74"]');
+            if (gaugePath) gaugePath.setAttribute('stroke-dashoffset', perfOffset);
+            perfCard
+                .querySelectorAll(
+                    '.adm-ref-gauge-wrap svg circle[stroke="#FFFFFF"], .adm-ref-gauge-wrap svg circle[opacity="0.6"]'
+                )
+                .forEach((circleEl) => {
+                    if (perfPct > 0) {
+                        circleEl.setAttribute('cx', perfHeadX);
+                        circleEl.setAttribute('cy', perfHeadY);
+                        circleEl.style.display = '';
+                    } else {
+                        circleEl.style.display = 'none';
+                    }
+                });
+
+            const scoreVal = perfCard.querySelector('.adm-ref-gauge-score-val');
+            if (scoreVal) {
+                scoreVal.innerHTML = `${perfPct.toFixed(1)}<span style="font-size:1.25rem; color:#8A681F; font-weight:800;">%</span>`;
+            }
+
+            const tierEl = perfCard.querySelector('.adm-ref-gauge-tier');
+            if (tierEl) {
+                tierEl.innerHTML =
+                    totalNonCancelled > 0
+                        ? `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> ${shippedTotal.toLocaleString('en-IN')} of ${totalNonCancelled.toLocaleString('en-IN')} shipped`
+                        : 'Awaiting first order';
+            }
+
+            const perfText = perfCard.querySelector('.adm-ref-perf-text');
+            if (perfText) {
+                perfText.innerHTML =
+                    totalNonCancelled === 0
+                        ? 'No orders recorded yet, so there is nothing to measure. This gauge fills as orders are dispatched and delivered.'
+                        : `<strong style="color:#15803D;">${delCnt.toLocaleString('en-IN')} delivered</strong>, ${shipCnt.toLocaleString('en-IN')} in transit, <strong style="color:#8A681F;">${openCnt.toLocaleString('en-IN')} still open</strong>${cancelledCnt > 0 ? ` · ${cancelledCnt.toLocaleString('en-IN')} cancelled` : ''}.`;
+            }
+
+            const statBoxes = perfCard.querySelectorAll('.adm-ref-perf-stats-grid .adm-ref-stat-box');
+            if (statBoxes.length >= 3) {
+                const vDel = statBoxes[0].querySelector('.adm-ref-stat-box-val');
+                const sDel = statBoxes[0].querySelector('span:last-child');
+                if (vDel) vDel.textContent = delCnt.toLocaleString('en-IN');
+                if (sDel && !sDel.classList.contains('adm-ref-stat-box-val')) {
+                    sDel.textContent = `${fulfillRate.toFixed(1)}% of live orders`;
+                }
+                const vShip = statBoxes[1].querySelector('.adm-ref-stat-box-val');
+                if (vShip) vShip.textContent = shipCnt.toLocaleString('en-IN');
+                const vOpen = statBoxes[2].querySelector('.adm-ref-stat-box-val');
+                if (vOpen) vOpen.textContent = openCnt.toLocaleString('en-IN');
+            }
+        }
+
+        // Hydrate Fast Moving Catalog Lots / Catalogue Stock Levels + Ready Stock Banner
         const prods = Array.isArray(dash.products) ? dash.products : [];
+        const rightCards = document.querySelectorAll('#tab-overview .adm-ref-right-col > .adm-ref-card');
+        const stockCard = rightCards[0];
+        if (stockCard) {
+            const fmRows = Array.isArray(dash.fast_moving) ? dash.fast_moving : [];
+            const titleEl = stockCard.querySelector('.adm-ref-card-title');
+            if (titleEl) {
+                titleEl.textContent = fmRows.length > 0 ? 'Fast Moving Catalog Lots' : 'Catalogue Stock Levels';
+            }
+            const dotColors = ['#8A681F', '#15803D', '#7E22CE', '#D97706'];
+            const gradColors = [
+                'linear-gradient(90deg, #8A681F, #D4AF37)',
+                'linear-gradient(90deg, #15803D, #22C55E)',
+                'linear-gradient(90deg, #7E22CE, #A855F7)',
+                'linear-gradient(90deg, #D97706, #F59E0B)',
+            ];
+            const catList = stockCard.querySelector('.adm-ref-cat-list');
+            if (catList) {
+                if (fmRows.length > 0) {
+                    const fmPeak = Math.max(1, ...fmRows.map((r) => Number(r.units || 0)));
+                    catList.innerHTML = fmRows
+                        .map((r, idx) => {
+                            const pct = Math.max(4, Math.round((Number(r.units || 0) / fmPeak) * 100));
+                            return `<div class="adm-ref-cat-item">
+                                <div class="adm-ref-cat-top">
+                                    <span class="adm-ref-cat-name"><span class="adm-ref-leg-dot" style="background:${dotColors[idx % 4]};"></span>${escapeText(r.title)}</span>
+                                    <span class="adm-ref-cat-val">${Number(r.units || 0).toLocaleString('en-IN')} sold · ₹${Math.round(Number(r.revenue || 0)).toLocaleString('en-IN')}</span>
+                                </div>
+                                <div class="adm-ref-progress-track"><div class="adm-ref-progress-bar" style="width:${pct}%; background:${gradColors[idx % 4]};"></div></div>
+                            </div>`;
+                        })
+                        .join('');
+                } else if (prods.length > 0) {
+                    const topStock = [...prods].sort((a, b) => Number(b.stock || 0) - Number(a.stock || 0)).slice(0, 4);
+                    const sPeak = Math.max(1, Number(topStock[0]?.stock || 0));
+                    catList.innerHTML =
+                        topStock
+                            .map((fp, idx) => {
+                                const pct = Math.max(2, Math.round((Number(fp.stock || 0) / sPeak) * 100));
+                                return `<div class="adm-ref-cat-item">
+                                    <div class="adm-ref-cat-top">
+                                        <span class="adm-ref-cat-name"><span class="adm-ref-leg-dot" style="background:${dotColors[idx % 4]};"></span>${escapeText(fp.name || 'Product')}</span>
+                                        <span class="adm-ref-cat-val">${Number(fp.stock || 0).toLocaleString('en-IN')} pcs in stock</span>
+                                    </div>
+                                    <div class="adm-ref-progress-track"><div class="adm-ref-progress-bar" style="width:${pct}%; background:${gradColors[idx % 4]};"></div></div>
+                                </div>`;
+                            })
+                            .join('') +
+                        '<p style="font-size:0.7rem; color:#8A8378; font-weight:600; margin:6px 0 0;">Nothing has sold yet, so these are current stock levels, not sales velocity.</p>';
+                } else {
+                    catList.innerHTML =
+                        '<p style="font-size:0.78rem; color:#8A8378; font-weight:600; text-align:center; padding:18px 6px; margin:0;">No products in the catalogue yet.</p>';
+                }
+            }
+
+            const depotBanner = stockCard.querySelector('.adm-ref-depot-banner');
+            if (depotBanner) {
+                const inStk = Number(k.in_stock_count ?? prods.filter((p) => Number(p.stock || 0) > 0).length);
+                const totP = Math.max(totalProductsAll, prods.length);
+                const readyPct = Number(k.ready_stock_pct ?? (totP > 0 ? (inStk / totP) * 100 : 0));
+                const lowCnt = Number(k.low_stock_count || 0);
+                const txtSpan = depotBanner.querySelector('span[style*="color:#15803D"]');
+                if (txtSpan) {
+                    txtSpan.textContent =
+                        totP > 0
+                            ? `Ready stock: ${readyPct.toFixed(1)}% (${inStk.toLocaleString('en-IN')} of ${totP.toLocaleString('en-IN')} SKUs in stock)`
+                            : 'No SKUs in the catalogue yet';
+                }
+                const lowPill = depotBanner.querySelector('.adm-ref-pill');
+                if (lowPill) {
+                    lowPill.className = `adm-ref-pill ${lowCnt > 0 ? 'danger' : 'emerald'}`;
+                    lowPill.textContent = lowCnt > 0 ? `${lowCnt.toLocaleString('en-IN')} low` : 'All stocked';
+                }
+            }
+        }
+
+        // Hydrate 6-Stage Fulfillment Pipeline + click-to-filter
+        const pipeCounts = [unfulCnt, procCnt, shipCnt, delCnt, cancelledCnt, refundCnt];
+        const pipeFilters = ['unfulfilled', 'processing', 'dispatched', 'delivered', 'cancelled', 'all'];
+        document.querySelectorAll('#tab-overview .adm-pipeline-wrap .adm-pipeline-step').forEach((stepEl, idx) => {
+            if (idx < pipeCounts.length) {
+                const cntEl = stepEl.querySelector('.adm-pipe-count');
+                if (cntEl) cntEl.textContent = Number(pipeCounts[idx] || 0).toLocaleString('en-IN');
+                if (idx === 0) stepEl.classList.toggle('active', pipeCounts[0] > 0);
+                stepEl.setAttribute('onclick', `window.dtFilterOrdersByPipeline('${pipeFilters[idx]}')`);
+            }
+        });
+
+        // Hydrate Revenue Analytics & Category Breakdown SaaS Cards
+        const saasCards = document.querySelectorAll('#tab-overview .adm-charts-grid .adm-saas-chart-card');
+        if (saasCards[0] && dash.revenue) {
+            const rv = dash.revenue;
+            const subEl = saasCards[0].querySelector('.adm-saas-card-sub');
+            if (subEl && rv.range) subEl.innerHTML = `Multi-channel sales &bull; ${escapeText(rv.range)}`;
+            const kpiValEl = saasCards[0].querySelector('.adm-saas-kpi-val');
+            if (kpiValEl) kpiValEl.textContent = '₹' + Math.round(Number(rv.total || 0)).toLocaleString('en-IN');
+            const deltaBadge = saasCards[0].querySelector('.adm-saas-delta-badge');
+            if (deltaBadge) {
+                const hasRevData = Number(rv.total || 0) > 0 || Number(rv.prevTotal || 0) > 0;
+                if (hasRevData) {
+                    const g = Number(rv.growth || 0);
+                    const up = g >= 0;
+                    deltaBadge.style.cssText = `background:${up ? '#DCFCE7' : '#FEE2E2'}; border:1px solid ${up ? '#86EFAC' : '#FCA5A5'}; color:${up ? '#15803D' : '#DC2626'}; padding:2px 8px; border-radius:12px; font-weight:800; font-size:0.7rem; display:inline-flex; align-items:center; gap:4px;`;
+                    deltaBadge.innerHTML = `<span>${up ? '&#8599; +' : '&#8600; '}${g.toFixed(1)}%</span><small style="font-size:0.64rem; font-weight:600; color:${up ? '#166534' : '#991B1B'};">vs previous 7 days</small>`;
+                } else {
+                    deltaBadge.style.cssText =
+                        'background:#F5F2EA; border:1px solid #E2DFD7; color:#645D54; padding:2px 8px; border-radius:12px; font-weight:700; font-size:0.7rem;';
+                    deltaBadge.textContent = 'No sales in this window';
+                }
+            }
+            const legVals = saasCards[0].querySelectorAll('.adm-saas-leg-val');
+            if (legVals.length >= 2) {
+                legVals[0].textContent = '₹' + Math.round(Number(rv.b2bTotal || 0)).toLocaleString('en-IN');
+                legVals[1].textContent = '₹' + Math.round(Number(rv.b2cTotal || 0)).toLocaleString('en-IN');
+            }
+        }
+        if (saasCards[1] && dash.categories) {
+            const catData = dash.categories;
+            const catSub = saasCards[1].querySelector('.adm-saas-card-sub');
+            if (catSub) {
+                catSub.innerHTML =
+                    catData.mode === 'sales'
+                        ? 'Sold value by category &bull; all time'
+                        : 'Catalogue share &bull; nothing sold yet';
+            }
+            const catGrid = saasCards[1].querySelector('.adm-saas-category-grid');
+            if (catGrid) {
+                const items = Array.isArray(catData.items) ? catData.items.slice(0, 4) : [];
+                const palette = [
+                    ['#FAF5E8', '#D4AF37', '#8A681F', '#8A681F', 'linear-gradient(90deg, #8A681F, #D4AF37)', 'purple'],
+                    ['#DCFCE7', '#86EFAC', '#15803D', '#15803D', 'linear-gradient(90deg, #15803D, #22C55E)', 'emerald'],
+                    ['#F3E8FF', '#D8B4FE', '#7E22CE', '#7E22CE', 'linear-gradient(90deg, #7E22CE, #A855F7)', 'purple'],
+                    ['#FEF3C7', '#FCD34D', '#D97706', '#B45309', 'linear-gradient(90deg, #D97706, #F59E0B)', 'rose'],
+                ];
+                catGrid.innerHTML =
+                    items.length === 0
+                        ? '<p style="font-size:0.78rem; color:#8A8378; font-weight:600; text-align:center; padding:16px 6px; margin:0; grid-column:1/-1;">No categories with products or sales yet.</p>'
+                        : items
+                              .map((cb, idx) => {
+                                  const [cbTint, cbBorder, cbDot, cbText, cbBar, cbPill] = palette[idx % 4];
+                                  const matchProds = prods.filter(
+                                      (p) => (String(p.category || '').trim() || 'Uncategorised') === cb.name
+                                  );
+                                  const outCnt = matchProds.filter((p) => Number(p.stock || 0) <= 0).length;
+                                  const stockLbl =
+                                      outCnt > 0
+                                          ? `${outCnt} not in stock`
+                                          : matchProds.length > 0
+                                            ? 'In Stock'
+                                            : 'No SKUs';
+                                  const pctVal = Number(cb.pct || 0);
+                                  return `<div class="adm-saas-cat-pod" onclick="if(typeof switchAdmTab==='function')switchAdmTab('products')" style="background:linear-gradient(135deg, ${cbTint} 0%, #FFFFFF 100%); border-color:${cbBorder};">
+                                      <div class="adm-saas-cat-top">
+                                          <div class="adm-saas-cat-title-wrap">
+                                              <div class="adm-saas-cat-icon" style="background:${cbTint}; border:1px solid ${cbBorder};"><span class="adm-saas-leg-dot" style="background:${cbDot};"></span></div>
+                                              <span class="adm-saas-cat-name">${escapeText(cb.name)}</span>
+                                          </div>
+                                          <span class="adm-ref-pill ${cbPill}" style="font-size:0.64rem; padding:1px 6px;">${pctVal.toFixed(1)}%</span>
+                                      </div>
+                                      <div class="adm-saas-cat-amt" style="color:${cbText};">${
+                                          catData.mode === 'sales'
+                                              ? '₹' + Math.round(Number(cb.value || 0)).toLocaleString('en-IN')
+                                              : Number(cb.units || 0).toLocaleString('en-IN') + ' SKUs'
+                                      }</div>
+                                      <div class="adm-saas-cat-progress"><div class="adm-saas-cat-bar" style="width:${Math.max(2, Math.min(100, pctVal))}%; background:${cbBar};"></div></div>
+                                      <div class="adm-saas-cat-footer">
+                                          <span>${
+                                              catData.mode === 'sales'
+                                                  ? `${Number(cb.units || 0).toLocaleString('en-IN')} pcs sold`
+                                                  : `${Number(cb.units || 0).toLocaleString('en-IN')} product${Number(cb.units || 0) === 1 ? '' : 's'}`
+                                          }</span>
+                                          <span style="color:${outCnt > 0 ? '#D97706' : '#15803D'}; font-weight:700; display:inline-flex; align-items:center; gap:4px;"><span style="display:inline-block; width:5px; height:5px; border-radius:50%; background:currentColor;"></span>${stockLbl}</span>
+                                      </div>
+                                  </div>`;
+                              })
+                              .join('');
+            }
+        }
+
+        // Hydrate Bottom Overview Recent Order Stream Table
+        const streamBody = document.querySelector('#tab-overview .adm-table-card .adm-table tbody');
+        if (streamBody) {
+            const chanStyles = {
+                wholesale: ['background:#FAF5E8; color:#8A681F;', 'Wholesale B2B'],
+                reseller: ['background:#F3E8FF; color:#7E22CE;', 'Reseller'],
+                whatsapp: ['background:#DCFCE7; color:#15803D;', 'WhatsApp'],
+                retail: ['background:#F8F6F0; color:#645D54;', 'B2C Retail'],
+            };
+            const fulMap = {
+                unfulfilled: ['warning', 'Unfulfilled'],
+                processing: ['info', 'Processing'],
+                dispatched: ['gold', 'Dispatched'],
+                delivered: ['success', 'Delivered'],
+                cancelled: ['danger', 'Cancelled'],
+            };
+            const payLblMap = {
+                paid: ['#15803D', 'Paid'],
+                pending: ['#B45309', 'Payment pending'],
+                credit: ['#7E22CE', 'On credit'],
+                refunded: ['#DC2626', 'Refunded'],
+            };
+            if (overviewOrders.length === 0) {
+                streamBody.innerHTML =
+                    '<tr><td colspan="7" style="text-align:center; padding:26px 10px; color:#8A8378; font-weight:600; font-size:0.82rem;">No orders yet. Every real checkout &mdash; retail, wholesale, reseller or WhatsApp &mdash; will appear here.</td></tr>';
+            } else {
+                streamBody.innerHTML = overviewOrders
+                    .slice(0, 6)
+                    .map((so) => {
+                        const rawPhone = normalizeWaPhone(so.phone);
+                        const chKey = String(so.channel || 'retail').toLowerCase();
+                        const [chCss, chName] = chanStyles[chKey] || [chanStyles.retail[0], chKey.toUpperCase()];
+                        const [bCls, bTxt] = fulMap[String(so.status || 'unfulfilled').toLowerCase()] || [
+                            'info',
+                            String(so.status || 'Processing'),
+                        ];
+                        const [pCol, pTxt] = payLblMap[String(so.payment_status || 'pending').toLowerCase()] || [
+                            '#645D54',
+                            String(so.payment_status || 'Pending'),
+                        ];
+                        const units = Number(so.items_units || 0);
+                        const lines = Number(so.items_count || 0);
+                        const itemCell = so.first_item_title
+                            ? `${escapeText(so.first_item_title)} <small style="color:#8C8478;">(Qty: ${units.toLocaleString('en-IN')} pc${units === 1 ? '' : 's'})</small>${
+                                  lines > 1
+                                      ? `<br><small style="color:#8C8478;">+ ${(lines - 1).toLocaleString('en-IN')} more line item${lines === 2 ? '' : 's'}</small>`
+                                      : ''
+                              }`
+                            : escapeText(so.items || 'Order items');
+                        const waCol = rawPhone
+                            ? `<a class="adm-action-btn wa" href="https://wa.me/${escapeText(rawPhone)}?text=${encodeURIComponent(`Hello ${so.customer}, regarding your order ${so.id} with DT Brand's.`)}" target="_blank" rel="noopener" title="Message this customer on WhatsApp"><svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg></a>`
+                            : '<small style="color:#A8A29E; font-weight:600;">&mdash;</small>';
+                        return `<tr>
+                            <td><strong>${escapeText(so.id)}</strong><br><small style="color:#8C8478;">${escapeText(formatDateShort(so.date))}</small></td>
+                            <td><strong>${escapeText(so.customer)}</strong>${
+                                rawPhone
+                                    ? `<br><small style="color:#8A681F;">+${escapeText(rawPhone)}</small>`
+                                    : '<br><small style="color:#A8A29E;">No phone on file</small>'
+                            }</td>
+                            <td><span style="font-weight:700; ${chCss} padding:2px 6px; border-radius:4px;">${escapeText(chName)}</span></td>
+                            <td>${itemCell}</td>
+                            <td><strong>₹${Math.round(Number(so.total || 0)).toLocaleString('en-IN')}</strong><br><small style="color:${pCol};">${escapeText(pTxt)}${so.payment ? ' (' + escapeText(so.payment) + ')' : ''}</small></td>
+                            <td><span class="adm-badge ${bCls}">${escapeText(bTxt)}</span></td>
+                            <td>${waCol}</td>
+                        </tr>`;
+                    })
+                    .join('');
+            }
+        }
+
+        // Hydrate Mobile App Dashboard Suite Cards & Activity Stream
+        const mobileSuite = document.querySelector('#tab-overview .adm-mobile-dashboard-suite');
+        if (mobileSuite) {
+            const mBalVal = mobileSuite.querySelector('.adm-app-bal-val');
+            if (mBalVal) {
+                const tsAmt = Math.round(Number(k.today_sales || 0));
+                mBalVal.innerHTML = `₹${tsAmt.toLocaleString('en-IN')} <small style="font-size:11px; color:#4ADE80; font-family:'Plus Jakarta Sans'; font-weight:700;">Live Sync</small>`;
+            }
+            const mGaugeVal = mobileSuite.querySelector('.adm-app-gauge-val');
+            const mGaugeSub = mobileSuite.querySelector('.adm-app-gauge-sub');
+            const stockTarget = Number(
+                (dash.gauge && dash.gauge.target) || Math.max(500, Number(k.total_stock_qty || 0))
+            );
+            if (mGaugeVal) mGaugeVal.textContent = Number(k.total_stock_qty || 0).toLocaleString('en-IN');
+            if (mGaugeSub) mGaugeSub.textContent = `/ ${stockTarget.toLocaleString('en-IN')} Pcs`;
+            const statPods = mobileSuite.querySelectorAll('.adm-app-stat-val');
+            if (statPods.length >= 2) {
+                statPods[0].textContent = `${Number(k.total_stock_qty || 0).toLocaleString('en-IN')} Units (${totalProductsAll.toLocaleString('en-IN')} SKUs)`;
+                statPods[1].textContent = `${Number(k.live_orders_today || 0).toLocaleString('en-IN')} Today`;
+            }
+            const streamCards = mobileSuite.querySelectorAll('.adm-app-stream-card');
+            if (streamCards.length >= 4) {
+                const wsOrders = overviewOrders.filter(
+                    (o) =>
+                        String(o.channel || '').toLowerCase() === 'wholesale' &&
+                        String(o.status || '').toLowerCase() !== 'cancelled'
+                );
+                const rsOrders = overviewOrders.filter(
+                    (o) =>
+                        String(o.channel || '').toLowerCase() === 'reseller' &&
+                        String(o.status || '').toLowerCase() !== 'cancelled'
+                );
+                const wsRev = wsOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+                const rsRev = rsOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+                const c0Sub = streamCards[0].querySelector('.adm-app-stream-sub');
+                const c0Price = streamCards[0].querySelector('.adm-app-stream-price');
+                if (c0Sub)
+                    c0Sub.textContent = `${Number(k.wholesale_count || 0)} Active Wholesaler${Number(k.wholesale_count || 0) === 1 ? '' : 's'}`;
+                if (c0Price) c0Price.textContent = formatShortInr(wsRev);
+                const c1Sub = streamCards[1].querySelector('.adm-app-stream-sub');
+                const c1Price = streamCards[1].querySelector('.adm-app-stream-price');
+                if (c1Sub)
+                    c1Sub.textContent = `${Number(k.reseller_count || 0)} Reseller${Number(k.reseller_count || 0) === 1 ? '' : 's'} Active`;
+                if (c1Price) c1Price.textContent = formatShortInr(rsRev);
+                const c2Price = streamCards[2].querySelector('.adm-app-stream-price');
+                if (c2Price) c2Price.textContent = `${Number(k.total_stock_qty || 0).toLocaleString('en-IN')} Pcs`;
+                const c3Sub = streamCards[3].querySelector('.adm-app-stream-sub');
+                const c3Price = streamCards[3].querySelector('.adm-app-stream-price');
+                const pendAmt = Math.round(Number(k.pending_payments || 0));
+                if (c3Sub)
+                    c3Sub.textContent =
+                        pendAmt > 0 ? `₹${pendAmt.toLocaleString('en-IN')} Pending` : 'All Invoices Cleared';
+                if (c3Price) c3Price.textContent = `₹${pendAmt.toLocaleString('en-IN')}`;
+            }
+            const actList = mobileSuite.querySelector('.adm-app-activity-list');
+            if (actList) {
+                if (overviewOrders.length === 0) {
+                    actList.innerHTML =
+                        '<div class="adm-app-activity-item" style="justify-content:center; color:#8A8378; font-weight:600; font-size:0.8rem; padding:18px 10px;">No recent activity yet.</div>';
+                } else {
+                    actList.innerHTML = overviewOrders
+                        .slice(0, 4)
+                        .map((act) => {
+                            const st = String(act.status || 'unfulfilled').toLowerCase();
+                            const isDel = st === 'delivered';
+                            const isShip = st === 'dispatched';
+                            const bg = isDel ? '#DCFCE7' : isShip ? '#FAF5E8' : '#FEF3C7';
+                            const fg = isDel ? '#15803D' : isShip ? '#8A681F' : '#B45309';
+                            const lbl = isDel
+                                ? 'Delivered'
+                                : isShip
+                                  ? 'In Transit'
+                                  : st.charAt(0).toUpperCase() + st.slice(1);
+                            return `<a href="/admin/orders/view.php?id=${encodeURIComponent(act.db_id || act.id)}" class="adm-app-activity-item">
+                                <div class="adm-app-act-left">
+                                    <div class="adm-app-act-icon-pod" style="background:${bg}; color:${fg};">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+                                    </div>
+                                    <div class="adm-app-act-meta">
+                                        <span class="adm-app-act-title">${escapeText(act.first_item_title || act.customer || 'Order')}${Number(act.items_units || 0) > 0 ? ' (' + Number(act.items_units).toLocaleString('en-IN') + ' Pcs)' : ''}</span>
+                                        <span class="adm-app-act-sub">#${escapeText(act.id)} &bull; ₹${Math.round(Number(act.total || 0)).toLocaleString('en-IN')} ${escapeText(String(act.channel || 'retail').toUpperCase())}</span>
+                                    </div>
+                                </div>
+                                <div class="adm-app-act-right">
+                                    <span class="adm-app-act-badge" style="background:${bg}; color:${fg};">${escapeText(lbl)}</span>
+                                </div>
+                            </a>`;
+                        })
+                        .join('');
+                }
+            }
+        }
+
+        // Redraw overview canvas charts after data hydration
+        if (typeof window.dtRenderOverviewCharts === 'function') {
+            window.dtRenderOverviewCharts();
+        }
         const valSum = prods.reduce((s, p) => s + Number(p.stock || 0) * Number(p.retail_price || 0), 0);
         setEl('admProdTabTotalBadge', Number(k.total_products || prods.length).toLocaleString('en-IN'));
         setEl('admProdTabCatsBadge', Number(k.total_categories || 0).toLocaleString('en-IN'));
@@ -747,6 +1379,233 @@
                     .join('')
             );
         }
+
+        // Tab: Customers Directory (`#admCustomersTableBody`)
+        const custRaw = Array.isArray(dash.customers_raw) ? dash.customers_raw : [];
+        if (document.getElementById('admCustomersTableBody')) {
+            setHtml(
+                'admCustomersTableBody',
+                custRaw.length > 0
+                    ? custRaw
+                          .slice(0, 25)
+                          .map((cust) => {
+                              const rawPh = normalizeWaPhone(cust.phone);
+                              const cType = String(cust.type || 'retail').toUpperCase();
+                              const bCls = cType === 'WHOLESALE' ? 'gold' : cType === 'RESELLER' ? 'warning' : 'info';
+                              const cityStr = [cust.city, cust.state].filter(Boolean).join(', ') || 'Surat, Gujarat';
+                              return `<tr>
+                                  <td><strong>${escapeText(cust.name || 'Customer #' + cust.id)}</strong></td>
+                                  <td>${escapeText(cust.phone || '—')}<br><small style="color:#7A7266;">${escapeText(cust.email || 'No email registered')}</small></td>
+                                  <td>${escapeText(cityStr)}</td>
+                                  <td>${Number(cust.total_orders || 0).toLocaleString('en-IN')} Orders</td>
+                                  <td><strong>₹${Number(cust.lifetime_spend || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></td>
+                                  <td><span class="adm-badge ${bCls}">${escapeText(cType)}</span></td>
+                                  <td>${
+                                      rawPh
+                                          ? `<button type="button" class="adm-action-btn wa dt-btn dt-btn-emerald" title="WhatsApp Customer" onclick="window.openDirectWhatsApp('${escapeText(rawPh)}', 'Namaste ${escapeText(cust.name || 'Customer')} ji, from DT Brand &amp; Jai Hanuman Tex...')"><svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg></button>`
+                                          : '—'
+                                  }</td>
+                              </tr>`;
+                          })
+                          .join('')
+                    : '<tr><td colspan="7" style="text-align:center; padding:32px 16px; color:#64748B;">No customer records registered yet.</td></tr>'
+            );
+        }
+
+        // Tab: Inventory
+        const invBadge = document.querySelector('#tab-inventory .adm-page-title .adm-badge');
+        if (invBadge) invBadge.textContent = `${Number(k.total_stock_qty || 0).toLocaleString('en-IN')} Total Units`;
+        const invBody = document.querySelector('#tab-inventory tbody');
+        if (invBody) {
+            invBody.innerHTML =
+                prods.length > 0
+                    ? prods
+                          .slice(0, 20)
+                          .map((p) => {
+                              const stk = Number(p.stock || 0);
+                              const health = stk > 10 ? 'Optimal' : stk > 0 ? 'Low Stock' : 'Out of Stock';
+                              const bCls = stk > 10 ? 'success' : stk > 0 ? 'warning' : 'danger';
+                              const actUrl =
+                                  stk <= 5
+                                      ? `/admin/inventory/stock-in.php?sku=${encodeURIComponent(p.sku || '')}`
+                                      : `/admin/inventory/adjustment.php?sku=${encodeURIComponent(p.sku || '')}`;
+                              return `<tr>
+                                  <td><strong>${escapeText(p.sku || 'SKU-')}</strong><br><small>${escapeText(p.name || 'Ethnic Saree')}</small></td>
+                                  <td>Surat Central Depot</td>
+                                  <td><strong>${stk.toLocaleString('en-IN')} units</strong></td>
+                                  <td>0 units</td>
+                                  <td><strong style="color:${stk > 10 ? '#15803D' : '#DC2626'};">${stk.toLocaleString('en-IN')} units</strong></td>
+                                  <td><span class="adm-badge ${bCls}">${health}</span></td>
+                                  <td><a href="${actUrl}" class="adm-btn-secondary adm-btn-sm dt-btn dt-btn-pale" style="text-decoration:none;">${stk <= 5 ? 'Restock' : 'Adjust'}</a></td>
+                              </tr>`;
+                          })
+                          .join('')
+                    : '<tr><td colspan="7" style="text-align:center; padding:32px 16px; color:#64748B;">No products in warehouse catalog.</td></tr>';
+        }
+
+        // Tab: Payments Ledger
+        const payBody = document.querySelector('#tab-payments tbody');
+        const payTxns = Array.isArray(dash.payment_transactions) ? dash.payment_transactions : [];
+        if (payBody) {
+            payBody.innerHTML =
+                payTxns.length > 0
+                    ? payTxns
+                          .map((txn) => {
+                              const st = String(txn.status || 'Captured');
+                              const isOk = ['captured', 'settled', 'paid', 'success'].includes(st.toLowerCase());
+                              return `<tr>
+                                  <td><code>${escapeText(txn.utr_reference || 'TXN-' + (txn.id || ''))}</code></td>
+                                  <td>${escapeText(txn.order_number || 'ORD-' + (txn.id || ''))}</td>
+                                  <td>${escapeText(txn.customer_name || 'Direct Customer')}</td>
+                                  <td>${escapeText(String(txn.gateway || txn.payment_method || 'Instant UPI').toUpperCase())}</td>
+                                  <td><strong>₹${Number(txn.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></td>
+                                  <td><span class="adm-badge ${isOk ? 'success' : 'warning'}">${escapeText(st)}</span></td>
+                              </tr>`;
+                          })
+                          .join('')
+                    : '<tr><td colspan="6" style="text-align:center; padding:32px 16px; color:#64748B;">No recorded payment transactions yet.</td></tr>';
+        }
+
+        // Tab: Products title badge
+        const prodTitleBadge = document.querySelector('#tab-products .adm-page-title .adm-badge');
+        if (prodTitleBadge) {
+            const pCnt = Number(k.total_products || prods.length);
+            prodTitleBadge.textContent = `${pCnt.toLocaleString('en-IN')} SKU${pCnt === 1 ? '' : 's'}`;
+        }
+
+        // Live Sync Status Timestamp
+        const syncLbl = document.getElementById('admLiveSyncStatus');
+        if (syncLbl) {
+            const nowStr = new Date().toLocaleTimeString('en-IN', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true,
+            });
+            syncLbl.innerHTML = `<span style="width:6px;height:6px;border-radius:50%;background:#15803D;display:inline-block;"></span><span>D1 SQL Synced · ${nowStr}</span>`;
+        }
+    }
+
+    let liveRefreshInFlight = false;
+    window.dtRefreshLiveDashboard = async function (opts = {}) {
+        if (!isOverviewDashboard() || liveRefreshInFlight) return null;
+        liveRefreshInFlight = true;
+        const btn = opts.btn || document.getElementById('admLiveSyncBtn');
+        if (btn) btn.classList.add('is-syncing');
+        try {
+            const res = await fetch('/api/reports.php?action=dashboard&_ts=' + Date.now(), {
+                credentials: 'same-origin',
+                cache: 'no-store',
+                headers: { Accept: 'application/json' },
+            });
+            const payload = await res.json().catch(() => null);
+            if (payload && payload.success && payload.data) {
+                window.DT_DASH = payload.data;
+                hydrateSidebarAndStatus();
+                if (!opts.quiet) {
+                    notify('Dashboard synced with live D1 SQL database.');
+                }
+                return payload.data;
+            }
+        } catch {
+            if (!opts.quiet) notify('Unable to reach live SQL sync endpoint.', 'error');
+        } finally {
+            liveRefreshInFlight = false;
+            if (btn) btn.classList.remove('is-syncing');
+        }
+        return null;
+    };
+
+    function injectOverviewLiveControls() {
+        // 1. Live SQL Sync status + button inside Desktop Overview Command Header
+        const actionsBar = document.querySelector('#tab-overview > .adm-page-head .adm-page-actions');
+        if (actionsBar && !document.getElementById('admLiveSyncBtn')) {
+            const syncPill = document.createElement('span');
+            syncPill.id = 'admLiveSyncStatus';
+            const nowStr = new Date().toLocaleTimeString('en-IN', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true,
+            });
+            syncPill.innerHTML = `<span style="width:6px;height:6px;border-radius:50%;background:#15803D;display:inline-block;"></span><span>D1 SQL Synced · ${nowStr}</span>`;
+
+            const syncBtn = document.createElement('button');
+            syncBtn.type = 'button';
+            syncBtn.id = 'admLiveSyncBtn';
+            syncBtn.className = 'adm-btn-secondary dt-btn dt-btn-pale';
+            syncBtn.title = 'Pull live metrics and tables directly from Cloudflare D1 SQL';
+            syncBtn.innerHTML =
+                '<svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>' +
+                '<span>Sync SQL</span>';
+            syncBtn.addEventListener('click', function () {
+                window.dtRefreshLiveDashboard({ btn: syncBtn, quiet: false });
+            });
+            actionsBar.insertBefore(syncBtn, actionsBar.firstChild);
+            actionsBar.insertBefore(syncPill, syncBtn);
+        }
+
+        // 2. Make Mobile Hero Status Chip tap-to-sync
+        const mobileChip = document.querySelector('#tab-overview .adm-mobile-dashboard-suite .adm-app-status-chip');
+        if (mobileChip && !mobileChip.dataset.dtSyncWired) {
+            mobileChip.dataset.dtSyncWired = '1';
+            mobileChip.style.cursor = 'pointer';
+            mobileChip.setAttribute('role', 'button');
+            mobileChip.setAttribute('title', 'Tap to sync live D1 SQL metrics');
+            mobileChip.addEventListener('click', function () {
+                window.dtRefreshLiveDashboard({ btn: mobileChip, quiet: false });
+            });
+        }
+
+        // 3. Subnav Horizontal Scroll Assist Button for laptops when tabs overflow
+        const subnav = document.getElementById('admSubnavStrip');
+        if (subnav && !document.getElementById('admSubnavScrollNext')) {
+            subnav.addEventListener(
+                'wheel',
+                function (e) {
+                    if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && subnav.scrollWidth > subnav.clientWidth) {
+                        e.preventDefault();
+                        subnav.scrollLeft += e.deltaY;
+                    }
+                },
+                { passive: false }
+            );
+            const scrollBtn = document.createElement('button');
+            scrollBtn.type = 'button';
+            scrollBtn.id = 'admSubnavScrollNext';
+            scrollBtn.className = 'adm-subnav-scroll-btn';
+            scrollBtn.title = 'Scroll navigation tabs';
+            scrollBtn.setAttribute('aria-label', 'Scroll navigation tabs');
+            scrollBtn.innerHTML =
+                '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+            const syncScrollVisibility = () => {
+                const overflows = subnav.scrollWidth > subnav.clientWidth + 6;
+                scrollBtn.style.display = overflows ? 'inline-flex' : 'none';
+                const atEnd = subnav.scrollLeft + subnav.clientWidth >= subnav.scrollWidth - 8;
+                scrollBtn.style.transform = atEnd ? 'rotate(180deg)' : '';
+            };
+            scrollBtn.addEventListener('click', function () {
+                const atEnd = subnav.scrollLeft + subnav.clientWidth >= subnav.scrollWidth - 8;
+                subnav.scrollBy({ left: atEnd ? -340 : 340, behavior: 'smooth' });
+            });
+            subnav.appendChild(scrollBtn);
+            subnav.addEventListener('scroll', syncScrollVisibility, { passive: true });
+            window.addEventListener('resize', syncScrollVisibility);
+            setTimeout(syncScrollVisibility, 80);
+        }
+    }
+
+    function initLiveAutoSync() {
+        injectOverviewLiveControls();
+        if (!isOverviewDashboard() || window.__dtLiveSyncStarted) return;
+        window.__dtLiveSyncStarted = true;
+        setInterval(function () {
+            if (document.visibilityState !== 'visible') return;
+            if (document.querySelector('.adm-modal-backdrop.open, .adm-modal-overlay.open')) return;
+            const palette = document.getElementById('dtCommandPalette');
+            if (palette && palette.style.display === 'flex') return;
+            window.dtRefreshLiveDashboard({ quiet: true });
+        }, 20000);
     }
 
     // 5. Dynamic `?id=...` hydration across Products, Orders, and Customers detail/edit pages
@@ -1090,6 +1949,9 @@
             if (modal) modal.style.display = 'none';
         }
 
+        window.dtOpenCommandPalette = openPalette;
+        window.DT_EDGE_CMD_ACTIVE = true;
+
         document.addEventListener('keydown', function (e) {
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
                 e.preventDefault();
@@ -1111,5 +1973,6 @@
         hydrateSidebarAndStatus();
         hydrateDetailPage();
         initCommandPaletteAndStatusBar();
+        initLiveAutoSync();
     });
 })();

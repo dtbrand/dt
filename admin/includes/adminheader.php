@@ -568,12 +568,18 @@ $admHdrUserRole = ucwords(str_replace('_', ' ', trim((string)($admHdrSessionUser
     .adm-mobile-search-trigger-btn { display: flex; }
     .adm-live-wa-pill { display: none; }
     .adm-hdr-user-text { display: none; }
-    .adm-btn-text { display: none; }
-    .adm-btn-secondary span:not(.adm-btn-text) { display: none; }
+    .adm-header .adm-btn-text { display: none; }
+    .adm-header .adm-btn-secondary span:not(.adm-btn-text) { display: none; }
+    .adm-header .adm-btn-secondary { display: none; }
 }
 @media (max-width: 600px) {
-    .adm-btn-secondary { display: none; }
-    .adm-hdr-btn:not(#admClearCacheBtn) { display: none; }
+    .adm-header .adm-header-normal-view { padding: 0 10px; gap: 6px; }
+    .adm-header .adm-header-right { gap: 5px; }
+    .adm-header .adm-hdr-btn { width: 32px; height: 32px; }
+    .adm-mobile-menu-btn,
+    .adm-mobile-search-trigger-btn { width: 32px; height: 32px; }
+    .adm-header .adm-btn-secondary { display: none; }
+    .adm-mobile-brand-title { display: none; }
 }
 /* Spin animation for cache clear */
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -1086,7 +1092,7 @@ window.showToast = window.showToast || function(msg, type) {
                 if (typeof filterProducts === 'function') filterProducts();
             }
         } else {
-            window.location.href = `/admin/admin.php#products`;
+            window.location.href = `/admin/#products`;
         }
         if (window.showToast) window.showToast(`Navigated to Product SKU: ${sku}`);
     };
@@ -1106,7 +1112,7 @@ window.showToast = window.showToast || function(msg, type) {
                 if (typeof filterPartners === 'function') filterPartners();
             }
         } else {
-            window.location.href = `/admin/admin.php#partners`;
+            window.location.href = `/admin/#partners`;
         }
         if (window.showToast) window.showToast(`Navigated to Partner: ${partnerName}`);
     };
@@ -1116,17 +1122,23 @@ window.showToast = window.showToast || function(msg, type) {
         if (!query || !query.trim()) return;
         const q = query.trim().toLowerCase();
 
-        // Check matching order ID
+        // Check matching order ID or customer
         const ords = (window.orders || window.DT_GLOBAL_ORDERS || []);
-        const foundOrder = ords.find(o => o.id.toLowerCase().includes(q) || o.customer.toLowerCase().includes(q));
+        const foundOrder = ords.find(o =>
+            (o.id && String(o.id).toLowerCase().includes(q)) ||
+            (o.customer && String(o.customer).toLowerCase().includes(q))
+        );
         if (foundOrder) {
-            window.location.href = `/admin/orders/view.php?id=${encodeURIComponent(foundOrder.id)}`;
+            window.location.href = `/admin/orders/view.php?id=${encodeURIComponent(foundOrder.db_id || foundOrder.id)}`;
             return;
         }
 
         // Check products
         const prods = (window.products || window.DT_GLOBAL_PRODS || []);
-        const foundProd = prods.find(p => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q));
+        const foundProd = prods.find(p =>
+            (p.name && String(p.name).toLowerCase().includes(q)) ||
+            (p.sku && String(p.sku).toLowerCase().includes(q))
+        );
         if (foundProd) {
             if (typeof window.switchAdmTab === 'function') {
                 window.switchAdmTab('products');
@@ -1136,12 +1148,12 @@ window.showToast = window.showToast || function(msg, type) {
                     if (typeof filterProducts === 'function') filterProducts();
                 }
             } else {
-                window.location.href = `/admin/admin.php#products`;
+                window.location.href = `/admin/#products`;
             }
             return;
         }
 
-        // Default redirect to Orders or Admin
+        // Default switch to Orders tab or full directory
         if (typeof window.switchAdmTab === 'function') {
             window.switchAdmTab('orders');
             const searchBox = document.getElementById('admOrderSearch');
@@ -1150,7 +1162,7 @@ window.showToast = window.showToast || function(msg, type) {
                 if (typeof filterOrders === 'function') filterOrders();
             }
         } else {
-            window.location.href = `/admin/orders/view.php?id=DTB-001620`;
+            window.location.href = `/admin/orders/`;
         }
     };
 

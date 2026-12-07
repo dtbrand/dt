@@ -3304,7 +3304,7 @@ svg.adm-search-icon {
     .adm-header-right {
         gap: 6px !important;
     }
-    .adm-btn-secondary {
+    .adm-header .adm-btn-secondary {
         display: none !important;
     }
     .adm-hdr-user-text {
@@ -3319,26 +3319,45 @@ svg.adm-search-icon {
         border: none !important;
     }
     .adm-content {
-        padding: 12px 14px !important;
+        padding: 12px 12px 94px !important;
     }
 }
 
 @media (max-width: 600px) {
-    .adm-btn-text {
-        display: none !important; /* Icon-only on mobile */
+    .adm-kpi-grid {
+        grid-template-columns: 1fr;
     }
-    .adm-btn-primary {
+    .adm-header .adm-btn-text {
+        display: none !important; /* Icon-only in mobile header */
+    }
+    .adm-header .adm-btn-primary {
         padding: 0 10px !important;
         height: 32px !important;
     }
-    .adm-wa-text {
+    .adm-header .adm-wa-text {
         display: none !important;
     }
-    .adm-live-wa-pill {
+    .adm-header .adm-live-wa-pill {
         padding: 6px 8px !important;
     }
     .adm-mobile-brand-title {
         display: none !important;
+    }
+    #dtCmdSearchTrigger span,
+    #dtCmdSearchTrigger kbd {
+        display: none !important;
+    }
+    #dtCmdSearchTrigger {
+        width: 32px !important;
+        padding: 0 !important;
+        justify-content: center !important;
+    }
+    .adm-toast-box {
+        left: 12px !important;
+        right: 12px !important;
+        top: auto !important;
+        bottom: 82px !important;
+        align-items: stretch !important;
     }
 }
 
@@ -3719,14 +3738,14 @@ svg.adm-search-icon {
 }
 
 @media (max-width: 1024px) {
-    /* Hide long desktop grids on mobile/tablet */
-    .adm-page-head {
+    /* Hide long desktop overview grids on mobile/tablet while keeping secondary tab headers visible */
+    #tab-overview > .adm-page-head {
         display: none !important;
     }
     .adm-live-ticker-strip {
         display: none !important;
     }
-    .adm-kpi-grid {
+    #tab-overview > .adm-kpi-grid {
         display: none !important;
     }
     .adm-pipeline-wrap {
@@ -4512,8 +4531,66 @@ svg.adm-search-icon {
 
 @media (max-width: 768px) {
     .adm-ref-kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 460px) {
+    .adm-ref-kpi-strip {
         grid-template-columns: 1fr;
     }
+}
+
+@media (max-width: 420px) {
+    .adm-saas-category-grid {
+        grid-template-columns: 1fr !important;
+    }
+    .adm-ref-card,
+    .adm-saas-chart-card {
+        padding: 14px !important;
+    }
+}
+
+/* Live SQL Sync button & status */
+#admLiveSyncStatus {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #15803d;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 999px;
+    padding: 4px 10px;
+    white-space: nowrap;
+}
+#admLiveSyncBtn.is-syncing svg,
+.adm-app-status-chip.is-syncing svg {
+    animation: spin 0.9s linear infinite;
+}
+.adm-subnav-scroll-btn {
+    position: sticky;
+    right: 0;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid #d4af37;
+    background: #faf5e8;
+    color: #8a681f;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition:
+        background 0.15s ease,
+        transform 0.15s ease;
+}
+.adm-subnav-scroll-btn:hover {
+    background: #f3e8c8;
+    transform: scale(1.06);
 }
 
 .adm-ref-kpi-card {

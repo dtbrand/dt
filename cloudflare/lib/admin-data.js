@@ -211,21 +211,27 @@ export async function buildAdminDashboardPayload(env) {
     const paidOrdersCount = allOrders.filter((o) => (o.payment_status || '').toLowerCase() === 'paid').length;
 
     const todayStr = formatDayKey(new Date());
-    const todayOrders = allOrders.filter((o) => String(o.created_at || '').startsWith(todayStr));
-    const todaySales = todayOrders
-        .filter((o) => (o.fulfillment_status || '').toLowerCase() !== 'cancelled')
-        .reduce((s, o) => s + Number(o.total_amount || 0), 0);
+    const todayOrders = allOrders.filter(
+        (o) =>
+            String(o.created_at || '').startsWith(todayStr) &&
+            (o.fulfillment_status || '').toLowerCase() !== 'cancelled'
+    );
+    const todaySales = todayOrders.reduce((s, o) => s + Number(o.total_amount || 0), 0);
     const newCustomersToday = allCustomers.filter((c) => String(c.created_at || '').startsWith(todayStr)).length;
     const avgOrderValue =
         nonCancelledOrders.length > 0 ? Math.round((totalSales / nonCancelledOrders.length) * 100) / 100 : 0;
 
     const totalStockQty = allProducts.reduce((s, p) => s + Number(p.stock_qty || 0), 0);
     const lowStockCount = allProducts.filter((p) => Number(p.stock_qty || 0) <= 10).length;
+    const inStockCount = allProducts.filter((p) => String(p.status || '').toLowerCase() === 'in_stock').length;
 
-    const fulfilMap = { unfulfilled: 0, processing: 0, dispatched: 0, delivered: 0, cancelled: 0 };
+    const fulfilMap = { unfulfilled: 0, processing: 0, dispatched: 0, delivered: 0, cancelled: 0, refunded: 0 };
     for (const o of allOrders) {
         const k = String(o.fulfillment_status || 'unfulfilled').toLowerCase();
         if (Object.prototype.hasOwnProperty.call(fulfilMap, k)) fulfilMap[k] += 1;
+        if (String(o.payment_status || '').toLowerCase() === 'refunded') {
+            fulfilMap.refunded += 1;
+        }
     }
 
     const salesSeries = {
@@ -234,12 +240,18 @@ export async function buildAdminDashboardPayload(env) {
         '1Y': buildSalesSeries(allOrders, '1Y'),
     };
 
-    // 7-day B2B vs B2C revenue split
+    // 7-day B2B vs B2C revenue split + previous 7-day comparison
     const revLabels = [];
     const revKeys = [];
+    const revPrevKeys = new Set();
     const now = new Date();
     const b2bMap = new Map();
     const b2cMap = new Map();
+    for (let i = 13; i >= 7; i--) {
+        const dPrev = new Date(now);
+        dPrev.setUTCDate(dPrev.getUTCDate() - i);
+        revPrevKeys.add(formatDayKey(dPrev));
+    }
     for (let i = 6; i >= 0; i--) {
         const d = new Date(now);
         d.setUTCDate(d.getUTCDate() - i);
@@ -249,25 +261,38 @@ export async function buildAdminDashboardPayload(env) {
         b2bMap.set(k, 0);
         b2cMap.set(k, 0);
     }
+    let revPrevWeekTotal = 0;
     for (const o of nonCancelledOrders) {
         const k = String(o.created_at || '').slice(0, 10);
+        const amt = Number(o.total_amount || 0);
+        if (revPrevKeys.has(k)) {
+            revPrevWeekTotal += amt;
+        }
         if (!b2bMap.has(k)) continue;
         if (String(o.channel || '').toLowerCase() === 'wholesale') {
-            b2bMap.set(k, b2bMap.get(k) + Number(o.total_amount || 0));
+            b2bMap.set(k, b2bMap.get(k) + amt);
         } else {
-            b2cMap.set(k, b2cMap.get(k) + Number(o.total_amount || 0));
+            b2cMap.set(k, b2cMap.get(k) + amt);
         }
     }
     const revB2B = revKeys.map((k) => Math.round(b2bMap.get(k) * 100) / 100);
     const revB2C = revKeys.map((k) => Math.round(b2cMap.get(k) * 100) / 100);
     const revB2BTotal = revB2B.reduce((a, b) => a + b, 0);
     const revB2CTotal = revB2C.reduce((a, b) => a + b, 0);
+    const revWeekTotal = Math.round((revB2BTotal + revB2CTotal) * 100) / 100;
+    const revGrowth =
+        revPrevWeekTotal > 0
+            ? Math.round(((revWeekTotal - revPrevWeekTotal) / revPrevWeekTotal) * 1000) / 10
+            : revWeekTotal > 0
+              ? 100.0
+              : 0.0;
 
     // Category breakdown
     const cancelledOrderIds = new Set(
         allOrders.filter((o) => (o.fulfillment_status || '').toLowerCase() === 'cancelled').map((o) => Number(o.id))
     );
     const catSalesMap = new Map();
+    const fastMovingMap = new Map();
     for (const oi of allOrderItems) {
         if (cancelledOrderIds.has(Number(oi.order_id))) continue;
         const name = String(oi.category_name || 'Uncategorised').trim() || 'Uncategorised';
@@ -275,7 +300,28 @@ export async function buildAdminDashboardPayload(env) {
         prev.value += Number(oi.total_price || 0);
         prev.units += Number(oi.quantity || 0);
         catSalesMap.set(name, prev);
+
+        const pKey =
+            Number(oi.product_id || 0) > 0 ? `id:${Number(oi.product_id)}` : `t:${String(oi.product_title || 'Item')}`;
+        const fmPrev = fastMovingMap.get(pKey) || {
+            product_id: Number(oi.product_id || 0),
+            title: String(oi.product_title || 'Ethnic Apparel').trim() || 'Ethnic Apparel',
+            units: 0,
+            revenue: 0,
+        };
+        fmPrev.units += Number(oi.quantity || 0);
+        fmPrev.revenue += Number(oi.total_price || 0);
+        fastMovingMap.set(pKey, fmPrev);
     }
+    const fastMoving = Array.from(fastMovingMap.values())
+        .sort((a, b) => b.units - a.units || b.revenue - a.revenue)
+        .slice(0, 4)
+        .map((r) => ({
+            product_id: r.product_id,
+            title: r.title,
+            units: r.units,
+            revenue: Math.round(r.revenue * 100) / 100,
+        }));
     let catMode = 'sales';
     let catItems = [];
     const catSalesTotal = Array.from(catSalesMap.values()).reduce((s, x) => s + x.value, 0);
@@ -323,10 +369,13 @@ export async function buildAdminDashboardPayload(env) {
             city: [o.city, o.state].filter(Boolean).join(', '),
             channel: String(o.channel || 'retail'),
             items: summaryLabel,
+            first_item_title: itemsForOrd.length > 0 ? String(itemsForOrd[0].product_title || 'Order Items') : '',
+            items_count: itemsForOrd.length,
+            items_units: itemsForOrd.reduce((s, i) => s + Number(i.quantity || 0), 0),
             total: Number(o.total_amount || 0),
             payment: String(o.payment_method || 'UPI').toUpperCase(),
             payment_status: String(o.payment_status || 'pending'),
-            status: String(o.fulfillment_status || 'processing'),
+            status: String(o.fulfillment_status || 'unfulfilled'),
             tracking: String(o.tracking_number || '-'),
         };
     });
@@ -465,10 +514,12 @@ export async function buildAdminDashboardPayload(env) {
             b2c: revB2C,
             b2bTotal: Math.round(revB2BTotal * 100) / 100,
             b2cTotal: Math.round(revB2CTotal * 100) / 100,
-            total: Math.round((revB2BTotal + revB2CTotal) * 100) / 100,
-            growth: 0,
+            total: revWeekTotal,
+            prevTotal: Math.round(revPrevWeekTotal * 100) / 100,
+            growth: revGrowth,
             range: `${revKeys[0]} – ${revKeys[revKeys.length - 1]}`,
         },
+        fast_moving: fastMoving,
         categories: {
             mode: catMode,
             items: catItems,
@@ -511,6 +562,8 @@ export async function buildAdminDashboardPayload(env) {
             total_customers: allCustomers.length,
             total_stock_qty: totalStockQty,
             low_stock_count: lowStockCount,
+            in_stock_count: inStockCount,
+            ready_stock_pct: allProducts.length > 0 ? Math.round((inStockCount / allProducts.length) * 1000) / 10 : 0,
             featured_count: featuredCount,
             bestseller_count: bestsellerCount,
             new_arrival_count: newArrivalCount,

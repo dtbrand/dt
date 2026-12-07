@@ -1484,9 +1484,9 @@
 
     // Mobile Sidebar Drawer Toggle (Always Full 285px Mode)
     window.toggleAdmMobileSidebar = function(e) {
-        if (e) { 
-            e.preventDefault(); 
-            e.stopPropagation(); 
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
         }
         const sidebar = document.getElementById('admSidebar') || document.querySelector('.adm-sidebar');
         const backdrop = document.getElementById('admSidebarBackdrop');
@@ -1520,7 +1520,7 @@
     window.toggleSidebarCollapsed = function() {
         const sidebar = document.getElementById('admSidebar') || document.querySelector('.adm-sidebar');
         if (!sidebar) return;
-        
+
         if (window.innerWidth <= 1024) {
             window.closeAdmMobileSidebar();
             return;
@@ -1545,7 +1545,7 @@
     // Submenu Toggle with Auto-Expand on Closed Sidebar
     window.toggleSidebarSubmenu = function(item) {
         const sidebar = document.getElementById('admSidebar') || document.querySelector('.adm-sidebar');
-        
+
         // If sidebar is currently collapsed on desktop, AUTO-EXPAND it when opening any submenu!
         if (sidebar && sidebar.classList.contains('collapsed')) {
             sidebar.classList.remove('collapsed');
@@ -2209,12 +2209,18 @@
     .adm-mobile-search-trigger-btn { display: flex; }
     .adm-live-wa-pill { display: none; }
     .adm-hdr-user-text { display: none; }
-    .adm-btn-text { display: none; }
-    .adm-btn-secondary span:not(.adm-btn-text) { display: none; }
+    .adm-header .adm-btn-text { display: none; }
+    .adm-header .adm-btn-secondary span:not(.adm-btn-text) { display: none; }
+    .adm-header .adm-btn-secondary { display: none; }
 }
 @media (max-width: 600px) {
-    .adm-btn-secondary { display: none; }
-    .adm-hdr-btn:not(#admClearCacheBtn) { display: none; }
+    .adm-header .adm-header-normal-view { padding: 0 10px; gap: 6px; }
+    .adm-header .adm-header-right { gap: 5px; }
+    .adm-header .adm-hdr-btn { width: 32px; height: 32px; }
+    .adm-mobile-menu-btn,
+    .adm-mobile-search-trigger-btn { width: 32px; height: 32px; }
+    .adm-header .adm-btn-secondary { display: none; }
+    .adm-mobile-brand-title { display: none; }
 }
 /* Spin animation for cache clear */
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -2308,7 +2314,7 @@
                             <div class="adm-dd-badge" id="admDdAdminRole"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:middle; margin-right:4px;"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path></svg>Super Admin</div>
                         </div>
                     </div>
-                    
+
                     <div class="adm-dd-divider"></div>
 
                     <ul class="adm-dd-nav-list">
@@ -2395,9 +2401,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="f16faecd51d1a5eae0c243cd4d18dd196d390eee53164d356226fa80bc02474e" />
+<meta name="csrf-token" content="5a249ced0c96e7e47837fea5735b407db6498e639749ede30ad736e3899e8929" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = 'f16faecd51d1a5eae0c243cd4d18dd196d390eee53164d356226fa80bc02474e';
+window.DT_ADMIN_CSRF_TOKEN = '5a249ced0c96e7e47837fea5735b407db6498e639749ede30ad736e3899e8929';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2538,8 +2544,8 @@ window.showToast = window.showToast || function(msg, type) {
     };
 
     window.handleAdmHeaderLiveSearch = function(query, isMobile) {
-        const targetContainer = isMobile 
-            ? document.getElementById('admMobileGlobalSearchResults') 
+        const targetContainer = isMobile
+            ? document.getElementById('admMobileGlobalSearchResults')
             : document.getElementById('admGlobalSearchResults');
 
         if (!targetContainer) return;
@@ -2551,20 +2557,20 @@ window.showToast = window.showToast || function(msg, type) {
         }
 
         const q = query.trim().toLowerCase();
-        const prods = (window.products || window.DT_GLOBAL_PRODS || []).filter(p => 
-            (p.name && p.name.toLowerCase().includes(q)) || 
+        const prods = (window.products || window.DT_GLOBAL_PRODS || []).filter(p =>
+            (p.name && p.name.toLowerCase().includes(q)) ||
             (p.sku && p.sku.toLowerCase().includes(q)) ||
             (p.category && p.category.toLowerCase().includes(q))
         ).slice(0, 4);
 
-        const ords = (window.orders || window.DT_GLOBAL_ORDERS || []).filter(o => 
-            (o.id && o.id.toLowerCase().includes(q)) || 
+        const ords = (window.orders || window.DT_GLOBAL_ORDERS || []).filter(o =>
+            (o.id && o.id.toLowerCase().includes(q)) ||
             (o.customer && o.customer.toLowerCase().includes(q)) ||
             (o.city && o.city.toLowerCase().includes(q))
         ).slice(0, 3);
 
-        const parts = (window.partners || window.DT_GLOBAL_PARTNERS || []).filter(pt => 
-            (pt.name && pt.name.toLowerCase().includes(q)) || 
+        const parts = (window.partners || window.DT_GLOBAL_PARTNERS || []).filter(pt =>
+            (pt.name && pt.name.toLowerCase().includes(q)) ||
             (pt.city && pt.city.toLowerCase().includes(q)) ||
             (pt.phone && pt.phone.toLowerCase().includes(q))
         ).slice(0, 3);
@@ -2697,7 +2703,7 @@ window.showToast = window.showToast || function(msg, type) {
                 if (typeof filterProducts === 'function') filterProducts();
             }
         } else {
-            window.location.href = `/admin/admin.php#products`;
+            window.location.href = `/admin/#products`;
         }
         if (window.showToast) window.showToast(`Navigated to Product SKU: ${sku}`);
     };
@@ -2717,7 +2723,7 @@ window.showToast = window.showToast || function(msg, type) {
                 if (typeof filterPartners === 'function') filterPartners();
             }
         } else {
-            window.location.href = `/admin/admin.php#partners`;
+            window.location.href = `/admin/#partners`;
         }
         if (window.showToast) window.showToast(`Navigated to Partner: ${partnerName}`);
     };
@@ -2727,17 +2733,23 @@ window.showToast = window.showToast || function(msg, type) {
         if (!query || !query.trim()) return;
         const q = query.trim().toLowerCase();
 
-        // Check matching order ID
+        // Check matching order ID or customer
         const ords = (window.orders || window.DT_GLOBAL_ORDERS || []);
-        const foundOrder = ords.find(o => o.id.toLowerCase().includes(q) || o.customer.toLowerCase().includes(q));
+        const foundOrder = ords.find(o =>
+            (o.id && String(o.id).toLowerCase().includes(q)) ||
+            (o.customer && String(o.customer).toLowerCase().includes(q))
+        );
         if (foundOrder) {
-            window.location.href = `/admin/orders/view.php?id=${encodeURIComponent(foundOrder.id)}`;
+            window.location.href = `/admin/orders/view.php?id=${encodeURIComponent(foundOrder.db_id || foundOrder.id)}`;
             return;
         }
 
         // Check products
         const prods = (window.products || window.DT_GLOBAL_PRODS || []);
-        const foundProd = prods.find(p => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q));
+        const foundProd = prods.find(p =>
+            (p.name && String(p.name).toLowerCase().includes(q)) ||
+            (p.sku && String(p.sku).toLowerCase().includes(q))
+        );
         if (foundProd) {
             if (typeof window.switchAdmTab === 'function') {
                 window.switchAdmTab('products');
@@ -2747,12 +2759,12 @@ window.showToast = window.showToast || function(msg, type) {
                     if (typeof filterProducts === 'function') filterProducts();
                 }
             } else {
-                window.location.href = `/admin/admin.php#products`;
+                window.location.href = `/admin/#products`;
             }
             return;
         }
 
-        // Default redirect to Orders or Admin
+        // Default switch to Orders tab or full directory
         if (typeof window.switchAdmTab === 'function') {
             window.switchAdmTab('orders');
             const searchBox = document.getElementById('admOrderSearch');
@@ -2761,7 +2773,7 @@ window.showToast = window.showToast || function(msg, type) {
                 if (typeof filterOrders === 'function') filterOrders();
             }
         } else {
-            window.location.href = `/admin/orders/view.php?id=DTB-001620`;
+            window.location.href = `/admin/orders/`;
         }
     };
 
@@ -2948,7 +2960,7 @@ window.showToast = window.showToast || function(msg, type) {
 </script>
 
         <main class="adm-content">
-            
+
             <!-- Page Header -->
             <div class="adm-page-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
                 <div class="adm-page-title-group">
@@ -3189,9 +3201,9 @@ window.showToast = window.showToast || function(msg, type) {
                                                                                             <span class="dt-status-badge delivered">Delivered</span>
                                                                                     </td>
                                         <td style="font-size:0.78rem; color:#64748B;">
-                                            05 Dec 02:00                                        </td>
+                                            06 Dec 23:40                                        </td>
                                         <td style="text-align:right;">
-                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:20,&quot;channel&quot;:&quot;whatsapp&quot;,&quot;recipient&quot;:&quot;+91 98765 43210&quot;,&quot;recipient_name&quot;:&quot;Deepa Nair&quot;,&quot;template_key&quot;:&quot;dt_dispatch_tracking_wa&quot;,&quot;subject&quot;:null,&quot;message&quot;:&quot;Order #DT-88965 has shipped via Delhivery AWB DL772211.&quot;,&quot;order_id&quot;:88965,&quot;status&quot;:&quot;delivered&quot;,&quot;provider&quot;:&quot;whatsapp_cloud&quot;,&quot;provider_msg_id&quot;:&quot;wamid.HBgMOTE5ODc2NTQzMjEw&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;latency_ms\&quot;:41}&quot;,&quot;sent_at&quot;:&quot;2026-12-05 02:00:54&quot;,&quot;delivered_at&quot;:&quot;2026-12-05 02:00:54&quot;})">View</button>
+                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:20,&quot;channel&quot;:&quot;whatsapp&quot;,&quot;recipient&quot;:&quot;+91 98765 43210&quot;,&quot;recipient_name&quot;:&quot;Deepa Nair&quot;,&quot;template_key&quot;:&quot;dt_dispatch_tracking_wa&quot;,&quot;subject&quot;:null,&quot;message&quot;:&quot;Order #DT-88965 has shipped via Delhivery AWB DL772211.&quot;,&quot;order_id&quot;:88965,&quot;status&quot;:&quot;delivered&quot;,&quot;provider&quot;:&quot;whatsapp_cloud&quot;,&quot;provider_msg_id&quot;:&quot;wamid.HBgMOTE5ODc2NTQzMjEw&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;latency_ms\&quot;:41}&quot;,&quot;sent_at&quot;:&quot;2026-12-06 23:40:15&quot;,&quot;delivered_at&quot;:&quot;2026-12-06 23:40:15&quot;})">View</button>
                                                                                     </td>
                                     </tr>
                                                                     <tr>
@@ -3214,9 +3226,9 @@ window.showToast = window.showToast || function(msg, type) {
                                                                                             <span class="dt-status-badge delivered">Delivered</span>
                                                                                     </td>
                                         <td style="font-size:0.78rem; color:#64748B;">
-                                            05 Dec 03:00                                        </td>
+                                            07 Dec 00:40                                        </td>
                                         <td style="text-align:right;">
-                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:19,&quot;channel&quot;:&quot;whatsapp&quot;,&quot;recipient&quot;:&quot;+91 99887 66554&quot;,&quot;recipient_name&quot;:&quot;Tarun Chopra&quot;,&quot;template_key&quot;:&quot;dt_order_placed_wa&quot;,&quot;subject&quot;:null,&quot;message&quot;:&quot;Namaste Tarun! Order #DT-88960 placed successfully.&quot;,&quot;order_id&quot;:88960,&quot;status&quot;:&quot;delivered&quot;,&quot;provider&quot;:&quot;whatsapp_cloud&quot;,&quot;provider_msg_id&quot;:&quot;wamid.HBgMOTE5OTg4NzY2NTU0&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;latency_ms\&quot;:38}&quot;,&quot;sent_at&quot;:&quot;2026-12-05 03:00:54&quot;,&quot;delivered_at&quot;:&quot;2026-12-05 03:00:54&quot;})">View</button>
+                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:19,&quot;channel&quot;:&quot;whatsapp&quot;,&quot;recipient&quot;:&quot;+91 99887 66554&quot;,&quot;recipient_name&quot;:&quot;Tarun Chopra&quot;,&quot;template_key&quot;:&quot;dt_order_placed_wa&quot;,&quot;subject&quot;:null,&quot;message&quot;:&quot;Namaste Tarun! Order #DT-88960 placed successfully.&quot;,&quot;order_id&quot;:88960,&quot;status&quot;:&quot;delivered&quot;,&quot;provider&quot;:&quot;whatsapp_cloud&quot;,&quot;provider_msg_id&quot;:&quot;wamid.HBgMOTE5OTg4NzY2NTU0&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;latency_ms\&quot;:38}&quot;,&quot;sent_at&quot;:&quot;2026-12-07 00:40:15&quot;,&quot;delivered_at&quot;:&quot;2026-12-07 00:40:15&quot;})">View</button>
                                                                                     </td>
                                     </tr>
                                                                     <tr>
@@ -3239,9 +3251,9 @@ window.showToast = window.showToast || function(msg, type) {
                                                                                             <span class="dt-status-badge delivered">Delivered</span>
                                                                                     </td>
                                         <td style="font-size:0.78rem; color:#64748B;">
-                                            05 Dec 04:00                                        </td>
+                                            07 Dec 01:40                                        </td>
                                         <td style="text-align:right;">
-                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:18,&quot;channel&quot;:&quot;sms&quot;,&quot;recipient&quot;:&quot;+91 97333 44556&quot;,&quot;recipient_name&quot;:&quot;Gita Nambiar&quot;,&quot;template_key&quot;:&quot;dt_order_placed_sms&quot;,&quot;subject&quot;:null,&quot;message&quot;:&quot;Dear Customer, DT Brand order #DT-88955 confirmed. - DTHNTX&quot;,&quot;order_id&quot;:88955,&quot;status&quot;:&quot;delivered&quot;,&quot;provider&quot;:&quot;msg91_sms&quot;,&quot;provider_msg_id&quot;:&quot;msg91_9733344556&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;latency_ms\&quot;:33}&quot;,&quot;sent_at&quot;:&quot;2026-12-05 04:00:54&quot;,&quot;delivered_at&quot;:&quot;2026-12-05 04:00:54&quot;})">View</button>
+                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:18,&quot;channel&quot;:&quot;sms&quot;,&quot;recipient&quot;:&quot;+91 97333 44556&quot;,&quot;recipient_name&quot;:&quot;Gita Nambiar&quot;,&quot;template_key&quot;:&quot;dt_order_placed_sms&quot;,&quot;subject&quot;:null,&quot;message&quot;:&quot;Dear Customer, DT Brand order #DT-88955 confirmed. - DTHNTX&quot;,&quot;order_id&quot;:88955,&quot;status&quot;:&quot;delivered&quot;,&quot;provider&quot;:&quot;msg91_sms&quot;,&quot;provider_msg_id&quot;:&quot;msg91_9733344556&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;latency_ms\&quot;:33}&quot;,&quot;sent_at&quot;:&quot;2026-12-07 01:40:15&quot;,&quot;delivered_at&quot;:&quot;2026-12-07 01:40:15&quot;})">View</button>
                                                                                     </td>
                                     </tr>
                                                                     <tr>
@@ -3265,9 +3277,9 @@ window.showToast = window.showToast || function(msg, type) {
                                                                                             <span class="dt-status-badge delivered">Delivered</span>
                                                                                     </td>
                                         <td style="font-size:0.78rem; color:#64748B;">
-                                            05 Dec 05:00                                        </td>
+                                            07 Dec 02:40                                        </td>
                                         <td style="text-align:right;">
-                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:17,&quot;channel&quot;:&quot;email&quot;,&quot;recipient&quot;:&quot;purchase@bengalloom.com&quot;,&quot;recipient_name&quot;:&quot;Bengal Loom Traders&quot;,&quot;template_key&quot;:&quot;dt_order_placed_email&quot;,&quot;subject&quot;:&quot;Order Confirmation #DT-88950&quot;,&quot;message&quot;:&quot;Dear Bengal Loom Traders, order #DT-88950 is processed.&quot;,&quot;order_id&quot;:88950,&quot;status&quot;:&quot;delivered&quot;,&quot;provider&quot;:&quot;smtp_mail&quot;,&quot;provider_msg_id&quot;:&quot;&lt;msg-88950@yourdomain.com&gt;&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;latency_ms\&quot;:55}&quot;,&quot;sent_at&quot;:&quot;2026-12-05 05:00:54&quot;,&quot;delivered_at&quot;:&quot;2026-12-05 05:00:54&quot;})">View</button>
+                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:17,&quot;channel&quot;:&quot;email&quot;,&quot;recipient&quot;:&quot;purchase@bengalloom.com&quot;,&quot;recipient_name&quot;:&quot;Bengal Loom Traders&quot;,&quot;template_key&quot;:&quot;dt_order_placed_email&quot;,&quot;subject&quot;:&quot;Order Confirmation #DT-88950&quot;,&quot;message&quot;:&quot;Dear Bengal Loom Traders, order #DT-88950 is processed.&quot;,&quot;order_id&quot;:88950,&quot;status&quot;:&quot;delivered&quot;,&quot;provider&quot;:&quot;smtp_mail&quot;,&quot;provider_msg_id&quot;:&quot;&lt;msg-88950@yourdomain.com&gt;&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;latency_ms\&quot;:55}&quot;,&quot;sent_at&quot;:&quot;2026-12-07 02:40:15&quot;,&quot;delivered_at&quot;:&quot;2026-12-07 02:40:15&quot;})">View</button>
                                                                                     </td>
                                     </tr>
                                                                     <tr>
@@ -3290,9 +3302,9 @@ window.showToast = window.showToast || function(msg, type) {
                                                                                             <span class="dt-status-badge delivered">Delivered</span>
                                                                                     </td>
                                         <td style="font-size:0.78rem; color:#64748B;">
-                                            05 Dec 06:00                                        </td>
+                                            07 Dec 03:40                                        </td>
                                         <td style="text-align:right;">
-                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:16,&quot;channel&quot;:&quot;whatsapp&quot;,&quot;recipient&quot;:&quot;+91 98990 12345&quot;,&quot;recipient_name&quot;:&quot;Kiran Desai&quot;,&quot;template_key&quot;:&quot;dt_dispatch_tracking_wa&quot;,&quot;subject&quot;:null,&quot;message&quot;:&quot;Order #DT-88948 has been dispatched via Delhivery.&quot;,&quot;order_id&quot;:88948,&quot;status&quot;:&quot;delivered&quot;,&quot;provider&quot;:&quot;whatsapp_cloud&quot;,&quot;provider_msg_id&quot;:&quot;wamid.HBgMOTE5ODk5MDEyMzQ1&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;latency_ms\&quot;:43}&quot;,&quot;sent_at&quot;:&quot;2026-12-05 06:00:54&quot;,&quot;delivered_at&quot;:&quot;2026-12-05 06:00:54&quot;})">View</button>
+                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:16,&quot;channel&quot;:&quot;whatsapp&quot;,&quot;recipient&quot;:&quot;+91 98990 12345&quot;,&quot;recipient_name&quot;:&quot;Kiran Desai&quot;,&quot;template_key&quot;:&quot;dt_dispatch_tracking_wa&quot;,&quot;subject&quot;:null,&quot;message&quot;:&quot;Order #DT-88948 has been dispatched via Delhivery.&quot;,&quot;order_id&quot;:88948,&quot;status&quot;:&quot;delivered&quot;,&quot;provider&quot;:&quot;whatsapp_cloud&quot;,&quot;provider_msg_id&quot;:&quot;wamid.HBgMOTE5ODk5MDEyMzQ1&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;latency_ms\&quot;:43}&quot;,&quot;sent_at&quot;:&quot;2026-12-07 03:40:15&quot;,&quot;delivered_at&quot;:&quot;2026-12-07 03:40:15&quot;})">View</button>
                                                                                     </td>
                                     </tr>
                                                                     <tr>
@@ -3316,9 +3328,9 @@ window.showToast = window.showToast || function(msg, type) {
                                                                                             <span class="dt-status-badge sent">Sent</span>
                                                                                     </td>
                                         <td style="font-size:0.78rem; color:#64748B;">
-                                            05 Dec 07:00                                        </td>
+                                            07 Dec 04:40                                        </td>
                                         <td style="text-align:right;">
-                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:15,&quot;channel&quot;:&quot;push&quot;,&quot;recipient&quot;:&quot;topic_wholesale&quot;,&quot;recipient_name&quot;:&quot;Wholesale Buyers Topic&quot;,&quot;template_key&quot;:&quot;dt_push_festive_drop&quot;,&quot;subject&quot;:&quot;Surat Loom Bale Stock Restocked!&quot;,&quot;message&quot;:&quot;New handloom cotton and tissue silk lots available for immediate bale booking.&quot;,&quot;order_id&quot;:null,&quot;status&quot;:&quot;sent&quot;,&quot;provider&quot;:&quot;fcm_push&quot;,&quot;provider_msg_id&quot;:&quot;projects\/dt-brands-arniya\/messages\/0:1694500000015&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;devices_count\&quot;:512}&quot;,&quot;sent_at&quot;:&quot;2026-12-05 07:00:54&quot;,&quot;delivered_at&quot;:null})">View</button>
+                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:15,&quot;channel&quot;:&quot;push&quot;,&quot;recipient&quot;:&quot;topic_wholesale&quot;,&quot;recipient_name&quot;:&quot;Wholesale Buyers Topic&quot;,&quot;template_key&quot;:&quot;dt_push_festive_drop&quot;,&quot;subject&quot;:&quot;Surat Loom Bale Stock Restocked!&quot;,&quot;message&quot;:&quot;New handloom cotton and tissue silk lots available for immediate bale booking.&quot;,&quot;order_id&quot;:null,&quot;status&quot;:&quot;sent&quot;,&quot;provider&quot;:&quot;fcm_push&quot;,&quot;provider_msg_id&quot;:&quot;projects\/dt-brands-arniya\/messages\/0:1694500000015&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;devices_count\&quot;:512}&quot;,&quot;sent_at&quot;:&quot;2026-12-07 04:40:15&quot;,&quot;delivered_at&quot;:null})">View</button>
                                                                                     </td>
                                     </tr>
                                                                     <tr>
@@ -3341,9 +3353,9 @@ window.showToast = window.showToast || function(msg, type) {
                                                                                             <span class="dt-status-badge delivered">Delivered</span>
                                                                                     </td>
                                         <td style="font-size:0.78rem; color:#64748B;">
-                                            05 Dec 08:00                                        </td>
+                                            07 Dec 05:40                                        </td>
                                         <td style="text-align:right;">
-                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:14,&quot;channel&quot;:&quot;whatsapp&quot;,&quot;recipient&quot;:&quot;+91 97111 88990&quot;,&quot;recipient_name&quot;:&quot;Pooja Jain&quot;,&quot;template_key&quot;:&quot;dt_order_placed_wa&quot;,&quot;subject&quot;:null,&quot;message&quot;:&quot;Namaste Pooja! Your handloom order #DT-88945 has been packed.&quot;,&quot;order_id&quot;:88945,&quot;status&quot;:&quot;delivered&quot;,&quot;provider&quot;:&quot;whatsapp_cloud&quot;,&quot;provider_msg_id&quot;:&quot;wamid.HBgMOTE5NzExMTg4OTkw&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;latency_ms\&quot;:39}&quot;,&quot;sent_at&quot;:&quot;2026-12-05 08:00:54&quot;,&quot;delivered_at&quot;:&quot;2026-12-05 08:00:54&quot;})">View</button>
+                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:14,&quot;channel&quot;:&quot;whatsapp&quot;,&quot;recipient&quot;:&quot;+91 97111 88990&quot;,&quot;recipient_name&quot;:&quot;Pooja Jain&quot;,&quot;template_key&quot;:&quot;dt_order_placed_wa&quot;,&quot;subject&quot;:null,&quot;message&quot;:&quot;Namaste Pooja! Your handloom order #DT-88945 has been packed.&quot;,&quot;order_id&quot;:88945,&quot;status&quot;:&quot;delivered&quot;,&quot;provider&quot;:&quot;whatsapp_cloud&quot;,&quot;provider_msg_id&quot;:&quot;wamid.HBgMOTE5NzExMTg4OTkw&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;latency_ms\&quot;:39}&quot;,&quot;sent_at&quot;:&quot;2026-12-07 05:40:15&quot;,&quot;delivered_at&quot;:&quot;2026-12-07 05:40:15&quot;})">View</button>
                                                                                     </td>
                                     </tr>
                                                                     <tr>
@@ -3366,9 +3378,9 @@ window.showToast = window.showToast || function(msg, type) {
                                                                                             <span class="dt-status-badge delivered">Delivered</span>
                                                                                     </td>
                                         <td style="font-size:0.78rem; color:#64748B;">
-                                            05 Dec 09:00                                        </td>
+                                            07 Dec 06:40                                        </td>
                                         <td style="text-align:right;">
-                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:13,&quot;channel&quot;:&quot;sms&quot;,&quot;recipient&quot;:&quot;+91 98450 12345&quot;,&quot;recipient_name&quot;:&quot;Vandana Rao&quot;,&quot;template_key&quot;:&quot;dt_dispatch_sms&quot;,&quot;subject&quot;:null,&quot;message&quot;:&quot;DT Brand order #DT-88942 dispatched via Delhivery. - DTHNTX&quot;,&quot;order_id&quot;:88942,&quot;status&quot;:&quot;delivered&quot;,&quot;provider&quot;:&quot;msg91_sms&quot;,&quot;provider_msg_id&quot;:&quot;msg91_9845012345&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;latency_ms\&quot;:31}&quot;,&quot;sent_at&quot;:&quot;2026-12-05 09:00:54&quot;,&quot;delivered_at&quot;:&quot;2026-12-05 09:00:54&quot;})">View</button>
+                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:13,&quot;channel&quot;:&quot;sms&quot;,&quot;recipient&quot;:&quot;+91 98450 12345&quot;,&quot;recipient_name&quot;:&quot;Vandana Rao&quot;,&quot;template_key&quot;:&quot;dt_dispatch_sms&quot;,&quot;subject&quot;:null,&quot;message&quot;:&quot;DT Brand order #DT-88942 dispatched via Delhivery. - DTHNTX&quot;,&quot;order_id&quot;:88942,&quot;status&quot;:&quot;delivered&quot;,&quot;provider&quot;:&quot;msg91_sms&quot;,&quot;provider_msg_id&quot;:&quot;msg91_9845012345&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;latency_ms\&quot;:31}&quot;,&quot;sent_at&quot;:&quot;2026-12-07 06:40:15&quot;,&quot;delivered_at&quot;:&quot;2026-12-07 06:40:15&quot;})">View</button>
                                                                                     </td>
                                     </tr>
                                                                     <tr>
@@ -3392,9 +3404,9 @@ window.showToast = window.showToast || function(msg, type) {
                                                                                             <span class="dt-status-badge delivered">Delivered</span>
                                                                                     </td>
                                         <td style="font-size:0.78rem; color:#64748B;">
-                                            05 Dec 10:00                                        </td>
+                                            07 Dec 07:40                                        </td>
                                         <td style="text-align:right;">
-                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:12,&quot;channel&quot;:&quot;email&quot;,&quot;recipient&quot;:&quot;info@silkheritage.com&quot;,&quot;recipient_name&quot;:&quot;Silk Heritage Boutique&quot;,&quot;template_key&quot;:&quot;dt_order_placed_email&quot;,&quot;subject&quot;:&quot;Order Confirmation #DT-88940&quot;,&quot;message&quot;:&quot;Dear Boutique Buyer, order #DT-88940 is confirmed.&quot;,&quot;order_id&quot;:88940,&quot;status&quot;:&quot;delivered&quot;,&quot;provider&quot;:&quot;smtp_mail&quot;,&quot;provider_msg_id&quot;:&quot;&lt;msg-88940@yourdomain.com&gt;&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;latency_ms\&quot;:62}&quot;,&quot;sent_at&quot;:&quot;2026-12-05 10:00:54&quot;,&quot;delivered_at&quot;:&quot;2026-12-05 10:00:54&quot;})">View</button>
+                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:12,&quot;channel&quot;:&quot;email&quot;,&quot;recipient&quot;:&quot;info@silkheritage.com&quot;,&quot;recipient_name&quot;:&quot;Silk Heritage Boutique&quot;,&quot;template_key&quot;:&quot;dt_order_placed_email&quot;,&quot;subject&quot;:&quot;Order Confirmation #DT-88940&quot;,&quot;message&quot;:&quot;Dear Boutique Buyer, order #DT-88940 is confirmed.&quot;,&quot;order_id&quot;:88940,&quot;status&quot;:&quot;delivered&quot;,&quot;provider&quot;:&quot;smtp_mail&quot;,&quot;provider_msg_id&quot;:&quot;&lt;msg-88940@yourdomain.com&gt;&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;latency_ms\&quot;:62}&quot;,&quot;sent_at&quot;:&quot;2026-12-07 07:40:15&quot;,&quot;delivered_at&quot;:&quot;2026-12-07 07:40:15&quot;})">View</button>
                                                                                     </td>
                                     </tr>
                                                                     <tr>
@@ -3417,9 +3429,9 @@ window.showToast = window.showToast || function(msg, type) {
                                                                                             <span class="dt-status-badge delivered">Delivered</span>
                                                                                     </td>
                                         <td style="font-size:0.78rem; color:#64748B;">
-                                            05 Dec 11:00                                        </td>
+                                            07 Dec 08:40                                        </td>
                                         <td style="text-align:right;">
-                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:11,&quot;channel&quot;:&quot;whatsapp&quot;,&quot;recipient&quot;:&quot;+91 99123 44556&quot;,&quot;recipient_name&quot;:&quot;Anil Agarwal&quot;,&quot;template_key&quot;:&quot;dt_order_placed_wa&quot;,&quot;subject&quot;:null,&quot;message&quot;:&quot;Order #DT-88938 verified.&quot;,&quot;order_id&quot;:88938,&quot;status&quot;:&quot;delivered&quot;,&quot;provider&quot;:&quot;whatsapp_cloud&quot;,&quot;provider_msg_id&quot;:&quot;wamid.HBgMOTE5OTEyMzQ0NTU2&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;latency_ms\&quot;:40}&quot;,&quot;sent_at&quot;:&quot;2026-12-05 11:00:54&quot;,&quot;delivered_at&quot;:&quot;2026-12-05 11:00:54&quot;})">View</button>
+                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:11,&quot;channel&quot;:&quot;whatsapp&quot;,&quot;recipient&quot;:&quot;+91 99123 44556&quot;,&quot;recipient_name&quot;:&quot;Anil Agarwal&quot;,&quot;template_key&quot;:&quot;dt_order_placed_wa&quot;,&quot;subject&quot;:null,&quot;message&quot;:&quot;Order #DT-88938 verified.&quot;,&quot;order_id&quot;:88938,&quot;status&quot;:&quot;delivered&quot;,&quot;provider&quot;:&quot;whatsapp_cloud&quot;,&quot;provider_msg_id&quot;:&quot;wamid.HBgMOTE5OTEyMzQ0NTU2&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;latency_ms\&quot;:40}&quot;,&quot;sent_at&quot;:&quot;2026-12-07 08:40:15&quot;,&quot;delivered_at&quot;:&quot;2026-12-07 08:40:15&quot;})">View</button>
                                                                                     </td>
                                     </tr>
                                                                                     </tbody>

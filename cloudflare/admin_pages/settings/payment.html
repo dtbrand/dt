@@ -1601,9 +1601,9 @@
 
     // Mobile Sidebar Drawer Toggle (Always Full 285px Mode)
     window.toggleAdmMobileSidebar = function(e) {
-        if (e) { 
-            e.preventDefault(); 
-            e.stopPropagation(); 
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
         }
         const sidebar = document.getElementById('admSidebar') || document.querySelector('.adm-sidebar');
         const backdrop = document.getElementById('admSidebarBackdrop');
@@ -1637,7 +1637,7 @@
     window.toggleSidebarCollapsed = function() {
         const sidebar = document.getElementById('admSidebar') || document.querySelector('.adm-sidebar');
         if (!sidebar) return;
-        
+
         if (window.innerWidth <= 1024) {
             window.closeAdmMobileSidebar();
             return;
@@ -1662,7 +1662,7 @@
     // Submenu Toggle with Auto-Expand on Closed Sidebar
     window.toggleSidebarSubmenu = function(item) {
         const sidebar = document.getElementById('admSidebar') || document.querySelector('.adm-sidebar');
-        
+
         // If sidebar is currently collapsed on desktop, AUTO-EXPAND it when opening any submenu!
         if (sidebar && sidebar.classList.contains('collapsed')) {
             sidebar.classList.remove('collapsed');
@@ -2326,12 +2326,18 @@
     .adm-mobile-search-trigger-btn { display: flex; }
     .adm-live-wa-pill { display: none; }
     .adm-hdr-user-text { display: none; }
-    .adm-btn-text { display: none; }
-    .adm-btn-secondary span:not(.adm-btn-text) { display: none; }
+    .adm-header .adm-btn-text { display: none; }
+    .adm-header .adm-btn-secondary span:not(.adm-btn-text) { display: none; }
+    .adm-header .adm-btn-secondary { display: none; }
 }
 @media (max-width: 600px) {
-    .adm-btn-secondary { display: none; }
-    .adm-hdr-btn:not(#admClearCacheBtn) { display: none; }
+    .adm-header .adm-header-normal-view { padding: 0 10px; gap: 6px; }
+    .adm-header .adm-header-right { gap: 5px; }
+    .adm-header .adm-hdr-btn { width: 32px; height: 32px; }
+    .adm-mobile-menu-btn,
+    .adm-mobile-search-trigger-btn { width: 32px; height: 32px; }
+    .adm-header .adm-btn-secondary { display: none; }
+    .adm-mobile-brand-title { display: none; }
 }
 /* Spin animation for cache clear */
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -2425,7 +2431,7 @@
                             <div class="adm-dd-badge" id="admDdAdminRole"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:middle; margin-right:4px;"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path></svg>Super Admin</div>
                         </div>
                     </div>
-                    
+
                     <div class="adm-dd-divider"></div>
 
                     <ul class="adm-dd-nav-list">
@@ -2512,9 +2518,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="ac2b7d480baa4993a5ec9ea44a7b9fbee18d8be54bf48e8be196ffe795fa6251" />
+<meta name="csrf-token" content="777b10a7818e73c257a2e7a4de66069ec84da6238193a1857bfa220ef757f846" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = 'ac2b7d480baa4993a5ec9ea44a7b9fbee18d8be54bf48e8be196ffe795fa6251';
+window.DT_ADMIN_CSRF_TOKEN = '777b10a7818e73c257a2e7a4de66069ec84da6238193a1857bfa220ef757f846';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2655,8 +2661,8 @@ window.showToast = window.showToast || function(msg, type) {
     };
 
     window.handleAdmHeaderLiveSearch = function(query, isMobile) {
-        const targetContainer = isMobile 
-            ? document.getElementById('admMobileGlobalSearchResults') 
+        const targetContainer = isMobile
+            ? document.getElementById('admMobileGlobalSearchResults')
             : document.getElementById('admGlobalSearchResults');
 
         if (!targetContainer) return;
@@ -2668,20 +2674,20 @@ window.showToast = window.showToast || function(msg, type) {
         }
 
         const q = query.trim().toLowerCase();
-        const prods = (window.products || window.DT_GLOBAL_PRODS || []).filter(p => 
-            (p.name && p.name.toLowerCase().includes(q)) || 
+        const prods = (window.products || window.DT_GLOBAL_PRODS || []).filter(p =>
+            (p.name && p.name.toLowerCase().includes(q)) ||
             (p.sku && p.sku.toLowerCase().includes(q)) ||
             (p.category && p.category.toLowerCase().includes(q))
         ).slice(0, 4);
 
-        const ords = (window.orders || window.DT_GLOBAL_ORDERS || []).filter(o => 
-            (o.id && o.id.toLowerCase().includes(q)) || 
+        const ords = (window.orders || window.DT_GLOBAL_ORDERS || []).filter(o =>
+            (o.id && o.id.toLowerCase().includes(q)) ||
             (o.customer && o.customer.toLowerCase().includes(q)) ||
             (o.city && o.city.toLowerCase().includes(q))
         ).slice(0, 3);
 
-        const parts = (window.partners || window.DT_GLOBAL_PARTNERS || []).filter(pt => 
-            (pt.name && pt.name.toLowerCase().includes(q)) || 
+        const parts = (window.partners || window.DT_GLOBAL_PARTNERS || []).filter(pt =>
+            (pt.name && pt.name.toLowerCase().includes(q)) ||
             (pt.city && pt.city.toLowerCase().includes(q)) ||
             (pt.phone && pt.phone.toLowerCase().includes(q))
         ).slice(0, 3);
@@ -2814,7 +2820,7 @@ window.showToast = window.showToast || function(msg, type) {
                 if (typeof filterProducts === 'function') filterProducts();
             }
         } else {
-            window.location.href = `/admin/admin.php#products`;
+            window.location.href = `/admin/#products`;
         }
         if (window.showToast) window.showToast(`Navigated to Product SKU: ${sku}`);
     };
@@ -2834,7 +2840,7 @@ window.showToast = window.showToast || function(msg, type) {
                 if (typeof filterPartners === 'function') filterPartners();
             }
         } else {
-            window.location.href = `/admin/admin.php#partners`;
+            window.location.href = `/admin/#partners`;
         }
         if (window.showToast) window.showToast(`Navigated to Partner: ${partnerName}`);
     };
@@ -2844,17 +2850,23 @@ window.showToast = window.showToast || function(msg, type) {
         if (!query || !query.trim()) return;
         const q = query.trim().toLowerCase();
 
-        // Check matching order ID
+        // Check matching order ID or customer
         const ords = (window.orders || window.DT_GLOBAL_ORDERS || []);
-        const foundOrder = ords.find(o => o.id.toLowerCase().includes(q) || o.customer.toLowerCase().includes(q));
+        const foundOrder = ords.find(o =>
+            (o.id && String(o.id).toLowerCase().includes(q)) ||
+            (o.customer && String(o.customer).toLowerCase().includes(q))
+        );
         if (foundOrder) {
-            window.location.href = `/admin/orders/view.php?id=${encodeURIComponent(foundOrder.id)}`;
+            window.location.href = `/admin/orders/view.php?id=${encodeURIComponent(foundOrder.db_id || foundOrder.id)}`;
             return;
         }
 
         // Check products
         const prods = (window.products || window.DT_GLOBAL_PRODS || []);
-        const foundProd = prods.find(p => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q));
+        const foundProd = prods.find(p =>
+            (p.name && String(p.name).toLowerCase().includes(q)) ||
+            (p.sku && String(p.sku).toLowerCase().includes(q))
+        );
         if (foundProd) {
             if (typeof window.switchAdmTab === 'function') {
                 window.switchAdmTab('products');
@@ -2864,12 +2876,12 @@ window.showToast = window.showToast || function(msg, type) {
                     if (typeof filterProducts === 'function') filterProducts();
                 }
             } else {
-                window.location.href = `/admin/admin.php#products`;
+                window.location.href = `/admin/#products`;
             }
             return;
         }
 
-        // Default redirect to Orders or Admin
+        // Default switch to Orders tab or full directory
         if (typeof window.switchAdmTab === 'function') {
             window.switchAdmTab('orders');
             const searchBox = document.getElementById('admOrderSearch');
@@ -2878,7 +2890,7 @@ window.showToast = window.showToast || function(msg, type) {
                 if (typeof filterOrders === 'function') filterOrders();
             }
         } else {
-            window.location.href = `/admin/orders/view.php?id=DTB-001620`;
+            window.location.href = `/admin/orders/`;
         }
     };
 
@@ -3065,7 +3077,7 @@ window.showToast = window.showToast || function(msg, type) {
 </script>
 
         <main class="adm-content">
-            
+
             <!-- Page Header -->
             <div class="adm-page-head">
                 <div class="adm-page-title-group">
@@ -3499,10 +3511,10 @@ window.showToast = window.showToast || function(msg, type) {
 function switchPayTab(tabId) {
     document.querySelectorAll('.dt-pay-tab-btn').forEach(btn => btn.classList.remove('active'));
     document.querySelectorAll('.dt-pay-tab-pane').forEach(pane => pane.classList.remove('active'));
-    
+
     const targetBtn = Array.from(document.querySelectorAll('.dt-pay-tab-btn')).find(b => b.getAttribute('onclick').includes("'" + tabId + "'"));
     if (targetBtn) targetBtn.classList.add('active');
-    
+
     const targetPane = document.getElementById('pane-' + tabId);
     if (targetPane) targetPane.classList.add('active');
 
@@ -3565,7 +3577,7 @@ function saveGatewayForm(e, gatewayKey) {
     e.preventDefault();
     const form = document.getElementById('form-' + gatewayKey);
     const formData = new FormData(form);
-    
+
     const payload = {
         gateway_key: gatewayKey,
         is_active: form.querySelector('input[name="is_active"]')?.checked ? 1 : 0,

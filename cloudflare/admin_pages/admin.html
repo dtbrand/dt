@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Executive Admin Dashboard & CRM — DT Brand's Luxury Ethnic</title>
-    
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1494,9 +1494,9 @@
 
     // Mobile Sidebar Drawer Toggle (Always Full 285px Mode)
     window.toggleAdmMobileSidebar = function(e) {
-        if (e) { 
-            e.preventDefault(); 
-            e.stopPropagation(); 
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
         }
         const sidebar = document.getElementById('admSidebar') || document.querySelector('.adm-sidebar');
         const backdrop = document.getElementById('admSidebarBackdrop');
@@ -1530,7 +1530,7 @@
     window.toggleSidebarCollapsed = function() {
         const sidebar = document.getElementById('admSidebar') || document.querySelector('.adm-sidebar');
         if (!sidebar) return;
-        
+
         if (window.innerWidth <= 1024) {
             window.closeAdmMobileSidebar();
             return;
@@ -1555,7 +1555,7 @@
     // Submenu Toggle with Auto-Expand on Closed Sidebar
     window.toggleSidebarSubmenu = function(item) {
         const sidebar = document.getElementById('admSidebar') || document.querySelector('.adm-sidebar');
-        
+
         // If sidebar is currently collapsed on desktop, AUTO-EXPAND it when opening any submenu!
         if (sidebar && sidebar.classList.contains('collapsed')) {
             sidebar.classList.remove('collapsed');
@@ -2223,12 +2223,18 @@
     .adm-mobile-search-trigger-btn { display: flex; }
     .adm-live-wa-pill { display: none; }
     .adm-hdr-user-text { display: none; }
-    .adm-btn-text { display: none; }
-    .adm-btn-secondary span:not(.adm-btn-text) { display: none; }
+    .adm-header .adm-btn-text { display: none; }
+    .adm-header .adm-btn-secondary span:not(.adm-btn-text) { display: none; }
+    .adm-header .adm-btn-secondary { display: none; }
 }
 @media (max-width: 600px) {
-    .adm-btn-secondary { display: none; }
-    .adm-hdr-btn:not(#admClearCacheBtn) { display: none; }
+    .adm-header .adm-header-normal-view { padding: 0 10px; gap: 6px; }
+    .adm-header .adm-header-right { gap: 5px; }
+    .adm-header .adm-hdr-btn { width: 32px; height: 32px; }
+    .adm-mobile-menu-btn,
+    .adm-mobile-search-trigger-btn { width: 32px; height: 32px; }
+    .adm-header .adm-btn-secondary { display: none; }
+    .adm-mobile-brand-title { display: none; }
 }
 /* Spin animation for cache clear */
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -2322,7 +2328,7 @@
                             <div class="adm-dd-badge" id="admDdAdminRole"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:middle; margin-right:4px;"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path></svg>Super Admin</div>
                         </div>
                     </div>
-                    
+
                     <div class="adm-dd-divider"></div>
 
                     <ul class="adm-dd-nav-list">
@@ -2409,9 +2415,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="05e40f64b233cb7ffa447a01f60a75f6183e6d0911fc6d9ef74f8c605fdd8d2a" />
+<meta name="csrf-token" content="b26ac0f4a1417360ea4b42214afaa35d3ddeac7698327b4363ba83e53368afe6" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '05e40f64b233cb7ffa447a01f60a75f6183e6d0911fc6d9ef74f8c605fdd8d2a';
+window.DT_ADMIN_CSRF_TOKEN = 'b26ac0f4a1417360ea4b42214afaa35d3ddeac7698327b4363ba83e53368afe6';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2552,8 +2558,8 @@ window.showToast = window.showToast || function(msg, type) {
     };
 
     window.handleAdmHeaderLiveSearch = function(query, isMobile) {
-        const targetContainer = isMobile 
-            ? document.getElementById('admMobileGlobalSearchResults') 
+        const targetContainer = isMobile
+            ? document.getElementById('admMobileGlobalSearchResults')
             : document.getElementById('admGlobalSearchResults');
 
         if (!targetContainer) return;
@@ -2565,20 +2571,20 @@ window.showToast = window.showToast || function(msg, type) {
         }
 
         const q = query.trim().toLowerCase();
-        const prods = (window.products || window.DT_GLOBAL_PRODS || []).filter(p => 
-            (p.name && p.name.toLowerCase().includes(q)) || 
+        const prods = (window.products || window.DT_GLOBAL_PRODS || []).filter(p =>
+            (p.name && p.name.toLowerCase().includes(q)) ||
             (p.sku && p.sku.toLowerCase().includes(q)) ||
             (p.category && p.category.toLowerCase().includes(q))
         ).slice(0, 4);
 
-        const ords = (window.orders || window.DT_GLOBAL_ORDERS || []).filter(o => 
-            (o.id && o.id.toLowerCase().includes(q)) || 
+        const ords = (window.orders || window.DT_GLOBAL_ORDERS || []).filter(o =>
+            (o.id && o.id.toLowerCase().includes(q)) ||
             (o.customer && o.customer.toLowerCase().includes(q)) ||
             (o.city && o.city.toLowerCase().includes(q))
         ).slice(0, 3);
 
-        const parts = (window.partners || window.DT_GLOBAL_PARTNERS || []).filter(pt => 
-            (pt.name && pt.name.toLowerCase().includes(q)) || 
+        const parts = (window.partners || window.DT_GLOBAL_PARTNERS || []).filter(pt =>
+            (pt.name && pt.name.toLowerCase().includes(q)) ||
             (pt.city && pt.city.toLowerCase().includes(q)) ||
             (pt.phone && pt.phone.toLowerCase().includes(q))
         ).slice(0, 3);
@@ -2711,7 +2717,7 @@ window.showToast = window.showToast || function(msg, type) {
                 if (typeof filterProducts === 'function') filterProducts();
             }
         } else {
-            window.location.href = `/admin/admin.php#products`;
+            window.location.href = `/admin/#products`;
         }
         if (window.showToast) window.showToast(`Navigated to Product SKU: ${sku}`);
     };
@@ -2731,7 +2737,7 @@ window.showToast = window.showToast || function(msg, type) {
                 if (typeof filterPartners === 'function') filterPartners();
             }
         } else {
-            window.location.href = `/admin/admin.php#partners`;
+            window.location.href = `/admin/#partners`;
         }
         if (window.showToast) window.showToast(`Navigated to Partner: ${partnerName}`);
     };
@@ -2741,17 +2747,23 @@ window.showToast = window.showToast || function(msg, type) {
         if (!query || !query.trim()) return;
         const q = query.trim().toLowerCase();
 
-        // Check matching order ID
+        // Check matching order ID or customer
         const ords = (window.orders || window.DT_GLOBAL_ORDERS || []);
-        const foundOrder = ords.find(o => o.id.toLowerCase().includes(q) || o.customer.toLowerCase().includes(q));
+        const foundOrder = ords.find(o =>
+            (o.id && String(o.id).toLowerCase().includes(q)) ||
+            (o.customer && String(o.customer).toLowerCase().includes(q))
+        );
         if (foundOrder) {
-            window.location.href = `/admin/orders/view.php?id=${encodeURIComponent(foundOrder.id)}`;
+            window.location.href = `/admin/orders/view.php?id=${encodeURIComponent(foundOrder.db_id || foundOrder.id)}`;
             return;
         }
 
         // Check products
         const prods = (window.products || window.DT_GLOBAL_PRODS || []);
-        const foundProd = prods.find(p => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q));
+        const foundProd = prods.find(p =>
+            (p.name && String(p.name).toLowerCase().includes(q)) ||
+            (p.sku && String(p.sku).toLowerCase().includes(q))
+        );
         if (foundProd) {
             if (typeof window.switchAdmTab === 'function') {
                 window.switchAdmTab('products');
@@ -2761,12 +2773,12 @@ window.showToast = window.showToast || function(msg, type) {
                     if (typeof filterProducts === 'function') filterProducts();
                 }
             } else {
-                window.location.href = `/admin/admin.php#products`;
+                window.location.href = `/admin/#products`;
             }
             return;
         }
 
-        // Default redirect to Orders or Admin
+        // Default switch to Orders tab or full directory
         if (typeof window.switchAdmTab === 'function') {
             window.switchAdmTab('orders');
             const searchBox = document.getElementById('admOrderSearch');
@@ -2775,7 +2787,7 @@ window.showToast = window.showToast || function(msg, type) {
                 if (typeof filterOrders === 'function') filterOrders();
             }
         } else {
-            window.location.href = `/admin/orders/view.php?id=DTB-001620`;
+            window.location.href = `/admin/orders/`;
         }
     };
 
@@ -3425,7 +3437,7 @@ window.showToast = window.showToast || function(msg, type) {
                                             period the chart is genuinely plotting, which the range pills
                                             keep in sync.
                                         -->
-                                        <div class="adm-ref-date-picker"><span id="admRefPeriodLabel">6 Nov – 5 Dec 2026</span></div>
+                                        <div class="adm-ref-date-picker"><span id="admRefPeriodLabel">8 Nov – 7 Dec 2026</span></div>
                                     </div>
                                 </div>
 
@@ -3481,7 +3493,7 @@ window.showToast = window.showToast || function(msg, type) {
                                         <tbody>
                                                                                                                                     <tr>
                                                 <td><span class="adm-ref-ord-badge">#DT-ORD-90281</span></td>
-                                                <td style="color:#645D54; font-weight:600; font-size:12px;">Dec 05 • 20:59</td>
+                                                <td style="color:#645D54; font-weight:600; font-size:12px;">Dec 07 • 18:39</td>
                                                 <td>
                                                     <div class="adm-ref-cust-cell">
                                                         <div class="adm-ref-cust-avatar" style="background:#FAF5E8; color:#8A681F; border:1px solid #D4AF37;">RA</div>
@@ -3538,7 +3550,7 @@ window.showToast = window.showToast || function(msg, type) {
                                         <span style="width:6px; height:6px; border-radius:50%; background:#15803D; display:inline-block;"></span>
                                         2 live orders                                    </span>
                                 </div>
-                                
+
                                 <!-- World-Class Radial Speedometer Dial -->
                                 <div class="adm-ref-gauge-wrap">
                                     <svg viewBox="0 0 240 140" width="200" height="120" style="overflow:visible;">
@@ -3560,7 +3572,7 @@ window.showToast = window.showToast || function(msg, type) {
 
                                         <!-- Background track arc (180 deg) -->
                                         <path d="M 30 125 A 90 90 0 0 1 210 125" fill="none" stroke="url(#gaugeTrackGrad)" stroke-width="14" stroke-linecap="round" />
-                                        
+
                                         <!-- Subtle graduation tick marks -->
                                         <circle cx="30" cy="125" r="2.5" fill="#CBD5E1" />
                                         <circle cx="56" cy="61" r="2.5" fill="#CBD5E1" />
@@ -3733,7 +3745,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 <div>
                                     <h3 class="adm-saas-card-title">Revenue Analytics</h3>
                                     <!-- Was the frozen caption "Multi-channel sales • 1-7 Apr, 2026". -->
-                                    <p class="adm-saas-card-sub">Multi-channel sales &bull; 29 Nov - 5 Dec, 2026</p>
+                                    <p class="adm-saas-card-sub">Multi-channel sales &bull; 1 Dec - 7 Dec, 2026</p>
                                 </div>
                             </div>
                             <button type="button" class="adm-ref-view-ord-btn dt-btn dt-btn-pale" onclick="switchAdmTab('reports')">View Report <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="margin-left:2px;" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg></button>
@@ -3855,7 +3867,7 @@ window.showToast = window.showToast || function(msg, type) {
                             </thead>
                             <tbody>
                                                                                                                                 <tr>
-                                    <td><strong>DT-ORD-89412</strong><br><small style="color:#8C8478;">05 Dec 2026, 08:59 PM</small></td>
+                                    <td><strong>DT-ORD-89412</strong><br><small style="color:#8C8478;">07 Dec 2026, 06:39 PM</small></td>
                                     <td>
                                         <strong>Pooja Sharma</strong>
                                         <br><small style="color:#8A681F;">+9823456789</small>                                    </td>
@@ -3873,7 +3885,7 @@ window.showToast = window.showToast || function(msg, type) {
                                                                             </td>
                                 </tr>
                                                                 <tr>
-                                    <td><strong>DT-ORD-90281</strong><br><small style="color:#8C8478;">05 Dec 2026, 08:59 PM</small></td>
+                                    <td><strong>DT-ORD-90281</strong><br><small style="color:#8C8478;">07 Dec 2026, 06:39 PM</small></td>
                                     <td>
                                         <strong>Radhika Sarees Emporium</strong>
                                         <br><small style="color:#8A681F;">+9876543210</small>                                    </td>
@@ -4134,18 +4146,19 @@ window.showToast = window.showToast || function(msg, type) {
                         <div class="adm-table-filters">
                             <select id="admOrderChannelFilter" class="adm-filter-select" onchange="filterOrders()">
                                 <option value="all">All Channels</option>
-                                <option value="B2C Shop">B2C Shop</option>
-                                <option value="Wholesale">Wholesale B2B</option>
-                                <option value="Reseller">Reseller</option>
-                                <option value="Retailer">Retailer</option>
+                                <option value="retail">B2C Retail / Shop</option>
+                                <option value="wholesale">Wholesale B2B</option>
+                                <option value="reseller">Reseller</option>
+                                <option value="whatsapp">WhatsApp</option>
                             </select>
 
                             <select id="admOrderStatusFilter" class="adm-filter-select" onchange="filterOrders()">
                                 <option value="all">All Statuses</option>
-                                <option value="Confirmed">Confirmed</option>
-                                <option value="Packed">Packed</option>
-                                <option value="In Transit">In Transit</option>
-                                <option value="Delivered">Delivered</option>
+                                <option value="unfulfilled">Unfulfilled</option>
+                                <option value="processing">Processing</option>
+                                <option value="dispatched">Dispatched / In Transit</option>
+                                <option value="delivered">Delivered</option>
+                                <option value="cancelled">Cancelled</option>
                             </select>
                         </div>
                     </div>
@@ -4488,7 +4501,7 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
                 </div>
             </section>
 
-        
+
             <!-- ═══════════════════════════════════════════════════════════
                  TAB 9: PRICING & DISCOUNTS MATRIX
             ════════════════════════════════════════════════════════════ -->
@@ -4650,7 +4663,7 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
                                         <td><strong>Surat Designer Embroidered Anarkali Kurti</strong><br><small style="color:#8A681F;">SKU: DKR-KT-412</small></td>
                                         <td><span style="color:#B8860B; font-weight:800; display:inline-flex; align-items:center; gap:3px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>5.0</span></td>
                                         <td>"Intricate gota patti work and comfortable lining. Customers loved the finish."</td>
-                                        <td>05 Dec 2026, 08:59 PM</td>
+                                        <td>07 Dec 2026, 06:39 PM</td>
                                         <td><span class="adm-badge success">Approved</span></td>
                                         <td>
                                             <div class="adm-action-btn-group">
@@ -4668,7 +4681,7 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
                                         <td><strong>Maharani Paithani Pure Silk Saree</strong><br><small style="color:#8A681F;">SKU: PTH-SR-308</small></td>
                                         <td><span style="color:#B8860B; font-weight:800; display:inline-flex; align-items:center; gap:3px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>5.0</span></td>
                                         <td>"The peacock border and silk sheen exceeded expectations for our bridal trousseau."</td>
-                                        <td>05 Dec 2026, 08:59 PM</td>
+                                        <td>07 Dec 2026, 06:39 PM</td>
                                         <td><span class="adm-badge success">Approved</span></td>
                                         <td>
                                             <div class="adm-action-btn-group">
@@ -4686,7 +4699,7 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
                                         <td><strong>Royal Banarasi Meenakari Silk Saree</strong><br><small style="color:#8A681F;">SKU: BNR-SR-204</small></td>
                                         <td><span style="color:#B8860B; font-weight:800; display:inline-flex; align-items:center; gap:3px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>5.0</span></td>
                                         <td>"Heavy brocade with pure tested zari pallu. Highly recommended for festive gifting."</td>
-                                        <td>05 Dec 2026, 08:59 PM</td>
+                                        <td>07 Dec 2026, 06:39 PM</td>
                                         <td><span class="adm-badge success">Approved</span></td>
                                         <td>
                                             <div class="adm-action-btn-group">
@@ -4704,7 +4717,7 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
                                         <td><strong>Nilambari Silk Saree with Rich Zari Pallu</strong><br><small style="color:#8A681F;">SKU: KLN-SR-111</small></td>
                                         <td><span style="color:#B8860B; font-weight:800; display:inline-flex; align-items:center; gap:3px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>5.0</span></td>
                                         <td>"The zari weave and silk weight are outstanding. Looks exactly like authentic showroom sarees."</td>
-                                        <td>05 Dec 2026, 08:59 PM</td>
+                                        <td>07 Dec 2026, 06:39 PM</td>
                                         <td><span class="adm-badge success">Approved</span></td>
                                         <td>
                                             <div class="adm-action-btn-group">
@@ -5526,7 +5539,7 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
      Analytics and Category Breakdown graphs were identical on every install and
      contradicted the KPI numbers printed right above them.
 -->
-<script>window.DT_DASH = {"hasOrders":true,"gauge":{"value":620,"target":620},"sales":{"1W":{"labels":["29","30","1","2","3","4","5"],"periodLabel":"29 Nov – 5 Dec 2026","current":[0,0,0,0,0,0,0],"previous":[0,0,0,0,0,0,0],"total":0,"count":0,"peak":-1,"growth":0,"hasData":false},"1M":{"labels":["6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","1","2","3","4","5"],"periodLabel":"6 Nov – 5 Dec 2026","current":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"previous":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"total":0,"count":0,"peak":-1,"growth":0,"hasData":false},"1Y":{"labels":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],"periodLabel":"Jan 2026 – Dec 2026","current":[0,0,0,0,0,0,0,0,0,0,0,0],"previous":[0,0,0,0,0,0,0,0,0,0,0,0],"total":0,"count":0,"peak":-1,"growth":0,"hasData":false}},"revenue":{"labels":["29","30","01","02","03","04","05"],"b2b":[0,0,0,0,0,0,0],"b2c":[0,0,0,0,0,0,0],"b2bTotal":0,"b2cTotal":0,"total":0,"growth":0,"range":"29 Nov - 5 Dec, 2026"},"categories":{"mode":"sales","items":[{"name":"Banarasi Silk","value":28491,"units":9,"pct":56},{"name":"Kanjivaram Silk","value":22384,"units":16,"pct":44}]},"orders":[{"id":"DT-ORD-89412","date":"05 Dec 2026, 08:59 PM","customer":"Pooja Sharma","phone":"9823456789","city":"","channel":"Reseller","items":"Order Items","total":8399,"payment":"Upi","status":"Delivered","tracking":"-"},{"id":"DT-ORD-90281","date":"05 Dec 2026, 08:59 PM","customer":"Radhika Sarees Emporium","phone":"9876543210","city":"","channel":"Wholesale","items":"Order Items","total":44688,"payment":"Upi","status":"Dispatched","tracking":"-"}],"products":[{"id":1,"sku":"KLN-SR-111","hsn":"5007","name":"Nilambari Silk Saree with Rich Zari Pallu","category":"Sarees","retail_price":4899,"wholesale_price":1399,"reseller_price":2100,"moq":8,"stock":95,"image":"/assets/images/no-image.svg","badge":"Bestseller","fabric":"Pure Mulberry Silk","status":"In Stock"},{"id":2,"sku":"BNR-SR-204","hsn":"5007","name":"Royal Banarasi Meenakari Silk Saree","category":"Sarees","retail_price":8499,"wholesale_price":2499,"reseller_price":3800,"moq":8,"stock":60,"image":"/assets/images/no-image.svg","badge":"Exclusive","fabric":"Katan Brocade Silk","status":"In Stock"},{"id":3,"sku":"PTH-SR-308","hsn":"5007","name":"Maharani Paithani Pure Silk Saree","category":"Sarees","retail_price":12999,"wholesale_price":3999,"reseller_price":5800,"moq":8,"stock":40,"image":"/assets/images/no-image.svg","badge":"Heritage","fabric":"Fine Mulberry Silk","status":"In Stock"},{"id":4,"sku":"ORG-SR-515","hsn":"5007","name":"Pastel Organza Scallop Embroidered Saree","category":"Sarees","retail_price":3999,"wholesale_price":1199,"reseller_price":1750,"moq":8,"stock":75,"image":"/assets/images/no-image.svg","badge":"New Arrival","fabric":"Pure Glass Organza Silk","status":"In Stock"},{"id":5,"sku":"DKR-KT-412","hsn":"5007","name":"Surat Designer Embroidered Anarkali Kurti","category":"Sarees","retail_price":2899,"wholesale_price":850,"reseller_price":1250,"moq":8,"stock":110,"image":"/assets/images/no-image.svg","badge":"Trending","fabric":"Pure Chanderi Silk \u0026 Mulmul Lining","status":"In Stock"},{"id":6,"sku":"KN-LEH-006","hsn":"5007","name":"Velvet Zardozi Bridal Couture Lehenga","category":"Sarees","retail_price":24999,"wholesale_price":7999,"reseller_price":11500,"moq":8,"stock":25,"image":"/assets/images/no-image.svg","badge":"Bridal Couture","fabric":"Micro Velvet \u0026 Net Flared Base","status":"In Stock"},{"id":7,"sku":"KN-SAR-007","hsn":"5007","name":"Mustard Hand Block Print Mulmul Saree","category":"Sarees","retail_price":1899,"wholesale_price":599,"reseller_price":899,"moq":8,"stock":130,"image":"/assets/images/no-image.svg","badge":"Summer Edit","fabric":"100% Breathable Mulmul Cotton","status":"In Stock"},{"id":8,"sku":"GGT-SR-620","hsn":"5007","name":"Surat Viscose Georgette Bandhani Saree","category":"Sarees","retail_price":3499,"wholesale_price":1050,"reseller_price":1550,"moq":8,"stock":85,"image":"/assets/images/no-image.svg","badge":"Hot Seller","fabric":"Pure 60-Gram Viscose Georgette","status":"In Stock"}],"partners":[{"id":"CUST-1","raw_id":1,"name":"Radhika Sarees Emporium","phone":"9876543210","type":"Wholesale","tier":"Standard","gst":"Unregistered","kyc":"Verified","orders_count":0,"total_spend":"₹0","city":"Surat, Gujarat"}],"wa_leads":[{"name":"Radhika Sarees Emporium","phone":"9876543210","inquiry":"Wholesale account • 0 order(s) • ₹0","time":"05 Dec","tag":"Wholesale"}],"reviews_list":[{"id":4,"product_id":5,"customer_name":"Priya Malhotra (Delhi)","customer_email":"","customer_phone":"","rating":5,"review_title":"Beautiful Festive Kurti Set","review_text":"Intricate gota patti work and comfortable lining. Customers loved the finish.","admin_reply":"","rejection_reason":"","verified_buyer":1,"status":"approved","created_at":"2026-12-05 20:59:47","product_title":"Surat Designer Embroidered Anarkali Kurti","product_sku":"DKR-KT-412"},{"id":3,"product_id":3,"customer_name":"Kavita Deshmukh (Pune)","customer_email":"","customer_phone":"","rating":5,"review_title":"Authentic Yeola Paithani Pallu","review_text":"The peacock border and silk sheen exceeded expectations for our bridal trousseau.","admin_reply":"","rejection_reason":"","verified_buyer":1,"status":"approved","created_at":"2026-12-05 20:59:47","product_title":"Maharani Paithani Pure Silk Saree","product_sku":"PTH-SR-308"},{"id":2,"product_id":2,"customer_name":"Sunita Agarwal (Varanasi)","customer_email":"","customer_phone":"","rating":5,"review_title":"Grand Banarasi Craftsmanship","review_text":"Heavy brocade with pure tested zari pallu. Highly recommended for festive gifting.","admin_reply":"","rejection_reason":"","verified_buyer":1,"status":"approved","created_at":"2026-12-05 20:59:47","product_title":"Royal Banarasi Meenakari Silk Saree","product_sku":"BNR-SR-204"},{"id":1,"product_id":1,"customer_name":"Meenakshi Iyer (Chennai)","customer_email":"","customer_phone":"","rating":5,"review_title":"Exceptional Pure Silk Quality","review_text":"The zari weave and silk weight are outstanding. Looks exactly like authentic showroom sarees.","admin_reply":"","rejection_reason":"","verified_buyer":1,"status":"approved","created_at":"2026-12-05 20:59:47","product_title":"Nilambari Silk Saree with Rich Zari Pallu","product_sku":"KLN-SR-111"}],"review_counts":{"total":4,"pending":0,"approved":4,"rejected":0,"avg":5},"coupons_list":[{"id":6,"code":"FLAT500","title":"Flat ₹500 Festive Off","discount_type":"flat","discount_value":500,"min_order_value":2000,"max_discount":500,"usage_limit":1000,"used_count":0,"channel":"all","status":"active"},{"id":5,"code":"DTWHOLESALE","title":"Wholesale Tier Promo","discount_type":"percentage","discount_value":15,"min_order_value":5000,"max_discount":2000,"usage_limit":1000,"used_count":0,"channel":"wholesale","status":"active"},{"id":4,"code":"WELCOME10","title":"Welcome Retail Discount","discount_type":"percentage","discount_value":10,"min_order_value":1500,"max_discount":500,"usage_limit":1000,"used_count":0,"channel":"all","status":"active"},{"id":3,"code":"BULK50","title":"Wholesale Depot Incentive","discount_type":"percentage","discount_value":50,"min_order_value":20000,"max_discount":10000,"usage_limit":1000,"used_count":0,"channel":"wholesale","status":"active"},{"id":2,"code":"VIPRESELLER","title":"VIP Dropship Boost","discount_type":"percentage","discount_value":15,"min_order_value":3000,"max_discount":2000,"usage_limit":1000,"used_count":0,"channel":"reseller","status":"active"},{"id":1,"code":"FESTIVE25","title":"Festive Silk Promo","discount_type":"percentage","discount_value":25,"min_order_value":1999,"max_discount":1500,"usage_limit":1000,"used_count":0,"channel":"all","status":"active"}],"users_list":[],"payment_transactions":[],"hsn_breakdown":[],"notifications_list":[{"id":3,"template_key":"contact_acknowledgement","channel":"email","category":"support","title":"Contact Enquiry Received","subject":"We received your enquiry — DT Brand\u0027s","content":"Namaste {{name}}, thank you for contacting our Surat concierge desk.","status":"active"},{"id":2,"template_key":"order_dispatched","channel":"email","category":"shipping","title":"Dispatch \u0026 AWB Alert","subject":"Dispatched: {{order_number}} via {{courier_name}}","content":"Namaste {{customer_name}}, order {{order_number}} is dispatched. AWB: {{tracking_number}}.","status":"active"},{"id":1,"template_key":"order_confirmation","channel":"email","category":"order","title":"Order Confirmation Email","subject":"Order Confirmed: {{order_number}} — DT Brand\u0027s","content":"Namaste {{customer_name}}, your order {{order_number}} of ₹{{total_amount}} has been received at our Surat depot.","status":"active"}],"brands_list":[{"id":1,"name":"DT Brand\u0027s","slug":"dt-brands"},{"id":2,"name":"Jai Hanuman Tex","slug":"jai-hanuman-tex"}],"shipping_orders":[]};</script>
+<script>window.DT_DASH = {"hasOrders":true,"gauge":{"value":620,"target":620},"sales":{"1W":{"labels":["1","2","3","4","5","6","7"],"periodLabel":"1 Dec – 7 Dec 2026","current":[0,0,0,0,0,0,0],"previous":[0,0,0,0,0,0,0],"total":0,"count":0,"peak":-1,"growth":0,"hasData":false},"1M":{"labels":["8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","1","2","3","4","5","6","7"],"periodLabel":"8 Nov – 7 Dec 2026","current":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"previous":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"total":0,"count":0,"peak":-1,"growth":0,"hasData":false},"1Y":{"labels":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],"periodLabel":"Jan 2026 – Dec 2026","current":[0,0,0,0,0,0,0,0,0,0,0,0],"previous":[0,0,0,0,0,0,0,0,0,0,0,0],"total":0,"count":0,"peak":-1,"growth":0,"hasData":false}},"revenue":{"labels":["01","02","03","04","05","06","07"],"b2b":[0,0,0,0,0,0,0],"b2c":[0,0,0,0,0,0,0],"b2bTotal":0,"b2cTotal":0,"total":0,"growth":0,"range":"1 Dec - 7 Dec, 2026"},"categories":{"mode":"sales","items":[{"name":"Banarasi Silk","value":28491,"units":9,"pct":56},{"name":"Kanjivaram Silk","value":22384,"units":16,"pct":44}]},"orders":[{"id":"DT-ORD-89412","date":"07 Dec 2026, 06:39 PM","customer":"Pooja Sharma","phone":"9823456789","city":"","channel":"Reseller","items":"Order Items","total":8399,"payment":"Upi","status":"Delivered","tracking":"-"},{"id":"DT-ORD-90281","date":"07 Dec 2026, 06:39 PM","customer":"Radhika Sarees Emporium","phone":"9876543210","city":"","channel":"Wholesale","items":"Order Items","total":44688,"payment":"Upi","status":"Dispatched","tracking":"-"}],"products":[{"id":1,"sku":"KLN-SR-111","hsn":"5007","name":"Nilambari Silk Saree with Rich Zari Pallu","category":"Sarees","retail_price":4899,"wholesale_price":1399,"reseller_price":2100,"moq":8,"stock":95,"image":"/assets/images/no-image.svg","badge":"Bestseller","fabric":"Pure Mulberry Silk","status":"In Stock"},{"id":2,"sku":"BNR-SR-204","hsn":"5007","name":"Royal Banarasi Meenakari Silk Saree","category":"Sarees","retail_price":8499,"wholesale_price":2499,"reseller_price":3800,"moq":8,"stock":60,"image":"/assets/images/no-image.svg","badge":"Exclusive","fabric":"Katan Brocade Silk","status":"In Stock"},{"id":3,"sku":"PTH-SR-308","hsn":"5007","name":"Maharani Paithani Pure Silk Saree","category":"Sarees","retail_price":12999,"wholesale_price":3999,"reseller_price":5800,"moq":8,"stock":40,"image":"/assets/images/no-image.svg","badge":"Heritage","fabric":"Fine Mulberry Silk","status":"In Stock"},{"id":4,"sku":"ORG-SR-515","hsn":"5007","name":"Pastel Organza Scallop Embroidered Saree","category":"Sarees","retail_price":3999,"wholesale_price":1199,"reseller_price":1750,"moq":8,"stock":75,"image":"/assets/images/no-image.svg","badge":"New Arrival","fabric":"Pure Glass Organza Silk","status":"In Stock"},{"id":5,"sku":"DKR-KT-412","hsn":"5007","name":"Surat Designer Embroidered Anarkali Kurti","category":"Sarees","retail_price":2899,"wholesale_price":850,"reseller_price":1250,"moq":8,"stock":110,"image":"/assets/images/no-image.svg","badge":"Trending","fabric":"Pure Chanderi Silk \u0026 Mulmul Lining","status":"In Stock"},{"id":6,"sku":"KN-LEH-006","hsn":"5007","name":"Velvet Zardozi Bridal Couture Lehenga","category":"Sarees","retail_price":24999,"wholesale_price":7999,"reseller_price":11500,"moq":8,"stock":25,"image":"/assets/images/no-image.svg","badge":"Bridal Couture","fabric":"Micro Velvet \u0026 Net Flared Base","status":"In Stock"},{"id":7,"sku":"KN-SAR-007","hsn":"5007","name":"Mustard Hand Block Print Mulmul Saree","category":"Sarees","retail_price":1899,"wholesale_price":599,"reseller_price":899,"moq":8,"stock":130,"image":"/assets/images/no-image.svg","badge":"Summer Edit","fabric":"100% Breathable Mulmul Cotton","status":"In Stock"},{"id":8,"sku":"GGT-SR-620","hsn":"5007","name":"Surat Viscose Georgette Bandhani Saree","category":"Sarees","retail_price":3499,"wholesale_price":1050,"reseller_price":1550,"moq":8,"stock":85,"image":"/assets/images/no-image.svg","badge":"Hot Seller","fabric":"Pure 60-Gram Viscose Georgette","status":"In Stock"}],"partners":[{"id":"CUST-1","raw_id":1,"name":"Radhika Sarees Emporium","phone":"9876543210","type":"Wholesale","tier":"Standard","gst":"Unregistered","kyc":"Verified","orders_count":0,"total_spend":"₹0","city":"Surat, Gujarat"}],"wa_leads":[{"name":"Radhika Sarees Emporium","phone":"9876543210","inquiry":"Wholesale account • 0 order(s) • ₹0","time":"07 Dec","tag":"Wholesale"}],"reviews_list":[{"id":4,"product_id":5,"customer_name":"Priya Malhotra (Delhi)","customer_email":"","customer_phone":"","rating":5,"review_title":"Beautiful Festive Kurti Set","review_text":"Intricate gota patti work and comfortable lining. Customers loved the finish.","admin_reply":"","rejection_reason":"","verified_buyer":1,"status":"approved","created_at":"2026-12-07 18:39:46","product_title":"Surat Designer Embroidered Anarkali Kurti","product_sku":"DKR-KT-412"},{"id":3,"product_id":3,"customer_name":"Kavita Deshmukh (Pune)","customer_email":"","customer_phone":"","rating":5,"review_title":"Authentic Yeola Paithani Pallu","review_text":"The peacock border and silk sheen exceeded expectations for our bridal trousseau.","admin_reply":"","rejection_reason":"","verified_buyer":1,"status":"approved","created_at":"2026-12-07 18:39:46","product_title":"Maharani Paithani Pure Silk Saree","product_sku":"PTH-SR-308"},{"id":2,"product_id":2,"customer_name":"Sunita Agarwal (Varanasi)","customer_email":"","customer_phone":"","rating":5,"review_title":"Grand Banarasi Craftsmanship","review_text":"Heavy brocade with pure tested zari pallu. Highly recommended for festive gifting.","admin_reply":"","rejection_reason":"","verified_buyer":1,"status":"approved","created_at":"2026-12-07 18:39:46","product_title":"Royal Banarasi Meenakari Silk Saree","product_sku":"BNR-SR-204"},{"id":1,"product_id":1,"customer_name":"Meenakshi Iyer (Chennai)","customer_email":"","customer_phone":"","rating":5,"review_title":"Exceptional Pure Silk Quality","review_text":"The zari weave and silk weight are outstanding. Looks exactly like authentic showroom sarees.","admin_reply":"","rejection_reason":"","verified_buyer":1,"status":"approved","created_at":"2026-12-07 18:39:46","product_title":"Nilambari Silk Saree with Rich Zari Pallu","product_sku":"KLN-SR-111"}],"review_counts":{"total":4,"pending":0,"approved":4,"rejected":0,"avg":5},"coupons_list":[{"id":6,"code":"FLAT500","title":"Flat ₹500 Festive Off","discount_type":"flat","discount_value":500,"min_order_value":2000,"max_discount":500,"usage_limit":1000,"used_count":0,"channel":"all","status":"active"},{"id":5,"code":"DTWHOLESALE","title":"Wholesale Tier Promo","discount_type":"percentage","discount_value":15,"min_order_value":5000,"max_discount":2000,"usage_limit":1000,"used_count":0,"channel":"wholesale","status":"active"},{"id":4,"code":"WELCOME10","title":"Welcome Retail Discount","discount_type":"percentage","discount_value":10,"min_order_value":1500,"max_discount":500,"usage_limit":1000,"used_count":0,"channel":"all","status":"active"},{"id":3,"code":"BULK50","title":"Wholesale Depot Incentive","discount_type":"percentage","discount_value":50,"min_order_value":20000,"max_discount":10000,"usage_limit":1000,"used_count":0,"channel":"wholesale","status":"active"},{"id":2,"code":"VIPRESELLER","title":"VIP Dropship Boost","discount_type":"percentage","discount_value":15,"min_order_value":3000,"max_discount":2000,"usage_limit":1000,"used_count":0,"channel":"reseller","status":"active"},{"id":1,"code":"FESTIVE25","title":"Festive Silk Promo","discount_type":"percentage","discount_value":25,"min_order_value":1999,"max_discount":1500,"usage_limit":1000,"used_count":0,"channel":"all","status":"active"}],"users_list":[],"payment_transactions":[],"hsn_breakdown":[],"notifications_list":[{"id":3,"template_key":"contact_acknowledgement","channel":"email","category":"support","title":"Contact Enquiry Received","subject":"We received your enquiry — DT Brand\u0027s","content":"Namaste {{name}}, thank you for contacting our Surat concierge desk.","status":"active"},{"id":2,"template_key":"order_dispatched","channel":"email","category":"shipping","title":"Dispatch \u0026 AWB Alert","subject":"Dispatched: {{order_number}} via {{courier_name}}","content":"Namaste {{customer_name}}, order {{order_number}} is dispatched. AWB: {{tracking_number}}.","status":"active"},{"id":1,"template_key":"order_confirmation","channel":"email","category":"order","title":"Order Confirmation Email","subject":"Order Confirmed: {{order_number}} — DT Brand\u0027s","content":"Namaste {{customer_name}}, your order {{order_number}} of ₹{{total_amount}} has been received at our Surat depot.","status":"active"}],"brands_list":[{"id":1,"name":"DT Brand\u0027s","slug":"dt-brands"},{"id":2,"name":"Jai Hanuman Tex","slug":"jai-hanuman-tex"}],"shipping_orders":[]};</script>
 
 <!-- Admin JavaScript Engine -->
 <script src="/admin/assets/js/admin.js?v=cf"></script>

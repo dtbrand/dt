@@ -30,6 +30,29 @@
 
     let waLeads = window.DT_DASH && Array.isArray(window.DT_DASH.wa_leads) ? window.DT_DASH.wa_leads : [];
 
+    function dtNormalizeWaDigits(raw) {
+        const d = String(raw || '').replace(/[^0-9]/g, '');
+        if (!d) return '';
+        if (d.length === 10) return '91' + d;
+        return d;
+    }
+
+    function dtFormatPhoneDisplay(raw) {
+        const d = String(raw || '').replace(/[^0-9]/g, '');
+        if (!d) return '—';
+        if (d.length === 12 && d.startsWith('91')) return '+91 ' + d.slice(2);
+        if (d.length === 10) return '+91 ' + d;
+        return '+' + d;
+    }
+
+    function dtEsc(s) {
+        return String(s ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
     function admConfirmAction(msg, onConfirm) {
         var old = document.getElementById('admInlineConfirmBox');
         if (old) old.remove();
@@ -306,8 +329,10 @@
             return;
         }
 
-        document.querySelectorAll('.adm-ref-time-pill').forEach((p) => p.classList.remove('active'));
-        if (btn) btn.classList.add('active');
+        document.querySelectorAll('.adm-ref-time-pill').forEach((p) => {
+            const matchesBtn = btn ? p === btn : String(p.textContent || '').trim() === range;
+            p.classList.toggle('active', matchesBtn);
+        });
 
         admRefRange = range;
         const s = dash.sales[range];
@@ -954,6 +979,29 @@
         renderCategoryDoughnut();
     }
 
+    window.dtRenderOverviewCharts = function () {
+        initCharts();
+        renderRefSalesChart();
+    };
+
+    window.dtSyncAdminDatasets = function (dash) {
+        if (!dash || typeof dash !== 'object') return;
+        if (Array.isArray(dash.products)) products = dash.products;
+        if (Array.isArray(dash.orders)) orders = dash.orders;
+        if (Array.isArray(dash.partners)) partners = dash.partners;
+        if (Array.isArray(dash.wa_leads)) waLeads = dash.wa_leads;
+        filterProducts();
+        filterOrders();
+        filterPartners();
+        renderWhatsAppLeads();
+        const activeBtn = document.querySelector('.adm-ref-time-pill.active');
+        const activeRange = (activeBtn && activeBtn.textContent.trim()) || admRefRange || '1M';
+        if (typeof window.switchAdmRefTimeRange === 'function' && dash.sales && dash.sales[activeRange]) {
+            window.switchAdmRefTimeRange(activeRange, activeBtn);
+        }
+        initCharts();
+    };
+
     // Auto resize listener with debouncing
     let chartResizeTimer;
     window.addEventListener('resize', function () {
@@ -1331,40 +1379,53 @@
             return;
         }
 
+        const statusBadgeMap = {
+            delivered: ['success', 'Delivered'],
+            dispatched: ['info', 'Dispatched'],
+            'in transit': ['info', 'In Transit'],
+            packed: ['info', 'Packed'],
+            processing: ['info', 'Processing'],
+            confirmed: ['gold', 'Confirmed'],
+            cancelled: ['danger', 'Cancelled'],
+            unfulfilled: ['warning', 'Unfulfilled'],
+            pending: ['warning', 'Pending'],
+        };
+
         tbody.innerHTML = list
             .map((o) => {
-                const statusClass =
-                    o.status === 'Delivered'
-                        ? 'success'
-                        : o.status === 'In Transit' || o.status === 'Packed'
-                          ? 'info'
-                          : o.status === 'Confirmed'
-                            ? 'gold'
-                            : 'warning';
+                const rawSt = String(o.status || 'unfulfilled')
+                    .toLowerCase()
+                    .trim();
+                const [statusClass, statusLabel] = statusBadgeMap[rawSt] || ['warning', String(o.status || 'Pending')];
+                const phoneText = dtFormatPhoneDisplay(o.phone);
+                const ordViewUrl = `/admin/orders/view.php?id=${encodeURIComponent(o.db_id || o.id)}`;
                 return `
                 <tr>
                     <td>
                         <div style="display:flex; flex-direction:column; gap:2px;">
-                            <strong style="color:#181512; font-size:0.86rem;">${o.id}</strong>
-                            <span style="font-size:0.7rem; color:#8C8478;">${o.date}</span>
+                            <a href="${ordViewUrl}" style="color:#181512; font-size:0.86rem; font-weight:800; text-decoration:none;">#${dtEsc(o.id)}</a>
+                            <span style="font-size:0.7rem; color:#8C8478;">${dtEsc(o.date)}</span>
                         </div>
                     </td>
                     <td>
                         <div style="display:flex; flex-direction:column; gap:2px;">
-                            <strong>${o.customer}</strong>
-                            <span style="font-size:0.72rem; color:#8A681F;">+91 ${o.phone} • ${o.city}</span>
+                            <strong>${dtEsc(o.customer)}</strong>
+                            <span style="font-size:0.72rem; color:#8A681F;">${dtEsc(phoneText)}${o.city ? ' • ' + dtEsc(o.city) : ''}</span>
                         </div>
                     </td>
-                    <td><span style="font-weight:700; font-size:0.75rem; background:#F8F6F0; padding:3px 8px; border-radius:6px; border:1px solid #E5E1D7;">${o.channel}</span></td>
-                    <td><span style="font-size:0.8rem; color:#3B352E;">${o.items}</span></td>
-                    <td><strong>₹${o.total.toLocaleString('en-IN')}</strong> <br><span style="font-size:0.68rem; color:#15803D;">${o.payment}</span></td>
-                    <td><span class="adm-badge ${statusClass}">${o.status}</span></td>
+                    <td><span style="font-weight:700; font-size:0.75rem; background:#F8F6F0; padding:3px 8px; border-radius:6px; border:1px solid #E5E1D7;">${dtEsc(String(o.channel || 'retail').toUpperCase())}</span></td>
+                    <td><span style="font-size:0.8rem; color:#3B352E;">${dtEsc(o.items)}</span></td>
+                    <td><strong>₹${Number(o.total || 0).toLocaleString('en-IN')}</strong> <br><span style="font-size:0.68rem; color:#15803D;">${dtEsc(o.payment)}</span></td>
+                    <td><span class="adm-badge ${statusClass}">${dtEsc(statusLabel)}</span></td>
                     <td>
                         <div class="adm-action-btn-group">
-                            <button class="adm-action-btn wa" title="Send WhatsApp Status Alert" onclick="window.sendOrderWhatsApp('${o.id}')">
+                            <a class="adm-action-btn" title="Open Order Details" href="${ordViewUrl}">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </a>
+                            <button class="adm-action-btn wa" title="Send WhatsApp Status Alert" onclick="window.sendOrderWhatsApp('${dtEsc(o.id)}')">
                                 <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
                             </button>
-                            <button class="adm-action-btn" title="View & Print GST Invoice" onclick="window.openInvoiceModal('${o.id}')">
+                            <button class="adm-action-btn" title="View & Print GST Invoice" onclick="window.openInvoiceModal('${dtEsc(o.id)}')">
                                 <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
                             </button>
                         </div>
@@ -1387,11 +1448,27 @@
         ).toLowerCase();
 
         const filtered = orders.filter((o) => {
-            const matchesQuery =
-                !q || o.id.toLowerCase().includes(q) || o.customer.toLowerCase().includes(q) || o.phone.includes(q);
-            const matchesChannel = channel === 'all' || o.channel.toLowerCase().includes(channel.toLowerCase());
+            const ordId = String(o.id || '').toLowerCase();
+            const cust = String(o.customer || '').toLowerCase();
+            const ph = String(o.phone || '').toLowerCase();
+            const ordChan = String(o.channel || '').toLowerCase();
+            const ordSt = String(o.status || '')
+                .toLowerCase()
+                .replace(/\s+/g, '');
+            const normChan = channel.toLowerCase();
+            const normSt = status.toLowerCase().replace(/\s+/g, '');
+
+            const matchesQuery = !q || ordId.includes(q) || cust.includes(q) || ph.includes(q);
+            const matchesChannel =
+                normChan === 'all' ||
+                ordChan.includes(normChan) ||
+                (normChan === 'b2c shop' && (ordChan === 'retail' || ordChan === 'b2c'));
             const matchesStatus =
-                status === 'all' || o.status.toLowerCase().replace(' ', '') === status.toLowerCase().replace(' ', '');
+                normSt === 'all' ||
+                ordSt === normSt ||
+                (normSt === 'intransit' && (ordSt === 'dispatched' || ordSt === 'intransit')) ||
+                (normSt === 'confirmed' && (ordSt === 'processing' || ordSt === 'confirmed')) ||
+                (normSt === 'packed' && (ordSt === 'processing' || ordSt === 'packed'));
             return matchesQuery && matchesChannel && matchesStatus;
         });
 
@@ -1414,8 +1491,8 @@
                     <td><strong>${p.id}</strong></td>
                     <td>
                         <div style="display:flex; flex-direction:column; gap:2px;">
-                            <strong style="color:#181512;">${p.name}</strong>
-                            <span style="font-size:0.72rem; color:#8A681F;">+91 ${p.phone}</span>
+                            <strong style="color:#181512;">${dtEsc(p.name)}</strong>
+                            <span style="font-size:0.72rem; color:#8A681F;">${dtEsc(dtFormatPhoneDisplay(p.phone))}</span>
                         </div>
                     </td>
                     <td><span style="font-weight:700; color:#181512;">${p.type}</span></td>
@@ -1484,8 +1561,8 @@
                     <div class="adm-wa-lead-left">
                         <div class="adm-wa-avatar">${initial}</div>
                         <div class="adm-wa-lead-meta">
-                            <span class="adm-wa-lead-name">${lead.name} <small style="color:#8A681F;">+91 ${lead.phone}</small></span>
-                            <span class="adm-wa-lead-inquiry">${lead.inquiry}</span>
+                            <span class="adm-wa-lead-name">${dtEsc(lead.name)} <small style="color:#8A681F;">${dtEsc(dtFormatPhoneDisplay(lead.phone))}</small></span>
+                            <span class="adm-wa-lead-inquiry">${dtEsc(lead.inquiry)}</span>
                         </div>
                     </div>
                     <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
@@ -1529,6 +1606,8 @@
                             });
                         }
                     }
+                    if (typeof window.dtRefreshLiveDashboard === 'function')
+                        window.dtRefreshLiveDashboard({ quiet: true });
                 } else {
                     if (typeof window.showToast === 'function')
                         window.showToast(res && res.message ? res.message : 'Could not update review.');
@@ -1769,9 +1848,13 @@
 
     // ════ WHATSAPP ACTIONS ════
     window.openDirectWhatsApp = function (phone, msg) {
-        const cleanPhone = phone.replace(/[^0-9]/g, '');
+        const cleanPhone = dtNormalizeWaDigits(phone);
+        if (!cleanPhone) {
+            window.showToast('No phone number on file for this customer.');
+            return;
+        }
         const encoded = encodeURIComponent(msg || 'Hello from DT Brand Admin');
-        window.open(`https://wa.me/91${cleanPhone}?text=${encoded}`, '_blank');
+        window.open(`https://wa.me/${cleanPhone}?text=${encoded}`, '_blank');
     };
 
     window.sendOrderWhatsApp = function (orderId) {
@@ -1863,7 +1946,8 @@
                     window.showToast(res.d && res.d.message ? res.d.message : 'Failed to save settings.');
                     return;
                 }
-                window.showToast(res.d.message || 'Store settings saved to MariaDB.');
+                window.showToast(res.d.message || 'Store settings saved to SQL database.');
+                if (typeof window.dtRefreshLiveDashboard === 'function') window.dtRefreshLiveDashboard({ quiet: true });
             })
             .catch(function () {
                 if (btn) btn.disabled = false;
@@ -1874,7 +1958,7 @@
 
     window.triggerDashboardDbBackup = function (btn) {
         if (btn) btn.disabled = true;
-        window.showToast('Creating real MariaDB SQL backup snapshot...');
+        window.showToast('Creating real SQL backup snapshot...');
         const body = new URLSearchParams({ action: 'create' });
         fetch('/api/system/backup.php', {
             method: 'POST',
@@ -1914,7 +1998,7 @@
         document.getElementById('invOrderNumber').textContent = order.id;
         document.getElementById('invOrderDate').textContent = order.date;
         document.getElementById('invCustomerName').textContent = order.customer;
-        document.getElementById('invCustomerPhone').textContent = '+91 ' + order.phone;
+        document.getElementById('invCustomerPhone').textContent = dtFormatPhoneDisplay(order.phone);
         document.getElementById('invCustomerCity').textContent = order.city;
         document.getElementById('invItemDesc').textContent = order.items;
         document.getElementById('invItemTotal').textContent = '₹' + order.total.toLocaleString('en-IN');
@@ -1950,7 +2034,11 @@
 
     // ════ UNIVERSAL MODULE TABLE FILTER & SEARCH ════
     window.filterModuleTable = function (query, _type) {
-        const table = document.querySelector('.adm-table') || document.getElementById('moduleDataTable');
+        const activePanel = document.querySelector('.adm-tab-panel.active');
+        const table =
+            (activePanel && activePanel.querySelector('.adm-table, .adm-ref-table')) ||
+            document.querySelector('.adm-table') ||
+            document.getElementById('moduleDataTable');
         if (!table) return;
         const rows = table.querySelectorAll('tbody tr');
         const q = (query || '').toLowerCase().trim();
@@ -1966,7 +2054,10 @@
     };
 
     window.exportCurrentTable = function (customName) {
-        const table = document.querySelector('.adm-table');
+        const activePanel = document.querySelector('.adm-tab-panel.active');
+        const table =
+            (activePanel && activePanel.querySelector('.adm-table, .adm-ref-table')) ||
+            document.querySelector('.adm-table');
         if (!table) {
             window.showToast('No table data available to export.');
             return;
@@ -1974,6 +2065,7 @@
         let csv = [];
         const rows = table.querySelectorAll('tr');
         rows.forEach((r) => {
+            if (r.style.display === 'none') return;
             let rowData = [];
             const cols = r.querySelectorAll('th, td');
             cols.forEach((c) => {
@@ -1995,7 +2087,8 @@
 
     // ════ COMMAND PALETTE (CTRL+K / CMD+K) ════
     document.addEventListener('keydown', function (e) {
-        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            if (window.DT_EDGE_CMD_ACTIVE) return;
             e.preventDefault();
             const searchInput = document.getElementById('admGlobalSearch');
             if (searchInput) {

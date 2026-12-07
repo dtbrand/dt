@@ -1489,9 +1489,9 @@
 
     // Mobile Sidebar Drawer Toggle (Always Full 285px Mode)
     window.toggleAdmMobileSidebar = function(e) {
-        if (e) { 
-            e.preventDefault(); 
-            e.stopPropagation(); 
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
         }
         const sidebar = document.getElementById('admSidebar') || document.querySelector('.adm-sidebar');
         const backdrop = document.getElementById('admSidebarBackdrop');
@@ -1525,7 +1525,7 @@
     window.toggleSidebarCollapsed = function() {
         const sidebar = document.getElementById('admSidebar') || document.querySelector('.adm-sidebar');
         if (!sidebar) return;
-        
+
         if (window.innerWidth <= 1024) {
             window.closeAdmMobileSidebar();
             return;
@@ -1550,7 +1550,7 @@
     // Submenu Toggle with Auto-Expand on Closed Sidebar
     window.toggleSidebarSubmenu = function(item) {
         const sidebar = document.getElementById('admSidebar') || document.querySelector('.adm-sidebar');
-        
+
         // If sidebar is currently collapsed on desktop, AUTO-EXPAND it when opening any submenu!
         if (sidebar && sidebar.classList.contains('collapsed')) {
             sidebar.classList.remove('collapsed');
@@ -2214,12 +2214,18 @@
     .adm-mobile-search-trigger-btn { display: flex; }
     .adm-live-wa-pill { display: none; }
     .adm-hdr-user-text { display: none; }
-    .adm-btn-text { display: none; }
-    .adm-btn-secondary span:not(.adm-btn-text) { display: none; }
+    .adm-header .adm-btn-text { display: none; }
+    .adm-header .adm-btn-secondary span:not(.adm-btn-text) { display: none; }
+    .adm-header .adm-btn-secondary { display: none; }
 }
 @media (max-width: 600px) {
-    .adm-btn-secondary { display: none; }
-    .adm-hdr-btn:not(#admClearCacheBtn) { display: none; }
+    .adm-header .adm-header-normal-view { padding: 0 10px; gap: 6px; }
+    .adm-header .adm-header-right { gap: 5px; }
+    .adm-header .adm-hdr-btn { width: 32px; height: 32px; }
+    .adm-mobile-menu-btn,
+    .adm-mobile-search-trigger-btn { width: 32px; height: 32px; }
+    .adm-header .adm-btn-secondary { display: none; }
+    .adm-mobile-brand-title { display: none; }
 }
 /* Spin animation for cache clear */
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -2313,7 +2319,7 @@
                             <div class="adm-dd-badge" id="admDdAdminRole"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:middle; margin-right:4px;"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path></svg>Super Admin</div>
                         </div>
                     </div>
-                    
+
                     <div class="adm-dd-divider"></div>
 
                     <ul class="adm-dd-nav-list">
@@ -2400,9 +2406,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="418a7074bab157c78eebd6a315f3784c103cef7e2739184b260b6a79d020bb60" />
+<meta name="csrf-token" content="18ef83a6fbce344ee9c296d0986b802b5f1d8d11ff0cec5dcb1fd3eb1fffe5fa" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '418a7074bab157c78eebd6a315f3784c103cef7e2739184b260b6a79d020bb60';
+window.DT_ADMIN_CSRF_TOKEN = '18ef83a6fbce344ee9c296d0986b802b5f1d8d11ff0cec5dcb1fd3eb1fffe5fa';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2543,8 +2549,8 @@ window.showToast = window.showToast || function(msg, type) {
     };
 
     window.handleAdmHeaderLiveSearch = function(query, isMobile) {
-        const targetContainer = isMobile 
-            ? document.getElementById('admMobileGlobalSearchResults') 
+        const targetContainer = isMobile
+            ? document.getElementById('admMobileGlobalSearchResults')
             : document.getElementById('admGlobalSearchResults');
 
         if (!targetContainer) return;
@@ -2556,20 +2562,20 @@ window.showToast = window.showToast || function(msg, type) {
         }
 
         const q = query.trim().toLowerCase();
-        const prods = (window.products || window.DT_GLOBAL_PRODS || []).filter(p => 
-            (p.name && p.name.toLowerCase().includes(q)) || 
+        const prods = (window.products || window.DT_GLOBAL_PRODS || []).filter(p =>
+            (p.name && p.name.toLowerCase().includes(q)) ||
             (p.sku && p.sku.toLowerCase().includes(q)) ||
             (p.category && p.category.toLowerCase().includes(q))
         ).slice(0, 4);
 
-        const ords = (window.orders || window.DT_GLOBAL_ORDERS || []).filter(o => 
-            (o.id && o.id.toLowerCase().includes(q)) || 
+        const ords = (window.orders || window.DT_GLOBAL_ORDERS || []).filter(o =>
+            (o.id && o.id.toLowerCase().includes(q)) ||
             (o.customer && o.customer.toLowerCase().includes(q)) ||
             (o.city && o.city.toLowerCase().includes(q))
         ).slice(0, 3);
 
-        const parts = (window.partners || window.DT_GLOBAL_PARTNERS || []).filter(pt => 
-            (pt.name && pt.name.toLowerCase().includes(q)) || 
+        const parts = (window.partners || window.DT_GLOBAL_PARTNERS || []).filter(pt =>
+            (pt.name && pt.name.toLowerCase().includes(q)) ||
             (pt.city && pt.city.toLowerCase().includes(q)) ||
             (pt.phone && pt.phone.toLowerCase().includes(q))
         ).slice(0, 3);
@@ -2702,7 +2708,7 @@ window.showToast = window.showToast || function(msg, type) {
                 if (typeof filterProducts === 'function') filterProducts();
             }
         } else {
-            window.location.href = `/admin/admin.php#products`;
+            window.location.href = `/admin/#products`;
         }
         if (window.showToast) window.showToast(`Navigated to Product SKU: ${sku}`);
     };
@@ -2722,7 +2728,7 @@ window.showToast = window.showToast || function(msg, type) {
                 if (typeof filterPartners === 'function') filterPartners();
             }
         } else {
-            window.location.href = `/admin/admin.php#partners`;
+            window.location.href = `/admin/#partners`;
         }
         if (window.showToast) window.showToast(`Navigated to Partner: ${partnerName}`);
     };
@@ -2732,17 +2738,23 @@ window.showToast = window.showToast || function(msg, type) {
         if (!query || !query.trim()) return;
         const q = query.trim().toLowerCase();
 
-        // Check matching order ID
+        // Check matching order ID or customer
         const ords = (window.orders || window.DT_GLOBAL_ORDERS || []);
-        const foundOrder = ords.find(o => o.id.toLowerCase().includes(q) || o.customer.toLowerCase().includes(q));
+        const foundOrder = ords.find(o =>
+            (o.id && String(o.id).toLowerCase().includes(q)) ||
+            (o.customer && String(o.customer).toLowerCase().includes(q))
+        );
         if (foundOrder) {
-            window.location.href = `/admin/orders/view.php?id=${encodeURIComponent(foundOrder.id)}`;
+            window.location.href = `/admin/orders/view.php?id=${encodeURIComponent(foundOrder.db_id || foundOrder.id)}`;
             return;
         }
 
         // Check products
         const prods = (window.products || window.DT_GLOBAL_PRODS || []);
-        const foundProd = prods.find(p => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q));
+        const foundProd = prods.find(p =>
+            (p.name && String(p.name).toLowerCase().includes(q)) ||
+            (p.sku && String(p.sku).toLowerCase().includes(q))
+        );
         if (foundProd) {
             if (typeof window.switchAdmTab === 'function') {
                 window.switchAdmTab('products');
@@ -2752,12 +2764,12 @@ window.showToast = window.showToast || function(msg, type) {
                     if (typeof filterProducts === 'function') filterProducts();
                 }
             } else {
-                window.location.href = `/admin/admin.php#products`;
+                window.location.href = `/admin/#products`;
             }
             return;
         }
 
-        // Default redirect to Orders or Admin
+        // Default switch to Orders tab or full directory
         if (typeof window.switchAdmTab === 'function') {
             window.switchAdmTab('orders');
             const searchBox = document.getElementById('admOrderSearch');
@@ -2766,7 +2778,7 @@ window.showToast = window.showToast || function(msg, type) {
                 if (typeof filterOrders === 'function') filterOrders();
             }
         } else {
-            window.location.href = `/admin/orders/view.php?id=DTB-001620`;
+            window.location.href = `/admin/orders/`;
         }
     };
 
@@ -2953,7 +2965,7 @@ window.showToast = window.showToast || function(msg, type) {
 </script>
 
         <main class="adm-content" style="padding: 12px 16px;">
-            
+
             <!-- WordPress Heading & Action Bar -->
             <div class="wp-heading-wrap" style="justify-content: space-between; border-bottom: 1px solid #c3c4c7; padding-bottom: 10px; margin-bottom: 14px;">
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -3963,10 +3975,10 @@ Description: ..."></textarea>
     </div>
 
     <div class="dt-form-sec-body">
-        
+
         <!-- Top Row: Main Photo Uploader + Product Video Studio -->
         <div class="dt-media-top-grid">
-            
+
             <!-- ════════════ 1. MAIN / PRIMARY PHOTO (COVER IMAGE) ════════════ -->
             <div class="dt-media-card dt-main-photo-box">
                 <div class="dt-media-card-header">
@@ -3985,7 +3997,7 @@ Description: ..."></textarea>
                     <div class="dt-main-photo-preview-wrap" id="mainPhotoPreviewWrap" style="display:none;">
                         <div class="dt-main-photo-img-holder">
                             <img id="mainPhotoImg" src="" alt="Main Product Photo">
-                            
+
                             <!-- Overlay on Hover -->
                             <div class="dt-main-photo-overlay">
                                 <button type="button" class="dt-media-pill-btn gold" onclick="document.getElementById('mainPhotoFileInput').click();">
@@ -4058,10 +4070,10 @@ Description: ..."></textarea>
                 </div>
 
                 <div class="dt-media-card-body">
-                    
+
                     <!-- TAB 1: Direct MP4 Multi-Video Upload View -->
                     <div id="videoUploadTabPane" class="dt-vtab-pane active">
-                        
+
                         <!-- Dynamic List of Uploaded Videos (Starts Clean & Empty) -->
                         <div class="dt-video-items-list" id="dtVideoItemsContainer"></div>
 
@@ -4113,7 +4125,7 @@ Description: ..."></textarea>
 
             <!-- Dynamic Gallery Thumbnails Grid (Starts Clean & Empty) -->
             <div class="dt-gallery-preview-grid" id="dtGalleryPreviewGrid" style="margin-top:10px;">
-                
+
                 <!-- Quick "Add Photo" Drop Slot -->
                 <div class="dt-gallery-add-slot" id="dtGalleryAddSlot" onclick="document.getElementById('dtGalleryFileInput').click();" title="Click to upload more photos">
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#8A681F" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
@@ -4675,7 +4687,7 @@ window.dtSlugFromTitle = function () {
     </div>
     <div class="dt-form-sec-body">
         <div style="display:flex; flex-direction:column; gap:12px;">
-            
+
             <!-- 1. Stock Status -->
             <div class="adm-form-group">
                 <label class="adm-form-label" for="pFormStockStatus">Catalog Publishing Status</label>

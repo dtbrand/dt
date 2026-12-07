@@ -2063,18 +2063,19 @@ $dashPayload = [
                         <div class="adm-table-filters">
                             <select id="admOrderChannelFilter" class="adm-filter-select" onchange="filterOrders()">
                                 <option value="all">All Channels</option>
-                                <option value="B2C Shop">B2C Shop</option>
-                                <option value="Wholesale">Wholesale B2B</option>
-                                <option value="Reseller">Reseller</option>
-                                <option value="Retailer">Retailer</option>
+                                <option value="retail">B2C Retail / Shop</option>
+                                <option value="wholesale">Wholesale B2B</option>
+                                <option value="reseller">Reseller</option>
+                                <option value="whatsapp">WhatsApp</option>
                             </select>
 
                             <select id="admOrderStatusFilter" class="adm-filter-select" onchange="filterOrders()">
                                 <option value="all">All Statuses</option>
-                                <option value="Confirmed">Confirmed</option>
-                                <option value="Packed">Packed</option>
-                                <option value="In Transit">In Transit</option>
-                                <option value="Delivered">Delivered</option>
+                                <option value="unfulfilled">Unfulfilled</option>
+                                <option value="processing">Processing</option>
+                                <option value="dispatched">Dispatched / In Transit</option>
+                                <option value="delivered">Delivered</option>
+                                <option value="cancelled">Cancelled</option>
                             </select>
                         </div>
                     </div>
