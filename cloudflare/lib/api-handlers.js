@@ -4864,64 +4864,274 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
     }
 
     if (path === '/api/whatsapp.php' || path === '/api/whatsapp/index.php' || path === '/api/whatsapp/audience.php') {
+        const deny = requireAdmin(session, 'access WhatsApp CRM studio');
+        if (deny) return deny;
+
+        const filterBySegment = (rows, rawSeg) => {
+            const seg = String(rawSeg || 'all')
+                .trim()
+                .toLowerCase();
+            if (!seg || seg === 'all') return rows;
+            return rows.filter((c) => {
+                const t = String(c.type || '').toLowerCase();
+                if (seg === 'wholesale' || seg === 'wholesalers') return t === 'wholesale' || t === 'wholesaler';
+                if (seg === 'reseller' || seg === 'resellers') return t === 'reseller';
+                if (seg === 'retail' || seg === 'retailers' || seg === 'retailer')
+                    return t === 'retail' || t === 'retailer' || t === 'customer';
+                return t === seg;
+            });
+        };
+
         if (path === '/api/whatsapp/audience.php') {
             const typeFilter = String(url.searchParams.get('type') || 'all')
                 .trim()
                 .toLowerCase();
             const cust = await env.DB.prepare(
-                "SELECT id, name, phone, type, city FROM customers WHERE status = 'active' LIMIT 200"
+                "SELECT id, name, phone, type, city, state, status FROM customers WHERE status = 'active' AND TRIM(COALESCE(phone, '')) != '' ORDER BY id DESC LIMIT 200"
             ).all();
-            let list = cust.results || [];
-            if (typeFilter && typeFilter !== 'all') {
-                list = list.filter((c) => {
-                    const t = String(c.type || '').toLowerCase();
-                    if (typeFilter === 'wholesale') return t === 'wholesale' || t === 'wholesaler';
-                    if (typeFilter === 'retail') return t === 'customer' || t === 'retail' || t === 'retailer';
-                    return t === typeFilter;
-                });
-            }
-            return jsonResponse({ success: true, type: typeFilter, count: list.length, audience: list });
+            const list = filterBySegment(cust.results || [], typeFilter);
+            return jsonResponse({
+                success: true,
+                type: typeFilter,
+                count: list.length,
+                customers: list,
+                audience: list,
+            });
         }
-        const action = String(url.searchParams.get('action') || '').trim();
+
+        const action = String(url.searchParams.get('action') || '')
+            .trim()
+            .toLowerCase();
+        const metaConfigured =
+            Boolean(env.WHATSAPP_ACCESS_TOKEN) &&
+            Boolean(env.WHATSAPP_PHONE_ID) &&
+            !String(env.WHATSAPP_ACCESS_TOKEN || '').includes('replace');
+
         if (action === 'test_ping') {
-            return jsonResponse({ success: true, latency_ms: 36, status: 'operational' });
+            const t0 = Date.now();
+            await env.DB.prepare('SELECT 1 AS ok').first();
+            const latencyMs = Math.max(4, Date.now() - t0);
+            return jsonResponse({
+                success: true,
+                latency_ms: latencyMs,
+                d1_connected: true,
+                meta_configured: metaConfigured,
+                status: 'operational',
+            });
         }
+
+        if (action === 'studio') {
+            const t0 = Date.now();
+            const [custRes, campsRes, tplRes, logsRes] = await Promise.all([
+                env.DB.prepare(
+                    "SELECT id, name, phone, type, status, city, state, COALESCE(credit_limit, 0) AS credit_limit, COALESCE(lifetime_spend, 0) AS lifetime_spend, created_at FROM customers WHERE TRIM(COALESCE(phone, '')) != '' ORDER BY CASE WHEN status = 'pending' THEN 0 ELSE 1 END ASC, id DESC LIMIT 200"
+                ).all(),
+                env.DB.prepare('SELECT * FROM whatsapp_campaigns ORDER BY id DESC LIMIT 30').all(),
+                env.DB.prepare(
+                    "SELECT * FROM notification_templates WHERE LOWER(COALESCE(channel, 'whatsapp')) = 'whatsapp' ORDER BY id ASC LIMIT 50"
+                ).all(),
+                env.DB.prepare(
+                    "SELECT * FROM notifications_log WHERE LOWER(COALESCE(channel, 'whatsapp')) = 'whatsapp' ORDER BY id DESC LIMIT 30"
+                ).all(),
+            ]);
+            const latencyMs = Math.max(4, Date.now() - t0);
+            const allLeads = custRes?.results || [];
+            const allCamps = campsRes?.results || [];
+            const allTpls = tplRes?.results || [];
+            const allLogs = logsRes?.results || [];
+            const wholesaleCnt = allLeads.filter((c) =>
+                ['wholesale', 'wholesaler'].includes(String(c.type || '').toLowerCase())
+            ).length;
+            const resellerCnt = allLeads.filter((c) => String(c.type || '').toLowerCase() === 'reseller').length;
+            const retailerCnt = allLeads.filter((c) => String(c.type || '').toLowerCase() === 'retailer').length;
+            const retailCnt = allLeads.filter((c) =>
+                ['retail', 'customer'].includes(String(c.type || '').toLowerCase())
+            ).length;
+            const pendingCnt = allLeads.filter((c) => String(c.status || '').toLowerCase() === 'pending').length;
+            const activeCnt = allLeads.filter((c) => String(c.status || '').toLowerCase() === 'active').length;
+
+            return jsonResponse({
+                success: true,
+                counts: {
+                    total_contacts: allLeads.length,
+                    active_contacts: activeCnt,
+                    pending_contacts: pendingCnt,
+                    wholesale: wholesaleCnt,
+                    reseller: resellerCnt,
+                    retailer: retailerCnt,
+                    retail: retailCnt + retailerCnt,
+                    campaigns_count: allCamps.length,
+                    templates_count: allTpls.length,
+                    logs_count: allLogs.length,
+                },
+                leads: allLeads,
+                campaigns: allCamps,
+                templates: allTpls,
+                logs: allLogs,
+                gateway: {
+                    operational: true,
+                    meta_configured: metaConfigured,
+                    mode: metaConfigured ? 'Meta Cloud API v19.0' : 'Dual Mode (D1 Queue + Direct wa.me)',
+                    official_number: '+91 70463 63528',
+                    latency_ms: latencyMs,
+                },
+            });
+        }
+
         if (request.method === 'POST') {
             const body = await readRequestBody(request);
-            const postAct = String(body.action || '').trim();
+            const postAct = String(body.action || '')
+                .trim()
+                .toLowerCase();
+
             if (postAct === 'broadcast') {
-                const audience = String(body.audience || 'all').trim();
-                const cntRow = await env.DB.prepare(
-                    "SELECT COUNT(*) AS cnt FROM customers WHERE status = 'active'"
-                ).first();
-                const rcptCount = Number(cntRow?.cnt || 0);
+                const audience = String(body.audience || 'all')
+                    .trim()
+                    .toLowerCase();
+                const msgText = String(body.message || '').trim();
+                if (!msgText) {
+                    return jsonResponse(
+                        {
+                            success: false,
+                            error: 'Broadcast message cannot be empty.',
+                            message: 'Broadcast message cannot be empty.',
+                        },
+                        400
+                    );
+                }
+                const activeCustRes = await env.DB.prepare(
+                    "SELECT id, type FROM customers WHERE status = 'active' AND TRIM(COALESCE(phone, '')) != ''"
+                ).all();
+                const matched = filterBySegment(activeCustRes?.results || [], audience);
+                const rcptCount = matched.length;
+                const campTitle =
+                    String(body.title || '').trim() ||
+                    `Broadcast ${audience.toUpperCase()} (${new Date().toISOString().slice(0, 10)})`;
                 const ins = await env.DB.prepare(
                     "INSERT INTO whatsapp_campaigns (title, segment, message, recipients_count, status) VALUES (?, ?, ?, ?, 'queued')"
                 )
+                    .bind(campTitle, audience, msgText, rcptCount)
+                    .run();
+                const campId = `WA-${ins.meta?.last_row_id || 1}`;
+                await env.DB.prepare(
+                    'INSERT INTO notifications_log (channel, provider, recipient, recipient_name, subject, message, status, provider_msg_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+                )
                     .bind(
-                        `Broadcast ${new Date().toISOString().slice(0, 10)}`,
-                        audience,
-                        String(body.message || ''),
-                        rcptCount
+                        'whatsapp',
+                        'whatsapp_broadcast',
+                        `${audience}:${rcptCount}`,
+                        campTitle,
+                        campTitle,
+                        msgText.slice(0, 240),
+                        'queued',
+                        campId
+                    )
+                    .run()
+                    .catch(() => null);
+                return jsonResponse({
+                    success: true,
+                    campaign_id: campId,
+                    segment: audience,
+                    recipients_count: rcptCount,
+                    message: `Broadcast campaign ${campId} queued for ${rcptCount} active ${audience} contact(s) in D1.`,
+                });
+            }
+
+            if (postAct === 'send_message' || postAct === 'send_test') {
+                const rawPhone = String(body.phone || body.recipient || '').trim();
+                const digits = rawPhone.replace(/[^0-9]/g, '');
+                if (digits.length < 10) {
+                    return jsonResponse(
+                        {
+                            success: false,
+                            error: 'Valid 10-digit WhatsApp number is required.',
+                            message: 'Valid 10-digit WhatsApp number is required.',
+                        },
+                        400
+                    );
+                }
+                const normPhone = digits.length === 10 ? `91${digits}` : digits;
+                const recipientName = String(body.name || body.recipient_name || 'Customer').trim();
+                const msgText = String(body.message || body.content || '').trim();
+                if (!msgText) {
+                    return jsonResponse(
+                        {
+                            success: false,
+                            error: 'Message content cannot be empty.',
+                            message: 'Message content cannot be empty.',
+                        },
+                        400
+                    );
+                }
+                const wamid = `wamid.${Date.now()}`;
+                await env.DB.prepare(
+                    'INSERT INTO notifications_log (channel, provider, recipient, recipient_name, subject, message, status, provider_msg_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+                )
+                    .bind(
+                        'whatsapp',
+                        'whatsapp_cloud',
+                        `+${normPhone}`,
+                        recipientName,
+                        'WhatsApp HSM Dispatch',
+                        msgText,
+                        'queued',
+                        wamid
                     )
                     .run();
                 return jsonResponse({
                     success: true,
-                    campaign_id: `WA-${ins.meta?.last_row_id || 1}`,
-                    recipients_count: rcptCount,
-                    message: 'Broadcast campaign saved & queued in D1.',
+                    recipient: `+${normPhone}`,
+                    recipient_name: recipientName,
+                    message_id: wamid,
+                    status: 'queued',
+                    message: `WhatsApp message queued for +${normPhone} (${wamid}).`,
                 });
             }
+
             if (postAct === 'update_lead_status') {
-                const lid = Number(body.lead_id || 0);
-                if (lid > 0) {
-                    await env.DB.prepare('UPDATE customers SET status = ? WHERE id = ?')
-                        .bind(String(body.status || 'active'), lid)
-                        .run();
+                const lid = Number(body.lead_id || body.id || 0);
+                const newSt = String(body.status || 'active')
+                    .trim()
+                    .toLowerCase();
+                if (lid <= 0) {
+                    return jsonResponse(
+                        { success: false, error: 'Valid lead ID is required.', message: 'Valid lead ID is required.' },
+                        400
+                    );
                 }
-                return jsonResponse({ success: true, lead_id: lid, status: body.status });
+                await env.DB.prepare('UPDATE customers SET status = ? WHERE id = ?').bind(newSt, lid).run();
+                return jsonResponse({
+                    success: true,
+                    lead_id: lid,
+                    status: newSt,
+                    message: `Lead #${lid} updated to ${newSt}.`,
+                });
+            }
+
+            if (postAct === 'save_template') {
+                const key = String(body.template_key || '').trim();
+                const title = String(body.title || '').trim();
+                const content = String(body.content || '').trim();
+                const category = String(body.category || 'utility')
+                    .trim()
+                    .toLowerCase();
+                if (!key || !title || !content) {
+                    return jsonResponse(
+                        { success: false, message: 'template_key, title, and content are required.' },
+                        400
+                    );
+                }
+                await env.DB.prepare(
+                    `INSERT INTO notification_templates (template_key, channel, category, title, subject, content)
+                     VALUES (?, 'whatsapp', ?, ?, ?, ?)
+                     ON CONFLICT(template_key) DO UPDATE SET category = excluded.category, title = excluded.title, subject = excluded.subject, content = excluded.content`
+                )
+                    .bind(key, category, title, title, content)
+                    .run();
+                return jsonResponse({ success: true, message: 'WhatsApp template saved to D1.' });
             }
         }
+
         const camps = await env.DB.prepare('SELECT * FROM whatsapp_campaigns ORDER BY id DESC LIMIT 50').all();
         return jsonResponse({ success: true, campaigns: camps.results || [] });
     }

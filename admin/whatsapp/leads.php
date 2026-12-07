@@ -71,14 +71,17 @@ $pendingCount = count(array_filter($leads, fn($l) => ($l['status'] ?? '') === 'p
                     <h1 class="adm-page-title" style="display:flex; align-items:center; gap:8px; margin:0;">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
                         <span>WhatsApp CRM Leads &amp; Outreach Pipeline</span>
-                        <span class="adm-badge gold" style="font-weight:800;"><?= count($leads) ?> Total Leads</span>
-                        <?php if ($pendingCount > 0): ?>
-                            <span class="adm-badge" style="background:#FEF3C7; color:#B45309; font-weight:800;"><?= $pendingCount ?> Pending Approval</span>
-                        <?php endif; ?>
+                        <span class="adm-badge gold" id="waLeadsTotalBadge" style="font-weight:800;"><?= count($leads) ?> Total Leads</span>
+                        <span class="adm-badge" id="waLeadsPendingBadge" style="background:#FEF3C7; color:#B45309; font-weight:800;<?= $pendingCount > 0 ? '' : ' display:none;' ?>"><?= $pendingCount ?> Pending Approval</span>
                     </h1>
                     <p class="adm-page-subtitle" style="margin:4px 0 0 0; color:#64748B; font-size:0.82rem;">Real-time trade applications, wholesale buyer verification, and 1-click personalized WhatsApp outreach.</p>
                 </div>
-                <div class="adm-page-actions" style="display:flex; gap:8px;">
+                <div class="adm-page-actions" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <span class="wa-sync-pill" id="waSyncStatusBadge">Syncing D1...</span>
+                    <button type="button" id="waSyncBtn" class="wa-btn-pale" onclick="DTWhatsApp.syncStudioData({ btn: this })">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                        <span>Sync SQL</span>
+                    </button>
                     <a href="/admin/whatsapp/" class="wa-btn-pale" style="text-decoration:none;">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
                         <span>Concierge Hub</span>
@@ -87,7 +90,7 @@ $pendingCount = count(array_filter($leads, fn($l) => ($l['status'] ?? '') === 'p
             </div>
 
             <!-- Unified WhatsApp Tabs -->
-            <div style="display:flex; gap:6px; overflow-x:auto; margin-bottom:16px; padding-bottom:4px; border-bottom:1px solid #E2E8F0;">
+            <div class="wa-subnav-tabs">
                 <a href="/admin/whatsapp/" class="wa-btn-pale" style="padding:6px 12px; font-size:12px;">
                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
                     <span>Concierge Hub</span>
@@ -113,7 +116,7 @@ $pendingCount = count(array_filter($leads, fn($l) => ($l['status'] ?? '') === 'p
             <!-- Leads Table Card -->
             <div class="adm-card" style="background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:16px;">
                 <div class="adm-table-toolbar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
-                    <div style="display:flex; align-items:center; gap:8px;">
+                    <div class="wa-leads-filter-group">
                         <input type="text" id="leadSearchInput" placeholder="Search by name or mobile..." class="wa-input" style="height:36px; border:1px solid #CBD5E1; border-radius:6px; padding:0 12px; font-size:12.5px; width:260px;" oninput="filterLeads()">
                         <select id="leadTypeFilter" class="wa-select" style="height:36px; border:1px solid #CBD5E1; border-radius:6px; padding:0 10px; font-size:12.5px;" onchange="filterLeads()">
                             <option value="all">All Trade Tiers</option>

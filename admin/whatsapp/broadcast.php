@@ -40,10 +40,10 @@ if ($pdoWa !== null && !Database::isMockMode()) {
 
 if (empty($audiences)) {
     $audiences = [
-        ['type' => 'wholesale', 'label' => 'Wholesale VIP Partners', 'count' => 18],
-        ['type' => 'reseller', 'label' => 'Reseller Network', 'count' => 34],
-        ['type' => 'retailer', 'label' => 'Retailer & Boutique Owners', 'count' => 12],
-        ['type' => 'retail', 'label' => 'Direct Retail Shoppers', 'count' => 28]
+        ['type' => 'wholesale', 'label' => 'Wholesale VIP Partners', 'count' => 0],
+        ['type' => 'reseller', 'label' => 'Reseller Network', 'count' => 0],
+        ['type' => 'retailer', 'label' => 'Retailer & Boutique Owners', 'count' => 0],
+        ['type' => 'retail', 'label' => 'Direct Retail Shoppers', 'count' => 0]
     ];
 }
 
@@ -81,7 +81,12 @@ $hasToken = trim((string)getenv('WHATSAPP_ACCESS_TOKEN')) !== ''
                     </h1>
                     <p class="adm-page-subtitle" style="margin:4px 0 0 0; color:#64748B; font-size:0.82rem;">Dispatch automated broadcasts to trade partners or build individual 1-click wa.me action streams.</p>
                 </div>
-                <div class="adm-page-actions" style="display:flex; gap:8px;">
+                <div class="adm-page-actions" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <span class="wa-sync-pill" id="waSyncStatusBadge">Syncing D1...</span>
+                    <button type="button" id="waSyncBtn" class="wa-btn-pale" onclick="DTWhatsApp.syncStudioData({ btn: this })">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                        <span>Sync SQL</span>
+                    </button>
                     <a href="/admin/whatsapp/" class="wa-btn-pale" style="text-decoration:none;">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
                         <span>Concierge Hub</span>
@@ -90,7 +95,7 @@ $hasToken = trim((string)getenv('WHATSAPP_ACCESS_TOKEN')) !== ''
             </div>
 
             <!-- Unified WhatsApp Tabs -->
-            <div style="display:flex; gap:6px; overflow-x:auto; margin-bottom:16px; padding-bottom:4px; border-bottom:1px solid #E2E8F0;">
+            <div class="wa-subnav-tabs">
                 <a href="/admin/whatsapp/" class="wa-btn-pale" style="padding:6px 12px; font-size:12px;">
                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
                     <span>Concierge Hub</span>
@@ -122,7 +127,7 @@ $hasToken = trim((string)getenv('WHATSAPP_ACCESS_TOKEN')) !== ''
                         <h3 class="adm-card-title" style="font-size:14px; font-weight:800; color:#111827; margin:0;">
                             <span>Campaign Audience &amp; Message Builder</span>
                         </h3>
-                        <span class="adm-badge <?= $hasToken ? 'green' : 'gold' ?>">
+                        <span class="adm-badge <?= $hasToken ? 'green' : 'gold' ?>" id="dtWaModeBadge">
                             <?= $hasToken ? 'Meta Cloud API V19.0 Active' : 'Dual Mode: Cloud API + Direct wa.me' ?>
                         </span>
                     </div>
@@ -206,6 +211,32 @@ $hasToken = trim((string)getenv('WHATSAPP_ACCESS_TOKEN')) !== ''
 
             </div>
 
+            <!-- Campaign History Log -->
+            <div class="adm-card" style="background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:18px; margin-top:16px;">
+                <div class="adm-card-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid #F1F5F9;">
+                    <h3 class="adm-card-title" style="font-size:14px; font-weight:800; color:#111827; margin:0;">Dispatched WhatsApp Broadcasts (D1 Audit Log)</h3>
+                    <span class="adm-badge gold" id="broadcastStatusBadge">Live History</span>
+                </div>
+                <div class="adm-table-responsive">
+                    <table class="adm-table">
+                        <thead>
+                            <tr>
+                                <th>Campaign ID</th>
+                                <th>Title</th>
+                                <th>Audience</th>
+                                <th>Recipients</th>
+                                <th>Message</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dtWaCampaignHistoryBody">
+                            <tr><td colspan="7" style="text-align:center; padding:24px; color:#64748B;">Loading broadcast history from D1...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
         </main>
         <?php include_once __DIR__ . '/../includes/adminfooter.php'; ?>
     </div>
@@ -217,14 +248,19 @@ $hasToken = trim((string)getenv('WHATSAPP_ACCESS_TOKEN')) !== ''
 function applyPresetTemplate() {
     const val = document.getElementById('dtPresetSelect').value;
     const msg = document.getElementById('dtWaMsg');
+    const origin = (window.location && window.location.origin) ? window.location.origin : '';
     if (val === 'festive') {
-        msg.value = "Namaste! DT Brand's & Jai Hanuman Tex Festive Silk Collection is now available. Pure Kanjivaram & Banarasi Handloom with Surat wholesale pricing: https://yourdomain.com/shop";
+        msg.value = `Namaste! DT Brand's & Jai Hanuman Tex Festive Silk Collection is now available. Pure Kanjivaram & Banarasi Handloom with Surat wholesale pricing: ${origin}/shop.php`;
     } else if (val === 'wholesale_offer') {
         msg.value = "Namaste Partner! Exclusive Surat Loom Discount: Order 10+ Master Bales this week and receive an instant 15% wholesale rebate. Enquire with your mill manager now!";
     } else if (val === 'order_status') {
-        msg.value = "Namaste! Your pure silk order has been dispatched from Surat Handloom Depot via Delhivery Express. Live tracking: https://yourdomain.com/track";
+        msg.value = `Namaste! Your pure silk order has been dispatched from Surat Handloom Depot via Delhivery Express. Live tracking: ${origin}/track.php`;
     }
     DTWhatsApp.syncMockup('dtWaMsg', 'bcastMockupBody');
+}
+
+function escapeSafeText(s) {
+    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function buildBroadcastLinks() {
@@ -234,18 +270,18 @@ function buildBroadcastLinks() {
     if (!type) return;
 
     out.style.display = 'block';
-    out.innerHTML = '<div style="color:#64748B;">Fetching verified audience contacts…</div>';
+    out.innerHTML = '<div style="color:#64748B;">Fetching verified audience contacts from D1…</div>';
 
     fetch('/api/whatsapp/audience.php?type=' + encodeURIComponent(type), { credentials: 'same-origin' })
         .then(r => r.json())
         .then(d => {
             if (d && d.success === false) {
-                out.innerHTML = '<div style="color:#DC2626;">' + (d.message || 'Failed to fetch contacts') + '</div>';
+                out.innerHTML = '<div style="color:#DC2626;">' + escapeSafeText(d.message || 'Failed to fetch contacts') + '</div>';
                 return;
             }
-            const customers = d.customers || [];
+            const customers = d.customers || d.audience || [];
             if (!customers.length) {
-                out.innerHTML = '<div style="color:#64748B;">No matching customers with phone numbers.</div>';
+                out.innerHTML = '<div style="color:#64748B;">No active customers with phone numbers in this segment.</div>';
                 return;
             }
             let html = '<div style="font-weight:700; margin-bottom:8px; color:#111827;">' + customers.length + ' 1-Click WhatsApp Action Links:</div>';
@@ -254,9 +290,9 @@ function buildBroadcastLinks() {
                 if (phone.length === 10) phone = '91' + phone;
                 const link = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(msg);
                 html += `
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #F1F5F9;">
-                        <span><strong>${c.name}</strong> <small style="color:#64748B;">(+${phone})</small></span>
-                        <a href="${link}" target="_blank" rel="noopener" class="wa-btn-emerald" style="padding:3px 8px; font-size:11px;">Open Chat &rarr;</a>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid #F1F5F9;">
+                        <span><strong>${escapeSafeText(c.name)}</strong> <small style="color:#64748B;">(+${escapeSafeText(phone)})</small></span>
+                        <a href="${escapeSafeText(link)}" target="_blank" rel="noopener" class="wa-btn-emerald" style="padding:3px 8px; font-size:11px; flex-shrink:0;">Open Chat &rarr;</a>
                     </div>
                 `;
             });

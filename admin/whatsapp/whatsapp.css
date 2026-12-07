@@ -371,7 +371,7 @@
 /* ── Template Cards Grid ── */
 .wa-template-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
     gap: 16px;
 }
 
@@ -485,12 +485,114 @@
     gap: 10px;
 }
 
+.wa-sync-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #15803d;
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.wa-subnav-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 16px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.wa-subnav-tabs > a {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.wa-form-two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.wa-lead-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.wa-leads-filter-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+#waSyncBtn.is-syncing svg {
+    animation: spin 0.9s linear infinite;
+}
+
+.wa-toast-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
 /* ── Responsive Layout Breakpoints ── */
+@media (max-width: 1024px) {
+    .wa-suite .adm-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
 @media (max-width: 992px) {
     .wa-grid-split {
         grid-template-columns: 1fr !important;
     }
     .wa-phone-container {
         max-width: 100%;
+    }
+}
+
+@media (max-width: 640px) {
+    .wa-form-two-col {
+        grid-template-columns: 1fr;
+    }
+    .wa-leads-filter-group {
+        width: 100%;
+    }
+    .wa-leads-filter-group > input,
+    .wa-leads-filter-group > select {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+    .adm-wa-lead-item {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .wa-phone-screen {
+        min-height: 360px;
+    }
+    .wa-toast-container {
+        left: 12px;
+        right: 12px;
+        bottom: 84px;
+    }
+}
+
+@media (max-width: 460px) {
+    .wa-suite .adm-kpi-grid {
+        grid-template-columns: 1fr !important;
     }
 }

@@ -3487,41 +3487,7 @@
             });
         }
 
-        if (path.indexOf('/admin/whatsapp/leads') === 0) {
-            apiJson('/api/customers.php').then(function (data) {
-                if (!data || !data.success) return;
-                var leads = (Array.isArray(data.customers) ? data.customers : []).filter(function (c) {
-                    return !!(c.phone || '').trim();
-                });
-                var lBody = document.querySelector('#leadsTable tbody, .adm-table tbody');
-                if (lBody) {
-                    lBody.innerHTML = leads.length
-                        ? leads
-                              .map(function (c) {
-                                  var ph = String(c.phone || '')
-                                      .replace(/\D/g, '')
-                                      .slice(-10);
-                                  return (
-                                      '<tr><td><strong>' +
-                                      esc(c.name || 'Buyer') +
-                                      '</strong></td><td><code>+91 ' +
-                                      esc(ph) +
-                                      '</code></td><td>' +
-                                      esc(c.city || 'India') +
-                                      '</td><td>' +
-                                      dtBadge(String(c.type || 'retail').toUpperCase(), 'gold') +
-                                      '</td><td>' +
-                                      inr(c.lifetime_spend || 0) +
-                                      '</td><td style="text-align:right;"><a href="https://wa.me/91' +
-                                      esc(ph) +
-                                      '" target="_blank" rel="noopener" class="dt-btn dt-btn-emerald dt-btn-sm" style="color:#fff;text-decoration:none;">WhatsApp Chat</a></td></tr>'
-                                  );
-                              })
-                              .join('')
-                        : '<tr><td colspan="6" style="text-align:center;padding:28px;color:#64748B;">No customer WhatsApp leads registered in D1 yet. New B2B/B2C buyer inquiries appear here automatically.</td></tr>';
-                }
-            });
-        }
+        // Note: /admin/whatsapp/* pages are hydrated and auto-synced live by /admin/whatsapp/whatsapp.js.
 
         // --- I. REVIEWS & AUDIT ---
         if (path.indexOf('/admin/reviews') === 0) {

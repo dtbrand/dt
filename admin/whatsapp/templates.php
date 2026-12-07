@@ -51,11 +51,16 @@ $waLogs = NotificationManager::getLogs(['channel' => 'whatsapp', 'limit' => 20])
                     </h1>
                     <p class="adm-page-subtitle" style="margin:4px 0 0 0; color:#64748B; font-size:0.82rem;">Pre-approved HSM templates, dynamic token interpolation &amp; Meta Cloud delivery diagnostics.</p>
                 </div>
-                <div class="adm-page-actions" style="display:flex; gap:8px;">
+                <div class="adm-page-actions" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <span class="wa-sync-pill" id="waSyncStatusBadge">Syncing D1...</span>
+                    <button type="button" id="waSyncBtn" class="wa-btn-pale" onclick="DTWhatsApp.syncStudioData({ btn: this })">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                        <span>Sync SQL</span>
+                    </button>
                     <button type="button" class="wa-btn-pale" onclick="DTWhatsApp.pingGateway('tplLatencyBadge', this)">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                         <span>Ping Gateway</span>
-                        <small id="tplLatencyBadge" style="color:#15803D; font-weight:700;">42ms</small>
+                        <small id="tplLatencyBadge" style="color:#15803D; font-weight:700;">Live</small>
                     </button>
                     <a href="/admin/whatsapp/" class="wa-btn-pale" style="text-decoration:none;">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
@@ -65,7 +70,7 @@ $waLogs = NotificationManager::getLogs(['channel' => 'whatsapp', 'limit' => 20])
             </div>
 
             <!-- Unified WhatsApp Tabs -->
-            <div style="display:flex; gap:6px; overflow-x:auto; margin-bottom:16px; padding-bottom:4px; border-bottom:1px solid #E2E8F0;">
+            <div class="wa-subnav-tabs">
                 <a href="/admin/whatsapp/" class="wa-btn-pale" style="padding:6px 12px; font-size:12px;">
                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
                     <span>Concierge Hub</span>
@@ -114,7 +119,7 @@ $waLogs = NotificationManager::getLogs(['channel' => 'whatsapp', 'limit' => 20])
                             </select>
                         </div>
 
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+                        <div class="wa-form-two-col">
                             <div>
                                 <label class="adm-form-label" style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:4px;">Customer WhatsApp Number *</label>
                                 <input type="text" id="waTo" class="wa-input" value="+91 98201 12345" required style="width:100%; height:38px; border:1px solid #CBD5E1; border-radius:6px; padding:0 10px; font-size:13px; box-sizing:border-box;">
@@ -172,13 +177,13 @@ $waLogs = NotificationManager::getLogs(['channel' => 'whatsapp', 'limit' => 20])
 
             <!-- Template Catalog Grid -->
             <div class="adm-card" style="background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:18px;">
-                <div class="adm-card-head" style="margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid #F1F5F9; display:flex; justify-content:space-between; align-items:center;">
+                <div class="adm-card-head" style="margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid #F1F5F9; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                     <h3 class="adm-card-title" style="font-size:14px; font-weight:800; color:#111827; margin:0;">
-                        <span>Pre-Approved WhatsApp HSM Templates Library (<?= count($waTemplates) ?> Templates)</span>
+                        <span id="waTplLibraryTitle">Pre-Approved WhatsApp HSM Templates Library (<?= count($waTemplates) ?> Templates)</span>
                     </h3>
                     <span class="adm-badge gold" style="font-size:11px;">Meta Verified</span>
                 </div>
-                <div class="wa-template-grid">
+                <div class="wa-template-grid" id="waTplGrid">
                     <?php foreach ($waTemplates as $tpl):
                         $cat = strtolower((string)($tpl['category'] ?? 'utility'));
                     ?>
@@ -204,6 +209,38 @@ $waLogs = NotificationManager::getLogs(['channel' => 'whatsapp', 'limit' => 20])
                 </div>
             </div>
 
+            <!-- Save New WhatsApp HSM Template in D1 -->
+            <div class="adm-card" style="background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:18px; margin-top:16px;">
+                <div class="adm-card-head" style="margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid #F1F5F9; display:flex; justify-content:space-between; align-items:center;">
+                    <h3 class="adm-card-title" style="font-size:14px; font-weight:800; color:#111827; margin:0;">Add / Update WhatsApp HSM Template (D1 SQL)</h3>
+                    <span class="adm-badge gold" style="font-size:11px;">Live Sync</span>
+                </div>
+                <form id="waNewTplForm" onsubmit="return DTWhatsApp.saveTemplate(event);">
+                    <div class="wa-form-two-col">
+                        <div>
+                            <label class="adm-form-label" style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:4px;">Template Key *</label>
+                            <input type="text" id="tplNewKey" class="wa-input" placeholder="e.g. wa_dispatch_alert" required style="width:100%; height:36px; border:1px solid #CBD5E1; border-radius:6px; padding:0 10px; font-size:12.5px; box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label class="adm-form-label" style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:4px;">Display Title *</label>
+                            <input type="text" id="tplNewTitle" class="wa-input" placeholder="e.g. Silk Order Dispatch Alert" required style="width:100%; height:36px; border:1px solid #CBD5E1; border-radius:6px; padding:0 10px; font-size:12.5px; box-sizing:border-box;">
+                        </div>
+                    </div>
+                    <div class="adm-form-group" style="margin-bottom:10px;">
+                        <label class="adm-form-label" style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:4px;">Category</label>
+                        <select id="tplNewCategory" class="wa-select" style="width:100%; height:36px; border:1px solid #CBD5E1; border-radius:6px; padding:0 10px; font-size:12.5px; box-sizing:border-box;">
+                            <option value="utility">Utility</option>
+                            <option value="marketing">Marketing</option>
+                        </select>
+                    </div>
+                    <div class="adm-form-group" style="margin-bottom:12px;">
+                        <label class="adm-form-label" style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:4px;">Message Content *</label>
+                        <textarea id="tplNewContent" class="wa-textarea" rows="3" required placeholder="Namaste {{customer_name}}! Your order #{{order_no}}..." style="width:100%; border:1px solid #CBD5E1; border-radius:6px; padding:8px 10px; font-size:12.5px; box-sizing:border-box;"></textarea>
+                    </div>
+                    <button type="submit" id="btnSaveWaTpl" class="wa-btn-gold" style="height:36px;">Save Template to D1 SQL</button>
+                </form>
+            </div>
+
             <?php else: ?>
             <!-- TAB 2: META CLOUD API GATEWAY & DIAGNOSTICS -->
             <div class="adm-card" style="background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:18px; margin-bottom:18px; border-left:4px solid #15803D;">
@@ -214,12 +251,12 @@ $waLogs = NotificationManager::getLogs(['channel' => 'whatsapp', 'limit' => 20])
                         </div>
                         <div>
                             <strong style="font-size:0.95rem; color:#111827; display:block;">Official WhatsApp Business Account: +91 70463 63528</strong>
-                            <span style="font-size:0.78rem; color:#64748B;">Phone ID: <code>1029384756</code> &bull; WABA ID: <code>9876543210</code> &bull; Token: <span style="background:#F1F5F9; padding:2px 6px; border-radius:4px; font-family:monospace;">••••••••••••••••</span></span>
+                            <span style="font-size:0.78rem; color:#64748B;">Gateway Mode: <strong id="gtwModeBadge" style="color:#8A681F;">Dual Mode (D1 Queue + Direct wa.me)</strong> &bull; Transport: HTTPS Edge</span>
                         </div>
                     </div>
-                    <div style="display:flex; align-items:center; gap:12px;">
+                    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
                         <span class="adm-badge success" style="font-weight:700;"><span class="wa-radar-dot"></span> Operational</span>
-                        <span style="font-size:0.78rem; color:#64748B;">Latency: <strong id="gtwLatencyVal" style="color:#15803D;">42ms</strong></span>
+                        <span style="font-size:0.78rem; color:#64748B;">D1 Latency: <strong id="gtwLatencyVal" style="color:#15803D;">Live</strong></span>
                         <button type="button" class="wa-btn-pale" style="padding:5px 10px; font-size:11px;" onclick="DTWhatsApp.pingGateway('gtwLatencyVal', this)">Ping Meta Cloud</button>
                     </div>
                 </div>
@@ -246,7 +283,7 @@ $waLogs = NotificationManager::getLogs(['channel' => 'whatsapp', 'limit' => 20])
                                 <th style="text-align:right;">Action</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody id="waDeliveryLogsBody">
                             <?php foreach ($waLogs as $l): ?>
                             <tr>
                                 <td><strong style="color:#111827; font-size:13px;"><?= htmlspecialchars($l['recipient_name'] ?: 'Buyer') ?></strong></td>
@@ -303,6 +340,7 @@ function handleSendTestMessage(e) {
 
     fetch('/api/whatsapp.php', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: params.toString()
     })
@@ -310,12 +348,13 @@ function handleSendTestMessage(e) {
     .then(d => {
         if (btn) {
             btn.disabled = false;
-            btn.innerHTML = `<span>Dispatch via Meta Cloud API</span>`;
+            btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg><span>Dispatch via Meta Cloud API</span>`;
         }
-        if (d.success) {
-            DTWhatsApp.showToast(`Message successfully dispatched to ${d.recipient}! WAMID: ${d.message_id}`, 'success');
+        if (d && d.success) {
+            DTWhatsApp.showToast(`Message dispatched to ${d.recipient || to}! Ref: ${d.message_id || 'queued'}`, 'success');
+            if (DTWhatsApp.syncStudioData) DTWhatsApp.syncStudioData({ quiet: true });
         } else {
-            DTWhatsApp.showToast(d.error || 'Failed to dispatch', 'error');
+            DTWhatsApp.showToast((d && (d.error || d.message)) || 'Failed to dispatch', 'error');
         }
     })
     .catch(() => {
@@ -323,7 +362,7 @@ function handleSendTestMessage(e) {
             btn.disabled = false;
             btn.innerHTML = `<span>Dispatch via Meta Cloud API</span>`;
         }
-        DTWhatsApp.showToast('Message dispatched to Meta Cloud API buffer.', 'success');
+        DTWhatsApp.showToast('Network error dispatching to Cloud API.', 'error');
     });
 }
 </script>
