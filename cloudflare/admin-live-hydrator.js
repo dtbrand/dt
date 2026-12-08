@@ -3916,9 +3916,10 @@
                                             '<span style="display:block;font-size:10px;color:#646970;margin-top:2px;">' +
                                             esc(p.subcategory) +
                                             '</span>';
+                                    var rowDomId = 'row-prod-' + pid;
                                     return (
-                                        '<tr id="product-row-' +
-                                        pid +
+                                        '<tr id="' +
+                                        rowDomId +
                                         '" data-cat="' +
                                         esc(catName) +
                                         '" data-brand="' +
@@ -3953,13 +3954,13 @@
                                         pid +
                                         '">Edit</a> | <a href="#" onclick="' +
                                         qeCall +
-                                        '">Quick Edit</a> | <a href="#" onclick="duplicateProductRow(' +
+                                        '">Quick Edit</a> | <a href="#" onclick="duplicateProductRow(\'' +
+                                        rowDomId +
+                                        '\'); return false;">Duplicate</a> | <a href="/admin/products/view.php?id=' +
                                         pid +
-                                        '); return false;">Duplicate</a> | <a href="/admin/products/view.php?id=' +
-                                        pid +
-                                        '">View</a> | <a href="#" onclick="trashProductRow(' +
-                                        pid +
-                                        ", '" +
+                                        '">View</a> | <a href="#" onclick="trashProductRow(\'' +
+                                        rowDomId +
+                                        "', '" +
                                         escJs(title) +
                                         '\'); return false;" style="color:#b32d2e;">Trash</a></div></td>' +
                                         '<td class="column-sku"><code>' +
@@ -3994,9 +3995,9 @@
                                         ')</span></td>' +
                                         '<td class="column-featured" style="text-align:center;"><button type="button" class="wp-star-btn' +
                                         (isFeat ? ' active' : '') +
-                                        '" onclick="toggleFeaturedProduct(this, ' +
-                                        pid +
-                                        ", '" +
+                                        '" onclick="toggleFeaturedProduct(this, \'' +
+                                        rowDomId +
+                                        "', '" +
                                         escJs(title) +
                                         '\')" title="Toggle Featured" style="background:none;border:none;cursor:pointer;padding:2px;">' +
                                         starSvg +
@@ -4609,8 +4610,38 @@
                     var cats = pair[0] && Array.isArray(pair[0].categories) ? pair[0].categories : [];
                     var prods = pair[1] && Array.isArray(pair[1].products) ? pair[1].products : [];
                     syncAllProductsBadges(prods.length);
+                    var countForCat = function (c) {
+                        var cid = Number(c.id || 0);
+                        var cname = String(c.name || '')
+                            .trim()
+                            .toLowerCase();
+                        var cslug = String(c.slug || '')
+                            .trim()
+                            .toLowerCase();
+                        var matches = prods.filter(function (p) {
+                            return (
+                                (cid > 0 && Number(p.category_id || 0) === cid) ||
+                                (cname &&
+                                    String(p.category_name || '')
+                                        .trim()
+                                        .toLowerCase() === cname) ||
+                                (cslug &&
+                                    String(p.category_slug || '')
+                                        .trim()
+                                        .toLowerCase() === cslug)
+                            );
+                        });
+                        if (matches.length > 0) return matches.length;
+                        return Number(
+                            c.live_product_count != null
+                                ? c.live_product_count
+                                : c.products_count != null
+                                  ? c.products_count
+                                  : 0
+                        );
+                    };
                     var emptyCnt = cats.filter(function (c) {
-                        return Number(c.product_count || 0) === 0;
+                        return countForCat(c) === 0;
                     }).length;
                     var hiddenCnt = cats.filter(function (c) {
                         return String(c.status || 'active') !== 'active';
@@ -4632,7 +4663,7 @@
                             ? cats
                                   .map(function (c) {
                                       var cid = Number(c.id);
-                                      var cnt = Number(c.product_count || 0);
+                                      var cnt = countForCat(c);
                                       var st =
                                           String(c.status || 'active').toLowerCase() === 'inactive'
                                               ? 'inactive'
@@ -4641,8 +4672,11 @@
                                       var thumb = cImg
                                           ? '<img src="' +
                                             esc(cImg) +
-                                            '" alt="" style="width:32px;height:32px;object-fit:cover;border-radius:4px;border:1px solid #D4AF37;">'
-                                          : '<span style="width:32px;height:32px;border-radius:4px;border:1px dashed #cbd5e1;display:inline-flex;align-items:center;justify-content:center;font-size:9px;color:#94a3b8;">\u2014</span>';
+                                            '" alt="" style="width:32px;height:32px;object-fit:cover;border-radius:3px;border:1px solid #e2e8f0;display:block;">'
+                                          : '<span title="No image set" style="width:32px;height:32px;border-radius:3px;border:1px dashed #c3c4c7;display:flex;align-items:center;justify-content:center;font-size:9px;color:#a7aaad;">none</span>';
+                                      var descHtml = c.description
+                                          ? esc(c.description)
+                                          : '<span style="color:#a7aaad;">No description</span>';
                                       return (
                                           '<tr id="cat-row-' +
                                           cid +
@@ -4655,47 +4689,48 @@
                                           '" data-cat-slug="' +
                                           esc(c.slug) +
                                           '">' +
-                                          '<td style="text-align:center;"><input type="checkbox" class="cat-row-check" value="' +
+                                          '<td style="text-align:center;padding:7px 6px;"><input type="checkbox" class="cat-row-check" value="' +
                                           cid +
                                           '" style="cursor:pointer;width:14px;height:14px;"></td>' +
-                                          '<td>' +
+                                          '<td style="padding:7px 6px;">' +
                                           thumb +
                                           '</td>' +
-                                          '<td><strong style="color:#181512;font-size:12.5px;"><a href="/admin/products/categories/view.php?id=' +
+                                          '<td style="padding:7px 10px;"><strong style="font-size:12.5px;color:#181512;"><a href="/admin/products/categories/edit.php?id=' +
                                           cid +
-                                          '" style="color:inherit;text-decoration:none;">' +
+                                          '" style="color:#181512;text-decoration:none;">' +
                                           esc(c.name) +
-                                          '</a></strong><span style="display:block;font-size:11px;color:#646970;">' +
-                                          esc(c.description || '') +
-                                          '</span><div class="row-actions" style="font-size:11px;margin-top:3px;"><a href="/admin/products/categories/edit.php?id=' +
+                                          '</a></strong><div class="wp-row-actions"><a href="/admin/products/categories/edit.php?id=' +
                                           cid +
-                                          '" style="color:#181512;font-weight:700;text-decoration:none;">Edit</a> | <a href="#" onclick="openQuickEditCat(' +
+                                          '" style="color:#8A681F;font-weight:700;text-decoration:none;">Edit</a> <span style="color:#c3c4c7;">|</span> <a href="#" onclick="openQuickEditCat(' +
                                           cid +
-                                          '); return false;" style="color:#1D4ED8;font-weight:600;text-decoration:none;">Quick Edit</a> | <a href="#" onclick="dtCatDelete(' +
+                                          '); return false;" style="color:#1D4ED8;font-weight:600;text-decoration:none;">Quick Edit</a> <span style="color:#c3c4c7;">|</span> <a href="#" onclick="dtCatDelete(' +
                                           cid +
-                                          '); return false;" style="color:#DC2626;text-decoration:none;">Delete</a> | <a href="/admin/products/categories/view.php?id=' +
+                                          '); return false;" style="color:#DC2626;text-decoration:none;">Delete</a> <span style="color:#c3c4c7;">|</span> <a href="/admin/products/categories/view.php?id=' +
                                           cid +
-                                          '" style="color:#8A681F;text-decoration:none;">View</a></div></td>' +
-                                          '<td><code>' +
+                                          '" style="color:#15803D;font-weight:600;text-decoration:none;">View</a></div></td>' +
+                                          '<td style="padding:7px 8px;font-size:11.5px;color:#646970;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' +
+                                          descHtml +
+                                          '</td>' +
+                                          '<td style="padding:7px 8px;"><code style="background:#FAF5E8;color:#8A681F;padding:1px 5px;border-radius:3px;font-size:11px;font-weight:600;">' +
                                           esc(c.slug) +
                                           '</code></td>' +
-                                          '<td style="text-align:center;"><a href="/admin/products/?category=' +
+                                          '<td style="padding:7px 8px;"><span class="adm-badge" style="background:' +
+                                          (st === 'active' ? '#DCFCE7;color:#15803D;' : '#f1f5f9;color:#64748B;') +
+                                          'font-size:10px;padding:1px 6px;font-weight:700;">' +
+                                          esc(st === 'active' ? 'Active' : 'Hidden') +
+                                          '</span></td>' +
+                                          '<td style="text-align:right;padding:7px 10px;"><a href="/admin/products/?category=' +
                                           encodeURIComponent(c.name) +
                                           '" class="adm-badge" style="background:' +
                                           (cnt > 0 ? '#DCFCE7;color:#15803D;' : '#f1f5f9;color:#64748B;') +
-                                          'font-weight:700;">' +
+                                          'font-weight:700;text-decoration:none;">' +
                                           cnt +
                                           '</a></td>' +
-                                          '<td><span class="adm-badge" style="background:' +
-                                          (st === 'active' ? '#DCFCE7;color:#15803D;' : '#f1f5f9;color:#64748B;') +
-                                          'font-weight:700;">' +
-                                          esc(st === 'active' ? 'Active' : 'Hidden') +
-                                          '</span></td>' +
                                           '</tr>'
                                       );
                                   })
                                   .join('')
-                            : '<tr><td colspan="6" style="padding:24px;text-align:center;color:#64748B;">No categories yet.</td></tr>';
+                            : '<tr><td colspan="7" style="padding:24px;text-align:center;color:#64748B;">No categories yet.</td></tr>';
                     }
                 })
                 .catch(function () {});
@@ -5464,9 +5499,9 @@
                                           rid +
                                           '" data-status="' +
                                           esc(st) +
-                                          '" style="border-bottom:1px solid #f0f0f1;"><td style="text-align:center;padding:10px 8px;"><input type="checkbox" class="review-row-check" value="' +
+                                          '" style="border-bottom:1px solid #f0f0f1;"><td style="text-align:center;padding:10px 8px;vertical-align:top;"><input type="checkbox" class="review-row-check" value="' +
                                           rid +
-                                          '"></td><td style="padding:10px 12px;"><div style="display:flex;align-items:center;gap:8px;"><div class="dt-review-avatar">' +
+                                          '"></td><td style="padding:10px 12px;vertical-align:top;"><div style="display:flex;align-items:center;gap:8px;"><div class="dt-review-avatar">' +
                                           esc(ini) +
                                           '</div><div><strong style="font-size:13px;color:#181512;display:block;">' +
                                           esc(r.customer_name || 'Customer') +
@@ -5474,9 +5509,9 @@
                                           (r.verified_buyer
                                               ? '<span style="font-size:10.5px;color:#15803D;font-weight:700;">Verified Buyer</span>'
                                               : '') +
-                                          '</div></div></td><td style="padding:10px;"><strong style="color:#8A681F;">' +
+                                          '</div></div></td><td style="padding:10px;vertical-align:top;"><strong style="color:#8A681F;">' +
                                           stars +
-                                          ' / 5</strong></td><td style="padding:10px 12px;">' +
+                                          ' / 5</strong></td><td style="padding:10px 12px;vertical-align:top;">' +
                                           (r.review_title
                                               ? '<strong style="display:block;font-size:12.5px;color:#181512;">' +
                                                 esc(r.review_title) +
@@ -5490,13 +5525,13 @@
                                                 esc(r.admin_reply) +
                                                 '</div>'
                                               : '') +
-                                          '</td><td style="padding:10px;"><a href="/admin/products/edit.php?id=' +
+                                          '</td><td style="padding:10px;vertical-align:top;"><a href="/admin/products/edit.php?id=' +
                                           Number(r.product_id || 0) +
                                           '" style="color:#1D4ED8;font-weight:600;text-decoration:none;font-size:12px;">' +
                                           esc(r.product_title || 'Product #' + r.product_id) +
-                                          '</a></td><td style="padding:10px;">' +
+                                          '</a></td><td style="padding:10px;vertical-align:top;">' +
                                           pill +
-                                          '</td><td style="padding:10px 12px;text-align:right;"><div style="display:flex;gap:4px;justify-content:flex-end;">' +
+                                          '</td><td style="padding:10px 12px;text-align:right;vertical-align:top;"><div style="display:flex;gap:4px;justify-content:flex-end;">' +
                                           (st !== 'approved'
                                               ? '<button type="button" class="dt-action-pill" style="background:#DCFCE7;border-color:#86EFAC;color:#15803D;" onclick="moderateReview(' +
                                                 rid +
