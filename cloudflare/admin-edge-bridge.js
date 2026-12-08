@@ -1623,32 +1623,8 @@
         const numId = Number(rawId);
         const p = window.location.pathname;
 
-        if ((p.includes('/admin/products/edit.php') || p.includes('/admin/products/view.php')) && numId > 0) {
-            try {
-                const res = await fetch('/api/products.php?id=' + encodeURIComponent(numId));
-                const data = await res.json();
-                if (!data || !data.product) return;
-                const prod = data.product;
-                window.DT_PRODUCT = prod;
-                const fieldMap = {
-                    pFormId: prod.id,
-                    pFormTitle: prod.title,
-                    pFormSku: prod.sku,
-                    pFormRetailPrice: prod.retail_price,
-                    pFormWholesalePrice: prod.wholesale_price,
-                    pFormResellerPrice: prod.reseller_price,
-                    pFormStock: prod.stock_qty,
-                    pFormFabric: prod.fabric,
-                    pFormDescription: prod.description,
-                };
-                Object.entries(fieldMap).forEach(([elId, val]) => {
-                    const el = document.getElementById(elId);
-                    if (el && val !== undefined) el.value = val;
-                });
-            } catch {
-                // Non-blocking fallback
-            }
-        }
+        // Note: /admin/products/edit.php, add.php?cloned_from=, and view.php
+        // are hydrated completely by /admin/assets/js/admin-live-hydrator.js.
 
         if ((p.includes('/admin/orders/view.php') || p.includes('/admin/orders/invoice.php')) && rawId) {
             try {

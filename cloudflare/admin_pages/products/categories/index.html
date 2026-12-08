@@ -264,7 +264,7 @@
                             <a href="/admin/products/" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Products</span>
-                                <span class="adm-nav-badge">8</span>
+                                <span class="adm-nav-badge" id="admNavProductsAllBadge">8</span>
                             </a>
                         </li>
                         <li>
@@ -2555,9 +2555,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="5e7d984a2e076bb8c0db9d3fcb3310803a7d00fb22733a3d257e6c21a801ce4e" />
+<meta name="csrf-token" content="753faa9d291ac80f6b5945dfa8139e0b5ef56517f2fb7ff92793a5f98eb8b4bc" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '5e7d984a2e076bb8c0db9d3fcb3310803a7d00fb22733a3d257e6c21a801ce4e';
+window.DT_ADMIN_CSRF_TOKEN = '753faa9d291ac80f6b5945dfa8139e0b5ef56517f2fb7ff92793a5f98eb8b4bc';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -3119,13 +3119,13 @@ window.showToast = window.showToast || function(msg, type) {
             <div class="wp-heading-wrap" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <h1 class="wp-heading-inline" style="font-size:18px; font-weight:800; color:#181512; margin:0;">Product Categories &amp; Taxonomies</h1>
-                    <span class="adm-badge gold" style="font-weight:700; font-size:10.5px; padding:2px 7px;">8 Categories</span>
+                    <span class="adm-badge gold" id="catTotalBadge" style="font-weight:700; font-size:10.5px; padding:2px 7px;">8 Categories</span>
                 </div>
 
                 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                     <a href="/admin/products/" class="dt-btn-action-sm pale-gold" style="height:28px; padding:0 10px; font-size:11px;">
                         <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-                        <span>All Products (8)</span>
+                        <span id="catAllProdsBtnCount">All Products (8)</span>
                     </a>
                     <a href="/admin/products/attributes/" class="dt-btn-action-sm pale-gold" style="height:28px; padding:0 10px; font-size:11px;">
                         <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path></svg>
@@ -3146,7 +3146,7 @@ window.showToast = window.showToast || function(msg, type) {
                     </div>
                     <div style="min-width:0;">
                         <div style="font-size:9.5px; color:#646970; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">ACTIVE CATEGORIES</div>
-                        <div style="font-size:14px; font-weight:800; color:#181512; line-height:1.2;">8 Categories</div>
+                        <div id="catKpiTotal" style="font-size:14px; font-weight:800; color:#181512; line-height:1.2;">8 Categories</div>
                     </div>
                 </div>
 
@@ -3156,7 +3156,7 @@ window.showToast = window.showToast || function(msg, type) {
                     </div>
                     <div style="min-width:0;">
                         <div style="font-size:9.5px; color:#646970; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">ASSIGNED SKUS</div>
-                        <div style="font-size:14px; font-weight:800; color:#15803D; line-height:1.2;">8 Products</div>
+                        <div id="catKpiAssigned" style="font-size:14px; font-weight:800; color:#15803D; line-height:1.2;">8 Products</div>
                     </div>
                 </div>
 
@@ -3166,7 +3166,7 @@ window.showToast = window.showToast || function(msg, type) {
                     </div>
                     <div style="min-width:0;">
                         <div style="font-size:9.5px; color:#646970; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">EMPTY / HIDDEN</div>
-                        <div style="font-size:14px; font-weight:800; color:#1D4ED8; line-height:1.2;">0 empty &middot; 0 hidden</div>
+                        <div id="catKpiEmptyHidden" style="font-size:14px; font-weight:800; color:#1D4ED8; line-height:1.2;">0 empty &middot; 0 hidden</div>
                     </div>
                 </div>
 
@@ -3176,7 +3176,7 @@ window.showToast = window.showToast || function(msg, type) {
                     </div>
                     <div style="min-width:0;">
                         <div style="font-size:9.5px; color:#646970; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">READY STOCK</div>
-                        <div style="font-size:14px; font-weight:800; color:#B45309; line-height:1.2;">620 Units</div>
+                        <div id="catKpiReadyStock" style="font-size:14px; font-weight:800; color:#B45309; line-height:1.2;">620 Units</div>
                     </div>
                 </div>
             </div>
@@ -3730,7 +3730,6 @@ function handleCatBulkAction() {
     }
 }
 </script>
-<script src="/admin/assets/js/admin.js?v=cf"></script>
 <script src="/admin/products/products.js?v=cf"></script>
 </body>
 </html>

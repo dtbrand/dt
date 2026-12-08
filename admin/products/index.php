@@ -279,7 +279,7 @@ $active_subnav = "";
             <div class="wp-heading-wrap" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <h1 class="wp-heading-inline" style="font-size:18px; font-weight:800; color:#181512; margin:0;">Products &amp; Wholesale Hub</h1>
-                    <span class="adm-badge gold" style="font-weight:700; font-size:10.5px; padding:2px 7px;"><?php echo $totalProductsCount; ?> Total</span>
+                    <span class="adm-badge gold" id="prodTotalBadge" style="font-weight:700; font-size:10.5px; padding:2px 7px;"><?php echo $totalProductsCount; ?> Total</span>
 
                     <!-- Add Product Primary Gold Button -->
                     <a href="/admin/products/add.php" class="dt-btn-action-sm gold" style="height:28px; padding:0 12px; font-size:11px;">
@@ -290,11 +290,11 @@ $active_subnav = "";
                     <!-- Secondary Action Buttons with Real SVG Icons -->
                     <a href="/admin/products/categories/" class="dt-btn-action-sm pale-gold" style="height:28px; padding:0 10px; font-size:11px;">
                         <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
-                        <span>Categories (<?php echo $totalCategoriesCount; ?>)</span>
+                        <span id="prodCatBtnCount">Categories (<?php echo $totalCategoriesCount; ?>)</span>
                     </a>
                     <a href="/admin/products/brands/" class="dt-btn-action-sm pale-gold" style="height:28px; padding:0 10px; font-size:11px;">
                         <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                        <span>Brands (3)</span>
+                        <span id="prodBrandBtnCount">Brands (<?php echo count($brandsList); ?>)</span>
                     </a>
                     <a href="/admin/products/attributes/" class="dt-btn-action-sm pale-gold" style="height:28px; padding:0 10px; font-size:11px;">
                         <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
@@ -327,7 +327,7 @@ $active_subnav = "";
                     </div>
                     <div style="min-width:0;">
                         <div style="font-size:9.5px; color:#646970; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">ACTIVE B2B DESIGNS</div>
-                        <div style="font-size:14px; font-weight:800; color:#181512; line-height:1.2;"><?php echo $totalProductsCount; ?> SKUs</div>
+                        <div id="prodKpiSkus" style="font-size:14px; font-weight:800; color:#181512; line-height:1.2;"><?php echo $totalProductsCount; ?> SKUs</div>
                     </div>
                 </div>
 
@@ -337,7 +337,7 @@ $active_subnav = "";
                     </div>
                     <div style="min-width:0;">
                         <div style="font-size:9.5px; color:#646970; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">B2B CATALOG VALUATION</div>
-                        <div style="font-size:14px; font-weight:800; color:#15803D; line-height:1.2;">₹<?php echo number_format($totalCatalogValuation); ?></div>
+                        <div id="prodKpiValuation" style="font-size:14px; font-weight:800; color:#15803D; line-height:1.2;">₹<?php echo number_format($totalCatalogValuation); ?></div>
                     </div>
                 </div>
 
@@ -347,7 +347,7 @@ $active_subnav = "";
                     </div>
                     <div style="min-width:0;">
                         <div style="font-size:9.5px; color:#646970; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">SURAT CENTRAL DEPOT</div>
-                        <div style="font-size:14px; font-weight:800; color:#1D4ED8; line-height:1.2;"><?php echo number_format($totalUnitsInStock); ?> Units</div>
+                        <div id="prodKpiUnits" style="font-size:14px; font-weight:800; color:#1D4ED8; line-height:1.2;"><?php echo number_format($totalUnitsInStock); ?> Units</div>
                     </div>
                 </div>
 
@@ -357,7 +357,7 @@ $active_subnav = "";
                     </div>
                     <div style="min-width:0;">
                         <div style="font-size:9.5px; color:#646970; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">LOW STOCK REORDERS</div>
-                        <div style="font-size:14px; font-weight:800; color:#B45309; line-height:1.2;"><?php echo $lowStockCount; ?> Lots</div>
+                        <div id="prodKpiLowStock" style="font-size:14px; font-weight:800; color:#B45309; line-height:1.2;"><?php echo $lowStockCount; ?> Lots</div>
                     </div>
                 </div>
             </div>
@@ -471,8 +471,12 @@ $active_subnav = "";
                                 $rating = (float)($p['rating'] ?? 4.9);
                                 $revCount = (int)($p['reviews_count'] ?? 50);
                                 $brandName = !empty($p['brand']) ? $p['brand'] : "DT Brand's";
+                                $isFeaturedRow = !empty($p['is_featured']);
+                                $isBestsellerRow = !empty($p['is_bestseller']);
+                                $isNewArrivalRow = !empty($p['is_new_arrival']);
+                                $rowStatusData = $statusText === 'Draft' ? 'Draft' : ($isFeaturedRow ? 'Featured' : 'Published');
                                 ?>
-                                <tr id="<?= $rowId ?>" data-cat="<?= htmlspecialchars($catName) ?>" data-brand="<?= htmlspecialchars($brandName) ?>" data-stock="<?= $isOut ? 'Out of stock' : ($isLow ? 'Low stock' : 'In stock') ?>" data-status="Featured" data-featured="1" style="border-bottom:1px solid #f0f0f1; transition:background 0.15s;" onmouseover="this.style.background='#FDFBF7'" onmouseout="this.style.background='transparent'">
+                                <tr id="<?= $rowId ?>" data-cat="<?= htmlspecialchars($catName) ?>" data-brand="<?= htmlspecialchars($brandName) ?>" data-stock="<?= $isOut ? 'Out of stock' : ($isLow ? 'Low stock' : 'In stock') ?>" data-status="<?= $rowStatusData ?>" data-featured="<?= $isFeaturedRow ? '1' : '0' ?>" data-bestseller="<?= $isBestsellerRow ? '1' : '0' ?>" data-new-arrival="<?= $isNewArrivalRow ? '1' : '0' ?>" style="border-bottom:1px solid #f0f0f1; transition:background 0.15s;" onmouseover="this.style.background='#FDFBF7'" onmouseout="this.style.background='transparent'">
                                     <td style="text-align: center; padding:8px 6px;">
                                         <input type="checkbox" class="wp-row-check" value="<?= $p['id'] ?>" style="cursor:pointer; width:14px; height:14px;">
                                     </td>
@@ -532,10 +536,10 @@ $active_subnav = "";
                                         <?php endif; ?>
                                     </td>
                                     <td style="padding:8px 8px;"><a href="/admin/products/categories/" class="prod-cat-link" style="color:#8A681F; font-weight:600; text-decoration:none; font-size:11.5px;"><?= htmlspecialchars($catName) ?></a></td>
-                                    <td style="padding:8px 8px; font-size:11.5px;"><strong class="prod-brand-val">DT Signature</strong></td>
+                                    <td style="padding:8px 8px; font-size:11.5px;"><strong class="prod-brand-val"><?= htmlspecialchars($brandName) ?></strong></td>
                                     <td style="padding:8px 8px; font-size:11.5px;"><span style="color:#D4AF37; font-weight:700; display:inline-flex; align-items:center; gap:2px;"><span><?= number_format($rating, 1) ?></span><svg width="10" height="10" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span> <span style="color:#646970; font-size:10.5px;">(<?= $revCount ?>)</span></td>
                                     <td style="text-align: center; padding:8px 6px;">
-                                        <button type="button" class="wp-star-btn active" title="Toggle Featured" onclick="toggleFeaturedProduct(this, '<?= $rowId ?>', '<?= addslashes($p['title']) ?>')" style="display:inline-flex; align-items:center; justify-content:center; padding:0;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="#8A681F" stroke-width="1.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></button>
+                                        <button type="button" class="wp-star-btn <?= $isFeaturedRow ? 'active' : '' ?>" title="Toggle Featured" onclick="toggleFeaturedProduct(this, '<?= $rowId ?>', '<?= addslashes($p['title']) ?>')" style="display:inline-flex; align-items:center; justify-content:center; padding:0;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="#8A681F" stroke-width="1.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></button>
                                     </td>
                                     <td style="padding:8px 10px; font-size:11px;">
                                         <span class="prod-status-text" style="color:<?= ($statusText === 'Draft') ? '#64748B' : '#15803D' ?>; font-weight:700;"><?= $statusText ?></span><br>
@@ -760,10 +764,17 @@ function filterWpProducts(status, linkElem) {
             const isFeatured = r.getAttribute('data-featured') === '1';
 
             let match = false;
-            if (status.toLowerCase() === 'featured') {
+            const stLow = status.toLowerCase();
+            if (stLow === 'featured') {
                 match = isFeatured || dataStatus.includes('featured');
+            } else if (stLow === 'best seller' || stLow === 'bestseller') {
+                match = r.getAttribute('data-bestseller') === '1' || txt.includes('best seller');
+            } else if (stLow === 'new arrival' || stLow === 'new_arrival') {
+                match = r.getAttribute('data-new-arrival') === '1' || txt.includes('new arrival');
+            } else if (stLow === 'published') {
+                match = !dataStatus.includes('draft');
             } else {
-                match = txt.includes(status.toLowerCase()) || dataStatus.includes(status.toLowerCase()) || dataStock.includes(status.toLowerCase());
+                match = txt.includes(stLow) || dataStatus.includes(stLow) || dataStock.includes(stLow);
             }
 
             r.style.display = match ? '' : 'none';
@@ -840,7 +851,7 @@ function openProductQuickEdit(id, title, sku, retail, custPrice, salePrice, whol
     editTr.className = 'inline-product-quickedit-row';
     editTr.innerHTML = `
         <td colspan="11" style="padding:10px 14px; background:#FAF8F4; border-top:1.5px solid #D4AF37; border-bottom:1.5px solid #D4AF37;">
-            <div style="display:grid; grid-template-columns: 1.8fr 1fr 1fr 1fr 1fr 0.9fr 1.1fr auto; gap:8px; align-items:flex-end;">
+            <div class="inline-product-quickedit-grid">
                 <div>
                     <label style="font-size:10px; font-weight:700; color:#181512; display:block; margin-bottom:2px;">Product Title *</label>
                     <input type="text" id="pqe-title-${id}" value="${title.replace(/"/g, '&quot;')}" style="height:28px; width:100%; font-size:11.5px; font-weight:700; padding:0 6px; border:1.5px solid #D4AF37; border-radius:4px; box-sizing:border-box;">
@@ -1135,6 +1146,7 @@ function saveBulkEdit() {
     params.append('action', 'bulk_update');
     params.append('ids', ids.join(','));
     if (newCat) params.append('category', newCat);
+    if (newBrand) params.append('brand', newBrand);
     if (newStock) params.append('stock_status', newStock);
     if (newPrice) {
         const numericPrice = parseFloat(newPrice.replace(/[^0-9.]/g, '')) || 0;

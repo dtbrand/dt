@@ -236,13 +236,13 @@ $catNextOrder++;
             <div class="wp-heading-wrap" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <h1 class="wp-heading-inline" style="font-size:18px; font-weight:800; color:#181512; margin:0;">Product Categories &amp; Taxonomies</h1>
-                    <span class="adm-badge gold" style="font-weight:700; font-size:10.5px; padding:2px 7px;"><?php echo $totalCategoryCount; ?> Categories</span>
+                    <span class="adm-badge gold" id="catTotalBadge" style="font-weight:700; font-size:10.5px; padding:2px 7px;"><?php echo $totalCategoryCount; ?> Categories</span>
                 </div>
 
                 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                     <a href="/admin/products/" class="dt-btn-action-sm pale-gold" style="height:28px; padding:0 10px; font-size:11px;">
                         <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-                        <span>All Products (<?php echo $totalProductCount; ?>)</span>
+                        <span id="catAllProdsBtnCount">All Products (<?php echo $totalProductCount; ?>)</span>
                     </a>
                     <a href="/admin/products/attributes/" class="dt-btn-action-sm pale-gold" style="height:28px; padding:0 10px; font-size:11px;">
                         <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path></svg>
@@ -263,7 +263,7 @@ $catNextOrder++;
                     </div>
                     <div style="min-width:0;">
                         <div style="font-size:9.5px; color:#646970; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">ACTIVE CATEGORIES</div>
-                        <div style="font-size:14px; font-weight:800; color:#181512; line-height:1.2;"><?php echo $totalCategoryCount; ?> Categories</div>
+                        <div id="catKpiTotal" style="font-size:14px; font-weight:800; color:#181512; line-height:1.2;"><?php echo $totalCategoryCount; ?> Categories</div>
                     </div>
                 </div>
 
@@ -273,7 +273,7 @@ $catNextOrder++;
                     </div>
                     <div style="min-width:0;">
                         <div style="font-size:9.5px; color:#646970; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">ASSIGNED SKUS</div>
-                        <div style="font-size:14px; font-weight:800; color:#15803D; line-height:1.2;"><?php echo $totalProductCount; ?> Products</div>
+                        <div id="catKpiAssigned" style="font-size:14px; font-weight:800; color:#15803D; line-height:1.2;"><?php echo $totalProductCount; ?> Products</div>
                     </div>
                 </div>
 
@@ -283,7 +283,7 @@ $catNextOrder++;
                     </div>
                     <div style="min-width:0;">
                         <div style="font-size:9.5px; color:#646970; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">EMPTY / HIDDEN</div>
-                        <div style="font-size:14px; font-weight:800; color:#1D4ED8; line-height:1.2;"><?php echo $catEmptyCount; ?> empty &middot; <?php echo $catInactiveCount; ?> hidden</div>
+                        <div id="catKpiEmptyHidden" style="font-size:14px; font-weight:800; color:#1D4ED8; line-height:1.2;"><?php echo $catEmptyCount; ?> empty &middot; <?php echo $catInactiveCount; ?> hidden</div>
                     </div>
                 </div>
 
@@ -293,7 +293,7 @@ $catNextOrder++;
                     </div>
                     <div style="min-width:0;">
                         <div style="font-size:9.5px; color:#646970; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">READY STOCK</div>
-                        <div style="font-size:14px; font-weight:800; color:#B45309; line-height:1.2;"><?php echo number_format($totalReadyStock); ?> Units</div>
+                        <div id="catKpiReadyStock" style="font-size:14px; font-weight:800; color:#B45309; line-height:1.2;"><?php echo number_format($totalReadyStock); ?> Units</div>
                     </div>
                 </div>
             </div>
@@ -645,7 +645,6 @@ function handleCatBulkAction() {
     }
 }
 </script>
-<script src="/admin/assets/js/admin.js?v=<?= @filemtime(__DIR__ . '/../../assets/js/admin.js') ?: '3.2.1' ?>"></script>
 <script src="/admin/products/products.js?v=<?= @filemtime(__DIR__ . '/../products.js') ?: '3.2.1' ?>"></script>
 </body>
 </html>

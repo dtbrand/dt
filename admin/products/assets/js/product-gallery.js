@@ -648,14 +648,22 @@
         }
         var grid = document.getElementById('dtGalleryPreviewGrid');
         var addSlot = grid ? grid.querySelector('.dt-gallery-add-slot') : null;
+        if (grid) {
+            Array.from(grid.querySelectorAll('.dt-gallery-card')).forEach(function (card) {
+                card.remove();
+            });
+        }
         var container = document.getElementById('dtVideoItemsContainer');
+        if (container) {
+            container.innerHTML = '';
+        }
         var primary = String(data.primary_image || '');
+        var mainImg = document.getElementById('mainPhotoImg');
+        var previewWrap = document.getElementById('mainPhotoPreviewWrap');
+        var dropzone = document.getElementById('mainPhotoDropzone');
+        var dimLabel = document.getElementById('mainPhotoDim');
 
         if (primary) {
-            var mainImg = document.getElementById('mainPhotoImg');
-            var previewWrap = document.getElementById('mainPhotoPreviewWrap');
-            var dropzone = document.getElementById('mainPhotoDropzone');
-            var dimLabel = document.getElementById('mainPhotoDim');
             if (mainImg) {
                 mainImg.src = primary;
                 mainImg.setAttribute('data-server-url', primary);
@@ -668,6 +676,17 @@
             }
             if (dimLabel) {
                 dimLabel.textContent = 'Cover photo on file';
+            }
+        } else {
+            if (mainImg) {
+                mainImg.removeAttribute('src');
+                mainImg.removeAttribute('data-server-url');
+            }
+            if (previewWrap) {
+                previewWrap.style.display = 'none';
+            }
+            if (dropzone) {
+                dropzone.style.display = 'flex';
             }
         }
         (data.gallery || []).forEach(function (url) {

@@ -189,7 +189,7 @@
                             <a href="/admin/products/" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Products</span>
-                                <span class="adm-nav-badge">8</span>
+                                <span class="adm-nav-badge" id="admNavProductsAllBadge">8</span>
                             </a>
                         </li>
                         <li>
@@ -2480,9 +2480,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="1da351aae22b9f0b1b2006bb45240d9aec9887452726098a2ffe50be03b72fa2" />
+<meta name="csrf-token" content="f24cf28d234c266b5a590f1d3520ccafee051d664fca918d1d5c83da90eca1e0" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '1da351aae22b9f0b1b2006bb45240d9aec9887452726098a2ffe50be03b72fa2';
+window.DT_ADMIN_CSRF_TOKEN = 'f24cf28d234c266b5a590f1d3520ccafee051d664fca918d1d5c83da90eca1e0';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -3151,7 +3151,8 @@ window.showToast = window.showToast || function(msg, type) {
             </div>
 
             <!-- 4A. Table View -->
-            <div id="curatedTableView" class="wp-table-card" style="background:#fff; border:1px solid #c3c4c7; border-radius:6px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+            <div id="curatedTableView" class="wp-table-card" style="background:#fff; border:1px solid #c3c4c7; border-radius:6px; overflow-x:auto; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+                <div class="wp-table-responsive">
                 <table class="wp-list-table" id="curatedTable" style="width:100%; border-collapse:collapse;">
                     <thead>
                         <tr style="background:#f6f7f7; border-bottom:1px solid #c3c4c7;">
@@ -3177,6 +3178,7 @@ window.showToast = window.showToast || function(msg, type) {
                         </tr>
                                                                     </tbody>
                 </table>
+                </div>
             </div>
 
             <!-- 4B. Wholesale Desktop Grid Cards View (Toggled) -->
@@ -3378,6 +3380,7 @@ function handleCuratedBulkAction() {
    in /admin/assets/js/admin.js (loaded just below) fetches the product and
    opens WhatsApp. */
 </script>
+<script src="/admin/products/products.js?v=cf"></script>
 <script src="/admin/assets/js/admin.js?v=cf"></script>
 </body>
 </html>

@@ -217,8 +217,9 @@ $totalProducts = count(ProductCatalog::getAll(true));
             </div>
 
             <!-- 4. Attributes Table — live rows -->
-            <div class="wp-table-card" style="background:#fff; border:1px solid #c3c4c7; border-radius:6px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
-                <table class="wp-list-table" id="attributesTable" style="width:100%; border-collapse:collapse;">
+            <div class="wp-table-card" style="background:#fff; border:1px solid #c3c4c7; border-radius:6px; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+                <div class="wp-table-responsive">
+                <table class="wp-list-table" id="attributesTable" style="width:100%; min-width:740px; border-collapse:collapse;">
                     <thead>
                         <tr style="background:#f6f7f7; border-bottom:1px solid #c3c4c7;">
                             <th style="width:36px; text-align:center; padding:10px 8px;">
@@ -284,6 +285,7 @@ $totalProducts = count(ProductCatalog::getAll(true));
                         <?php endif; ?>
                     </tbody>
                 </table>
+                </div>
             </div>
 
         </main>
@@ -504,15 +506,20 @@ function handleAttrBulkAction() {
     }
     if (action === 'delete') {
         const doBulkDel = function() {
-            let done = 0;
-            ids.forEach(id => {
-                const params = new URLSearchParams();
-                params.append('action', 'delete');
-                params.append('id', id);
-                fetch('/api/attributes.php', { method: 'POST', body: params, credentials: 'same-origin' })
-                    .then(() => { if (++done === ids.length) window.location.reload(); })
-                    .catch(() => { if (++done === ids.length) window.location.reload(); });
-            });
+            fetch('/api/attributes.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ action: 'bulk_delete', ids: ids.map(Number) })
+            })
+            .then(r => r.json())
+            .then(res => {
+                if (res && res.success) {
+                    if (typeof window.showToast === 'function') window.showToast(res.message || 'Deleted attributes', 'success');
+                }
+                setTimeout(() => window.location.reload(), 350);
+            })
+            .catch(() => window.location.reload());
         };
 
         if (window.DTProducts && typeof window.DTProducts.confirmModal === 'function') {

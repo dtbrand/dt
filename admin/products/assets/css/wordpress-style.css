@@ -294,17 +294,18 @@
 }
 
 .wp-select {
-    height: 28px;
-    line-height: 26px;
-    padding: 0 16px 0 6px;
+    height: 30px;
+    line-height: 28px;
+    padding: 0 22px 0 8px;
     font-size: 12px;
     color: #2c3338;
     background: #ffffff;
-    border: 1px solid #8c8f94;
-    border-radius: 3px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
     outline: none;
     cursor: pointer;
-    max-width: 140px;
+    max-width: 100%;
+    text-overflow: ellipsis;
     box-sizing: border-box;
 }
 
@@ -585,10 +586,10 @@
     }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 440px) {
     .dt-kpi-ribbon {
-        grid-template-columns: repeat(2, 1fr) !important;
-        gap: 6px !important;
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
     }
 }
 
@@ -708,9 +709,11 @@
 .dt-table-card {
     background: #ffffff !important;
     border: 1px solid rgba(212, 175, 55, 0.25) !important;
-    border-radius: 16px !important;
+    border-radius: 14px !important;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04) !important;
-    overflow: hidden !important;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+    -webkit-overflow-scrolling: touch !important;
     width: 100% !important;
     box-sizing: border-box !important;
     margin-bottom: 20px !important;
@@ -757,11 +760,21 @@
     .adm-table-filters input,
     .adm-table-filters .adm-search-box,
     .wp-tablenav-filters select,
-    .wp-tablenav-filters input {
-        flex: 1 1 100% !important;
-        width: 100% !important;
+    .wp-tablenav-filters input,
+    .wp-tablenav-actions .wp-select,
+    .wp-tablenav .wp-search-box {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
         height: 36px !important;
         border-radius: 8px !important;
+    }
+
+    .wp-tablenav .wp-search-box > div,
+    .wp-tablenav .wp-search-input {
+        width: 100% !important;
+        flex: 1 !important;
+        height: 36px !important;
     }
 
     .adm-table th,
@@ -770,5 +783,38 @@
     .wp-list-table td {
         padding: 10px 12px !important;
         font-size: 11.5px !important;
+    }
+}
+
+.inline-product-quickedit-grid {
+    display: grid;
+    grid-template-columns: 1.8fr 1fr 1fr 1fr 1fr 0.9fr 1.1fr auto;
+    gap: 8px;
+    align-items: flex-end;
+}
+
+@media (max-width: 1100px) {
+    .inline-product-quickedit-grid {
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .wp-tablenav-actions > .wp-select {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+    }
+    .wp-search-box {
+        width: 100% !important;
+    }
+}
+
+@media (hover: none), (max-width: 768px) {
+    .dt-main-photo-overlay {
+        opacity: 1 !important;
+        background: rgba(24, 21, 18, 0.55) !important;
+    }
+    .dt-gallery-card-actions {
+        opacity: 1 !important;
     }
 }

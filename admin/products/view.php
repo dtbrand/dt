@@ -199,30 +199,27 @@ $prod = [
             <!-- WordPress Heading & Real SVG Action Bar -->
             <div class="wp-heading-wrap" style="justify-content: space-between; border-bottom: 1px solid #c3c4c7; padding-bottom: 10px; margin-bottom: 14px;">
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <h1 class="wp-heading-inline"><?php echo htmlspecialchars($prod['name']); ?></h1>
-                    <!-- The badge was always green ("adm-badge success") and always read
-                         "Active in Catalog", because it compared the status against
-                         'active' - a value the products.status ENUM does not have. -->
-                    <span class="adm-badge <?php echo $prod['status_is_live'] ? 'success' : 'warning'; ?>"><?php echo htmlspecialchars($prod['status']); ?></span>
+                    <h1 class="wp-heading-inline" id="viewProdHeadingTitle"><?php echo htmlspecialchars($prod['name']); ?></h1>
+                    <span class="adm-badge <?php echo $prod['status_is_live'] ? 'success' : 'warning'; ?>" id="viewProdStatusBadge"><?php echo htmlspecialchars($prod['status']); ?></span>
                     <a href="/admin/products/" class="wp-page-title-action secondary">
                         <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
                         <span>Back to Catalog</span>
                     </a>
                 </div>
                 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                    <button type="button" class="wp-button adm-btn-emerald" onclick="window.shareProductWhatsApp(<?php echo $prod['id']; ?>)" title="Share on WhatsApp">
+                    <button type="button" id="viewProdWaBtn" class="wp-button adm-btn-emerald" onclick="window.shareProductWhatsApp(<?php echo $prod['id']; ?>)" title="Share on WhatsApp">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" style="color:#FFFFFF;"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
                         <span>WhatsApp Share</span>
                     </button>
-                    <a href="/admin/products/duplicate.php?id=<?php echo $prod['id']; ?>" class="wp-button adm-btn-pale">
+                    <button type="button" id="viewProdDuplicateBtn" class="wp-button adm-btn-pale" onclick="window.duplicateViewProduct(<?php echo $prod['id']; ?>)">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
                         <span>Duplicate</span>
-                    </a>
-                    <button type="button" class="wp-button adm-btn-pale" onclick="window.archiveProduct(<?php echo $prod['id']; ?>)">
+                    </button>
+                    <button type="button" id="viewProdArchiveBtn" class="wp-button adm-btn-pale" onclick="window.archiveProduct(<?php echo $prod['id']; ?>)">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"></polyline><rect x="1" y="3" width="22" height="5"></rect><line x1="10" y1="12" x2="14" y2="12"></line></svg>
                         <span>Archive</span>
                     </button>
-                    <a href="/admin/products/edit.php?id=<?php echo $prod['id']; ?>" class="wp-button primary adm-btn-gold">
+                    <a href="/admin/products/edit.php?id=<?php echo $prod['id']; ?>" id="viewProdEditLink" class="wp-button primary adm-btn-gold">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                         <span>Edit Product</span>
                     </a>
@@ -391,10 +388,32 @@ $prod = [
 <script src="/admin/assets/js/admin.js?v=<?= @filemtime(__DIR__ . '/../assets/js/admin.js') ?: '3.2.1' ?>"></script>
 <script src="/admin/products/products.js?v=<?= @filemtime(__DIR__ . '/products.js') ?: '3.2.1' ?>"></script>
 <script>
+window.duplicateViewProduct = function(prodId) {
+    if (!prodId) return;
+    if (window.DTProducts && typeof window.DTProducts.duplicateProduct === 'function') {
+        window.DTProducts.showToast('Duplicating product in catalog...', 'info');
+    }
+    DTProducts.adminFetch('/api/products.php', {
+        method: 'POST',
+        body: 'action=duplicate&id=' + encodeURIComponent(prodId)
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        if (data && data.success && data.id) {
+            DTProducts.showToast('Product cloned! Opening draft editor...', 'success');
+            setTimeout(function() { window.location.href = '/admin/products/edit.php?id=' + encodeURIComponent(data.id); }, 450);
+        } else {
+            DTProducts.showToast((data && data.message) || 'Could not duplicate product.', 'error');
+        }
+    })
+    .catch(function() { DTProducts.showToast('Network error duplicating product.', 'error'); });
+};
+
 window.shareProductWhatsApp = function(prodId) {
-    var title = <?php echo json_encode($prod['name']); ?>;
-    var sku = <?php echo json_encode($prod['sku']); ?>;
-    var price = <?php echo json_encode($prod['retail_price']); ?>;
+    const liveP = window.DT_PRODUCT;
+    var title = (liveP && (liveP.title || liveP.name)) || <?php echo json_encode($prod['name']); ?>;
+    var sku = (liveP && liveP.sku) || <?php echo json_encode($prod['sku']); ?>;
+    var price = (liveP && liveP.wholesale_price) ? '₹' + Number(liveP.wholesale_price).toLocaleString('en-IN') : <?php echo json_encode($prod['retail_price']); ?>;
     if (window.DTProducts && typeof window.DTProducts.shareWhatsApp === 'function') {
         window.DTProducts.shareWhatsApp(title, sku, price);
     } else {

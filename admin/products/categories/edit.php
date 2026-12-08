@@ -120,6 +120,7 @@ $catCount = ProductCatalog::categoryProductCount($cat_id);
     .dt-kpi-item { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #f1f5f9; font-size:12px; }
     .dt-kpi-item:last-child { border-bottom:none; }
     .dt-hint { color:#646970; font-size:11px; margin-top:3px; display:block; }
+    @media (max-width:640px) { .dt-cat-edit-2col { grid-template-columns:1fr !important; } }
     </style>
 </head>
 <body>
@@ -131,13 +132,13 @@ $catCount = ProductCatalog::categoryProductCount($cat_id);
             <div class="wp-heading-wrap" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
                 <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                     <h1 class="wp-heading-inline" style="font-size:22px; font-weight:800; color:#181512; margin:0;">Edit Category</h1>
-                    <span class="adm-badge gold" style="font-weight:700; font-size:11px;">ID: #<?php echo (int)$cat_id; ?></span>
-                    <span class="adm-badge" style="background:#FAF5E8; border:1px solid #D4AF37; color:#8A681F; font-weight:700; font-size:11px;"><?php echo htmlspecialchars($catName); ?></span>
-                    <span class="adm-badge" style="background:<?php echo $catCount > 0 ? '#DCFCE7' : '#F3F4F6'; ?>; color:<?php echo $catCount > 0 ? '#15803D' : '#646970'; ?>; font-weight:700; font-size:11px;"><?php echo $catCount . ' product' . ($catCount === 1 ? '' : 's'); ?></span>
+                    <span class="adm-badge gold" id="catEditIdBadge" style="font-weight:700; font-size:11px;">ID: #<?php echo (int)$cat_id; ?></span>
+                    <span class="adm-badge" id="catEditNameBadge" style="background:#FAF5E8; border:1px solid #D4AF37; color:#8A681F; font-weight:700; font-size:11px;"><?php echo htmlspecialchars($catName); ?></span>
+                    <span class="adm-badge" id="catEditCountBadge" style="background:<?php echo $catCount > 0 ? '#DCFCE7' : '#F3F4F6'; ?>; color:<?php echo $catCount > 0 ? '#15803D' : '#646970'; ?>; font-weight:700; font-size:11px;"><?php echo $catCount . ' product' . ($catCount === 1 ? '' : 's'); ?></span>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <a href="/admin/products/categories/" class="wp-button" style="height:32px; padding:0 12px; display:inline-flex; align-items:center; font-size:12px; font-weight:600; text-decoration:none;">Product Categories</a>
-                    <a href="/shop?category=<?php echo urlencode($catSlug); ?>" target="_blank" rel="noopener" class="wp-button" style="height:32px; padding:0 12px; display:inline-flex; align-items:center; font-size:12px; font-weight:600; text-decoration:none;">View on Shop</a>
+                    <a href="/shop?category=<?php echo urlencode($catSlug); ?>" id="catEditShopLink" target="_blank" rel="noopener" class="wp-button" style="height:32px; padding:0 12px; display:inline-flex; align-items:center; font-size:12px; font-weight:600; text-decoration:none;">View on Shop</a>
                     <button type="button" class="wp-button primary" data-dt-cat-save onclick="saveCategory()" style="background:linear-gradient(135deg,#B8860B 0%,#D4AF37 50%,#E6CA65 100%); color:#111827; font-weight:800; border:1px solid #8A681F; padding:0 14px; height:32px; display:inline-flex; align-items:center; box-shadow:0 2px 8px rgba(212,175,55,0.35);">Save &amp; Update Category</button>
                 </div>
             </div>
@@ -161,10 +162,11 @@ $catCount = ProductCatalog::categoryProductCount($cat_id);
                                 <label for="catSlug">URL Slug</label>
                                 <input type="text" id="catSlug" class="dt-form-input" value="<?php echo htmlspecialchars($catSlug); ?>" autocomplete="off">
                                 <div style="margin-top:4px; font-size:11px; color:#8A681F;">
-                                    <strong>Shop URL:</strong> <code>https://yourdomain.com/shop?category=<span id="catSlugLive"><?php echo htmlspecialchars($catSlug); ?></span></code>
+                                    <strong>Shop URL:</strong> <code><span id="catEditOrigin">https://dtbrands.in</span>/shop?category=<span id="catSlugLive"><?php echo htmlspecialchars($catSlug); ?></span></code>
                                 </div>
+                                <script>(function(){var o=document.getElementById('catEditOrigin');if(o&&window.location&&window.location.origin){o.textContent=window.location.origin;}})();</script>
                             </div>
-                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                            <div class="dt-cat-edit-2col" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
                                 <div class="dt-form-group">
                                     <label for="catStatus">Status</label>
                                     <select id="catStatus" class="dt-form-select">
@@ -191,7 +193,7 @@ $catCount = ProductCatalog::categoryProductCount($cat_id);
                         </div>
                         <div class="dt-card-body">
                             <p style="color:#646970; font-size:12px; margin:0 0 14px;">Each file is uploaded to the server the moment you pick it, and the stored path is what gets saved. The preview only changes once the upload succeeds.</p>
-                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                            <div class="dt-cat-edit-2col" style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
                                 <div>
                                     <label style="font-size:12px; font-weight:700; display:block; margin-bottom:6px;" for="catImageFile">Thumbnail</label>
                                     <img id="catImagePreview" src="<?php echo htmlspecialchars($catImg); ?>" alt="" style="<?php echo $catImg === '' ? 'display:none;' : ''; ?>width:100px; height:100px; object-fit:cover; border-radius:6px; border:1.5px solid #D4AF37; margin-bottom:8px;">
@@ -219,19 +221,19 @@ $catCount = ProductCatalog::categoryProductCount($cat_id);
                         <div class="dt-card-body" style="padding:12px 16px;">
                             <div class="dt-kpi-item">
                                 <span style="color:#646970;">Products filed here</span>
-                                <strong style="color:#181512; font-size:13px;"><?php echo $catCount; ?></strong>
+                                <strong id="catEditKpiCount" style="color:#181512; font-size:13px;"><?php echo $catCount; ?></strong>
                             </div>
                             <div class="dt-kpi-item">
                                 <span style="color:#646970;">Status</span>
-                                <strong style="color:<?php echo $catStatus === 'active' ? '#15803D' : '#646970'; ?>; font-size:13px;"><?php echo ucfirst($catStatus); ?></strong>
+                                <strong id="catEditKpiStatus" style="color:<?php echo $catStatus === 'active' ? '#15803D' : '#646970'; ?>; font-size:13px;"><?php echo ucfirst($catStatus); ?></strong>
                             </div>
                             <div class="dt-kpi-item">
                                 <span style="color:#646970;">Display order</span>
-                                <strong style="color:#181512; font-size:13px;"><?php echo (int)$catOrder; ?></strong>
+                                <strong id="catEditKpiOrder" style="color:#181512; font-size:13px;"><?php echo (int)$catOrder; ?></strong>
                             </div>
                             <div class="dt-kpi-item">
                                 <span style="color:#646970;">Created</span>
-                                <strong style="color:#181512; font-size:13px;"><?php echo $catCreated !== '' ? htmlspecialchars(date('d M Y', strtotime($catCreated))) : 'Not recorded'; ?></strong>
+                                <strong id="catEditKpiCreated" style="color:#181512; font-size:13px;"><?php echo $catCreated !== '' ? htmlspecialchars(date('d M Y', strtotime($catCreated))) : 'Not recorded'; ?></strong>
                             </div>
                             <p style="color:#646970; font-size:11px; margin:10px 0 0;">Stock value and resale margin are not stored per category, so they are not shown here. This panel used to read 420 SKUs / &#8377;18.40 Lakhs / 3,200 Units / +36% for every category.</p>
                         </div>

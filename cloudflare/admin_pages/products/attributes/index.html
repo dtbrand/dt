@@ -170,7 +170,7 @@
                             <a href="/admin/products/" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Products</span>
-                                <span class="adm-nav-badge">8</span>
+                                <span class="adm-nav-badge" id="admNavProductsAllBadge">8</span>
                             </a>
                         </li>
                         <li>
@@ -2461,9 +2461,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="4e774676467b4148cc475a8ab63c3a11885d38a156739985e50fd294f93cf367" />
+<meta name="csrf-token" content="4ead9551d8ae67fa4511173487b7309eb330722de565a8a841b8b7b4aafbf626" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '4e774676467b4148cc475a8ab63c3a11885d38a156739985e50fd294f93cf367';
+window.DT_ADMIN_CSRF_TOKEN = '4ead9551d8ae67fa4511173487b7309eb330722de565a8a841b8b7b4aafbf626';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -3103,8 +3103,9 @@ window.showToast = window.showToast || function(msg, type) {
             </div>
 
             <!-- 4. Attributes Table — live rows -->
-            <div class="wp-table-card" style="background:#fff; border:1px solid #c3c4c7; border-radius:6px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
-                <table class="wp-list-table" id="attributesTable" style="width:100%; border-collapse:collapse;">
+            <div class="wp-table-card" style="background:#fff; border:1px solid #c3c4c7; border-radius:6px; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+                <div class="wp-table-responsive">
+                <table class="wp-list-table" id="attributesTable" style="width:100%; min-width:740px; border-collapse:collapse;">
                     <thead>
                         <tr style="background:#f6f7f7; border-bottom:1px solid #c3c4c7;">
                             <th style="width:36px; text-align:center; padding:10px 8px;">
@@ -3121,6 +3122,7 @@ window.showToast = window.showToast || function(msg, type) {
                                                     <tr><td colspan="6" style="padding:24px; text-align:center; color:#64748B;">No attributes defined yet. Click <strong>Add Attribute</strong> to create the first taxonomy (e.g. Color Variations, Fabric &amp; Material).</td></tr>
                                             </tbody>
                 </table>
+                </div>
             </div>
 
         </main>
@@ -3395,15 +3397,20 @@ function handleAttrBulkAction() {
     }
     if (action === 'delete') {
         const doBulkDel = function() {
-            let done = 0;
-            ids.forEach(id => {
-                const params = new URLSearchParams();
-                params.append('action', 'delete');
-                params.append('id', id);
-                fetch('/api/attributes.php', { method: 'POST', body: params, credentials: 'same-origin' })
-                    .then(() => { if (++done === ids.length) window.location.reload(); })
-                    .catch(() => { if (++done === ids.length) window.location.reload(); });
-            });
+            fetch('/api/attributes.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ action: 'bulk_delete', ids: ids.map(Number) })
+            })
+            .then(r => r.json())
+            .then(res => {
+                if (res && res.success) {
+                    if (typeof window.showToast === 'function') window.showToast(res.message || 'Deleted attributes', 'success');
+                }
+                setTimeout(() => window.location.reload(), 350);
+            })
+            .catch(() => window.location.reload());
         };
 
         if (window.DTProducts && typeof window.DTProducts.confirmModal === 'function') {

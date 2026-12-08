@@ -306,7 +306,27 @@ export async function ensureRuntimeSchema(env) {
         "ALTER TABLE reviews ADD COLUMN customer_email TEXT DEFAULT ''",
         "ALTER TABLE reviews ADD COLUMN customer_phone TEXT DEFAULT ''",
         'ALTER TABLE products ADD COLUMN is_featured INTEGER DEFAULT 0',
+        'ALTER TABLE products ADD COLUMN is_bestseller INTEGER DEFAULT 0',
+        'ALTER TABLE products ADD COLUMN is_new_arrival INTEGER DEFAULT 0',
+        'ALTER TABLE products ADD COLUMN subcategory_id INTEGER DEFAULT 0',
+        'ALTER TABLE products ADD COLUMN customer_price REAL DEFAULT 0',
+        'ALTER TABLE products ADD COLUMN customer_sale_price REAL DEFAULT 0',
+        'ALTER TABLE products ADD COLUMN sale_price REAL DEFAULT 0',
+        'ALTER TABLE products ADD COLUMN reseller_sale_price REAL DEFAULT 0',
+        'ALTER TABLE products ADD COLUMN wholesale_sale_price REAL DEFAULT 0',
+        'ALTER TABLE products ADD COLUMN full_set_retailer_price REAL DEFAULT 0',
+        'ALTER TABLE products ADD COLUMN full_set_retailer_sale_price REAL DEFAULT 0',
+        'ALTER TABLE products ADD COLUMN full_set_wholesale_price REAL DEFAULT 0',
+        'ALTER TABLE products ADD COLUMN full_set_wholesale_sale_price REAL DEFAULT 0',
+        "ALTER TABLE products ADD COLUMN videos_json TEXT DEFAULT '[]'",
+        "ALTER TABLE products ADD COLUMN embeds_json TEXT DEFAULT '[]'",
+        "ALTER TABLE products ADD COLUMN meta_title TEXT DEFAULT ''",
+        "ALTER TABLE products ADD COLUMN meta_description TEXT DEFAULT ''",
         "ALTER TABLE products ADD COLUMN brand TEXT DEFAULT 'DT Brand''s'",
+        "ALTER TABLE brands ADD COLUMN country TEXT DEFAULT 'India'",
+        "ALTER TABLE brands ADD COLUMN meta_title TEXT DEFAULT ''",
+        "ALTER TABLE brands ADD COLUMN meta_description TEXT DEFAULT ''",
+        "ALTER TABLE categories ADD COLUMN banner_image TEXT DEFAULT '/assets/images/product2.png'",
         "ALTER TABLE inventory_ledger ADD COLUMN movement_type TEXT DEFAULT 'adjustment'",
         'ALTER TABLE inventory_ledger ADD COLUMN adjustment_qty INTEGER DEFAULT 0',
         'ALTER TABLE coupons ADD COLUMN usage_limit INTEGER DEFAULT 1000',
@@ -393,6 +413,11 @@ export function normalizeProduct(row, userRole = 'guest') {
     const retail = Number(row.retail_price) || 0;
     const wholesale = Number(row.wholesale_price) || retail;
     const reseller = Number(row.reseller_price) || retail;
+    const rawCustomerPrice = Number(row.customer_price || 0);
+    const customerPrice = rawCustomerPrice > 0 ? rawCustomerPrice : retail;
+    const saleDiscount = Number(row.sale_price || 0);
+    const videos = safeParseJsonArray(row.videos_json, []);
+    const embeds = safeParseJsonArray(row.embeds_json, []);
 
     let effectivePrice = retail;
     let priceLabel = 'Retail Price';
@@ -436,6 +461,7 @@ export function normalizeProduct(row, userRole = 'guest') {
         category_id: Number(row.category_id),
         category: row.category_name,
         category_name: row.category_name,
+        subcategory_id: Number(row.subcategory_id || 0),
         subcategory: row.subcategory || '',
         fabric: row.fabric || 'Pure Silk',
         weave: row.weave || '',
@@ -447,12 +473,22 @@ export function normalizeProduct(row, userRole = 'guest') {
         old_price: mrp > 0 ? mrp : retail,
         retail_price: retail,
         trade_price: tradePrice,
-        customer_price: retail,
+        customer_price: customerPrice,
+        raw_customer_price: rawCustomerPrice,
+        customer_sale_price: Number(row.customer_sale_price || 0),
+        retailer_sale_price: Number(row.reseller_sale_price || 0),
+        reseller_sale_price: Number(row.reseller_sale_price || 0),
+        wholesale_sale_price: Number(row.wholesale_sale_price || 0),
+        full_set_retailer_price: Number(row.full_set_retailer_price || 0),
+        full_set_retailer_sale_price: Number(row.full_set_retailer_sale_price || 0),
+        full_set_wholesale_price: Number(row.full_set_wholesale_price || 0),
+        full_set_wholesale_sale_price: Number(row.full_set_wholesale_sale_price || 0),
         boutique_margin: Math.max(0, retail - tradePrice),
         reseller_margin: Math.max(0, retail - reseller),
         price: effectivePrice,
         base_price: mrp,
-        sale_price: effectivePrice,
+        sale_price: saleDiscount > 0 ? saleDiscount : effectivePrice,
+        sale_discount: saleDiscount,
         effective_price: effectivePrice,
         show_sale: mrp > effectivePrice,
         price_label: priceLabel,
@@ -478,22 +514,44 @@ export function normalizeProduct(row, userRole = 'guest') {
         has_photo: hasPhoto,
         images: gallery,
         gallery,
+        videos,
+        embeds,
+        embed_links: embeds,
         colors,
         color: colors.join(', ') || 'Standard',
         size: sizes,
         sizes,
         badge: row.badge || '',
         brand: row.brand || "DT Brand's",
-        is_featured: Number(row.is_featured || 0) === 1 || Number(row.rating || 0) >= 4.9,
+        meta_title: row.meta_title || '',
+        meta_description: row.meta_description || '',
+        is_featured:
+            row.is_featured !== null && row.is_featured !== undefined
+                ? Number(row.is_featured) === 1
+                : Number(row.rating || 0) >= 4.9,
+        is_bestseller: Number(row.is_bestseller || 0) === 1,
+        is_new_arrival:
+            row.is_new_arrival !== null && row.is_new_arrival !== undefined
+                ? Number(row.is_new_arrival) === 1
+                : String(row.badge || '')
+                      .toLowerCase()
+                      .includes('new'),
         selling_type: row.selling_type || 'single_piece',
         status: row.status || 'in_stock',
         description: row.description || '',
         created_at: row.created_at || '',
+        updated_at: row.updated_at || row.created_at || '',
     };
 
     if (userRole === 'guest' || userRole === 'customer') {
         delete out.wholesale_price;
         delete out.reseller_price;
+        delete out.reseller_sale_price;
+        delete out.wholesale_sale_price;
+        delete out.full_set_retailer_price;
+        delete out.full_set_retailer_sale_price;
+        delete out.full_set_wholesale_price;
+        delete out.full_set_wholesale_sale_price;
         delete out.trade_price;
         delete out.boutique_margin;
         delete out.reseller_margin;

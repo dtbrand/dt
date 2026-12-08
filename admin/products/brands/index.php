@@ -141,7 +141,7 @@ foreach ($brands as $b) {
             <div class="wp-heading-wrap" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
                 <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                     <h1 class="wp-heading-inline" style="font-size:22px; font-weight:800; color:#181512; margin:0;">Brands &amp; House Labels</h1>
-                    <span class="adm-badge gold" style="font-weight:700; font-size:11px; padding:3px 8px;"><?= count($brands) ?> Live Labels</span>
+                    <span class="adm-badge gold" id="brandTotalBadge" style="font-weight:700; font-size:11px; padding:3px 8px;"><?= count($brands) ?> Live Labels</span>
                 </div>
 
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -172,7 +172,7 @@ foreach ($brands as $b) {
                     </div>
                     <div>
                         <div style="font-size:11px; color:#646970; font-weight:600;">ACTIVE HOUSE LABELS</div>
-                        <div style="font-size:17px; font-weight:800; color:#181512;"><?= (int)$activeCount ?> Live Brands</div>
+                        <div id="brandKpiActive" style="font-size:17px; font-weight:800; color:#181512;"><?= (int)$activeCount ?> Live Brands</div>
                     </div>
                 </div>
 
@@ -185,7 +185,7 @@ foreach ($brands as $b) {
                         <?php
                         $brAllProds = \DTBrand\ProductCatalog::getAll(true);
                         ?>
-                        <div style="font-size:17px; font-weight:800; color:#15803D;"><?= count($brAllProds) ?> Products</div>
+                        <div id="brandKpiSkus" style="font-size:17px; font-weight:800; color:#15803D;"><?= count($brAllProds) ?> Products</div>
                     </div>
                 </div>
 
@@ -204,7 +204,7 @@ foreach ($brands as $b) {
                             ? ('₹' . number_format($brVal / 100000, 2) . ' Lakhs')
                             : ('₹' . number_format($brVal, 2));
                         ?>
-                        <div style="font-size:17px; font-weight:800; color:#1D4ED8;"><?= $brValTxt ?></div>
+                        <div id="brandKpiVal" style="font-size:17px; font-weight:800; color:#1D4ED8;"><?= $brValTxt ?></div>
                     </div>
                 </div>
 
@@ -215,14 +215,28 @@ foreach ($brands as $b) {
                     <div>
                         <div style="font-size:11px; color:#646970; font-weight:600;">SURAT CENTRAL READY STOCK</div>
                         <?php $brStock = array_sum(array_column($brAllProds, 'stock_qty')); ?>
-                        <div style="font-size:17px; font-weight:800; color:#B45309;"><?= (int)$brStock ?> Units</div>
+                        <div id="brandKpiStock" style="font-size:17px; font-weight:800; color:#B45309;"><?= (int)$brStock ?> Units</div>
                     </div>
                 </div>
             </div>
 
-            <!-- 3. Brands Table — driven by /api/brands.php writes -->
-            <div class="wp-table-card" style="background:#fff; border:1px solid #E2E8F0; border-radius:8px; padding:14px; overflow-x:auto;">
-                <table class="wp-list-table" id="brandsTable" style="width:100%; border-collapse:collapse;">
+            <!-- 3. Bulk Actions Bar + Brands Table — driven by /api/brands.php writes -->
+            <div class="wp-tablenav" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <div class="wp-tablenav-actions" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <select class="wp-select" id="brandBulkActionSelect" style="height:34px; font-size:12px;">
+                        <option value="">Bulk actions</option>
+                        <option value="delete">Delete Selected Brands</option>
+                    </select>
+                    <button type="button" class="wp-button" onclick="handleBrandBulkAction()" style="height:34px; font-size:12px; font-weight:700; padding:0 12px; background:#FAF5E8; border:1px solid #D4AF37; color:#8A681F;">Apply</button>
+                </div>
+                <div class="wp-search-box" style="display:flex; align-items:center; gap:6px;">
+                    <input type="text" id="brandSearchInput" class="wp-search-input" placeholder="Search brands, tier..." style="height:34px; padding:0 12px; width:220px; font-size:12px; border:1px solid #c3c4c7; border-radius:4px;" oninput="searchBrandsTable(this.value)">
+                </div>
+            </div>
+
+            <div class="wp-table-card" style="background:#fff; border:1px solid #E2E8F0; border-radius:8px; padding:14px;">
+                <div class="wp-table-responsive">
+                <table class="wp-list-table" id="brandsTable" style="width:100%; min-width:720px; border-collapse:collapse;">
                     <thead>
                         <tr style="background:#FAF5E8; border-bottom:2px solid #D4AF37;">
                             <th style="width: 36px; padding:10px 8px;"><input type="checkbox" id="brandCheckAll" style="cursor:pointer;"></th>
@@ -284,6 +298,7 @@ foreach ($brands as $b) {
                     <?php endif; ?>
                     </tbody>
                 </table>
+                </div>
             </div>
         </main>
         <?php include_once __DIR__ . '/../../includes/adminfooter.php'; ?>
@@ -591,6 +606,46 @@ function deleteBrandRow(id) {
         );
     } else {
         doDel();
+    }
+}
+
+function searchBrandsTable(q) {
+    const term = (q || '').toLowerCase().trim();
+    document.querySelectorAll('#brandsTableBody tr').forEach(r => {
+        r.style.display = r.textContent.toLowerCase().includes(term) ? '' : 'none';
+    });
+}
+
+function handleBrandBulkAction() {
+    const action = document.getElementById('brandBulkActionSelect')?.value;
+    if (action !== 'delete') return;
+    const ids = Array.from(document.querySelectorAll('.brand-row-check:checked')).map(cb => Number(cb.value)).filter(Boolean);
+    if (!ids.length) {
+        if (typeof window.showToast === 'function') window.showToast('Select at least one brand', 'warning');
+        return;
+    }
+    const doBulk = function() {
+        fetch('/api/brands.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ action: 'bulk_delete', ids: ids }),
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res && res.success) {
+                if (typeof window.showToast === 'function') window.showToast(res.message || 'Deleted selected brands', 'success');
+                setTimeout(() => window.location.reload(), 450);
+            } else {
+                if (typeof window.showToast === 'function') window.showToast((res && res.message) || 'Delete failed', 'error');
+            }
+        })
+        .catch(() => { if (typeof window.showToast === 'function') window.showToast('Network error deleting brands', 'error'); });
+    };
+    if (window.DTProducts && typeof window.DTProducts.confirmModal === 'function') {
+        window.DTProducts.confirmModal('Delete Selected Brands', 'Permanently delete ' + ids.length + ' selected brand(s)?', doBulk, 'Delete Brands', true);
+    } else {
+        doBulk();
     }
 }
 

@@ -114,7 +114,7 @@
                             <a href="/admin/products/" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Products</span>
-                                <span class="adm-nav-badge">8</span>
+                                <span class="adm-nav-badge" id="admNavProductsAllBadge">8</span>
                             </a>
                         </li>
                         <li>
@@ -2405,9 +2405,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="2672b4cb6611924fca5a2213719e53d8c10630a69f2c7796c1b17b9203fdfc4a" />
+<meta name="csrf-token" content="c13410f17a05b198976e1caf493309c6b0a8bcbced4fe7844c84840f52b453af" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '2672b4cb6611924fca5a2213719e53d8c10630a69f2c7796c1b17b9203fdfc4a';
+window.DT_ADMIN_CSRF_TOKEN = 'c13410f17a05b198976e1caf493309c6b0a8bcbced4fe7844c84840f52b453af';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -3316,7 +3316,7 @@ window.showToast = window.showToast || function(msg, type) {
                         </div>
                     </td>
                     <td class="col-date" style="white-space:nowrap; font-size:11px; color:#64748B;">
-                        07 Dec, 07:09 PM                    </td>
+                        08 Dec, 12:14 PM                    </td>
                     <td class="col-customer">
                         <div class="dt-customer-cell">
                             <span class="dt-customer-name" title="Pooja Sharma">Pooja Sharma</span>
@@ -3421,7 +3421,7 @@ window.showToast = window.showToast || function(msg, type) {
                         </div>
                     </td>
                     <td class="col-date" style="white-space:nowrap; font-size:11px; color:#64748B;">
-                        07 Dec, 07:09 PM                    </td>
+                        08 Dec, 12:14 PM                    </td>
                     <td class="col-customer">
                         <div class="dt-customer-cell">
                             <span class="dt-customer-name" title="Radhika Sarees Emporium">Radhika Sarees Emporium</span>
@@ -4367,7 +4367,7 @@ window.showToast = window.showToast || function(msg, type) {
 </div>
 
 <script>
-window.SERVER_ORDERS = [{"id":"DT-ORD-89412","db_id":2,"customer":"Pooja Sharma","customer_type":"Reseller","phone":"9823456789","date":"07 Dec 2026, 07:09 PM","items_count":"1 item","items_summary":"Royal Banarasi Meenakari Silk Saree","amount":8399,"payment":"upi","payment_status":"paid","shipping":"Blue Dart Aviation","tracking":"BD-84920194","status":"delivered","source":"Reseller","updated":"Just now"},{"id":"DT-ORD-90281","db_id":1,"customer":"Radhika Sarees Emporium","customer_type":"Wholesale","phone":"9876543210","date":"07 Dec 2026, 07:09 PM","items_count":"2 items","items_summary":"Nilambari Silk Saree with Rich Zari Pallu (+1 more)","amount":44688,"payment":"upi","payment_status":"paid","shipping":"Delhivery Express","tracking":"DEL-94028491","status":"dispatched","source":"Wholesale","updated":"Just now"}];
+window.SERVER_ORDERS = [{"id":"DT-ORD-89412","db_id":2,"customer":"Pooja Sharma","customer_type":"Reseller","phone":"9823456789","date":"08 Dec 2026, 12:14 PM","items_count":"1 item","items_summary":"Royal Banarasi Meenakari Silk Saree","amount":8399,"payment":"upi","payment_status":"paid","shipping":"Blue Dart Aviation","tracking":"BD-84920194","status":"delivered","source":"Reseller","updated":"Just now"},{"id":"DT-ORD-90281","db_id":1,"customer":"Radhika Sarees Emporium","customer_type":"Wholesale","phone":"9876543210","date":"08 Dec 2026, 12:14 PM","items_count":"2 items","items_summary":"Nilambari Silk Saree with Rich Zari Pallu (+1 more)","amount":44688,"payment":"upi","payment_status":"paid","shipping":"Delhivery Express","tracking":"DEL-94028491","status":"dispatched","source":"Wholesale","updated":"Just now"}];
 
 // Global fetch wrapper with CSRF token for admin actions
 window.dtAdminFetch = async function(url, options = {}) {

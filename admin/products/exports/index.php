@@ -89,7 +89,7 @@ $active_subnav = "exports";
                     </div>
                     <div>
                         <div style="font-size:11px; color:#646970; font-weight:600;">EXPORTABLE CATALOG</div>
-                        <div style="font-size:17px; font-weight:800; color:#181512;">1,240 Total SKUs</div>
+                        <div id="expKpiSkus" style="font-size:17px; font-weight:800; color:#181512;">Live SKUs</div>
                     </div>
                 </div>
 
@@ -132,7 +132,7 @@ $active_subnav = "exports";
                     <div>
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                             <span class="adm-badge gold" style="font-size:10.5px; font-weight:700;">Complete Master Catalog</span>
-                            <span style="font-size:11.5px; color:#15803D; font-weight:700;">1,240 SKUs</span>
+                            <span id="expAllSkusTag" style="font-size:11.5px; color:#15803D; font-weight:700;">Live SKUs</span>
                         </div>
                         <h3 style="font-size:15px; font-weight:800; color:#181512; margin:0 0 6px 0;">All Active Products &amp; Prices</h3>
                         <p style="font-size:12px; color:#646970; margin:0 0 16px 0; line-height:1.45;">
@@ -178,7 +178,7 @@ $active_subnav = "exports";
                     <div>
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                             <span class="adm-badge" style="background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; font-size:10.5px; font-weight:700;">Surat Mill Stock</span>
-                            <span style="font-size:11.5px; color:#DC2626; font-weight:700;">Low Stock (14)</span>
+                            <span id="expLowStockTag" style="font-size:11.5px; color:#DC2626; font-weight:700;">Low Stock (0)</span>
                         </div>
                         <h3 style="font-size:15px; font-weight:800; color:#181512; margin:0 0 6px 0;">Warehouse Stock &amp; Reorders</h3>
                         <p style="font-size:12px; color:#646970; margin:0 0 16px 0; line-height:1.45;">

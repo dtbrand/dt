@@ -157,7 +157,7 @@
                             <a href="/admin/products/" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Products</span>
-                                <span class="adm-nav-badge">8</span>
+                                <span class="adm-nav-badge" id="admNavProductsAllBadge">8</span>
                             </a>
                         </li>
                         <li>
@@ -2448,9 +2448,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="0ad773f3b6b12212075ef7763c2614b07204e2598139abb14b210bd28537efac" />
+<meta name="csrf-token" content="3dc2908ed0310f7d638eba9aa309a8634f947090512b5e033953b2c5c5559332" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '0ad773f3b6b12212075ef7763c2614b07204e2598139abb14b210bd28537efac';
+window.DT_ADMIN_CSRF_TOKEN = '3dc2908ed0310f7d638eba9aa309a8634f947090512b5e033953b2c5c5559332';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -3012,7 +3012,7 @@ window.showToast = window.showToast || function(msg, type) {
             <div class="wp-heading-wrap" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
                 <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                     <h1 class="wp-heading-inline" style="font-size:22px; font-weight:800; color:#181512; margin:0;">Product Media Library</h1>
-                    <span class="adm-badge gold" style="font-weight:700; font-size:11px; padding:3px 8px;">0 Files On Disk</span>
+                    <span class="adm-badge gold" id="mediaFilesBadge" style="font-weight:700; font-size:11px; padding:3px 8px;">0 Files On Disk</span>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px;">
                     <a href="/admin/products/" class="wp-button" style="height:32px; padding:0 11px; display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; text-decoration:none; background:#FAF5E8; border:1px solid #D4AF37; color:#8A681F;">Back to Products</a>
@@ -3028,13 +3028,13 @@ window.showToast = window.showToast || function(msg, type) {
                 <div class="dt-kpi-card">
                     <div>
                         <div style="font-size:11px; color:#646970; font-weight:600;">FILES ON DISK</div>
-                        <div style="font-size:17px; font-weight:800; color:#181512;">0</div>
+                        <div id="mediaKpiCount" style="font-size:17px; font-weight:800; color:#181512;">0</div>
                     </div>
                 </div>
                 <div class="dt-kpi-card">
                     <div>
                         <div style="font-size:11px; color:#646970; font-weight:600;">TOTAL SIZE</div>
-                                                <div style="font-size:17px; font-weight:800; color:#15803D;">0.00 MB</div>
+                                                <div id="mediaKpiSize" style="font-size:17px; font-weight:800; color:#15803D;">0.00 MB</div>
                     </div>
                 </div>
                 <div class="dt-kpi-card">
@@ -3136,7 +3136,10 @@ function copyMediaUrl(url) {
 
 function deleteMediaFile(filename, btn) {
     const doDel = function() {
+        const card = btn ? btn.closest('.dt-media-card') : null;
+        const fileKey = (card && card.getAttribute('data-file-key')) || filename;
         const params = new URLSearchParams();
+        params.append('file_key', fileKey);
         params.append('filename', filename);
         fetch('/api/media/delete.php', { method: 'POST', body: params, credentials: 'same-origin' })
             .then(r => r.json())
@@ -3145,7 +3148,6 @@ function deleteMediaFile(filename, btn) {
                     if (typeof window.showToast === 'function') window.showToast(data.message || 'Delete failed', 'error');
                     return;
                 }
-                const card = btn.closest('.dt-media-card');
                 if (card) card.remove();
                 if (typeof window.showToast === 'function') window.showToast('"' + filename + '" deleted', 'success');
             })

@@ -108,7 +108,7 @@
                             <a href="/admin/products/" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Products</span>
-                                <span class="adm-nav-badge">8</span>
+                                <span class="adm-nav-badge" id="admNavProductsAllBadge">8</span>
                             </a>
                         </li>
                         <li>
@@ -2399,9 +2399,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="bbdb51d54cc4f155755bffee3ff32599" />
+<meta name="csrf-token" content="babccde08052208ad30514173b87b715" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = 'bbdb51d54cc4f155755bffee3ff32599';
+window.DT_ADMIN_CSRF_TOKEN = 'babccde08052208ad30514173b87b715';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -3076,7 +3076,7 @@ window.showToast = window.showToast || function(msg, type) {
                     <p style="font-size:13px;color:#64748B;margin:0 0 16px;" id="sysDangerLabel">Flush All System Logs</p>
                     <form method="POST" action="/api/system.php" id="sysDangerForm">
                         <input type="hidden" name="action" id="sysDangerAction">
-                        <input type="hidden" name="_csrf" value="bbdb51d54cc4f155755bffee3ff32599">
+                        <input type="hidden" name="_csrf" value="babccde08052208ad30514173b87b715">
                         <div class="sys-field" style="margin-bottom:14px;">
                             <label class="sys-field-label">Confirm your admin password</label>
                             <input type="password" name="password" id="sysDangerPwd" class="sys-input" autocomplete="current-password" required>

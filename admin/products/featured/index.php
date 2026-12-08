@@ -323,7 +323,8 @@ sort($curCategories);
             </div>
 
             <!-- 4A. Table View -->
-            <div id="curatedTableView" class="wp-table-card" style="background:#fff; border:1px solid #c3c4c7; border-radius:6px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+            <div id="curatedTableView" class="wp-table-card" style="background:#fff; border:1px solid #c3c4c7; border-radius:6px; overflow-x:auto; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+                <div class="wp-table-responsive">
                 <table class="wp-list-table" id="curatedTable" style="width:100%; border-collapse:collapse;">
                     <thead>
                         <tr style="background:#f6f7f7; border-bottom:1px solid #c3c4c7;">
@@ -352,7 +353,7 @@ sort($curCategories);
                         <?php foreach($curated_products as $p): ?>
                         <tr style="border-bottom:1px solid #f0f0f1; transition:background 0.15s;" onmouseover="this.style.background='#FDFBF7'" onmouseout="this.style.background='transparent'">
                             <td style="text-align: center; padding:10px 8px;">
-                                <input type="checkbox" class="curated-row-check" style="cursor:pointer; width:15px; height:15px;">
+                                <input type="checkbox" class="curated-row-check" value="<?php echo (int)$p['id']; ?>" style="cursor:pointer; width:15px; height:15px;">
                             </td>
                             <td style="padding:8px 8px;">
                                 <img src="<?php echo htmlspecialchars($p['img']); ?>" alt="<?php echo htmlspecialchars($p['title']); ?>" title="<?php echo $p['has_photo'] ? '' : 'No photo uploaded for this product'; ?>" style="width:44px; height:44px; object-fit:<?php echo $p['has_photo'] ? 'cover' : 'contain'; ?>; background:#f8fafc; border-radius:4px; border:1px solid #D4AF37; display:block;">
@@ -427,6 +428,7 @@ sort($curCategories);
                         <?php endforeach; ?>
                     </tbody>
                 </table>
+                </div>
             </div>
 
             <!-- 4B. Wholesale Desktop Grid Cards View (Toggled) -->
@@ -613,6 +615,7 @@ function handleCuratedBulkAction() {
    in /admin/assets/js/admin.js (loaded just below) fetches the product and
    opens WhatsApp. */
 </script>
+<script src="/admin/products/products.js?v=<?php echo time(); ?>"></script>
 <script src="/admin/assets/js/admin.js?v=<?php echo time(); ?>"></script>
 </body>
 </html>

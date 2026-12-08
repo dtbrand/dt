@@ -424,8 +424,8 @@
         sizes = [];
         body.innerHTML = '';
         list.forEach(function (v) {
-            var colour = String(v.color || v.colour || '').trim();
-            var size = String(v.size || '').trim();
+            var colour = String(v.color || v.colour || v.color_name || '').trim();
+            var size = String(v.size || v.size_name || '').trim();
             if (colour === '' && size === '') {
                 return;
             }

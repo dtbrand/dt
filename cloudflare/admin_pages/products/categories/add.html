@@ -2,9 +2,11 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add Category — DT Brand's Admin</title>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/admin/assets/css/admin.css?v=cf">
+    <link rel="stylesheet" href="/admin/products/assets/css/wordpress-style.css?v=cf">
     <link rel="stylesheet" href="/admin/products/assets/css/categories.css?v=cf">
 </head>
 <body>
@@ -107,7 +109,7 @@
                             <a href="/admin/products/" class="adm-nav-subitem active">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Products</span>
-                                <span class="adm-nav-badge">8</span>
+                                <span class="adm-nav-badge" id="admNavProductsAllBadge">8</span>
                             </a>
                         </li>
                         <li>
@@ -2398,9 +2400,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="b1fdfdd419f3ef3fa9aab74718afb9c57c82b5811b538ffc01b7a541ff534fab" />
+<meta name="csrf-token" content="fc9502d3e5948c1f46ee66fa48ab047b784874ea087886bb2a870b803f47f262" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = 'b1fdfdd419f3ef3fa9aab74718afb9c57c82b5811b538ffc01b7a541ff534fab';
+window.DT_ADMIN_CSRF_TOKEN = 'fc9502d3e5948c1f46ee66fa48ab047b784874ea087886bb2a870b803f47f262';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2980,7 +2982,8 @@ window.showToast = window.showToast || function(msg, type) {
                     <div class="adm-form-group">
                         <label class="adm-form-label" for="catSlug">URL Slug</label>
                         <input type="text" id="catSlug" class="adm-form-input" placeholder="bandhani-sarees" autocomplete="off">
-                        <small style="color:#8a8a8a;">yourdomain.com/shop.php?category=<b id="catSlugLive">...</b> — left blank, it is built from the name.</small>
+                        <small style="color:#8a8a8a;"><span id="catSlugHost">dtbrands.in</span>/shop?category=<b id="catSlugLive">...</b> — left blank, it is built from the name.</small>
+                        <script>(function(){var h=document.getElementById('catSlugHost');if(h&&window.location&&window.location.host){h.textContent=window.location.host;}})();</script>
                     </div>
                     <div class="adm-form-group">
                         <label class="adm-form-label" for="catStatus">Status</label>

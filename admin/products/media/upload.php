@@ -98,7 +98,7 @@ function uploadOne(file) {
     fetch('/api/upload.php', { method: 'POST', body: fd, credentials: 'same-origin' })
         .then(r => r.json().then(data => ({ status: r.status, data })))
         .then(({ status, data }) => {
-            if (status === 200 && data && data.success) {
+            if (status >= 200 && status < 300 && data && data.success) {
                 row.className = 'upload-result ok';
                 row.textContent = 'Uploaded: ' + file.name + ' -> ' + data.url;
             } else {

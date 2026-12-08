@@ -168,7 +168,7 @@
                             <a href="/admin/products/" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Products</span>
-                                <span class="adm-nav-badge">8</span>
+                                <span class="adm-nav-badge" id="admNavProductsAllBadge">8</span>
                             </a>
                         </li>
                         <li>
@@ -2459,9 +2459,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="72d95f398f0d7d6478d1dc5d1f539d5eabd87fa456fbdf3008df19dcca11f15e" />
+<meta name="csrf-token" content="95c2b9aa12fac2530642e7f80aa7558830f3bf3851bccdf6ced66b5d2726605c" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '72d95f398f0d7d6478d1dc5d1f539d5eabd87fa456fbdf3008df19dcca11f15e';
+window.DT_ADMIN_CSRF_TOKEN = '95c2b9aa12fac2530642e7f80aa7558830f3bf3851bccdf6ced66b5d2726605c';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -3321,7 +3321,7 @@ let currentFormat = 'csv';
  * JSON_HEX_TAG matters: a customer registers their own name, and without it a
  * name containing a closing script tag would break out of this block.
  */
-const exportRows = [{"id":1,"name":"Radhika Sarees Emporium","phone":"9876543210","email":"radhika@example.com","type":"wholesale","tier":"Standard","gstin":"","spend":0,"orders":0,"aov":"","last_order":"","joined":"2026-12-07 19:08:40","city":"Surat","state":"Gujarat","pincode":"395002","credit":0,"balance":0,"status":"active"}];
+const exportRows = [{"id":1,"name":"Radhika Sarees Emporium","phone":"9876543210","email":"radhika@example.com","type":"wholesale","tier":"Standard","gstin":"","spend":0,"orders":0,"aov":"","last_order":"","joined":"2026-12-08 12:13:57","city":"Surat","state":"Gujarat","pincode":"395002","credit":0,"balance":0,"status":"active"}];
 
 // Labels shared by all three generators, so a column cannot be titled one thing
 // in the CSV and another in the workbook.

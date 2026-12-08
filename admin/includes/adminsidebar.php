@@ -510,7 +510,7 @@ if (isset($active_subnav) && !empty($active_subnav)) {
                             <a href="/admin/products/" class="adm-nav-subitem <?php echo ($current_nav === 'products' && empty($current_subnav)) ? 'active' : ''; ?>">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Products</span>
-                                <span class="adm-nav-badge"><?php echo $sb_products_count; ?></span>
+                                <span class="adm-nav-badge" id="admNavProductsAllBadge"><?php echo $sb_products_count; ?></span>
                             </a>
                         </li>
                         <li>

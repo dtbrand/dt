@@ -262,37 +262,242 @@ async function handleHealthAndDb(path, env, session, request) {
     });
 }
 
+function parseCsvText(csvText) {
+    const rows = [];
+    let cur = '';
+    let row = [];
+    let inQuotes = false;
+    const text = String(csvText || '').replace(/^\uFEFF/, '');
+    for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (inQuotes) {
+            if (ch === '"' && text[i + 1] === '"') {
+                cur += '"';
+                i++;
+            } else if (ch === '"') {
+                inQuotes = false;
+            } else {
+                cur += ch;
+            }
+        } else if (ch === '"') {
+            inQuotes = true;
+        } else if (ch === ',') {
+            row.push(cur.trim());
+            cur = '';
+        } else if (ch === '\n' || ch === '\r') {
+            if (ch === '\r' && text[i + 1] === '\n') i++;
+            row.push(cur.trim());
+            cur = '';
+            if (row.some((c) => c !== '')) rows.push(row);
+            row = [];
+        } else {
+            cur += ch;
+        }
+    }
+    row.push(cur.trim());
+    if (row.some((c) => c !== '')) rows.push(row);
+    if (rows.length < 2) return [];
+    const headers = rows[0].map((h) =>
+        h
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '_')
+            .replace(/^_+|_+$/g, '')
+    );
+    return rows.slice(1).map((cols) => {
+        const obj = {};
+        headers.forEach((h, idx) => {
+            if (h) obj[h] = cols[idx] ?? '';
+        });
+        return obj;
+    });
+}
+
+async function syncProductMediaAndVariants(env, productId, parentSku, basePrices, body) {
+    if (!env?.DB || !productId) return;
+    const hasGalleryUpdate =
+        Array.isArray(body.gallery) || body.primary_image !== undefined || body.image !== undefined;
+    if (hasGalleryUpdate) {
+        const rawPrimary = String(body.primary_image ?? body.image ?? '').trim();
+        const list = [];
+        const pushUrl = (u) => {
+            const clean = String(u || '').trim();
+            if (clean && !list.includes(clean)) list.push(clean);
+        };
+        if (rawPrimary) pushUrl(rawPrimary);
+        if (Array.isArray(body.gallery)) {
+            for (const g of body.gallery) pushUrl(g);
+        }
+        const primaryUrl = rawPrimary || list[0] || '/assets/images/product1.png';
+        await env.DB.prepare('UPDATE products SET primary_image = ?, gallery_json = ? WHERE id = ?')
+            .bind(primaryUrl, JSON.stringify(list), productId)
+            .run();
+        await env.DB.prepare('DELETE FROM product_media WHERE product_id = ?')
+            .bind(productId)
+            .run()
+            .catch(() => null);
+        for (let i = 0; i < list.length; i++) {
+            await env.DB.prepare(
+                'INSERT INTO product_media (product_id, image_url, is_primary, sort_order) VALUES (?, ?, ?, ?)'
+            )
+                .bind(productId, list[i], list[i] === primaryUrl ? 1 : 0, i + 1)
+                .run()
+                .catch(() => null);
+        }
+    }
+    if (Array.isArray(body.videos)) {
+        const vids = body.videos.map((v) => String(v || '').trim()).filter(Boolean);
+        await env.DB.prepare('UPDATE products SET videos_json = ? WHERE id = ?')
+            .bind(JSON.stringify(vids), productId)
+            .run()
+            .catch(() => null);
+    }
+    if (Array.isArray(body.embeds)) {
+        const embs = body.embeds.map((v) => String(v || '').trim()).filter(Boolean);
+        await env.DB.prepare('UPDATE products SET embeds_json = ? WHERE id = ?')
+            .bind(JSON.stringify(embs), productId)
+            .run()
+            .catch(() => null);
+    }
+    if (Array.isArray(body.variants)) {
+        await env.DB.prepare('DELETE FROM product_variants WHERE product_id = ?')
+            .bind(productId)
+            .run()
+            .catch(() => null);
+        const colorNames = [];
+        const sizeNames = [];
+        const seenSkus = new Set();
+        for (let i = 0; i < body.variants.length; i++) {
+            const v = body.variants[i] || {};
+            const cName = String(v.color_name || v.colour || v.color || '').trim();
+            const sName = String(v.size_name || v.size || '').trim();
+            if (cName && !colorNames.includes(cName)) colorNames.push(cName);
+            if (sName && !sizeNames.includes(sName)) sizeNames.push(sName);
+            let vSku = String(v.sku || '').trim();
+            if (!vSku || seenSkus.has(vSku.toLowerCase())) {
+                vSku = `${parentSku || `DT-${productId}`}-V${i + 1}-${Date.now().toString().slice(-3)}`;
+            }
+            seenSkus.add(vSku.toLowerCase());
+            const vStock = Math.max(0, Number(v.stock_qty ?? v.stock ?? 0));
+            const vPrice = Number(v.price ?? basePrices.retail ?? 0);
+            const vWhl = Number(v.wholesale_price ?? basePrices.wholesale ?? vPrice);
+            const vRes = Number(v.reseller_price ?? basePrices.reseller ?? vPrice);
+            const vImg = String(v.image || '').trim();
+            await env.DB.prepare(
+                'INSERT INTO product_variants (product_id, color_name, size_name, sku, stock_qty, mrp, price, retail_price, wholesale_price, reseller_price, image) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+            )
+                .bind(
+                    productId,
+                    cName || null,
+                    sName || null,
+                    vSku,
+                    vStock,
+                    Number(basePrices.mrp || vPrice),
+                    vPrice,
+                    vPrice,
+                    vWhl,
+                    vRes,
+                    vImg || null
+                )
+                .run()
+                .catch(() => null);
+        }
+        if (colorNames.length > 0 || sizeNames.length > 0) {
+            await env.DB.prepare('UPDATE products SET colors_json = ?, sizes_json = ? WHERE id = ?')
+                .bind(
+                    JSON.stringify(colorNames.length ? colorNames : ['Signature Gold']),
+                    JSON.stringify(sizeNames.length ? sizeNames : ['Free Size']),
+                    productId
+                )
+                .run()
+                .catch(() => null);
+        }
+    }
+}
+
 async function handleProducts(request, url, env, session, path) {
     if (path === '/api/products/export.php') {
         const deny = requireAdmin(session, 'export products');
         if (deny) return deny;
-        const rows = await env.DB.prepare(
-            'SELECT id, sku, title, category_name, fabric, mrp, retail_price, wholesale_price, reseller_price, stock_qty, status FROM products ORDER BY id ASC'
-        ).all();
+        const scope = String(url.searchParams.get('scope') || 'all')
+            .trim()
+            .toLowerCase();
+        const rowsRes = await env.DB.prepare('SELECT * FROM products ORDER BY id ASC').all();
+        let rows = rowsRes.results || [];
+        if (scope === 'inventory') {
+            rows = rows.filter((r) => Number(r.stock_qty || 0) <= 25 || String(r.status || '') === 'out_of_stock');
+        } else if (scope === 'featured') {
+            rows = rows.filter((r) => Number(r.is_featured || 0) === 1);
+        } else if (scope === 'bestsellers') {
+            rows = rows.filter((r) => Number(r.is_bestseller || 0) === 1);
+        } else if (scope === 'new_arrivals') {
+            rows = rows.filter(
+                (r) =>
+                    Number(r.is_new_arrival || 0) === 1 ||
+                    String(r.badge || '')
+                        .toLowerCase()
+                        .includes('new')
+            );
+        }
         const header =
-            'id,sku,title,category_name,fabric,mrp,retail_price,wholesale_price,reseller_price,stock_qty,status';
-        const lines = (rows.results || []).map((r) =>
-            [
-                r.id,
-                r.sku,
-                r.title,
-                r.category_name,
-                r.fabric,
-                r.mrp,
-                r.retail_price,
-                r.wholesale_price,
-                r.reseller_price,
-                r.stock_qty,
-                r.status,
-            ]
-                .map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`)
-                .join(',')
-        );
+            scope === 'wholesale'
+                ? 'id,sku,title,category_name,fabric,selling_type,moq_single,moq_full_set,wholesale_price,reseller_price,retail_price,stock_qty,status'
+                : scope === 'inventory'
+                  ? 'id,sku,title,category_name,stock_qty,status,wholesale_price,stock_valuation_inr'
+                  : 'id,sku,title,category_name,subcategory,brand,fabric,mrp,retail_price,wholesale_price,reseller_price,stock_qty,status,is_featured,is_bestseller';
+        const lines = rows.map((r) => {
+            const vals =
+                scope === 'wholesale'
+                    ? [
+                          r.id,
+                          r.sku,
+                          r.title,
+                          r.category_name,
+                          r.fabric,
+                          r.selling_type || 'single_piece',
+                          r.moq_single || 1,
+                          r.moq_full_set || 8,
+                          r.wholesale_price,
+                          r.reseller_price,
+                          r.retail_price,
+                          r.stock_qty,
+                          r.status,
+                      ]
+                    : scope === 'inventory'
+                      ? [
+                            r.id,
+                            r.sku,
+                            r.title,
+                            r.category_name,
+                            r.stock_qty,
+                            r.status,
+                            r.wholesale_price,
+                            Math.round(Number(r.stock_qty || 0) * Number(r.wholesale_price || r.retail_price || 0)),
+                        ]
+                      : [
+                            r.id,
+                            r.sku,
+                            r.title,
+                            r.category_name,
+                            r.subcategory || '',
+                            r.brand || "DT Brand's",
+                            r.fabric,
+                            r.mrp,
+                            r.retail_price,
+                            r.wholesale_price,
+                            r.reseller_price,
+                            r.stock_qty,
+                            r.status,
+                            r.is_featured || 0,
+                            r.is_bestseller || 0,
+                        ];
+            return vals.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',');
+        });
+        const safeScope = scope.replace(/[^a-z0-9_-]/g, '') || 'all';
         return new Response([header, ...lines].join('\n'), {
             status: 200,
             headers: {
                 'content-type': 'text/csv; charset=utf-8',
-                'content-disposition': 'attachment; filename="dt-products-export.csv"',
+                'content-disposition': `attachment; filename="dt-products-${safeScope}.csv"`,
             },
         });
     }
@@ -300,38 +505,92 @@ async function handleProducts(request, url, env, session, path) {
     if (path === '/api/products/import.php') {
         const deny = requireAdmin(session, 'import products');
         if (deny) return deny;
-        const body = await readRequestBody(request);
-        const rows = Array.isArray(body.products) ? body.products : [];
+        const ct = (request.headers.get('content-type') || '').toLowerCase();
+        let rows = [];
+        if (ct.includes('multipart/form-data')) {
+            const fd = await request.formData();
+            const f = fd.get('file') || fd.get('csv');
+            if (f && typeof f !== 'string' && typeof f.text === 'function') {
+                rows = parseCsvText(await f.text());
+            } else {
+                const rawText = String(fd.get('csv_text') || '');
+                if (rawText) rows = parseCsvText(rawText);
+            }
+        } else {
+            const body = await readRequestBody(request);
+            if (Array.isArray(body.products)) rows = body.products;
+            else if (typeof body.csv_text === 'string' && body.csv_text.trim()) rows = parseCsvText(body.csv_text);
+        }
         let imported = 0;
+        let skipped = 0;
+        const preview = [];
         for (const item of rows) {
-            const sku = String(item.sku || '').trim();
-            const title = String(item.title || '').trim();
-            if (!sku || !title) continue;
+            const sku = String(item.sku || item.sku_code || '')
+                .trim()
+                .toUpperCase();
+            const title = String(item.title || item.name || item.product_title || item.product_name || '').trim();
+            if (!sku || !title) {
+                skipped++;
+                continue;
+            }
             const slug = slugify(`${title}-${sku}`);
+            const retail = Number(item.retail_price ?? item.price ?? 1999) || 1999;
+            const mrp = Number(item.mrp ?? retail) || retail;
+            const wholesale = Number(item.wholesale_price ?? Math.round(retail * 0.45)) || retail;
+            const reseller = Number(item.reseller_price ?? Math.round(retail * 0.65)) || retail;
+            const stockQty = Math.max(0, Number(item.stock_qty ?? item.stock ?? 50));
+            const catName = String(item.category_name || item.category || 'Kanjivaram Silk').trim();
             await env.DB.prepare(
-                `INSERT INTO products (sku, title, slug, category_name, fabric, mrp, retail_price, wholesale_price, reseller_price, stock_qty, primary_image, status, description)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                 ON CONFLICT(sku) DO UPDATE SET title = excluded.title, retail_price = excluded.retail_price, wholesale_price = excluded.wholesale_price, stock_qty = excluded.stock_qty`
+                `INSERT INTO products (sku, title, slug, category_name, subcategory, brand, fabric, mrp, retail_price, wholesale_price, reseller_price, stock_qty, primary_image, status, description)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 ON CONFLICT(sku) DO UPDATE SET title = excluded.title, category_name = excluded.category_name, retail_price = excluded.retail_price, wholesale_price = excluded.wholesale_price, reseller_price = excluded.reseller_price, stock_qty = excluded.stock_qty, status = excluded.status`
             )
                 .bind(
                     sku,
                     title,
                     slug,
-                    String(item.category_name || 'Kanjivaram Silk'),
+                    catName,
+                    String(item.subcategory || ''),
+                    String(item.brand || "DT Brand's"),
                     String(item.fabric || 'Pure Silk'),
-                    Number(item.mrp || item.retail_price || 2999),
-                    Number(item.retail_price || 1999),
-                    Number(item.wholesale_price || 999),
-                    Number(item.reseller_price || 1299),
-                    Number(item.stock_qty || 50),
-                    String(item.primary_image || '/assets/images/product1.png'),
-                    String(item.status || 'in_stock'),
+                    mrp,
+                    retail,
+                    wholesale,
+                    reseller,
+                    stockQty,
+                    String(item.primary_image || item.image || '/assets/images/product1.png'),
+                    String(item.status || (stockQty > 0 ? 'in_stock' : 'out_of_stock')),
                     String(item.description || '')
                 )
                 .run();
             imported++;
+            if (preview.length < 15) {
+                preview.push({
+                    sku,
+                    title,
+                    category_name: catName,
+                    retail_price: retail,
+                    wholesale_price: wholesale,
+                    stock_qty: stockQty,
+                });
+            }
         }
-        return jsonResponse({ success: true, imported, message: `Imported ${imported} products into D1.` });
+        await logAudit(
+            env,
+            session.admin.email,
+            'products_import',
+            'product',
+            'batch',
+            `Imported ${imported} products`,
+            request
+        );
+        return jsonResponse({
+            success: true,
+            imported,
+            skipped,
+            preview,
+            message: `Imported ${imported} product(s) into D1 SQL (${skipped} skipped).`,
+        });
     }
 
     if (path === '/api/seed_demo_catalog.php') {
@@ -355,10 +614,10 @@ async function handleProducts(request, url, env, session, path) {
                 .toUpperCase();
             if (!title) return jsonResponse({ success: false, message: 'Product title is required.' }, 400);
             const slug = slugify(body.slug || `${title}-${sku}`);
-            const retail = Number(body.retail_price || body.price || 1999);
+            const retail = Number(body.retail_price ?? body.price ?? 1999);
             const mrp = Number(body.mrp || Math.round(retail * 1.3));
-            const wholesale = Number(body.wholesale_price || Math.round(retail * 0.45));
-            const reseller = Number(body.reseller_price || Math.round(retail * 0.65));
+            const wholesale = Number(body.wholesale_price ?? Math.round(retail * 0.45));
+            const reseller = Number(body.reseller_price ?? Math.round(retail * 0.65));
             const catName = String(body.category_name || body.category || 'Kanjivaram Silk').trim();
             let catId = Number(body.category_id || 0);
             if (!catId && catName) {
@@ -370,9 +629,10 @@ async function handleProducts(request, url, env, session, path) {
                 if (catRow) catId = Number(catRow.id);
             }
             const subCatName = String(body.subcategory || body.sub_category || '').trim();
+            const subCatId = Number(body.subcategory_id || 0);
             const res = await env.DB.prepare(
-                `INSERT INTO products (sku, title, slug, category_id, category_name, subcategory, fabric, mrp, retail_price, wholesale_price, reseller_price, stock_qty, primary_image, gallery_json, badge, status, description)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+                `INSERT INTO products (sku, title, slug, category_id, category_name, subcategory_id, subcategory, fabric, weave, zari_type, pallu_style, blouse_piece, occasion, brand, mrp, retail_price, wholesale_price, reseller_price, customer_price, customer_sale_price, sale_price, reseller_sale_price, wholesale_sale_price, full_set_retailer_price, full_set_retailer_sale_price, full_set_wholesale_price, full_set_wholesale_sale_price, moq_single, moq_half_set, moq_full_set, moq_master_bale, stock_qty, primary_image, gallery_json, badge, selling_type, status, description, is_featured, is_bestseller, is_new_arrival, meta_title, meta_description)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
             )
                 .bind(
                     sku,
@@ -380,21 +640,52 @@ async function handleProducts(request, url, env, session, path) {
                     slug,
                     catId || 1,
                     catName,
+                    subCatId,
                     subCatName,
                     String(body.fabric || 'Pure Silk'),
+                    String(body.weave || 'Handloom Brocade'),
+                    String(body.zari_type || 'Tested Gold Zari'),
+                    String(body.pallu_style || ''),
+                    String(body.blouse_piece || ''),
+                    String(body.occasion || 'Bridal & Festive'),
+                    String(body.brand || "DT Brand's"),
                     mrp,
                     retail,
                     wholesale,
                     reseller,
-                    Number(body.stock_qty || 50),
+                    Number(body.customer_price || 0),
+                    Number(body.customer_sale_price || 0),
+                    Number(body.sale_price || 0),
+                    Number(body.reseller_sale_price || body.retailer_sale_price || 0),
+                    Number(body.wholesale_sale_price || 0),
+                    Number(body.full_set_retailer_price || 0),
+                    Number(body.full_set_retailer_sale_price || 0),
+                    Number(body.full_set_wholesale_price || 0),
+                    Number(body.full_set_wholesale_sale_price || 0),
+                    Number(body.moq_single || 1),
+                    Number(body.moq_half_set || 4),
+                    Number(body.moq_full_set || 8),
+                    Number(body.moq_master_bale || 24),
+                    Math.max(0, Number(body.stock_qty ?? 50)),
                     String(body.primary_image || body.image || '/assets/images/product1.png'),
-                    JSON.stringify([String(body.primary_image || body.image || '/assets/images/product1.png')]),
+                    JSON.stringify(
+                        Array.isArray(body.gallery) && body.gallery.length
+                            ? body.gallery
+                            : [String(body.primary_image || body.image || '/assets/images/product1.png')]
+                    ),
                     String(body.badge || 'New Arrival'),
+                    String(body.selling_type || 'single_piece'),
                     String(body.status || 'in_stock'),
-                    String(body.description || '')
+                    String(body.description || ''),
+                    Number(body.is_featured || 0) ? 1 : 0,
+                    Number(body.is_bestseller || 0) ? 1 : 0,
+                    Number(body.is_new_arrival ?? 1) ? 1 : 0,
+                    String(body.meta_title || ''),
+                    String(body.meta_description || '')
                 )
                 .run();
             const newId = Number(res.meta?.last_row_id || 0);
+            await syncProductMediaAndVariants(env, newId, sku, { mrp, retail, wholesale, reseller }, body);
             await logAudit(env, session.admin.email, 'product_create', 'product', newId, `Created ${sku}`, request);
             return jsonResponse({ success: true, id: newId, sku, message: 'Product created in D1.' }, 201);
         }
@@ -409,7 +700,20 @@ async function handleProducts(request, url, env, session, path) {
                         ? 1
                         : 0
                     : Number(cur.is_featured || 0);
+            const nextBestseller =
+                body.is_bestseller !== undefined
+                    ? Number(body.is_bestseller) === 1 || String(body.is_bestseller) === 'true'
+                        ? 1
+                        : 0
+                    : Number(cur.is_bestseller || 0);
+            const nextNewArrival =
+                body.is_new_arrival !== undefined
+                    ? Number(body.is_new_arrival) === 1 || String(body.is_new_arrival) === 'true'
+                        ? 1
+                        : 0
+                    : Number(cur.is_new_arrival || 0);
             const nextSku = String(body.sku || cur.sku).trim();
+            const nextSlug = body.slug ? slugify(body.slug) : String(cur.slug || slugify(nextSku));
             const nextCatName = String(body.category_name || body.category || cur.category_name || '').trim();
             let nextCatId = Number(body.category_id || cur.category_id || 0);
             if (nextCatName) {
@@ -426,29 +730,66 @@ async function handleProducts(request, url, env, session, path) {
                     : body.sub_category !== undefined
                       ? String(body.sub_category || '').trim()
                       : String(cur.subcategory || '');
+            const nextRetail = Number(body.retail_price ?? body.price ?? cur.retail_price);
+            const nextMrp = Number(body.mrp ?? cur.mrp ?? nextRetail);
+            const nextWhl = Number(body.wholesale_price ?? cur.wholesale_price ?? nextRetail);
+            const nextRes = Number(body.reseller_price ?? cur.reseller_price ?? nextRetail);
             await env.DB.prepare(
-                `UPDATE products SET title = ?, sku = ?, category_id = ?, category_name = ?, subcategory = ?, fabric = ?, brand = ?, mrp = ?, retail_price = ?, wholesale_price = ?, reseller_price = ?, stock_qty = ?, status = ?, primary_image = ?, description = ?, is_featured = ? WHERE id = ?`
+                `UPDATE products SET title = ?, sku = ?, slug = ?, category_id = ?, category_name = ?, subcategory_id = ?, subcategory = ?, fabric = ?, weave = ?, zari_type = ?, pallu_style = ?, blouse_piece = ?, occasion = ?, brand = ?, badge = ?, selling_type = ?, mrp = ?, retail_price = ?, wholesale_price = ?, reseller_price = ?, customer_price = ?, customer_sale_price = ?, sale_price = ?, reseller_sale_price = ?, wholesale_sale_price = ?, full_set_retailer_price = ?, full_set_retailer_sale_price = ?, full_set_wholesale_price = ?, full_set_wholesale_sale_price = ?, moq_single = ?, moq_half_set = ?, moq_full_set = ?, moq_master_bale = ?, stock_qty = ?, status = ?, primary_image = ?, description = ?, is_featured = ?, is_bestseller = ?, is_new_arrival = ?, meta_title = ?, meta_description = ? WHERE id = ?`
             )
                 .bind(
                     String(body.title || body.name || cur.title),
                     nextSku,
+                    nextSlug,
                     nextCatId || 1,
                     nextCatName,
+                    Number(body.subcategory_id ?? cur.subcategory_id ?? 0),
                     nextSubCat,
-                    String(body.fabric || cur.fabric),
+                    String(body.fabric ?? cur.fabric ?? 'Pure Silk'),
+                    String(body.weave ?? cur.weave ?? ''),
+                    String(body.zari_type ?? cur.zari_type ?? ''),
+                    String(body.pallu_style ?? cur.pallu_style ?? ''),
+                    String(body.blouse_piece ?? cur.blouse_piece ?? ''),
+                    String(body.occasion ?? cur.occasion ?? ''),
                     String(body.brand ?? cur.brand ?? "DT Brand's"),
-                    Number(body.mrp ?? cur.mrp),
-                    Number(body.retail_price ?? body.price ?? cur.retail_price),
-                    Number(body.wholesale_price ?? cur.wholesale_price),
-                    Number(body.reseller_price ?? cur.reseller_price),
-                    Number(body.stock_qty ?? body.stock ?? cur.stock_qty),
+                    String(body.badge ?? cur.badge ?? ''),
+                    String(body.selling_type ?? cur.selling_type ?? 'single_piece'),
+                    nextMrp,
+                    nextRetail,
+                    nextWhl,
+                    nextRes,
+                    Number(body.customer_price ?? cur.customer_price ?? 0),
+                    Number(body.customer_sale_price ?? cur.customer_sale_price ?? 0),
+                    Number(body.sale_price ?? cur.sale_price ?? 0),
+                    Number(body.reseller_sale_price ?? body.retailer_sale_price ?? cur.reseller_sale_price ?? 0),
+                    Number(body.wholesale_sale_price ?? cur.wholesale_sale_price ?? 0),
+                    Number(body.full_set_retailer_price ?? cur.full_set_retailer_price ?? 0),
+                    Number(body.full_set_retailer_sale_price ?? cur.full_set_retailer_sale_price ?? 0),
+                    Number(body.full_set_wholesale_price ?? cur.full_set_wholesale_price ?? 0),
+                    Number(body.full_set_wholesale_sale_price ?? cur.full_set_wholesale_sale_price ?? 0),
+                    Number(body.moq_single ?? cur.moq_single ?? 1),
+                    Number(body.moq_half_set ?? cur.moq_half_set ?? 4),
+                    Number(body.moq_full_set ?? cur.moq_full_set ?? 8),
+                    Number(body.moq_master_bale ?? cur.moq_master_bale ?? 24),
+                    Math.max(0, Number(body.stock_qty ?? body.stock ?? cur.stock_qty)),
                     String(body.status || cur.status),
                     String(body.primary_image || body.image || cur.primary_image),
                     String(body.description ?? cur.description),
                     nextFeatured,
+                    nextBestseller,
+                    nextNewArrival,
+                    String(body.meta_title ?? cur.meta_title ?? ''),
+                    String(body.meta_description ?? cur.meta_description ?? ''),
                     targetId
                 )
                 .run();
+            await syncProductMediaAndVariants(
+                env,
+                targetId,
+                nextSku,
+                { mrp: nextMrp, retail: nextRetail, wholesale: nextWhl, reseller: nextRes },
+                body
+            );
             await logAudit(
                 env,
                 session.admin.email,
@@ -462,6 +803,7 @@ async function handleProducts(request, url, env, session, path) {
                 success: true,
                 id: targetId,
                 is_featured: nextFeatured === 1,
+                is_bestseller: nextBestseller === 1,
                 message: 'Product updated in D1.',
             });
         }
@@ -477,6 +819,14 @@ async function handleProducts(request, url, env, session, path) {
                 sets.push('is_featured = ?');
                 binds.push(Number(body.is_featured) === 1 || String(body.is_featured) === 'true' ? 1 : 0);
             }
+            if (body.is_bestseller !== undefined && body.is_bestseller !== '') {
+                sets.push('is_bestseller = ?');
+                binds.push(Number(body.is_bestseller) === 1 || String(body.is_bestseller) === 'true' ? 1 : 0);
+            }
+            if (body.is_new_arrival !== undefined && body.is_new_arrival !== '') {
+                sets.push('is_new_arrival = ?');
+                binds.push(Number(body.is_new_arrival) === 1 || String(body.is_new_arrival) === 'true' ? 1 : 0);
+            }
             if (body.category || body.category_name) {
                 sets.push('category_name = ?');
                 binds.push(String(body.category_name || body.category).trim());
@@ -485,13 +835,16 @@ async function handleProducts(request, url, env, session, path) {
                 sets.push('brand = ?');
                 binds.push(String(body.brand).trim());
             }
-            if (body.stock_status) {
-                const st = String(body.stock_status).trim();
-                const mappedSt = st.toLowerCase().includes('out')
+            const statusInput = body.status || body.stock_status;
+            if (statusInput) {
+                const st = String(statusInput).trim().toLowerCase();
+                const mappedSt = st.includes('out')
                     ? 'out_of_stock'
-                    : st.toLowerCase().includes('draft')
-                      ? 'draft'
-                      : 'in_stock';
+                    : st.includes('low')
+                      ? 'low_stock'
+                      : st.includes('draft')
+                        ? 'draft'
+                        : 'in_stock';
                 sets.push('status = ?');
                 binds.push(mappedSt);
                 if (mappedSt === 'out_of_stock') {
@@ -535,8 +888,8 @@ async function handleProducts(request, url, env, session, path) {
             const copySku = `${cur.sku}-C${suffix}`;
             const copySlug = slugify(`${cur.slug}-copy-${suffix}`);
             const res = await env.DB.prepare(
-                `INSERT INTO products (sku, title, slug, category_id, category_name, fabric, mrp, retail_price, wholesale_price, reseller_price, stock_qty, primary_image, gallery_json, badge, status, description)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?)`
+                `INSERT INTO products (sku, title, slug, category_id, category_name, subcategory_id, subcategory, fabric, weave, zari_type, pallu_style, blouse_piece, occasion, brand, mrp, retail_price, wholesale_price, reseller_price, customer_price, customer_sale_price, sale_price, reseller_sale_price, wholesale_sale_price, full_set_retailer_price, full_set_retailer_sale_price, full_set_wholesale_price, full_set_wholesale_sale_price, moq_single, moq_half_set, moq_full_set, moq_master_bale, stock_qty, primary_image, gallery_json, videos_json, embeds_json, colors_json, sizes_json, badge, selling_type, status, description, is_featured, is_bestseller, is_new_arrival)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?, 0, 0, ?)`
             )
                 .bind(
                     copySku,
@@ -544,19 +897,71 @@ async function handleProducts(request, url, env, session, path) {
                     copySlug,
                     Number(cur.category_id || 1),
                     cur.category_name,
-                    cur.fabric,
+                    Number(cur.subcategory_id || 0),
+                    cur.subcategory || '',
+                    cur.fabric || 'Pure Silk',
+                    cur.weave || '',
+                    cur.zari_type || '',
+                    cur.pallu_style || '',
+                    cur.blouse_piece || '',
+                    cur.occasion || '',
+                    cur.brand || "DT Brand's",
                     Number(cur.mrp),
                     Number(cur.retail_price),
                     Number(cur.wholesale_price),
                     Number(cur.reseller_price),
+                    Number(cur.customer_price || 0),
+                    Number(cur.customer_sale_price || 0),
+                    Number(cur.sale_price || 0),
+                    Number(cur.reseller_sale_price || 0),
+                    Number(cur.wholesale_sale_price || 0),
+                    Number(cur.full_set_retailer_price || 0),
+                    Number(cur.full_set_retailer_sale_price || 0),
+                    Number(cur.full_set_wholesale_price || 0),
+                    Number(cur.full_set_wholesale_sale_price || 0),
+                    Number(cur.moq_single || 1),
+                    Number(cur.moq_half_set || 4),
+                    Number(cur.moq_full_set || 8),
+                    Number(cur.moq_master_bale || 24),
                     Number(cur.stock_qty),
                     cur.primary_image,
                     cur.gallery_json || '[]',
+                    cur.videos_json || '[]',
+                    cur.embeds_json || '[]',
+                    cur.colors_json || '[]',
+                    cur.sizes_json || '[]',
                     cur.badge || '',
-                    cur.description || ''
+                    cur.selling_type || 'single_piece',
+                    cur.description || '',
+                    Number(cur.is_new_arrival || 0)
                 )
                 .run();
             const newId = Number(res.meta?.last_row_id || 0);
+            const oldVars = await env.DB.prepare('SELECT * FROM product_variants WHERE product_id = ?')
+                .bind(targetId)
+                .all()
+                .catch(() => ({ results: [] }));
+            for (let i = 0; i < (oldVars.results || []).length; i++) {
+                const ov = oldVars.results[i];
+                await env.DB.prepare(
+                    'INSERT INTO product_variants (product_id, color_name, size_name, sku, stock_qty, mrp, price, retail_price, wholesale_price, reseller_price, image) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                )
+                    .bind(
+                        newId,
+                        ov.color_name,
+                        ov.size_name,
+                        `${ov.sku || copySku}-C${i + 1}`,
+                        Number(ov.stock_qty || 0),
+                        ov.mrp,
+                        ov.price,
+                        ov.retail_price,
+                        ov.wholesale_price,
+                        ov.reseller_price,
+                        ov.image
+                    )
+                    .run()
+                    .catch(() => null);
+            }
             return jsonResponse({ success: true, id: newId, sku: copySku, message: 'Product duplicated in D1.' }, 201);
         }
 
@@ -733,6 +1138,33 @@ async function handleProducts(request, url, env, session, path) {
             product.size = product.sizes;
         }
 
+        const [analyticsOrd, analyticsCart, analyticsWish] = await Promise.all([
+            env.DB.prepare(
+                'SELECT COALESCE(SUM(quantity), 0) AS sold_qty, COALESCE(SUM(total_price), 0) AS total_revenue FROM order_items WHERE product_id = ?'
+            )
+                .bind(product.id)
+                .first()
+                .catch(() => ({ sold_qty: 0, total_revenue: 0 })),
+            env.DB.prepare('SELECT COALESCE(SUM(quantity), 0) AS in_carts FROM cart_items WHERE product_id = ?')
+                .bind(product.id)
+                .first()
+                .catch(() => ({ in_carts: 0 })),
+            env.DB.prepare('SELECT COUNT(*) AS wish_saves FROM wishlist_items WHERE product_id = ?')
+                .bind(product.id)
+                .first()
+                .catch(() => ({ wish_saves: 0 })),
+        ]);
+        const soldQty = Number(analyticsOrd?.sold_qty || 0);
+        const totalRev = Number(analyticsOrd?.total_revenue || 0);
+        const wsUnit = Number(product.wholesale_price || 0);
+        product.analytics = {
+            sold_qty: soldQty,
+            total_revenue: Math.round(totalRev),
+            est_profit: soldQty > 0 && wsUnit > 0 ? Math.max(0, Math.round(totalRev - soldQty * wsUnit)) : 0,
+            in_carts: Number(analyticsCart?.in_carts || 0),
+            wish_saves: Number(analyticsWish?.wish_saves || 0),
+        };
+
         return jsonResponse({
             success: true,
             product,
@@ -741,7 +1173,9 @@ async function handleProducts(request, url, env, session, path) {
     }
 
     const category = (url.searchParams.get('category') || '').trim().toLowerCase();
+    const brand = (url.searchParams.get('brand') || '').trim().toLowerCase();
     const fabric = (url.searchParams.get('fabric') || '').trim().toLowerCase();
+    const statusFilter = (url.searchParams.get('status') || '').trim().toLowerCase();
     const search = (url.searchParams.get('search') || url.searchParams.get('q') || '').trim().toLowerCase();
     const minPrice = Number(url.searchParams.get('min_price') || 0);
     const maxPrice = Number(url.searchParams.get('max_price') || 0);
@@ -759,7 +1193,17 @@ async function handleProducts(request, url, env, session, path) {
     const rows = await env.DB.prepare(prodSql).all();
     let list = (rows.results || []).map((r) => normalizeProduct(r, session.isAdmin ? 'admin' : session.userRole));
     if (category && category !== 'all') list = list.filter((p) => p.category_name.toLowerCase().includes(category));
+    if (brand && brand !== 'all')
+        list = list.filter((p) =>
+            String(p.brand || '')
+                .toLowerCase()
+                .includes(brand)
+        );
     if (fabric) list = list.filter((p) => p.fabric.toLowerCase().includes(fabric));
+    if (statusFilter) list = list.filter((p) => String(p.status || '').toLowerCase() === statusFilter);
+    if (url.searchParams.get('featured') === '1') list = list.filter((p) => Boolean(p.is_featured));
+    if (url.searchParams.get('bestseller') === '1') list = list.filter((p) => Boolean(p.is_bestseller));
+    if (url.searchParams.get('new_arrival') === '1') list = list.filter((p) => Boolean(p.is_new_arrival));
     if (search)
         list = list.filter((p) =>
             `${p.title} ${p.sku} ${p.category_name} ${p.fabric} ${p.description}`.toLowerCase().includes(search)
@@ -3574,10 +4018,20 @@ async function handleMediaAndStorage(request, url, env, session, path) {
         const deny = requireAdmin(session, 'delete cloud media');
         if (deny) return deny;
         const body = await readRequestBody(request);
-        const fileKey = String(body.file_key || url.searchParams.get('file_key') || '').trim();
+        let fileKey = String(body.file_key || url.searchParams.get('file_key') || '').trim();
+        const fileName = String(body.filename || body.file || url.searchParams.get('filename') || '').trim();
+        if (!fileKey && fileName) {
+            const match = await env.DB.prepare(
+                'SELECT file_key FROM media_files WHERE file_key = ? OR filename = ? OR public_url LIKE ? LIMIT 1'
+            )
+                .bind(fileName, fileName, `%${fileName}`)
+                .first()
+                .catch(() => null);
+            fileKey = String(match?.file_key || fileName);
+        }
         if (!fileKey) return jsonResponse({ success: false, message: 'file_key required.' }, 400);
         await deleteCloudObject(env, fileKey);
-        return jsonResponse({ success: true, deleted: fileKey });
+        return jsonResponse({ success: true, deleted: fileKey, message: 'Media file deleted from cloud storage.' });
     }
 
     if (path === '/api/upload.php') {
@@ -5440,12 +5894,21 @@ export async function routeApiRequest(request, url, env, session) {
             }
 
             if (action === 'update_subcategory' && targetId > 0) {
+                const subName = String(body.name || '').trim();
+                const subSlug = subName ? slugify(body.slug || subName) : '';
                 await env.DB.prepare(
-                    "UPDATE subcategories SET name = COALESCE(NULLIF(?, ''), name), status = COALESCE(NULLIF(?, ''), status) WHERE id = ?"
+                    "UPDATE subcategories SET category_id = COALESCE(NULLIF(?, 0), category_id), name = COALESCE(NULLIF(?, ''), name), slug = COALESCE(NULLIF(?, ''), slug), description = COALESCE(NULLIF(?, ''), description), status = COALESCE(NULLIF(?, ''), status) WHERE id = ?"
                 )
-                    .bind(String(body.name || ''), String(body.status || ''), targetId)
+                    .bind(
+                        Number(body.category_id || 0),
+                        subName,
+                        subSlug,
+                        String(body.description || ''),
+                        String(body.status || ''),
+                        targetId
+                    )
                     .run();
-                return jsonResponse({ success: true, id: targetId, message: 'Subcategory updated.' });
+                return jsonResponse({ success: true, id: targetId, message: 'Subcategory updated in D1.' });
             }
 
             if (action === 'delete_subcategory' && targetId > 0) {
@@ -5504,13 +5967,20 @@ export async function routeApiRequest(request, url, env, session) {
                     .first();
                 if (!cur) return jsonResponse({ success: false, message: 'Category not found.' }, 404);
                 await env.DB.prepare(
-                    'UPDATE categories SET name = ?, slug = ?, description = ?, image = ?, display_order = ?, status = ? WHERE id = ?'
+                    'UPDATE categories SET name = ?, slug = ?, description = ?, image = ?, banner_image = ?, display_order = ?, status = ? WHERE id = ?'
                 )
                     .bind(
                         String(body.name || cur.name),
                         slugify(body.slug || body.name || cur.slug),
                         String(body.description ?? cur.description ?? ''),
                         String(body.image || cur.image || '/assets/images/product1.png'),
+                        String(
+                            body.banner_image ||
+                                cur.banner_image ||
+                                body.image ||
+                                cur.image ||
+                                '/assets/images/product2.png'
+                        ),
                         Number(body.display_order ?? cur.display_order ?? 1),
                         String(body.status || cur.status || 'active'),
                         targetId
@@ -5521,14 +5991,17 @@ export async function routeApiRequest(request, url, env, session) {
 
             const name = String(body.name || '').trim();
             if (!name) return jsonResponse({ success: false, message: 'Category name required.' }, 400);
+            const covImg = String(body.image || '/assets/images/product1.png');
+            const banImg = String(body.banner_image || covImg || '/assets/images/product2.png');
             await env.DB.prepare(
-                'INSERT INTO categories (name, slug, description, image, display_order, status) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(slug) DO UPDATE SET name = excluded.name, description = excluded.description, image = excluded.image'
+                'INSERT INTO categories (name, slug, description, image, banner_image, display_order, status) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(slug) DO UPDATE SET name = excluded.name, description = excluded.description, image = excluded.image, banner_image = excluded.banner_image'
             )
                 .bind(
                     name,
                     slugify(body.slug || name),
                     String(body.description || ''),
-                    String(body.image || '/assets/images/product1.png'),
+                    covImg,
+                    banImg,
                     Number(body.display_order || 1),
                     String(body.status || 'active')
                 )
@@ -5606,12 +6079,25 @@ export async function routeApiRequest(request, url, env, session) {
                 await env.DB.prepare('DELETE FROM brands WHERE id = ?').bind(id).run();
                 return jsonResponse({ success: true, id, message: 'Brand deleted.' });
             }
+            if (action === 'bulk_delete') {
+                const ids = (Array.isArray(body.ids) ? body.ids : String(body.ids || '').split(','))
+                    .map((x) => Number(String(x).trim()))
+                    .filter((n) => n > 0);
+                for (const bid of ids) {
+                    await env.DB.prepare('DELETE FROM brands WHERE id = ?').bind(bid).run();
+                }
+                return jsonResponse({
+                    success: true,
+                    deleted_count: ids.length,
+                    message: `Deleted ${ids.length} brand(s).`,
+                });
+            }
             if (action === 'update' && id > 0) {
                 const cur = await env.DB.prepare('SELECT * FROM brands WHERE id = ? LIMIT 1').bind(id).first();
                 if (!cur) return jsonResponse({ success: false, message: 'Brand not found.' }, 404);
                 const nextLogo = uploadedLogoUrl || String(body.logo_url || cur.logo_url || '');
                 await env.DB.prepare(
-                    'UPDATE brands SET name = ?, slug = ?, tagline = ?, description = ?, tier = ?, logo_url = ?, status = ? WHERE id = ?'
+                    'UPDATE brands SET name = ?, slug = ?, tagline = ?, description = ?, tier = ?, country = ?, meta_title = ?, meta_description = ?, logo_url = ?, status = ? WHERE id = ?'
                 )
                     .bind(
                         String(body.name || cur.name),
@@ -5619,6 +6105,9 @@ export async function routeApiRequest(request, url, env, session) {
                         String(body.tagline ?? body.description ?? cur.tagline ?? ''),
                         String(body.description ?? cur.description ?? ''),
                         String(body.tier ?? cur.tier ?? 'Primary Flagship'),
+                        String(body.country ?? cur.country ?? 'India'),
+                        String(body.meta_title ?? cur.meta_title ?? ''),
+                        String(body.meta_description ?? cur.meta_description ?? ''),
                         nextLogo,
                         String(body.status || cur.status || 'active'),
                         id
@@ -5631,7 +6120,7 @@ export async function routeApiRequest(request, url, env, session) {
             const slug = slugify(body.slug || name);
             const logoUrl = uploadedLogoUrl || String(body.logo_url || '/assets/images/logo.png');
             const ins = await env.DB.prepare(
-                'INSERT INTO brands (name, slug, tagline, description, tier, logo_url, status) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(slug) DO UPDATE SET name = excluded.name, description = excluded.description, tier = excluded.tier, logo_url = excluded.logo_url'
+                'INSERT INTO brands (name, slug, tagline, description, tier, country, meta_title, meta_description, logo_url, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(slug) DO UPDATE SET name = excluded.name, description = excluded.description, tier = excluded.tier, country = excluded.country, logo_url = excluded.logo_url'
             )
                 .bind(
                     name,
@@ -5639,6 +6128,9 @@ export async function routeApiRequest(request, url, env, session) {
                     String(body.tagline || body.description || ''),
                     String(body.description || ''),
                     String(body.tier || 'Primary Flagship'),
+                    String(body.country || 'India'),
+                    String(body.meta_title || ''),
+                    String(body.meta_description || ''),
                     logoUrl,
                     String(body.status || 'active')
                 )
@@ -5697,6 +6189,19 @@ export async function routeApiRequest(request, url, env, session) {
                 await env.DB.prepare('DELETE FROM attributes WHERE id = ?').bind(id).run();
                 return jsonResponse({ success: true, id, message: 'Attribute deleted.' });
             }
+            if (action === 'bulk_delete') {
+                const ids = (Array.isArray(body.ids) ? body.ids : String(body.ids || '').split(','))
+                    .map((x) => Number(String(x).trim()))
+                    .filter((n) => n > 0);
+                for (const aid of ids) {
+                    await env.DB.prepare('DELETE FROM attributes WHERE id = ?').bind(aid).run();
+                }
+                return jsonResponse({
+                    success: true,
+                    deleted_count: ids.length,
+                    message: `Deleted ${ids.length} attribute(s).`,
+                });
+            }
             if ((action === 'add_term' || action === 'remove_term') && id > 0) {
                 const row = await env.DB.prepare('SELECT values_json FROM attributes WHERE id = ? LIMIT 1')
                     .bind(id)
@@ -5736,6 +6241,53 @@ export async function routeApiRequest(request, url, env, session) {
                 await env.DB.prepare('DELETE FROM product_variants WHERE id = ?').bind(vid).run();
                 return jsonResponse({ success: true, id: vid, message: 'Variant deleted.' });
             }
+            if ((action === 'update' || action === 'adjust_stock') && vid > 0) {
+                const cur = await env.DB.prepare('SELECT * FROM product_variants WHERE id = ? LIMIT 1')
+                    .bind(vid)
+                    .first();
+                if (!cur) return jsonResponse({ success: false, message: 'Variant not found.' }, 404);
+                const nextQty =
+                    action === 'adjust_stock' && body.delta !== undefined
+                        ? Math.max(0, Number(cur.stock_qty || 0) + Number(body.delta || 0))
+                        : Math.max(0, Number(body.stock_qty ?? cur.stock_qty ?? 0));
+                await env.DB.prepare(
+                    'UPDATE product_variants SET color_name = ?, size_name = ?, sku = ?, stock_qty = ?, retail_price = ?, wholesale_price = ?, reseller_price = ? WHERE id = ?'
+                )
+                    .bind(
+                        String(body.color_name ?? cur.color_name ?? ''),
+                        String(body.size_name ?? cur.size_name ?? ''),
+                        String(body.sku || cur.sku),
+                        nextQty,
+                        Number(body.retail_price ?? cur.retail_price ?? 0),
+                        Number(body.wholesale_price ?? cur.wholesale_price ?? 0),
+                        Number(body.reseller_price ?? cur.reseller_price ?? 0),
+                        vid
+                    )
+                    .run();
+                return jsonResponse({
+                    success: true,
+                    id: vid,
+                    stock_qty: nextQty,
+                    message: 'Variant stock updated in D1.',
+                });
+            }
+            if (action === 'bulk_sync') {
+                const sumRes = await env.DB.prepare(
+                    'SELECT product_id, COALESCE(SUM(stock_qty), 0) AS total_stock FROM product_variants GROUP BY product_id'
+                ).all();
+                let synced = 0;
+                for (const r of sumRes.results || []) {
+                    await env.DB.prepare('UPDATE products SET stock_qty = ? WHERE id = ?')
+                        .bind(Math.max(0, Number(r.total_stock || 0)), Number(r.product_id))
+                        .run();
+                    synced++;
+                }
+                return jsonResponse({
+                    success: true,
+                    synced_products: synced,
+                    message: `Synced Surat mill variant stock across ${synced} product(s) in D1.`,
+                });
+            }
             const ins = await env.DB.prepare(
                 'INSERT INTO product_variants (product_id, color_name, size_name, sku, stock_qty, retail_price, wholesale_price, reseller_price) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
             )
@@ -5756,11 +6308,21 @@ export async function routeApiRequest(request, url, env, session) {
             );
         }
         const pid = Number(url.searchParams.get('product_id') || 0);
-        const rows =
+        const sql =
             pid > 0
-                ? await env.DB.prepare('SELECT * FROM product_variants WHERE product_id = ?').bind(pid).all()
-                : await env.DB.prepare('SELECT * FROM product_variants LIMIT 100').all();
-        return jsonResponse({ success: true, variants: rows.results || [] });
+                ? 'SELECT pv.*, p.title AS product_title, p.sku AS parent_sku, p.primary_image AS product_image, p.category_name, p.status AS product_status, p.retail_price AS parent_retail_price, p.wholesale_price AS parent_wholesale_price FROM product_variants pv LEFT JOIN products p ON p.id = pv.product_id WHERE pv.product_id = ? ORDER BY pv.id DESC'
+                : 'SELECT pv.*, p.title AS product_title, p.sku AS parent_sku, p.primary_image AS product_image, p.category_name, p.status AS product_status, p.retail_price AS parent_retail_price, p.wholesale_price AS parent_wholesale_price FROM product_variants pv LEFT JOIN products p ON p.id = pv.product_id ORDER BY pv.id DESC LIMIT 200';
+        const [rows, prodsRes] = await Promise.all([
+            pid > 0 ? env.DB.prepare(sql).bind(pid).all() : env.DB.prepare(sql).all(),
+            env.DB.prepare(
+                'SELECT id, title, sku, stock_qty, retail_price, wholesale_price FROM products ORDER BY id ASC'
+            ).all(),
+        ]);
+        return jsonResponse({
+            success: true,
+            variants: rows.results || [],
+            products: prodsRes.results || [],
+        });
     }
 
     if (path === '/api/pricing.php') {
@@ -6484,30 +7046,62 @@ export async function routeApiRequest(request, url, env, session) {
                 });
             }
             const pid = Number(url.searchParams.get('product_id') || 0);
-            const showAll = session.isAdmin && url.searchParams.get('status') === 'all';
-            const rows = showAll
-                ? await env.DB.prepare(
-                      'SELECT r.*, p.title AS product_title, p.sku AS product_sku FROM reviews r LEFT JOIN products p ON p.id = r.product_id ORDER BY r.id DESC LIMIT 100'
-                  ).all()
-                : pid > 0
-                  ? await env.DB.prepare(
-                        "SELECT * FROM reviews WHERE product_id = ? AND status = 'approved' ORDER BY id DESC LIMIT 50"
-                    )
-                        .bind(pid)
-                        .all()
-                  : await env.DB.prepare(
-                        "SELECT * FROM reviews WHERE status = 'approved' ORDER BY id DESC LIMIT 50"
-                    ).all();
+            const reqStatus = String(url.searchParams.get('status') || '')
+                .trim()
+                .toLowerCase();
+            const normFilterStatus = reqStatus === 'reported' ? 'flagged' : reqStatus;
+            const isAdminReq = Boolean(session.isAdmin);
+            let rows = null;
+            if (isAdminReq && (!normFilterStatus || normFilterStatus === 'all')) {
+                rows = await env.DB.prepare(
+                    'SELECT r.*, p.title AS product_title, p.sku AS product_sku FROM reviews r LEFT JOIN products p ON p.id = r.product_id ORDER BY r.id DESC LIMIT 150'
+                ).all();
+            } else if (isAdminReq && ['pending', 'approved', 'rejected', 'flagged'].includes(normFilterStatus)) {
+                rows = await env.DB.prepare(
+                    "SELECT r.*, p.title AS product_title, p.sku AS product_sku FROM reviews r LEFT JOIN products p ON p.id = r.product_id WHERE LOWER(COALESCE(r.status, 'pending')) = ? ORDER BY r.id DESC LIMIT 150"
+                )
+                    .bind(normFilterStatus)
+                    .all();
+            } else if (pid > 0) {
+                rows = await env.DB.prepare(
+                    "SELECT * FROM reviews WHERE product_id = ? AND status = 'approved' ORDER BY id DESC LIMIT 50"
+                )
+                    .bind(pid)
+                    .all();
+            } else {
+                rows = await env.DB.prepare(
+                    "SELECT * FROM reviews WHERE status = 'approved' ORDER BY id DESC LIMIT 50"
+                ).all();
+            }
             const enriched = (rows.results || []).map((r) => ({
                 ...r,
                 city: r.city || 'India',
                 store_reply: r.admin_reply || '',
             }));
-            return jsonResponse({ success: true, count: enriched.length, reviews: enriched });
+            let stats = null;
+            if (isAdminReq) {
+                const stRow = await env.DB.prepare(
+                    "SELECT COUNT(*) AS total, SUM(CASE WHEN LOWER(status)='pending' THEN 1 ELSE 0 END) AS pending, SUM(CASE WHEN LOWER(status)='approved' THEN 1 ELSE 0 END) AS approved, SUM(CASE WHEN LOWER(status)='rejected' THEN 1 ELSE 0 END) AS rejected, SUM(CASE WHEN LOWER(status)='flagged' THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN rating >= 5 THEN 1 ELSE 0 END) AS five_star, AVG(rating) AS avg_rating FROM reviews"
+                )
+                    .first()
+                    .catch(() => null);
+                stats = {
+                    total: Number(stRow?.total || enriched.length || 0),
+                    pending: Number(stRow?.pending || 0),
+                    approved: Number(stRow?.approved || 0),
+                    rejected: Number(stRow?.rejected || 0),
+                    flagged: Number(stRow?.flagged || 0),
+                    five_star: Number(stRow?.five_star || 0),
+                    avg_rating: stRow?.avg_rating ? Math.round(Number(stRow.avg_rating) * 10) / 10 : 5.0,
+                };
+            }
+            return jsonResponse({ success: true, count: enriched.length, stats, reviews: enriched });
         }
         const body = await readRequestBody(request);
         const revAct = String(body.action || '').trim();
-        if (['approve', 'unpublish', 'reject', 'flag', 'reply', 'update_status', 'delete'].includes(revAct)) {
+        if (
+            ['approve', 'unpublish', 'reject', 'flag', 'reply', 'update_status', 'moderate', 'delete'].includes(revAct)
+        ) {
             const deny = requireAdmin(session, 'moderate reviews');
             if (deny) return deny;
             const rid = Number(body.id || body.review_id || 0);
@@ -6545,24 +7139,34 @@ export async function routeApiRequest(request, url, env, session) {
             });
         }
         const productId = Number(body.product_id || 0);
-        const text = String(body.review_text || '').trim();
+        const text = String(body.review_text || body.comment || '').trim();
         if (productId <= 0 || !text)
             return jsonResponse({ success: false, message: 'Product ID and review text required.' }, 400);
-        await env.DB.prepare(
-            "INSERT INTO reviews (product_id, customer_name, rating, review_title, review_text, verified_buyer, status) VALUES (?, ?, ?, ?, ?, 1, 'approved')"
+        const createStatus =
+            session.isAdmin && ['approved', 'pending', 'rejected'].includes(String(body.status || ''))
+                ? String(body.status)
+                : 'approved';
+        const insRev = await env.DB.prepare(
+            'INSERT INTO reviews (product_id, customer_name, rating, review_title, review_text, verified_buyer, status) VALUES (?, ?, ?, ?, ?, 1, ?)'
         )
             .bind(
                 productId,
-                String(body.name || 'Verified Buyer'),
+                String(body.customer_name || body.name || 'Verified Buyer'),
                 Math.min(5, Math.max(1, Number(body.rating || 5))),
                 String(body.review_title || ''),
-                text
+                text,
+                createStatus
             )
             .run();
         await env.DB.prepare('UPDATE products SET reviews_count = reviews_count + 1 WHERE id = ?')
             .bind(productId)
             .run();
-        return jsonResponse({ success: true, status: 'approved', message: 'Thank you! Your review is now published.' });
+        return jsonResponse({
+            success: true,
+            id: Number(insRev.meta?.last_row_id || 0),
+            status: createStatus,
+            message: 'Thank you! Review saved in D1.',
+        });
     }
 
     if (

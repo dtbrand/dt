@@ -99,15 +99,15 @@ $prodCount = count($productsList);
             <!-- Header -->
             <div class="wp-heading-wrap" style="justify-content: space-between;">
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <h1 class="wp-heading-inline">Category: <?php echo htmlspecialchars($catName); ?></h1>
-                    <span class="wp-page-title-action gold" style="font-weight:700;"><?php echo $prodCount; ?> Products</span>
+                    <h1 class="wp-heading-inline" id="catViewHeading">Category: <?php echo htmlspecialchars($catName); ?></h1>
+                    <span class="wp-page-title-action gold" id="catViewCountBadge" style="font-weight:700;"><?php echo $prodCount; ?> Products</span>
                     <a href="/admin/products/categories/" class="wp-page-title-action secondary">
                         <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
                         <span>Back to Categories</span>
                     </a>
                 </div>
                 <div>
-                    <a href="/admin/products/categories/edit.php?id=<?php echo $catId; ?>" class="wp-button primary">
+                    <a href="/admin/products/categories/edit.php?id=<?php echo $catId; ?>" id="catViewEditBtn" class="wp-button primary">
                         <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                         <span>Edit Category</span>
                     </a>
@@ -115,20 +115,22 @@ $prodCount = count($productsList);
             </div>
 
             <!-- Meta Card -->
-            <div style="background:#fff; border:1px solid #c3c4c7; padding:12px 16px; border-radius:3px; margin-bottom:14px; display:flex; align-items:center; gap:16px;">
+            <div style="background:#fff; border:1px solid #c3c4c7; padding:12px 16px; border-radius:3px; margin-bottom:14px; display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+                <div id="catViewImgWrap">
                 <?php if ($catImg !== ''): ?>
                     <img src="<?php echo htmlspecialchars($catImg); ?>" style="width:54px; height:54px; object-fit:cover; border:1px solid #c3c4c7; border-radius:3px;" alt="<?php echo htmlspecialchars($catName); ?>">
                 <?php else: ?>
                     <span title="No image set" style="width:54px; height:54px; border:1px dashed #c3c4c7; border-radius:3px; display:flex; align-items:center; justify-content:center; font-size:10px; color:#a7aaad; flex-shrink:0;">no image</span>
                 <?php endif; ?>
+                </div>
                 <div>
-                    <h3 style="font-size:14px; font-weight:700; color:#1d2327; margin:0 0 2px 0;">
+                    <h3 id="catViewDesc" style="font-size:14px; font-weight:700; color:#1d2327; margin:0 0 2px 0;">
                         <?php echo $catDesc !== '' ? htmlspecialchars($catDesc) : '<span style="color:#a7aaad; font-weight:600;">No description saved for this category.</span>'; ?>
                     </h3>
                     <p style="font-size:12px; color:#646970; margin:0;">
-                        Slug: <code><?php echo htmlspecialchars($catSlug); ?></code>
-                        &bull; Status: <strong style="color:<?php echo $catStatus === 'active' ? '#15803D' : '#646970'; ?>;"><?php echo $catStatus === 'active' ? 'Active' : 'Hidden from the shop'; ?></strong>
-                        &bull; <a href="/shop?category=<?php echo urlencode($catSlug); ?>" target="_blank" rel="noopener">View on shop</a>
+                        Slug: <code id="catViewSlug"><?php echo htmlspecialchars($catSlug); ?></code>
+                        &bull; Status: <strong id="catViewStatus" style="color:<?php echo $catStatus === 'active' ? '#15803D' : '#646970'; ?>;"><?php echo $catStatus === 'active' ? 'Active' : 'Hidden from the shop'; ?></strong>
+                        &bull; <a id="catViewShopLink" href="/shop?category=<?php echo urlencode($catSlug); ?>" target="_blank" rel="noopener">View on shop</a>
                     </p>
                 </div>
             </div>
@@ -136,7 +138,7 @@ $prodCount = count($productsList);
             <!-- Filtered Products Table -->
             <div class="wp-table-card">
                 <div class="wp-tablenav" style="padding: 6px 8px; margin: 0; border-bottom: 1px solid #c3c4c7; background: #f6f7f7;">
-                    <span style="font-size:12px; font-weight:600; color:#2c3338;">Products in "<?php echo htmlspecialchars($catName); ?>" (<?php echo $prodCount; ?> items)</span>
+                    <span id="catViewTableTitle" style="font-size:12px; font-weight:600; color:#2c3338;">Products in "<?php echo htmlspecialchars($catName); ?>" (<?php echo $prodCount; ?> items)</span>
                 </div>
                 <?php include_once __DIR__ . '/../components/product-table.php'; ?>
             </div>
@@ -145,6 +147,38 @@ $prodCount = count($productsList);
         <?php include_once __DIR__ . '/../../includes/adminfooter.php'; ?>
     </div>
 </div>
+<script>
+if (typeof window.toggleBulkSelectAll !== 'function') {
+    window.toggleBulkSelectAll = function (master) {
+        document.querySelectorAll('.wp-row-checkbox').forEach(function (cb) {
+            cb.checked = !!(master && master.checked);
+        });
+    };
+}
+if (typeof window.handleRowSelect !== 'function') {
+    window.handleRowSelect = function () {};
+}
+if (typeof window.trashProductRow !== 'function') {
+    window.trashProductRow = async function (id) {
+        if (!id) return;
+        try {
+            const res = await fetch('/api/products.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ action: 'delete', id: Number(id) }),
+            });
+            const data = await res.json();
+            if (data && data.success) {
+                const row = document.querySelector('tr[data-product-id="' + id + '"]');
+                if (row) row.remove();
+                if (typeof window.showToast === 'function') window.showToast('Product deleted', 'success');
+            }
+        } catch (_err) {}
+    };
+}
+</script>
+<script src="/admin/products/products.js?v=<?php echo time(); ?>"></script>
 <script src="/admin/assets/js/admin.js?v=<?php echo time(); ?>"></script>
 </body>
 </html>

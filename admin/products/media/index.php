@@ -122,7 +122,7 @@ usort($media_assets, static function (array $a, array $b): int {
             <div class="wp-heading-wrap" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
                 <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                     <h1 class="wp-heading-inline" style="font-size:22px; font-weight:800; color:#181512; margin:0;">Product Media Library</h1>
-                    <span class="adm-badge gold" style="font-weight:700; font-size:11px; padding:3px 8px;"><?php echo count($media_assets); ?> Files On Disk</span>
+                    <span class="adm-badge gold" id="mediaFilesBadge" style="font-weight:700; font-size:11px; padding:3px 8px;"><?php echo count($media_assets); ?> Files On Disk</span>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px;">
                     <a href="/admin/products/" class="wp-button" style="height:32px; padding:0 11px; display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; text-decoration:none; background:#FAF5E8; border:1px solid #D4AF37; color:#8A681F;">Back to Products</a>
@@ -138,14 +138,14 @@ usort($media_assets, static function (array $a, array $b): int {
                 <div class="dt-kpi-card">
                     <div>
                         <div style="font-size:11px; color:#646970; font-weight:600;">FILES ON DISK</div>
-                        <div style="font-size:17px; font-weight:800; color:#181512;"><?php echo count($media_assets); ?></div>
+                        <div id="mediaKpiCount" style="font-size:17px; font-weight:800; color:#181512;"><?php echo count($media_assets); ?></div>
                     </div>
                 </div>
                 <div class="dt-kpi-card">
                     <div>
                         <div style="font-size:11px; color:#646970; font-weight:600;">TOTAL SIZE</div>
                         <?php $totalBytes = array_sum(array_column($media_assets, 'bytes')); ?>
-                        <div style="font-size:17px; font-weight:800; color:#15803D;"><?php echo number_format($totalBytes / 1048576, 2); ?> MB</div>
+                        <div id="mediaKpiSize" style="font-size:17px; font-weight:800; color:#15803D;"><?php echo number_format($totalBytes / 1048576, 2); ?> MB</div>
                     </div>
                 </div>
                 <div class="dt-kpi-card">
@@ -218,7 +218,10 @@ function copyMediaUrl(url) {
 
 function deleteMediaFile(filename, btn) {
     const doDel = function() {
+        const card = btn ? btn.closest('.dt-media-card') : null;
+        const fileKey = (card && card.getAttribute('data-file-key')) || filename;
         const params = new URLSearchParams();
+        params.append('file_key', fileKey);
         params.append('filename', filename);
         fetch('/api/media/delete.php', { method: 'POST', body: params, credentials: 'same-origin' })
             .then(r => r.json())
@@ -227,7 +230,6 @@ function deleteMediaFile(filename, btn) {
                     if (typeof window.showToast === 'function') window.showToast(data.message || 'Delete failed', 'error');
                     return;
                 }
-                const card = btn.closest('.dt-media-card');
                 if (card) card.remove();
                 if (typeof window.showToast === 'function') window.showToast('"' + filename + '" deleted', 'success');
             })

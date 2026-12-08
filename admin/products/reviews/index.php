@@ -109,6 +109,9 @@ if ($statusFilter !== '' && in_array(strtolower($statusFilter), ['approved', 'pe
         cursor: pointer; text-decoration: none; transition: all 0.15s ease; border: 1px solid transparent;
     }
     .dt-action-pill:hover { transform: translateY(-1px); }
+    @media (max-width: 640px) {
+        #addReviewModal .dt-modal-grid-2col { grid-template-columns: 1fr !important; }
+    }
     </style>
 </head>
 <body>
@@ -198,13 +201,14 @@ if ($statusFilter !== '' && in_array(strtolower($statusFilter), ['approved', 'pe
                 </div>
                 <div class="wp-search-box" style="display:flex; align-items:center; gap:6px;">
                     <input type="text" id="reviewSearchInput" class="wp-search-input" placeholder="Search customer, review text..." style="height:34px; padding-left:12px; width:220px; font-size:12px; border:1px solid #c3c4c7; border-radius:4px; outline:none;" oninput="searchReviews(this.value)">
-                    <button type="button" class="dt-btn dt-btn-gold" style="height:34px; font-size:12px; font-weight:800; padding:0 14px;">Search Reviews</button>
+                    <button type="button" class="dt-btn dt-btn-gold" onclick="searchReviews(document.getElementById('reviewSearchInput')?.value || '')" style="height:34px; font-size:12px; font-weight:800; padding:0 14px;">Search Reviews</button>
                 </div>
             </div>
 
             <!-- 5. Reviews Table -->
-            <div class="wp-table-card" style="background:#fff; border:1px solid #c3c4c7; border-radius:6px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
-                <table class="wp-list-table" id="reviewsTable" style="width:100%; border-collapse:collapse;">
+            <div class="wp-table-card" style="background:#fff; border:1px solid #c3c4c7; border-radius:6px; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+                <div class="wp-table-responsive">
+                <table class="wp-list-table" id="reviewsTable" style="width:100%; min-width:780px; border-collapse:collapse;">
                     <thead>
                         <tr style="background:#f6f7f7; border-bottom:1px solid #c3c4c7;">
                             <th style="width:36px; text-align:center; padding:10px 8px;"><input type="checkbox" onchange="toggleSelectAllReviews(this)" style="cursor:pointer;"></th>
@@ -291,6 +295,7 @@ if ($statusFilter !== '' && in_array(strtolower($statusFilter), ['approved', 'pe
                     <?php endif; ?>
                     </tbody>
                 </table>
+                </div>
             </div>
 
         </main>
@@ -311,7 +316,7 @@ if ($statusFilter !== '' && in_array(strtolower($statusFilter), ['approved', 'pe
             </button>
         </div>
         <div style="padding:18px 20px;">
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+            <div class="dt-modal-grid-2col" style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
                 <div>
                     <label style="display:block; font-size:12px; font-weight:700; color:#181512; margin-bottom:4px;">Customer Name <span style="color:#b32d2e;">*</span></label>
                     <input type="text" id="revCustName" placeholder="e.g. Pooja Sharma" style="width:100%; height:34px; padding:0 10px; font-size:12.5px; border:1px solid #c3c4c7; border-radius:4px; box-sizing:border-box;">
@@ -321,7 +326,7 @@ if ($statusFilter !== '' && in_array(strtolower($statusFilter), ['approved', 'pe
                     <input type="number" id="revProductId" placeholder="e.g. 12" style="width:100%; height:34px; padding:0 10px; font-size:12.5px; border:1px solid #c3c4c7; border-radius:4px; box-sizing:border-box;">
                 </div>
             </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+            <div class="dt-modal-grid-2col" style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
                 <div>
                     <label style="display:block; font-size:12px; font-weight:700; color:#181512; margin-bottom:4px;">Rating Stars</label>
                     <select id="revStars" style="width:100%; height:34px; padding:0 10px; font-size:12.5px; border:1px solid #c3c4c7; border-radius:4px; box-sizing:border-box;">
@@ -492,8 +497,18 @@ function submitNewReview() {
     params.append('verified_buyer', document.getElementById('revVerified').value);
     fetch('/api/reviews.php', { method: 'POST', body: params, credentials: 'same-origin' })
         .then(r => r.json())
-        .then(() => { window.location.reload(); })
-        .catch(() => window.location.reload());
+        .then(data => {
+            if (!data || data.success === false) {
+                if (typeof window.showToast === 'function') window.showToast((data && data.message) || 'Could not save review', 'error');
+                return;
+            }
+            if (typeof window.showToast === 'function') window.showToast(data.message || 'Review saved', 'success');
+            closeAddReviewModal();
+            setTimeout(() => window.location.reload(), 400);
+        })
+        .catch(() => {
+            if (typeof window.showToast === 'function') window.showToast('Network error saving review', 'error');
+        });
 }
 
 function openReplyModal(id, cust) {

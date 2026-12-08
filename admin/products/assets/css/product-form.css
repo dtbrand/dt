@@ -716,3 +716,43 @@ textarea:focus {
     color: #4d5156;
     line-height: 1.35;
 }
+
+/* Styled micro utility buttons & responsive product form controls */
+#btnReloadCats,
+#btnReloadSubCats,
+button[data-vupload] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 3px 8px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    background: #faf5e8 !important;
+    color: #705114 !important;
+    border: 1px solid #d4af37 !important;
+    border-radius: 5px !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease;
+}
+
+#btnReloadCats:hover,
+#btnReloadSubCats:hover,
+button[data-vupload]:hover {
+    background: #f5ecce !important;
+    border-color: #8a681f !important;
+    color: #5a4210 !important;
+}
+
+@media (max-width: 640px) {
+    #varColorName,
+    #varSizeName {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 1 1 100%;
+    }
+    .dt-modal-body [style*='grid-template-columns: 1fr 1fr'],
+    .dt-modal-body [style*='grid-template-columns:1fr 1fr'] {
+        grid-template-columns: 1fr !important;
+    }
+}

@@ -158,8 +158,8 @@ if ($cur_brand === null) {
             <div class="wp-heading-wrap" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
                 <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                     <h1 class="wp-heading-inline" style="font-size:22px; font-weight:800; color:#181512; margin:0;">Edit Brand</h1>
-                    <span class="adm-badge gold" style="font-weight:700; font-size:11px;">ID: #<?php echo $brand_id; ?></span>
-                    <span class="adm-badge" style="background:#FAF5E8; border:1px solid #D4AF37; color:#8A681F; font-weight:700; font-size:11px;"><?php echo htmlspecialchars($cur_brand['name']); ?></span>
+                    <span class="adm-badge gold" id="editBrandIdBadge" style="font-weight:700; font-size:11px;">ID: #<?php echo $brand_id; ?></span>
+                    <span class="adm-badge" id="editBrandNameBadge" style="background:#FAF5E8; border:1px solid #D4AF37; color:#8A681F; font-weight:700; font-size:11px;"><?php echo htmlspecialchars($cur_brand['name']); ?></span>
                 </div>
 
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -167,7 +167,7 @@ if ($cur_brand === null) {
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#8A681F" stroke-width="2.2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
                         <span>Back to Brands</span>
                     </a>
-                    <a href="/shop?brand=<?php echo urlencode($cur_brand['name']); ?>" target="_blank" class="wp-button" style="height:32px; padding:0 12px; display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; text-decoration:none; background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8;">
+                    <a href="/shop?brand=<?php echo urlencode($cur_brand['name']); ?>" id="editBrandShopLink" target="_blank" class="wp-button" style="height:32px; padding:0 12px; display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; text-decoration:none; background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8;">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#1D4ED8" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                         <span>View on Shop</span>
                     </a>
@@ -301,15 +301,15 @@ if ($cur_brand === null) {
                                 ?>
                                 <div class="dt-kpi-item">
                                     <span style="color:#646970;">Catalog SKUs</span>
-                                    <strong style="color:#181512; font-size:13px;"><?= htmlspecialchars($skuCountTxt) ?></strong>
+                                    <strong id="editBrandKpiSkus" style="color:#181512; font-size:13px;"><?= htmlspecialchars($skuCountTxt) ?></strong>
                                 </div>
                                 <div class="dt-kpi-item">
                                     <span style="color:#646970;">B2B Valuation</span>
-                                    <strong style="color:#15803D; font-size:13px;"><?= htmlspecialchars($valuationTxt) ?></strong>
+                                    <strong id="editBrandKpiVal" style="color:#15803D; font-size:13px;"><?= htmlspecialchars($valuationTxt) ?></strong>
                                 </div>
                                 <div class="dt-kpi-item">
                                     <span style="color:#646970;">Status</span>
-                                    <strong style="color:#181512; font-size:13px;"><?= htmlspecialchars(ucfirst((string)($cur_brand['status'] ?? 'active'))) ?></strong>
+                                    <strong id="editBrandKpiStatus" style="color:#181512; font-size:13px;"><?= htmlspecialchars(ucfirst((string)($cur_brand['status'] ?? 'active'))) ?></strong>
                                 </div>
                             </div>
                         </div>
@@ -322,17 +322,17 @@ if ($cur_brand === null) {
                             <div class="dt-card-body">
                                 <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
                                     <span style="font-size:12px; color:#646970;">Status:</span>
-                                    <span class="adm-badge" style="background:#DCFCE7; color:#15803D; font-weight:700; font-size:11px; display:inline-flex; align-items:center; gap:4px;"><span style="width:6px; height:6px; border-radius:50%; background:#16A34A; display:inline-block;"></span><span>Active &amp; Live</span></span>
+                                    <span id="editBrandBadgeStatus" class="adm-badge" style="background:#DCFCE7; color:#15803D; font-weight:700; font-size:11px; display:inline-flex; align-items:center; gap:4px;"><span style="width:6px; height:6px; border-radius:50%; background:#16A34A; display:inline-block;"></span><span>Active &amp; Live</span></span>
                                 </div>
                                 <button type="submit" class="wp-button primary" style="width:100%; height:36px; background:linear-gradient(135deg, #B8860B 0%, #D4AF37 50%, #E6CA65 100%); color:#111827; font-weight:800; border:1px solid #8A681F; margin-bottom:8px; display:flex; align-items:center; justify-content:center; gap:6px;">
                                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#181512" stroke-width="2.8"><polyline points="20 6 9 17 4 12"></polyline></svg>
                                     <span>Save Changes</span>
                                 </button>
-                                <a href="/admin/products/?brand=<?php echo urlencode($cur_brand['name']); ?>" class="wp-button" style="width:100%; height:32px; justify-content:center; text-decoration:none; margin-bottom:8px; font-size:12px; background:#FAF5E8; border:1px solid #D4AF37; color:#8A681F; font-weight:700; display:flex; align-items:center; gap:6px;">
+                                <a href="/admin/products/?brand=<?php echo urlencode($cur_brand['name']); ?>" id="editBrandViewProdsLink" class="wp-button" style="width:100%; height:32px; justify-content:center; text-decoration:none; margin-bottom:8px; font-size:12px; background:#FAF5E8; border:1px solid #D4AF37; color:#8A681F; font-weight:700; display:flex; align-items:center; gap:6px;">
                                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#8A681F" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                                     <span>View Products in Label (<?= htmlspecialchars($skuCountTxt) ?>)</span>
                                 </a>
-                                <button type="button" class="wp-button dt-btn-crimson" style="width:100%; height:30px; justify-content:center; color:#DC2626; background:#FEF2F2; border:1px solid #FECACA; font-size:11.5px; font-weight:600; display:flex; align-items:center; gap:6px;" onclick="deleteThisBrand(<?php echo (int)$brand_id; ?>)">
+                                <button type="button" id="editBrandTrashBtn" class="wp-button dt-btn-crimson" style="width:100%; height:30px; justify-content:center; color:#DC2626; background:#FEF2F2; border:1px solid #FECACA; font-size:11.5px; font-weight:600; display:flex; align-items:center; gap:6px;" onclick="deleteThisBrand(<?php echo (int)$brand_id; ?>)">
                                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#DC2626" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                                     <span>Move Brand to Trash</span>
                                 </button>
@@ -380,11 +380,14 @@ function autoGenerateBrandSeo() {
 }
 
 function handleSaveBrand() {
-    const id = <?php echo (int)$brand_id; ?>;
+    const urlId = parseInt(new URLSearchParams(window.location.search).get('id') || '0', 10);
+    const id = urlId > 0 ? urlId : <?php echo (int)$brand_id; ?>;
     const name = document.getElementById('editBrandName')?.value?.trim();
     const slug = document.getElementById('editBrandSlug')?.value?.trim();
     const tier = document.getElementById('editBrandTier')?.value || '';
     const desc = document.getElementById('editBrandDesc')?.value?.trim();
+    const metaTitle = document.getElementById('brandSeoTitle')?.value?.trim() || '';
+    const metaDesc = document.getElementById('brandSeoDesc')?.value?.trim() || '';
 
     if (!name) {
         if (typeof window.showToast === 'function') window.showToast('Brand name is required');
@@ -397,6 +400,8 @@ function handleSaveBrand() {
     formData.append('name', name);
     formData.append('slug', slug);
     formData.append('description', desc);
+    formData.append('meta_title', metaTitle);
+    formData.append('meta_description', metaDesc);
     if (tier) { formData.append('tier', tier); }
 
     const fileInput = document.getElementById('editPageEmblemInput');
@@ -407,11 +412,15 @@ function handleSaveBrand() {
     fetch('/api/brands.php', { method: 'POST', body: formData, credentials: 'same-origin' })
         .then(res => res.json())
         .then(data => {
-            if (typeof window.showToast === 'function') window.showToast(`Brand "${name}" updated and saved to database!`);
+            if (!data || !data.success) {
+                if (typeof window.showToast === 'function') window.showToast((data && data.message) || 'Could not update brand', 'error');
+                return;
+            }
+            if (typeof window.showToast === 'function') window.showToast(`Brand "${name}" updated and saved to database!`, 'success');
             setTimeout(() => window.location.href = '/admin/products/brands/', 500);
         })
         .catch(() => {
-            if (typeof window.showToast === 'function') window.showToast(`Could not save — check your connection and retry.`);
+            if (typeof window.showToast === 'function') window.showToast('Could not save — check your connection and retry.', 'error');
         });
 }
 
@@ -441,6 +450,7 @@ function deleteThisBrand(id) {
     }
 }
 </script>
+<script src="/admin/assets/js/admin.js?v=<?php echo time(); ?>"></script>
 <script src="/admin/products/products.js?v=<?php echo time(); ?>"></script>
 </body>
 </html>

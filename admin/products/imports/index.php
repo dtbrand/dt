@@ -122,6 +122,9 @@ $active_subnav = "imports";
         width: 100%;
         background: #fff;
     }
+    @media (max-width: 640px) {
+        #stepPane6 .dt-import-preview-grid { grid-template-columns: 1fr !important; }
+    }
     </style>
 </head>
 <body>
@@ -269,7 +272,8 @@ $active_subnav = "imports";
                     <p style="font-size:12.5px; color:#646970; margin:0;">Verify and match column headers from your spreadsheet to DT Brand's database fields.</p>
                 </div>
 
-                <table class="wp-list-table" style="width:100%; border-collapse:collapse; margin-bottom:16px;">
+                <div class="wp-table-responsive">
+                <table class="wp-list-table" style="width:100%; min-width:600px; border-collapse:collapse; margin-bottom:16px;">
                     <thead>
                         <tr style="background:#f6f7f7; border-bottom:1px solid #c3c4c7;">
                             <th style="padding:10px 12px; width:220px;">CSV Column Header</th>
@@ -315,6 +319,7 @@ $active_subnav = "imports";
                         </tr>
                     </tbody>
                 </table>
+                </div>
 
                 <div style="display:flex; justify-content:space-between; align-items:center; padding-top:14px; border-top:1px solid #f0f0f1;">
                     <button type="button" class="wp-button" onclick="goToStep(1)" style="height:36px; padding:0 14px; font-size:12px; font-weight:700; background:#FAF5E8; border:1px solid #D4AF37; color:#8A681F;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:4px;"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>Back to Upload</button>
@@ -361,7 +366,8 @@ $active_subnav = "imports";
                     <p style="font-size:12.5px; color:#646970; margin:0;">Review the first 3 rows as they will appear in the Wholesale Catalog.</p>
                 </div>
 
-                <table class="wp-list-table" style="width:100%; border-collapse:collapse; margin-bottom:16px;">
+                <div class="wp-table-responsive">
+                <table class="wp-list-table" style="width:100%; min-width:620px; border-collapse:collapse; margin-bottom:16px;">
                     <thead>
                         <tr style="background:#f6f7f7; border-bottom:1px solid #c3c4c7;">
                             <th style="padding:10px 12px;">Product Title</th>
@@ -388,6 +394,7 @@ $active_subnav = "imports";
                         </tr>
                     </tbody>
                 </table>
+                </div>
 
                 <div style="display:flex; justify-content:space-between; align-items:center; padding-top:14px; border-top:1px solid #f0f0f1;">
                     <button type="button" class="wp-button" onclick="goToStep(3)" style="height:36px; padding:0 14px; font-size:12px; font-weight:700; background:#FAF5E8; border:1px solid #D4AF37; color:#8A681F;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:4px;"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>Back to Validation</button>
@@ -425,14 +432,14 @@ $active_subnav = "imports";
                 </div>
 
                 <div style="background:#FAF5E8; border:1px solid #D4AF37; border-radius:6px; padding:16px; margin-bottom:20px;">
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div class="dt-import-preview-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
                         <div>
                             <span style="font-size:11px; color:#646970; font-weight:700;">BATCH IDENTIFIER</span>
                             <div style="font-size:14px; font-weight:800; color:#181512;">assigned by the server at import time</div>
                         </div>
                         <div>
                             <span style="font-size:11px; color:#646970; font-weight:700;">TOTAL SKUS TO INSERT</span>
-                            <div style="font-size:14px; font-weight:800; color:#15803D;">total shown after import</div>
+                            <div id="importDryRunSummary" style="font-size:14px; font-weight:800; color:#15803D;">total shown after import</div>
                         </div>
                     </div>
                 </div>
@@ -493,10 +500,38 @@ function goToStep(step) {
 
 function handleFileSelected(input) {
     if (input.files && input.files[0]) {
-        const name = input.files[0].name;
+        const file = input.files[0];
+        const name = file.name;
         const title = document.getElementById('dropzoneTitle');
-        if (title) title.textContent = `Selected: ${name}`;
-        if (typeof window.showToast === 'function') window.showToast(`File loaded: ${name}`);
+        if (title) title.textContent = `Selected: ${name} (${(file.size / 1024).toFixed(1)} KB)`;
+        if (typeof window.showToast === 'function') window.showToast(`File loaded: ${name}`, 'success');
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            const text = String((ev && ev.target && ev.target.result) || '');
+            const lines = text.split(/\r?\n/).filter(function(l){ return l.trim().length > 0; });
+            if (lines.length >= 2) {
+                const headers = lines[0].split(',').map(function(h){ return h.replace(/^"|"$/g, '').trim(); });
+                const bodyRows = lines.slice(1, 6).map(function(l){ return l.split(',').map(function(c){ return c.replace(/^"|"$/g, '').trim(); }); });
+                const step4Body = document.querySelector('#stepPane4 tbody');
+                if (step4Body) {
+                    step4Body.innerHTML = bodyRows.map(function(cols, idx){
+                        return '<tr>' +
+                            '<td style="padding:8px;">' + (idx + 1) + '</td>' +
+                            '<td style="padding:8px; font-weight:700;">' + (cols[0] || '—') + '</td>' +
+                            '<td style="padding:8px;"><code>' + (cols[1] || 'Auto SKU') + '</code></td>' +
+                            '<td style="padding:8px;">' + (cols[2] || 'General') + '</td>' +
+                            '<td style="padding:8px;">&#8377;' + (cols[3] || '0') + '</td>' +
+                            '<td style="padding:8px;">' + (cols[7] || '0') + '</td>' +
+                            '</tr>';
+                    }).join('');
+                }
+                const step6Stats = document.getElementById('importDryRunSummary');
+                if (step6Stats) {
+                    step6Stats.textContent = (lines.length - 1) + ' CSV row(s) detected with ' + headers.length + ' mapped columns, ready to import into D1.';
+                }
+            }
+        };
+        reader.readAsText(file);
     }
 }
 
@@ -517,7 +552,7 @@ function downloadSampleTemplate() {
 function uploadAndImport() {
     const input = document.getElementById('csvFileInput');
     if (!input.files || !input.files[0]) {
-        if (typeof window.showToast === 'function') window.showToast('Choose a .csv file first');
+        if (typeof window.showToast === 'function') window.showToast('Choose a .csv file first', 'warning');
         return;
     }
     const fd = new FormData();
@@ -526,8 +561,8 @@ function uploadAndImport() {
     fetch('/api/products/import.php', { method: 'POST', body: fd, credentials: 'same-origin' })
         .then(r => r.json().then(d => ({ status: r.status, data: d })))
         .then(({ status, data }) => {
-            if (status !== 200 || !data || data.success === false) {
-                if (typeof window.showToast === 'function') window.showToast(((data && data.message) || 'Import failed'));
+            if (status < 200 || status >= 300 || !data || data.success === false) {
+                if (typeof window.showToast === 'function') window.showToast(((data && data.message) || 'Import failed'), 'error');
                 return;
             }
             const doneTitle = document.querySelector('#stepPane7 h2');

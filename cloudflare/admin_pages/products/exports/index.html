@@ -143,7 +143,7 @@
                             <a href="/admin/products/" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Products</span>
-                                <span class="adm-nav-badge">8</span>
+                                <span class="adm-nav-badge" id="admNavProductsAllBadge">8</span>
                             </a>
                         </li>
                         <li>
@@ -2434,9 +2434,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="a9d961bffa535fd305c516a1705efc6a8cb0ce0c2dde43ddc567a1c7dcc48433" />
+<meta name="csrf-token" content="d889cef58b3ad5166174d1887528c23347938d39a2a63ac3294d398e0fe4d5d0" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = 'a9d961bffa535fd305c516a1705efc6a8cb0ce0c2dde43ddc567a1c7dcc48433';
+window.DT_ADMIN_CSRF_TOKEN = 'd889cef58b3ad5166174d1887528c23347938d39a2a63ac3294d398e0fe4d5d0';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -3021,7 +3021,7 @@ window.showToast = window.showToast || function(msg, type) {
                     </div>
                     <div>
                         <div style="font-size:11px; color:#646970; font-weight:600;">EXPORTABLE CATALOG</div>
-                        <div style="font-size:17px; font-weight:800; color:#181512;">1,240 Total SKUs</div>
+                        <div id="expKpiSkus" style="font-size:17px; font-weight:800; color:#181512;">Live SKUs</div>
                     </div>
                 </div>
 
@@ -3064,7 +3064,7 @@ window.showToast = window.showToast || function(msg, type) {
                     <div>
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                             <span class="adm-badge gold" style="font-size:10.5px; font-weight:700;">Complete Master Catalog</span>
-                            <span style="font-size:11.5px; color:#15803D; font-weight:700;">1,240 SKUs</span>
+                            <span id="expAllSkusTag" style="font-size:11.5px; color:#15803D; font-weight:700;">Live SKUs</span>
                         </div>
                         <h3 style="font-size:15px; font-weight:800; color:#181512; margin:0 0 6px 0;">All Active Products &amp; Prices</h3>
                         <p style="font-size:12px; color:#646970; margin:0 0 16px 0; line-height:1.45;">
@@ -3110,7 +3110,7 @@ window.showToast = window.showToast || function(msg, type) {
                     <div>
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                             <span class="adm-badge" style="background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; font-size:10.5px; font-weight:700;">Surat Mill Stock</span>
-                            <span style="font-size:11.5px; color:#DC2626; font-weight:700;">Low Stock (14)</span>
+                            <span id="expLowStockTag" style="font-size:11.5px; color:#DC2626; font-weight:700;">Low Stock (0)</span>
                         </div>
                         <h3 style="font-size:15px; font-weight:800; color:#181512; margin:0 0 6px 0;">Warehouse Stock &amp; Reorders</h3>
                         <p style="font-size:12px; color:#646970; margin:0 0 16px 0; line-height:1.45;">

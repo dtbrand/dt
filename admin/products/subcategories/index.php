@@ -95,7 +95,7 @@ if ($pdoSub !== null && !Database::isMockMode()) {
             <div class="wp-heading-wrap" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
                 <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                     <h1 class="wp-heading-inline" style="font-size:22px; font-weight:800; color:#181512; margin:0;">Subcategories Hierarchy</h1>
-                    <span class="adm-badge gold" style="font-weight:700; font-size:11px; padding:3px 8px;"><?php echo count($subcategories_list); ?> Live Subcategories</span>
+                    <span class="adm-badge gold" id="subcatCountBadge" style="font-weight:700; font-size:11px; padding:3px 8px;"><?php echo count($subcategories_list); ?> Live Subcategories</span>
                 </div>
 
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -133,8 +133,9 @@ if ($pdoSub !== null && !Database::isMockMode()) {
             </div>
 
             <!-- 4. Subcategories Table -->
-            <div class="wp-table-card" style="background:#fff; border:1px solid #c3c4c7; border-radius:6px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
-                <table class="wp-list-table" id="subcategoriesTable" style="width:100%; border-collapse:collapse;">
+            <div class="wp-table-card" style="background:#fff; border:1px solid #c3c4c7; border-radius:6px; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+                <div class="wp-table-responsive">
+                <table class="wp-list-table" id="subcategoriesTable" style="width:100%; min-width:720px; border-collapse:collapse;">
                     <thead>
                         <tr style="background:#f6f7f7; border-bottom:1px solid #c3c4c7;">
                             <th style="padding:10px 12px;">Subcategory &amp; Slug</th>
@@ -161,7 +162,7 @@ if ($pdoSub !== null && !Database::isMockMode()) {
                                 <code style="font-size:11px; color:#646970; background:#f0f0f1; padding:1px 5px; border-radius:3px;"><?= htmlspecialchars((string)$sub['slug']) ?></code>
                             </td>
                             <td style="padding:12px 10px;">
-                                <a href="/admin/catalogue/categories/view.php?id=<?= (int)($sub['category_id'] ?? 0) ?>" style="text-decoration:none;">
+                                <a href="/admin/products/categories/view.php?id=<?= (int)($sub['category_id'] ?? 0) ?>" style="text-decoration:none;">
                                     <span class="adm-badge" style="background:#FAF5E8; border:1px solid #D4AF37; color:#8A681F; font-size:11px; font-weight:700;"><?= htmlspecialchars((string)($sub['parent_name'] ?? '—')) ?></span>
                                 </a>
                             </td>
@@ -187,6 +188,7 @@ if ($pdoSub !== null && !Database::isMockMode()) {
                     <?php endif; ?>
                     </tbody>
                 </table>
+                </div>
             </div>
 
         </main>

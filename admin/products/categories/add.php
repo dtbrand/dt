@@ -37,9 +37,11 @@ $catNextOrder++;
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add Category — DT Brand's Admin</title>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/admin/assets/css/admin.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="/admin/products/assets/css/wordpress-style.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="/admin/products/assets/css/categories.css?v=<?php echo time(); ?>">
 </head>
 <body>
@@ -71,7 +73,8 @@ $catNextOrder++;
                     <div class="adm-form-group">
                         <label class="adm-form-label" for="catSlug">URL Slug</label>
                         <input type="text" id="catSlug" class="adm-form-input" placeholder="bandhani-sarees" autocomplete="off">
-                        <small style="color:#8a8a8a;">yourdomain.com/shop.php?category=<b id="catSlugLive">...</b> — left blank, it is built from the name.</small>
+                        <small style="color:#8a8a8a;"><span id="catSlugHost">dtbrands.in</span>/shop?category=<b id="catSlugLive">...</b> — left blank, it is built from the name.</small>
+                        <script>(function(){var h=document.getElementById('catSlugHost');if(h&&window.location&&window.location.host){h.textContent=window.location.host;}})();</script>
                     </div>
                     <div class="adm-form-group">
                         <label class="adm-form-label" for="catStatus">Status</label>
