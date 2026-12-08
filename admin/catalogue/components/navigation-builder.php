@@ -39,7 +39,7 @@
                 <!-- Quick Category Inserter -->
                 <div class="dt-nav-avail-box">
                     <h4 style="font-size:12px; font-weight:800; color:#181512; margin:0 0 8px 0;">Quick Add Categories</h4>
-                    <div style="display:flex; flex-direction:column; gap:6px;">
+                    <div id="navQuickCatsBox" style="display:flex; flex-direction:column; gap:6px;">
                         <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_NAVIGATION.quickAdd('Silk Sarees', '/shop/silk-sarees')" style="justify-content:space-between; height:26px; font-size:11px;">
                             <span>Silk Sarees</span>
                             <span style="color:#8A681F; font-weight:800;">+ Add</span>
@@ -62,7 +62,7 @@
 
             <!-- Right Side: Active Menu Structure Tree -->
             <div class="dt-nav-struct-box">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid #f1f5f9;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid #f1f5f9;">
                     <div>
                         <h4 style="font-size:13px; font-weight:800; color:#181512; margin:0;">Main Store Header Navigation Tree</h4>
                         <div style="font-size:11px; color:#64748b; margin-top:2px;">Drag items with mouse to reorder hierarchy. Use Indent to create sub-menus.</div>
@@ -144,7 +144,7 @@
 
         <!-- Dual Live Preview Box (Desktop Mega Menu vs Mobile Navigation Drawer) -->
         <div style="margin-top:20px; padding-top:16px; border-top:1px solid #e2e8f0;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
                 <h4 style="font-size:13px; font-weight:800; color:#181512; margin:0;">Live Navigation Preview</h4>
                 <div class="dt-device-switcher">
                     <button type="button" class="dt-device-btn active" id="btnNavDesk" onclick="window.DT_NAVIGATION.switchNavPreview('desk')" style="display:inline-flex; align-items:center; gap:5px;">
@@ -200,7 +200,7 @@
                         </span>
                         <span style="display:inline-flex; align-items:center; justify-content:center; color:#D4AF37;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span>
                     </div>
-                    <div class="dt-mob-drawer-body">
+                    <div class="dt-mob-drawer-body" id="navPrevMobBody">
                         <a href="javascript:void(0)" class="dt-mob-menu-link">
                             <span>Silk Sarees</span>
                             <span style="display:inline-flex; align-items:center;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>

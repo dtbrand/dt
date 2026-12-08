@@ -1225,13 +1225,14 @@ export async function buildLiveCatalogTaxonomy(env, options = {}) {
             .all()
             .catch(() => ({ results: [] })),
         (includeInactive
-            ? env.DB.prepare('SELECT * FROM subcategories ORDER BY id ASC')
-            : env.DB.prepare("SELECT * FROM subcategories WHERE status = 'active' ORDER BY id ASC")
+            ? env.DB.prepare('SELECT * FROM subcategories ORDER BY display_order ASC, id ASC')
+            : env.DB.prepare("SELECT * FROM subcategories WHERE status = 'active' ORDER BY display_order ASC, id ASC")
         )
             .all()
+            .catch(() => env.DB.prepare('SELECT * FROM subcategories ORDER BY id ASC').all())
             .catch(() => ({ results: [] })),
         env.DB.prepare(
-            "SELECT id, title, category_id, category_name, subcategory, fabric, primary_image, selling_type, stock_qty, status FROM products WHERE status != 'draft' ORDER BY id ASC"
+            "SELECT id, title, category_id, category_name, subcategory_id, subcategory, fabric, primary_image, selling_type, stock_qty, status FROM products WHERE status != 'draft' ORDER BY id ASC"
         )
             .all()
             .catch(() => ({ results: [] })),
@@ -1256,10 +1257,18 @@ export async function buildLiveCatalogTaxonomy(env, options = {}) {
             name: cname,
             slug: c.slug || slugify(cname),
             description: c.description || '',
+            short_desc: c.short_desc || '',
+            parent_id: Number(c.parent_id || 0),
             image: c.image || '/assets/images/placeholder-product.svg',
             banner_image: c.banner_image || c.image || '/assets/images/placeholder-product.svg',
             display_order: Number(c.display_order || 0),
             status: c.status || 'active',
+            is_featured: Number(c.is_featured || 0),
+            display_style: c.display_style || 'Banner + Grid',
+            show_menu: c.show_menu == null ? 1 : Number(c.show_menu),
+            show_home: c.show_home == null ? 1 : Number(c.show_home),
+            show_search: c.show_search == null ? 1 : Number(c.show_search),
+            show_filters: c.show_filters == null ? 1 : Number(c.show_filters),
             subcategories_json: c.subcategories_json || '[]',
             _prods: [],
         };

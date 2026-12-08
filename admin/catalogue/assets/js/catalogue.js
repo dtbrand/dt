@@ -99,51 +99,60 @@ window.DT_CATALOGUE = {
     },
 
     // Apply Bulk Actions (real SQL persistence via /api/categories.php)
-    applyBulkAction: function (selectId, checkClass) {
+    applyBulkAction: function (selectIdOrAction, checkClass) {
         const self = this;
-        const select = document.getElementById(selectId);
-        if (!select || !select.value) {
-            this.showToast('Please select a bulk action from the dropdown.');
-            return;
+        const directActions = ['activate', 'deactivate', 'feature', 'delete'];
+        let action = '';
+        let targetClass = checkClass || 'cat-row-chk';
+        if (directActions.includes(String(selectIdOrAction || '').toLowerCase())) {
+            action = String(selectIdOrAction).toLowerCase();
+        } else {
+            const select =
+                document.getElementById(selectIdOrAction) ||
+                document.getElementById('catBulkActionSelect') ||
+                document.getElementById('bulkActionSelect');
+            if (!select || !select.value) {
+                this.showToast('Please select a bulk action from the dropdown.');
+                return;
+            }
+            action = select.value;
         }
-        const action = select.value;
-        const checkedBoxes = Array.from(document.querySelectorAll('.' + checkClass + ':checked'));
+        const checkedBoxes = Array.from(document.querySelectorAll('.' + targetClass + ':checked'));
         if (checkedBoxes.length === 0) {
             this.showToast('Please select at least one item first.');
             return;
         }
 
-        const runBulk = function () {
-            const requests = checkedBoxes.map((chk) => {
-                const idVal = Number(chk.value || String(chk.closest('tr')?.id || '').replace(/[^0-9]/g, ''));
-                if (!idVal) return Promise.resolve({ success: false });
-                let payload;
-                if (action === 'activate' || action === 'feature') {
-                    payload = { action: 'update', id: idVal, status: 'active' };
-                } else if (action === 'deactivate') {
-                    payload = { action: 'update', id: idVal, status: 'inactive' };
-                } else if (action === 'delete') {
-                    payload = { action: 'delete', id: idVal };
-                } else {
-                    return Promise.resolve({ success: false });
-                }
-                return fetch('/api/categories.php', {
-                    method: 'POST',
-                    credentials: 'same-origin',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload),
-                })
-                    .then((r) => r.json())
-                    .then((d) => ({ d, chk }))
-                    .catch(() => ({ d: { success: false }, chk }));
-            });
+        const actionMap = {
+            activate: 'bulk_enable',
+            deactivate: 'bulk_disable',
+            feature: 'bulk_feature',
+            delete: 'bulk_delete',
+        };
+        const apiAction = actionMap[action];
+        if (!apiAction) {
+            this.showToast('Unsupported bulk action.');
+            return;
+        }
+        const ids = checkedBoxes
+            .map((chk) => Number(chk.value || String(chk.closest('tr')?.id || '').replace(/[^0-9]/g, '')))
+            .filter((n) => n > 0);
+        if (!ids.length) return;
 
-            Promise.all(requests).then((results) => {
-                let okCount = 0;
-                let lastErr = '';
-                results.forEach(({ d, chk }) => {
-                    if (d && d.success) {
-                        okCount++;
+        const runBulk = function () {
+            fetch('/api/categories.php', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: apiAction, ids: ids }),
+            })
+                .then((r) => r.json())
+                .then((res) => {
+                    if (!res || !res.success) {
+                        self.showToast((res && res.message) || 'Bulk action could not be completed.');
+                        return;
+                    }
+                    checkedBoxes.forEach((chk) => {
                         const row = chk.closest('tr');
                         if (!row) return;
                         if (action === 'delete') {
@@ -161,20 +170,21 @@ window.DT_CATALOGUE = {
                             row.setAttribute('data-status', 'inactive');
                             const badge = row.querySelector('.dt-badge.green');
                             if (badge) {
-                                badge.className = 'dt-badge gray';
+                                badge.className = 'dt-badge red';
                                 badge.textContent = 'Inactive';
                             }
+                        } else if (action === 'feature') {
+                            const star = row.querySelector('.wp-star-btn');
+                            if (star) {
+                                star.classList.add('active');
+                                const poly = star.querySelector('svg');
+                                if (poly) poly.setAttribute('fill', '#D4AF37');
+                            }
                         }
-                    } else if (d && d.message) {
-                        lastErr = d.message;
-                    }
-                });
-                if (okCount > 0) {
-                    self.showToast(`Updated ${okCount} category item(s) in database!`);
-                } else {
-                    self.showToast(lastErr || 'Bulk action could not be completed.');
-                }
-            });
+                    });
+                    self.showToast(res.message || `Updated ${ids.length} category item(s) in database!`);
+                })
+                .catch(() => self.showToast('Network error applying bulk action.'));
         };
 
         if (action === 'delete') {
@@ -187,18 +197,33 @@ window.DT_CATALOGUE = {
         }
     },
 
-    // Delete row in live SQL DB with smooth animation
+    // Delete row in live SQL DB with smooth animation (categories, subcategories, collections)
     deleteRow: function (rowId, itemName) {
         const self = this;
         const row = document.getElementById(rowId);
         if (!row) return;
-        const catId = Number(row.querySelector('.cat-row-chk')?.value || String(rowId).replace(/[^0-9]/g, ''));
+        const rawId = String(rowId || '');
+        const isColl = rawId.startsWith('coll-row-');
+        const isSub = rawId.startsWith('subcat-');
+        const itemId = Number(
+            row.dataset.collId ||
+                row.dataset.catId ||
+                row.querySelector('.coll-row-chk, .subcat-chk, .cat-row-chk')?.value ||
+                rawId.replace(/[^0-9]/g, '')
+        );
+        const endpoint = isColl ? '/api/content.php' : '/api/categories.php';
+        const payload = isColl
+            ? { action: 'delete_collection', id: itemId }
+            : isSub
+              ? { action: 'delete_subcategory', id: itemId }
+              : { action: 'delete', id: itemId };
+
         this._confirm(`Are you sure you want to permanently delete "${itemName}" from database?`, function () {
-            fetch('/api/categories.php', {
+            fetch(endpoint, {
                 method: 'POST',
                 credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'delete', id: catId }),
+                body: JSON.stringify(payload),
             })
                 .then((r) => r.json())
                 .then((res) => {
@@ -214,23 +239,64 @@ window.DT_CATALOGUE = {
                         self.showToast(res.message || `"${itemName}" deleted from database!`);
                     }, 250);
                 })
-                .catch(() => self.showToast('Network error deleting category.'));
+                .catch(() => self.showToast('Network error deleting item.'));
         });
     },
 
-    // Image preview helper for file inputs
-    previewImage: function (input, targetImgId) {
-        if (input.files && input.files[0]) {
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                const img = document.getElementById(targetImgId);
-                if (img) {
-                    img.src = e.target.result;
-                    img.style.display = 'block';
+    // Image upload + instant local preview helper for file inputs
+    previewImage: function (input, targetImgId, companionId) {
+        const self = this;
+        const file = input && input.files && input.files[0];
+        if (!file) return;
+        const img = document.getElementById(targetImgId);
+        const comp = companionId ? document.getElementById(companionId) : null;
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            if (img) {
+                img.src = e.target.result;
+                img.style.display = 'block';
+            }
+            if (comp && comp.tagName === 'IMG') {
+                comp.src = e.target.result;
+            }
+        };
+        reader.readAsDataURL(file);
+
+        if (img) img.dataset.uploading = '1';
+        const fd = new FormData();
+        fd.append('file', file);
+        fetch('/api/upload.php', {
+            method: 'POST',
+            credentials: 'same-origin',
+            body: fd,
+        })
+            .then((r) => r.json())
+            .then((res) => {
+                const uploadedUrl =
+                    (res && (res.url || res.path || res.image_url)) ||
+                    (res && Array.isArray(res.files) && res.files[0] && (res.files[0].url || res.files[0])) ||
+                    '';
+                if (res && res.success && uploadedUrl) {
+                    if (img) {
+                        img.src = uploadedUrl;
+                        img.dataset.uploadedUrl = uploadedUrl;
+                        img.dataset.uploading = '0';
+                    }
+                    if (comp) {
+                        if (comp.tagName === 'INPUT') comp.value = uploadedUrl;
+                        else if (comp.tagName === 'IMG') comp.src = uploadedUrl;
+                    }
+                    self.showToast('Image uploaded and attached.');
+                } else {
+                    if (img) img.dataset.uploading = '0';
+                    self.showToast((res && res.message) || 'Image preview loaded (upload failed).');
                 }
-            };
-            reader.readAsDataURL(input.files[0]);
-        }
+            })
+            .catch(() => {
+                if (img) img.dataset.uploading = '0';
+                self.showToast('Upload connection failed; local preview only.');
+            });
     },
 
     // Auto Slug Generator
@@ -275,6 +341,12 @@ window.DT_CATALOGUE = {
 
         const slugDisplay = document.getElementById('serpSlugDisplay');
         if (slugDisplay) slugDisplay.textContent = cleanSlug;
+        const routePathEl = document.getElementById('serpRoutePath');
+        if (routePathEl) routePathEl.textContent = cleanSlug.replace(/^\/+/, '') || 'home';
+        const kwInput = document.getElementById('seoKeywordsInput');
+        if (kwInput && !kwInput.value.trim()) {
+            kwInput.value = `${cleanName.toLowerCase()} wholesale, surat textile depot, bulk lot price, dt brands surat`;
+        }
 
         if (titleInput) {
             titleInput.value = selectedTitle;

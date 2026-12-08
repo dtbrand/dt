@@ -68,8 +68,13 @@ $active_subnav = "overview";
             <?php
             $allCats = \DTBrand\ProductCatalog::getCategories();
             $totalCats = count($allCats);
+            $activeCatsFlow = count(array_filter($allCats, function ($c) {
+                return strtolower((string)($c['status'] ?? 'active')) === 'active';
+            }));
             $allProducts = \DTBrand\ProductCatalog::getAll(true);
             $totalProducts = count($allProducts);
+            $flowSubcats = isset($totalSubcats) ? (int)$totalSubcats : 0;
+            $flowColls = isset($totalColls) ? (int)$totalColls : 0;
             ?>
             <div class="dt-cat-flow-card">
                 <div style="font-size:12px; font-weight:800; color:#8A681F; text-transform:uppercase; margin-bottom:10px; display:flex; align-items:center; gap:6px;">
@@ -79,22 +84,22 @@ $active_subnav = "overview";
                 <div class="dt-cat-flow-steps">
                     <a href="/admin/catalogue/categories/" class="dt-cat-flow-step" style="text-decoration:none;">
                         <div class="dt-cat-flow-num">Step 1</div>
-                        <div class="dt-cat-flow-title"><?= $totalCats ?> Root Categories</div>
-                        <div class="dt-cat-flow-count"><?= $totalCats ?> Active Live</div>
+                        <div class="dt-cat-flow-title" id="flowStep1Title"><?= $totalCats ?> Root Categories</div>
+                        <div class="dt-cat-flow-count" id="flowStep1Sub"><?= $activeCatsFlow ?> Active Live</div>
                     </a>
                     <a href="/admin/catalogue/subcategories/" class="dt-cat-flow-step" style="text-decoration:none;">
                         <div class="dt-cat-flow-num">Step 2</div>
-                        <div class="dt-cat-flow-title"><?= $totalCats * 2 ?> Subcategories</div>
+                        <div class="dt-cat-flow-title" id="flowStep2Title"><?= $flowSubcats ?> Subcategories</div>
                         <div class="dt-cat-flow-count">Fabric &amp; Weave Types</div>
                     </a>
                     <a href="/admin/catalogue/collections/" class="dt-cat-flow-step" style="text-decoration:none;">
                         <div class="dt-cat-flow-num">Step 3</div>
-                        <div class="dt-cat-flow-title"><?= $totalCats ?> Curated Collections</div>
+                        <div class="dt-cat-flow-title" id="flowStep3Title"><?= $flowColls ?> Curated Collections</div>
                         <div class="dt-cat-flow-count">Festive &amp; Bridal Lines</div>
                     </a>
                     <a href="/admin/products/" class="dt-cat-flow-step" style="text-decoration:none;">
                         <div class="dt-cat-flow-num">Step 4</div>
-                        <div class="dt-cat-flow-title"><?= $totalProducts ?> Total SKUs</div>
+                        <div class="dt-cat-flow-title" id="flowStep4Title"><?= $totalProducts ?> Total SKUs</div>
                         <div class="dt-cat-flow-count">Surat Central Depot Stock</div>
                     </a>
                 </div>

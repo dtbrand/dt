@@ -46,6 +46,8 @@ window.DT_HIERARCHY = {
         const nodes = document.querySelectorAll('.dt-tree-node');
 
         nodes.forEach((node) => {
+            if (node.dataset.dndBound === '1') return;
+            node.dataset.dndBound = '1';
             node.setAttribute('draggable', 'true');
 
             // Drag Start

@@ -5876,9 +5876,20 @@ export async function routeApiRequest(request, url, env, session) {
                 }
                 const slug = slugify(body.slug || name) || `subcat-${Date.now()}`;
                 const ins = await env.DB.prepare(
-                    'INSERT INTO subcategories (category_id, name, slug, description, status) VALUES (?, ?, ?, ?, ?)'
+                    'INSERT INTO subcategories (category_id, name, slug, description, image, banner_image, display_order, is_featured, display_style, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
                 )
-                    .bind(categoryId, name, slug, String(body.description || ''), String(body.status || 'active'))
+                    .bind(
+                        categoryId,
+                        name,
+                        slug,
+                        String(body.description || ''),
+                        String(body.image || ''),
+                        String(body.banner_image || ''),
+                        Number(body.display_order || 1),
+                        body.is_featured ? 1 : 0,
+                        String(body.display_style || 'Grid'),
+                        String(body.status || 'active')
+                    )
                     .run();
                 return jsonResponse(
                     {
@@ -5894,21 +5905,64 @@ export async function routeApiRequest(request, url, env, session) {
             }
 
             if (action === 'update_subcategory' && targetId > 0) {
-                const subName = String(body.name || '').trim();
-                const subSlug = subName ? slugify(body.slug || subName) : '';
+                const curSub = await env.DB.prepare('SELECT * FROM subcategories WHERE id = ? LIMIT 1')
+                    .bind(targetId)
+                    .first();
+                if (!curSub) {
+                    return jsonResponse({ success: false, message: 'Subcategory not found.' }, 404);
+                }
+                const nextSubName = String(body.name ?? curSub.name).trim();
+                const nextCatId = Number(body.category_id || curSub.category_id || 0);
+                const nextSubSlug = slugify(body.slug || nextSubName || curSub.slug);
+                const nextDesc =
+                    body.description !== undefined ? String(body.description) : String(curSub.description || '');
+                const nextStatus = body.status ? String(body.status) : String(curSub.status || 'active');
+                const nextImg = body.image !== undefined ? String(body.image) : String(curSub.image || '');
+                const nextBan =
+                    body.banner_image !== undefined ? String(body.banner_image) : String(curSub.banner_image || '');
+                const nextOrd =
+                    body.display_order !== undefined ? Number(body.display_order) : Number(curSub.display_order || 1);
+                const nextFeat =
+                    body.is_featured !== undefined ? (body.is_featured ? 1 : 0) : Number(curSub.is_featured || 0);
+                const nextStyle =
+                    body.display_style !== undefined
+                        ? String(body.display_style)
+                        : String(curSub.display_style || 'Grid');
                 await env.DB.prepare(
-                    "UPDATE subcategories SET category_id = COALESCE(NULLIF(?, 0), category_id), name = COALESCE(NULLIF(?, ''), name), slug = COALESCE(NULLIF(?, ''), slug), description = COALESCE(NULLIF(?, ''), description), status = COALESCE(NULLIF(?, ''), status) WHERE id = ?"
+                    "UPDATE subcategories SET category_id = ?, name = ?, slug = ?, description = ?, image = ?, banner_image = ?, display_order = ?, is_featured = ?, display_style = ?, status = ?, updated_at = datetime('now') WHERE id = ?"
                 )
                     .bind(
-                        Number(body.category_id || 0),
-                        subName,
-                        subSlug,
-                        String(body.description || ''),
-                        String(body.status || ''),
+                        nextCatId,
+                        nextSubName,
+                        nextSubSlug,
+                        nextDesc,
+                        nextImg,
+                        nextBan,
+                        nextOrd,
+                        nextFeat,
+                        nextStyle,
+                        nextStatus,
                         targetId
                     )
                     .run();
                 return jsonResponse({ success: true, id: targetId, message: 'Subcategory updated in D1.' });
+            }
+
+            if (action === 'reorder_subcategories') {
+                const items = Array.isArray(body.items)
+                    ? body.items
+                    : safeParseJsonArray(body.items || body.order || '[]');
+                for (let i = 0; i < items.length; i++) {
+                    const it = items[i];
+                    const sid = Number(typeof it === 'object' ? it.id : it);
+                    const ord = Number(typeof it === 'object' ? (it.display_order ?? i + 1) : i + 1);
+                    if (sid > 0) {
+                        await env.DB.prepare('UPDATE subcategories SET display_order = ? WHERE id = ?')
+                            .bind(ord, sid)
+                            .run();
+                    }
+                }
+                return jsonResponse({ success: true, message: 'Subcategories reordered in D1.' });
             }
 
             if (action === 'delete_subcategory' && targetId > 0) {
@@ -5934,6 +5988,20 @@ export async function routeApiRequest(request, url, env, session) {
             }
 
             if (action === 'delete' && targetId > 0) {
+                const ref = await env.DB.prepare('SELECT COUNT(*) AS c FROM products WHERE category_id = ?')
+                    .bind(targetId)
+                    .first();
+                const refCount = Number(ref?.c || 0);
+                if (refCount > 0 && !body.force) {
+                    return jsonResponse(
+                        {
+                            success: false,
+                            message: `Category still has ${refCount} product(s). Reassign those products before deleting.`,
+                        },
+                        400
+                    );
+                }
+                await env.DB.prepare('DELETE FROM subcategories WHERE category_id = ?').bind(targetId).run();
                 await env.DB.prepare('DELETE FROM categories WHERE id = ?').bind(targetId).run();
                 await logAudit(
                     env,
@@ -5951,13 +6019,48 @@ export async function routeApiRequest(request, url, env, session) {
                 const ids = (Array.isArray(body.ids) ? body.ids : String(body.ids || '').split(','))
                     .map((x) => Number(String(x).trim()))
                     .filter((n) => n > 0);
+                let deleted = 0;
+                let kept = 0;
                 for (const cid of ids) {
+                    const ref = await env.DB.prepare('SELECT COUNT(*) AS c FROM products WHERE category_id = ?')
+                        .bind(cid)
+                        .first();
+                    if (Number(ref?.c || 0) > 0 && !body.force) {
+                        kept += 1;
+                        continue;
+                    }
+                    await env.DB.prepare('DELETE FROM subcategories WHERE category_id = ?').bind(cid).run();
                     await env.DB.prepare('DELETE FROM categories WHERE id = ?').bind(cid).run();
+                    deleted += 1;
+                }
+                return jsonResponse({
+                    success: true,
+                    affected_count: deleted,
+                    kept_count: kept,
+                    message:
+                        kept > 0
+                            ? `Deleted ${deleted} empty categories; ${kept} kept because they still hold products.`
+                            : `Deleted ${deleted} categories.`,
+                });
+            }
+
+            if (action === 'bulk_enable' || action === 'bulk_disable' || action === 'bulk_feature') {
+                const ids = (Array.isArray(body.ids) ? body.ids : String(body.ids || '').split(','))
+                    .map((x) => Number(String(x).trim()))
+                    .filter((n) => n > 0);
+                for (const cid of ids) {
+                    if (action === 'bulk_enable') {
+                        await env.DB.prepare("UPDATE categories SET status = 'active' WHERE id = ?").bind(cid).run();
+                    } else if (action === 'bulk_disable') {
+                        await env.DB.prepare("UPDATE categories SET status = 'inactive' WHERE id = ?").bind(cid).run();
+                    } else {
+                        await env.DB.prepare('UPDATE categories SET is_featured = 1 WHERE id = ?').bind(cid).run();
+                    }
                 }
                 return jsonResponse({
                     success: true,
                     affected_count: ids.length,
-                    message: `Deleted ${ids.length} categories.`,
+                    message: `Updated ${ids.length} categories.`,
                 });
             }
 
@@ -5966,26 +6069,67 @@ export async function routeApiRequest(request, url, env, session) {
                     .bind(targetId)
                     .first();
                 if (!cur) return jsonResponse({ success: false, message: 'Category not found.' }, 404);
+                const nextName = String(body.name || cur.name).trim();
+                const nextSlug = slugify(body.slug || nextName || cur.slug);
+                const nextDesc =
+                    body.description !== undefined ? String(body.description) : String(cur.description || '');
+                const nextShort =
+                    body.short_desc !== undefined ? String(body.short_desc) : String(cur.short_desc || '');
+                const nextParent =
+                    body.parent_id !== undefined ? Number(body.parent_id || 0) : Number(cur.parent_id || 0);
+                const nextImg = body.image ? String(body.image) : String(cur.image || '/assets/images/product1.png');
+                const nextBan = body.banner_image
+                    ? String(body.banner_image)
+                    : String(cur.banner_image || nextImg || '/assets/images/product2.png');
+                const nextOrder =
+                    body.display_order !== undefined ? Number(body.display_order) : Number(cur.display_order || 1);
+                const nextStatus = String(body.status || cur.status || 'active');
+                const nextFeat =
+                    body.is_featured !== undefined
+                        ? body.is_featured
+                            ? 1
+                            : 0
+                        : body.featured !== undefined
+                          ? body.featured
+                              ? 1
+                              : 0
+                          : Number(cur.is_featured || 0);
+                const nextStyle = String(body.display_style || cur.display_style || 'Banner + Grid');
+                const nextShowMenu =
+                    body.show_menu !== undefined ? (body.show_menu ? 1 : 0) : Number(cur.show_menu ?? 1);
+                const nextShowHome =
+                    body.show_home !== undefined ? (body.show_home ? 1 : 0) : Number(cur.show_home ?? 1);
+                const nextShowSearch =
+                    body.show_search !== undefined ? (body.show_search ? 1 : 0) : Number(cur.show_search ?? 1);
+                const nextShowFilters =
+                    body.show_filters !== undefined ? (body.show_filters ? 1 : 0) : Number(cur.show_filters ?? 1);
                 await env.DB.prepare(
-                    'UPDATE categories SET name = ?, slug = ?, description = ?, image = ?, banner_image = ?, display_order = ?, status = ? WHERE id = ?'
+                    "UPDATE categories SET name = ?, slug = ?, description = ?, short_desc = ?, parent_id = ?, image = ?, banner_image = ?, display_order = ?, status = ?, is_featured = ?, display_style = ?, show_menu = ?, show_home = ?, show_search = ?, show_filters = ?, updated_at = datetime('now') WHERE id = ?"
                 )
                     .bind(
-                        String(body.name || cur.name),
-                        slugify(body.slug || body.name || cur.slug),
-                        String(body.description ?? cur.description ?? ''),
-                        String(body.image || cur.image || '/assets/images/product1.png'),
-                        String(
-                            body.banner_image ||
-                                cur.banner_image ||
-                                body.image ||
-                                cur.image ||
-                                '/assets/images/product2.png'
-                        ),
-                        Number(body.display_order ?? cur.display_order ?? 1),
-                        String(body.status || cur.status || 'active'),
+                        nextName,
+                        nextSlug,
+                        nextDesc,
+                        nextShort,
+                        nextParent,
+                        nextImg,
+                        nextBan,
+                        nextOrder,
+                        nextStatus,
+                        nextFeat,
+                        nextStyle,
+                        nextShowMenu,
+                        nextShowHome,
+                        nextShowSearch,
+                        nextShowFilters,
                         targetId
                     )
                     .run();
+                if (nextName && nextName !== String(cur.name || '')) {
+                    await env.DB.prepare('UPDATE products SET category_name = ? WHERE category_id = ?')
+                        .bind(nextName, targetId)
+                        .run();
+                }
                 return jsonResponse({ success: true, id: targetId, message: 'Category updated.' });
             }
 
@@ -5993,20 +6137,40 @@ export async function routeApiRequest(request, url, env, session) {
             if (!name) return jsonResponse({ success: false, message: 'Category name required.' }, 400);
             const covImg = String(body.image || '/assets/images/product1.png');
             const banImg = String(body.banner_image || covImg || '/assets/images/product2.png');
-            await env.DB.prepare(
-                'INSERT INTO categories (name, slug, description, image, banner_image, display_order, status) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(slug) DO UPDATE SET name = excluded.name, description = excluded.description, image = excluded.image, banner_image = excluded.banner_image'
+            const cSlug = slugify(body.slug || name) || `cat-${Date.now()}`;
+            const ins = await env.DB.prepare(
+                "INSERT INTO categories (name, slug, description, short_desc, parent_id, image, banner_image, display_order, status, is_featured, display_style, show_menu, show_home, show_search, show_filters, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now')) ON CONFLICT(slug) DO UPDATE SET name = excluded.name, description = excluded.description, short_desc = excluded.short_desc, parent_id = excluded.parent_id, image = excluded.image, banner_image = excluded.banner_image, display_order = excluded.display_order, status = excluded.status, is_featured = excluded.is_featured, display_style = excluded.display_style, updated_at = datetime('now')"
             )
                 .bind(
                     name,
-                    slugify(body.slug || name),
+                    cSlug,
                     String(body.description || ''),
+                    String(body.short_desc || ''),
+                    Number(body.parent_id || 0),
                     covImg,
                     banImg,
                     Number(body.display_order || 1),
-                    String(body.status || 'active')
+                    String(body.status || 'active'),
+                    body.is_featured || body.featured ? 1 : 0,
+                    String(body.display_style || 'Banner + Grid'),
+                    body.show_menu === false || body.show_menu === 0 ? 0 : 1,
+                    body.show_home === false || body.show_home === 0 ? 0 : 1,
+                    body.show_search === false || body.show_search === 0 ? 0 : 1,
+                    body.show_filters === false || body.show_filters === 0 ? 0 : 1
                 )
                 .run();
-            return jsonResponse({ success: true, message: 'Category saved.' });
+            const savedRow = await env.DB.prepare('SELECT id FROM categories WHERE slug = ? LIMIT 1')
+                .bind(cSlug)
+                .first();
+            return jsonResponse(
+                {
+                    success: true,
+                    id: Number(ins.meta?.last_row_id || savedRow?.id || 0),
+                    slug: cSlug,
+                    message: 'Category saved.',
+                },
+                201
+            );
         }
 
         const showAll = session.isAdmin || url.searchParams.has('all') || url.searchParams.has('include_inactive');
@@ -6450,9 +6614,11 @@ export async function routeApiRequest(request, url, env, session) {
             const action = String(body.action || '').trim();
             const id = Number(body.id || 0);
 
-            if (action === 'create_banner' || action === 'create_slide') {
+            if (action === 'create_banner' || action === 'create_slide' || (action === 'save_banner' && id <= 0)) {
                 const title = String(body.title || 'DT Brand Banner').trim();
-                const placement = action === 'create_slide' ? 'slider' : String(body.placement || 'hero');
+                const placement = action === 'create_slide' ? 'slider' : String(body.placement || body.slot || 'hero');
+                const imgDesk = String(body.image_url || body.image || '/assets/images/product1.png');
+                const imgMob = String(body.image_mobile_url || body.image_mobile || '');
                 const ins = await env.DB.prepare(
                     'INSERT INTO banners (title, subtitle, tagline, badge, cta_text, cta_link, image_url, image_mobile_url, placement, status, display_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
                 )
@@ -6462,9 +6628,9 @@ export async function routeApiRequest(request, url, env, session) {
                         String(body.tagline || ''),
                         String(body.badge_text || body.badge || ''),
                         String(body.button_text || body.cta_text || 'Explore Collection'),
-                        String(body.link_url || body.cta_link || '/shop'),
-                        String(body.image_url || '/assets/images/product1.png'),
-                        String(body.image_mobile_url || ''),
+                        String(body.link_url || body.cta_link || body.cta_url || '/shop'),
+                        imgDesk,
+                        imgMob,
                         placement,
                         String(body.status || 'active'),
                         Number(body.display_order || 1)
@@ -6475,25 +6641,93 @@ export async function routeApiRequest(request, url, env, session) {
                     201
                 );
             }
-            if (action === 'update_banner' && id > 0) {
+            if ((action === 'update_banner' || action === 'save_banner') && id > 0) {
+                const cur = await env.DB.prepare('SELECT * FROM banners WHERE id = ? LIMIT 1').bind(id).first();
+                if (!cur) return jsonResponse({ success: false, message: 'Banner not found.' }, 404);
+                const nxtTitle = String(body.title !== undefined ? body.title : cur.title || '').trim();
+                const nxtSub = body.subtitle !== undefined ? String(body.subtitle) : String(cur.subtitle || '');
+                const nxtTag = body.tagline !== undefined ? String(body.tagline) : String(cur.tagline || '');
+                const nxtBadge =
+                    body.badge_text !== undefined
+                        ? String(body.badge_text)
+                        : body.badge !== undefined
+                          ? String(body.badge)
+                          : String(cur.badge || '');
+                const nxtCtaTxt =
+                    body.button_text !== undefined
+                        ? String(body.button_text)
+                        : body.cta_text !== undefined
+                          ? String(body.cta_text)
+                          : String(cur.cta_text || 'Explore');
+                const nxtCtaLink =
+                    body.link_url !== undefined
+                        ? String(body.link_url)
+                        : body.cta_link !== undefined
+                          ? String(body.cta_link)
+                          : body.cta_url !== undefined
+                            ? String(body.cta_url)
+                            : String(cur.cta_link || '/shop');
+                const nxtImg =
+                    body.image_url !== undefined
+                        ? String(body.image_url)
+                        : body.image !== undefined
+                          ? String(body.image)
+                          : String(cur.image_url || '/assets/images/product1.png');
+                const nxtMob =
+                    body.image_mobile_url !== undefined
+                        ? String(body.image_mobile_url)
+                        : body.image_mobile !== undefined
+                          ? String(body.image_mobile)
+                          : String(cur.image_mobile_url || '');
+                const nxtPlace =
+                    body.placement !== undefined
+                        ? String(body.placement)
+                        : body.slot !== undefined
+                          ? String(body.slot)
+                          : String(cur.placement || 'hero');
+                const nxtStat = body.status !== undefined ? String(body.status) : String(cur.status || 'active');
+                const nxtOrd =
+                    body.display_order !== undefined ? Number(body.display_order) : Number(cur.display_order || 1);
                 await env.DB.prepare(
-                    'UPDATE banners SET title = ?, subtitle = ?, badge = ?, cta_text = ?, cta_link = ?, image_url = ?, image_mobile_url = ?, placement = ?, status = ?, display_order = ? WHERE id = ?'
+                    'UPDATE banners SET title = ?, subtitle = ?, tagline = ?, badge = ?, cta_text = ?, cta_link = ?, image_url = ?, image_mobile_url = ?, placement = ?, status = ?, display_order = ? WHERE id = ?'
                 )
                     .bind(
-                        String(body.title || ''),
-                        String(body.subtitle || ''),
-                        String(body.badge_text || body.badge || ''),
-                        String(body.button_text || body.cta_text || 'Explore'),
-                        String(body.link_url || body.cta_link || '/shop'),
-                        String(body.image_url || '/assets/images/product1.png'),
-                        String(body.image_mobile_url || ''),
-                        String(body.placement || 'hero'),
-                        String(body.status || 'active'),
-                        Number(body.display_order || 1),
+                        nxtTitle,
+                        nxtSub,
+                        nxtTag,
+                        nxtBadge,
+                        nxtCtaTxt,
+                        nxtCtaLink,
+                        nxtImg,
+                        nxtMob,
+                        nxtPlace,
+                        nxtStat,
+                        nxtOrd,
                         id
                     )
                     .run();
-                return jsonResponse({ success: true, id, message: 'Banner updated.' });
+                return jsonResponse({ success: true, id, message: 'Banner updated in D1.' });
+            }
+            if (action === 'toggle_banner' && id > 0) {
+                const cur = await env.DB.prepare('SELECT status FROM banners WHERE id = ? LIMIT 1').bind(id).first();
+                if (!cur) return jsonResponse({ success: false, message: 'Banner not found.' }, 404);
+                const next = String(body.status || (cur.status === 'active' ? 'inactive' : 'active')).toLowerCase();
+                await env.DB.prepare('UPDATE banners SET status = ? WHERE id = ?').bind(next, id).run();
+                return jsonResponse({ success: true, id, status: next, message: `Banner marked ${next}.` });
+            }
+            if (action === 'reorder_banners') {
+                const items = Array.isArray(body.items)
+                    ? body.items
+                    : safeParseJsonArray(body.items || body.order || '[]');
+                for (let i = 0; i < items.length; i++) {
+                    const it = items[i];
+                    const bid = Number(typeof it === 'object' ? it.id : it);
+                    const ord = Number(typeof it === 'object' ? (it.display_order ?? i + 1) : i + 1);
+                    if (bid > 0) {
+                        await env.DB.prepare('UPDATE banners SET display_order = ? WHERE id = ?').bind(ord, bid).run();
+                    }
+                }
+                return jsonResponse({ success: true, message: 'Banners reordered in D1.' });
             }
             if ((action === 'delete_banner' || action === 'delete_slide') && id > 0) {
                 await env.DB.prepare('DELETE FROM banners WHERE id = ?').bind(id).run();
@@ -6527,32 +6761,122 @@ export async function routeApiRequest(request, url, env, session) {
             }
             if (action === 'create_collection') {
                 const title = String(body.title || '').trim();
+                if (!title) return jsonResponse({ success: false, message: 'Collection title required.' }, 400);
                 const slug = slugify(body.slug || title) || `col-${Date.now()}`;
+                const pIds = Array.isArray(body.product_ids)
+                    ? body.product_ids.map(Number).filter((n) => n > 0)
+                    : safeParseJsonArray(body.product_ids_json || '[]')
+                          .map(Number)
+                          .filter((n) => n > 0);
                 const ins = await env.DB.prepare(
-                    'INSERT INTO curated_collections (title, slug, description, image_url, status, display_order) VALUES (?, ?, ?, ?, ?, ?)'
+                    'INSERT INTO curated_collections (title, slug, description, tagline, badge, image_url, product_ids_json, is_featured, start_date, end_date, status, display_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
                 )
                     .bind(
                         title,
                         slug,
                         String(body.description || ''),
-                        String(body.image_url || '/assets/images/product1.png'),
+                        String(body.tagline || ''),
+                        String(body.badge || ''),
+                        String(body.image_url || body.image || '/assets/images/product1.png'),
+                        JSON.stringify(pIds),
+                        body.is_featured ? 1 : 0,
+                        String(body.start_date || ''),
+                        String(body.end_date || ''),
                         String(body.status || 'active'),
                         Number(body.display_order || 1)
                     )
                     .run();
                 return jsonResponse(
-                    { success: true, id: Number(ins.meta?.last_row_id || 0), message: 'Collection saved.' },
+                    { success: true, id: Number(ins.meta?.last_row_id || 0), slug, message: 'Collection saved in D1.' },
                     201
                 );
+            }
+            if (action === 'update_collection' && id > 0) {
+                const cur = await env.DB.prepare('SELECT * FROM curated_collections WHERE id = ? LIMIT 1')
+                    .bind(id)
+                    .first();
+                if (!cur) return jsonResponse({ success: false, message: 'Collection not found.' }, 404);
+                const nextTitle = String(body.title !== undefined ? body.title : cur.title || '').trim();
+                const nextSlug = slugify(body.slug || nextTitle || cur.slug);
+                const nextDesc =
+                    body.description !== undefined ? String(body.description) : String(cur.description || '');
+                const nextTag = body.tagline !== undefined ? String(body.tagline) : String(cur.tagline || '');
+                const nextBadge = body.badge !== undefined ? String(body.badge) : String(cur.badge || '');
+                const nextImg =
+                    body.image_url !== undefined
+                        ? String(body.image_url)
+                        : body.image !== undefined
+                          ? String(body.image)
+                          : String(cur.image_url || '/assets/images/product1.png');
+                const nextPidsJson =
+                    body.product_ids !== undefined
+                        ? JSON.stringify(
+                              (Array.isArray(body.product_ids) ? body.product_ids : []).map(Number).filter((n) => n > 0)
+                          )
+                        : body.product_ids_json !== undefined
+                          ? String(body.product_ids_json)
+                          : String(cur.product_ids_json || '[]');
+                const nextFeat =
+                    body.is_featured !== undefined ? (body.is_featured ? 1 : 0) : Number(cur.is_featured || 0);
+                const nextStart =
+                    body.start_date !== undefined ? String(body.start_date) : String(cur.start_date || '');
+                const nextEnd = body.end_date !== undefined ? String(body.end_date) : String(cur.end_date || '');
+                const nextStat = body.status !== undefined ? String(body.status) : String(cur.status || 'active');
+                const nextOrd =
+                    body.display_order !== undefined ? Number(body.display_order) : Number(cur.display_order || 1);
+                await env.DB.prepare(
+                    'UPDATE curated_collections SET title = ?, slug = ?, description = ?, tagline = ?, badge = ?, image_url = ?, product_ids_json = ?, is_featured = ?, start_date = ?, end_date = ?, status = ?, display_order = ? WHERE id = ?'
+                )
+                    .bind(
+                        nextTitle,
+                        nextSlug,
+                        nextDesc,
+                        nextTag,
+                        nextBadge,
+                        nextImg,
+                        nextPidsJson,
+                        nextFeat,
+                        nextStart,
+                        nextEnd,
+                        nextStat,
+                        nextOrd,
+                        id
+                    )
+                    .run();
+                return jsonResponse({ success: true, id, slug: nextSlug, message: 'Collection updated in D1.' });
+            }
+            if (action === 'toggle_collection' && id > 0) {
+                const cur = await env.DB.prepare('SELECT status FROM curated_collections WHERE id = ? LIMIT 1')
+                    .bind(id)
+                    .first();
+                if (!cur) return jsonResponse({ success: false, message: 'Collection not found.' }, 404);
+                const next = cur.status === 'active' ? 'inactive' : 'active';
+                await env.DB.prepare('UPDATE curated_collections SET status = ? WHERE id = ?').bind(next, id).run();
+                return jsonResponse({ success: true, id, status: next, message: `Collection marked ${next}.` });
             }
             if (action === 'delete_collection' && id > 0) {
                 await env.DB.prepare('DELETE FROM curated_collections WHERE id = ?').bind(id).run();
                 return jsonResponse({ success: true, id, message: 'Collection deleted.' });
             }
+            if (action === 'save_menu') {
+                const items = Array.isArray(body.items) ? body.items : safeParseJsonArray(body.items || '[]');
+                const json = JSON.stringify(items);
+                await env.DB.prepare(
+                    'INSERT INTO settings (key_name, value, value_text, category) VALUES (?, ?, ?, ?) ON CONFLICT(key_name) DO UPDATE SET value = excluded.value, value_text = excluded.value_text'
+                )
+                    .bind('store_navigation_menu', json, json, 'navigation')
+                    .run();
+                return jsonResponse({
+                    success: true,
+                    items,
+                    count: items.length,
+                    message: 'Store navigation saved live in D1.',
+                });
+            }
             if (action === 'save_seo') {
                 const route = String(body.page_route || '/').trim();
                 await env.DB.prepare(
-                    'INSERT INTO seo_metadata (page_route, meta_title, meta_description, meta_keywords, og_title, og_description, canonical_url, og_image) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(page_route) DO UPDATE SET meta_title = excluded.meta_title, meta_description = excluded.meta_description, meta_keywords = excluded.meta_keywords, og_title = excluded.og_title, canonical_url = excluded.canonical_url, og_image = excluded.og_image'
+                    'INSERT INTO seo_metadata (page_route, meta_title, meta_description, meta_keywords, og_title, og_description, canonical_url, og_image) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(page_route) DO UPDATE SET meta_title = excluded.meta_title, meta_description = excluded.meta_description, meta_keywords = excluded.meta_keywords, og_title = excluded.og_title, og_description = excluded.og_description, canonical_url = excluded.canonical_url, og_image = excluded.og_image'
                 )
                     .bind(
                         route,
@@ -6671,7 +6995,10 @@ export async function routeApiRequest(request, url, env, session) {
                     message: `Merchandising layout saved for ${catName} in D1.`,
                 });
             }
-            // Fallback CMS / generic content save to settings
+            // Explicit CMS page save fallback (avoid eating unknown action verbs)
+            if (action && action !== 'save_cms_page' && action !== 'save_cms') {
+                return jsonResponse({ success: false, message: `Unsupported content action: ${action}` }, 400);
+            }
             const pageKey = slugify(body.page || body.slug || 'about_us');
             for (const [k, v] of Object.entries(body)) {
                 if (['action', 'page', 'slug', '_csrf', 'csrf_token'].includes(k)) continue;
@@ -6679,27 +7006,56 @@ export async function routeApiRequest(request, url, env, session) {
                 await env.DB.prepare(
                     'INSERT INTO settings (key_name, value, value_text, category) VALUES (?, ?, ?, ?) ON CONFLICT(key_name) DO UPDATE SET value = excluded.value, value_text = excluded.value_text'
                 )
-                    .bind(sk, String(v), String(v), 'cms')
+                    .bind(
+                        sk,
+                        typeof v === 'string' ? v : JSON.stringify(v),
+                        typeof v === 'string' ? v : JSON.stringify(v),
+                        'cms'
+                    )
                     .run();
             }
             return jsonResponse({ success: true, message: 'CMS content published live in Cloudflare D1.' });
         }
 
-        const [banners, announcements, collections, categories, sections, socials, seo, templates] = await Promise.all([
-            env.DB.prepare("SELECT * FROM banners WHERE status = 'active' ORDER BY display_order ASC").all(),
-            env.DB.prepare("SELECT * FROM announcements WHERE status = 'active' ORDER BY display_order ASC").all(),
-            env.DB.prepare(
-                "SELECT * FROM curated_collections WHERE status = 'active' ORDER BY display_order ASC"
-            ).all(),
-            env.DB.prepare("SELECT * FROM categories WHERE status = 'active' ORDER BY display_order ASC").all(),
+        const showAllContent =
+            session.isAdmin || url.searchParams.has('all') || url.searchParams.has('include_inactive');
+        const filterWhere = showAllContent ? '' : " WHERE status = 'active'";
+        const [
+            banners,
+            announcements,
+            collections,
+            categories,
+            sections,
+            socials,
+            seo,
+            templates,
+            navSetting,
+            merchSettings,
+        ] = await Promise.all([
+            env.DB.prepare(`SELECT * FROM banners${filterWhere} ORDER BY display_order ASC, id ASC`).all(),
+            env.DB.prepare(`SELECT * FROM announcements${filterWhere} ORDER BY display_order ASC, id ASC`).all(),
+            env.DB.prepare(`SELECT * FROM curated_collections${filterWhere} ORDER BY display_order ASC, id ASC`).all(),
+            env.DB.prepare(`SELECT * FROM categories${filterWhere} ORDER BY display_order ASC, id ASC`).all(),
             env.DB.prepare('SELECT * FROM homepage_sections ORDER BY display_order ASC').all(),
             env.DB.prepare('SELECT * FROM social_channels ORDER BY display_order ASC').all(),
             env.DB.prepare('SELECT * FROM seo_metadata ORDER BY id ASC').all(),
             env.DB.prepare('SELECT * FROM share_templates ORDER BY id ASC').all(),
+            env.DB.prepare("SELECT value FROM settings WHERE key_name = 'store_navigation_menu' LIMIT 1")
+                .first()
+                .catch(() => null),
+            env.DB.prepare("SELECT key_name, value FROM settings WHERE category = 'merchandising'")
+                .all()
+                .catch(() => ({ results: [] })),
         ]);
+        const navItems = navSetting?.value ? safeParseJsonArray(navSetting.value) : [];
+        const merchMap = {};
+        for (const m of merchSettings.results || []) {
+            merchMap[String(m.key_name || '')] = safeParseJsonArray(m.value || '[]');
+        }
         return jsonResponse({
             success: true,
             hero_banners: banners.results || [],
+            banners: banners.results || [],
             announcements: announcements.results || [],
             collections: collections.results || [],
             categories: categories.results || [],
@@ -6707,6 +7063,8 @@ export async function routeApiRequest(request, url, env, session) {
             social_channels: socials.results || [],
             seo: seo.results || [],
             share_templates: templates.results || [],
+            navigation_items: navItems,
+            merchandising: merchMap,
         });
     }
 

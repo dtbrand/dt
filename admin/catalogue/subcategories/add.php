@@ -8,6 +8,25 @@
 $page_title = "Add Subcategory";
 $active_nav = "catalogue";
 $active_subnav = "subcategories";
+$is_subcategory_form = true;
+$category_data = [
+    'id' => 0,
+    'name' => '',
+    'slug' => '',
+    'parent' => '',
+    'parent_id' => 0,
+    'desc' => '',
+    'short_desc' => '',
+    'image' => '/assets/images/no-image.svg',
+    'banner' => '/assets/images/product2.png',
+    'display_style' => 'grid',
+    'active' => 1,
+    'featured' => 0,
+    'show_menu' => 1,
+    'show_home' => 0,
+    'show_search' => 1,
+    'show_filters' => 1
+];
 ?>
 <!DOCTYPE html>
 <html lang="en">

@@ -145,7 +145,7 @@ if ($catImageUrl === '') {
                     <div class="dt-cat-kpi-meta">
                         <div class="dt-cat-kpi-label">PAGE VIEWS (30 DAYS)</div>
                         <div class="dt-cat-kpi-val">—</div>
-                        <div class="dt-cat-kpi-sub" style="color:#64748B;">view tracking not yet wired (see AI/KNOWN_ISSUES.md)</div>
+                        <div class="dt-cat-kpi-sub" style="color:#64748B;">analytics tracking not enabled</div>
                     </div>
                 </div>
             </div>

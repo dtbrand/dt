@@ -439,7 +439,9 @@
                         notify((res && res.message) || 'Banner saved in D1!', res && res.success ? 'success' : 'error');
                         if (res && res.success && !isEdit) {
                             setTimeout(() => {
-                                window.location.href = '/admin/marketing/banners.php';
+                                window.location.href = path.includes('/admin/catalogue/banners')
+                                    ? '/admin/catalogue/banners/'
+                                    : '/admin/marketing/banners.php';
                             }, 550);
                         }
                     });
@@ -600,8 +602,12 @@
             const link = document.querySelector(`.adm-sidebar a[href="${href}"]`);
             if (!link) return;
             const badge = link.querySelector('.adm-nav-badge, .adm-sb-count, .adm-badge');
-            if (badge && /^\d[\d,]*$/.test(badge.textContent.trim())) {
+            if (!badge) return;
+            const txt = badge.textContent.trim();
+            if (/^\d[\d,]*$/.test(txt)) {
                 badge.textContent = val.toLocaleString('en-IN');
+            } else if (/^\d[\d,]*\s+Cats$/i.test(txt)) {
+                badge.textContent = val.toLocaleString('en-IN') + ' Cats';
             }
         });
 

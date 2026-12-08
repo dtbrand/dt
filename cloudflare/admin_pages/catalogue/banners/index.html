@@ -2403,9 +2403,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="b44fc688b26ba7c99b4ae4d51c3aa438c5332ff50f2a7484cf823beb83a30588" />
+<meta name="csrf-token" content="e37a7dc628c6ad6d4459a7ac398d5a02aed829b0d80198ab37852f17d90202b6" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = 'b44fc688b26ba7c99b4ae4d51c3aa438c5332ff50f2a7484cf823beb83a30588';
+window.DT_ADMIN_CSRF_TOKEN = 'e37a7dc628c6ad6d4459a7ac398d5a02aed829b0d80198ab37852f17d90202b6';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2978,7 +2978,7 @@ window.showToast = window.showToast || function(msg, type) {
     <div class="dt-cat-card-header">
         <h3 class="dt-cat-card-title">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8A681F" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
-            <span>Hero &amp; Storefront Banners (0 Live Rows)</span>
+            <span id="bannerHeaderTitle">Hero &amp; Storefront Banners (2 Live Rows)</span>
         </h3>
         <div style="display:flex; gap:6px; align-items:center;">
             <a href="/admin/catalogue/banners/reorder.php" class="dt-btn-action-sm pale-gold" style="height:28px; padding:0 10px; font-size:11px; text-decoration:none;">Reorder Banners</a>
@@ -2988,8 +2988,65 @@ window.showToast = window.showToast || function(msg, type) {
 
     <div style="padding:16px;">
         <div class="dt-banner-grid" id="dtBannerGridList">
-                            <p style="color:#64748b; font-size:12.5px;">No banners found in database yet. Click <strong>+ Add Banner</strong> to publish one live.</p>
+                                                                    <div class="dt-banner-card" data-banner-id="1">
+                        <div class="dt-banner-preview-box">
+                            <img src="/assets/images/product1.png" class="dt-banner-preview" alt="Festive Pure Silk Collection" onerror="this.src='/assets/images/no-image.svg';">
+                        </div>
+                        <div class="dt-banner-content">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <strong style="font-size:13px; color:#181512;">Festive Pure Silk Collection</strong>
+                                <span class="dt-badge green" style="cursor:pointer;" onclick="window.dtToggleBannerStatus(this, 1)">Active</span>
+                            </div>
+                            <div class="dt-size-badge-wrap">
+                                <span class="dt-size-pill desktop">Desktop Hero</span>
+                                <span class="dt-size-pill mobile">Mobile Fit</span>
+                            </div>
+                            <div style="font-size:11px; color:#64748b; margin:2px 0;">Target: <code>/wholesale</code></div>
+                            <div class="dt-banner-meta">
+                                <span>Slot: hero</span>
+                                <span style="color:#15803D; font-weight:700;">Priority #1</span>
+                            </div>
+                            <div style="display:flex; gap:6px; margin-top:10px;">
+                                <a href="/admin/catalogue/banners/edit.php?id=1" class="dt-btn-action-sm pale-gold" style="flex:1; height:26px; font-size:11px; justify-content:center; text-decoration:none;">
+                                    <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                    <span>Edit Banner</span>
+                                </a>
+                                <button type="button" class="dt-btn-action-sm danger" onclick="window.dtDeleteBannerCard(this, 1, 'Festive Pure Silk Collection')" style="height:26px; padding:0 8px; font-size:11px;">
+                                    <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                </button>
+                            </div>
+                        </div>
                     </div>
+                                                        <div class="dt-banner-card" data-banner-id="2">
+                        <div class="dt-banner-preview-box">
+                            <img src="/assets/images/product2.png" class="dt-banner-preview" alt="Royal Bridal &amp; Wedding Trousseau" onerror="this.src='/assets/images/no-image.svg';">
+                        </div>
+                        <div class="dt-banner-content">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <strong style="font-size:13px; color:#181512;">Royal Bridal &amp; Wedding Trousseau</strong>
+                                <span class="dt-badge green" style="cursor:pointer;" onclick="window.dtToggleBannerStatus(this, 2)">Active</span>
+                            </div>
+                            <div class="dt-size-badge-wrap">
+                                <span class="dt-size-pill desktop">Desktop Hero</span>
+                                <span class="dt-size-pill mobile">Mobile Fit</span>
+                            </div>
+                            <div style="font-size:11px; color:#64748b; margin:2px 0;">Target: <code>/shop</code></div>
+                            <div class="dt-banner-meta">
+                                <span>Slot: hero</span>
+                                <span style="color:#15803D; font-weight:700;">Priority #2</span>
+                            </div>
+                            <div style="display:flex; gap:6px; margin-top:10px;">
+                                <a href="/admin/catalogue/banners/edit.php?id=2" class="dt-btn-action-sm pale-gold" style="flex:1; height:26px; font-size:11px; justify-content:center; text-decoration:none;">
+                                    <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                    <span>Edit Banner</span>
+                                </a>
+                                <button type="button" class="dt-btn-action-sm danger" onclick="window.dtDeleteBannerCard(this, 2, 'Royal Bridal &amp; Wedding Trousseau')" style="height:26px; padding:0 8px; font-size:11px;">
+                                    <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                                    </div>
     </div>
 </div>
 <script>

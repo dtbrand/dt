@@ -19,17 +19,18 @@ $category_data = [
     'name' => $dbRow ? (string)$dbRow['name'] : '',
     'slug' => $dbRow ? (string)$dbRow['slug'] : '',
     'parent' => '',
+    'parent_id' => $dbRow ? (int)($dbRow['parent_id'] ?? 0) : 0,
     'desc' => $dbRow ? (string)($dbRow['description'] ?? '') : '',
-    'short_desc' => '',
+    'short_desc' => $dbRow ? (string)($dbRow['short_desc'] ?? '') : '',
     'image' => $dbRow && !empty($dbRow['image']) ? (string)$dbRow['image'] : '/assets/images/no-image.svg',
     'banner' => $dbRow && !empty($dbRow['banner_image']) ? (string)$dbRow['banner_image'] : '/assets/images/no-image.svg',
-    'display_style' => 'banner_grid',
-    'active' => (!$dbRow || ($dbRow['status'] ?? 'active') === 'active') ? 1 : 0,
-    'featured' => 1,
-    'show_menu' => 1,
-    'show_home' => 1,
-    'show_search' => 1,
-    'show_filters' => 1
+    'display_style' => $dbRow && !empty($dbRow['display_style']) ? (string)$dbRow['display_style'] : 'banner_grid',
+    'active' => (!$dbRow || strtolower((string)($dbRow['status'] ?? 'active')) === 'active') ? 1 : 0,
+    'featured' => ($dbRow && isset($dbRow['is_featured'])) ? (int)$dbRow['is_featured'] : 1,
+    'show_menu' => ($dbRow && isset($dbRow['show_menu'])) ? (int)$dbRow['show_menu'] : 1,
+    'show_home' => ($dbRow && isset($dbRow['show_home'])) ? (int)$dbRow['show_home'] : 1,
+    'show_search' => ($dbRow && isset($dbRow['show_search'])) ? (int)$dbRow['show_search'] : 1,
+    'show_filters' => ($dbRow && isset($dbRow['show_filters'])) ? (int)$dbRow['show_filters'] : 1
 ];
 ?>
 <!DOCTYPE html>

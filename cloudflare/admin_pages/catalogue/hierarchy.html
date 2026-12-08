@@ -2403,9 +2403,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="8e5b528f76299f93d8f5c54b7941807d719257240281e6b3eb8720bf3730312a" />
+<meta name="csrf-token" content="7788637937e8cfa3494d90e9fdb4f623d33b4f292093691899e9bf02777399e2" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '8e5b528f76299f93d8f5c54b7941807d719257240281e6b3eb8720bf3730312a';
+window.DT_ADMIN_CSRF_TOKEN = '7788637937e8cfa3494d90e9fdb4f623d33b4f292093691899e9bf02777399e2';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2980,205 +2980,222 @@ window.showToast = window.showToast || function(msg, type) {
             <h3 style="font-size:14px; font-weight:800; color:#181512; margin:0;">Master Category Tree &amp; Taxonomy</h3>
             <p style="font-size:11.5px; color:#64748b; margin:2px 0 0 0;">Drag &amp; reorder parent and child categories. Real-time product counts linked.</p>
         </div>
-        <div style="display:flex; gap:6px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_HIERARCHY.expandAll()" style="height:26px; padding:0 10px; font-size:11px;">Expand All</button>
             <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_HIERARCHY.collapseAll()" style="height:26px; padding:0 10px; font-size:11px;">Collapse All</button>
         </div>
     </div>
 
-    <ul class="dt-tree-root">
-        <!-- Node 1: Silk Sarees -->
-        <li class="dt-tree-node" id="node-sarees">
-            <div class="dt-tree-item level-0">
-                <div style="display:flex; align-items:center; gap:10px;">
-                    <span class="dt-tree-drag-handle" title="Drag to reorder with mouse">
-                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="6" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg>
-                    </span>
-                    <button type="button" class="dt-tree-toggle" onclick="window.DT_HIERARCHY.toggleNode(this, 'children-sarees')">−</button>
-                    <img src="/assets/images/product1.png" onerror="this.src='/assets/images/product1.png';" style="width:26px; height:26px; border-radius:4px; object-fit:cover;">
-                    <div>
-                        <a href="/admin/catalogue/categories/view.php?id=1" style="color:#181512; text-decoration:none; font-size:12.5px; font-weight:700;">Silk Sarees &amp; Handlooms</a>
-                        <span class="dt-badge gold" style="font-size:9.5px; margin-left:6px;">Featured</span>
+    <ul class="dt-tree-root" id="hierarchyTreeRoot">
+                                <li class="dt-tree-node" id="node-cat-1" data-cat-id="1" style="">
+                <div class="dt-tree-item level-0">
+                    <div class="dt-tree-left" style="display:flex; align-items:center; gap:10px;">
+                        <span class="dt-tree-drag-handle" title="Drag to reorder with mouse">
+                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="6" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg>
+                        </span>
+                        <button type="button" class="dt-tree-toggle" onclick="window.DT_HIERARCHY.toggleNode(this, 'children-cat-1')">−</button>
+                        <img src="/assets/images/product1.png" onerror="this.src='/assets/images/no-image.svg';" style="width:26px; height:26px; border-radius:4px; object-fit:cover;">
+                        <div>
+                            <a href="/admin/catalogue/categories/view.php?id=1" style="color:#181512; text-decoration:none; font-size:12.5px; font-weight:700;">Kanjivaram Silk</a>
+                                                    </div>
+                    </div>
+                    <div class="dt-tree-actions" style="display:flex; align-items:center; gap:8px;">
+                        <span class="dt-badge green">1 SKUs</span>
+                        <span class="dt-badge blue">Active</span>
+                        <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_HIERARCHY.moveUp('node-cat-1')" title="Move Up" style="height:24px; padding:0 6px;">
+                            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                        </button>
+                        <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_HIERARCHY.moveDown('node-cat-1')" title="Move Down" style="height:24px; padding:0 6px;">
+                            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <a href="/admin/catalogue/categories/edit.php?id=1" class="dt-btn-action-sm pale-gold" style="height:24px; padding:0 8px; font-size:11px;">Edit</a>
                     </div>
                 </div>
-                <div style="display:flex; align-items:center; gap:8px;">
-                    <span class="dt-badge green">420 SKUs</span>
-                    <span class="dt-badge blue">Active</span>
-                    <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_HIERARCHY.moveUp('node-sarees')" title="Move Up" style="height:24px; padding:0 6px;">
-                        <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"></polyline></svg>
-                    </button>
-                    <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_HIERARCHY.moveDown('node-sarees')" title="Move Down" style="height:24px; padding:0 6px;">
-                        <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                    </button>
-                    <a href="/admin/catalogue/categories/edit.php?id=1" class="dt-btn-action-sm pale-gold" style="height:24px; padding:0 8px; font-size:11px;">Edit</a>
-                </div>
-            </div>
 
-            <!-- Subchildren -->
-            <ul class="dt-tree-children" id="children-sarees">
-                <li class="dt-tree-node" id="node-kanjivaram">
-                    <div class="dt-tree-item level-1">
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <span class="dt-tree-drag-handle" title="Drag to reorder with mouse">
-                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="6" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg>
-                    </span>
-                            <img src="/assets/images/product1.png" onerror="this.src='/assets/images/product1.png';" style="width:22px; height:22px; border-radius:3px; object-fit:cover;">
-                            <span style="font-weight:600; font-size:12px;">Kanjivaram Silk</span>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:6px;">
-                            <span class="dt-badge green">160 SKUs</span>
-                            <a href="/admin/catalogue/subcategories/edit.php?id=101" class="dt-btn-action-sm pale-gold" style="height:22px; padding:0 6px; font-size:10.5px;">Edit</a>
-                        </div>
+                            </li>
+                                <li class="dt-tree-node" id="node-cat-2" data-cat-id="2" style="margin-top:10px;">
+                <div class="dt-tree-item level-0">
+                    <div class="dt-tree-left" style="display:flex; align-items:center; gap:10px;">
+                        <span class="dt-tree-drag-handle" title="Drag to reorder with mouse">
+                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="6" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg>
+                        </span>
+                        <button type="button" class="dt-tree-toggle" onclick="window.DT_HIERARCHY.toggleNode(this, 'children-cat-2')">−</button>
+                        <img src="/assets/images/product2.png" onerror="this.src='/assets/images/no-image.svg';" style="width:26px; height:26px; border-radius:4px; object-fit:cover;">
+                        <div>
+                            <a href="/admin/catalogue/categories/view.php?id=2" style="color:#181512; text-decoration:none; font-size:12.5px; font-weight:700;">Banarasi Silk</a>
+                                                    </div>
                     </div>
-                </li>
-                <li class="dt-tree-node" id="node-banarasi">
-                    <div class="dt-tree-item level-1">
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <span class="dt-tree-drag-handle" title="Drag to reorder with mouse">
-                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="6" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg>
-                    </span>
-                            <img src="/assets/images/product2.png" onerror="this.src='/assets/images/product2.png';" style="width:22px; height:22px; border-radius:3px; object-fit:cover;">
-                            <span style="font-weight:600; font-size:12px;">Banarasi Brocade</span>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:6px;">
-                            <span class="dt-badge green">140 SKUs</span>
-                            <a href="/admin/catalogue/subcategories/edit.php?id=102" class="dt-btn-action-sm pale-gold" style="height:22px; padding:0 6px; font-size:10.5px;">Edit</a>
-                        </div>
+                    <div class="dt-tree-actions" style="display:flex; align-items:center; gap:8px;">
+                        <span class="dt-badge green">1 SKUs</span>
+                        <span class="dt-badge blue">Active</span>
+                        <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_HIERARCHY.moveUp('node-cat-2')" title="Move Up" style="height:24px; padding:0 6px;">
+                            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                        </button>
+                        <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_HIERARCHY.moveDown('node-cat-2')" title="Move Down" style="height:24px; padding:0 6px;">
+                            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <a href="/admin/catalogue/categories/edit.php?id=2" class="dt-btn-action-sm pale-gold" style="height:24px; padding:0 8px; font-size:11px;">Edit</a>
                     </div>
-                </li>
-                <li class="dt-tree-node" id="node-chanderi">
-                    <div class="dt-tree-item level-1">
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <span class="dt-tree-drag-handle" title="Drag to reorder with mouse">
-                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="6" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg>
-                    </span>
-                            <img src="/assets/images/product3.png" onerror="this.src='/assets/images/product3.png';" style="width:22px; height:22px; border-radius:3px; object-fit:cover;">
-                            <span style="font-weight:600; font-size:12px;">Chanderi &amp; Tussar</span>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:6px;">
-                            <span class="dt-badge green">120 SKUs</span>
-                            <a href="/admin/catalogue/subcategories/edit.php?id=103" class="dt-btn-action-sm pale-gold" style="height:22px; padding:0 6px; font-size:10.5px;">Edit</a>
-                        </div>
+                </div>
+
+                            </li>
+                                <li class="dt-tree-node" id="node-cat-3" data-cat-id="3" style="margin-top:10px;">
+                <div class="dt-tree-item level-0">
+                    <div class="dt-tree-left" style="display:flex; align-items:center; gap:10px;">
+                        <span class="dt-tree-drag-handle" title="Drag to reorder with mouse">
+                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="6" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg>
+                        </span>
+                        <button type="button" class="dt-tree-toggle" onclick="window.DT_HIERARCHY.toggleNode(this, 'children-cat-3')">−</button>
+                        <img src="/assets/images/product3.png" onerror="this.src='/assets/images/no-image.svg';" style="width:26px; height:26px; border-radius:4px; object-fit:cover;">
+                        <div>
+                            <a href="/admin/catalogue/categories/view.php?id=3" style="color:#181512; text-decoration:none; font-size:12.5px; font-weight:700;">Paithani</a>
+                                                    </div>
                     </div>
-                </li>
+                    <div class="dt-tree-actions" style="display:flex; align-items:center; gap:8px;">
+                        <span class="dt-badge green">1 SKUs</span>
+                        <span class="dt-badge blue">Active</span>
+                        <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_HIERARCHY.moveUp('node-cat-3')" title="Move Up" style="height:24px; padding:0 6px;">
+                            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                        </button>
+                        <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_HIERARCHY.moveDown('node-cat-3')" title="Move Down" style="height:24px; padding:0 6px;">
+                            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <a href="/admin/catalogue/categories/edit.php?id=3" class="dt-btn-action-sm pale-gold" style="height:24px; padding:0 8px; font-size:11px;">Edit</a>
+                    </div>
+                </div>
+
+                            </li>
+                                <li class="dt-tree-node" id="node-cat-4" data-cat-id="4" style="margin-top:10px;">
+                <div class="dt-tree-item level-0">
+                    <div class="dt-tree-left" style="display:flex; align-items:center; gap:10px;">
+                        <span class="dt-tree-drag-handle" title="Drag to reorder with mouse">
+                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="6" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg>
+                        </span>
+                        <button type="button" class="dt-tree-toggle" onclick="window.DT_HIERARCHY.toggleNode(this, 'children-cat-4')">−</button>
+                        <img src="/assets/images/product5.png" onerror="this.src='/assets/images/no-image.svg';" style="width:26px; height:26px; border-radius:4px; object-fit:cover;">
+                        <div>
+                            <a href="/admin/catalogue/categories/view.php?id=4" style="color:#181512; text-decoration:none; font-size:12.5px; font-weight:700;">Designer Kurtis</a>
+                                                    </div>
+                    </div>
+                    <div class="dt-tree-actions" style="display:flex; align-items:center; gap:8px;">
+                        <span class="dt-badge green">1 SKUs</span>
+                        <span class="dt-badge blue">Active</span>
+                        <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_HIERARCHY.moveUp('node-cat-4')" title="Move Up" style="height:24px; padding:0 6px;">
+                            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                        </button>
+                        <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_HIERARCHY.moveDown('node-cat-4')" title="Move Down" style="height:24px; padding:0 6px;">
+                            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <a href="/admin/catalogue/categories/edit.php?id=4" class="dt-btn-action-sm pale-gold" style="height:24px; padding:0 8px; font-size:11px;">Edit</a>
+                    </div>
+                </div>
+
+                            </li>
+                                <li class="dt-tree-node" id="node-cat-5" data-cat-id="5" style="margin-top:10px;">
+                <div class="dt-tree-item level-0">
+                    <div class="dt-tree-left" style="display:flex; align-items:center; gap:10px;">
+                        <span class="dt-tree-drag-handle" title="Drag to reorder with mouse">
+                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="6" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg>
+                        </span>
+                        <button type="button" class="dt-tree-toggle" onclick="window.DT_HIERARCHY.toggleNode(this, 'children-cat-5')">−</button>
+                        <img src="/assets/images/product4.png" onerror="this.src='/assets/images/no-image.svg';" style="width:26px; height:26px; border-radius:4px; object-fit:cover;">
+                        <div>
+                            <a href="/admin/catalogue/categories/view.php?id=5" style="color:#181512; text-decoration:none; font-size:12.5px; font-weight:700;">Organza Sarees</a>
+                                                    </div>
+                    </div>
+                    <div class="dt-tree-actions" style="display:flex; align-items:center; gap:8px;">
+                        <span class="dt-badge green">1 SKUs</span>
+                        <span class="dt-badge blue">Active</span>
+                        <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_HIERARCHY.moveUp('node-cat-5')" title="Move Up" style="height:24px; padding:0 6px;">
+                            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                        </button>
+                        <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_HIERARCHY.moveDown('node-cat-5')" title="Move Down" style="height:24px; padding:0 6px;">
+                            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <a href="/admin/catalogue/categories/edit.php?id=5" class="dt-btn-action-sm pale-gold" style="height:24px; padding:0 8px; font-size:11px;">Edit</a>
+                    </div>
+                </div>
+
+                            </li>
+                                <li class="dt-tree-node" id="node-cat-6" data-cat-id="6" style="margin-top:10px;">
+                <div class="dt-tree-item level-0">
+                    <div class="dt-tree-left" style="display:flex; align-items:center; gap:10px;">
+                        <span class="dt-tree-drag-handle" title="Drag to reorder with mouse">
+                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="6" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg>
+                        </span>
+                        <button type="button" class="dt-tree-toggle" onclick="window.DT_HIERARCHY.toggleNode(this, 'children-cat-6')">−</button>
+                        <img src="/assets/images/product8.png" onerror="this.src='/assets/images/no-image.svg';" style="width:26px; height:26px; border-radius:4px; object-fit:cover;">
+                        <div>
+                            <a href="/admin/catalogue/categories/view.php?id=6" style="color:#181512; text-decoration:none; font-size:12.5px; font-weight:700;">Georgette &amp; Chiffon</a>
+                                                    </div>
+                    </div>
+                    <div class="dt-tree-actions" style="display:flex; align-items:center; gap:8px;">
+                        <span class="dt-badge green">1 SKUs</span>
+                        <span class="dt-badge blue">Active</span>
+                        <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_HIERARCHY.moveUp('node-cat-6')" title="Move Up" style="height:24px; padding:0 6px;">
+                            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                        </button>
+                        <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_HIERARCHY.moveDown('node-cat-6')" title="Move Down" style="height:24px; padding:0 6px;">
+                            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <a href="/admin/catalogue/categories/edit.php?id=6" class="dt-btn-action-sm pale-gold" style="height:24px; padding:0 8px; font-size:11px;">Edit</a>
+                    </div>
+                </div>
+
+                            </li>
+                                <li class="dt-tree-node" id="node-cat-7" data-cat-id="7" style="margin-top:10px;">
+                <div class="dt-tree-item level-0">
+                    <div class="dt-tree-left" style="display:flex; align-items:center; gap:10px;">
+                        <span class="dt-tree-drag-handle" title="Drag to reorder with mouse">
+                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="6" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg>
+                        </span>
+                        <button type="button" class="dt-tree-toggle" onclick="window.DT_HIERARCHY.toggleNode(this, 'children-cat-7')">−</button>
+                        <img src="/assets/images/product7.png" onerror="this.src='/assets/images/no-image.svg';" style="width:26px; height:26px; border-radius:4px; object-fit:cover;">
+                        <div>
+                            <a href="/admin/catalogue/categories/view.php?id=7" style="color:#181512; text-decoration:none; font-size:12.5px; font-weight:700;">Cotton</a>
+                                                    </div>
+                    </div>
+                    <div class="dt-tree-actions" style="display:flex; align-items:center; gap:8px;">
+                        <span class="dt-badge green">1 SKUs</span>
+                        <span class="dt-badge blue">Active</span>
+                        <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_HIERARCHY.moveUp('node-cat-7')" title="Move Up" style="height:24px; padding:0 6px;">
+                            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                        </button>
+                        <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_HIERARCHY.moveDown('node-cat-7')" title="Move Down" style="height:24px; padding:0 6px;">
+                            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <a href="/admin/catalogue/categories/edit.php?id=7" class="dt-btn-action-sm pale-gold" style="height:24px; padding:0 8px; font-size:11px;">Edit</a>
+                    </div>
+                </div>
+
+                            </li>
+                                <li class="dt-tree-node" id="node-cat-8" data-cat-id="8" style="margin-top:10px;">
+                <div class="dt-tree-item level-0">
+                    <div class="dt-tree-left" style="display:flex; align-items:center; gap:10px;">
+                        <span class="dt-tree-drag-handle" title="Drag to reorder with mouse">
+                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="6" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg>
+                        </span>
+                        <button type="button" class="dt-tree-toggle" onclick="window.DT_HIERARCHY.toggleNode(this, 'children-cat-8')">−</button>
+                        <img src="/assets/images/product6.png" onerror="this.src='/assets/images/no-image.svg';" style="width:26px; height:26px; border-radius:4px; object-fit:cover;">
+                        <div>
+                            <a href="/admin/catalogue/categories/view.php?id=8" style="color:#181512; text-decoration:none; font-size:12.5px; font-weight:700;">Saree</a>
+                                                    </div>
+                    </div>
+                    <div class="dt-tree-actions" style="display:flex; align-items:center; gap:8px;">
+                        <span class="dt-badge green">1 SKUs</span>
+                        <span class="dt-badge blue">Active</span>
+                        <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_HIERARCHY.moveUp('node-cat-8')" title="Move Up" style="height:24px; padding:0 6px;">
+                            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                        </button>
+                        <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_HIERARCHY.moveDown('node-cat-8')" title="Move Down" style="height:24px; padding:0 6px;">
+                            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <a href="/admin/catalogue/categories/edit.php?id=8" class="dt-btn-action-sm pale-gold" style="height:24px; padding:0 8px; font-size:11px;">Edit</a>
+                    </div>
+                </div>
+
+                            </li>
             </ul>
-        </li>
-
-        <!-- Node 2: Bridal Lehengas -->
-        <li class="dt-tree-node" id="node-lehengas" style="margin-top:10px;">
-            <div class="dt-tree-item level-0">
-                <div style="display:flex; align-items:center; gap:10px;">
-                    <span class="dt-tree-drag-handle" title="Drag to reorder with mouse">
-                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="6" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg>
-                    </span>
-                    <button type="button" class="dt-tree-toggle" onclick="window.DT_HIERARCHY.toggleNode(this, 'children-lehengas')">−</button>
-                    <img src="/assets/images/product6.png" onerror="this.src='/assets/images/product3.png';" style="width:26px; height:26px; border-radius:4px; object-fit:cover;">
-                    <div>
-                        <a href="/admin/catalogue/categories/view.php?id=2" style="color:#181512; text-decoration:none; font-size:12.5px; font-weight:700;">Bridal &amp; Festive Lehengas</a>
-                        <span class="dt-badge gold" style="font-size:9.5px; margin-left:6px;">Featured</span>
-                    </div>
-                </div>
-                <div style="display:flex; align-items:center; gap:8px;">
-                    <span class="dt-badge green">280 SKUs</span>
-                    <span class="dt-badge blue">Active</span>
-                    <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_HIERARCHY.moveUp('node-lehengas')" title="Move Up" style="height:24px; padding:0 6px;">
-                        <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"></polyline></svg>
-                    </button>
-                    <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_HIERARCHY.moveDown('node-lehengas')" title="Move Down" style="height:24px; padding:0 6px;">
-                        <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                    </button>
-                    <a href="/admin/catalogue/categories/edit.php?id=2" class="dt-btn-action-sm pale-gold" style="height:24px; padding:0 8px; font-size:11px;">Edit</a>
-                </div>
-            </div>
-
-            <!-- Subchildren -->
-            <ul class="dt-tree-children" id="children-lehengas">
-                <li class="dt-tree-node">
-                    <div class="dt-tree-item level-1">
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <span class="dt-tree-drag-handle" title="Drag to reorder with mouse">
-                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="6" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg>
-                    </span>
-                            <span style="font-weight:600; font-size:12px;">Zardosi Velvet Lehengas</span>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:6px;">
-                            <span class="dt-badge green">120 SKUs</span>
-                        </div>
-                    </div>
-                </li>
-                <li class="dt-tree-node">
-                    <div class="dt-tree-item level-1">
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <span class="dt-tree-drag-handle" title="Drag to reorder with mouse">
-                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="6" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg>
-                    </span>
-                            <span style="font-weight:600; font-size:12px;">Semi-Stitched Festive Sets</span>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:6px;">
-                            <span class="dt-badge green">160 SKUs</span>
-                        </div>
-                    </div>
-                </li>
-            </ul>
-        </li>
-
-        <!-- Node 3: Designer Kurtis -->
-        <li class="dt-tree-node" id="node-kurtis" style="margin-top:10px;">
-            <div class="dt-tree-item level-0">
-                <div style="display:flex; align-items:center; gap:10px;">
-                    <span class="dt-tree-drag-handle" title="Drag to reorder with mouse">
-                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="6" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg>
-                    </span>
-                    <button type="button" class="dt-tree-toggle" onclick="window.DT_HIERARCHY.toggleNode(this, 'children-kurtis')">−</button>
-                    <img src="/assets/images/product4.png" onerror="this.src='/assets/images/product4.png';" style="width:26px; height:26px; border-radius:4px; object-fit:cover;">
-                    <div>
-                        <a href="/admin/catalogue/categories/view.php?id=3" style="color:#181512; text-decoration:none; font-size:12.5px; font-weight:700;">Designer Kurtis &amp; Tunics</a>
-                    </div>
-                </div>
-                <div style="display:flex; align-items:center; gap:8px;">
-                    <span class="dt-badge green">310 SKUs</span>
-                    <span class="dt-badge blue">Active</span>
-                    <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_HIERARCHY.moveUp('node-kurtis')" title="Move Up" style="height:24px; padding:0 6px;">
-                        <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"></polyline></svg>
-                    </button>
-                    <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_HIERARCHY.moveDown('node-kurtis')" title="Move Down" style="height:24px; padding:0 6px;">
-                        <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                    </button>
-                    <a href="/admin/catalogue/categories/edit.php?id=3" class="dt-btn-action-sm pale-gold" style="height:24px; padding:0 8px; font-size:11px;">Edit</a>
-                </div>
-            </div>
-
-            <!-- Subchildren -->
-            <ul class="dt-tree-children" id="children-kurtis">
-                <li class="dt-tree-node">
-                    <div class="dt-tree-item level-1">
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <span class="dt-tree-drag-handle" title="Drag to reorder with mouse">
-                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="6" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg>
-                    </span>
-                            <span style="font-weight:600; font-size:12px;">Anarkali Kurti Sets</span>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:6px;">
-                            <span class="dt-badge green">180 SKUs</span>
-                        </div>
-                    </div>
-                </li>
-                <li class="dt-tree-node">
-                    <div class="dt-tree-item level-1">
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <span class="dt-tree-drag-handle" title="Drag to reorder with mouse">
-                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="6" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg>
-                            </span>
-                            <span style="font-weight:600; font-size:12px;">Straight Cut Foil Prints</span>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:6px;">
-                            <span class="dt-badge green">130 SKUs</span>
-                        </div>
-                    </div>
-                </li>
-            </ul>
-        </li>
-    </ul>
 </div>
 
         </main>

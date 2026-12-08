@@ -175,3 +175,18 @@
     color: #64748b;
     background: #faf5e8;
 }
+
+@media (max-width: 768px) {
+    .dt-menu-nest-item {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 8px 10px;
+    }
+    .dt-menu-nest-item.is-subchild {
+        margin-left: 16px;
+    }
+    .dt-mobile-nav-drawer {
+        width: 100%;
+        max-width: 260px;
+    }
+}

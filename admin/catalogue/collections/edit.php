@@ -8,85 +8,51 @@
 $page_title = "Edit Collection";
 $active_nav = "catalogue";
 $active_subnav = "collections";
+require_once __DIR__ . '/../../../src/Database.php';
 
-$coll_id = isset($_GET['id']) ? intval($_GET['id']) : 1;
+$coll_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
+$dbColl = null;
+if ($coll_id > 0) {
+    try {
+        $dbColl = \DTBrand\Database::fetchOne('SELECT * FROM curated_collections WHERE id = ? LIMIT 1', [$coll_id]);
+    } catch (\Throwable $e) {
+        $dbColl = null;
+    }
+}
+if (!$dbColl) {
+    try {
+        $dbColl = \DTBrand\Database::fetchOne('SELECT * FROM curated_collections ORDER BY id ASC LIMIT 1');
+    } catch (\Throwable $e) {
+        $dbColl = null;
+    }
+}
 
-$collections_db = [
-    1 => [
-        'title' => 'Surat Heritage Silk Festival',
-        'slug' => 'surat-heritage-silk',
-        'desc' => 'Exclusive festive wholesale assortment with certified zari and pure silk handloom sarees.',
-        'start_date' => '2026-08-01',
-        'end_date' => '2026-11-30',
-        'active' => 1,
-        'featured' => 1
-    ],
-    2 => [
-        'title' => 'Royal Bridal Grandeur 2026',
-        'slug' => 'royal-bridal-2026',
-        'desc' => 'Luxury Zardosi, Velvet, and Hand-Embroidered Bridal Lehengas for boutique wholesale orders.',
-        'start_date' => '2026-01-01',
-        'end_date' => '',
-        'active' => 1,
-        'featured' => 1
-    ],
-    3 => [
-        'title' => 'Diwali Festive Handloom Edit',
-        'slug' => 'diwali-festive-edit',
-        'desc' => 'Pure Katan and Chanderi festive weaves curated for high margin festive retail sales.',
-        'start_date' => '2026-09-15',
-        'end_date' => '2026-11-15',
-        'active' => 1,
-        'featured' => 1
-    ],
-    4 => [
-        'title' => 'Summer Daily Wear Kurtis',
-        'slug' => 'summer-daily-kurtis',
-        'desc' => 'Breathable Rayon and Mulmul sets for everyday wholesale resale.',
-        'start_date' => '2026-03-01',
-        'end_date' => '',
-        'active' => 1,
-        'featured' => 0
-    ],
-    5 => [
-        'title' => 'Surat Central Depot Ready Stock',
-        'slug' => 'surat-ready-stock',
-        'desc' => 'Fast 24-hour dispatch lots directly from Surat central textile warehouse.',
-        'start_date' => '2026-01-01',
-        'end_date' => '',
-        'active' => 1,
-        'featured' => 1
-    ],
-    6 => [
-        'title' => 'Silk Mark Certified Heritage Sarees',
-        'slug' => 'silk-mark-certified',
-        'desc' => 'Authentic Government certified pure silk weaves with official Silk Mark hologram validation.',
-        'start_date' => '2026-01-01',
-        'end_date' => '',
-        'active' => 1,
-        'featured' => 1
-    ],
-    7 => [
-        'title' => 'Reseller Low MOQ Deals (MOQ 4)',
-        'slug' => 'reseller-low-moq',
-        'desc' => 'Fast moving catalogues tailored for home entrepreneurs and WhatsApp resellers.',
-        'start_date' => '2026-01-01',
-        'end_date' => '',
-        'active' => 1,
-        'featured' => 0
-    ],
-    8 => [
-        'title' => 'Wedding Trousseau Master Box',
-        'slug' => 'wedding-trousseau-box',
-        'desc' => 'Complete bridal and family festive assortments packaged in luxury velvet boxes.',
-        'start_date' => '2026-10-01',
-        'end_date' => '2027-02-28',
-        'active' => 1,
-        'featured' => 1
-    ]
+$collection = $dbColl ? [
+    'id' => (int)$dbColl['id'],
+    'title' => (string)($dbColl['title'] ?? ''),
+    'slug' => (string)($dbColl['slug'] ?? ''),
+    'desc' => (string)($dbColl['description'] ?? ''),
+    'tagline' => (string)($dbColl['tagline'] ?? ''),
+    'image_url' => (string)($dbColl['image_url'] ?? '/assets/images/product1.png'),
+    'product_ids_json' => (string)($dbColl['product_ids_json'] ?? '[]'),
+    'start_date' => (string)($dbColl['start_date'] ?? ''),
+    'end_date' => (string)($dbColl['end_date'] ?? ''),
+    'active' => strtolower((string)($dbColl['status'] ?? 'active')) === 'active' ? 1 : 0,
+    'featured' => !empty($dbColl['is_featured']) ? 1 : 0,
+] : [
+    'id' => $coll_id,
+    'title' => '',
+    'slug' => '',
+    'desc' => '',
+    'tagline' => '',
+    'image_url' => '/assets/images/product1.png',
+    'product_ids_json' => '[]',
+    'start_date' => '',
+    'end_date' => '',
+    'active' => 1,
+    'featured' => 0,
 ];
-
-$collection = isset($collections_db[$coll_id]) ? $collections_db[$coll_id] : $collections_db[1];
+$coll_id = (int)$collection['id'];
 ?>
 <!DOCTYPE html>
 <html lang="en">

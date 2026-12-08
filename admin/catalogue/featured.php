@@ -59,5 +59,6 @@ $active_subnav = "featured";
 </div>
 
 <script src="/admin/catalogue/assets/js/catalogue.js?v=<?php echo time(); ?>"></script>
+<script src="/admin/catalogue/assets/js/collections.js?v=<?php echo time(); ?>"></script>
 </body>
 </html>

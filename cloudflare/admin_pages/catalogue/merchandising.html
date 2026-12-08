@@ -2403,9 +2403,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="8f2b819d1bfacd2f132a0899412ea27e1cb5776ce2e3abcbff87f04e46122dad" />
+<meta name="csrf-token" content="4c71f8dbd2a704b7873ca63bd22eaf56c5c7112950715f1f26460552693753cf" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '8f2b819d1bfacd2f132a0899412ea27e1cb5776ce2e3abcbff87f04e46122dad';
+window.DT_ADMIN_CSRF_TOKEN = '4c71f8dbd2a704b7873ca63bd22eaf56c5c7112950715f1f26460552693753cf';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2974,28 +2974,29 @@ window.showToast = window.showToast || function(msg, type) {
     <div class="dt-cat-card-header">
         <h3 class="dt-cat-card-title">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="#8A681F" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-            <span>Visual Merchandising: All Categories (Position Priority)</span>
+            <span id="merchHeaderTitle">Visual Merchandising: All Categories (Position Priority)</span>
         </h3>
-        <div style="display:flex; gap:6px; align-items:center;">
-            <select class="wp-select" onchange="if(this.value) window.location.href = '/admin/catalogue/categories/view.php?id=' + this.value" style="height:28px; font-size:11.5px; min-width:200px;">
-                                                                                    <option value="0" > (0 SKUs)</option>
-                                                                    <option value="0" > (0 SKUs)</option>
-                                                                    <option value="0" > (0 SKUs)</option>
-                                                                    <option value="0" > (0 SKUs)</option>
-                                                                    <option value="0" > (0 SKUs)</option>
-                                                                    <option value="0" > (0 SKUs)</option>
-                                                                    <option value="0" > (0 SKUs)</option>
-                                                                    <option value="0" > (0 SKUs)</option>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <select id="merchCategorySelect" class="wp-select dt-toolbar-select" onchange="if(window.DT_CATALOGUE && window.DT_CATALOGUE.filterMerchByCategory) { window.DT_CATALOGUE.filterMerchByCategory(this); } else if(this.value) { window.location.href = '/admin/catalogue/categories/view.php?id=' + this.value; }" style="height:28px; font-size:11.5px; max-width:220px;">
+                <option value="all" selected>All Catalog Categories</option>
+                                                                                    <option value="0" data-cat-name="" > (0 SKUs)</option>
+                                                                    <option value="0" data-cat-name="" > (0 SKUs)</option>
+                                                                    <option value="0" data-cat-name="" > (0 SKUs)</option>
+                                                                    <option value="0" data-cat-name="" > (0 SKUs)</option>
+                                                                    <option value="0" data-cat-name="" > (0 SKUs)</option>
+                                                                    <option value="0" data-cat-name="" > (0 SKUs)</option>
+                                                                    <option value="0" data-cat-name="" > (0 SKUs)</option>
+                                                                    <option value="0" data-cat-name="" > (0 SKUs)</option>
                                                 </select>
-            <button type="button" class="dt-btn-action-sm gold" onclick="window.dtSaveMerchandising('All Categories')" style="height:28px; padding:0 12px; font-size:11px;">Save Merchandising</button>
+            <button type="button" id="merchSaveBtn" class="dt-btn-action-sm gold" onclick="window.dtSaveMerchandising(document.getElementById('merchCategorySelect')?.selectedOptions?.[0]?.dataset?.catName || 'All Categories')" style="height:28px; padding:0 12px; font-size:11px;">Save Merchandising</button>
         </div>
     </div>
 <script>
 window.dtSaveMerchandising = function(catName) {
-    var items = Array.from(document.querySelectorAll('.dt-merch-item')).map(function(card, idx) {
+    var items = Array.from(document.querySelectorAll('#dtMerchGrid .dt-merch-item')).map(function(card, idx) {
         var posSel = card.querySelector('.dt-merch-pos-select');
         return {
-            id: card.id,
+            id: Number(card.dataset.productId || 0) || card.id,
             title: (card.querySelector('strong')?.textContent || '').trim(),
             position: posSel ? Number(posSel.value) : (idx + 1),
             pinned: card.classList.contains('is-pinned'),

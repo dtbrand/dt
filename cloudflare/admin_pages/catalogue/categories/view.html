@@ -2404,9 +2404,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="902e6e3edeb8b2a58b49932f00e5a8e1e4a1bf234fc4c6a2770bcfcbbc6dd3be" />
+<meta name="csrf-token" content="930e1f1a1ffde6c32abdbc1e052d8372ec56041a656da01af6e2788d215b9d3a" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '902e6e3edeb8b2a58b49932f00e5a8e1e4a1bf234fc4c6a2770bcfcbbc6dd3be';
+window.DT_ADMIN_CSRF_TOKEN = '930e1f1a1ffde6c32abdbc1e052d8372ec56041a656da01af6e2788d215b9d3a';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -3005,7 +3005,7 @@ window.showToast = window.showToast || function(msg, type) {
                     <div class="dt-cat-kpi-meta">
                         <div class="dt-cat-kpi-label">PAGE VIEWS (30 DAYS)</div>
                         <div class="dt-cat-kpi-val">—</div>
-                        <div class="dt-cat-kpi-sub" style="color:#64748B;">view tracking not yet wired (see AI/KNOWN_ISSUES.md)</div>
+                        <div class="dt-cat-kpi-sub" style="color:#64748B;">analytics tracking not enabled</div>
                     </div>
                 </div>
             </div>
@@ -3015,28 +3015,29 @@ window.showToast = window.showToast || function(msg, type) {
     <div class="dt-cat-card-header">
         <h3 class="dt-cat-card-title">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="#8A681F" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-            <span>Visual Merchandising: Kanjivaram Silk (Position Priority)</span>
+            <span id="merchHeaderTitle">Visual Merchandising: Kanjivaram Silk (Position Priority)</span>
         </h3>
-        <div style="display:flex; gap:6px; align-items:center;">
-            <select class="wp-select" onchange="if(this.value) window.location.href = '/admin/catalogue/categories/view.php?id=' + this.value" style="height:28px; font-size:11.5px; min-width:200px;">
-                                                                                    <option value="0" > (0 SKUs)</option>
-                                                                    <option value="0" > (0 SKUs)</option>
-                                                                    <option value="0" > (0 SKUs)</option>
-                                                                    <option value="0" > (0 SKUs)</option>
-                                                                    <option value="0" > (0 SKUs)</option>
-                                                                    <option value="0" > (0 SKUs)</option>
-                                                                    <option value="0" > (0 SKUs)</option>
-                                                                    <option value="0" > (0 SKUs)</option>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <select id="merchCategorySelect" class="wp-select dt-toolbar-select" onchange="if(window.DT_CATALOGUE && window.DT_CATALOGUE.filterMerchByCategory) { window.DT_CATALOGUE.filterMerchByCategory(this); } else if(this.value) { window.location.href = '/admin/catalogue/categories/view.php?id=' + this.value; }" style="height:28px; font-size:11.5px; max-width:220px;">
+                <option value="all" >All Catalog Categories</option>
+                                                                                    <option value="0" data-cat-name="" > (0 SKUs)</option>
+                                                                    <option value="0" data-cat-name="" > (0 SKUs)</option>
+                                                                    <option value="0" data-cat-name="" > (0 SKUs)</option>
+                                                                    <option value="0" data-cat-name="" > (0 SKUs)</option>
+                                                                    <option value="0" data-cat-name="" > (0 SKUs)</option>
+                                                                    <option value="0" data-cat-name="" > (0 SKUs)</option>
+                                                                    <option value="0" data-cat-name="" > (0 SKUs)</option>
+                                                                    <option value="0" data-cat-name="" > (0 SKUs)</option>
                                                 </select>
-            <button type="button" class="dt-btn-action-sm gold" onclick="window.dtSaveMerchandising('Kanjivaram Silk')" style="height:28px; padding:0 12px; font-size:11px;">Save Merchandising</button>
+            <button type="button" id="merchSaveBtn" class="dt-btn-action-sm gold" onclick="window.dtSaveMerchandising(document.getElementById('merchCategorySelect')?.selectedOptions?.[0]?.dataset?.catName || 'Kanjivaram Silk')" style="height:28px; padding:0 12px; font-size:11px;">Save Merchandising</button>
         </div>
     </div>
 <script>
 window.dtSaveMerchandising = function(catName) {
-    var items = Array.from(document.querySelectorAll('.dt-merch-item')).map(function(card, idx) {
+    var items = Array.from(document.querySelectorAll('#dtMerchGrid .dt-merch-item')).map(function(card, idx) {
         var posSel = card.querySelector('.dt-merch-pos-select');
         return {
-            id: card.id,
+            id: Number(card.dataset.productId || 0) || card.id,
             title: (card.querySelector('strong')?.textContent || '').trim(),
             position: posSel ? Number(posSel.value) : (idx + 1),
             pinned: card.classList.contains('is-pinned'),
@@ -3264,11 +3265,11 @@ window.dtSaveMerchandising = function(catName) {
     </a>
     <a href="/admin/catalogue/seo/category.php" class="dt-subnav-pill " style="text-decoration:none;">
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
-        <span>Categories SEO (16)</span>
+        <span id="seoCatCountLabel">Categories SEO (8)</span>
     </a>
     <a href="/admin/catalogue/seo/collections.php" class="dt-subnav-pill " style="text-decoration:none;">
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-        <span>Collections SEO (8)</span>
+        <span id="seoCollCountLabel">Collections SEO (1)</span>
     </a>
 </div>
 
@@ -3278,21 +3279,22 @@ window.dtSaveMerchandising = function(catName) {
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8A681F" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
             <span>Search Engine Optimization &amp; Google Rich Snippets</span>
         </h3>
-        <div style="display:flex; gap:6px; align-items:center;">
-            <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_CATALOGUE.generateAiSeo('Kanjivaram Silk', 'kanjivaram-silk')" style="height:28px; padding:0 10px; font-size:11px;" title="AI Auto-Craft High Ranking Meta Tags">
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                        <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_CATALOGUE.generateAiSeo(document.getElementById('seoTargetSelect')?.selectedOptions?.[0]?.text || 'Kanjivaram Silk', document.getElementById('seoRouteInput')?.value || 'kanjivaram-silk')" style="height:28px; padding:0 10px; font-size:11px;" title="AI Auto-Craft High Ranking Meta Tags">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#8A681F" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
                 <span>AI Generate SEO</span>
             </button>
-            <button type="button" class="dt-btn-action-sm gold" onclick="window.dtSaveSeoSettings('/shop/kanjivaram-silk')" style="height:28px; padding:0 12px; font-size:11px;">Save SEO Settings</button>
+            <button type="button" id="seoSaveBtn" class="dt-btn-action-sm gold" onclick="window.dtSaveSeoSettings(document.getElementById('seoRouteInput')?.value)" style="height:28px; padding:0 12px; font-size:11px;">Save SEO Settings</button>
         </div>
     </div>
 
     <div style="padding:16px;">
-        <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:18px;">
+        <input type="hidden" id="seoRouteInput" value="/shop/kanjivaram-silk">
+        <div class="dt-seo-grid">
             <!-- Inputs -->
             <div>
                 <div class="dt-form-group">
-                    <label class="dt-form-label">SEO Title (Title Tag)</label>
+                    <label class="dt-form-label" for="seoTitleInput">SEO Title (Title Tag)</label>
                     <input type="text" id="seoTitleInput" class="dt-form-input" value="Pure Kanjivaram Silk Wholesale | DT Brand&#039;s Surat" oninput="document.getElementById('serpTitleDisplay').textContent = this.value; document.getElementById('seoTitleCount').textContent = this.value.length + ' / 60';">
                     <div class="dt-char-meter ok">
                         <span>Optimal length: 50–60 characters</span>
@@ -3301,7 +3303,7 @@ window.dtSaveMerchandising = function(catName) {
                 </div>
 
                 <div class="dt-form-group">
-                    <label class="dt-form-label">Meta Description</label>
+                    <label class="dt-form-label" for="seoDescInput">Meta Description</label>
                     <textarea id="seoDescInput" class="dt-form-textarea" rows="3" oninput="document.getElementById('serpDescDisplay').textContent = this.value; document.getElementById('seoDescCount').textContent = this.value.length + ' / 160';">Buy authentic pure Kanjivaram Silk at direct Surat factory wholesale rates. Certified handloom and luxury weaves with fast depot dispatch.</textarea>
                     <div class="dt-char-meter ok">
                         <span>Optimal length: 140–160 characters</span>
@@ -3310,14 +3312,15 @@ window.dtSaveMerchandising = function(catName) {
                 </div>
 
                 <div class="dt-form-group">
-                    <label class="dt-form-label">Focus SEO Keywords</label>
+                    <label class="dt-form-label" for="seoKeywordsInput">Focus SEO Keywords</label>
                     <input type="text" id="seoKeywordsInput" class="dt-form-input" value="kanjivaram silk wholesale, surat textile depot, bulk lot price, dt brands surat">
                 </div>
 <script>
 window.dtSaveSeoSettings = function(routeSlug) {
+    var route = (routeSlug || document.getElementById('seoRouteInput')?.value || '/').trim() || '/';
     var payload = {
         action: 'save_seo',
-        page_route: routeSlug || '/',
+        page_route: route,
         meta_title: (document.getElementById('seoTitleInput')?.value || '').trim(),
         meta_description: (document.getElementById('seoDescInput')?.value || '').trim(),
         meta_keywords: (document.getElementById('seoKeywordsInput')?.value || '').trim()
@@ -3345,7 +3348,7 @@ window.dtSaveSeoSettings = function(routeSlug) {
                         <div class="dt-serp-favicon">DT</div>
                         <div class="dt-serp-meta">
                             <div class="dt-serp-sitename">DT Brand's &amp; Jai Hanuman Tex</div>
-                            <div class="dt-serp-url">https://yourdomain.com <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle;"><polyline points="9 18 15 12 9 6"></polyline></svg> shop <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle;"><polyline points="9 18 15 12 9 6"></polyline></svg> kanjivaram-silk</div>
+                            <div class="dt-serp-url" id="serpUrlBreadcrumb"><span id="serpHostOrigin">dtbrands.shop</span> <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle;"><polyline points="9 18 15 12 9 6"></polyline></svg> <span id="serpRoutePath">shop/kanjivaram-silk</span></div>
                         </div>
                     </div>
                     <a href="javascript:void(0)" class="dt-serp-title" id="serpTitleDisplay">Pure Kanjivaram Silk Wholesale | DT Brand&#039;s Surat</a>

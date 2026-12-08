@@ -19,15 +19,29 @@ if ($pdoCol !== null && !Database::isMockMode() && $coll_id > 0) {
         $rows = Database::query('SELECT * FROM curated_collections WHERE id = ? LIMIT 1', [$coll_id]);
         if (!empty($rows)) {
             $row = $rows[0];
+            $pids = json_decode((string)($row['product_ids_json'] ?? '[]'), true);
+            $pidInts = is_array($pids) ? array_values(array_filter(array_map('intval', $pids))) : [];
+            $valSum = 0;
+            if (!empty($pidInts)) {
+                $ph = implode(',', array_fill(0, count($pidInts), '?'));
+                $pRows = Database::query("SELECT wholesale_price, stock_qty FROM products WHERE id IN ($ph)", $pidInts);
+                foreach ($pRows as $pr) {
+                    $valSum += ((int)($pr['stock_qty'] ?? 0) * (float)($pr['wholesale_price'] ?? 0));
+                }
+            }
+            $valTxt = $valSum >= 100000 ? ('₹' . number_format($valSum / 100000, 2) . ' L') : ('₹' . number_format($valSum));
+            $startD = (string)($row['start_date'] ?? '');
+            $endD = (string)($row['end_date'] ?? '');
+            $sched = ($startD !== '' || $endD !== '') ? trim($startD . ($endD !== '' ? ' – ' . $endD : ' onwards')) : ucfirst((string)($row['status'] ?? 'active'));
             $coll = [
                 'title' => (string)($row['title'] ?? 'Collection'),
                 'slug' => (string)($row['slug'] ?? ''),
-                'skus' => ((int)($row['item_count'] ?? 0)) . ' SKUs',
-                'schedule' => (string)($row['status'] ?? 'active'),
+                'skus' => count($pidInts) . ' SKUs',
+                'schedule' => $sched,
                 'status_sub' => (string)($row['description'] ?? 'Curated Catalogue Line'),
-                'valuation' => 'Live Catalog',
-                'views' => '0',
-                'growth' => 'Live D1 Synced',
+                'valuation' => $valTxt,
+                'views' => '—',
+                'growth' => 'view tracking not wired',
                 'image' => (string)($row['image_url'] ?? '/assets/images/product1.png'),
             ];
         }
@@ -40,9 +54,9 @@ if ($coll === null) {
         'skus' => '0 SKUs',
         'schedule' => 'All Season',
         'status_sub' => 'No active curated collection matched',
-        'valuation' => '₹0.00',
-        'views' => '0',
-        'growth' => '0%',
+        'valuation' => '₹0',
+        'views' => '—',
+        'growth' => 'view tracking not wired',
         'image' => '/assets/images/product1.png',
     ];
 }

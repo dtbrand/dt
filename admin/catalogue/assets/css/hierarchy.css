@@ -113,3 +113,27 @@
 .dt-tree-drag-handle:active {
     cursor: grabbing;
 }
+
+@media (max-width: 768px) {
+    .dt-tree-item {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 8px 10px;
+    }
+    .dt-tree-left {
+        flex: 1 1 200px;
+        min-width: 0;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .dt-tree-actions {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .dt-tree-children {
+        margin-left: 14px;
+        padding-left: 10px;
+    }
+}

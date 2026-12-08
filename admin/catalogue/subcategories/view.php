@@ -101,7 +101,7 @@ $scValuationTxt = $scValuation >= 100000
 
             <div class="wp-heading-wrap" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
                 <div style="display:flex; align-items:center; gap:12px;">
-                    <img src="/assets/images/no-image.svg" onerror="this.onerror=null; this.src='/assets/images/no-image.svg';" style="width:48px; height:48px; border-radius:6px; object-fit:cover; border:1px solid #D4AF37;">
+                    <img src="<?php echo htmlspecialchars(!empty($subcat['image']) ? (string)$subcat['image'] : '/assets/images/no-image.svg'); ?>" onerror="this.onerror=null; this.src='/assets/images/no-image.svg';" style="width:48px; height:48px; border-radius:6px; object-fit:cover; border:1px solid #D4AF37;">
                     <div>
                         <h1 class="wp-heading-inline" style="font-size:20px; font-weight:800; color:#181512; margin:0;"><?php echo htmlspecialchars((string)$subcat['name']); ?></h1>
                         <div style="font-size:11.5px; color:#64748b; margin-top:2px;">
@@ -143,7 +143,7 @@ $scValuationTxt = $scValuation >= 100000
                     <div class="dt-cat-kpi-meta">
                         <div class="dt-cat-kpi-label">PAGE VIEWS (30 DAYS)</div>
                         <div class="dt-cat-kpi-val">—</div>
-                        <div class="dt-cat-kpi-sub" style="color:#64748B;">view tracking not yet wired (see AI/KNOWN_ISSUES.md)</div>
+                        <div class="dt-cat-kpi-sub" style="color:#64748B;">analytics tracking not enabled</div>
                     </div>
                 </div>
             </div>

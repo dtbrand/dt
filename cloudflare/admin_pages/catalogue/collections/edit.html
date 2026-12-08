@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Collection: Surat Heritage Silk Festival — DT Brand's</title>
+    <title>Edit Collection: Bridal Silk Heritage — DT Brand's</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -2404,9 +2404,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="cd1d4197353e58255efb141f669824a7c0481e78d1e70f40bdee3e1f9015e2c5" />
+<meta name="csrf-token" content="3a03e03121210a1fc1deb35609102c22198e3b1af166ccfa7fd4b305210c4f49" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = 'cd1d4197353e58255efb141f669824a7c0481e78d1e70f40bdee3e1f9015e2c5';
+window.DT_ADMIN_CSRF_TOKEN = '3a03e03121210a1fc1deb35609102c22198e3b1af166ccfa7fd4b305210c4f49';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2966,7 +2966,7 @@ window.showToast = window.showToast || function(msg, type) {
 
             <div class="wp-heading-wrap" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
                 <div>
-                    <h1 class="wp-heading-inline" style="font-size:20px; font-weight:800; color:#181512; margin:0;">Edit Collection: Surat Heritage Silk Festival</h1>
+                    <h1 class="wp-heading-inline" style="font-size:20px; font-weight:800; color:#181512; margin:0;">Edit Collection: Bridal Silk Heritage</h1>
                     <p style="font-size:12px; color:#64748b; margin:2px 0 0 0;">Manage products and promotional schedule for this curated collection.</p>
                 </div>
                 <div style="display:flex; gap:6px;">
@@ -2975,7 +2975,9 @@ window.showToast = window.showToast || function(msg, type) {
                 </div>
             </div>
 
-            <form onsubmit="return window.DT_CATEGORIES.saveCategoryForm(event)" class="dt-form-grid">
+            <form id="collEditForm" onsubmit="return window.DT_COLLECTIONS.saveCollectionForm(event)" class="dt-form-grid">
+    <input type="hidden" id="collId" value="1">
+    <input type="hidden" id="collImageUrl" value="/assets/images/product1.png">
     <div>
         <div class="dt-form-card">
             <h4 class="dt-form-card-title">
@@ -2984,24 +2986,30 @@ window.showToast = window.showToast || function(msg, type) {
             </h4>
 
             <div class="dt-form-group">
-                <label class="dt-form-label">Collection Title <span style="color:#DC2626;">*</span></label>
-                <input type="text" id="collTitle" class="dt-form-input" required value="Surat Heritage Silk Festival" placeholder="e.g. Surat Heritage Silk Festival" oninput="window.DT_CATALOGUE.generateSlug('collTitle', 'collSlug')">
+                <label class="dt-form-label" for="collTitle">Collection Title <span style="color:#DC2626;">*</span></label>
+                <input type="text" id="collTitle" class="dt-form-input" required value="Bridal Silk Heritage" placeholder="e.g. Surat Heritage Silk Festival" oninput="window.DT_CATALOGUE.generateSlug('collTitle', 'collSlug')">
+            </div>
+
+            <div class="dt-2col-responsive">
+                <div class="dt-form-group">
+                    <label class="dt-form-label" for="collSlug">URL Slug</label>
+                    <input type="text" id="collSlug" class="dt-form-input" value="bridal-silk-heritage" placeholder="e.g. surat-heritage-silk">
+                </div>
+                <div class="dt-form-group">
+                    <label class="dt-form-label" for="collTagline">Subtitle / Tagline</label>
+                    <input type="text" id="collTagline" class="dt-form-input" value="" placeholder="e.g. Exclusive Festive Wholesale Line">
+                </div>
             </div>
 
             <div class="dt-form-group">
-                <label class="dt-form-label">URL Slug</label>
-                <input type="text" id="collSlug" class="dt-form-input" value="surat-heritage-silk" placeholder="e.g. surat-heritage-silk">
-            </div>
-
-            <div class="dt-form-group">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; gap:8px; flex-wrap:wrap;">
                     <label class="dt-form-label" for="collDesc" style="margin-bottom:0;">Description &amp; Highlights</label>
                     <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_CATALOGUE.generateAiCategoryDesc('collDesc', document.getElementById('collTitle').value)" style="height:22px; padding:0 8px; font-size:10.5px;" title="AI Auto-Generate Collection Narrative">
                         <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#8A681F" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
                         <span>AI Write Narrative</span>
                     </button>
                 </div>
-                <textarea id="collDesc" class="dt-form-textarea" rows="3" placeholder="Collection narrative and merchandising focus...">Exclusive festive wholesale assortment with certified zari and pure silk handloom sarees.</textarea>
+                <textarea id="collDesc" class="dt-form-textarea" rows="3" placeholder="Collection narrative and merchandising focus...">Curated wedding collection</textarea>
             </div>
         </div>
 
@@ -3016,57 +3024,125 @@ window.showToast = window.showToast || function(msg, type) {
                 <!-- Available Catalog Products -->
                 <div>
                     <label class="dt-form-label">Available Catalog SKUs (Click to Add)</label>
-                    <div class="dt-assign-box">
-                        <div class="dt-assign-item" onclick="window.DT_COLLECTIONS.addProductToCollection(101, 'Kanjivaram Silk Saree', 'KLN-SR-111', '₹2,850', '/assets/images/product1.png')">
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <img src="/assets/images/product1.png" style="width:28px; height:28px; border-radius:4px; object-fit:cover;">
-                                <div>
-                                    <strong>Kanjivaram Silk Saree</strong>
-                                    <div style="font-size:10px; color:#64748b;">KLN-SR-111 • ₹2,850</div>
+                    <div class="dt-assign-box" id="availProductsList">
+                                                                                <div class="dt-assign-item" data-prod-id="1" onclick="window.DT_COLLECTIONS.addProductToCollection(1, 'Nilambari Silk Saree with Rich Zari Pallu', 'KLN-SR-111', '₹1,399', '/assets/images/no-image.svg')">
+                                <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                                    <img src="/assets/images/no-image.svg" onerror="this.src='/assets/images/no-image.svg';" style="width:28px; height:28px; border-radius:4px; object-fit:cover; flex-shrink:0;">
+                                    <div style="min-width:0;">
+                                        <strong style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Nilambari Silk Saree with Rich Zari Pallu</strong>
+                                        <div style="font-size:10px; color:#64748b;">KLN-SR-111 • ₹1,399</div>
+                                    </div>
                                 </div>
+                                <button type="button" class="dt-btn-action-sm pale-gold" style="height:20px; padding:0 6px; font-size:10px; flex-shrink:0;">+ Add</button>
                             </div>
-                            <button type="button" class="dt-btn-action-sm pale-gold" style="height:20px; padding:0 6px; font-size:10px;">+ Add</button>
-                        </div>
-
-                        <div class="dt-assign-item" onclick="window.DT_COLLECTIONS.addProductToCollection(102, 'Banarasi Brocade Saree', 'BNR-SR-204', '₹3,200', '/assets/images/product2.png')">
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <img src="/assets/images/product2.png" style="width:28px; height:28px; border-radius:4px; object-fit:cover;">
-                                <div>
-                                    <strong>Banarasi Brocade Saree</strong>
-                                    <div style="font-size:10px; color:#64748b;">BNR-SR-204 • ₹3,200</div>
+                                                                                <div class="dt-assign-item" data-prod-id="2" onclick="window.DT_COLLECTIONS.addProductToCollection(2, 'Royal Banarasi Meenakari Silk Saree', 'BNR-SR-204', '₹2,499', '/assets/images/no-image.svg')">
+                                <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                                    <img src="/assets/images/no-image.svg" onerror="this.src='/assets/images/no-image.svg';" style="width:28px; height:28px; border-radius:4px; object-fit:cover; flex-shrink:0;">
+                                    <div style="min-width:0;">
+                                        <strong style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Royal Banarasi Meenakari Silk Saree</strong>
+                                        <div style="font-size:10px; color:#64748b;">BNR-SR-204 • ₹2,499</div>
+                                    </div>
                                 </div>
+                                <button type="button" class="dt-btn-action-sm pale-gold" style="height:20px; padding:0 6px; font-size:10px; flex-shrink:0;">+ Add</button>
                             </div>
-                            <button type="button" class="dt-btn-action-sm pale-gold" style="height:20px; padding:0 6px; font-size:10px;">+ Add</button>
-                        </div>
-
-                        <div class="dt-assign-item" onclick="window.DT_COLLECTIONS.addProductToCollection(103, 'Zardosi Bridal Lehenga', 'BRD-LH-902', '₹11,500', '/assets/images/product6.png')">
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <img src="/assets/images/product6.png" style="width:28px; height:28px; border-radius:4px; object-fit:cover;">
-                                <div>
-                                    <strong>Zardosi Bridal Lehenga</strong>
-                                    <div style="font-size:10px; color:#64748b;">BRD-LH-902 • ₹11,500</div>
+                                                                                <div class="dt-assign-item" data-prod-id="3" onclick="window.DT_COLLECTIONS.addProductToCollection(3, 'Maharani Paithani Pure Silk Saree', 'PTH-SR-308', '₹3,999', '/assets/images/no-image.svg')">
+                                <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                                    <img src="/assets/images/no-image.svg" onerror="this.src='/assets/images/no-image.svg';" style="width:28px; height:28px; border-radius:4px; object-fit:cover; flex-shrink:0;">
+                                    <div style="min-width:0;">
+                                        <strong style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Maharani Paithani Pure Silk Saree</strong>
+                                        <div style="font-size:10px; color:#64748b;">PTH-SR-308 • ₹3,999</div>
+                                    </div>
                                 </div>
+                                <button type="button" class="dt-btn-action-sm pale-gold" style="height:20px; padding:0 6px; font-size:10px; flex-shrink:0;">+ Add</button>
                             </div>
-                            <button type="button" class="dt-btn-action-sm pale-gold" style="height:20px; padding:0 6px; font-size:10px;">+ Add</button>
-                        </div>
-                    </div>
+                                                                                <div class="dt-assign-item" data-prod-id="4" onclick="window.DT_COLLECTIONS.addProductToCollection(4, 'Pastel Organza Scallop Embroidered Saree', 'ORG-SR-515', '₹1,199', '/assets/images/no-image.svg')">
+                                <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                                    <img src="/assets/images/no-image.svg" onerror="this.src='/assets/images/no-image.svg';" style="width:28px; height:28px; border-radius:4px; object-fit:cover; flex-shrink:0;">
+                                    <div style="min-width:0;">
+                                        <strong style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Pastel Organza Scallop Embroidered Saree</strong>
+                                        <div style="font-size:10px; color:#64748b;">ORG-SR-515 • ₹1,199</div>
+                                    </div>
+                                </div>
+                                <button type="button" class="dt-btn-action-sm pale-gold" style="height:20px; padding:0 6px; font-size:10px; flex-shrink:0;">+ Add</button>
+                            </div>
+                                                                                <div class="dt-assign-item" data-prod-id="5" onclick="window.DT_COLLECTIONS.addProductToCollection(5, 'Surat Designer Embroidered Anarkali Kurti', 'DKR-KT-412', '₹850', '/assets/images/no-image.svg')">
+                                <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                                    <img src="/assets/images/no-image.svg" onerror="this.src='/assets/images/no-image.svg';" style="width:28px; height:28px; border-radius:4px; object-fit:cover; flex-shrink:0;">
+                                    <div style="min-width:0;">
+                                        <strong style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Surat Designer Embroidered Anarkali Kurti</strong>
+                                        <div style="font-size:10px; color:#64748b;">DKR-KT-412 • ₹850</div>
+                                    </div>
+                                </div>
+                                <button type="button" class="dt-btn-action-sm pale-gold" style="height:20px; padding:0 6px; font-size:10px; flex-shrink:0;">+ Add</button>
+                            </div>
+                                                                                <div class="dt-assign-item" data-prod-id="6" onclick="window.DT_COLLECTIONS.addProductToCollection(6, 'Velvet Zardozi Bridal Couture Lehenga', 'KN-LEH-006', '₹7,999', '/assets/images/no-image.svg')">
+                                <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                                    <img src="/assets/images/no-image.svg" onerror="this.src='/assets/images/no-image.svg';" style="width:28px; height:28px; border-radius:4px; object-fit:cover; flex-shrink:0;">
+                                    <div style="min-width:0;">
+                                        <strong style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Velvet Zardozi Bridal Couture Lehenga</strong>
+                                        <div style="font-size:10px; color:#64748b;">KN-LEH-006 • ₹7,999</div>
+                                    </div>
+                                </div>
+                                <button type="button" class="dt-btn-action-sm pale-gold" style="height:20px; padding:0 6px; font-size:10px; flex-shrink:0;">+ Add</button>
+                            </div>
+                                                                                <div class="dt-assign-item" data-prod-id="7" onclick="window.DT_COLLECTIONS.addProductToCollection(7, 'Mustard Hand Block Print Mulmul Saree', 'KN-SAR-007', '₹599', '/assets/images/no-image.svg')">
+                                <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                                    <img src="/assets/images/no-image.svg" onerror="this.src='/assets/images/no-image.svg';" style="width:28px; height:28px; border-radius:4px; object-fit:cover; flex-shrink:0;">
+                                    <div style="min-width:0;">
+                                        <strong style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Mustard Hand Block Print Mulmul Saree</strong>
+                                        <div style="font-size:10px; color:#64748b;">KN-SAR-007 • ₹599</div>
+                                    </div>
+                                </div>
+                                <button type="button" class="dt-btn-action-sm pale-gold" style="height:20px; padding:0 6px; font-size:10px; flex-shrink:0;">+ Add</button>
+                            </div>
+                                                                                <div class="dt-assign-item" data-prod-id="8" onclick="window.DT_COLLECTIONS.addProductToCollection(8, 'Surat Viscose Georgette Bandhani Saree', 'GGT-SR-620', '₹1,050', '/assets/images/no-image.svg')">
+                                <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                                    <img src="/assets/images/no-image.svg" onerror="this.src='/assets/images/no-image.svg';" style="width:28px; height:28px; border-radius:4px; object-fit:cover; flex-shrink:0;">
+                                    <div style="min-width:0;">
+                                        <strong style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Surat Viscose Georgette Bandhani Saree</strong>
+                                        <div style="font-size:10px; color:#64748b;">GGT-SR-620 • ₹1,050</div>
+                                    </div>
+                                </div>
+                                <button type="button" class="dt-btn-action-sm pale-gold" style="height:20px; padding:0 6px; font-size:10px; flex-shrink:0;">+ Add</button>
+                            </div>
+                                                                    </div>
                 </div>
 
                 <!-- Assigned to Collection -->
                 <div>
                     <label class="dt-form-label">Products in Collection</label>
                     <div class="dt-assign-box" id="assignedProductsList">
-                        <div class="dt-assign-item" id="assigned-prod-101">
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <img src="/assets/images/product1.png" style="width:28px; height:28px; border-radius:4px; object-fit:cover;">
-                                <div>
-                                    <strong>Kanjivaram Silk Saree</strong>
-                                    <div style="font-size:10px; color:#64748b;">KLN-SR-111 • ₹2,850</div>
+                                                                                <div class="dt-assign-item" id="assigned-prod-1" data-prod-id="1">
+                                <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                                    <img src="/assets/images/no-image.svg" onerror="this.src='/assets/images/no-image.svg';" style="width:28px; height:28px; border-radius:4px; object-fit:cover; flex-shrink:0;">
+                                    <div style="min-width:0;">
+                                        <strong>Nilambari Silk Saree with Rich Zari Pallu</strong>
+                                        <div style="font-size:10px; color:#64748b;">KLN-SR-111 • ₹1,399</div>
+                                    </div>
                                 </div>
+                                <button type="button" class="dt-btn-action-sm danger" onclick="window.DT_COLLECTIONS.removeProductFromCollection('assigned-prod-1', 'Nilambari Silk Saree with Rich Zari Pallu')" style="height:22px; padding:0 6px; font-size:10px; flex-shrink:0;">Remove</button>
                             </div>
-                            <button type="button" class="dt-btn-action-sm danger" onclick="window.DT_COLLECTIONS.removeProductFromCollection('assigned-prod-101', 'Kanjivaram Silk Saree')" style="height:22px; padding:0 6px; font-size:10px;">Remove</button>
-                        </div>
-                    </div>
+                                                                                <div class="dt-assign-item" id="assigned-prod-2" data-prod-id="2">
+                                <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                                    <img src="/assets/images/no-image.svg" onerror="this.src='/assets/images/no-image.svg';" style="width:28px; height:28px; border-radius:4px; object-fit:cover; flex-shrink:0;">
+                                    <div style="min-width:0;">
+                                        <strong>Royal Banarasi Meenakari Silk Saree</strong>
+                                        <div style="font-size:10px; color:#64748b;">BNR-SR-204 • ₹2,499</div>
+                                    </div>
+                                </div>
+                                <button type="button" class="dt-btn-action-sm danger" onclick="window.DT_COLLECTIONS.removeProductFromCollection('assigned-prod-2', 'Royal Banarasi Meenakari Silk Saree')" style="height:22px; padding:0 6px; font-size:10px; flex-shrink:0;">Remove</button>
+                            </div>
+                                                                                <div class="dt-assign-item" id="assigned-prod-3" data-prod-id="3">
+                                <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                                    <img src="/assets/images/no-image.svg" onerror="this.src='/assets/images/no-image.svg';" style="width:28px; height:28px; border-radius:4px; object-fit:cover; flex-shrink:0;">
+                                    <div style="min-width:0;">
+                                        <strong>Maharani Paithani Pure Silk Saree</strong>
+                                        <div style="font-size:10px; color:#64748b;">PTH-SR-308 • ₹3,999</div>
+                                    </div>
+                                </div>
+                                <button type="button" class="dt-btn-action-sm danger" onclick="window.DT_COLLECTIONS.removeProductFromCollection('assigned-prod-3', 'Maharani Paithani Pure Silk Saree')" style="height:22px; padding:0 6px; font-size:10px; flex-shrink:0;">Remove</button>
+                            </div>
+                                                                    </div>
                 </div>
             </div>
         </div>
@@ -3077,26 +3153,35 @@ window.showToast = window.showToast || function(msg, type) {
         <div class="dt-form-card">
             <h4 class="dt-form-card-title">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#8A681F" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                <span>Collection Scheduling &amp; Rules</span>
+                <span>Collection Scheduling &amp; Media</span>
             </h4>
 
             <div class="dt-form-group">
-                <label class="dt-form-label">Start Date</label>
-                <input type="date" class="dt-form-input" value="2026-08-01">
+                <label class="dt-form-label">Collection Banner Image</label>
+                <div class="dt-upload-zone" onclick="document.getElementById('collBannerUpload').click()" style="padding:10px;">
+                    <img id="collBannerPreview" src="/assets/images/product1.png" onerror="this.src='/assets/images/no-image.svg';" style="width:100%; height:70px; object-fit:cover; border-radius:4px; margin-bottom:6px; display:block;">
+                    <input type="file" id="collBannerUpload" accept="image/*" style="display:none;" onchange="window.DT_CATALOGUE.previewImage(this, 'collBannerPreview', 'collImageUrl')">
+                    <span style="font-size:11px; font-weight:700; color:#8A681F;">Upload Collection Banner</span>
+                </div>
             </div>
 
             <div class="dt-form-group">
-                <label class="dt-form-label">End Date (Optional)</label>
-                <input type="date" class="dt-form-input" value="2026-11-30">
+                <label class="dt-form-label" for="collStartDate">Start Date</label>
+                <input type="date" id="collStartDate" class="dt-form-input" value="">
+            </div>
+
+            <div class="dt-form-group">
+                <label class="dt-form-label" for="collEndDate">End Date (Optional)</label>
+                <input type="date" id="collEndDate" class="dt-form-input" value="">
             </div>
 
             <div style="display:flex; flex-direction:column; gap:8px; margin:14px 0;">
                 <label style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:600; cursor:pointer;">
-                    <input type="checkbox" checked style="width:15px; height:15px;">
+                    <input type="checkbox" id="collActiveChk" checked style="width:15px; height:15px;">
                     <span>Active Live</span>
                 </label>
                 <label style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:600; cursor:pointer;">
-                    <input type="checkbox" checked style="width:15px; height:15px;">
+                    <input type="checkbox" id="collFeaturedChk"  style="width:15px; height:15px;">
                     <span>Featured in Home Ribbon</span>
                 </label>
             </div>
@@ -3104,7 +3189,7 @@ window.showToast = window.showToast || function(msg, type) {
             <button type="submit" class="dt-btn-action-sm gold" style="width:100%; height:34px; justify-content:center; font-size:12px; margin-bottom:8px;">
                 <span>Save Collection</span>
             </button>
-            <a href="/admin/catalogue/collections/" class="dt-btn-action-sm pale-gold" style="width:100%; height:32px; justify-content:center; font-size:11.5px;">
+            <a href="/admin/catalogue/collections/" class="dt-btn-action-sm pale-gold" style="width:100%; height:32px; justify-content:center; font-size:11.5px; text-decoration:none;">
                 <span>Cancel</span>
             </a>
         </div>

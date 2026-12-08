@@ -17,6 +17,10 @@ if (!$dbBanner) {
     $dbBanner = Database::fetchOne('SELECT * FROM banners ORDER BY id ASC LIMIT 1') ?: [];
 }
 $banner_id = (int)($dbBanner['id'] ?? $banner_id);
+$rawImg = (string)($dbBanner['image_url'] ?? ($dbBanner['image'] ?? ''));
+$rawMobImg = (string)($dbBanner['image_mobile_url'] ?? ($dbBanner['image_mobile'] ?? ''));
+$rawSlot = strtolower((string)($dbBanner['placement'] ?? 'hero'));
+$rawStatus = strtolower((string)($dbBanner['status'] ?? 'active'));
 $banner = [
     'title' => (string)($dbBanner['title'] ?? ''),
     'subtitle' => (string)($dbBanner['subtitle'] ?? ''),
@@ -24,12 +28,12 @@ $banner = [
     'link' => (string)($dbBanner['cta_link'] ?? ($dbBanner['cta_url'] ?? '/shop')),
     'desk_ratio' => '16-5',
     'mobile_ratio' => '1080-520',
-    'slot' => (string)($dbBanner['placement'] ?? 'hero'),
-    'visibility' => 'All Devices (Responsive Auto-Switch)',
+    'slot' => $rawSlot !== '' ? $rawSlot : 'hero',
+    'visibility' => 'all',
     'priority' => (int)($dbBanner['display_order'] ?? 1),
-    'status' => strtolower((string)($dbBanner['status'] ?? 'active')) === 'active' ? 'Active (Visible Live)' : 'Draft / Hidden',
-    'desk_img' => !empty($dbBanner['image']) ? (string)$dbBanner['image'] : '/assets/images/no-image.svg',
-    'mobile_img' => !empty($dbBanner['image_mobile']) ? (string)$dbBanner['image_mobile'] : (!empty($dbBanner['image']) ? (string)$dbBanner['image'] : '/assets/images/no-image.svg'),
+    'status' => in_array($rawStatus, ['active', 'scheduled', 'inactive'], true) ? $rawStatus : 'active',
+    'desk_img' => $rawImg !== '' ? $rawImg : '/assets/images/no-image.svg',
+    'mobile_img' => $rawMobImg !== '' ? $rawMobImg : ($rawImg !== '' ? $rawImg : '/assets/images/no-image.svg'),
 ];
 ?>
 <!DOCTYPE html>
@@ -84,7 +88,7 @@ $banner = [
                             <input type="text" id="bannerTitle" class="dt-form-input" required value="<?php echo htmlspecialchars($banner['title']); ?>" placeholder="e.g. Surat Heritage Silk Festival 2026">
                         </div>
 
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                        <div class="dt-2col-responsive" style="gap:12px;">
                             <div class="dt-form-group">
                                 <label class="dt-form-label" for="bannerSubtitle">Sub-Heading / Tagline</label>
                                 <input type="text" id="bannerSubtitle" class="dt-form-input" value="<?php echo htmlspecialchars($banner['subtitle']); ?>" placeholder="e.g. Direct Surat Factory Wholesale Rates">
@@ -114,7 +118,7 @@ $banner = [
                                 <label class="dt-form-label" style="margin:0; display:flex; align-items:center; gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg><span>Desktop Banner Asset</span></label>
                                 <span class="dt-size-pill desktop">Recommended: 1920 × 600 px (16:5)</span>
                             </div>
-                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:8px;">
+                            <div class="dt-2col-responsive" style="gap:12px; margin-bottom:8px;">
                                 <div class="dt-form-group" style="margin-bottom:0;">
                                     <label class="dt-form-label" style="font-size:10.5px; color:#64748b;">Desktop Aspect Ratio</label>
                                     <select class="dt-form-select" id="deskRatioSelect" onchange="window.DT_CATALOGUE.updateBannerRatio('desk', this.value)">
@@ -135,7 +139,7 @@ $banner = [
                             </div>
                             <div class="dt-upload-zone" onclick="document.getElementById('deskBannerUpload').click()" style="padding:12px;">
                                 <img id="deskBannerPreview" src="<?php echo htmlspecialchars($banner['desk_img']); ?>" style="width:100%; height:90px; object-fit:cover; border-radius:4px; margin-bottom:6px; border:1px solid #e2e8f0;">
-                                <input type="file" id="deskBannerUpload" style="display:none;" onchange="window.DT_CATALOGUE.previewImage(this, 'deskBannerPreview')">
+                                <input type="file" id="deskBannerUpload" accept="image/*" style="display:none;" onchange="window.DT_CATALOGUE.previewImage(this, 'deskBannerPreview', 'liveDeskImg')">
                                 <span style="font-size:11px; font-weight:700; color:#8A681F;">Click to Change Desktop Banner Image</span>
                             </div>
                         </div>
@@ -146,7 +150,7 @@ $banner = [
                                 <label class="dt-form-label" style="margin:0; display:flex; align-items:center; gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg><span>Mobile Smartphone Banner Asset</span></label>
                                 <span class="dt-size-pill mobile" id="mobileSizeTag">Selected: 1080 × 520 px (2:1)</span>
                             </div>
-                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:8px;">
+                            <div class="dt-2col-responsive" style="gap:12px; margin-bottom:8px;">
                                 <div class="dt-form-group" style="margin-bottom:0;">
                                     <label class="dt-form-label" style="font-size:10.5px; color:#64748b;">Mobile Aspect Ratio</label>
                                     <select class="dt-form-select" id="mobileRatioSelect" onchange="window.DT_CATALOGUE.updateBannerRatio('mobile', this.value)">
@@ -168,7 +172,7 @@ $banner = [
                             </div>
                             <div class="dt-upload-zone" onclick="document.getElementById('mobileBannerUpload').click()" style="padding:12px;">
                                 <img id="mobileBannerPreview" src="<?php echo htmlspecialchars($banner['mobile_img']); ?>" style="width:100%; max-width:240px; height:110px; object-fit:cover; border-radius:6px; margin:0 auto 6px auto; display:block; border:1px solid #e2e8f0;">
-                                <input type="file" id="mobileBannerUpload" style="display:none;" onchange="window.DT_CATALOGUE.previewImage(this, 'mobileBannerPreview')">
+                                <input type="file" id="mobileBannerUpload" accept="image/*" style="display:none;" onchange="window.DT_CATALOGUE.previewImage(this, 'mobileBannerPreview', 'liveMobImg')">
                                 <span style="font-size:11px; font-weight:700; color:#8A681F;">Click to Change Dedicated Mobile Banner Image</span>
                             </div>
                         </div>
@@ -185,37 +189,37 @@ $banner = [
                         </h4>
 
                         <div class="dt-form-group">
-                            <label class="dt-form-label">Banner Slot Position</label>
-                            <select class="dt-form-select">
-                                <option <?php echo $banner['slot'] === 'Homepage Main Top Hero Slider' ? 'selected' : ''; ?>>Homepage Main Top Hero Slider</option>
-                                <option <?php echo $banner['slot'] === 'Category Page Header Banner' ? 'selected' : ''; ?>>Category Page Header Banner</option>
-                                <option <?php echo $banner['slot'] === 'Collection Spotlight Banner' ? 'selected' : ''; ?>>Collection Spotlight Banner</option>
-                                <option>Cart &amp; Checkout Top Offer Strip</option>
-                                <option>WhatsApp Catalog Promo Card</option>
-                                <option>Bottom Footer Promotional Ribbon</option>
+                            <label class="dt-form-label" for="bannerSlot">Banner Slot Position</label>
+                            <select id="bannerSlot" class="dt-form-select">
+                                <option value="hero" <?php echo $banner['slot'] === 'hero' ? 'selected' : ''; ?>>Homepage Main Top Hero Slider</option>
+                                <option value="category" <?php echo $banner['slot'] === 'category' ? 'selected' : ''; ?>>Category Page Header Banner</option>
+                                <option value="collection" <?php echo $banner['slot'] === 'collection' ? 'selected' : ''; ?>>Collection Spotlight Banner</option>
+                                <option value="checkout" <?php echo $banner['slot'] === 'checkout' ? 'selected' : ''; ?>>Cart &amp; Checkout Top Offer Strip</option>
+                                <option value="whatsapp" <?php echo $banner['slot'] === 'whatsapp' ? 'selected' : ''; ?>>WhatsApp Catalog Promo Card</option>
+                                <option value="footer" <?php echo $banner['slot'] === 'footer' ? 'selected' : ''; ?>>Bottom Footer Promotional Ribbon</option>
                             </select>
                         </div>
 
                         <div class="dt-form-group">
-                            <label class="dt-form-label">Device Visibility</label>
-                            <select class="dt-form-select">
-                                <option <?php echo $banner['visibility'] === 'All Devices (Responsive Auto-Switch)' ? 'selected' : ''; ?>>All Devices (Responsive Auto-Switch)</option>
-                                <option <?php echo $banner['visibility'] === 'Desktop & Tablet Only' ? 'selected' : ''; ?>>Desktop &amp; Tablet Only</option>
-                                <option <?php echo $banner['visibility'] === 'Mobile Only (Smartphones)' ? 'selected' : ''; ?>>Mobile Only (Smartphones)</option>
+                            <label class="dt-form-label" for="bannerVisibility">Device Visibility</label>
+                            <select id="bannerVisibility" class="dt-form-select">
+                                <option value="all" <?php echo $banner['visibility'] === 'all' ? 'selected' : ''; ?>>All Devices (Responsive Auto-Switch)</option>
+                                <option value="desktop" <?php echo $banner['visibility'] === 'desktop' ? 'selected' : ''; ?>>Desktop &amp; Tablet Only</option>
+                                <option value="mobile" <?php echo $banner['visibility'] === 'mobile' ? 'selected' : ''; ?>>Mobile Only (Smartphones)</option>
                             </select>
                         </div>
 
                         <div class="dt-form-group">
-                            <label class="dt-form-label">Sort Priority Order</label>
-                            <input type="number" class="dt-form-input" value="<?php echo htmlspecialchars($banner['priority']); ?>" min="1" max="99">
+                            <label class="dt-form-label" for="bannerPriority">Sort Priority Order</label>
+                            <input type="number" id="bannerPriority" class="dt-form-input" value="<?php echo htmlspecialchars((string)$banner['priority']); ?>" min="1" max="99">
                         </div>
 
                         <div class="dt-form-group">
-                            <label class="dt-form-label">Status</label>
-                            <select class="dt-form-select">
-                                <option selected>Active (Visible Live)</option>
-                                <option>Scheduled</option>
-                                <option>Draft / Hidden</option>
+                            <label class="dt-form-label" for="bannerStatus">Status</label>
+                            <select id="bannerStatus" class="dt-form-select">
+                                <option value="active" <?php echo $banner['status'] === 'active' ? 'selected' : ''; ?>>Active (Visible Live)</option>
+                                <option value="scheduled" <?php echo $banner['status'] === 'scheduled' ? 'selected' : ''; ?>>Scheduled</option>
+                                <option value="inactive" <?php echo $banner['status'] === 'inactive' ? 'selected' : ''; ?>>Draft / Hidden</option>
                             </select>
                         </div>
 
@@ -284,25 +288,25 @@ $banner = [
 <script>
 window.saveBannerForm = function(e, bid) {
     if (e) e.preventDefault();
-    var form = e ? e.target : document.getElementById('editBannerForm');
-    var slotSel = form.querySelectorAll('select.dt-form-select');
-    var slot = slotSel[3] ? slotSel[3].value : 'hero';
-    var statusVal = slotSel[5] ? slotSel[5].value : 'active';
-    var priInput = form.querySelector('input[type="number"]');
+    var slotEl = document.getElementById('bannerSlot');
+    var statusEl = document.getElementById('bannerStatus');
+    var priInput = document.getElementById('bannerPriority');
+    var hiddenId = document.getElementById('editBannerForm')?.dataset?.bannerId;
+    var targetId = Number(bid || hiddenId || new URLSearchParams(window.location.search).get('id') || 0);
     fetch('/api/content.php', {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
             action: 'save_banner',
-            id: Number(bid || 0),
+            id: targetId,
             title: document.getElementById('bannerTitle')?.value.trim() || '',
             subtitle: document.getElementById('bannerSubtitle')?.value.trim() || '',
             cta_text: document.getElementById('bannerCta')?.value.trim() || 'Explore',
             cta_link: document.getElementById('bannerLink')?.value.trim() || '/shop',
-            placement: slot,
+            placement: slotEl ? slotEl.value : 'hero',
             display_order: priInput ? Number(priInput.value || 1) : 1,
-            status: statusVal,
+            status: statusEl ? statusEl.value : 'active',
             image: document.getElementById('deskBannerPreview')?.getAttribute('src') || '/assets/images/no-image.svg',
             image_mobile: document.getElementById('mobileBannerPreview')?.getAttribute('src') || ''
         })

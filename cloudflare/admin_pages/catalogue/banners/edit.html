@@ -2403,9 +2403,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="43fcd26d3a91d7a252f1886d47c17226aa13d2b4f50643df5fda6624a782fdea" />
+<meta name="csrf-token" content="7c7d471ab83b828b6204e648a5d8220ecbdc64e3f62b14f67e2ce4145146a8ba" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '43fcd26d3a91d7a252f1886d47c17226aa13d2b4f50643df5fda6624a782fdea';
+window.DT_ADMIN_CSRF_TOKEN = '7c7d471ab83b828b6204e648a5d8220ecbdc64e3f62b14f67e2ce4145146a8ba';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2994,7 +2994,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <input type="text" id="bannerTitle" class="dt-form-input" required value="Festive Pure Silk Collection" placeholder="e.g. Surat Heritage Silk Festival 2026">
                         </div>
 
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                        <div class="dt-2col-responsive" style="gap:12px;">
                             <div class="dt-form-group">
                                 <label class="dt-form-label" for="bannerSubtitle">Sub-Heading / Tagline</label>
                                 <input type="text" id="bannerSubtitle" class="dt-form-input" value="Direct Surat Manufacturer Wholesale Rates — Pure Silk Sarees from ₹1,399/pc" placeholder="e.g. Direct Surat Factory Wholesale Rates">
@@ -3024,7 +3024,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 <label class="dt-form-label" style="margin:0; display:flex; align-items:center; gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg><span>Desktop Banner Asset</span></label>
                                 <span class="dt-size-pill desktop">Recommended: 1920 × 600 px (16:5)</span>
                             </div>
-                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:8px;">
+                            <div class="dt-2col-responsive" style="gap:12px; margin-bottom:8px;">
                                 <div class="dt-form-group" style="margin-bottom:0;">
                                     <label class="dt-form-label" style="font-size:10.5px; color:#64748b;">Desktop Aspect Ratio</label>
                                     <select class="dt-form-select" id="deskRatioSelect" onchange="window.DT_CATALOGUE.updateBannerRatio('desk', this.value)">
@@ -3044,8 +3044,8 @@ window.showToast = window.showToast || function(msg, type) {
                                 </div>
                             </div>
                             <div class="dt-upload-zone" onclick="document.getElementById('deskBannerUpload').click()" style="padding:12px;">
-                                <img id="deskBannerPreview" src="/assets/images/no-image.svg" style="width:100%; height:90px; object-fit:cover; border-radius:4px; margin-bottom:6px; border:1px solid #e2e8f0;">
-                                <input type="file" id="deskBannerUpload" style="display:none;" onchange="window.DT_CATALOGUE.previewImage(this, 'deskBannerPreview')">
+                                <img id="deskBannerPreview" src="/assets/images/product1.png" style="width:100%; height:90px; object-fit:cover; border-radius:4px; margin-bottom:6px; border:1px solid #e2e8f0;">
+                                <input type="file" id="deskBannerUpload" accept="image/*" style="display:none;" onchange="window.DT_CATALOGUE.previewImage(this, 'deskBannerPreview', 'liveDeskImg')">
                                 <span style="font-size:11px; font-weight:700; color:#8A681F;">Click to Change Desktop Banner Image</span>
                             </div>
                         </div>
@@ -3056,7 +3056,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 <label class="dt-form-label" style="margin:0; display:flex; align-items:center; gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg><span>Mobile Smartphone Banner Asset</span></label>
                                 <span class="dt-size-pill mobile" id="mobileSizeTag">Selected: 1080 × 520 px (2:1)</span>
                             </div>
-                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:8px;">
+                            <div class="dt-2col-responsive" style="gap:12px; margin-bottom:8px;">
                                 <div class="dt-form-group" style="margin-bottom:0;">
                                     <label class="dt-form-label" style="font-size:10.5px; color:#64748b;">Mobile Aspect Ratio</label>
                                     <select class="dt-form-select" id="mobileRatioSelect" onchange="window.DT_CATALOGUE.updateBannerRatio('mobile', this.value)">
@@ -3077,8 +3077,8 @@ window.showToast = window.showToast || function(msg, type) {
                                 </div>
                             </div>
                             <div class="dt-upload-zone" onclick="document.getElementById('mobileBannerUpload').click()" style="padding:12px;">
-                                <img id="mobileBannerPreview" src="/assets/images/no-image.svg" style="width:100%; max-width:240px; height:110px; object-fit:cover; border-radius:6px; margin:0 auto 6px auto; display:block; border:1px solid #e2e8f0;">
-                                <input type="file" id="mobileBannerUpload" style="display:none;" onchange="window.DT_CATALOGUE.previewImage(this, 'mobileBannerPreview')">
+                                <img id="mobileBannerPreview" src="/assets/images/product1.png" style="width:100%; max-width:240px; height:110px; object-fit:cover; border-radius:6px; margin:0 auto 6px auto; display:block; border:1px solid #e2e8f0;">
+                                <input type="file" id="mobileBannerUpload" accept="image/*" style="display:none;" onchange="window.DT_CATALOGUE.previewImage(this, 'mobileBannerPreview', 'liveMobImg')">
                                 <span style="font-size:11px; font-weight:700; color:#8A681F;">Click to Change Dedicated Mobile Banner Image</span>
                             </div>
                         </div>
@@ -3095,37 +3095,37 @@ window.showToast = window.showToast || function(msg, type) {
                         </h4>
 
                         <div class="dt-form-group">
-                            <label class="dt-form-label">Banner Slot Position</label>
-                            <select class="dt-form-select">
-                                <option >Homepage Main Top Hero Slider</option>
-                                <option >Category Page Header Banner</option>
-                                <option >Collection Spotlight Banner</option>
-                                <option>Cart &amp; Checkout Top Offer Strip</option>
-                                <option>WhatsApp Catalog Promo Card</option>
-                                <option>Bottom Footer Promotional Ribbon</option>
+                            <label class="dt-form-label" for="bannerSlot">Banner Slot Position</label>
+                            <select id="bannerSlot" class="dt-form-select">
+                                <option value="hero" selected>Homepage Main Top Hero Slider</option>
+                                <option value="category" >Category Page Header Banner</option>
+                                <option value="collection" >Collection Spotlight Banner</option>
+                                <option value="checkout" >Cart &amp; Checkout Top Offer Strip</option>
+                                <option value="whatsapp" >WhatsApp Catalog Promo Card</option>
+                                <option value="footer" >Bottom Footer Promotional Ribbon</option>
                             </select>
                         </div>
 
                         <div class="dt-form-group">
-                            <label class="dt-form-label">Device Visibility</label>
-                            <select class="dt-form-select">
-                                <option selected>All Devices (Responsive Auto-Switch)</option>
-                                <option >Desktop &amp; Tablet Only</option>
-                                <option >Mobile Only (Smartphones)</option>
+                            <label class="dt-form-label" for="bannerVisibility">Device Visibility</label>
+                            <select id="bannerVisibility" class="dt-form-select">
+                                <option value="all" selected>All Devices (Responsive Auto-Switch)</option>
+                                <option value="desktop" >Desktop &amp; Tablet Only</option>
+                                <option value="mobile" >Mobile Only (Smartphones)</option>
                             </select>
                         </div>
 
                         <div class="dt-form-group">
-                            <label class="dt-form-label">Sort Priority Order</label>
-                            <input type="number" class="dt-form-input" value="1" min="1" max="99">
+                            <label class="dt-form-label" for="bannerPriority">Sort Priority Order</label>
+                            <input type="number" id="bannerPriority" class="dt-form-input" value="1" min="1" max="99">
                         </div>
 
                         <div class="dt-form-group">
-                            <label class="dt-form-label">Status</label>
-                            <select class="dt-form-select">
-                                <option selected>Active (Visible Live)</option>
-                                <option>Scheduled</option>
-                                <option>Draft / Hidden</option>
+                            <label class="dt-form-label" for="bannerStatus">Status</label>
+                            <select id="bannerStatus" class="dt-form-select">
+                                <option value="active" selected>Active (Visible Live)</option>
+                                <option value="scheduled" >Scheduled</option>
+                                <option value="inactive" >Draft / Hidden</option>
                             </select>
                         </div>
 
@@ -3147,7 +3147,7 @@ window.showToast = window.showToast || function(msg, type) {
 
                         <!-- Desktop View Container -->
                         <div id="prevBoxDesk" style="display:none; width:100%; border:1px solid #e2e8f0; border-radius:6px; overflow:hidden; background:#181512;">
-                            <img src="/assets/images/no-image.svg" id="liveDeskImg" style="width:100%; height:90px; object-fit:cover; display:block;">
+                            <img src="/assets/images/product1.png" id="liveDeskImg" style="width:100%; height:90px; object-fit:cover; display:block;">
                         </div>
 
                         <!-- Authentic Mobile Phone View Container -->
@@ -3159,7 +3159,7 @@ window.showToast = window.showToast || function(msg, type) {
                                     <span style="font-size:8px; background:#D4AF37; color:#181512; padding:1px 4px; border-radius:3px;">SURAT B2B</span>
                                 </div>
                                 <div class="dt-mobile-banner-slot" id="mobBannerSlot">
-                                    <img src="/assets/images/no-image.svg" id="liveMobImg" alt="Mobile Banner">
+                                    <img src="/assets/images/product1.png" id="liveMobImg" alt="Mobile Banner">
                                 </div>
                                 <div class="dt-mobile-banner-dots">
                                     <span class="dt-mobile-dot active"></span>
@@ -3248,25 +3248,25 @@ window.showToast = window.showToast || function(msg, type) {
 <script>
 window.saveBannerForm = function(e, bid) {
     if (e) e.preventDefault();
-    var form = e ? e.target : document.getElementById('editBannerForm');
-    var slotSel = form.querySelectorAll('select.dt-form-select');
-    var slot = slotSel[3] ? slotSel[3].value : 'hero';
-    var statusVal = slotSel[5] ? slotSel[5].value : 'active';
-    var priInput = form.querySelector('input[type="number"]');
+    var slotEl = document.getElementById('bannerSlot');
+    var statusEl = document.getElementById('bannerStatus');
+    var priInput = document.getElementById('bannerPriority');
+    var hiddenId = document.getElementById('editBannerForm')?.dataset?.bannerId;
+    var targetId = Number(bid || hiddenId || new URLSearchParams(window.location.search).get('id') || 0);
     fetch('/api/content.php', {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
             action: 'save_banner',
-            id: Number(bid || 0),
+            id: targetId,
             title: document.getElementById('bannerTitle')?.value.trim() || '',
             subtitle: document.getElementById('bannerSubtitle')?.value.trim() || '',
             cta_text: document.getElementById('bannerCta')?.value.trim() || 'Explore',
             cta_link: document.getElementById('bannerLink')?.value.trim() || '/shop',
-            placement: slot,
+            placement: slotEl ? slotEl.value : 'hero',
             display_order: priInput ? Number(priInput.value || 1) : 1,
-            status: statusVal,
+            status: statusEl ? statusEl.value : 'active',
             image: document.getElementById('deskBannerPreview')?.getAttribute('src') || '/assets/images/no-image.svg',
             image_mobile: document.getElementById('mobileBannerPreview')?.getAttribute('src') || ''
         })

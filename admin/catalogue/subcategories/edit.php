@@ -8,19 +8,36 @@
 $page_title = "Edit Subcategory";
 $active_nav = "catalogue";
 $active_subnav = "subcategories";
+require_once __DIR__ . '/../../../src/Database.php';
 
-$subcat_id = isset($_GET['id']) ? intval($_GET['id']) : 101;
+use DTBrand\Database;
+
+$is_subcategory_form = true;
+$subcat_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
+$dbSub = null;
+if ($subcat_id > 0) {
+    try {
+        $dbSub = Database::fetchOne(
+            'SELECT s.*, c.name AS parent_name FROM subcategories s LEFT JOIN categories c ON s.category_id = c.id WHERE s.id = ? LIMIT 1',
+            [$subcat_id]
+        );
+    } catch (\Throwable $e) {
+        $dbSub = null;
+    }
+}
 $category_data = [
-    'name' => ($subcat_id === 102 ? 'Banarasi Brocade' : ($subcat_id === 103 ? 'Chanderi & Tussar' : 'Kanjivaram Silk')),
-    'slug' => ($subcat_id === 102 ? 'banarasi-brocade' : ($subcat_id === 103 ? 'chanderi-tussar' : 'kanjivaram-silk')),
-    'parent' => 'Silk Sarees',
-    'desc' => 'Pure silk fabric with zari work, authentic temple borders and wholesale lots.',
-    'short_desc' => 'Surat Central Depot Kanjivaram Weaves',
-    'image' => '/assets/images/product1.png',
-    'banner' => '/assets/images/product2.png',
-    'display_style' => 'grid',
-    'active' => 1,
-    'featured' => 0,
+    'id' => $dbSub ? (int)$dbSub['id'] : $subcat_id,
+    'name' => $dbSub ? (string)$dbSub['name'] : '',
+    'slug' => $dbSub ? (string)($dbSub['slug'] ?? '') : '',
+    'parent' => $dbSub ? (string)($dbSub['parent_name'] ?? '') : '',
+    'parent_id' => $dbSub ? (int)($dbSub['category_id'] ?? 0) : 0,
+    'desc' => $dbSub ? (string)($dbSub['description'] ?? '') : '',
+    'short_desc' => '',
+    'image' => $dbSub && !empty($dbSub['image']) ? (string)$dbSub['image'] : '/assets/images/no-image.svg',
+    'banner' => $dbSub && !empty($dbSub['banner_image']) ? (string)$dbSub['banner_image'] : '/assets/images/product2.png',
+    'display_style' => $dbSub && !empty($dbSub['display_style']) ? (string)$dbSub['display_style'] : 'grid',
+    'active' => (!$dbSub || strtolower((string)($dbSub['status'] ?? 'active')) === 'active') ? 1 : 0,
+    'featured' => ($dbSub && !empty($dbSub['is_featured'])) ? 1 : 0,
     'show_menu' => 1,
     'show_home' => 0,
     'show_search' => 1,

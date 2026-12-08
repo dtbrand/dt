@@ -321,7 +321,7 @@ async function handleAdminRoutes(request, url, env, session) {
     if (html.toLowerCase().includes('</head>')) {
         html = injectBeforeFirstTag(html, '</head>', bridgeHeadScript);
     }
-    const bridgeTag = `<script src="/admin/assets/js/admin-edge-bridge.js?v=cf8"></script>\n<script src="/admin/assets/js/admin-live-hydrator.js?v=cf8"></script>`;
+    const bridgeTag = `<script src="/admin/assets/js/admin-edge-bridge.js?v=cf9"></script>\n<script src="/admin/assets/js/admin-live-hydrator.js?v=cf9"></script>`;
     html = html.toLowerCase().includes('</body>')
         ? injectBeforeLastTag(html, '</body>', bridgeTag)
         : `${bridgeHeadScript}\n${html}\n${bridgeTag}`;

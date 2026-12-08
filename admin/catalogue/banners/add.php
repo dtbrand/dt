@@ -61,7 +61,7 @@ $active_subnav = "banners";
                             <input type="text" id="bannerTitle" class="dt-form-input" required placeholder="e.g. Surat Heritage Silk Festival 2026">
                         </div>
 
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                        <div class="dt-2col-responsive" style="gap:12px;">
                             <div class="dt-form-group">
                                 <label class="dt-form-label" for="bannerSubtitle">Sub-Heading / Tagline</label>
                                 <input type="text" id="bannerSubtitle" class="dt-form-input" placeholder="e.g. Direct Surat Factory Wholesale Rates • Certified Silk Mark">
@@ -91,7 +91,7 @@ $active_subnav = "banners";
                                 <label class="dt-form-label" style="margin:0; display:flex; align-items:center; gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg><span>Desktop Banner Asset</span></label>
                                 <span class="dt-size-pill desktop">Recommended: 1920 × 600 px (16:5)</span>
                             </div>
-                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:8px;">
+                            <div class="dt-2col-responsive" style="gap:12px; margin-bottom:8px;">
                                 <div class="dt-form-group" style="margin-bottom:0;">
                                     <label class="dt-form-label" style="font-size:10.5px; color:#64748b;">Desktop Aspect Ratio</label>
                                     <select class="dt-form-select" id="deskRatioSelect" onchange="window.DT_CATALOGUE.updateBannerRatio('desk', this.value)">
@@ -112,7 +112,7 @@ $active_subnav = "banners";
                             </div>
                             <div class="dt-upload-zone" onclick="document.getElementById('deskBannerUpload').click()" style="padding:12px;">
                                 <img id="deskBannerPreview" src="/assets/images/product1.png" style="width:100%; height:90px; object-fit:cover; border-radius:4px; margin-bottom:6px; border:1px solid #e2e8f0;">
-                                <input type="file" id="deskBannerUpload" style="display:none;" onchange="window.DT_CATALOGUE.previewImage(this, 'deskBannerPreview')">
+                                <input type="file" id="deskBannerUpload" accept="image/*" style="display:none;" onchange="window.DT_CATALOGUE.previewImage(this, 'deskBannerPreview', 'liveDeskImg')">
                                 <span style="font-size:11px; font-weight:700; color:#8A681F;">Click to Upload / Change Desktop Banner Image</span>
                             </div>
                         </div>
@@ -123,7 +123,7 @@ $active_subnav = "banners";
                                 <label class="dt-form-label" style="margin:0; display:flex; align-items:center; gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg><span>Mobile Smartphone Banner Asset</span></label>
                                 <span class="dt-size-pill mobile" id="mobileSizeTag">Selected: 1080 × 520 px (2:1)</span>
                             </div>
-                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:8px;">
+                            <div class="dt-2col-responsive" style="gap:12px; margin-bottom:8px;">
                                 <div class="dt-form-group" style="margin-bottom:0;">
                                     <label class="dt-form-label" style="font-size:10.5px; color:#64748b;">Mobile Aspect Ratio</label>
                                     <select class="dt-form-select" id="mobileRatioSelect" onchange="window.DT_CATALOGUE.updateBannerRatio('mobile', this.value)">
@@ -145,7 +145,7 @@ $active_subnav = "banners";
                             </div>
                             <div class="dt-upload-zone" onclick="document.getElementById('mobileBannerUpload').click()" style="padding:12px;">
                                 <img id="mobileBannerPreview" src="/assets/images/product2.png" style="width:100%; max-width:240px; height:110px; object-fit:cover; border-radius:6px; margin:0 auto 6px auto; display:block; border:1px solid #e2e8f0;">
-                                <input type="file" id="mobileBannerUpload" style="display:none;" onchange="window.DT_CATALOGUE.previewImage(this, 'mobileBannerPreview')">
+                                <input type="file" id="mobileBannerUpload" accept="image/*" style="display:none;" onchange="window.DT_CATALOGUE.previewImage(this, 'mobileBannerPreview', 'liveMobImg')">
                                 <span style="font-size:11px; font-weight:700; color:#8A681F;">Click to Upload Dedicated Mobile Banner Image</span>
                             </div>
                         </div>
@@ -162,37 +162,37 @@ $active_subnav = "banners";
                         </h4>
 
                         <div class="dt-form-group">
-                            <label class="dt-form-label">Banner Slot Position</label>
-                            <select class="dt-form-select">
-                                <option selected>Homepage Main Top Hero Slider</option>
-                                <option>Category Page Header Banner</option>
-                                <option>Collection Spotlight Banner</option>
-                                <option>Cart &amp; Checkout Top Offer Strip</option>
-                                <option>WhatsApp Catalog Promo Card</option>
-                                <option>Bottom Footer Promotional Ribbon</option>
+                            <label class="dt-form-label" for="bannerSlot">Banner Slot Position</label>
+                            <select id="bannerSlot" class="dt-form-select">
+                                <option value="hero" selected>Homepage Main Top Hero Slider</option>
+                                <option value="category">Category Page Header Banner</option>
+                                <option value="collection">Collection Spotlight Banner</option>
+                                <option value="checkout">Cart &amp; Checkout Top Offer Strip</option>
+                                <option value="whatsapp">WhatsApp Catalog Promo Card</option>
+                                <option value="footer">Bottom Footer Promotional Ribbon</option>
                             </select>
                         </div>
 
                         <div class="dt-form-group">
-                            <label class="dt-form-label">Device Visibility</label>
-                            <select class="dt-form-select">
-                                <option selected>All Devices (Responsive Auto-Switch)</option>
-                                <option>Desktop &amp; Tablet Only</option>
-                                <option>Mobile Only (Smartphones)</option>
+                            <label class="dt-form-label" for="bannerVisibility">Device Visibility</label>
+                            <select id="bannerVisibility" class="dt-form-select">
+                                <option value="all" selected>All Devices (Responsive Auto-Switch)</option>
+                                <option value="desktop">Desktop &amp; Tablet Only</option>
+                                <option value="mobile">Mobile Only (Smartphones)</option>
                             </select>
                         </div>
 
                         <div class="dt-form-group">
-                            <label class="dt-form-label">Sort Priority Order</label>
-                            <input type="number" class="dt-form-input" value="1" min="1" max="99">
+                            <label class="dt-form-label" for="bannerPriority">Sort Priority Order</label>
+                            <input type="number" id="bannerPriority" class="dt-form-input" value="1" min="1" max="99">
                         </div>
 
                         <div class="dt-form-group">
-                            <label class="dt-form-label">Status</label>
-                            <select class="dt-form-select">
-                                <option selected>Active (Visible Live)</option>
-                                <option>Scheduled</option>
-                                <option>Draft / Hidden</option>
+                            <label class="dt-form-label" for="bannerStatus">Status</label>
+                            <select id="bannerStatus" class="dt-form-select">
+                                <option value="active" selected>Active (Visible Live)</option>
+                                <option value="scheduled">Scheduled</option>
+                                <option value="inactive">Draft / Hidden</option>
                             </select>
                         </div>
 
@@ -261,11 +261,9 @@ $active_subnav = "banners";
 <script>
 window.saveNewBannerForm = function(e) {
     if (e) e.preventDefault();
-    var form = e ? e.target : document.getElementById('addBannerForm');
-    var selects = form.querySelectorAll('select.dt-form-select');
-    var slot = selects[3] ? selects[3].value : 'hero';
-    var statusVal = selects[5] ? selects[5].value : 'active';
-    var priInput = form.querySelector('input[type="number"]');
+    var slotEl = document.getElementById('bannerSlot');
+    var statusEl = document.getElementById('bannerStatus');
+    var priInput = document.getElementById('bannerPriority');
     fetch('/api/content.php', {
         method: 'POST',
         credentials: 'same-origin',
@@ -277,9 +275,9 @@ window.saveNewBannerForm = function(e) {
             subtitle: document.getElementById('bannerSubtitle')?.value.trim() || '',
             cta_text: document.getElementById('bannerCta')?.value.trim() || 'Explore',
             cta_link: document.getElementById('bannerLink')?.value.trim() || '/shop',
-            placement: slot,
+            placement: slotEl ? slotEl.value : 'hero',
             display_order: priInput ? Number(priInput.value || 1) : 1,
-            status: statusVal,
+            status: statusEl ? statusEl.value : 'active',
             image: document.getElementById('deskBannerPreview')?.getAttribute('src') || '/assets/images/no-image.svg',
             image_mobile: document.getElementById('mobileBannerPreview')?.getAttribute('src') || ''
         })
@@ -290,7 +288,7 @@ window.saveNewBannerForm = function(e) {
             if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast((res && res.message) || 'Failed to publish banner.');
             return;
         }
-        if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast(res.message || 'New Banner published live in MariaDB!');
+        if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast(res.message || 'New Banner published live in database!');
         setTimeout(function() { window.location.href = '/admin/catalogue/banners/'; }, 600);
     })
     .catch(function() { if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Network error saving banner.'); });

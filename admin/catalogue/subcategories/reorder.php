@@ -39,16 +39,31 @@ $active_subnav = "subcategories";
             </div>
             <script>
             window.dtSaveSubcategoryOrder = function() {
-                var items = Array.from(document.querySelectorAll('.dt-tree-root > .dt-tree-node')).map(function(n, idx) {
-                    return { id: Number(String(n.dataset.catId || idx + 1)), display_order: idx + 1 };
+                var subItems = [];
+                document.querySelectorAll('.dt-tree-children [data-subcat-id]').forEach(function(n, idx) {
+                    subItems.push({
+                        id: Number(n.dataset.subcatId || 0),
+                        category_id: Number(n.dataset.catId || 0),
+                        display_order: idx + 1
+                    });
                 });
-                fetch('/api/categories.php', {
-                    method: 'POST',
-                    credentials: 'same-origin',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'reorder', items: items })
-                })
-                .then(function(r) { return r.json(); })
+                var catItems = Array.from(document.querySelectorAll('.dt-tree-root > .dt-tree-node')).map(function(n, idx) {
+                    return { id: Number(n.dataset.catId || idx + 1), display_order: idx + 1 };
+                });
+                var req = subItems.length > 0
+                    ? fetch('/api/categories.php', {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'reorder_subcategories', items: subItems })
+                    })
+                    : fetch('/api/categories.php', {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'reorder', items: catItems })
+                    });
+                req.then(function(r) { return r.json(); })
                 .then(function(res) { if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast((res && res.message) || 'Subcategory sort order saved!'); })
                 .catch(function() { if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Network error saving order.'); });
             };

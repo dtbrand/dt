@@ -34,6 +34,12 @@ window.DT_NAVIGATION = {
         if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast(`Added "${title}" to navigation tree!`);
     },
 
+    _esc: function (s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    },
+
     // Insert Item DOM
     insertItem: function (title, url, isChild) {
         const list = document.getElementById('navMenuList');
@@ -42,15 +48,18 @@ window.DT_NAVIGATION = {
         const li = document.createElement('li');
         li.className = 'dt-menu-nest-item' + (isChild ? ' is-child' : '');
         li.draggable = true;
-        li.id = 'nav-item-' + Date.now();
+        li.id = 'nav-item-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+
+        const safeTitle = this._esc(title);
+        const safeUrl = this._esc(url);
 
         li.innerHTML = `
             <div style="display:flex; align-items:center; gap:8px;">
                 <span class="dt-menu-drag-grip" title="Drag to reorder">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#8A681F" stroke-width="2.2"><circle cx="9" cy="12" r="1.2"></circle><circle cx="9" cy="5" r="1.2"></circle><circle cx="9" cy="19" r="1.2"></circle><circle cx="15" cy="12" r="1.2"></circle><circle cx="15" cy="5" r="1.2"></circle><circle cx="15" cy="19" r="1.2"></circle></svg>
                 </span>
-                <strong class="dt-menu-label" style="font-size:12px; color:#181512;">${title}</strong>
-                <code class="dt-menu-url" style="font-size:10.5px; color:#64748b;">${url}</code>
+                <strong class="dt-menu-label" style="font-size:12px; color:#181512;">${safeTitle}</strong>
+                <code class="dt-menu-url" style="font-size:10.5px; color:#64748b;">${safeUrl}</code>
             </div>
             <div style="display:flex; gap:4px; align-items:center;">
                 <button type="button" class="dt-btn-action-sm pale-gold dt-btn dt-btn-pale" onclick="window.DT_NAVIGATION.toggleIndent(this)" style="height:24px; padding:0 8px; font-size:10.5px; display:inline-flex; align-items:center; gap:3px;">${isChild ? '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg> <span>Outdent</span>' : '<span>Indent</span> <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>'}</button>
@@ -62,6 +71,7 @@ window.DT_NAVIGATION = {
 
         list.appendChild(li);
         this.updateBadge();
+        this.syncPreviews();
         this.bindDragEvents(li);
     },
 
@@ -82,6 +92,7 @@ window.DT_NAVIGATION = {
             if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Converted to Submenu Item');
         }
         this.updateBadge();
+        this.syncPreviews();
     },
 
     // Remove Item
@@ -95,6 +106,7 @@ window.DT_NAVIGATION = {
         setTimeout(() => {
             item.remove();
             this.updateBadge();
+            this.syncPreviews();
             if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Menu item removed');
         }, 200);
     },
@@ -130,16 +142,68 @@ window.DT_NAVIGATION = {
         }
     },
 
-    // Save Menu to MariaDB settings
+    // Sync Desktop Mega Menu & Mobile Drawer Simulator from active tree
+    syncPreviews: function () {
+        const items = Array.from(document.querySelectorAll('#navMenuList .dt-menu-nest-item')).map(function (li) {
+            return {
+                label: (li.querySelector('.dt-menu-label')?.textContent || '').trim(),
+                url: (li.querySelector('.dt-menu-url')?.textContent || '#').trim(),
+                isChild: li.classList.contains('is-child') || li.classList.contains('is-subchild'),
+            };
+        });
+        const deskGrid = document.getElementById('navPrevDesk');
+        const mobBody = document.getElementById('navPrevMobBody');
+        const self = this;
+
+        if (deskGrid && items.length) {
+            const groups = [];
+            items.forEach(function (it) {
+                if (!it.isChild || groups.length === 0) {
+                    groups.push({ parent: it, children: [] });
+                } else {
+                    groups[groups.length - 1].children.push(it);
+                }
+            });
+            deskGrid.innerHTML = groups
+                .slice(0, 8)
+                .map(function (g) {
+                    const linksHtml = g.children.length
+                        ? g.children
+                              .map(function (c) {
+                                  return `<a href="javascript:void(0)" class="dt-mega-link">${self._esc(c.label)}</a>`;
+                              })
+                              .join('')
+                        : `<a href="javascript:void(0)" class="dt-mega-link">${self._esc(g.parent.url || '/shop')}</a>`;
+                    return `<div><div class="dt-mega-col-title">${self._esc(g.parent.label)}</div>${linksHtml}</div>`;
+                })
+                .join('');
+        }
+
+        if (mobBody && items.length) {
+            const chevSvg =
+                '<span style="display:inline-flex; align-items:center;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>';
+            mobBody.innerHTML = items
+                .map(function (it) {
+                    if (it.isChild) {
+                        return `<a href="javascript:void(0)" class="dt-mob-menu-link is-sub"><span>&#8627; ${self._esc(it.label)}</span></a>`;
+                    }
+                    return `<a href="javascript:void(0)" class="dt-mob-menu-link"><span>${self._esc(it.label)}</span>${chevSvg}</a>`;
+                })
+                .join('');
+        }
+    },
+
+    // Save Menu to database settings
     saveMenu: function () {
         const items = Array.from(document.querySelectorAll('#navMenuList .dt-menu-nest-item')).map(function (li, idx) {
             return {
                 order: idx + 1,
                 label: (li.querySelector('.dt-menu-label')?.textContent || '').trim(),
                 url: (li.querySelector('.dt-menu-url')?.textContent || '#').trim(),
-                is_child: li.classList.contains('is-child'),
+                is_child: li.classList.contains('is-child') || li.classList.contains('is-subchild'),
             };
         });
+        this.syncPreviews();
         fetch('/api/content.php', {
             method: 'POST',
             credentials: 'same-origin',
@@ -202,6 +266,7 @@ window.DT_NAVIGATION = {
             } else {
                 list.insertBefore(this.draggedItem, item.nextSibling);
             }
+            this.syncPreviews();
 
             if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Menu order updated live!');
         });
@@ -222,6 +287,7 @@ window.DT_NAVIGATION = {
             this.bindDragEvents(item);
         });
         this.updateBadge();
+        this.syncPreviews();
     },
 };
 

@@ -14,28 +14,27 @@ $display_cat_name = isset($cat_name) && !empty($cat_name) ? $cat_name : (!empty(
     <div class="dt-cat-card-header">
         <h3 class="dt-cat-card-title">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="#8A681F" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-            <span>Visual Merchandising: <?php echo htmlspecialchars($display_cat_name); ?> (Position Priority)</span>
+            <span id="merchHeaderTitle">Visual Merchandising: <?php echo htmlspecialchars($display_cat_name); ?> (Position Priority)</span>
         </h3>
-        <div style="display:flex; gap:6px; align-items:center;">
-            <select class="wp-select" onchange="if(this.value) window.location.href = '/admin/catalogue/categories/view.php?id=' + this.value" style="height:28px; font-size:11.5px; min-width:200px;">
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <select id="merchCategorySelect" class="wp-select dt-toolbar-select" onchange="if(window.DT_CATALOGUE && window.DT_CATALOGUE.filterMerchByCategory) { window.DT_CATALOGUE.filterMerchByCategory(this); } else if(this.value) { window.location.href = '/admin/catalogue/categories/view.php?id=' + this.value; }" style="height:28px; font-size:11.5px; max-width:220px;">
+                <option value="all" <?= ($display_cat_name === 'All Categories') ? 'selected' : '' ?>>All Catalog Categories</option>
                 <?php if (!empty($merchCats)): ?>
                     <?php foreach ($merchCats as $mc): ?>
                         <?php $mcName = (string)($mc['name'] ?? ''); $mcId = (int)($mc['id'] ?? 0); $mcCnt = (int)($mc['products_count'] ?? 0); ?>
-                        <option value="<?= $mcId ?>" <?= ($display_cat_name === $mcName) ? 'selected' : '' ?>><?= htmlspecialchars($mcName) ?> (<?= $mcCnt ?> SKUs)</option>
+                        <option value="<?= $mcId ?>" data-cat-name="<?= htmlspecialchars($mcName) ?>" <?= ($display_cat_name === $mcName) ? 'selected' : '' ?>><?= htmlspecialchars($mcName) ?> (<?= $mcCnt ?> SKUs)</option>
                     <?php endforeach; ?>
-                <?php else: ?>
-                    <option value="">No categories yet</option>
                 <?php endif; ?>
             </select>
-            <button type="button" class="dt-btn-action-sm gold" onclick="window.dtSaveMerchandising('<?php echo htmlspecialchars(addslashes($display_cat_name), ENT_QUOTES, 'UTF-8'); ?>')" style="height:28px; padding:0 12px; font-size:11px;">Save Merchandising</button>
+            <button type="button" id="merchSaveBtn" class="dt-btn-action-sm gold" onclick="window.dtSaveMerchandising(document.getElementById('merchCategorySelect')?.selectedOptions?.[0]?.dataset?.catName || '<?php echo htmlspecialchars(addslashes($display_cat_name), ENT_QUOTES, 'UTF-8'); ?>')" style="height:28px; padding:0 12px; font-size:11px;">Save Merchandising</button>
         </div>
     </div>
 <script>
 window.dtSaveMerchandising = function(catName) {
-    var items = Array.from(document.querySelectorAll('.dt-merch-item')).map(function(card, idx) {
+    var items = Array.from(document.querySelectorAll('#dtMerchGrid .dt-merch-item')).map(function(card, idx) {
         var posSel = card.querySelector('.dt-merch-pos-select');
         return {
-            id: card.id,
+            id: Number(card.dataset.productId || 0) || card.id,
             title: (card.querySelector('strong')?.textContent || '').trim(),
             position: posSel ? Number(posSel.value) : (idx + 1),
             pinned: card.classList.contains('is-pinned'),

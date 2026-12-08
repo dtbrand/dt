@@ -10,16 +10,20 @@ use DTBrand\Database;
 
 $bannersList = [];
 try {
-    $bannersList = Database::query("SELECT id, title, subtitle, placement, cta_text, cta_link, image, image_mobile, status, display_order FROM banners ORDER BY display_order ASC, id ASC");
+    $bannersList = Database::query("SELECT id, title, subtitle, placement, cta_text, cta_link, image_url AS image, image_mobile_url AS image_mobile, status, display_order FROM banners ORDER BY display_order ASC, id ASC");
 } catch (\Throwable $e) {
-    $bannersList = [];
+    try {
+        $bannersList = Database::query("SELECT id, title, subtitle, placement, cta_text, cta_link, image, image_mobile, status, display_order FROM banners ORDER BY display_order ASC, id ASC");
+    } catch (\Throwable $e2) {
+        $bannersList = [];
+    }
 }
 ?>
 <div class="dt-cat-card">
     <div class="dt-cat-card-header">
         <h3 class="dt-cat-card-title">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8A681F" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
-            <span>Hero &amp; Storefront Banners (<?= count($bannersList) ?> Live Rows)</span>
+            <span id="bannerHeaderTitle">Hero &amp; Storefront Banners (<?= count($bannersList) ?> Live Rows)</span>
         </h3>
         <div style="display:flex; gap:6px; align-items:center;">
             <a href="/admin/catalogue/banners/reorder.php" class="dt-btn-action-sm pale-gold" style="height:28px; padding:0 10px; font-size:11px; text-decoration:none;">Reorder Banners</a>

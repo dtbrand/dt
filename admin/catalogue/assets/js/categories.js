@@ -3,25 +3,25 @@
  */
 window.DT_CATEGORIES = {
     toggleFeatured: function (btn, catId, catName) {
-        const isActive = btn.classList.contains('active');
-        const nextStatus = isActive ? 'inactive' : 'active';
+        const nextFeatured = !btn.classList.contains('active');
         fetch('/api/categories.php', {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'update', id: Number(catId), status: nextStatus }),
+            body: JSON.stringify({ action: 'update', id: Number(catId), is_featured: nextFeatured ? 1 : 0 }),
         })
             .then(function (r) {
                 return r.json();
             })
             .then(function (res) {
                 if (!res || !res.success) {
-                    window.DT_CATALOGUE.showToast((res && res.message) || 'Could not update category status.');
+                    window.DT_CATALOGUE.showToast((res && res.message) || 'Could not update category featured flag.');
                     return;
                 }
-                btn.classList.toggle('active', !isActive);
-                btn.style.color = !isActive ? '#D4AF37' : '#c3c4c7';
-                window.DT_CATALOGUE.showToast(`"${catName}" updated in database (${nextStatus})!`);
+                btn.classList.toggle('active', nextFeatured);
+                const svg = btn.querySelector('svg');
+                if (svg) svg.setAttribute('fill', nextFeatured ? '#D4AF37' : 'none');
+                window.DT_CATALOGUE.showToast(`"${catName}" ${nextFeatured ? 'featured' : 'unfeatured'} in database!`);
             })
             .catch(function () {
                 window.DT_CATALOGUE.showToast('Network error updating category.');
@@ -30,25 +30,76 @@ window.DT_CATEGORIES = {
 
     saveCategoryForm: function (e) {
         if (e) e.preventDefault();
-        const catId = Number(document.getElementById('catId')?.value || 0);
+        const entityId = Number(document.getElementById('catId')?.value || 0);
+        const formType = document.getElementById('catFormType')?.value === 'subcategory' ? 'subcategory' : 'category';
         const name = (document.getElementById('catName')?.value || '').trim();
         const slug = (document.getElementById('catSlug')?.value || '').trim();
         const description = (document.getElementById('catDesc')?.value || '').trim();
+        const shortDesc = (document.getElementById('catShortDesc')?.value || '').trim();
+        const parentSel = document.getElementById('catParent');
+        const parentId = Number(parentSel?.value || 0);
         const activeChk = document.getElementById('catActiveChk');
-        const status = !activeChk || activeChk.checked ? 'active' : 'inactive';
-        if (!name) {
-            if (typeof window.showToast === 'function') window.showToast('Please enter Category Name', 'warning');
-            else if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Please enter Category Name');
+        const featuredChk = document.getElementById('catFeaturedChk');
+        const menuChk = document.getElementById('catShowMenuChk');
+        const filtersChk = document.getElementById('catShowFiltersChk');
+        const dispSel = document.getElementById('catDisplayStyle');
+        const thumbPreview = document.getElementById('catThumbPreview');
+        const bannerPreview = document.getElementById('catBannerPreview');
+        const thumbHidden = document.getElementById('catImageUrl');
+        const bannerHidden = document.getElementById('catBannerUrl');
+
+        if (
+            (thumbPreview && thumbPreview.dataset.uploading === '1') ||
+            (bannerPreview && bannerPreview.dataset.uploading === '1')
+        ) {
+            window.DT_CATALOGUE.showToast('Please wait for image upload to finish...');
             return false;
         }
+        if (!name) {
+            window.DT_CATALOGUE.showToast(
+                `Please enter ${formType === 'subcategory' ? 'Subcategory' : 'Category'} Name`
+            );
+            return false;
+        }
+        if (formType === 'subcategory' && !parentId) {
+            window.DT_CATALOGUE.showToast('Please select a Parent Master Category');
+            return false;
+        }
+
+        const safeUrl = (imgEl, hiddenEl) => {
+            const hVal = hiddenEl ? String(hiddenEl.value || '').trim() : '';
+            if (hVal && !hVal.startsWith('data:')) return hVal;
+            const sVal = imgEl ? String(imgEl.getAttribute('src') || '').trim() : '';
+            return sVal && !sVal.startsWith('data:') ? sVal : '';
+        };
+
         const payload = {
-            action: catId > 0 ? 'update' : 'create',
+            action:
+                formType === 'subcategory'
+                    ? entityId > 0
+                        ? 'update_subcategory'
+                        : 'create_subcategory'
+                    : entityId > 0
+                      ? 'update'
+                      : 'create',
             name: name,
             slug: slug,
             description: description,
-            status: status,
+            short_desc: shortDesc,
+            status: !activeChk || activeChk.checked ? 'active' : 'inactive',
+            is_featured: featuredChk && featuredChk.checked ? 1 : 0,
+            show_menu: !menuChk || menuChk.checked ? 1 : 0,
+            show_filters: !filtersChk || filtersChk.checked ? 1 : 0,
+            display_style: dispSel ? dispSel.value : 'banner_grid',
+            image: safeUrl(thumbPreview, thumbHidden),
+            banner_image: safeUrl(bannerPreview, bannerHidden),
         };
-        if (catId > 0) payload.id = catId;
+        if (entityId > 0) payload.id = entityId;
+        if (formType === 'subcategory') {
+            payload.category_id = parentId;
+        } else {
+            payload.parent_id = parentId;
+        }
 
         fetch('/api/categories.php', {
             method: 'POST',
@@ -68,149 +119,68 @@ window.DT_CATEGORIES = {
             })
             .then(function (res) {
                 if (!res.ok || !res.d || !res.d.success) {
-                    window.DT_CATALOGUE.showToast((res.d && res.d.message) || 'Failed to save category in database.');
+                    window.DT_CATALOGUE.showToast((res.d && res.d.message) || 'Failed to save in database.');
                     return;
                 }
-                window.DT_CATALOGUE.showToast(res.d.message || 'Category saved to MariaDB!', 'gold');
+                window.DT_CATALOGUE.showToast(
+                    res.d.message || `${formType === 'subcategory' ? 'Subcategory' : 'Category'} saved to database!`,
+                    'gold'
+                );
                 setTimeout(() => {
-                    window.location.href = '/admin/catalogue/categories/';
+                    window.location.href =
+                        formType === 'subcategory' ? '/admin/catalogue/subcategories/' : '/admin/catalogue/categories/';
                 }, 600);
             })
             .catch(function () {
-                window.DT_CATALOGUE.showToast('Network error saving category.');
+                window.DT_CATALOGUE.showToast('Network error saving to database.');
             });
         return false;
     },
 };
 
 /**
- * collections.js — Collection Product Assignment & Dual Box Controller
+ * banners.js — Banner status fallback
  */
-window.DT_COLLECTIONS = {
-    addProductToCollection: function (id, name, sku, price, img) {
-        const assignedBox = document.getElementById('assignedProductsList');
-        if (!assignedBox) return;
-        if (document.getElementById('assigned-prod-' + id)) {
-            window.DT_CATALOGUE.showToast('Product already assigned to collection');
-            return;
-        }
-        const item = document.createElement('div');
-        item.id = 'assigned-prod-' + id;
-        item.className = 'dt-assign-item';
-        item.innerHTML = `
-            <div style="display:flex; align-items:center; gap:8px;">
-                <img src="${img}" style="width:28px; height:28px; border-radius:4px; object-fit:cover;">
-                <div>
-                    <strong>${name}</strong>
-                    <div style="font-size:10px; color:#64748b;">${sku} • ${price}</div>
-                </div>
-            </div>
-            <button type="button" class="dt-btn-action-sm danger" onclick="this.closest('.dt-assign-item').remove()" style="height:22px; padding:0 6px; font-size:10px;">Remove</button>
-        `;
-        assignedBox.appendChild(item);
-        window.DT_CATALOGUE.showToast(`Added "${name}" to collection`);
-    },
-};
-
-/**
- * banners.js — Banner Management
- */
-window.DT_BANNERS = {
+window.DT_BANNERS = window.DT_BANNERS || {
     toggleStatus: function (btn, bannerTitle) {
         const isLive = btn.textContent.trim().toLowerCase() === 'active';
-        if (isLive) {
-            btn.className = 'dt-badge red';
-            btn.textContent = 'Inactive';
-            window.DT_CATALOGUE.showToast(`"${bannerTitle}" deactivated`);
-        } else {
-            btn.className = 'dt-badge green';
-            btn.textContent = 'Active';
-            window.DT_CATALOGUE.showToast(`"${bannerTitle}" activated live!`);
-        }
+        btn.className = isLive ? 'dt-badge red' : 'dt-badge green';
+        btn.textContent = isLive ? 'Inactive' : 'Active';
+        window.DT_CATALOGUE.showToast(`"${bannerTitle}" ${isLive ? 'deactivated' : 'activated live!'}`);
     },
 };
 
 /**
- * navigation.js — Visual Menu Builder
+ * merchandising.js — Visual Merchandising Pinning & Visibility
  */
-window.DT_NAVIGATION = {
-    addMenuItem: function () {
-        const title = document.getElementById('newMenuTitle')?.value;
-        const url = document.getElementById('newMenuUrl')?.value;
-        if (!title) {
-            if (typeof window.showToast === 'function') window.showToast('Please enter Menu Item Label', 'warning');
-            else if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Please enter Menu Item Label');
-            return;
-        }
-        const list = document.getElementById('navMenuList');
-        if (!list) return;
-        const li = document.createElement('li');
-        li.className = 'dt-menu-nest-item';
-        li.innerHTML = `
-            <div style="display:flex; align-items:center; gap:8px;">
-                <span style="cursor:grab; color:#94a3b8; display:inline-flex; align-items:center;"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></span>
-                <strong>${title}</strong>
-                <code style="font-size:10.5px; color:#64748b;">${url || '#'}</code>
-            </div>
-            <div style="display:flex; gap:4px;">
-                <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_NAVIGATION.toggleIndent(this)" style="height:24px; padding:0 8px; font-size:10.5px;">Indent</button>
-                <button type="button" class="dt-btn-action-sm danger" onclick="this.closest('.dt-menu-nest-item').remove()" style="height:24px; padding:0 8px; font-size:10.5px;">Remove</button>
-            </div>
-        `;
-        list.appendChild(li);
-        document.getElementById('newMenuTitle').value = '';
-        document.getElementById('newMenuUrl').value = '';
-        window.DT_CATALOGUE.showToast(`Added "${title}" to Navigation Menu`);
-    },
-
-    toggleIndent: function (btn) {
-        const item = btn.closest('.dt-menu-nest-item');
-        if (item) {
-            item.classList.toggle('is-child');
-            window.DT_CATALOGUE.showToast(item.classList.contains('is-child') ? 'Sub-item nested' : 'Item un-nested');
-        }
-    },
-};
-
-/**
- * merchandising.js — Visual Merchandising Pinning & Ordering
- */
-window.DT_MERCH = {
+window.DT_MERCH = window.DT_MERCH || {
     togglePin: function (btn, cardId, prodName) {
         const card = document.getElementById(cardId);
         if (!card) return;
         const isPinned = card.classList.contains('is-pinned');
-        if (isPinned) {
-            card.classList.remove('is-pinned');
-            btn.textContent = 'Pin to Top';
-            window.DT_CATALOGUE.showToast(`"${prodName}" unpinned`);
-        } else {
-            card.classList.add('is-pinned');
-            btn.textContent = 'Pinned';
-            window.DT_CATALOGUE.showToast(`"${prodName}" pinned to Category Top!`);
+        card.classList.toggle('is-pinned', !isPinned);
+        btn.textContent = isPinned ? 'Pin' : 'Pinned';
+        const badge = card.querySelector('.dt-merch-rank-badge');
+        if (badge) {
+            const base = badge.textContent.replace(/\s*PINNED$/i, '').trim();
+            badge.textContent = isPinned ? base : `${base} PINNED`;
         }
+        window.DT_CATALOGUE.showToast(`"${prodName}" ${isPinned ? 'unpinned' : 'pinned to Category Top!'}`);
     },
 
     toggleHide: function (btn, cardId, prodName) {
         const card = document.getElementById(cardId);
         if (!card) return;
-        const isHidden = card.classList.contains('is-hidden');
-        if (isHidden) {
-            card.classList.remove('is-hidden');
-            btn.textContent = 'Hide';
-            window.DT_CATALOGUE.showToast(`"${prodName}" visible in catalogue`);
-        } else {
-            card.classList.add('is-hidden');
-            btn.textContent = 'Hidden';
-            window.DT_CATALOGUE.showToast(`"${prodName}" hidden from catalogue view`);
-        }
+        const isHidden = card.classList.toggle('is-hidden');
+        card.style.opacity = isHidden ? '0.48' : '1';
+        window.DT_CATALOGUE.showToast(`"${prodName}" ${isHidden ? 'hidden from storefront' : 'visible in storefront'}`);
     },
 };
 
 /**
- * filters.js — Catalogue Filtering Controller
+ * filters.js — Fallback Catalogue Filtering Controller
  */
-window.DT_FILTERS = {
+window.DT_FILTERS = window.DT_FILTERS || {
     applyStatusFilter: function (status, activeLink) {
         if (activeLink) {
             document.querySelectorAll('.wp-subsubsub a').forEach((a) => a.classList.remove('current'));
@@ -222,7 +192,7 @@ window.DT_FILTERS = {
                 r.style.display = '';
             } else {
                 const rStatus = r.getAttribute('data-status') || '';
-                r.style.display = rStatus.toLowerCase().includes(status.toLowerCase()) ? '' : 'none';
+                r.style.display = rStatus.toLowerCase().trim() === status.toLowerCase().trim() ? '' : 'none';
             }
         });
         window.DT_CATALOGUE.showToast(status ? `Showing ${status} items` : 'Showing all items');

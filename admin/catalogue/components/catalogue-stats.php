@@ -12,8 +12,26 @@ use DTBrand\ProductCatalog;
 
 $allCats = ProductCatalog::getCategories();
 $totalCats = count($allCats);
+$activeCats = count(array_filter($allCats, function ($c) {
+    return strtolower((string)($c['status'] ?? 'active')) === 'active';
+}));
 $allProducts = ProductCatalog::getAll(true);
 $totalProducts = count($allProducts);
+
+$totalSubcats = 0;
+$totalColls = 0;
+$activeColls = 0;
+try {
+    $scRows = \DTBrand\Database::query('SELECT COUNT(*) AS cnt FROM subcategories');
+    if (!empty($scRows)) $totalSubcats = (int)($scRows[0]['cnt'] ?? 0);
+} catch (\Throwable $e) {}
+try {
+    $ccRows = \DTBrand\Database::query("SELECT COUNT(*) AS total, SUM(CASE WHEN LOWER(COALESCE(status,'active'))='active' THEN 1 ELSE 0 END) AS active_cnt FROM curated_collections");
+    if (!empty($ccRows)) {
+        $totalColls = (int)($ccRows[0]['total'] ?? 0);
+        $activeColls = (int)($ccRows[0]['active_cnt'] ?? 0);
+    }
+} catch (\Throwable $e) {}
 
 $catalogVal = 0;
 foreach ($allProducts as $p) {
@@ -34,8 +52,8 @@ $valFormatted = $catalogVal >= 100000
         </div>
         <div class="dt-cat-kpi-meta">
             <div class="dt-cat-kpi-label">TOTAL CATEGORIES</div>
-            <div class="dt-cat-kpi-val"><?= $totalCats ?> <span style="font-size:12px; color:#64748b; font-weight:600;">(<?= $totalCats ?> Active)</span></div>
-            <div class="dt-cat-kpi-sub" style="color:#15803D;">▲ 100% Live in Shop</div>
+            <div class="dt-cat-kpi-val" id="catStatCatsVal"><?= $totalCats ?> <span style="font-size:12px; color:#64748b; font-weight:600;">(<?= $activeCats ?> Active)</span></div>
+            <div class="dt-cat-kpi-sub" id="catStatCatsSub" style="color:#15803D;">Live in Shop</div>
         </div>
     </a>
 
@@ -46,8 +64,8 @@ $valFormatted = $catalogVal >= 100000
         </div>
         <div class="dt-cat-kpi-meta">
             <div class="dt-cat-kpi-label">SUBCATEGORIES</div>
-            <div class="dt-cat-kpi-val"><?= $totalCats * 2 ?> Items</div>
-            <div class="dt-cat-kpi-sub" style="color:#1D4ED8;">Across <?= $totalCats ?> Root Nodes</div>
+            <div class="dt-cat-kpi-val" id="catStatSubsVal"><?= $totalSubcats ?> Items</div>
+            <div class="dt-cat-kpi-sub" id="catStatSubsSub" style="color:#1D4ED8;">Across <?= $totalCats ?> Root Nodes</div>
         </div>
     </a>
 
@@ -58,8 +76,8 @@ $valFormatted = $catalogVal >= 100000
         </div>
         <div class="dt-cat-kpi-meta">
             <div class="dt-cat-kpi-label">COLLECTIONS</div>
-            <div class="dt-cat-kpi-val"><?= $totalCats ?> Curated</div>
-            <div class="dt-cat-kpi-sub" style="color:#15803D;"><?= $totalCats ?> Featured Live</div>
+            <div class="dt-cat-kpi-val" id="catStatCollsVal"><?= $totalColls ?> Curated</div>
+            <div class="dt-cat-kpi-sub" id="catStatCollsSub" style="color:#15803D;"><?= $activeColls ?> Active Live</div>
         </div>
     </a>
 
@@ -70,8 +88,8 @@ $valFormatted = $catalogVal >= 100000
         </div>
         <div class="dt-cat-kpi-meta">
             <div class="dt-cat-kpi-label">CATALOGUE VALUE</div>
-            <div class="dt-cat-kpi-val"><?= $valFormatted ?></div>
-            <div class="dt-cat-kpi-sub" style="color:#8A681F;"><?= $totalProducts ?> Total SKUs</div>
+            <div class="dt-cat-kpi-val" id="catStatValVal"><?= $valFormatted ?></div>
+            <div class="dt-cat-kpi-sub" id="catStatValSub" style="color:#8A681F;"><?= $totalProducts ?> Total SKUs</div>
         </div>
     </a>
 </div>

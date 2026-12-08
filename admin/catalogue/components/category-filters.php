@@ -21,8 +21,8 @@
 
         <select class="wp-select" id="catStatusFilter" onchange="if(window.DT_FILTERS) window.DT_FILTERS.applyStatusFilter(this.value)" style="height:28px; font-size:11.5px; padding:0 6px; border-radius:4px; border:1px solid #c3c4c7;">
             <option value="">Filter by status</option>
-            <option value="active">Active (14)</option>
-            <option value="inactive">Inactive (2)</option>
+            <option value="active" id="catFilterActiveOpt">Active</option>
+            <option value="inactive" id="catFilterInactiveOpt">Inactive</option>
         </select>
     </div>
 

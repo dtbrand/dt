@@ -2403,9 +2403,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="86982fe99200a1ef4f0fc5188928e75275a647334be1d3d1d4cd72b3199bcbd6" />
+<meta name="csrf-token" content="2a649473d7d82bd5dae8e4768b86f7cf67a253c1c07ed37b22407fdb4707bba9" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '86982fe99200a1ef4f0fc5188928e75275a647334be1d3d1d4cd72b3199bcbd6';
+window.DT_ADMIN_CSRF_TOKEN = '2a649473d7d82bd5dae8e4768b86f7cf67a253c1c07ed37b22407fdb4707bba9';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2970,19 +2970,22 @@ window.showToast = window.showToast || function(msg, type) {
                 </div>
             </div>
 
-            <form onsubmit="return window.DT_CATEGORIES.saveCategoryForm(event)" class="dt-form-grid">
+            <form id="catEntityForm" onsubmit="return window.DT_CATEGORIES.saveCategoryForm(event)" class="dt-form-grid">
     <input type="hidden" id="catId" value="0">
+    <input type="hidden" id="catFormType" value="subcategory">
+    <input type="hidden" id="catImageUrl" value="/assets/images/no-image.svg">
+    <input type="hidden" id="catBannerUrl" value="/assets/images/product2.png">
     <!-- Left 2-Col Main Section -->
     <div>
         <div class="dt-form-card">
             <h4 class="dt-form-card-title">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#8A681F" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-                <span>Basic Category Information</span>
+                <span>Subcategory Details</span>
             </h4>
 
             <div class="dt-form-group">
-                <label class="dt-form-label" for="catName">Category Name <span style="color:#DC2626;">*</span></label>
-                <input type="text" id="catName" class="dt-form-input" value="" required placeholder="e.g. Silk Sarees & Handlooms" oninput="window.DT_CATALOGUE.generateSlug('catName', 'catSlug')">
+                <label class="dt-form-label" for="catName">Subcategory Name <span style="color:#DC2626;">*</span></label>
+                <input type="text" id="catName" class="dt-form-input" value="" required placeholder="e.g. Silk Sarees &amp; Handlooms" oninput="window.DT_CATALOGUE.generateSlug('catName', 'catSlug')">
             </div>
 
             <div class="dt-form-group">
@@ -2992,18 +2995,22 @@ window.showToast = window.showToast || function(msg, type) {
             </div>
 
             <div class="dt-form-group">
-                <label class="dt-form-label" for="catParent">Parent Category</label>
-                <select id="catParent" class="dt-form-select">
-                    <option value="">— None (Top Level Root Category) —</option>
-                    <option value="Silk Sarees" >Silk Sarees</option>
-                    <option value="Bridal Lehengas" >Bridal Lehengas</option>
-                    <option value="Designer Kurtis" >Designer Kurtis</option>
-                    <option value="Dress Materials" >Dress Materials</option>
-                </select>
+                <label class="dt-form-label" for="catParent">Parent Master Category <span style="color:#DC2626;">*</span></label>
+                <select id="catParent" class="dt-form-select" required>
+                                            <option value="">— Select Parent Category —</option>
+                                                                                        <option value="0" data-name="" ></option>
+                                                                    <option value="0" data-name="" ></option>
+                                                                    <option value="0" data-name="" ></option>
+                                                                    <option value="0" data-name="" ></option>
+                                                                    <option value="0" data-name="" ></option>
+                                                                    <option value="0" data-name="" ></option>
+                                                                    <option value="0" data-name="" ></option>
+                                                                    <option value="0" data-name="" ></option>
+                                    </select>
             </div>
 
             <div class="dt-form-group">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; gap:8px; flex-wrap:wrap;">
                     <label class="dt-form-label" for="catDesc" style="margin-bottom:0;">Detailed Description</label>
                     <button type="button" class="dt-btn-action-sm pale-gold" onclick="window.DT_CATALOGUE.generateAiCategoryDesc('catDesc', document.getElementById('catName').value)" style="height:22px; padding:0 8px; font-size:10.5px;" title="AI Auto-Generate Wholesale Description">
                         <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#8A681F" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
@@ -3026,12 +3033,12 @@ window.showToast = window.showToast || function(msg, type) {
                 <span>Category Media &amp; Banners</span>
             </h4>
 
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+            <div class="dt-2col-responsive">
                 <div class="dt-form-group">
                     <label class="dt-form-label">Category Thumbnail (1:1 Ratio)</label>
                     <div class="dt-upload-zone" onclick="document.getElementById('catThumbUpload').click()">
-                        <img id="catThumbPreview" src="/assets/images/no-image.svg" class="dt-preview-thumb" style="margin:0 auto 8px auto; display:block;">
-                        <input type="file" id="catThumbUpload" style="display:none;" onchange="window.DT_CATALOGUE.previewImage(this, 'catThumbPreview')">
+                        <img id="catThumbPreview" src="/assets/images/no-image.svg" class="dt-preview-thumb" style="margin:0 auto 8px auto; display:block;" onerror="this.src='/assets/images/no-image.svg';">
+                        <input type="file" id="catThumbUpload" accept="image/*" style="display:none;" onchange="window.DT_CATALOGUE.previewImage(this, 'catThumbPreview', 'catImageUrl')">
                         <span style="font-size:11px; font-weight:700; color:#8A681F;">Click to Upload Thumbnail</span>
                     </div>
                 </div>
@@ -3039,8 +3046,8 @@ window.showToast = window.showToast || function(msg, type) {
                 <div class="dt-form-group">
                     <label class="dt-form-label">Category Hero Banner (Desktop / Mobile)</label>
                     <div class="dt-upload-zone" onclick="document.getElementById('catBannerUpload').click()">
-                        <img id="catBannerPreview" src="/assets/images/product2.png" style="width:100%; height:60px; object-fit:cover; border-radius:4px; margin-bottom:8px; display:block;">
-                        <input type="file" id="catBannerUpload" style="display:none;" onchange="window.DT_CATALOGUE.previewImage(this, 'catBannerPreview')">
+                        <img id="catBannerPreview" src="/assets/images/product2.png" style="width:100%; height:60px; object-fit:cover; border-radius:4px; margin-bottom:8px; display:block;" onerror="this.src='/assets/images/no-image.svg';">
+                        <input type="file" id="catBannerUpload" accept="image/*" style="display:none;" onchange="window.DT_CATALOGUE.previewImage(this, 'catBannerPreview', 'catBannerUrl')">
                         <span style="font-size:11px; font-weight:700; color:#8A681F;">Click to Upload Hero Banner</span>
                     </div>
                 </div>
@@ -3063,15 +3070,15 @@ window.showToast = window.showToast || function(msg, type) {
                     <span>Active Status (Live on Store)</span>
                 </label>
                 <label style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:600; cursor:pointer;">
-                    <input type="checkbox" checked style="width:15px; height:15px;">
+                    <input type="checkbox" id="catFeaturedChk"  style="width:15px; height:15px;">
                     <span>Featured Category (Homepage Gold Ribbon)</span>
                 </label>
                 <label style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:600; cursor:pointer;">
-                    <input type="checkbox" checked style="width:15px; height:15px;">
+                    <input type="checkbox" id="catShowMenuChk" checked style="width:15px; height:15px;">
                     <span>Show in Header Mega Menu</span>
                 </label>
                 <label style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:600; cursor:pointer;">
-                    <input type="checkbox" checked style="width:15px; height:15px;">
+                    <input type="checkbox" id="catShowFiltersChk" checked style="width:15px; height:15px;">
                     <span>Show in Shop Sidebar Filters</span>
                 </label>
             </div>
@@ -3079,21 +3086,21 @@ window.showToast = window.showToast || function(msg, type) {
             <hr style="border:none; border-top:1px solid #f1f5f9; margin:14px 0;">
 
             <div class="dt-form-group">
-                <label class="dt-form-label">Catalogue Display Style</label>
-                <select class="dt-form-select">
-                    <option value="banner_grid">Banner + 4-Column Product Grid</option>
-                    <option value="grid">Standard High-Density Grid</option>
-                    <option value="list">Wholesale B2B Lot Table List</option>
-                    <option value="custom">Custom Brand Landing Layout</option>
+                <label class="dt-form-label" for="catDisplayStyle">Catalogue Display Style</label>
+                <select id="catDisplayStyle" class="dt-form-select">
+                    <option value="banner_grid" >Banner + 4-Column Product Grid</option>
+                    <option value="grid" selected>Standard High-Density Grid</option>
+                    <option value="list" >Wholesale B2B Lot Table List</option>
+                    <option value="custom" >Custom Brand Landing Layout</option>
                 </select>
             </div>
 
             <div style="margin-top:16px; display:flex; flex-direction:column; gap:8px;">
                 <button type="submit" class="dt-btn-action-sm gold" style="height:34px; justify-content:center; font-size:12px;">
                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                    <span>Save Category</span>
+                    <span>Save Subcategory</span>
                 </button>
-                <a href="/admin/catalogue/categories/" class="dt-btn-action-sm pale-gold" style="height:32px; justify-content:center; font-size:11.5px; text-decoration:none;">Cancel &amp; Return</a>
+                <a href="/admin/catalogue/subcategories/" class="dt-btn-action-sm pale-gold" style="height:32px; justify-content:center; font-size:11.5px; text-decoration:none;">Cancel &amp; Return</a>
             </div>
         </div>
     </div>

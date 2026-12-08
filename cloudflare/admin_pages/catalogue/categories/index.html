@@ -2403,9 +2403,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="c15ab9d7e616070cb427dbaf043c5cab672c2252b965d9facc5b3948688076b3" />
+<meta name="csrf-token" content="79fd742e5ba8ab576badc7cc7020b0560d3d9798eafd3a182c867f58be5d10a7" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = 'c15ab9d7e616070cb427dbaf043c5cab672c2252b965d9facc5b3948688076b3';
+window.DT_ADMIN_CSRF_TOKEN = '79fd742e5ba8ab576badc7cc7020b0560d3d9798eafd3a182c867f58be5d10a7';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2989,8 +2989,8 @@ window.showToast = window.showToast || function(msg, type) {
 
         <select class="wp-select" id="catStatusFilter" onchange="if(window.DT_FILTERS) window.DT_FILTERS.applyStatusFilter(this.value)" style="height:28px; font-size:11.5px; padding:0 6px; border-radius:4px; border:1px solid #c3c4c7;">
             <option value="">Filter by status</option>
-            <option value="active">Active (14)</option>
-            <option value="inactive">Inactive (2)</option>
+            <option value="active" id="catFilterActiveOpt">Active</option>
+            <option value="inactive" id="catFilterInactiveOpt">Inactive</option>
         </select>
     </div>
 
@@ -3009,7 +3009,7 @@ window.showToast = window.showToast || function(msg, type) {
     <div class="dt-cat-card-header">
         <h3 class="dt-cat-card-title">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8A681F" stroke-width="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
-            <span>Primary Categories (8 Nodes)</span>
+            <span id="catTableHeaderTitle">Primary Categories (8 Nodes)</span>
         </h3>
         <div style="display:flex; gap:6px; align-items:center;">
             <a href="/admin/catalogue/categories/add.php" class="dt-btn-action-sm gold" style="height:28px; padding:0 12px; font-size:11px;">
@@ -3040,7 +3040,7 @@ window.showToast = window.showToast || function(msg, type) {
                 </tr>
             </thead>
             <tbody>
-                                                        <tr id="cat-row-1" data-status="active">
+                                                        <tr id="cat-row-1" data-cat-id="1" data-status="active">
                         <td style="text-align:center;"><input type="checkbox" class="cat-row-chk" value="1"></td>
                         <td><img src="/assets/images/product1.png" onerror="this.src='/assets/images/product1.png';" style="width:36px; height:36px; border-radius:4px; object-fit:cover; border:1px solid #e2e8f0;"></td>
                         <td>
@@ -3048,7 +3048,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <div style="font-size:11px; color:#64748b; margin-top:2px;">Surat Central Depot Master Line</div>
                         </td>
                         <td><code style="font-size:11px; background:#f1f5f9; padding:2px 5px; border-radius:3px;">kanjivaram-silk</code></td>
-                        <td><span class="dt-badge blue">Direct Root</span></td>
+                        <td><span class="dt-badge blue">1 Subcategories</span></td>
                         <td><strong>1 SKUs</strong></td>
                         <td><button type="button" class="wp-star-btn active" onclick="window.DT_CATEGORIES.toggleFeatured(this, 1, 'Kanjivaram Silk')" title="Toggle Featured"><svg width="12" height="12" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></button></td>
                         <td><span class="dt-badge gold">Banner + Grid</span></td>
@@ -3061,7 +3061,7 @@ window.showToast = window.showToast || function(msg, type) {
                             </div>
                         </td>
                     </tr>
-                                                        <tr id="cat-row-2" data-status="active">
+                                                        <tr id="cat-row-2" data-cat-id="2" data-status="active">
                         <td style="text-align:center;"><input type="checkbox" class="cat-row-chk" value="2"></td>
                         <td><img src="/assets/images/product2.png" onerror="this.src='/assets/images/product1.png';" style="width:36px; height:36px; border-radius:4px; object-fit:cover; border:1px solid #e2e8f0;"></td>
                         <td>
@@ -3069,7 +3069,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <div style="font-size:11px; color:#64748b; margin-top:2px;">Surat Central Depot Master Line</div>
                         </td>
                         <td><code style="font-size:11px; background:#f1f5f9; padding:2px 5px; border-radius:3px;">banarasi-silk</code></td>
-                        <td><span class="dt-badge blue">Direct Root</span></td>
+                        <td><span class="dt-badge pale-gold">Direct Root</span></td>
                         <td><strong>1 SKUs</strong></td>
                         <td><button type="button" class="wp-star-btn active" onclick="window.DT_CATEGORIES.toggleFeatured(this, 2, 'Banarasi Silk')" title="Toggle Featured"><svg width="12" height="12" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></button></td>
                         <td><span class="dt-badge gold">Banner + Grid</span></td>
@@ -3082,7 +3082,7 @@ window.showToast = window.showToast || function(msg, type) {
                             </div>
                         </td>
                     </tr>
-                                                        <tr id="cat-row-3" data-status="active">
+                                                        <tr id="cat-row-3" data-cat-id="3" data-status="active">
                         <td style="text-align:center;"><input type="checkbox" class="cat-row-chk" value="3"></td>
                         <td><img src="/assets/images/product3.png" onerror="this.src='/assets/images/product1.png';" style="width:36px; height:36px; border-radius:4px; object-fit:cover; border:1px solid #e2e8f0;"></td>
                         <td>
@@ -3090,7 +3090,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <div style="font-size:11px; color:#64748b; margin-top:2px;">Surat Central Depot Master Line</div>
                         </td>
                         <td><code style="font-size:11px; background:#f1f5f9; padding:2px 5px; border-radius:3px;">paithani</code></td>
-                        <td><span class="dt-badge blue">Direct Root</span></td>
+                        <td><span class="dt-badge pale-gold">Direct Root</span></td>
                         <td><strong>1 SKUs</strong></td>
                         <td><button type="button" class="wp-star-btn active" onclick="window.DT_CATEGORIES.toggleFeatured(this, 3, 'Paithani')" title="Toggle Featured"><svg width="12" height="12" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></button></td>
                         <td><span class="dt-badge gold">Banner + Grid</span></td>
@@ -3103,7 +3103,7 @@ window.showToast = window.showToast || function(msg, type) {
                             </div>
                         </td>
                     </tr>
-                                                        <tr id="cat-row-4" data-status="active">
+                                                        <tr id="cat-row-4" data-cat-id="4" data-status="active">
                         <td style="text-align:center;"><input type="checkbox" class="cat-row-chk" value="4"></td>
                         <td><img src="/assets/images/product5.png" onerror="this.src='/assets/images/product1.png';" style="width:36px; height:36px; border-radius:4px; object-fit:cover; border:1px solid #e2e8f0;"></td>
                         <td>
@@ -3111,7 +3111,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <div style="font-size:11px; color:#64748b; margin-top:2px;">Surat Central Depot Master Line</div>
                         </td>
                         <td><code style="font-size:11px; background:#f1f5f9; padding:2px 5px; border-radius:3px;">designer-kurtis</code></td>
-                        <td><span class="dt-badge blue">Direct Root</span></td>
+                        <td><span class="dt-badge pale-gold">Direct Root</span></td>
                         <td><strong>1 SKUs</strong></td>
                         <td><button type="button" class="wp-star-btn active" onclick="window.DT_CATEGORIES.toggleFeatured(this, 4, 'Designer Kurtis')" title="Toggle Featured"><svg width="12" height="12" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></button></td>
                         <td><span class="dt-badge gold">Banner + Grid</span></td>
@@ -3124,7 +3124,7 @@ window.showToast = window.showToast || function(msg, type) {
                             </div>
                         </td>
                     </tr>
-                                                        <tr id="cat-row-5" data-status="active">
+                                                        <tr id="cat-row-5" data-cat-id="5" data-status="active">
                         <td style="text-align:center;"><input type="checkbox" class="cat-row-chk" value="5"></td>
                         <td><img src="/assets/images/product4.png" onerror="this.src='/assets/images/product1.png';" style="width:36px; height:36px; border-radius:4px; object-fit:cover; border:1px solid #e2e8f0;"></td>
                         <td>
@@ -3132,7 +3132,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <div style="font-size:11px; color:#64748b; margin-top:2px;">Surat Central Depot Master Line</div>
                         </td>
                         <td><code style="font-size:11px; background:#f1f5f9; padding:2px 5px; border-radius:3px;">organza-sarees</code></td>
-                        <td><span class="dt-badge blue">Direct Root</span></td>
+                        <td><span class="dt-badge pale-gold">Direct Root</span></td>
                         <td><strong>1 SKUs</strong></td>
                         <td><button type="button" class="wp-star-btn active" onclick="window.DT_CATEGORIES.toggleFeatured(this, 5, 'Organza Sarees')" title="Toggle Featured"><svg width="12" height="12" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></button></td>
                         <td><span class="dt-badge gold">Banner + Grid</span></td>
@@ -3145,7 +3145,7 @@ window.showToast = window.showToast || function(msg, type) {
                             </div>
                         </td>
                     </tr>
-                                                        <tr id="cat-row-6" data-status="active">
+                                                        <tr id="cat-row-6" data-cat-id="6" data-status="active">
                         <td style="text-align:center;"><input type="checkbox" class="cat-row-chk" value="6"></td>
                         <td><img src="/assets/images/product8.png" onerror="this.src='/assets/images/product1.png';" style="width:36px; height:36px; border-radius:4px; object-fit:cover; border:1px solid #e2e8f0;"></td>
                         <td>
@@ -3153,7 +3153,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <div style="font-size:11px; color:#64748b; margin-top:2px;">Surat Central Depot Master Line</div>
                         </td>
                         <td><code style="font-size:11px; background:#f1f5f9; padding:2px 5px; border-radius:3px;">georgette-chiffon</code></td>
-                        <td><span class="dt-badge blue">Direct Root</span></td>
+                        <td><span class="dt-badge pale-gold">Direct Root</span></td>
                         <td><strong>1 SKUs</strong></td>
                         <td><button type="button" class="wp-star-btn active" onclick="window.DT_CATEGORIES.toggleFeatured(this, 6, 'Georgette & Chiffon')" title="Toggle Featured"><svg width="12" height="12" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></button></td>
                         <td><span class="dt-badge gold">Banner + Grid</span></td>
@@ -3166,7 +3166,7 @@ window.showToast = window.showToast || function(msg, type) {
                             </div>
                         </td>
                     </tr>
-                                                        <tr id="cat-row-7" data-status="active">
+                                                        <tr id="cat-row-7" data-cat-id="7" data-status="active">
                         <td style="text-align:center;"><input type="checkbox" class="cat-row-chk" value="7"></td>
                         <td><img src="/assets/images/product7.png" onerror="this.src='/assets/images/product1.png';" style="width:36px; height:36px; border-radius:4px; object-fit:cover; border:1px solid #e2e8f0;"></td>
                         <td>
@@ -3174,7 +3174,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <div style="font-size:11px; color:#64748b; margin-top:2px;">Surat Central Depot Master Line</div>
                         </td>
                         <td><code style="font-size:11px; background:#f1f5f9; padding:2px 5px; border-radius:3px;">cotton</code></td>
-                        <td><span class="dt-badge blue">Direct Root</span></td>
+                        <td><span class="dt-badge pale-gold">Direct Root</span></td>
                         <td><strong>1 SKUs</strong></td>
                         <td><button type="button" class="wp-star-btn active" onclick="window.DT_CATEGORIES.toggleFeatured(this, 7, 'Cotton')" title="Toggle Featured"><svg width="12" height="12" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></button></td>
                         <td><span class="dt-badge gold">Banner + Grid</span></td>
@@ -3187,7 +3187,7 @@ window.showToast = window.showToast || function(msg, type) {
                             </div>
                         </td>
                     </tr>
-                                                        <tr id="cat-row-8" data-status="active">
+                                                        <tr id="cat-row-8" data-cat-id="8" data-status="active">
                         <td style="text-align:center;"><input type="checkbox" class="cat-row-chk" value="8"></td>
                         <td><img src="/assets/images/product6.png" onerror="this.src='/assets/images/product1.png';" style="width:36px; height:36px; border-radius:4px; object-fit:cover; border:1px solid #e2e8f0;"></td>
                         <td>
@@ -3195,7 +3195,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <div style="font-size:11px; color:#64748b; margin-top:2px;">Surat Central Depot Master Line</div>
                         </td>
                         <td><code style="font-size:11px; background:#f1f5f9; padding:2px 5px; border-radius:3px;">saree</code></td>
-                        <td><span class="dt-badge blue">Direct Root</span></td>
+                        <td><span class="dt-badge pale-gold">Direct Root</span></td>
                         <td><strong>1 SKUs</strong></td>
                         <td><button type="button" class="wp-star-btn active" onclick="window.DT_CATEGORIES.toggleFeatured(this, 8, 'Saree')" title="Toggle Featured"><svg width="12" height="12" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></button></td>
                         <td><span class="dt-badge gold">Banner + Grid</span></td>
@@ -3214,7 +3214,7 @@ window.showToast = window.showToast || function(msg, type) {
 
     <!-- Table Footer with Real Statistics -->
     <div class="dt-cat-card-footer" style="padding:10px 14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; border-top:1px solid #e2e8f0; font-size:11.5px; color:#64748b;">
-        <div>Showing <strong>8</strong> of <strong>8</strong> Primary Taxonomy Nodes</div>
+        <div id="catTableFooterCount">Showing <strong>8</strong> of <strong>8</strong> Primary Taxonomy Nodes</div>
         <div style="display:flex; gap:8px;">
             <a href="/admin/catalogue/hierarchy.php" class="dt-btn-action-sm pale-gold" style="height:26px; padding:0 10px; font-size:11px;">Open Tree Hierarchy</a>
             <a href="/admin/catalogue/collections.php" class="dt-btn-action-sm gold" style="height:26px; padding:0 10px; font-size:11px;">View Collections</a>
