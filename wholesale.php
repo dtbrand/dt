@@ -227,6 +227,14 @@ foreach (ProductCatalog::getAll() as $dp) {
     // Use centralized price resolver for Wholesaler role
     $priceDisplay = ProductCatalog::getPriceDisplay($dp, 'wholesale');
     $wsPrice = $priceDisplay['effective_price'];
+    $origMrp = (float)($dp['mrp'] ?? ($dp['old_price'] ?? 0));
+    $origRetail = (float)($dp['retail_price'] ?? 0);
+    $baseWsPrice = (float)($priceDisplay['base_price'] ?? 0);
+    $oldPrice = $origMrp > $wsPrice
+        ? $origMrp
+        : ($baseWsPrice > $wsPrice
+            ? $baseWsPrice
+            : ($origRetail > $wsPrice ? $origRetail : ($origMrp > 0 ? $origMrp : $origRetail)));
     $custPrice = (float)($dp['effective_customer_price'] ?? ($dp['customer_price'] ?? $wsPrice));
     $colors  = array_values(array_filter(array_map('strval', (array)($dp['colors'] ?? [])), static fn($c) => trim($c) !== ''));
     $sizes   = array_values(array_filter(array_map('strval', (array)($dp['size'] ?? [])), static fn($s) => trim($s) !== ''));
@@ -247,11 +255,18 @@ foreach (ProductCatalog::getAll() as $dp) {
         'name'            => (string)($dp['name'] ?? ''),
         'slug'            => (string)($dp['slug'] ?? ''),
         'category'        => (string)($dp['category'] ?? ''),
-        'retail_price'    => $wsPrice,
+        'mrp'             => $origMrp,
+        'old_price'       => $oldPrice,
+        'retail_price'    => $origRetail > 0 ? $origRetail : $wsPrice,
         'trade_price'     => $wsPrice,
         'customer_price'  => $custPrice,
         'wholesale_price' => $wsPrice,
         'price'           => $wsPrice,
+        'effective_price' => $wsPrice,
+        'selling_type'    => (string)($dp['selling_type'] ?? 'single_piece'),
+        'full_set_pieces' => (int)($dp['full_set_pieces'] ?? 1),
+        'wholesaler_mcq'  => (int)($dp['wholesaler_mcq'] ?? 1),
+        'is_purchasable'  => !empty($priceDisplay['is_purchasable']),
         'base_price'      => $priceDisplay['base_price'],
         'sale_price'      => $priceDisplay['sale_price'],
         'show_sale'       => $priceDisplay['show_sale'],
@@ -293,9 +308,12 @@ $catalogHasProducts = $catalogProducts !== [];
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
     <link rel="stylesheet" href="/assets/css/wholesale.css?v=<?= @filemtime(__DIR__ . '/assets/css/wholesale.css') ?: '3.2.1' ?>">
+    <style>
+        body { font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; letter-spacing: -0.011em; }
+    </style>
 
     <!-- ════════════ GLOBAL PRODUCTS & REAL USER BOOTSTRAP ════════════ -->
     <script>
@@ -905,11 +923,12 @@ $catalogHasProducts = $catalogProducts !== [];
                                 $badge_slug = strtolower(preg_replace('/[^a-z0-9_-]/i', '', str_replace(' ', '-', (string)$badge_raw)));
                                 // Guarded: retail_price is 0 for a product still awaiting pricing, and
                                 // dividing by it threw DivisionByZeroError and blanked the dashboard.
-                                $margin_pct = ($prod['retail_price'] > 0 && $prod['wholesale_price'] > 0)
-                                    ? (int)round((($prod['retail_price'] - $prod['wholesale_price']) / $prod['retail_price']) * 100)
+                                $strikeVal = max((float)($prod['old_price'] ?? 0), (float)($prod['retail_price'] ?? 0));
+                                $margin_pct = ($strikeVal > 0 && $prod['wholesale_price'] > 0 && $strikeVal > $prod['wholesale_price'])
+                                    ? (int)round((($strikeVal - $prod['wholesale_price']) / $strikeVal) * 100)
                                     : 0;
                             ?>
-                            <article class="product-card" data-product-id="<?= $prod['id'] ?>" role="listitem">
+                            <article class="product-card" data-product-id="<?= $prod['id'] ?>" data-selling-type="<?= htmlspecialchars((string)($prod['selling_type'] ?? 'single_piece')) ?>" role="listitem">
                                 <div class="card-image-wrap">
                                     <a href="/product.php?id=<?= $prod['id'] ?>" style="display:block;width:100%;height:100%;">
                                         <!-- The onerror swap to product1.png is gone: a product with no photo
@@ -952,10 +971,16 @@ $catalogHasProducts = $catalogProducts !== [];
                                         <?php if ($prod['color'] !== ''): ?>
                                         <span class="card-colors-text"><?= htmlspecialchars($prod['color']) ?></span>
                                         <?php endif; ?>
-                                        <?php if (!empty($prod['moq'])): ?>
-                                        <span class="card-sizes-text">MOQ: <?= (int)$prod['moq'] ?> Pcs</span>
-                                        <?php elseif ($prod['size'] !== []): ?>
-                                        <span class="card-sizes-text"><?= htmlspecialchars(implode(', ', $prod['size'])) ?></span>
+                                        <?php
+                                        $isFsProd = (($prod['selling_type'] ?? 'single_piece') === 'full_set');
+                                        if ($isFsProd):
+                                            $fsPcs = max(1, (int)($prod['full_set_pieces'] ?? ($prod['moq'] ?? 1)));
+                                        ?>
+                                        <span class="card-sizes-text">Full Set (<?= $fsPcs ?> Pcs)</span>
+                                        <?php else:
+                                            $wsCardMoq = max(1, (int)(!empty($prod['wholesaler_mcq']) ? $prod['wholesaler_mcq'] : ($prod['moq'] ?? 1)));
+                                        ?>
+                                        <span class="card-sizes-text">MOQ: <?= $wsCardMoq ?> Pcs</span>
                                         <?php endif; ?>
                                     </div>
                                     <div class="card-price-row">
@@ -966,8 +991,8 @@ $catalogHasProducts = $catalogProducts !== [];
                                             <!-- Rs 0 used to be printed as a real price. -->
                                             <span class="card-price card-price-ask">Price on request</span>
                                             <?php endif; ?>
-                                            <?php if ($prod['wholesale_price'] > 0 && $prod['retail_price'] > $prod['wholesale_price']): ?>
-                                            <span class="card-old-price">₹<?= number_format($prod['retail_price']) ?></span>
+                                            <?php if ($prod['wholesale_price'] > 0 && $strikeVal > $prod['wholesale_price']): ?>
+                                            <span class="card-old-price">₹<?= number_format($strikeVal) ?></span>
                                             <?php endif; ?>
                                         </div>
                                         <!-- Direct Add to Cart '+' Button next to Sale Price -->
@@ -1932,11 +1957,12 @@ $catalogHasProducts = $catalogProducts !== [];
                             $badge_slug = strtolower(preg_replace('/[^a-z0-9_-]/i', '', str_replace(' ', '-', (string)$badge_raw)));
                             // Guarded: retail_price is 0 for a product still awaiting pricing, and
                             // dividing by it threw DivisionByZeroError and blanked the dashboard.
-                            $margin_pct = ($prod['retail_price'] > 0 && $prod['wholesale_price'] > 0)
-                                ? (int)round((($prod['retail_price'] - $prod['wholesale_price']) / $prod['retail_price']) * 100)
+                            $strikeVal = max((float)($prod['old_price'] ?? 0), (float)($prod['retail_price'] ?? 0));
+                            $margin_pct = ($strikeVal > 0 && $prod['wholesale_price'] > 0 && $strikeVal > $prod['wholesale_price'])
+                                ? (int)round((($strikeVal - $prod['wholesale_price']) / $strikeVal) * 100)
                                 : 0;
                         ?>
-                        <article class="product-card" data-product-id="<?= $prod['id'] ?>" role="listitem">
+                        <article class="product-card" data-product-id="<?= $prod['id'] ?>" data-selling-type="<?= htmlspecialchars((string)($prod['selling_type'] ?? 'single_piece')) ?>" role="listitem">
                             <div class="card-image-wrap">
                                 <a href="/product.php?id=<?= $prod['id'] ?>" style="display:block;width:100%;height:100%;">
                                     <!-- The onerror swap to product1.png is gone: a product with no photo
@@ -1988,10 +2014,16 @@ $catalogHasProducts = $catalogProducts !== [];
                                     <?php if ($prod['color'] !== ''): ?>
                                     <span class="card-colors-text"><?= htmlspecialchars($prod['color']) ?></span>
                                     <?php endif; ?>
-                                    <?php if (!empty($prod['moq'])): ?>
-                                    <span class="card-sizes-text">MOQ: <?= (int)$prod['moq'] ?> Pcs</span>
-                                    <?php elseif ($prod['size'] !== []): ?>
-                                    <span class="card-sizes-text"><?= htmlspecialchars(implode(', ', $prod['size'])) ?></span>
+                                    <?php
+                                    $isFsProd = (($prod['selling_type'] ?? 'single_piece') === 'full_set');
+                                    if ($isFsProd):
+                                        $fsPcs = max(1, (int)($prod['full_set_pieces'] ?? ($prod['moq'] ?? 1)));
+                                    ?>
+                                    <span class="card-sizes-text">Full Set (<?= $fsPcs ?> Pcs)</span>
+                                    <?php else:
+                                        $wsCardMoq = max(1, (int)(!empty($prod['wholesaler_mcq']) ? $prod['wholesaler_mcq'] : ($prod['moq'] ?? 1)));
+                                    ?>
+                                    <span class="card-sizes-text">MOQ: <?= $wsCardMoq ?> Pcs</span>
                                     <?php endif; ?>
                                 </div>
 
@@ -2003,8 +2035,8 @@ $catalogHasProducts = $catalogProducts !== [];
                                         <!-- Rs 0 used to be printed as a real price. -->
                                         <span class="card-price card-price-ask">Price on request</span>
                                         <?php endif; ?>
-                                        <?php if ($prod['wholesale_price'] > 0 && $prod['retail_price'] > $prod['wholesale_price']): ?>
-                                        <span class="card-old-price">₹<?= number_format($prod['retail_price']) ?></span>
+                                        <?php if ($prod['wholesale_price'] > 0 && $strikeVal > $prod['wholesale_price']): ?>
+                                        <span class="card-old-price">₹<?= number_format($strikeVal) ?></span>
                                         <?php endif; ?>
                                     </div>
                                     <!-- Direct Add to Cart '+' Button next to Sale Price -->
@@ -3004,11 +3036,17 @@ $catalogHasProducts = $catalogProducts !== [];
         $wsPayload = [];
         $wsRows = (isset($catalogProducts) && is_array($catalogProducts)) ? $catalogProducts : [];
         foreach ($wsRows as $wsRow) {
+            $wsMrp = (float)($wsRow['mrp'] ?? 0);
             $wsRt = (float)($wsRow['retail_price'] ?? 0);
-            $wsWs = (float)($wsRow['wholesale_price'] ?? 0);
-            $wsRow['old_price'] = $wsRt;
-            $wsRow['discount']  = ($wsRt > 0 && $wsWs > 0 && $wsRt > $wsWs)
-                ? (int)round((($wsRt - $wsWs) / $wsRt) * 100)
+            $wsBase = (float)($wsRow['base_price'] ?? 0);
+            $wsWs = (float)($wsRow['effective_price'] ?? ($wsRow['wholesale_price'] ?? ($wsRow['price'] ?? 0)));
+            $wsOld = (float)($wsRow['old_price'] ?? 0);
+            if ($wsOld <= $wsWs) {
+                $wsOld = $wsMrp > $wsWs ? $wsMrp : ($wsBase > $wsWs ? $wsBase : ($wsRt > $wsWs ? $wsRt : ($wsMrp > 0 ? $wsMrp : $wsRt)));
+            }
+            $wsRow['old_price'] = $wsOld;
+            $wsRow['discount']  = ($wsOld > 0 && $wsWs > 0 && $wsOld > $wsWs)
+                ? (int)round((($wsOld - $wsWs) / $wsOld) * 100)
                 : 0;
             $wsPayload[] = $wsRow;
         }

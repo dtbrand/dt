@@ -12,13 +12,22 @@ CREATE TABLE IF NOT EXISTS categories (
     name TEXT NOT NULL,
     slug TEXT NOT NULL UNIQUE,
     description TEXT DEFAULT '',
+    short_desc TEXT DEFAULT '',
+    parent_id INTEGER DEFAULT 0,
     image TEXT DEFAULT '/assets/images/product1.png',
     banner_image TEXT DEFAULT '/assets/images/product2.png',
     subcategories_json TEXT DEFAULT '[]',
     products_count INTEGER DEFAULT 0,
     display_order INTEGER DEFAULT 1,
+    is_featured INTEGER DEFAULT 0,
+    display_style TEXT DEFAULT 'Banner + Grid',
+    show_menu INTEGER DEFAULT 1,
+    show_home INTEGER DEFAULT 1,
+    show_search INTEGER DEFAULT 1,
+    show_filters INTEGER DEFAULT 1,
     status TEXT DEFAULT 'active',
-    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS subcategories (
@@ -27,8 +36,14 @@ CREATE TABLE IF NOT EXISTS subcategories (
     name TEXT NOT NULL,
     slug TEXT NOT NULL UNIQUE,
     description TEXT DEFAULT '',
+    image TEXT DEFAULT '',
+    banner_image TEXT DEFAULT '',
+    display_order INTEGER DEFAULT 1,
+    is_featured INTEGER DEFAULT 0,
+    display_style TEXT DEFAULT 'Grid',
     status TEXT DEFAULT 'active',
-    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS brands (
@@ -70,6 +85,7 @@ CREATE TABLE IF NOT EXISTS products (
     occasion TEXT DEFAULT 'Bridal & Festive',
     mrp REAL NOT NULL,
     retail_price REAL NOT NULL,
+    retailer_sale_price REAL DEFAULT 0,
     wholesale_price REAL NOT NULL,
     reseller_price REAL NOT NULL,
     moq_single INTEGER DEFAULT 1,
@@ -77,8 +93,8 @@ CREATE TABLE IF NOT EXISTS products (
     moq_full_set INTEGER DEFAULT 8,
     moq_master_bale INTEGER DEFAULT 24,
     stock_qty INTEGER DEFAULT 50,
-    rating REAL DEFAULT 4.9,
-    reviews_count INTEGER DEFAULT 120,
+    rating REAL DEFAULT 0,
+    reviews_count INTEGER DEFAULT 0,
     primary_image TEXT NOT NULL,
     gallery_json TEXT DEFAULT '[]',
     colors_json TEXT DEFAULT '[]',
@@ -118,6 +134,7 @@ CREATE TABLE IF NOT EXISTS product_variants (
     product_id INTEGER NOT NULL,
     color_id INTEGER DEFAULT NULL,
     color_name TEXT DEFAULT NULL,
+    color_hex TEXT DEFAULT '',
     size_id INTEGER DEFAULT NULL,
     size_name TEXT DEFAULT NULL,
     sku TEXT NOT NULL UNIQUE,

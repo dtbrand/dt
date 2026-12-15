@@ -14,8 +14,21 @@ use DTBrand\Auth;
 
 Auth::initSession();
 
+$pdpUser = Auth::getCurrentUser();
+$pdpCsrf = Auth::generateCsrfToken();
+$isAdmin = Auth::isAdminLoggedIn();
+$pdpUserRole = strtolower(trim((string)($pdpUser['type'] ?? 'guest')));
+if ($pdpUserRole === 'wholesaler') { $pdpUserRole = 'wholesale'; }
+if ($pdpUserRole === '' || $pdpUserRole === 'retail') { $pdpUserRole = 'customer'; }
+if ($isAdmin) { $pdpUserRole = 'admin'; }
+
+$isWholesale = ($pdpUserRole === 'wholesale');
+$isRetailer = ($pdpUserRole === 'retailer');
+$isReseller = ($pdpUserRole === 'reseller');
+$isTradeRole = ($isAdmin || $isWholesale || $isRetailer);
+
 // ── Dynamic Database-First PDP Catalog Loader ──
-$catalogProducts = ProductCatalog::getAll();
+$catalogProducts = ProductCatalog::getForRole($pdpUserRole);
 $products = [];
 foreach ($catalogProducts as $cp) {
     $products[$cp['id']] = $cp;
@@ -38,6 +51,11 @@ if (!$product && ctype_digit($pidParam)) {
     $product = ProductCatalog::getById((int)$pidParam);
 }
 
+// Hide draft products from public storefront while keeping them accessible to admins
+if ($product && !$isAdmin && strtolower(trim((string)($product['status'] ?? ''))) === 'draft') {
+    $product = null;
+}
+
 // An unknown id used to fall through to `reset($products)`, so /product.php?id=9999
 // rendered the first product's photos, price and SKU under the requested URL,
 // and a request that reached an empty catalogue rendered one of eight sarees
@@ -52,19 +70,6 @@ if (!$product) {
     require __DIR__ . '/includes/product-not-found.php';
     exit;
 }
-// ── Normalised scalars. mapRow() returns '' / [] for anything the mill has not
-// filled in, never a missing key, so `?? 'Pure Silk'`-style defaults could not
-$pdpUser = Auth::getCurrentUser();
-$pdpCsrf = Auth::generateCsrfToken();
-$pdpUserRole = strtolower(trim((string)($pdpUser['type'] ?? 'guest')));
-if ($pdpUserRole === 'wholesaler') { $pdpUserRole = 'wholesale'; }
-if ($pdpUserRole === '' || $pdpUserRole === 'retail') { $pdpUserRole = 'customer'; }
-
-$isAdmin = Auth::isAdminLoggedIn();
-$isWholesale = ($pdpUserRole === 'wholesale');
-$isRetailer = ($pdpUserRole === 'retailer');
-$isReseller = ($pdpUserRole === 'reseller');
-$isTradeRole = ($isAdmin || $isWholesale || $isRetailer);
 
 $pSellingType = $product['selling_type'] ?? 'single_piece';
 $isFullSetProduct = ($pSellingType === 'full_set');
@@ -79,11 +84,20 @@ if ($isFullSetProduct && !$isTradeRole) {
 // Use centralized price resolution from ProductCatalog
 $priceDisplay = ProductCatalog::getPriceDisplay($product, $pdpUserRole);
 
-if (!$priceDisplay['is_purchasable']) {
+if (!$priceDisplay['is_purchasable'] && !$isAdmin) {
     http_response_code(403);
     header('Location: /shop.php?restricted=full_set');
     exit;
 }
+
+$product['price'] = $priceDisplay['effective_price'];
+$product['effective_price'] = $priceDisplay['effective_price'];
+$product['base_price'] = $priceDisplay['base_price'];
+$product['sale_price'] = $priceDisplay['sale_price'];
+$product['show_sale'] = $priceDisplay['show_sale'];
+$product['price_label'] = $priceDisplay['price_label'];
+$product['is_purchasable'] = $priceDisplay['is_purchasable'];
+ProductCatalog::maskRolePrices($product, $pdpUserRole, $isAdmin);
 
 $pPrice = $priceDisplay['effective_price'];
 $pBasePrice = $priceDisplay['base_price'];
@@ -296,9 +310,19 @@ function pdp_relative_date(string $ts): string
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
 
 <link rel="stylesheet" href="/assets/css/singleproduct.css?v=<?= @filemtime(__DIR__ . '/assets/css/singleproduct.css') ?: '3.2.1' ?>">
+<style>
+    :root { --font-sans: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; letter-spacing: -0.011em; }
+    .pdp-b2b-gate-banner { background: linear-gradient(135deg, #181512 0%, #2A241E 100%); border: 1.5px solid #D4AF37; border-radius: 12px; padding: 16px 18px; color: #FAF5E8; margin: 12px 0; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 20px rgba(24,21,18,0.22); }
+    .pdp-b2b-gate-head { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 0.9rem; color: #E6CA65; }
+    .pdp-b2b-gate-desc { font-size: 0.82rem; color: #E2E8F0; line-height: 1.5; margin: 0; }
+    .pdp-b2b-gate-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .pdp-b2b-gate-cta { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 8px; background: linear-gradient(135deg, #B8860B 0%, #D4AF37 50%, #E6CA65 100%); border: 1px solid #8A681F; color: #111827; font-weight: 800; font-size: 0.8rem; text-decoration: none; }
+    .pdp-b2b-gate-secondary { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 8px; background: #FAF5E8; border: 1px solid #D4AF37; color: #705114; font-weight: 700; font-size: 0.8rem; text-decoration: none; }
+</style>
 
     <!-- ════════════ GLOBAL PRODUCTS & MODAL ENGINE BOOTSTRAP ════════════ -->
     <?php

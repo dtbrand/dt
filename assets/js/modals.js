@@ -784,8 +784,8 @@
                 im.loading = 'lazy';
                 b.appendChild(im);
             } else {
-                b.textContent = '▶';
-                b.style.fontSize = '14px';
+                b.innerHTML =
+                    '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>';
             }
             b.addEventListener('click', function () {
                 wrap.querySelectorAll('.dt-qv-thumb').forEach(function (x) {
@@ -925,15 +925,15 @@
                 qvShow(document.getElementById('dtQvRatingWrap'), rc > 0);
                 qvShow(document.getElementById('dtQvNoReviews'), rc === 0);
 
-                var retail = Number(p.price || p.retail_price || 0);
+                var effUnit = Number(p.effective_price ?? p.price ?? p.retail_price ?? 0);
                 if (price) {
-                    price.textContent = retail > 0 ? '₹' + retail.toLocaleString('en-IN') : 'Price on request';
+                    price.textContent = effUnit > 0 ? '₹' + effUnit.toLocaleString('en-IN') : 'Price on request';
                 }
                 var mrp = Number(p.old_price || 0);
                 if (oldPrice) {
-                    oldPrice.textContent = mrp > retail ? '₹' + mrp.toLocaleString('en-IN') : '';
+                    oldPrice.textContent = mrp > effUnit ? '₹' + mrp.toLocaleString('en-IN') : '';
                 }
-                qvShow(oldPrice, mrp > retail);
+                qvShow(oldPrice, mrp > effUnit);
                 if (disc) {
                     disc.textContent = Number(p.discount || 0) > 0 ? Number(p.discount) + '% OFF' : '';
                 }
@@ -959,17 +959,32 @@
                 qvChips('dtQvColors', 'dtQvColorsWrap', p.colors);
                 qvChips('dtQvSizes', 'dtQvSizesWrap', p.sizes || p.size);
 
-                currentQvMoq = qvBuildLots(p);
+                var userRole = String(
+                    window.currentUserRole ||
+                        (window.DT_CURRENT_USER && (window.DT_CURRENT_USER.type || window.DT_CURRENT_USER.role)) ||
+                        'guest'
+                )
+                    .toLowerCase()
+                    .trim();
+                if (userRole === 'wholesaler') userRole = 'wholesale';
+                var lotMoq = qvBuildLots(p);
+                var isFullSet = String(p.selling_type || 'single_piece') === 'full_set';
+                var wMcq = Math.max(1, Number(p.wholesaler_mcq || 1));
+                var singleMoq = Math.max(1, Number(p.moq_single || (p.moq_lots && p.moq_lots.single) || 1), lotMoq);
+                currentQvMoq = isFullSet ? 1 : userRole === 'wholesale' ? Math.max(wMcq, lotMoq) : singleMoq;
                 var firstChip = document.querySelector('#dtQvLots .dt-lot-chip.active');
-                currentQvLot = firstChip ? firstChip.dataset.lot : 'single';
+                currentQvLot = firstChip ? firstChip.dataset.lot : isFullSet ? 'full_set' : 'single';
                 var qtyInput = document.getElementById('dtQvQtyInput');
                 if (qtyInput) {
-                    qtyInput.value = currentQvMoq;
+                    qtyInput.value = isFullSet ? 1 : currentQvMoq;
                 }
 
                 if (stockEl) {
                     var q = Number(p.stock_qty || 0);
-                    if (p.in_stock && q > 0) {
+                    if (p.is_purchasable === false) {
+                        stockEl.textContent = 'B2B Trade Exclusive — Partner Sign In Required';
+                        stockEl.style.color = '#8A681F';
+                    } else if (p.in_stock && q > 0) {
                         stockEl.textContent = q + ' in stock';
                         stockEl.style.color = '#15803D';
                     } else {
@@ -979,7 +994,7 @@
                 }
                 var addBtn = document.getElementById('dtQvAddCartBtn');
                 if (addBtn) {
-                    addBtn.disabled = !(p.in_stock && Number(p.stock_qty || 0) > 0);
+                    addBtn.disabled = p.is_purchasable === false || !(p.in_stock && Number(p.stock_qty || 0) > 0);
                 }
 
                 if (fullLink) {
@@ -1029,6 +1044,15 @@
 
     window.addQvToCart = function () {
         if (!currentQvProduct) return;
+        if (currentQvProduct.is_purchasable === false) {
+            if (typeof window.showToast === 'function') {
+                window.showToast(
+                    'Full Set catalog lots are exclusively available to verified Retailers and Wholesalers.',
+                    'error'
+                );
+            }
+            return;
+        }
         var qtyInput = document.getElementById('dtQvQtyInput');
         var q = qtyInput ? Number(qtyInput.value) : 1;
         window.addToCart(currentQvProduct, q, currentQvLot);

@@ -51,11 +51,9 @@
     --adm-wa-dark: #075e54;
     --adm-wa-pale: #e8f8ee;
 
-    /* Fonts — Ultra-Clean Inter Typography */
-    --adm-font-serif: 'Cinzel', Georgia, serif;
-    --adm-font-sans:
-        'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
-        sans-serif;
+    /* Fonts — Ultra-Clean Inter & Plus Jakarta Sans Typography */
+    --adm-font-serif: 'Cinzel', serif;
+    --adm-font-sans: 'Inter', 'Plus Jakarta Sans', sans-serif;
 
     /* Dimensions & Shadows */
     --adm-sidebar-w: 240px;
@@ -924,11 +922,7 @@ textarea:focus,
     letter-spacing: -0.01em !important;
     flex-shrink: 0 !important;
     transition: all 0.18s ease !important;
-    font-family:
-        'Plus Jakarta Sans',
-        'Inter',
-        -apple-system,
-        sans-serif !important;
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
 }
 
 .adm-nav-badge.gold {
@@ -2240,10 +2234,7 @@ svg.adm-search-icon {
 }
 
 .adm-kpi-val {
-    font-family:
-        'Plus Jakarta Sans',
-        -apple-system,
-        sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
     font-size: 1.75rem;
     font-weight: 800;
     color: #181512;
@@ -2655,11 +2646,11 @@ svg.adm-search-icon {
     bottom: 0;
     background: rgba(16, 14, 12, 0.65);
     backdrop-filter: blur(4px);
-    z-index: 2000;
+    z-index: 9999999;
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: 12px;
     animation: admFadeIn 0.2s ease;
 }
 
@@ -2672,7 +2663,7 @@ svg.adm-search-icon {
     border: 1.5px solid var(--adm-gold-border);
     border-radius: var(--adm-radius-lg);
     box-shadow: 0 16px 48px rgba(0, 0, 0, 0.25);
-    width: 100%;
+    width: 94vw;
     max-width: 680px;
     max-height: 90vh;
     overflow-y: auto;
@@ -2749,6 +2740,9 @@ svg.adm-search-icon {
 .adm-form-input,
 .adm-form-textarea,
 .adm-form-select {
+    font-family: var(--adm-font-sans);
+    min-width: 0;
+    max-width: 100%;
     padding: 9px 12px;
     font-size: 0.82rem;
     border: 1.2px solid var(--adm-border-soft);
@@ -4678,10 +4672,7 @@ svg.adm-search-icon {
 }
 
 .adm-ref-kpi-val {
-    font-family:
-        'Plus Jakarta Sans',
-        -apple-system,
-        sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
     font-size: 1.45rem;
     font-weight: 800;
     color: #181512;

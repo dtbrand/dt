@@ -194,9 +194,7 @@
             thumb +
             '</span>' +
             '<input type="file" accept="image/*" data-vfile style="display:none;">' +
-            '<button type="button" data-vupload style="display:block; margin-top:3px; font-size:9.5px;' +
-            ' border:1px solid #c3c4c7; background:#f6f7f7; border-radius:3px; cursor:pointer;' +
-            ' padding:1px 4px;">Photo</button></td>' +
+            '<button type="button" data-vupload class="dt-btn-action-sm pale-gold" style="display:inline-flex; margin-top:4px; height:22px; padding:0 8px; font-size:10px;">Photo</button></td>' +
             '<td style="padding:6px 8px; border-bottom:1px solid #e5e5e5; font-weight:700;">' +
             (v.colour ? esc(v.colour) : '<span style="color:#646970; font-weight:400;">—</span>') +
             '</td>' +
@@ -429,6 +427,7 @@
             if (colour === '' && size === '') {
                 return;
             }
+            var hex = String(v.color_hex || v.hex || '').trim() || closestHexFor(colour);
             if (colour) {
                 var known = false;
                 for (var i = 0; i < colours.length; i++) {
@@ -438,7 +437,7 @@
                     }
                 }
                 if (!known) {
-                    colours.push({ name: colour, hex: closestHexFor(colour) });
+                    colours.push({ name: colour, hex: hex });
                 }
             }
             if (size && sizes.indexOf(size) === -1) {
@@ -448,7 +447,7 @@
                 buildRow({
                     colour: colour,
                     size: size,
-                    hex: closestHexFor(colour),
+                    hex: hex,
                     image: v.image || '',
                     sku: v.sku || '',
                     price: v.price === null || v.price === undefined || v.price === '' ? '' : v.price,

@@ -56,8 +56,12 @@ try {
     // Limit file size (max 25MB for videos, 10MB for images)
     $maxBytes = strpos($mimeType, 'video') !== false ? 26214400 : 10485760;
     if ($uploadedFile['size'] > $maxBytes) {
-        http_response_code(400);
-        echo json_encode(['success' => false, 'message' => 'File size exceeds maximum allowed limit.']);
+        http_response_code(413);
+        echo json_encode([
+            'success' => false,
+            'code' => 'PAYLOAD_TOO_LARGE',
+            'message' => 'File size exceeds maximum allowed limit.'
+        ]);
         exit;
     }
 

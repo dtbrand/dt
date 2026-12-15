@@ -754,7 +754,7 @@
     }
 
     function syncShopCatalogDom(liveList) {
-        if (!Array.isArray(liveList) || liveList.length === 0) return;
+        if (!Array.isArray(liveList)) return;
         products = liveList;
         window.shopProductsData = liveList;
         window.allProducts = liveList;
@@ -786,6 +786,11 @@
             var cols = Array.isArray(prod.colors) ? prod.colors : [];
             var szs = Array.isArray(prod.sizes || prod.size) ? prod.sizes || prod.size : ['Free Size'];
 
+            card.dataset.sku = prod.sku || '';
+            card.dataset.sellingType = prod.selling_type || 'single_piece';
+            card.dataset.rating = String(Number(prod.rating || 0).toFixed(1));
+            card.dataset.isFeatured = prod.is_featured ? '1' : '0';
+            card.dataset.isBestseller = prod.is_bestseller ? '1' : '0';
             card.dataset.category = prod.category_name || prod.category || '';
             card.dataset.subcategory = prod.subcategory || '';
             card.dataset.price = String(price);
@@ -794,7 +799,9 @@
             card.dataset.fabric = prod.fabric || '';
             card.dataset.discount = String(disc);
             card.dataset.stock =
-                Number(prod.stock_qty || 0) > 0 && prod.status !== 'out_of_stock' ? 'in_stock' : 'out_of_stock';
+                prod.in_stock !== false && Number(prod.stock_qty ?? 1) > 0 && prod.status !== 'out_of_stock'
+                    ? 'In Stock'
+                    : 'Pre-Order';
 
             var imgEl = card.querySelector('.card-img');
             if (imgEl && img) imgEl.src = img;
@@ -846,7 +853,13 @@
             var art = document.createElement('article');
             art.className = 'product-card';
             art.setAttribute('role', 'listitem');
+            art.setAttribute('aria-label', title);
             art.dataset.productId = pid;
+            art.dataset.sku = prod.sku || '';
+            art.dataset.sellingType = prod.selling_type || 'single_piece';
+            art.dataset.rating = String(Number(prod.rating || 0).toFixed(1));
+            art.dataset.isFeatured = prod.is_featured ? '1' : '0';
+            art.dataset.isBestseller = prod.is_bestseller ? '1' : '0';
             art.dataset.category = cat;
             art.dataset.subcategory = prod.subcategory || '';
             art.dataset.price = String(price);
@@ -854,8 +867,11 @@
             art.dataset.size = szs.join(',');
             art.dataset.fabric = prod.fabric || '';
             art.dataset.discount = String(disc);
+            art.dataset.hasVideo = prod.has_video || (Array.isArray(prod.videos) && prod.videos.length > 0) ? '1' : '0';
             art.dataset.stock =
-                Number(prod.stock_qty || 0) > 0 && prod.status !== 'out_of_stock' ? 'in_stock' : 'out_of_stock';
+                prod.in_stock !== false && Number(prod.stock_qty ?? 1) > 0 && prod.status !== 'out_of_stock'
+                    ? 'In Stock'
+                    : 'Pre-Order';
             art.innerHTML =
                 '<div class="card-image-wrap">' +
                 '<a href="/product.php?id=' +
@@ -893,11 +909,14 @@
                 '<div class="card-body"><div class="card-sku-rating-row"><span class="card-sku-text">' +
                 escShopAttr(prod.sku || '') +
                 '</span>' +
-                '<span class="card-rating-badge" style="display:inline-flex;align-items:center;gap:4px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><span>' +
-                Number(prod.rating || 4.9).toFixed(1) +
-                ' (' +
-                Number(prod.reviews_count || 0) +
-                ')</span></span></div>' +
+                (Number(prod.rating || 0) > 0
+                    ? '<span class="card-rating-badge" style="display:inline-flex;align-items:center;gap:4px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><span>' +
+                      Number(prod.rating).toFixed(1) +
+                      ' (' +
+                      Number(prod.reviews_count || 0) +
+                      ')</span></span>'
+                    : '') +
+                '</div>' +
                 '<h3 class="card-name"><a href="/product.php?id=' +
                 escShopAttr(pid) +
                 '">' +
@@ -926,7 +945,6 @@
         });
     }
 
-    syncShopCatalogDom(window.shopProductsData || products);
     window.addEventListener('dt:order-completed', function () {
         fetch('/api/products.php', { cache: 'no-store', credentials: 'same-origin' })
             .then(function (r) {
@@ -935,7 +953,7 @@
                 });
             })
             .then(function (res) {
-                if (res && res.success && Array.isArray(res.products) && res.products.length > 0) {
+                if (res && res.success && Array.isArray(res.products)) {
                     syncShopCatalogDom(res.products);
                     window.applyMasterFilters();
                 }
@@ -1139,6 +1157,9 @@
         // Sync Desktop Sidebar badges
         syncSidebarUI();
     };
+
+    syncShopCatalogDom(window.shopProductsData || products);
+    window.applyMasterFilters();
 
     function renderActiveTags() {
         var bar = document.getElementById('activeFilterBar');
@@ -1789,6 +1810,33 @@
         }
         lastTaxSig = computeTaxSig(window.allAvailableCategories || window.allCategories, window.allSubCategories);
 
+        var lastProdSig = '';
+        function computeProdSig(list) {
+            return JSON.stringify(
+                (list || []).map(function (p) {
+                    return [p.id, p.title || p.name, p.effective_price ?? p.price, p.stock_qty, p.status, p.badge];
+                })
+            );
+        }
+        lastProdSig = computeProdSig(window.shopProductsData || products);
+
+        async function refreshShopProductsLive() {
+            try {
+                var res = await fetch('/api/products.php', { cache: 'no-store', credentials: 'same-origin' });
+                if (!res.ok) return;
+                var data = await res.json();
+                if (!data || !data.success || !Array.isArray(data.products)) return;
+                var nextSig = computeProdSig(data.products);
+                if (nextSig !== lastProdSig) {
+                    lastProdSig = nextSig;
+                    syncShopCatalogDom(data.products);
+                    window.applyMasterFilters();
+                }
+            } catch {
+                /* ignore live product sync network failure */
+            }
+        }
+
         async function refreshShopCategoriesLive() {
             try {
                 var res = await fetch('/api/categories.php', { cache: 'no-store', credentials: 'same-origin' });
@@ -1821,15 +1869,20 @@
             }
         }
 
-        setInterval(refreshShopCategoriesLive, 15000);
+        function refreshShopLiveAll() {
+            refreshShopProductsLive();
+            refreshShopCategoriesLive();
+        }
+
+        setInterval(refreshShopLiveAll, 15000);
         document.addEventListener('visibilitychange', function () {
-            if (!document.hidden) refreshShopCategoriesLive();
+            if (!document.hidden) refreshShopLiveAll();
         });
         if (typeof BroadcastChannel !== 'undefined') {
             try {
                 var ch = new BroadcastChannel('dt_catalog_live_sync');
                 ch.onmessage = function () {
-                    refreshShopCategoriesLive();
+                    refreshShopLiveAll();
                 };
             } catch {
                 /* ignore BroadcastChannel unavailability */

@@ -25,7 +25,7 @@ if (!$prod) {
         . '<title>Product not found</title>'
         . '<link rel="stylesheet" href="/admin/assets/css/admin.css"></head><body>'
         . '<div style="max-width:520px;margin:80px auto;padding:22px;border:1px solid #c3c4c7;background:#fff;'
-        . 'font-family:system-ui,sans-serif;">'
+        . 'font-family:\'Inter\',\'Plus Jakarta Sans\',sans-serif;">'
         . '<h1 style="font-size:18px;margin:0 0 8px;">Product not found</h1>'
         . '<p style="font-size:13px;color:#646970;margin:0 0 14px;">No product exists with id '
         . htmlspecialchars((string)$product_id) . '. Nothing was loaded, so nothing can be overwritten.</p>'
@@ -76,11 +76,15 @@ $edit_sku = $prod['sku'] ?? '';
                     </a>
                 </div>
                 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                    <a href="/product.php?id=<?php echo (int)$prod['id']; ?>" target="_blank" class="wp-button">
+                    <a href="/product.php?id=<?php echo (int)$prod['id']; ?>" target="_blank" class="wp-button adm-btn-pale">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                         <span>Preview Storefront</span>
                     </a>
-                    <button type="button" class="wp-button primary dt-btn-gold" data-dt-save onclick="saveProductToDatabase(false, <?php echo (int)$prod['id']; ?>)">
+                    <button type="button" class="wp-button adm-btn-pale" data-dt-save="draft" onclick="window.saveProductToDatabase && window.saveProductToDatabase(true, <?php echo (int)$prod['id']; ?>)">
+                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                        <span>Save Draft</span>
+                    </button>
+                    <button type="button" class="wp-button primary dt-btn-gold adm-btn-gold" data-dt-save="publish" onclick="window.saveProductToDatabase && window.saveProductToDatabase(false, <?php echo (int)$prod['id']; ?>)">
                         <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
                         <span>Update Product</span>
                     </button>
@@ -101,8 +105,26 @@ $edit_sku = $prod['sku'] ?? '';
                 </div>
 
                 <!-- Right Sidebar Column -->
-                <div>
+                <div class="dt-form-side-col">
                     <?php include_once __DIR__ . '/components/product-inventory.php'; ?>
+                </div>
+            </div>
+
+            <!-- Mobile Sticky Save Bar (positioned above #admMobileBottomDock on <=1024px) -->
+            <div class="dt-mobile-sticky-save-bar" id="dtMobileStickySaveBar" role="region" aria-label="Product save actions">
+                <div class="dt-mobile-sticky-save-actions">
+                    <a href="/admin/products/" class="wp-button adm-btn-pale">
+                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                        <span>Cancel</span>
+                    </a>
+                    <button type="button" class="wp-button adm-btn-pale" data-dt-save="draft" onclick="window.saveProductToDatabase && window.saveProductToDatabase(true, <?php echo (int)$prod['id']; ?>)">
+                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                        <span>Save Draft</span>
+                    </button>
+                    <button type="button" class="wp-button primary dt-btn-gold adm-btn-gold" data-dt-save="publish" onclick="window.saveProductToDatabase && window.saveProductToDatabase(false, <?php echo (int)$prod['id']; ?>)">
+                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        <span>Update Product</span>
+                    </button>
                 </div>
             </div>
 

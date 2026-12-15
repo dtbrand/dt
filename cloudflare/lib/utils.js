@@ -333,6 +333,23 @@ export async function ensureRuntimeSchema(env) {
         'ALTER TABLE coupons ADD COLUMN used_count INTEGER DEFAULT 0',
         'ALTER TABLE coupons ADD COLUMN starts_at TEXT DEFAULT NULL',
         'ALTER TABLE coupons ADD COLUMN expires_at TEXT DEFAULT NULL',
+        "ALTER TABLE subcategories ADD COLUMN image TEXT DEFAULT ''",
+        "ALTER TABLE subcategories ADD COLUMN banner_image TEXT DEFAULT ''",
+        'ALTER TABLE subcategories ADD COLUMN display_order INTEGER DEFAULT 1',
+        'ALTER TABLE subcategories ADD COLUMN is_featured INTEGER DEFAULT 0',
+        "ALTER TABLE subcategories ADD COLUMN display_style TEXT DEFAULT 'Grid'",
+        'ALTER TABLE subcategories ADD COLUMN updated_at TEXT DEFAULT NULL',
+        'ALTER TABLE products ADD COLUMN retailer_sale_price REAL DEFAULT 0',
+        "ALTER TABLE product_variants ADD COLUMN color_hex TEXT DEFAULT ''",
+        "ALTER TABLE categories ADD COLUMN short_desc TEXT DEFAULT ''",
+        'ALTER TABLE categories ADD COLUMN parent_id INTEGER DEFAULT 0',
+        'ALTER TABLE categories ADD COLUMN is_featured INTEGER DEFAULT 0',
+        "ALTER TABLE categories ADD COLUMN display_style TEXT DEFAULT 'Banner + Grid'",
+        'ALTER TABLE categories ADD COLUMN show_menu INTEGER DEFAULT 1',
+        'ALTER TABLE categories ADD COLUMN show_home INTEGER DEFAULT 1',
+        'ALTER TABLE categories ADD COLUMN show_search INTEGER DEFAULT 1',
+        'ALTER TABLE categories ADD COLUMN show_filters INTEGER DEFAULT 1',
+        'ALTER TABLE categories ADD COLUMN updated_at TEXT DEFAULT NULL',
     ];
     for (const sql of alterStmts) {
         try {
@@ -409,47 +426,160 @@ export async function readRequestBody(request) {
 }
 
 export function normalizeProduct(row, userRole = 'guest') {
+    let role = String(userRole || 'guest')
+        .trim()
+        .toLowerCase();
+    if (role === 'wholesaler') role = 'wholesale';
+    if (role === 'retail' || role === '') role = 'customer';
+
     const mrp = Number(row.mrp) || 0;
     const retail = Number(row.retail_price) || 0;
-    const wholesale = Number(row.wholesale_price) || retail;
-    const reseller = Number(row.reseller_price) || retail;
-    const rawCustomerPrice = Number(row.customer_price || 0);
-    const customerPrice = rawCustomerPrice > 0 ? rawCustomerPrice : retail;
-    const saleDiscount = Number(row.sale_price || 0);
+    const wholesale = Number(row.wholesale_price) || 0;
+    const reseller = Number(row.reseller_price) || 0;
+    const sellingType = String(row.selling_type || 'single_piece').trim() === 'full_set' ? 'full_set' : 'single_piece';
+    const rawCustomerPrice = sellingType === 'full_set' ? 0 : Number(row.customer_price || 0);
+    const customerPrice = sellingType === 'full_set' ? 0 : rawCustomerPrice > 0 ? rawCustomerPrice : retail;
+    const saleDiscount = Math.max(0, Number(row.sale_price || 0));
+
+    const customerSalePrice = sellingType === 'full_set' ? 0 : Number(row.customer_sale_price || 0);
+    const retailerSalePrice = Number(row.retailer_sale_price || 0);
+    const resellerSalePrice = sellingType === 'full_set' ? 0 : Number(row.reseller_sale_price || 0);
+    const wholesaleSalePrice = Number(row.wholesale_sale_price || 0);
+
+    const fullSetRetailerPrice = Number(row.full_set_retailer_price || 0);
+    const fullSetRetailerSalePrice = Number(row.full_set_retailer_sale_price || 0);
+    const fullSetWholesalePrice = Number(row.full_set_wholesale_price || 0);
+    const fullSetWholesaleSalePrice = Number(row.full_set_wholesale_sale_price || 0);
+
+    const effCustomer =
+        sellingType === 'full_set'
+            ? 0
+            : customerSalePrice > 0
+              ? customerSalePrice
+              : Math.max(0, customerPrice - saleDiscount);
+    const effRetailer = retailerSalePrice > 0 ? retailerSalePrice : Math.max(0, retail - saleDiscount);
+    const effReseller =
+        sellingType === 'full_set'
+            ? 0
+            : resellerSalePrice > 0
+              ? resellerSalePrice
+              : Math.max(0, (reseller > 0 ? reseller : retail) - saleDiscount);
+    const effWholesale =
+        wholesaleSalePrice > 0 ? wholesaleSalePrice : Math.max(0, (wholesale > 0 ? wholesale : retail) - saleDiscount);
+
+    const fsRetailerBase = fullSetRetailerPrice > 0 ? fullSetRetailerPrice : retail;
+    const fsWholesaleBase =
+        fullSetWholesalePrice > 0 ? fullSetWholesalePrice : wholesale > 0 ? wholesale : fsRetailerBase;
+    const effFullSetRetailer =
+        fullSetRetailerSalePrice > 0 ? fullSetRetailerSalePrice : Math.max(0, fsRetailerBase - saleDiscount);
+    const effFullSetWholesale =
+        fullSetWholesaleSalePrice > 0 ? fullSetWholesaleSalePrice : Math.max(0, fsWholesaleBase - saleDiscount);
+
+    let effectivePrice = effCustomer;
+    let basePrice = customerPrice;
+    let priceLabel = 'Customer Price';
+    let isPurchasable = true;
+
+    if (sellingType === 'full_set') {
+        if (role === 'retailer') {
+            effectivePrice = effFullSetRetailer;
+            basePrice = fsRetailerBase;
+            priceLabel = 'Full Set / pc';
+            isPurchasable = true;
+        } else if (role === 'wholesale') {
+            effectivePrice = effFullSetWholesale;
+            basePrice = fsWholesaleBase;
+            priceLabel = 'Full Set / pc';
+            isPurchasable = true;
+        } else if (role === 'admin') {
+            effectivePrice = effFullSetRetailer;
+            basePrice = fsRetailerBase;
+            priceLabel = 'Full Set / pc';
+            isPurchasable = true;
+        } else {
+            effectivePrice = 0;
+            basePrice = 0;
+            priceLabel = 'Trade Only';
+            isPurchasable = false;
+        }
+    } else {
+        isPurchasable = true;
+        if (role === 'wholesale') {
+            effectivePrice = effWholesale;
+            basePrice = wholesale > 0 ? wholesale : retail;
+            priceLabel = 'Wholesale Price';
+        } else if (role === 'reseller') {
+            effectivePrice = effReseller;
+            basePrice = reseller > 0 ? reseller : retail;
+            priceLabel = 'Reseller Price';
+        } else if (role === 'retailer' || role === 'admin') {
+            effectivePrice = effRetailer;
+            basePrice = retail;
+            priceLabel = 'Retail Price';
+        } else {
+            effectivePrice = effCustomer;
+            basePrice = customerPrice;
+            priceLabel = 'Customer Price';
+        }
+    }
+
     const videos = safeParseJsonArray(row.videos_json, []);
     const embeds = safeParseJsonArray(row.embeds_json, []);
 
-    let effectivePrice = retail;
-    let priceLabel = 'Retail Price';
-    if (userRole === 'wholesale') {
-        effectivePrice = wholesale;
-        priceLabel = 'Wholesale Price';
-    } else if (userRole === 'reseller') {
-        effectivePrice = reseller;
-        priceLabel = 'Reseller Price';
+    const strikePrice = mrp > effectivePrice ? mrp : basePrice > effectivePrice ? basePrice : 0;
+    const discount =
+        isPurchasable && strikePrice > effectivePrice && strikePrice > 0
+            ? Math.round(((strikePrice - effectivePrice) / strikePrice) * 100)
+            : 0;
+
+    const cleanPrimary = String(row.primary_image || '').trim();
+    const rawGallery = safeParseJsonArray(row.gallery_json, cleanPrimary ? [cleanPrimary] : []);
+    const gallery = [];
+    if (cleanPrimary) gallery.push(cleanPrimary);
+    for (const g of rawGallery) {
+        const u = String(g || '').trim();
+        if (u && !gallery.includes(u)) gallery.push(u);
     }
 
-    const discount = mrp > effectivePrice ? Math.round(((mrp - effectivePrice) / mrp) * 100) : 0;
-    const gallery = safeParseJsonArray(row.gallery_json, [row.primary_image]);
-    const colors = safeParseJsonArray(row.colors_json, ['Signature Gold']);
-    const sizes = safeParseJsonArray(row.sizes_json, ['Free Size']);
+    const colors = safeParseJsonArray(row.colors_json, [])
+        .map((c) => String(c || '').trim())
+        .filter(Boolean);
+    const sizes = safeParseJsonArray(row.sizes_json, [])
+        .map((s) => String(s || '').trim())
+        .filter(Boolean);
 
-    const isWholesaleRole = userRole === 'wholesale' || userRole === 'retailer' || userRole === 'admin';
-    const tradePrice = userRole === 'wholesale' ? wholesale : userRole === 'reseller' ? reseller : retail;
+    const wholesalerMcq =
+        colors.length > 0 && sizes.length > 0
+            ? colors.length * sizes.length
+            : colors.length > 0
+              ? colors.length
+              : sizes.length > 0
+                ? sizes.length
+                : Math.max(1, Number(row.moq_full_set || 1));
+
+    const tradePrice =
+        sellingType === 'full_set' && !['retailer', 'wholesale', 'admin'].includes(role)
+            ? 0
+            : role === 'wholesale'
+              ? effWholesale
+              : role === 'reseller'
+                ? effReseller
+                : effRetailer;
     const lotParts = [];
     const lotDefs = [
         ['single', 'Single', Number(row.moq_single || 1)],
-        ['half_set', 'Half set', Number(row.moq_half_set || 4)],
-        ['full_set', 'Full set', Number(row.moq_full_set || 8)],
-        ['master_bale', 'Master bale', Number(row.moq_master_bale || 24)],
+        ['half_set', 'Half set', Number(row.moq_half_set || 0)],
+        ['full_set', 'Full set', Number(row.moq_full_set || 0)],
+        ['master_bale', 'Master bale', Number(row.moq_master_bale || 0)],
     ];
     for (const [, lbl, qty] of lotDefs) {
         if (qty > 0 && tradePrice > 0) {
             lotParts.push(`${lbl}: ${qty} pcs @ Rs ${Math.round(tradePrice).toLocaleString('en-IN')}/pc`);
         }
     }
-    const imgStr = String(row.primary_image || '');
-    const hasPhoto = Boolean(imgStr && !imgStr.includes('no-image') && !imgStr.includes('placeholder'));
+    const hasPhoto = Boolean(
+        cleanPrimary && !cleanPrimary.includes('no-image') && !cleanPrimary.includes('placeholder')
+    );
 
     const out = {
         id: Number(row.id),
@@ -463,54 +593,66 @@ export function normalizeProduct(row, userRole = 'guest') {
         category_name: row.category_name,
         subcategory_id: Number(row.subcategory_id || 0),
         subcategory: row.subcategory || '',
-        fabric: row.fabric || 'Pure Silk',
+        fabric: row.fabric || '',
         weave: row.weave || '',
         zari_type: row.zari_type || '',
         pallu_style: row.pallu_style || '',
         blouse_piece: row.blouse_piece || '',
         occasion: row.occasion || '',
         mrp,
-        old_price: mrp > 0 ? mrp : retail,
+        old_price: isPurchasable ? (mrp > 0 ? mrp : basePrice > 0 ? basePrice : retail) : 0,
         retail_price: retail,
         trade_price: tradePrice,
         customer_price: customerPrice,
         raw_customer_price: rawCustomerPrice,
-        customer_sale_price: Number(row.customer_sale_price || 0),
-        retailer_sale_price: Number(row.reseller_sale_price || 0),
-        reseller_sale_price: Number(row.reseller_sale_price || 0),
-        wholesale_sale_price: Number(row.wholesale_sale_price || 0),
-        full_set_retailer_price: Number(row.full_set_retailer_price || 0),
-        full_set_retailer_sale_price: Number(row.full_set_retailer_sale_price || 0),
-        full_set_wholesale_price: Number(row.full_set_wholesale_price || 0),
-        full_set_wholesale_sale_price: Number(row.full_set_wholesale_sale_price || 0),
-        boutique_margin: Math.max(0, retail - tradePrice),
-        reseller_margin: Math.max(0, retail - reseller),
+        customer_sale_price: customerSalePrice,
+        retailer_sale_price: retailerSalePrice,
+        reseller_price: reseller,
+        reseller_sale_price: resellerSalePrice,
+        wholesale_price: wholesale,
+        wholesale_sale_price: wholesaleSalePrice,
+        full_set_retailer_price: fullSetRetailerPrice,
+        full_set_retailer_sale_price: fullSetRetailerSalePrice,
+        full_set_wholesale_price: fullSetWholesalePrice,
+        full_set_wholesale_sale_price: fullSetWholesaleSalePrice,
+        effective_customer_price: effCustomer,
+        effective_retail_price: effRetailer,
+        effective_reseller_price: effReseller,
+        effective_wholesale_price: effWholesale,
+        effective_full_set_retailer_price: effFullSetRetailer,
+        effective_full_set_wholesale_price: effFullSetWholesale,
+        boutique_margin: Math.max(0, effCustomer - effRetailer),
+        reseller_margin: Math.max(0, effCustomer - effReseller),
         price: effectivePrice,
-        base_price: mrp,
-        sale_price: saleDiscount > 0 ? saleDiscount : effectivePrice,
+        base_price: basePrice,
+        sale_price: saleDiscount,
         sale_discount: saleDiscount,
         effective_price: effectivePrice,
-        show_sale: mrp > effectivePrice,
+        show_sale: isPurchasable && effectivePrice > 0 && (mrp > effectivePrice || basePrice > effectivePrice),
         price_label: priceLabel,
+        is_purchasable: isPurchasable,
+        is_full_set: sellingType === 'full_set',
+        is_single_piece: sellingType === 'single_piece',
+        wholesaler_mcq: wholesalerMcq,
         discount,
-        moq: Number(row.moq_single || 1),
+        moq: sellingType === 'full_set' ? Math.max(1, Number(row.moq_full_set || 1)) : Number(row.moq_single || 1),
         moq_single: Number(row.moq_single || 1),
-        moq_half_set: Number(row.moq_half_set || 4),
-        moq_full_set: Number(row.moq_full_set || 8),
-        moq_master_bale: Number(row.moq_master_bale || 24),
+        moq_half_set: Number(row.moq_half_set || 0),
+        moq_full_set: Number(row.moq_full_set || 0),
+        moq_master_bale: Number(row.moq_master_bale || 0),
         moq_lots: {
             single: Number(row.moq_single || 1),
-            half_set: Number(row.moq_half_set || 4),
-            full_set: Number(row.moq_full_set || 8),
-            master_bale: Number(row.moq_master_bale || 24),
+            half_set: Number(row.moq_half_set || 0),
+            full_set: Number(row.moq_full_set || 0),
+            master_bale: Number(row.moq_master_bale || 0),
         },
         tier_prices: lotParts.join(' | '),
         stock_qty: Number(row.stock_qty || 0),
         in_stock: Number(row.stock_qty || 0) > 0 && row.status !== 'out_of_stock',
-        rating: Number(row.rating || 4.9),
+        rating: Number(row.rating || 0),
         reviews_count: Number(row.reviews_count || 0),
-        image: row.primary_image,
-        primary_image: row.primary_image,
+        image: cleanPrimary,
+        primary_image: cleanPrimary,
         has_photo: hasPhoto,
         images: gallery,
         gallery,
@@ -525,42 +667,95 @@ export function normalizeProduct(row, userRole = 'guest') {
         brand: row.brand || "DT Brand's",
         meta_title: row.meta_title || '',
         meta_description: row.meta_description || '',
-        is_featured:
-            row.is_featured !== null && row.is_featured !== undefined
-                ? Number(row.is_featured) === 1
-                : Number(row.rating || 0) >= 4.9,
+        is_featured: Number(row.is_featured || 0) === 1,
         is_bestseller: Number(row.is_bestseller || 0) === 1,
-        is_new_arrival:
-            row.is_new_arrival !== null && row.is_new_arrival !== undefined
-                ? Number(row.is_new_arrival) === 1
-                : String(row.badge || '')
-                      .toLowerCase()
-                      .includes('new'),
-        selling_type: row.selling_type || 'single_piece',
+        is_new_arrival: Number(row.is_new_arrival || 0) === 1,
+        selling_type: sellingType,
         status: row.status || 'in_stock',
         description: row.description || '',
         created_at: row.created_at || '',
         updated_at: row.updated_at || row.created_at || '',
     };
 
-    if (userRole === 'guest' || userRole === 'customer') {
+    if (role === 'guest' || role === 'customer') {
         delete out.wholesale_price;
+        delete out.wholesale_sale_price;
+        delete out.effective_wholesale_price;
         delete out.reseller_price;
         delete out.reseller_sale_price;
-        delete out.wholesale_sale_price;
+        delete out.effective_reseller_price;
+        delete out.retail_price;
+        delete out.retailer_sale_price;
+        delete out.effective_retail_price;
         delete out.full_set_retailer_price;
         delete out.full_set_retailer_sale_price;
         delete out.full_set_wholesale_price;
         delete out.full_set_wholesale_sale_price;
+        delete out.effective_full_set_retailer_price;
+        delete out.effective_full_set_wholesale_price;
         delete out.trade_price;
         delete out.boutique_margin;
         delete out.reseller_margin;
-    } else if (userRole === 'reseller') {
-        out.reseller_price = reseller;
-        out.wholesale_price = reseller;
-    } else if (isWholesaleRole) {
-        out.wholesale_price = userRole === 'retailer' ? retail : wholesale;
-        out.reseller_price = reseller;
+        delete out.raw_customer_price;
+        if (sellingType === 'full_set') {
+            delete out.customer_price;
+            delete out.customer_sale_price;
+            delete out.effective_customer_price;
+        }
+    } else if (role === 'reseller') {
+        delete out.wholesale_price;
+        delete out.wholesale_sale_price;
+        delete out.effective_wholesale_price;
+        delete out.customer_price;
+        delete out.customer_sale_price;
+        delete out.effective_customer_price;
+        delete out.raw_customer_price;
+        delete out.retailer_sale_price;
+        delete out.effective_retail_price;
+        delete out.full_set_retailer_price;
+        delete out.full_set_retailer_sale_price;
+        delete out.full_set_wholesale_price;
+        delete out.full_set_wholesale_sale_price;
+        delete out.effective_full_set_retailer_price;
+        delete out.effective_full_set_wholesale_price;
+        delete out.boutique_margin;
+        if (sellingType === 'full_set') {
+            delete out.reseller_price;
+            delete out.reseller_sale_price;
+            delete out.effective_reseller_price;
+            delete out.retail_price;
+            delete out.trade_price;
+            delete out.reseller_margin;
+        } else {
+            out.reseller_price = reseller > 0 ? reseller : retail;
+        }
+    } else if (role === 'retailer') {
+        delete out.wholesale_price;
+        delete out.wholesale_sale_price;
+        delete out.effective_wholesale_price;
+        delete out.reseller_price;
+        delete out.reseller_sale_price;
+        delete out.effective_reseller_price;
+        delete out.customer_price;
+        delete out.customer_sale_price;
+        delete out.effective_customer_price;
+        delete out.raw_customer_price;
+        delete out.full_set_wholesale_price;
+        delete out.full_set_wholesale_sale_price;
+        delete out.effective_full_set_wholesale_price;
+    } else if (role === 'wholesale') {
+        delete out.reseller_price;
+        delete out.reseller_sale_price;
+        delete out.effective_reseller_price;
+        delete out.customer_price;
+        delete out.customer_sale_price;
+        delete out.effective_customer_price;
+        delete out.raw_customer_price;
+        delete out.retailer_sale_price;
+        delete out.full_set_retailer_price;
+        delete out.full_set_retailer_sale_price;
+        delete out.effective_full_set_retailer_price;
+        out.wholesale_price = wholesale > 0 ? wholesale : retail;
     }
 
     return out;

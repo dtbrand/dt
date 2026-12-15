@@ -2902,20 +2902,31 @@
             var exists = cart.find(function (item) {
                 return Number(item.id) === Number(prodId);
             });
-            var addQty = Number(prod.moq) > 0 ? Number(prod.moq) : 1;
+            var unitPrice = Number(
+                prod.effective_price ?? prod.price ?? prod.retail_price ?? prod.wholesale_price ?? 0
+            );
+            var isFullSet = String(prod.selling_type || '') === 'full_set';
+            var fullSetPcs = Math.max(1, Number(prod.full_set_pieces || 1));
+            var singleMoq = Number((prod.moq_lots && prod.moq_lots.single) || prod.moq_single || prod.moq || 1);
+            var addQty = isFullSet ? 1 : singleMoq > 0 ? singleMoq : 1;
             if (exists) {
                 exists.qty = (Number(exists.qty) || addQty) + addQty;
             } else {
                 cart.push({
                     id: prod.id,
+                    product_id: prod.id,
                     name: prod.name,
-                    price: Number(prod.wholesale_price) || Number(prod.price) || 0,
-                    wholesale_price: Number(prod.wholesale_price) || Number(prod.price) || 0,
-                    retail_price: Number(prod.retail_price) || Number(prod.old_price) || 0,
+                    price: unitPrice,
+                    wholesale_price: unitPrice,
+                    retail_price: Number(prod.retail_price) || Number(prod.old_price) || unitPrice,
+                    product_type: isFullSet ? 'full_set' : 'single_piece',
+                    selling_type: prod.selling_type || 'single_piece',
                     qty: addQty,
                     image: prod.image || '/assets/images/no-image.svg',
                     color: prod.color || '',
                     moq: addQty,
+                    mcq: isFullSet ? fullSetPcs : addQty,
+                    full_set_pieces: isFullSet ? fullSetPcs : 1,
                     category: prod.category || '',
                 });
             }
@@ -2962,11 +2973,12 @@
         var company = user.companyName || 'Retail Buyer';
         var gst = user.gst_number || 'Non-GST';
 
+        var retailUnit = Number(prod.effective_price ?? prod.price ?? prod.retail_price ?? prod.wholesale_price ?? 0);
         var text =
             `👑 *RETAIL BULK LOT INQUIRY — DT BRAND'S B2B*\n\n` +
             `*Product:* ${prod.name}${prod.sku ? ` (SKU: ${prod.sku})` : ''}\n` +
             (prod.hsn ? `*HSN Code:* ${prod.hsn}\n` : '') +
-            `*Retail B2B Price:* ${Number(prod.wholesale_price || prod.price) > 0 ? '₹' + Number(prod.wholesale_price || prod.price) + ' / Pc' : 'to be confirmed'}\n` +
+            `*Retail B2B Price:* ${retailUnit > 0 ? '₹' + retailUnit + ' / Pc' : 'to be confirmed'}\n` +
             (Number(prod.moq) > 0 ? `*Minimum Order Qty (MOQ):* ${Number(prod.moq)} Pcs\n` : '') +
             (prod.tier_prices ? `*Lot Pricing:* ${prod.tier_prices}\n` : '') +
             `\n` +
@@ -3021,10 +3033,12 @@
             window.shareProductCard(prod.id);
             return;
         }
+        var shareUnit = Number(prod.effective_price ?? prod.price ?? prod.retail_price ?? prod.wholesale_price ?? 0);
+        var shareMrp = Number(prod.old_price || prod.mrp || prod.retail_price || 0);
         var text =
             `*DT BRAND'S B2B RETAIL LOT*\n\n` +
             `*Product:* ${prod.name}${prod.sku ? ` (SKU: ${prod.sku})` : ''}\n` +
-            `*Retail B2B Price:* ${Number(prod.wholesale_price) > 0 ? '₹' + Number(prod.wholesale_price) + ' / Pc' : 'to be confirmed'}${Number(prod.retail_price) > Number(prod.wholesale_price) ? ` (Retail MRP: ₹${Number(prod.retail_price)})` : ''}\n` +
+            `*Retail B2B Price:* ${shareUnit > 0 ? '₹' + shareUnit + ' / Pc' : 'to be confirmed'}${shareMrp > shareUnit ? ` (Retail MRP: ₹${shareMrp})` : ''}\n` +
             (Number(prod.moq) > 0 ? `*MOQ:* ${Number(prod.moq)} Pcs Pack\n` : '') +
             (prod.fabric ? `*Fabric:* ${prod.fabric}\n` : '') +
             (prod.tier_prices ? `*Lot Rates:* ${prod.tier_prices}\n` : '') +
@@ -4253,20 +4267,29 @@ function directAddWholesaleToCart(prodOrId, _btn) {
         var exists = cart.find(function (item) {
             return Number(item.id) === Number(prodId);
         });
-        var addQty = Number(prod.moq) > 0 ? Number(prod.moq) : 1;
+        var unitPrice = Number(prod.effective_price ?? prod.price ?? prod.retail_price ?? prod.wholesale_price ?? 0);
+        var isFullSet = String(prod.selling_type || '') === 'full_set';
+        var fullSetPcs = Math.max(1, Number(prod.full_set_pieces || 1));
+        var singleMoq = Number((prod.moq_lots && prod.moq_lots.single) || prod.moq_single || prod.moq || 1);
+        var addQty = isFullSet ? 1 : singleMoq > 0 ? singleMoq : 1;
         if (exists) {
             exists.qty = (Number(exists.qty) || addQty) + addQty;
         } else {
             cart.push({
                 id: prod.id,
+                product_id: prod.id,
                 name: prod.name,
-                price: Number(prod.wholesale_price) || Number(prod.price) || 0,
-                wholesale_price: Number(prod.wholesale_price) || Number(prod.price) || 0,
-                retail_price: Number(prod.retail_price) || Number(prod.old_price) || 0,
+                price: unitPrice,
+                wholesale_price: unitPrice,
+                retail_price: Number(prod.retail_price) || Number(prod.old_price) || unitPrice,
+                product_type: isFullSet ? 'full_set' : 'single_piece',
+                selling_type: prod.selling_type || 'single_piece',
                 qty: addQty,
                 image: prod.image || '/assets/images/no-image.svg',
                 color: prod.color || '',
                 moq: addQty,
+                mcq: isFullSet ? fullSetPcs : addQty,
+                full_set_pieces: isFullSet ? fullSetPcs : 1,
                 category: prod.category || '',
             });
         }
@@ -4322,7 +4345,7 @@ function toggleWholesaleWishlist(prodOrId, btn) {
             list.push({
                 id: prod.id,
                 name: prod.name,
-                price: Number(prod.retail_price || prod.wholesale_price || prod.price) || 0,
+                price: Number(prod.effective_price ?? prod.price ?? prod.retail_price ?? prod.wholesale_price ?? 0),
                 old_price: Number(prod.mrp || prod.old_price) || 0,
                 image: prod.image || '/assets/images/no-image.svg',
                 category: prod.category || '',
@@ -4464,11 +4487,12 @@ function handleGlobalSearch(query) {
             prods.length +
             ')</span></div>';
         prods.slice(0, 4).forEach(function (p) {
+            var pDisp = Number(p.effective_price ?? p.price ?? p.retail_price ?? p.wholesale_price ?? 0);
             html += `
                 <div class="ws-search-item" style="padding:8px 12px; border-bottom:1px solid #F4EFE6; display:flex; justify-content:space-between; align-items:center; cursor:pointer;" onclick="if(typeof openQuickOrderModal==='function') openQuickOrderModal(${p.id}); closeMobileSearchOverlay(); if(document.getElementById('wsGlobalSearchResults')) document.getElementById('wsGlobalSearchResults').style.display='none';">
                     <div>
                         <div style="font-weight:700; font-size:0.80rem; color:#1C1917;">${p.name}</div>
-                        <div style="font-size:0.70rem; color:#6B6358;">₹${p.wholesale_price || p.price} &bull; ${p.category} &bull; MOQ: ${p.moq || 8} Pcs</div>
+                        <div style="font-size:0.70rem; color:#6B6358;">${pDisp > 0 ? '₹' + pDisp.toLocaleString('en-IN') : 'Price on request'} &bull; ${p.category} &bull; MOQ: ${p.moq || 1} Pcs</div>
                     </div>
                     <span style="font-size:0.70rem; font-weight:800; color:#047857; display:inline-flex; align-items:center; gap:3px;">Order <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
                 </div>

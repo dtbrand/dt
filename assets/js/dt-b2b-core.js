@@ -1181,7 +1181,7 @@
                     p.category_id || '',
                     p.category || p.category_name || '',
                     p.subcategory || '',
-                    p.price || p.wholesale_price || 0,
+                    p.effective_price ?? p.price ?? p.trade_price ?? p.wholesale_price ?? 0,
                     p.stock_qty || 0,
                 ].join(':');
             })
@@ -2482,21 +2482,36 @@
     }
 
     function syncCatalogDomIfStale() {
-        var prods = Array.isArray(window.allProducts) ? window.allProducts : [];
-        if (prods.length === 0) return;
+        var channel = detectChannel();
+        var prods = (Array.isArray(window.allProducts) ? window.allProducts : []).filter(function (p) {
+            if (!p) return false;
+            if (
+                channel === 'reseller' &&
+                (String(p.selling_type || '').toLowerCase() === 'full_set' || p.is_purchasable === false)
+            ) {
+                return false;
+            }
+            return true;
+        });
         var expectedSig = prods
             .map(function (p) {
                 return [
                     Number(p.id),
                     String(p.category || p.category_name || ''),
                     String(p.subcategory || ''),
-                    Math.round(Number(p.wholesale_price || p.trade_price || p.price || 0)),
+                    Math.round(Number(p.effective_price ?? p.price ?? p.trade_price ?? p.wholesale_price ?? 0)),
                     String(p.name || p.title || ''),
+                    String(p.selling_type || 'single_piece'),
+                    Number(p.wholesaler_mcq || 1),
                 ].join('|');
             })
             .join(';;');
         var containers = ['wsTrendingSliderTrack', 'wsForYouSliderTrack'];
         var needsRebuild = false;
+        var byId = new Map();
+        prods.forEach(function (p) {
+            byId.set(Number(p.id), p);
+        });
         containers.forEach(function (cid) {
             var el = document.getElementById(cid);
             if (!el) return;
@@ -2505,16 +2520,37 @@
                 needsRebuild = true;
                 return;
             }
-            var validIds = new Set(
-                prods.map(function (p) {
-                    return Number(p.id);
-                })
-            );
             for (var i = 0; i < cards.length; i++) {
-                var idAttr = Number(cards[i].getAttribute('data-product-id') || cards[i].getAttribute('data-id') || 0);
-                if (!validIds.has(idAttr)) {
+                var cardEl = cards[i];
+                var idAttr = Number(cardEl.getAttribute('data-product-id') || cardEl.getAttribute('data-id') || 0);
+                var prodObj = byId.get(idAttr);
+                if (!prodObj) {
                     needsRebuild = true;
                     break;
+                }
+                if (!el.dataset.dtProdSig) {
+                    var titleNode = cardEl.querySelector('.card-name a, .card-name');
+                    var domTitle = String((titleNode && titleNode.textContent) || '').trim();
+                    var expectedTitle = String(prodObj.name || prodObj.title || '').trim();
+                    var priceNode = cardEl.querySelector('.card-price');
+                    var domPriceText = String((priceNode && priceNode.textContent) || '');
+                    var domPriceNum = Number(domPriceText.replace(/[^0-9.]/g, '')) || 0;
+                    var expectedPriceNum = Math.round(
+                        Number(
+                            prodObj.effective_price ??
+                                prodObj.price ??
+                                prodObj.trade_price ??
+                                prodObj.wholesale_price ??
+                                0
+                        )
+                    );
+                    if (
+                        (expectedTitle && domTitle !== expectedTitle) ||
+                        (expectedPriceNum > 0 && domPriceNum !== expectedPriceNum)
+                    ) {
+                        needsRebuild = true;
+                        break;
+                    }
                 }
             }
         });
@@ -2522,8 +2558,8 @@
 
         var renderCardHtml = function (p) {
             var pid = Number(p.id || 0);
-            var price = Number(p.wholesale_price || p.trade_price || p.price || 0);
-            var oldP = Number(p.retail_price || p.old_price || p.mrp || 0);
+            var price = Number(p.effective_price ?? p.price ?? p.trade_price ?? p.wholesale_price ?? 0);
+            var oldP = Number(p.old_price || p.mrp || p.retail_price || 0);
             var img = p.image || p.primary_image || '/assets/images/placeholder-product.svg';
             var hasPhoto =
                 typeof p.has_photo === 'boolean'
@@ -2533,8 +2569,15 @@
             var cat = esc(p.category || p.category_name || '');
             var subcat = esc(p.subcategory || '');
             var color = esc(p.color || '');
-            var moqVal = Number(p.moq || p.moq_single || 1);
-            var moqTxt = moqVal > 0 ? 'MOQ: ' + moqVal + ' Pcs' : '';
+            var sellingType = String(p.selling_type || 'single_piece').toLowerCase();
+            var isFullSet = sellingType === 'full_set';
+            var fullSetPcs = Math.max(1, Number(p.full_set_pieces || p.wholesaler_mcq || p.moq || 1));
+            var moqVal =
+                channel === 'wholesale' && !isFullSet
+                    ? Math.max(1, Number(p.wholesaler_mcq || p.moq || p.moq_single || 1))
+                    : Math.max(1, Number(p.moq || p.moq_single || 1));
+            var moqTxt = isFullSet ? 'Full Set (' + fullSetPcs + ' Pcs)' : moqVal > 0 ? 'MOQ: ' + moqVal + ' Pcs' : '';
+            var isPurchasable = p.is_purchasable !== false;
             var badgeRaw = String(p.badge || '').trim();
             var badgeSlug = badgeRaw
                 .toLowerCase()
@@ -2561,6 +2604,8 @@
                 subcat +
                 '" data-price="' +
                 price +
+                '" data-selling-type="' +
+                esc(sellingType) +
                 '" role="listitem">' +
                 '<div class="card-image-wrap">' +
                 '<a href="/product.php?id=' +
@@ -2634,22 +2679,27 @@
                 priceHtml +
                 oldHtml +
                 '</div>' +
-                '<button type="button" class="card-smart-add-cart-btn" data-id="' +
-                pid +
-                '" onclick="event.stopPropagation();event.preventDefault();directAddWholesaleToCart(' +
-                pid +
-                ', this)" aria-label="Add ' +
-                title +
-                ' to Cart" title="Direct Add to Cart">' +
-                '<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>' +
-                '</button>' +
+                (isPurchasable
+                    ? '<button type="button" class="card-smart-add-cart-btn" data-id="' +
+                      pid +
+                      '" onclick="event.stopPropagation();event.preventDefault();directAddWholesaleToCart(' +
+                      pid +
+                      ', this)" aria-label="Add ' +
+                      title +
+                      ' to Cart" title="Direct Add to Cart">' +
+                      '<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>' +
+                      '</button>'
+                    : '') +
                 '</div>' +
                 '</div>' +
                 '</article>'
             );
         };
 
-        var html = prods.map(renderCardHtml).join('');
+        var html =
+            prods.length > 0
+                ? prods.map(renderCardHtml).join('')
+                : '<div class="ws-empty-catalogue">No products are published yet. Add the catalogue in the admin panel and it appears here automatically.</div>';
         containers.forEach(function (cid) {
             var el = document.getElementById(cid);
             if (el) {
@@ -2679,7 +2729,11 @@
             var st = String((p && p.status) || 'in_stock').toLowerCase();
             if (st === 'draft' || st === 'out_of_stock') return false;
             if (p.in_stock === false || Number(p.stock_qty ?? 1) <= 0) return false;
-            if (channel === 'reseller' && String(p.selling_type || '').toLowerCase() === 'full_set') return false;
+            if (
+                channel === 'reseller' &&
+                (String(p.selling_type || '').toLowerCase() === 'full_set' || p.is_purchasable === false)
+            )
+                return false;
             return true;
         });
 
@@ -3076,7 +3130,9 @@
         var pName = pData ? String(pData.name || pData.title || '').toLowerCase() : '';
         var pFabric = pData ? String(pData.fabric || '').toLowerCase() : '';
         var pWeave = pData ? String(pData.weave || '').toLowerCase() : '';
-        var price = pData ? Number(pData.wholesale_price) || Number(pData.trade_price) || Number(pData.price) || 0 : 0;
+        var price = pData
+            ? Number(pData.effective_price ?? pData.price ?? pData.trade_price ?? pData.wholesale_price ?? 0)
+            : 0;
 
         var isCatMatch = false;
         var reqCat = String(activeCat || 'All')

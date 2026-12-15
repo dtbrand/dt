@@ -53,7 +53,7 @@ try {
                 exit;
             }
             // The parent must exist
-            $parent = Database::fetchOne('SELECT id, name FROM categories WHERE id = ? LIMIT 1', [$categoryId]);
+            $parent = Database::fetchOne('SELECT id, name, slug FROM categories WHERE id = ? LIMIT 1', [$categoryId]);
             if (!$parent) {
                 http_response_code(400);
                 echo json_encode(['success' => false, 'message' => 'Parent category #' . $categoryId . ' does not exist.'], JSON_PRETTY_PRINT);
@@ -75,15 +75,18 @@ try {
                 exit;
             }
 
-            $slug = strtolower(trim((string)preg_replace('/[^a-z0-9]+/i', '-', $name), '-'));
-            if ($slug === '') {
-                $slug = 'subcat-' . time();
+            $rawSlug = trim((string)($data['slug'] ?? ''));
+            $subSlug = strtolower(trim((string)preg_replace('/[^a-z0-9]+/i', '-', $rawSlug !== '' ? $rawSlug : $name), '-'));
+            $parentSlug = strtolower(trim((string)preg_replace('/[^a-z0-9]+/i', '-', (string)($parent['slug'] ?? $parent['name'] ?? '')), '-'));
+            if ($subSlug === '') {
+                $subSlug = 'subcat-' . time();
             }
+            $baseSlug = ($rawSlug === '' && $parentSlug !== '') ? ($parentSlug . '-' . $subSlug) : $subSlug;
             // De-dupe the slug
             $suffix = 2;
-            $candidate = $slug;
+            $candidate = $baseSlug;
             while (Database::fetchOne('SELECT id FROM subcategories WHERE slug = ? LIMIT 1', [$candidate])) {
-                $candidate = $slug . '-' . $suffix++;
+                $candidate = $baseSlug . '-' . $suffix++;
             }
             $desc = trim((string)($data['description'] ?? ''));
             $status = strtolower(trim((string)($data['status'] ?? 'active'))) === 'inactive' ? 'inactive' : 'active';

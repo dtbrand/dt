@@ -65,6 +65,9 @@ $total_products = count($products);
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
 
 <link rel="stylesheet" href="/assets/css/shop.css?v=<?= @filemtime(__DIR__ . '/assets/css/shop.css') ?: '3.2.1' ?>">
+<style>
+    body { font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; letter-spacing: -0.011em; }
+</style>
 
     <!-- ════════════ GLOBAL PRODUCTS & MODAL ENGINE BOOTSTRAP ════════════ -->
     <script>
@@ -432,6 +435,10 @@ $total_products = count($products);
                 role="listitem"
                 data-product-id="<?= (int)$p['id'] ?>"
                 data-sku="<?= htmlspecialchars((string)($p['sku'] ?? '')) ?>"
+                data-selling-type="<?= htmlspecialchars((string)($p['selling_type'] ?? 'single_piece')) ?>"
+                data-rating="<?= number_format((float)($p['rating'] ?? 0), 1, '.', '') ?>"
+                data-is-featured="<?= !empty($p['is_featured']) ? '1' : '0' ?>"
+                data-is-bestseller="<?= !empty($p['is_bestseller']) ? '1' : '0' ?>"
                 data-category="<?= htmlspecialchars((string)($p['category'] ?? ($p['category_name'] ?? ''))) ?>"
                 data-subcategory="<?= htmlspecialchars((string)($p['sub_category'] ?? ($p['subcategory'] ?? ''))) ?>"
                 data-price="<?= (float)$pDispPrice ?>"

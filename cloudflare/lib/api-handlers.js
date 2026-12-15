@@ -312,6 +312,214 @@ function parseCsvText(csvText) {
     });
 }
 
+async function resolveOrCreateColorId(env, colorName, hexCode) {
+    const clean = String(colorName || '').trim();
+    if (!clean || !env?.DB) return null;
+    const validHex = /^#[0-9a-fA-F]{3,8}$/.test(String(hexCode || '').trim()) ? String(hexCode).trim() : '#8A681F';
+    const existing = await env.DB.prepare(
+        'SELECT id, hex_code FROM product_colors WHERE LOWER(TRIM(name)) = LOWER(TRIM(?)) LIMIT 1'
+    )
+        .bind(clean)
+        .first()
+        .catch(() => null);
+    if (existing) {
+        if (
+            /^#[0-9a-fA-F]{3,8}$/.test(String(hexCode || '').trim()) &&
+            (!existing.hex_code || existing.hex_code === '#8A681F')
+        ) {
+            await env.DB.prepare('UPDATE product_colors SET hex_code = ? WHERE id = ?')
+                .bind(validHex, Number(existing.id))
+                .run()
+                .catch(() => null);
+        }
+        return Number(existing.id);
+    }
+    const ins = await env.DB.prepare("INSERT INTO product_colors (name, hex_code, status) VALUES (?, ?, 'active')")
+        .bind(clean.slice(0, 50), validHex.slice(0, 10))
+        .run()
+        .catch(() => null);
+    return Number(ins?.meta?.last_row_id || 0) || null;
+}
+
+async function resolveOrCreateSizeId(env, sizeName) {
+    const clean = String(sizeName || '').trim();
+    if (!clean || !env?.DB) return null;
+    const existing = await env.DB.prepare(
+        'SELECT id FROM product_sizes WHERE LOWER(TRIM(name)) = LOWER(TRIM(?)) LIMIT 1'
+    )
+        .bind(clean)
+        .first()
+        .catch(() => null);
+    if (existing) return Number(existing.id);
+    const ins = await env.DB.prepare("INSERT INTO product_sizes (name, status) VALUES (?, 'active')")
+        .bind(clean.slice(0, 50))
+        .run()
+        .catch(() => null);
+    return Number(ins?.meta?.last_row_id || 0) || null;
+}
+
+async function ensureUniqueProductSlug(env, rawSlug, excludeId = 0) {
+    const base = (slugify(rawSlug) || 'product').slice(0, 180);
+    let candidate = base;
+    for (let n = 2; n < 200; n++) {
+        const hit = await env.DB.prepare('SELECT id FROM products WHERE LOWER(slug) = LOWER(?) AND id != ? LIMIT 1')
+            .bind(candidate, excludeId)
+            .first()
+            .catch(() => null);
+        if (!hit) return candidate;
+        candidate = `${base}-${n}`;
+    }
+    return `${base}-${Date.now()}`;
+}
+
+async function generateUniqueAutoSku(env) {
+    for (let attempt = 0; attempt < 10; attempt++) {
+        const rand = new Uint8Array(3);
+        crypto.getRandomValues(rand);
+        const hex = Array.from(rand, (b) => b.toString(16).padStart(2, '0'))
+            .join('')
+            .toUpperCase();
+        const candidate = `DT-${hex}`;
+        const hit = await env.DB.prepare('SELECT id FROM products WHERE LOWER(sku) = LOWER(?) LIMIT 1')
+            .bind(candidate)
+            .first()
+            .catch(() => null);
+        if (!hit) return candidate;
+    }
+    return `DT-${Date.now().toString(36).toUpperCase()}`;
+}
+
+async function enrichProductsWithMediaAndVariants(env, products, effectiveRole, isAdminView = false) {
+    if (!env?.DB || !Array.isArray(products) || products.length === 0) return products;
+    const ids = products.map((p) => Number(p.id)).filter((n) => n > 0);
+    if (ids.length === 0) return products;
+    const ph = ids.map(() => '?').join(',');
+    const [mediaRes, variantsRes] = await Promise.all([
+        env.DB.prepare(
+            `SELECT product_id, image_url, is_primary, sort_order FROM product_media WHERE product_id IN (${ph}) ORDER BY product_id ASC, is_primary DESC, sort_order ASC, id ASC`
+        )
+            .bind(...ids)
+            .all()
+            .catch(() => ({ results: [] })),
+        env.DB.prepare(
+            `SELECT pv.*, pc.name AS joined_color_name, pc.hex_code AS joined_color_hex, ps.name AS joined_size_name
+             FROM product_variants pv
+             LEFT JOIN product_colors pc ON pc.id = pv.color_id
+             LEFT JOIN product_sizes ps ON ps.id = pv.size_id
+             WHERE pv.product_id IN (${ph})
+             ORDER BY pv.product_id ASC, pv.id ASC`
+        )
+            .bind(...ids)
+            .all()
+            .catch(() => ({ results: [] })),
+    ]);
+
+    const mediaByPid = new Map();
+    for (const m of mediaRes.results || []) {
+        const pid = Number(m.product_id || 0);
+        if (!mediaByPid.has(pid)) mediaByPid.set(pid, []);
+        mediaByPid.get(pid).push(m);
+    }
+
+    const varsByPid = new Map();
+    for (const v of variantsRes.results || []) {
+        const pid = Number(v.product_id || 0);
+        if (!varsByPid.has(pid)) varsByPid.set(pid, []);
+        varsByPid.get(pid).push(v);
+    }
+
+    for (const product of products) {
+        const pid = Number(product.id || 0);
+        const mergedGallery = [];
+        const pushImg = (u) => {
+            const clean = String(u || '').trim();
+            if (clean && !mergedGallery.includes(clean)) mergedGallery.push(clean);
+        };
+        pushImg(product.primary_image);
+        for (const img of product.gallery || []) pushImg(img);
+        for (const m of mediaByPid.get(pid) || []) pushImg(m.image_url);
+
+        const colorHexMap = {};
+        const variantColors = [];
+        const variantSizes = [];
+        const normalizedVariants = (varsByPid.get(pid) || []).map((v) => {
+            const cName = String(v.color_name || v.joined_color_name || '').trim();
+            const sName = String(v.size_name || v.joined_size_name || '').trim();
+            const cHex = String(v.color_hex || v.joined_color_hex || '').trim();
+            if (cName && cHex) colorHexMap[cName] = cHex;
+            if (cName && !variantColors.includes(cName)) variantColors.push(cName);
+            if (sName && !variantSizes.includes(sName)) variantSizes.push(sName);
+            if (v.image) pushImg(v.image);
+            let vPrice = Number(v.retail_price || v.price || product.effective_price || 0);
+            if (product.selling_type === 'full_set') {
+                vPrice = product.effective_price;
+            } else if (effectiveRole === 'wholesale' && Number(v.wholesale_price) > 0) {
+                vPrice = Number(v.wholesale_price);
+            } else if (effectiveRole === 'reseller' && Number(v.reseller_price) > 0) {
+                vPrice = Number(v.reseller_price);
+            } else if (effectiveRole === 'guest' || effectiveRole === 'customer') {
+                vPrice = product.effective_price;
+            }
+            const varObj = {
+                id: Number(v.id),
+                product_id: pid,
+                color_id: v.color_id ? Number(v.color_id) : null,
+                color_name: cName,
+                color: cName,
+                color_hex: cHex || colorHexMap[cName] || '',
+                size_id: v.size_id ? Number(v.size_id) : null,
+                size_name: sName,
+                size: sName,
+                sku: v.sku || product.sku,
+                stock_qty: Number(v.stock_qty ?? product.stock_qty ?? 0),
+                mrp: Number(v.mrp || product.mrp || 0),
+                price: vPrice,
+                image: v.image || '',
+            };
+            if (isAdminView || effectiveRole === 'admin') {
+                varObj.retail_price =
+                    v.retail_price !== null && v.retail_price !== undefined ? Number(v.retail_price) : null;
+                varObj.wholesale_price =
+                    v.wholesale_price !== null && v.wholesale_price !== undefined ? Number(v.wholesale_price) : null;
+                varObj.reseller_price =
+                    v.reseller_price !== null && v.reseller_price !== undefined ? Number(v.reseller_price) : null;
+            } else if (effectiveRole === 'wholesale') {
+                varObj.wholesale_price =
+                    v.wholesale_price !== null && v.wholesale_price !== undefined ? Number(v.wholesale_price) : null;
+            } else if (effectiveRole === 'reseller') {
+                varObj.reseller_price =
+                    v.reseller_price !== null && v.reseller_price !== undefined ? Number(v.reseller_price) : null;
+            } else if (effectiveRole === 'retailer') {
+                varObj.retail_price =
+                    v.retail_price !== null && v.retail_price !== undefined ? Number(v.retail_price) : null;
+            }
+            return varObj;
+        });
+
+        product.gallery = mergedGallery;
+        product.images = mergedGallery;
+        product.variants = normalizedVariants;
+        product.color_hex_map = colorHexMap;
+        if (variantColors.length > 0) {
+            const baseColors = Array.isArray(product.colors) ? product.colors : [];
+            product.colors = [...new Set([...variantColors, ...baseColors])].filter(Boolean);
+            product.color = product.colors.join(', ');
+        }
+        if (variantSizes.length > 0) {
+            const baseSizes = Array.isArray(product.sizes) ? product.sizes : [];
+            product.sizes = [...new Set([...variantSizes, ...baseSizes])].filter(Boolean);
+            product.size = product.sizes;
+        }
+        if (normalizedVariants.length > 0) {
+            const cCnt = variantColors.length || (Array.isArray(product.colors) ? product.colors.length : 0);
+            const sCnt = variantSizes.length || (Array.isArray(product.sizes) ? product.sizes.length : 0);
+            product.wholesaler_mcq =
+                cCnt > 0 && sCnt > 0 ? cCnt * sCnt : cCnt > 0 ? cCnt : sCnt > 0 ? sCnt : normalizedVariants.length;
+        }
+    }
+    return products;
+}
+
 async function syncProductMediaAndVariants(env, productId, parentSku, basePrices, body) {
     if (!env?.DB || !productId) return;
     const hasGalleryUpdate =
@@ -327,7 +535,7 @@ async function syncProductMediaAndVariants(env, productId, parentSku, basePrices
         if (Array.isArray(body.gallery)) {
             for (const g of body.gallery) pushUrl(g);
         }
-        const primaryUrl = rawPrimary || list[0] || '/assets/images/product1.png';
+        const primaryUrl = rawPrimary || list[0] || '';
         await env.DB.prepare('UPDATE products SET primary_image = ?, gallery_json = ? WHERE id = ?')
             .bind(primaryUrl, JSON.stringify(list), productId)
             .run();
@@ -370,11 +578,22 @@ async function syncProductMediaAndVariants(env, productId, parentSku, basePrices
             const v = body.variants[i] || {};
             const cName = String(v.color_name || v.colour || v.color || '').trim();
             const sName = String(v.size_name || v.size || '').trim();
+            const cHexRaw = String(v.hex || v.hex_code || v.color_hex || '').trim();
+            const cHex = /^#[0-9a-fA-F]{3,8}$/.test(cHexRaw) ? cHexRaw : '';
             if (cName && !colorNames.includes(cName)) colorNames.push(cName);
             if (sName && !sizeNames.includes(sName)) sizeNames.push(sName);
+            const colorId = await resolveOrCreateColorId(env, cName, cHex);
+            const sizeId = await resolveOrCreateSizeId(env, sName);
             let vSku = String(v.sku || '').trim();
             if (!vSku || seenSkus.has(vSku.toLowerCase())) {
                 vSku = `${parentSku || `DT-${productId}`}-V${i + 1}-${Date.now().toString().slice(-3)}`;
+            }
+            const skuClash = await env.DB.prepare('SELECT id FROM product_variants WHERE LOWER(sku) = LOWER(?) LIMIT 1')
+                .bind(vSku)
+                .first()
+                .catch(() => null);
+            if (skuClash) {
+                vSku = `${parentSku || `DT-${productId}`}-V${i + 1}-${Math.floor(100 + Math.random() * 900)}`;
             }
             seenSkus.add(vSku.toLowerCase());
             const vStock = Math.max(0, Number(v.stock_qty ?? v.stock ?? 0));
@@ -383,11 +602,14 @@ async function syncProductMediaAndVariants(env, productId, parentSku, basePrices
             const vRes = Number(v.reseller_price ?? basePrices.reseller ?? vPrice);
             const vImg = String(v.image || '').trim();
             await env.DB.prepare(
-                'INSERT INTO product_variants (product_id, color_name, size_name, sku, stock_qty, mrp, price, retail_price, wholesale_price, reseller_price, image) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                'INSERT INTO product_variants (product_id, color_id, color_name, color_hex, size_id, size_name, sku, stock_qty, mrp, price, retail_price, wholesale_price, reseller_price, image) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
             )
                 .bind(
                     productId,
+                    colorId,
                     cName || null,
+                    cHex,
+                    sizeId,
                     sName || null,
                     vSku,
                     vStock,
@@ -401,16 +623,10 @@ async function syncProductMediaAndVariants(env, productId, parentSku, basePrices
                 .run()
                 .catch(() => null);
         }
-        if (colorNames.length > 0 || sizeNames.length > 0) {
-            await env.DB.prepare('UPDATE products SET colors_json = ?, sizes_json = ? WHERE id = ?')
-                .bind(
-                    JSON.stringify(colorNames.length ? colorNames : ['Signature Gold']),
-                    JSON.stringify(sizeNames.length ? sizeNames : ['Free Size']),
-                    productId
-                )
-                .run()
-                .catch(() => null);
-        }
+        await env.DB.prepare('UPDATE products SET colors_json = ?, sizes_json = ? WHERE id = ?')
+            .bind(JSON.stringify(colorNames), JSON.stringify(sizeNames), productId)
+            .run()
+            .catch(() => null);
     }
 }
 
@@ -609,85 +825,159 @@ async function handleProducts(request, url, env, session, path) {
 
         if (action === 'create') {
             const title = String(body.title || body.name || '').trim();
-            const sku = String(body.sku || `DT-${Date.now().toString().slice(-6)}`)
+            if (!title) return jsonResponse({ success: false, message: 'Product title is required.' }, 400);
+
+            const rawCatName = String(body.category_name || body.category || '').trim();
+            let catId = Number(body.category_id || 0);
+            let catName = rawCatName;
+            if (catId > 0 && !catName) {
+                const catById = await env.DB.prepare('SELECT id, name FROM categories WHERE id = ? LIMIT 1')
+                    .bind(catId)
+                    .first();
+                if (catById) catName = String(catById.name || '').trim();
+            } else if (!catId && catName) {
+                const catRow = await env.DB.prepare(
+                    'SELECT id, name FROM categories WHERE LOWER(TRIM(name)) = LOWER(TRIM(?)) OR LOWER(slug) = LOWER(?) LIMIT 1'
+                )
+                    .bind(catName, slugify(catName))
+                    .first();
+                if (catRow) {
+                    catId = Number(catRow.id);
+                    catName = String(catRow.name || catName).trim();
+                }
+            }
+            if (!catName) {
+                return jsonResponse({ success: false, message: 'Product category is required.' }, 400);
+            }
+
+            const sellingType =
+                String(body.selling_type || 'single_piece').trim() === 'full_set' ? 'full_set' : 'single_piece';
+            const retailInput = Number(body.retail_price ?? body.price ?? 0);
+            const fsRetailerInput = Number(body.full_set_retailer_price || 0);
+            const retail =
+                sellingType === 'full_set' ? (fsRetailerInput > 0 ? fsRetailerInput : retailInput) : retailInput;
+            if (!Number.isFinite(retail) || retail <= 0) {
+                return jsonResponse({ success: false, message: 'A selling price greater than 0 is required.' }, 400);
+            }
+
+            const rawSku = String(body.sku || '')
                 .trim()
                 .toUpperCase();
-            if (!title) return jsonResponse({ success: false, message: 'Product title is required.' }, 400);
-            const slug = slugify(body.slug || `${title}-${sku}`);
-            const retail = Number(body.retail_price ?? body.price ?? 1999);
-            const mrp = Number(body.mrp || Math.round(retail * 1.3));
-            const wholesale = Number(body.wholesale_price ?? Math.round(retail * 0.45));
-            const reseller = Number(body.reseller_price ?? Math.round(retail * 0.65));
-            const catName = String(body.category_name || body.category || 'Kanjivaram Silk').trim();
-            let catId = Number(body.category_id || 0);
-            if (!catId && catName) {
-                const catRow = await env.DB.prepare(
-                    'SELECT id FROM categories WHERE LOWER(TRIM(name)) = LOWER(TRIM(?)) LIMIT 1'
-                )
-                    .bind(catName)
+            let sku = rawSku;
+            if (sku) {
+                const existingSku = await env.DB.prepare('SELECT id FROM products WHERE LOWER(sku) = LOWER(?) LIMIT 1')
+                    .bind(sku)
                     .first();
-                if (catRow) catId = Number(catRow.id);
+                if (existingSku) {
+                    return jsonResponse(
+                        { success: false, code: 'DUPLICATE_SKU', message: `SKU "${sku}" already exists.` },
+                        409
+                    );
+                }
+            } else {
+                sku = await generateUniqueAutoSku(env);
             }
+
+            const slug = await ensureUniqueProductSlug(env, body.slug || `${title}-${sku}` || title);
+            const mrp = Number(body.mrp || 0) > 0 ? Number(body.mrp) : retail;
+
+            const isFullSet = sellingType === 'full_set';
+            const wholesaleRaw = Number(body.wholesale_price || 0);
+            const resellerRaw = Number(body.reseller_price || 0);
+            const wholesale = isFullSet ? wholesaleRaw : wholesaleRaw > 0 ? wholesaleRaw : retail;
+            const reseller = isFullSet ? 0 : resellerRaw > 0 ? resellerRaw : retail;
+            const customerPrice = isFullSet ? 0 : Number(body.customer_price || 0);
+            const customerSalePrice = isFullSet ? 0 : Number(body.customer_sale_price || 0);
+            const retailerSalePrice = isFullSet ? 0 : Number(body.retailer_sale_price || 0);
+            const resellerSalePrice = isFullSet ? 0 : Number(body.reseller_sale_price || 0);
+            const wholesaleSalePrice = isFullSet ? 0 : Number(body.wholesale_sale_price || 0);
+            const fsRetailer = isFullSet ? (fsRetailerInput > 0 ? fsRetailerInput : retail) : 0;
+            const fsRetailerSale = isFullSet ? Number(body.full_set_retailer_sale_price || 0) : 0;
+            const fsWholesale = isFullSet
+                ? Number(body.full_set_wholesale_price || 0) > 0
+                    ? Number(body.full_set_wholesale_price)
+                    : wholesale > 0
+                      ? wholesale
+                      : fsRetailer
+                : 0;
+            const fsWholesaleSale = isFullSet ? Number(body.full_set_wholesale_sale_price || 0) : 0;
+
             const subCatName = String(body.subcategory || body.sub_category || '').trim();
-            const subCatId = Number(body.subcategory_id || 0);
+            let subCatId = Number(body.subcategory_id || 0);
+            if (!subCatId && subCatName) {
+                const subRow = await env.DB.prepare(
+                    catId > 0
+                        ? 'SELECT id FROM subcategories WHERE category_id = ? AND LOWER(TRIM(name)) = LOWER(TRIM(?)) LIMIT 1'
+                        : 'SELECT id FROM subcategories WHERE LOWER(TRIM(name)) = LOWER(TRIM(?)) LIMIT 1'
+                )
+                    .bind(...(catId > 0 ? [catId, subCatName] : [subCatName]))
+                    .first()
+                    .catch(() => null);
+                if (subRow) subCatId = Number(subRow.id);
+            }
+
+            const primaryImage = String(body.primary_image ?? body.image ?? '').trim();
+            const galleryArr = Array.isArray(body.gallery)
+                ? body.gallery.map((u) => String(u || '').trim()).filter(Boolean)
+                : primaryImage
+                  ? [primaryImage]
+                  : [];
+
             const res = await env.DB.prepare(
-                `INSERT INTO products (sku, title, slug, category_id, category_name, subcategory_id, subcategory, fabric, weave, zari_type, pallu_style, blouse_piece, occasion, brand, mrp, retail_price, wholesale_price, reseller_price, customer_price, customer_sale_price, sale_price, reseller_sale_price, wholesale_sale_price, full_set_retailer_price, full_set_retailer_sale_price, full_set_wholesale_price, full_set_wholesale_sale_price, moq_single, moq_half_set, moq_full_set, moq_master_bale, stock_qty, primary_image, gallery_json, badge, selling_type, status, description, is_featured, is_bestseller, is_new_arrival, meta_title, meta_description)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+                `INSERT INTO products (sku, title, slug, category_id, category_name, subcategory_id, subcategory, fabric, weave, zari_type, pallu_style, blouse_piece, occasion, brand, mrp, retail_price, retailer_sale_price, wholesale_price, reseller_price, customer_price, customer_sale_price, sale_price, reseller_sale_price, wholesale_sale_price, full_set_retailer_price, full_set_retailer_sale_price, full_set_wholesale_price, full_set_wholesale_sale_price, moq_single, moq_half_set, moq_full_set, moq_master_bale, stock_qty, rating, reviews_count, primary_image, gallery_json, badge, selling_type, status, description, is_featured, is_bestseller, is_new_arrival, meta_title, meta_description)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
             )
                 .bind(
                     sku,
                     title,
                     slug,
-                    catId || 1,
+                    catId || 0,
                     catName,
                     subCatId,
                     subCatName,
-                    String(body.fabric || 'Pure Silk'),
-                    String(body.weave || 'Handloom Brocade'),
-                    String(body.zari_type || 'Tested Gold Zari'),
-                    String(body.pallu_style || ''),
-                    String(body.blouse_piece || ''),
-                    String(body.occasion || 'Bridal & Festive'),
+                    String(body.fabric ?? ''),
+                    String(body.weave ?? ''),
+                    String(body.zari_type ?? ''),
+                    String(body.pallu_style ?? ''),
+                    String(body.blouse_piece ?? ''),
+                    String(body.occasion ?? ''),
                     String(body.brand || "DT Brand's"),
                     mrp,
                     retail,
+                    retailerSalePrice,
                     wholesale,
                     reseller,
-                    Number(body.customer_price || 0),
-                    Number(body.customer_sale_price || 0),
-                    Number(body.sale_price || 0),
-                    Number(body.reseller_sale_price || body.retailer_sale_price || 0),
-                    Number(body.wholesale_sale_price || 0),
-                    Number(body.full_set_retailer_price || 0),
-                    Number(body.full_set_retailer_sale_price || 0),
-                    Number(body.full_set_wholesale_price || 0),
-                    Number(body.full_set_wholesale_sale_price || 0),
-                    Number(body.moq_single || 1),
-                    Number(body.moq_half_set || 4),
-                    Number(body.moq_full_set || 8),
-                    Number(body.moq_master_bale || 24),
-                    Math.max(0, Number(body.stock_qty ?? 50)),
-                    String(body.primary_image || body.image || '/assets/images/product1.png'),
-                    JSON.stringify(
-                        Array.isArray(body.gallery) && body.gallery.length
-                            ? body.gallery
-                            : [String(body.primary_image || body.image || '/assets/images/product1.png')]
-                    ),
-                    String(body.badge || 'New Arrival'),
-                    String(body.selling_type || 'single_piece'),
+                    customerPrice,
+                    customerSalePrice,
+                    Math.max(0, Number(body.sale_price ?? body.sale_discount ?? 0)),
+                    resellerSalePrice,
+                    wholesaleSalePrice,
+                    fsRetailer,
+                    fsRetailerSale,
+                    fsWholesale,
+                    fsWholesaleSale,
+                    Math.max(1, Number(body.moq_single ?? 1)),
+                    Math.max(0, Number(body.moq_half_set ?? 0)),
+                    Math.max(0, Number(body.moq_full_set ?? 0)),
+                    Math.max(0, Number(body.moq_master_bale ?? 0)),
+                    Math.max(0, Number(body.stock_qty ?? 0)),
+                    primaryImage,
+                    JSON.stringify(galleryArr),
+                    String(body.badge ?? ''),
+                    sellingType,
                     String(body.status || 'in_stock'),
-                    String(body.description || ''),
-                    Number(body.is_featured || 0) ? 1 : 0,
-                    Number(body.is_bestseller || 0) ? 1 : 0,
-                    Number(body.is_new_arrival ?? 1) ? 1 : 0,
-                    String(body.meta_title || ''),
-                    String(body.meta_description || '')
+                    String(body.description ?? ''),
+                    Number(body.is_featured || 0) === 1 || String(body.is_featured) === 'true' ? 1 : 0,
+                    Number(body.is_bestseller || 0) === 1 || String(body.is_bestseller) === 'true' ? 1 : 0,
+                    Number(body.is_new_arrival || 0) === 1 || String(body.is_new_arrival) === 'true' ? 1 : 0,
+                    String(body.meta_title ?? ''),
+                    String(body.meta_description ?? '')
                 )
                 .run();
             const newId = Number(res.meta?.last_row_id || 0);
             await syncProductMediaAndVariants(env, newId, sku, { mrp, retail, wholesale, reseller }, body);
             await logAudit(env, session.admin.email, 'product_create', 'product', newId, `Created ${sku}`, request);
-            return jsonResponse({ success: true, id: newId, sku, message: 'Product created in D1.' }, 201);
+            return jsonResponse({ success: true, id: newId, sku, slug, message: 'Product created in D1.' }, 201);
         }
 
         if (action === 'update' || action === 'edit' || action === 'quick_edit' || action === 'toggle_featured') {
@@ -712,8 +1002,25 @@ async function handleProducts(request, url, env, session, path) {
                         ? 1
                         : 0
                     : Number(cur.is_new_arrival || 0);
-            const nextSku = String(body.sku || cur.sku).trim();
-            const nextSlug = body.slug ? slugify(body.slug) : String(cur.slug || slugify(nextSku));
+            const nextSku = String(body.sku || cur.sku)
+                .trim()
+                .toUpperCase();
+            if (body.sku && nextSku.toLowerCase() !== String(cur.sku || '').toLowerCase()) {
+                const skuClash = await env.DB.prepare(
+                    'SELECT id FROM products WHERE LOWER(sku) = LOWER(?) AND id != ? LIMIT 1'
+                )
+                    .bind(nextSku, targetId)
+                    .first();
+                if (skuClash) {
+                    return jsonResponse(
+                        { success: false, code: 'DUPLICATE_SKU', message: `SKU "${nextSku}" already exists.` },
+                        409
+                    );
+                }
+            }
+            const nextSlug = body.slug
+                ? await ensureUniqueProductSlug(env, body.slug, targetId)
+                : String(cur.slug || (await ensureUniqueProductSlug(env, nextSku, targetId)));
             const nextCatName = String(body.category_name || body.category || cur.category_name || '').trim();
             let nextCatId = Number(body.category_id || cur.category_id || 0);
             if (nextCatName) {
@@ -730,22 +1037,122 @@ async function handleProducts(request, url, env, session, path) {
                     : body.sub_category !== undefined
                       ? String(body.sub_category || '').trim()
                       : String(cur.subcategory || '');
+            let nextSubCatId =
+                body.subcategory_id !== undefined ? Number(body.subcategory_id || 0) : Number(cur.subcategory_id || 0);
+            if (
+                (body.subcategory !== undefined || body.sub_category !== undefined) &&
+                body.subcategory_id === undefined
+            ) {
+                if (nextSubCat) {
+                    const subRow = await env.DB.prepare(
+                        nextCatId > 0
+                            ? 'SELECT id FROM subcategories WHERE category_id = ? AND LOWER(TRIM(name)) = LOWER(TRIM(?)) LIMIT 1'
+                            : 'SELECT id FROM subcategories WHERE LOWER(TRIM(name)) = LOWER(TRIM(?)) LIMIT 1'
+                    )
+                        .bind(...(nextCatId > 0 ? [nextCatId, nextSubCat] : [nextSubCat]))
+                        .first()
+                        .catch(() => null);
+                    nextSubCatId = subRow ? Number(subRow.id) : 0;
+                } else {
+                    nextSubCatId = 0;
+                }
+            }
+            const nextSellingType =
+                body.selling_type !== undefined
+                    ? String(body.selling_type).trim() === 'full_set'
+                        ? 'full_set'
+                        : 'single_piece'
+                    : String(cur.selling_type || 'single_piece');
+            const isFullSet = nextSellingType === 'full_set';
             const nextRetail = Number(body.retail_price ?? body.price ?? cur.retail_price);
-            const nextMrp = Number(body.mrp ?? cur.mrp ?? nextRetail);
-            const nextWhl = Number(body.wholesale_price ?? cur.wholesale_price ?? nextRetail);
-            const nextRes = Number(body.reseller_price ?? cur.reseller_price ?? nextRetail);
+            const nextMrp =
+                body.mrp === null || body.mrp === ''
+                    ? nextRetail
+                    : body.mrp !== undefined
+                      ? Number(body.mrp) > 0
+                          ? Number(body.mrp)
+                          : nextRetail
+                      : Number(cur.mrp || nextRetail);
+            const nextWhl =
+                body.wholesale_price !== undefined
+                    ? Math.max(0, Number(body.wholesale_price || 0))
+                    : isFullSet
+                      ? Number(cur.wholesale_price || 0)
+                      : Number(cur.wholesale_price || 0) > 0
+                        ? Number(cur.wholesale_price)
+                        : nextRetail;
+            const nextRes = isFullSet
+                ? 0
+                : body.reseller_price !== undefined
+                  ? Math.max(0, Number(body.reseller_price || 0))
+                  : Number(cur.reseller_price ?? nextRetail);
+            const nextRetailerSale = isFullSet
+                ? 0
+                : body.retailer_sale_price !== undefined
+                  ? Math.max(0, Number(body.retailer_sale_price || 0))
+                  : Math.max(0, Number(cur.retailer_sale_price || 0));
+            const nextCustomerPrice = isFullSet
+                ? 0
+                : body.customer_price !== undefined
+                  ? Math.max(0, Number(body.customer_price || 0))
+                  : Math.max(0, Number(cur.customer_price || 0));
+            const nextCustomerSalePrice = isFullSet
+                ? 0
+                : body.customer_sale_price !== undefined
+                  ? Math.max(0, Number(body.customer_sale_price || 0))
+                  : Math.max(0, Number(cur.customer_sale_price || 0));
+            const nextSaleDiscount =
+                body.sale_price !== undefined
+                    ? Math.max(0, Number(body.sale_price || 0))
+                    : body.sale_discount !== undefined
+                      ? Math.max(0, Number(body.sale_discount || 0))
+                      : Math.max(0, Number(cur.sale_price || 0));
+            const nextResellerSale = isFullSet
+                ? 0
+                : body.reseller_sale_price !== undefined
+                  ? Math.max(0, Number(body.reseller_sale_price || 0))
+                  : Math.max(0, Number(cur.reseller_sale_price || 0));
+            const nextWholesaleSale = isFullSet
+                ? 0
+                : body.wholesale_sale_price !== undefined
+                  ? Math.max(0, Number(body.wholesale_sale_price || 0))
+                  : Math.max(0, Number(cur.wholesale_sale_price || 0));
+            const nextFsRetailer = isFullSet
+                ? body.full_set_retailer_price !== undefined
+                    ? Math.max(0, Number(body.full_set_retailer_price || 0))
+                    : Number(cur.full_set_retailer_price || nextRetail)
+                : 0;
+            const nextFsRetailerSale = isFullSet
+                ? body.full_set_retailer_sale_price !== undefined
+                    ? Math.max(0, Number(body.full_set_retailer_sale_price || 0))
+                    : Math.max(0, Number(cur.full_set_retailer_sale_price || 0))
+                : 0;
+            const nextFsWholesale = isFullSet
+                ? body.full_set_wholesale_price !== undefined
+                    ? Math.max(0, Number(body.full_set_wholesale_price || 0))
+                    : Number(cur.full_set_wholesale_price || nextWhl)
+                : 0;
+            const nextFsWholesaleSale = isFullSet
+                ? body.full_set_wholesale_sale_price !== undefined
+                    ? Math.max(0, Number(body.full_set_wholesale_sale_price || 0))
+                    : Math.max(0, Number(cur.full_set_wholesale_sale_price || 0))
+                : 0;
+            const nextPrimaryImg =
+                body.primary_image !== undefined || body.image !== undefined
+                    ? String(body.primary_image ?? body.image ?? '').trim()
+                    : String(cur.primary_image || '');
             await env.DB.prepare(
-                `UPDATE products SET title = ?, sku = ?, slug = ?, category_id = ?, category_name = ?, subcategory_id = ?, subcategory = ?, fabric = ?, weave = ?, zari_type = ?, pallu_style = ?, blouse_piece = ?, occasion = ?, brand = ?, badge = ?, selling_type = ?, mrp = ?, retail_price = ?, wholesale_price = ?, reseller_price = ?, customer_price = ?, customer_sale_price = ?, sale_price = ?, reseller_sale_price = ?, wholesale_sale_price = ?, full_set_retailer_price = ?, full_set_retailer_sale_price = ?, full_set_wholesale_price = ?, full_set_wholesale_sale_price = ?, moq_single = ?, moq_half_set = ?, moq_full_set = ?, moq_master_bale = ?, stock_qty = ?, status = ?, primary_image = ?, description = ?, is_featured = ?, is_bestseller = ?, is_new_arrival = ?, meta_title = ?, meta_description = ? WHERE id = ?`
+                `UPDATE products SET title = ?, sku = ?, slug = ?, category_id = ?, category_name = ?, subcategory_id = ?, subcategory = ?, fabric = ?, weave = ?, zari_type = ?, pallu_style = ?, blouse_piece = ?, occasion = ?, brand = ?, badge = ?, selling_type = ?, mrp = ?, retail_price = ?, retailer_sale_price = ?, wholesale_price = ?, reseller_price = ?, customer_price = ?, customer_sale_price = ?, sale_price = ?, reseller_sale_price = ?, wholesale_sale_price = ?, full_set_retailer_price = ?, full_set_retailer_sale_price = ?, full_set_wholesale_price = ?, full_set_wholesale_sale_price = ?, moq_single = ?, moq_half_set = ?, moq_full_set = ?, moq_master_bale = ?, stock_qty = ?, status = ?, primary_image = ?, description = ?, is_featured = ?, is_bestseller = ?, is_new_arrival = ?, meta_title = ?, meta_description = ? WHERE id = ?`
             )
                 .bind(
                     String(body.title || body.name || cur.title),
                     nextSku,
                     nextSlug,
-                    nextCatId || 1,
+                    nextCatId || 0,
                     nextCatName,
-                    Number(body.subcategory_id ?? cur.subcategory_id ?? 0),
+                    nextSubCatId,
                     nextSubCat,
-                    String(body.fabric ?? cur.fabric ?? 'Pure Silk'),
+                    String(body.fabric ?? cur.fabric ?? ''),
                     String(body.weave ?? cur.weave ?? ''),
                     String(body.zari_type ?? cur.zari_type ?? ''),
                     String(body.pallu_style ?? cur.pallu_style ?? ''),
@@ -753,27 +1160,28 @@ async function handleProducts(request, url, env, session, path) {
                     String(body.occasion ?? cur.occasion ?? ''),
                     String(body.brand ?? cur.brand ?? "DT Brand's"),
                     String(body.badge ?? cur.badge ?? ''),
-                    String(body.selling_type ?? cur.selling_type ?? 'single_piece'),
+                    nextSellingType,
                     nextMrp,
                     nextRetail,
+                    nextRetailerSale,
                     nextWhl,
                     nextRes,
-                    Number(body.customer_price ?? cur.customer_price ?? 0),
-                    Number(body.customer_sale_price ?? cur.customer_sale_price ?? 0),
-                    Number(body.sale_price ?? cur.sale_price ?? 0),
-                    Number(body.reseller_sale_price ?? body.retailer_sale_price ?? cur.reseller_sale_price ?? 0),
-                    Number(body.wholesale_sale_price ?? cur.wholesale_sale_price ?? 0),
-                    Number(body.full_set_retailer_price ?? cur.full_set_retailer_price ?? 0),
-                    Number(body.full_set_retailer_sale_price ?? cur.full_set_retailer_sale_price ?? 0),
-                    Number(body.full_set_wholesale_price ?? cur.full_set_wholesale_price ?? 0),
-                    Number(body.full_set_wholesale_sale_price ?? cur.full_set_wholesale_sale_price ?? 0),
+                    nextCustomerPrice,
+                    nextCustomerSalePrice,
+                    nextSaleDiscount,
+                    nextResellerSale,
+                    nextWholesaleSale,
+                    nextFsRetailer,
+                    nextFsRetailerSale,
+                    nextFsWholesale,
+                    nextFsWholesaleSale,
                     Number(body.moq_single ?? cur.moq_single ?? 1),
-                    Number(body.moq_half_set ?? cur.moq_half_set ?? 4),
-                    Number(body.moq_full_set ?? cur.moq_full_set ?? 8),
-                    Number(body.moq_master_bale ?? cur.moq_master_bale ?? 24),
+                    Number(body.moq_half_set ?? cur.moq_half_set ?? 0),
+                    Number(body.moq_full_set ?? cur.moq_full_set ?? 0),
+                    Number(body.moq_master_bale ?? cur.moq_master_bale ?? 0),
                     Math.max(0, Number(body.stock_qty ?? body.stock ?? cur.stock_qty)),
                     String(body.status || cur.status),
-                    String(body.primary_image || body.image || cur.primary_image),
+                    nextPrimaryImg,
                     String(body.description ?? cur.description),
                     nextFeatured,
                     nextBestseller,
@@ -802,6 +1210,8 @@ async function handleProducts(request, url, env, session, path) {
             return jsonResponse({
                 success: true,
                 id: targetId,
+                sku: nextSku,
+                slug: nextSlug,
                 is_featured: nextFeatured === 1,
                 is_bestseller: nextBestseller === 1,
                 message: 'Product updated in D1.',
@@ -886,10 +1296,10 @@ async function handleProducts(request, url, env, session, path) {
             if (!cur) return jsonResponse({ success: false, message: 'Product not found.' }, 404);
             const suffix = Date.now().toString().slice(-4);
             const copySku = `${cur.sku}-C${suffix}`;
-            const copySlug = slugify(`${cur.slug}-copy-${suffix}`);
+            const copySlug = await ensureUniqueProductSlug(env, `${cur.slug || cur.title}-copy-${suffix}`);
             const res = await env.DB.prepare(
-                `INSERT INTO products (sku, title, slug, category_id, category_name, subcategory_id, subcategory, fabric, weave, zari_type, pallu_style, blouse_piece, occasion, brand, mrp, retail_price, wholesale_price, reseller_price, customer_price, customer_sale_price, sale_price, reseller_sale_price, wholesale_sale_price, full_set_retailer_price, full_set_retailer_sale_price, full_set_wholesale_price, full_set_wholesale_sale_price, moq_single, moq_half_set, moq_full_set, moq_master_bale, stock_qty, primary_image, gallery_json, videos_json, embeds_json, colors_json, sizes_json, badge, selling_type, status, description, is_featured, is_bestseller, is_new_arrival)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?, 0, 0, ?)`
+                `INSERT INTO products (sku, title, slug, category_id, category_name, subcategory_id, subcategory, fabric, weave, zari_type, pallu_style, blouse_piece, occasion, brand, mrp, retail_price, retailer_sale_price, wholesale_price, reseller_price, customer_price, customer_sale_price, sale_price, reseller_sale_price, wholesale_sale_price, full_set_retailer_price, full_set_retailer_sale_price, full_set_wholesale_price, full_set_wholesale_sale_price, moq_single, moq_half_set, moq_full_set, moq_master_bale, stock_qty, rating, reviews_count, primary_image, gallery_json, videos_json, embeds_json, colors_json, sizes_json, badge, selling_type, status, description, is_featured, is_bestseller, is_new_arrival, meta_title, meta_description)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?, 0, 0, ?, ?, ?)`
             )
                 .bind(
                     copySku,
@@ -899,7 +1309,7 @@ async function handleProducts(request, url, env, session, path) {
                     cur.category_name,
                     Number(cur.subcategory_id || 0),
                     cur.subcategory || '',
-                    cur.fabric || 'Pure Silk',
+                    cur.fabric ?? '',
                     cur.weave || '',
                     cur.zari_type || '',
                     cur.pallu_style || '',
@@ -908,6 +1318,7 @@ async function handleProducts(request, url, env, session, path) {
                     cur.brand || "DT Brand's",
                     Number(cur.mrp),
                     Number(cur.retail_price),
+                    Number(cur.retailer_sale_price || 0),
                     Number(cur.wholesale_price),
                     Number(cur.reseller_price),
                     Number(cur.customer_price || 0),
@@ -920,9 +1331,9 @@ async function handleProducts(request, url, env, session, path) {
                     Number(cur.full_set_wholesale_price || 0),
                     Number(cur.full_set_wholesale_sale_price || 0),
                     Number(cur.moq_single || 1),
-                    Number(cur.moq_half_set || 4),
-                    Number(cur.moq_full_set || 8),
-                    Number(cur.moq_master_bale || 24),
+                    Number(cur.moq_half_set ?? 0),
+                    Number(cur.moq_full_set ?? 0),
+                    Number(cur.moq_master_bale ?? 0),
                     Number(cur.stock_qty),
                     cur.primary_image,
                     cur.gallery_json || '[]',
@@ -933,24 +1344,39 @@ async function handleProducts(request, url, env, session, path) {
                     cur.badge || '',
                     cur.selling_type || 'single_piece',
                     cur.description || '',
-                    Number(cur.is_new_arrival || 0)
+                    Number(cur.is_new_arrival || 0),
+                    cur.meta_title || '',
+                    cur.meta_description || ''
                 )
                 .run();
             const newId = Number(res.meta?.last_row_id || 0);
-            const oldVars = await env.DB.prepare('SELECT * FROM product_variants WHERE product_id = ?')
+            const oldVars = await env.DB.prepare('SELECT * FROM product_variants WHERE product_id = ? ORDER BY id ASC')
                 .bind(targetId)
                 .all()
                 .catch(() => ({ results: [] }));
             for (let i = 0; i < (oldVars.results || []).length; i++) {
                 const ov = oldVars.results[i];
+                let dupVarSku = `${ov.sku || copySku}-C${i + 1}`;
+                const varSkuHit = await env.DB.prepare(
+                    'SELECT id FROM product_variants WHERE LOWER(sku) = LOWER(?) LIMIT 1'
+                )
+                    .bind(dupVarSku)
+                    .first()
+                    .catch(() => null);
+                if (varSkuHit) {
+                    dupVarSku = `${copySku}-V${i + 1}-${suffix}`;
+                }
                 await env.DB.prepare(
-                    'INSERT INTO product_variants (product_id, color_name, size_name, sku, stock_qty, mrp, price, retail_price, wholesale_price, reseller_price, image) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                    'INSERT INTO product_variants (product_id, color_id, color_name, color_hex, size_id, size_name, sku, stock_qty, mrp, price, retail_price, wholesale_price, reseller_price, image) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
                 )
                     .bind(
                         newId,
+                        ov.color_id ?? null,
                         ov.color_name,
+                        ov.color_hex || '',
+                        ov.size_id ?? null,
                         ov.size_name,
-                        `${ov.sku || copySku}-C${i + 1}`,
+                        dupVarSku,
                         Number(ov.stock_qty || 0),
                         ov.mrp,
                         ov.price,
@@ -962,7 +1388,10 @@ async function handleProducts(request, url, env, session, path) {
                     .run()
                     .catch(() => null);
             }
-            return jsonResponse({ success: true, id: newId, sku: copySku, message: 'Product duplicated in D1.' }, 201);
+            return jsonResponse(
+                { success: true, id: newId, sku: copySku, slug: copySlug, message: 'Product duplicated in D1.' },
+                201
+            );
         }
 
         if (action === 'bulk_delete') {
@@ -1049,6 +1478,18 @@ async function handleProducts(request, url, env, session, path) {
         }
     }
 
+    const reqRoleRaw = String(url.searchParams.get('role') || url.searchParams.get('channel') || '')
+        .trim()
+        .toLowerCase();
+    const reqRole = reqRoleRaw === 'wholesaler' ? 'wholesale' : reqRoleRaw === 'retail' ? 'customer' : reqRoleRaw;
+    const effectiveRole =
+        session.isAdmin && ['wholesale', 'retailer', 'reseller', 'customer', 'guest'].includes(reqRole)
+            ? reqRole
+            : session.isAdmin
+              ? 'admin'
+              : session.userRole;
+    const isTradeRole = ['admin', 'retailer', 'wholesale'].includes(effectiveRole);
+
     const id = Number(url.searchParams.get('id') || 0);
     const sku = (url.searchParams.get('sku') || '').trim();
     const slug = (url.searchParams.get('slug') || '').trim();
@@ -1062,81 +1503,33 @@ async function handleProducts(request, url, env, session, path) {
                 .bind(slug)
                 .first();
         if (!row) return jsonResponse({ success: false, message: 'Product not found.' }, 404);
-        const product = normalizeProduct(row, session.userRole);
-        const [mediaRes, variantsRes, recRows] = await Promise.all([
-            env.DB.prepare(
-                'SELECT image_url, is_primary, sort_order FROM product_media WHERE product_id = ? ORDER BY is_primary DESC, sort_order ASC, id ASC'
-            )
-                .bind(product.id)
-                .all()
-                .catch(() => ({ results: [] })),
-            env.DB.prepare(
-                `SELECT pv.*, pc.name AS joined_color_name, pc.hex_code AS color_hex, ps.name AS joined_size_name
-                 FROM product_variants pv
-                 LEFT JOIN product_colors pc ON pc.id = pv.color_id
-                 LEFT JOIN product_sizes ps ON ps.id = pv.size_id
-                 WHERE pv.product_id = ?
-                 ORDER BY pv.id ASC`
-            )
-                .bind(product.id)
-                .all()
-                .catch(() => ({ results: [] })),
-            env.DB.prepare('SELECT * FROM products WHERE id != ? LIMIT 4').bind(product.id).all(),
+        if (String(row.status || '').toLowerCase() === 'draft' && !session.isAdmin) {
+            return jsonResponse({ success: false, message: 'Product not found.' }, 404);
+        }
+        const product = normalizeProduct(row, effectiveRole);
+        if (product.selling_type === 'full_set' && !isTradeRole) {
+            return jsonResponse(
+                {
+                    success: false,
+                    code: 'B2B_WHOLESALE_ONLY',
+                    message: 'Full Set products are exclusively available to verified Retailers and Wholesalers.',
+                },
+                403
+            );
+        }
+
+        const recSql = isTradeRole
+            ? "SELECT * FROM products WHERE id != ? AND status != 'draft' LIMIT 4"
+            : "SELECT * FROM products WHERE id != ? AND status != 'draft' AND COALESCE(selling_type, 'single_piece') != 'full_set' LIMIT 4";
+        const [recRows] = await Promise.all([
+            env.DB.prepare(recSql).bind(product.id).all(),
+            enrichProductsWithMediaAndVariants(
+                env,
+                [product],
+                effectiveRole,
+                session.isAdmin && effectiveRole === 'admin'
+            ),
         ]);
-
-        const mergedGallery = [];
-        const pushImg = (u) => {
-            const clean = String(u || '').trim();
-            if (clean && !mergedGallery.includes(clean)) mergedGallery.push(clean);
-        };
-        pushImg(product.primary_image);
-        for (const img of product.gallery || []) pushImg(img);
-        for (const m of mediaRes.results || []) pushImg(m.image_url);
-
-        const colorHexMap = {};
-        const variantColors = [];
-        const variantSizes = [];
-        const normalizedVariants = (variantsRes.results || []).map((v) => {
-            const cName = String(v.color_name || v.joined_color_name || '').trim();
-            const sName = String(v.size_name || v.joined_size_name || '').trim();
-            if (cName && v.color_hex) colorHexMap[cName] = v.color_hex;
-            if (cName && !variantColors.includes(cName)) variantColors.push(cName);
-            if (sName && !variantSizes.includes(sName)) variantSizes.push(sName);
-            if (v.image) pushImg(v.image);
-            let vPrice = Number(v.retail_price || v.price || product.effective_price || 0);
-            if (session.userRole === 'wholesale' && Number(v.wholesale_price) > 0) {
-                vPrice = Number(v.wholesale_price);
-            } else if (session.userRole === 'reseller' && Number(v.reseller_price) > 0) {
-                vPrice = Number(v.reseller_price);
-            }
-            return {
-                id: Number(v.id),
-                product_id: Number(v.product_id),
-                color_name: cName,
-                color_hex: v.color_hex || colorHexMap[cName] || '',
-                size_name: sName,
-                sku: v.sku || product.sku,
-                stock_qty: Number(v.stock_qty ?? product.stock_qty ?? 0),
-                mrp: Number(v.mrp || product.mrp || 0),
-                price: vPrice,
-                image: v.image || '',
-            };
-        });
-
-        product.gallery = mergedGallery;
-        product.images = mergedGallery;
-        product.variants = normalizedVariants;
-        product.color_hex_map = colorHexMap;
-        if (variantColors.length > 0) {
-            const baseColors = Array.isArray(product.colors) ? product.colors : [];
-            product.colors = [...new Set([...variantColors, ...baseColors])].filter(Boolean);
-            product.color = product.colors.join(', ');
-        }
-        if (variantSizes.length > 0) {
-            const baseSizes = Array.isArray(product.sizes) ? product.sizes : [];
-            product.sizes = [...new Set([...variantSizes, ...baseSizes])].filter(Boolean);
-            product.size = product.sizes;
-        }
 
         const [analyticsOrd, analyticsCart, analyticsWish] = await Promise.all([
             env.DB.prepare(
@@ -1168,7 +1561,7 @@ async function handleProducts(request, url, env, session, path) {
         return jsonResponse({
             success: true,
             product,
-            recommendations: (recRows.results || []).map((r) => normalizeProduct(r, session.userRole)),
+            recommendations: (recRows.results || []).map((r) => normalizeProduct(r, effectiveRole)),
         });
     }
 
@@ -1191,7 +1584,10 @@ async function handleProducts(request, url, env, session, path) {
         ? 'SELECT * FROM products ORDER BY id ASC'
         : "SELECT * FROM products WHERE status != 'draft' ORDER BY id ASC";
     const rows = await env.DB.prepare(prodSql).all();
-    let list = (rows.results || []).map((r) => normalizeProduct(r, session.isAdmin ? 'admin' : session.userRole));
+    let list = (rows.results || []).map((r) => normalizeProduct(r, effectiveRole));
+    if (!isTradeRole) {
+        list = list.filter((p) => p.selling_type !== 'full_set');
+    }
     if (category && category !== 'all') list = list.filter((p) => p.category_name.toLowerCase().includes(category));
     if (brand && brand !== 'all')
         list = list.filter((p) =>
@@ -1214,6 +1610,7 @@ async function handleProducts(request, url, env, session, path) {
     else if (sort === 'price_desc' || sort === 'high_low') list.sort((a, b) => b.effective_price - a.effective_price);
     else if (sort === 'rating') list.sort((a, b) => b.rating - a.rating);
     list = list.slice(0, limit);
+    await enrichProductsWithMediaAndVariants(env, list, effectiveRole, session.isAdmin && effectiveRole === 'admin');
     return jsonResponse({ success: true, count: list.length, products: list });
 }
 
@@ -2181,6 +2578,260 @@ async function handleAuth(request, url, env, session) {
     return jsonResponse({ success: false, message: 'Unsupported auth action.' }, 400);
 }
 
+async function validateAndPriceCartOrOrderItems(env, rawItems, session) {
+    const ids = [...new Set(rawItems.map((x) => Number(x.product_id || x.id)).filter((n) => n > 0))];
+    if (ids.length === 0) {
+        return {
+            validItems: [],
+            errors: ['No valid product IDs.'],
+            warnings: [],
+            forbidden: false,
+            subtotal: 0,
+            totalQty: 0,
+        };
+    }
+    const ph = ids.map(() => '?').join(',');
+    const [prodRes, varRes] = await Promise.all([
+        env.DB.prepare(`SELECT * FROM products WHERE id IN (${ph})`)
+            .bind(...ids)
+            .all(),
+        env.DB.prepare(`SELECT * FROM product_variants WHERE product_id IN (${ph}) ORDER BY id ASC`)
+            .bind(...ids)
+            .all()
+            .catch(() => ({ results: [] })),
+    ]);
+
+    const role = session.userRole || 'guest';
+    const isTradeUser = ['wholesale', 'retailer', 'admin'].includes(role);
+    const byId = new Map((prodRes.results || []).map((r) => [Number(r.id), normalizeProduct(r, role)]));
+    const rawById = new Map((prodRes.results || []).map((r) => [Number(r.id), r]));
+    const varsByPid = new Map();
+    for (const v of varRes.results || []) {
+        const pid = Number(v.product_id || 0);
+        if (!varsByPid.has(pid)) varsByPid.set(pid, []);
+        varsByPid.get(pid).push(v);
+    }
+
+    const validItems = [];
+    const errors = [];
+    const warnings = [];
+    let subtotal = 0;
+    let totalQty = 0;
+
+    for (const reqItem of rawItems) {
+        const pid = Number(reqItem.product_id || reqItem.id);
+        const prod = byId.get(pid);
+        const rawProd = rawById.get(pid);
+        if (!prod || !rawProd) {
+            errors.push(`Product #${pid} is no longer available in the catalogue.`);
+            continue;
+        }
+        const st = String(prod.status || 'in_stock').toLowerCase();
+        if (st === 'draft' || st === 'out_of_stock' || Number(prod.stock_qty || 0) <= 0) {
+            errors.push(`"${prod.title}" is currently unavailable (${st}).`);
+            continue;
+        }
+
+        const lotType = String(reqItem.lot_type || prod.selling_type || 'single').toLowerCase();
+        const isFullSet = prod.selling_type === 'full_set' || lotType === 'full_set';
+        if (isFullSet && (!isTradeUser || !prod.is_purchasable)) {
+            return {
+                validItems: [],
+                errors: [
+                    `Full Set product "${prod.title}" is exclusively available to verified Retailer and Wholesaler trade accounts.`,
+                ],
+                warnings,
+                forbidden: true,
+                subtotal: 0,
+                totalQty: 0,
+            };
+        }
+
+        const qty = Math.max(1, Math.min(999, Number(reqItem.qty || reqItem.quantity || 1)));
+        const pVariants = varsByPid.get(pid) || [];
+        const unitPrice = Number(prod.effective_price || 0);
+
+        if (isFullSet) {
+            const availStock = Number(prod.stock_qty || 0);
+            const fullSetPieces =
+                pVariants.length > 0
+                    ? pVariants.length
+                    : Math.max(1, Number(prod.full_set_pieces || prod.wholesaler_mcq || prod.moq_full_set || 1));
+            const physicalQty = fullSetPieces * qty;
+            if (availStock <= 0) {
+                errors.push(`"${prod.title}" is out of stock.`);
+                continue;
+            }
+            if (physicalQty > availStock) {
+                errors.push(
+                    `Requested ${qty} Full Set(s) (${physicalQty} pieces) for "${prod.title}", but only ${availStock} pieces are available in stock.`
+                );
+                continue;
+            }
+
+            const setPrice = Math.round(unitPrice * fullSetPieces * 100) / 100;
+            const lineTotal = Math.round(setPrice * qty * 100) / 100;
+            subtotal += lineTotal;
+            totalQty += qty;
+            validItems.push({
+                id: prod.id,
+                product_id: prod.id,
+                variant_id: null,
+                product_title: prod.title,
+                title: prod.title,
+                name: prod.title,
+                sku: prod.sku,
+                image: prod.image,
+                color:
+                    prod.colors.length > 0 ? `All Configured Colors (${prod.colors.length})` : 'All Configured Colors',
+                size: prod.sizes.length > 0 ? `All Configured Sizes (${prod.sizes.length})` : 'All Configured Sizes',
+                lot_type: 'full_set',
+                selling_type: 'full_set',
+                full_set_pieces: fullSetPieces,
+                pieces_count: physicalQty,
+                set_price: setPrice,
+                qty,
+                quantity: qty,
+                unit_price: unitPrice,
+                line_total: lineTotal,
+                total_price: lineTotal,
+                stock_qty: availStock,
+            });
+            continue;
+        }
+
+        const reqVarId = Number(reqItem.variant_id || 0);
+        const reqColor = String(reqItem.color || reqItem.color_name || '').trim();
+        const reqSize = String(reqItem.size || reqItem.size_name || '').trim();
+
+        let matchedVariant = null;
+        if (reqVarId > 0) {
+            matchedVariant = pVariants.find((v) => Number(v.id) === reqVarId) || null;
+        }
+        if (!matchedVariant && (reqColor || reqSize)) {
+            matchedVariant =
+                pVariants.find(
+                    (v) =>
+                        (!reqColor ||
+                            String(v.color_name || '')
+                                .trim()
+                                .toLowerCase() === reqColor.toLowerCase()) &&
+                        (!reqSize ||
+                            String(v.size_name || '')
+                                .trim()
+                                .toLowerCase() === reqSize.toLowerCase())
+                ) || null;
+        }
+
+        let resolvedUnitPrice = unitPrice;
+        if (matchedVariant) {
+            if (
+                role === 'wholesale' &&
+                Number(matchedVariant.wholesale_price) > 0 &&
+                Number(matchedVariant.wholesale_price) !== Number(rawProd.wholesale_price)
+            ) {
+                resolvedUnitPrice = Number(matchedVariant.wholesale_price);
+            } else if (
+                role === 'reseller' &&
+                Number(matchedVariant.reseller_price) > 0 &&
+                Number(matchedVariant.reseller_price) !== Number(rawProd.reseller_price)
+            ) {
+                resolvedUnitPrice = Number(matchedVariant.reseller_price);
+            } else if (
+                (role === 'retailer' || role === 'admin') &&
+                Number(matchedVariant.retail_price || matchedVariant.price) > 0 &&
+                Number(matchedVariant.retail_price || matchedVariant.price) !== Number(rawProd.retail_price)
+            ) {
+                resolvedUnitPrice = Number(matchedVariant.retail_price || matchedVariant.price);
+            }
+        }
+
+        const availStock =
+            matchedVariant && matchedVariant.stock_qty !== null && matchedVariant.stock_qty !== undefined
+                ? Number(matchedVariant.stock_qty)
+                : Number(prod.stock_qty || 0);
+        if (availStock <= 0) {
+            errors.push(`"${prod.title}"${reqColor || reqSize ? ` (${reqColor} ${reqSize})` : ''} is out of stock.`);
+            continue;
+        }
+        if (qty > availStock) {
+            errors.push(`Requested ${qty} of "${prod.title}", but only ${availStock} available in stock.`);
+            continue;
+        }
+
+        if (role === 'wholesale') {
+            let liveMcq = Math.max(1, Number(prod.wholesaler_mcq || prod.moq_single || 1));
+            let mcqColorsCount = Array.isArray(prod.colors) ? prod.colors.length : 0;
+            let mcqSizesCount = Array.isArray(prod.sizes) ? prod.sizes.length : 0;
+            if (pVariants.length > 0) {
+                const uniqColors = [
+                    ...new Set(pVariants.map((v) => String(v.color_name || '').trim()).filter(Boolean)),
+                ];
+                const uniqSizes = [...new Set(pVariants.map((v) => String(v.size_name || '').trim()).filter(Boolean))];
+                mcqColorsCount = uniqColors.length;
+                mcqSizesCount = uniqSizes.length;
+                if (mcqColorsCount > 0 && mcqSizesCount > 0) {
+                    liveMcq = mcqColorsCount * mcqSizesCount;
+                } else if (mcqColorsCount > 0) {
+                    liveMcq = mcqColorsCount;
+                } else if (mcqSizesCount > 0) {
+                    liveMcq = mcqSizesCount;
+                } else {
+                    liveMcq = pVariants.length;
+                }
+            }
+            const minQty = Math.max(1, liveMcq);
+            if (qty < minQty || qty % minQty !== 0) {
+                errors.push(
+                    `Wholesale MCQ for "${prod.title}" requires ordering in full lot multiples of ${minQty} pieces (${mcqColorsCount} Colours × ${mcqSizesCount} Sizes), but ${qty} requested.`
+                );
+                continue;
+            }
+        } else {
+            const minQty = Math.max(1, Number(prod.moq_single || 1));
+            if (qty < minQty) {
+                errors.push(`Minimum order quantity for "${prod.title}" is ${minQty} pcs, but ${qty} requested.`);
+                continue;
+            }
+        }
+
+        const lineTotal = Math.round(resolvedUnitPrice * qty * 100) / 100;
+        subtotal += lineTotal;
+        totalQty += qty;
+        validItems.push({
+            id: prod.id,
+            product_id: prod.id,
+            variant_id: matchedVariant ? Number(matchedVariant.id) : null,
+            product_title: prod.title,
+            title: prod.title,
+            name: prod.title,
+            sku: matchedVariant?.sku || prod.sku,
+            image: matchedVariant?.image || prod.image,
+            color: matchedVariant?.color_name || reqColor || prod.colors[0] || '',
+            size: matchedVariant?.size_name || reqSize || prod.sizes[0] || '',
+            lot_type: 'single',
+            selling_type: prod.selling_type,
+            full_set_pieces: 1,
+            pieces_count: qty,
+            qty,
+            quantity: qty,
+            unit_price: resolvedUnitPrice,
+            line_total: lineTotal,
+            total_price: lineTotal,
+            stock_qty: availStock,
+        });
+    }
+
+    return {
+        validItems,
+        errors,
+        warnings,
+        forbidden: false,
+        subtotal: Math.round(subtotal * 100) / 100,
+        totalQty,
+    };
+}
+
 async function handleOrders(request, url, env, session) {
     if (request.method === 'GET') {
         const action = (url.searchParams.get('action') || '').trim();
@@ -2725,39 +3376,32 @@ async function handleOrders(request, url, env, session) {
             }
         }
 
-        const ids = [...new Set(rawItems.map((x) => Number(x.product_id || x.id)).filter((n) => n > 0))];
-        if (ids.length === 0) return jsonResponse({ success: false, message: 'No valid product IDs.' }, 400);
-        const placeholders = ids.map(() => '?').join(',');
-        const prodRes = await env.DB.prepare(`SELECT * FROM products WHERE id IN (${placeholders})`)
-            .bind(...ids)
-            .all();
-        const byId = new Map((prodRes.results || []).map((r) => [Number(r.id), normalizeProduct(r, session.userRole)]));
-
-        const orderItems = [];
-        let subtotal = 0;
-        for (const reqItem of rawItems) {
-            const pid = Number(reqItem.product_id || reqItem.id);
-            const prod = byId.get(pid);
-            if (!prod) continue;
-            const qty = Math.max(1, Math.min(999, Number(reqItem.qty || reqItem.quantity || 1)));
-            const unitPrice = prod.effective_price;
-            const totalPrice = Math.round(unitPrice * qty * 100) / 100;
-            subtotal += totalPrice;
-            orderItems.push({
-                product_id: prod.id,
-                product_title: prod.title,
-                sku: prod.sku,
-                unit_price: unitPrice,
-                quantity: qty,
-                total_price: totalPrice,
-                image: prod.image,
-                stock_qty: Number(prod.stock_qty || 0),
-            });
+        const auditRes = await validateAndPriceCartOrOrderItems(env, rawItems, session);
+        if (auditRes.forbidden) {
+            return jsonResponse(
+                {
+                    success: false,
+                    code: 'B2B_WHOLESALE_ONLY',
+                    message:
+                        auditRes.errors[0] ||
+                        'Full Set products are exclusively available to verified Retailers and Wholesalers.',
+                },
+                403
+            );
         }
-        if (orderItems.length === 0)
-            return jsonResponse({ success: false, message: 'No matching products found.' }, 400);
+        if (auditRes.errors.length > 0 || auditRes.validItems.length === 0) {
+            return jsonResponse(
+                {
+                    success: false,
+                    message: auditRes.errors.join(' ') || 'No matching purchasable products found.',
+                    errors: auditRes.errors,
+                },
+                400
+            );
+        }
 
-        subtotal = Math.round(subtotal * 100) / 100;
+        const orderItems = auditRes.validItems;
+        const subtotal = auditRes.subtotal;
         const couponCode = String(body.coupon_code || body.coupon || '').trim();
         let discount = 0;
         if (couponCode) {
@@ -2820,20 +3464,34 @@ async function handleOrders(request, url, env, session) {
                     item.image
                 )
                 .run();
+            const stockDeductQty = Number(item.pieces_count || item.quantity || 1);
             await env.DB.prepare('UPDATE products SET stock_qty = MAX(0, stock_qty - ?) WHERE id = ?')
-                .bind(item.quantity, item.product_id)
+                .bind(stockDeductQty, item.product_id)
                 .run();
+            if (item.lot_type === 'full_set' || item.selling_type === 'full_set') {
+                await env.DB.prepare(
+                    'UPDATE product_variants SET stock_qty = MAX(0, stock_qty - ?) WHERE product_id = ?'
+                )
+                    .bind(item.quantity, item.product_id)
+                    .run()
+                    .catch(() => null);
+            } else if (item.variant_id) {
+                await env.DB.prepare('UPDATE product_variants SET stock_qty = MAX(0, stock_qty - ?) WHERE id = ?')
+                    .bind(item.quantity, item.variant_id)
+                    .run()
+                    .catch(() => null);
+            }
             await env.DB.prepare(
                 'INSERT INTO inventory_ledger (product_id, sku, delta, movement_type, adjustment_qty, previous_qty, new_qty, reason, reference_id, operator) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
             )
                 .bind(
                     item.product_id,
                     item.sku,
-                    -item.quantity,
+                    -stockDeductQty,
                     'order_deduction',
-                    -item.quantity,
+                    -stockDeductQty,
                     Number(item.stock_qty || 0),
-                    Math.max(0, Number(item.stock_qty || 0) - item.quantity),
+                    Math.max(0, Number(item.stock_qty || 0) - stockDeductQty),
                     'Order placed',
                     orderNumber,
                     customerName
@@ -4064,25 +4722,77 @@ async function handleMediaAndStorage(request, url, env, session, path) {
             for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         }
 
-        const allowed = [
-            'image/jpeg',
-            'image/png',
-            'image/webp',
-            'image/gif',
-            'image/svg+xml',
-            'application/pdf',
-            'video/mp4',
-            'application/json',
-        ];
-        if (!allowed.includes(contentType)) {
+        const allowedMimeExts = {
+            'image/jpeg': 'jpg',
+            'image/png': 'png',
+            'image/webp': 'webp',
+            'image/gif': 'gif',
+            'image/svg+xml': 'svg',
+            'application/pdf': 'pdf',
+            'video/mp4': 'mp4',
+            'application/json': 'json',
+        };
+        const cleanMime = String(contentType || '')
+            .split(';')[0]
+            .trim()
+            .toLowerCase();
+        if (!allowedMimeExts[cleanMime]) {
             return jsonResponse({ success: false, message: `Unsupported MIME type: ${contentType}` }, 400);
         }
-        const ext = filename.includes('.')
+        const rawExt = filename.includes('.')
             ? filename
                   .split('.')
                   .pop()
+                  .toLowerCase()
                   .replace(/[^a-z0-9]/gi, '')
-            : 'bin';
+            : '';
+        const blockedExts = new Set([
+            'php',
+            'phtml',
+            'phar',
+            'js',
+            'mjs',
+            'html',
+            'htm',
+            'exe',
+            'sh',
+            'bat',
+            'cmd',
+            'py',
+            'pl',
+            'cgi',
+            'asp',
+            'aspx',
+        ]);
+        if (rawExt && blockedExts.has(rawExt)) {
+            return jsonResponse({ success: false, message: `Disallowed file extension: .${rawExt}` }, 400);
+        }
+        const ext = allowedMimeExts[cleanMime];
+        const kvMaxBytes = 24 * 1024 * 1024;
+        if (!env.MEDIA_BUCKET && bytes.byteLength > kvMaxBytes) {
+            return jsonResponse(
+                {
+                    success: false,
+                    code: 'PAYLOAD_TOO_LARGE',
+                    message:
+                        'File exceeds the 24MB Cloudflare KV storage limit. Bind R2 (MEDIA_BUCKET) for larger files.',
+                },
+                413
+            );
+        }
+        const maxTypeBytes = cleanMime.startsWith('video/') ? 26214400 : 10485760;
+        if (bytes.byteLength > maxTypeBytes) {
+            return jsonResponse(
+                {
+                    success: false,
+                    code: 'PAYLOAD_TOO_LARGE',
+                    message: cleanMime.startsWith('video/')
+                        ? 'Video exceeds the 25MB maximum upload limit.'
+                        : 'File exceeds the 10MB maximum upload limit.',
+                },
+                413
+            );
+        }
         const rand = new Uint8Array(4);
         crypto.getRandomValues(rand);
         const fileKey = `uploads/dt_${Date.now()}_${toBase64Url(rand)}.${ext}`;
@@ -5874,14 +6584,54 @@ export async function routeApiRequest(request, url, env, session) {
                         400
                     );
                 }
-                const slug = slugify(body.slug || name) || `subcat-${Date.now()}`;
+                const parent = await env.DB.prepare('SELECT id, name, slug FROM categories WHERE id = ? LIMIT 1')
+                    .bind(categoryId)
+                    .first();
+                if (!parent) {
+                    return jsonResponse(
+                        { success: false, message: `Parent category #${categoryId} does not exist.` },
+                        400
+                    );
+                }
+                const existingSub = await env.DB.prepare(
+                    'SELECT id, name, slug FROM subcategories WHERE category_id = ? AND LOWER(TRIM(name)) = LOWER(TRIM(?)) LIMIT 1'
+                )
+                    .bind(categoryId, name)
+                    .first();
+                if (existingSub) {
+                    return jsonResponse({
+                        success: true,
+                        already_existed: true,
+                        id: Number(existingSub.id),
+                        name: existingSub.name,
+                        slug: existingSub.slug,
+                        category_id: categoryId,
+                        category_name: parent.name,
+                        message: `Subcategory "${existingSub.name}" already exists under ${parent.name}.`,
+                    });
+                }
+
+                const rawSubSlug = String(body.slug || '').trim();
+                const subSlug = slugify(rawSubSlug || name) || `subcat-${Date.now()}`;
+                const parentSlug = slugify(parent.slug || parent.name || '');
+                const baseSlug = !rawSubSlug && parentSlug ? `${parentSlug}-${subSlug}` : subSlug;
+                let candidateSlug = baseSlug;
+                for (let n = 2; n < 200; n++) {
+                    const clash = await env.DB.prepare('SELECT id FROM subcategories WHERE slug = ? LIMIT 1')
+                        .bind(candidateSlug)
+                        .first()
+                        .catch(() => null);
+                    if (!clash) break;
+                    candidateSlug = `${baseSlug}-${n}`;
+                }
+
                 const ins = await env.DB.prepare(
                     'INSERT INTO subcategories (category_id, name, slug, description, image, banner_image, display_order, is_featured, display_style, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
                 )
                     .bind(
                         categoryId,
                         name,
-                        slug,
+                        candidateSlug,
                         String(body.description || ''),
                         String(body.image || ''),
                         String(body.banner_image || ''),
@@ -5896,9 +6646,10 @@ export async function routeApiRequest(request, url, env, session) {
                         success: true,
                         id: Number(ins.meta?.last_row_id || 0),
                         name,
-                        slug,
+                        slug: candidateSlug,
                         category_id: categoryId,
-                        message: `Subcategory "${name}" created.`,
+                        category_name: parent.name,
+                        message: `Subcategory "${name}" created under ${parent.name}.`,
                     },
                     201
                 );
@@ -6135,11 +6886,35 @@ export async function routeApiRequest(request, url, env, session) {
 
             const name = String(body.name || '').trim();
             if (!name) return jsonResponse({ success: false, message: 'Category name required.' }, 400);
+            const existingCat = await env.DB.prepare(
+                'SELECT id, name, slug FROM categories WHERE LOWER(TRIM(name)) = LOWER(TRIM(?)) LIMIT 1'
+            )
+                .bind(name)
+                .first();
+            if (existingCat) {
+                return jsonResponse({
+                    success: true,
+                    already_existed: true,
+                    id: Number(existingCat.id),
+                    name: existingCat.name,
+                    slug: existingCat.slug,
+                    message: `Category "${existingCat.name}" already exists.`,
+                });
+            }
             const covImg = String(body.image || '/assets/images/product1.png');
             const banImg = String(body.banner_image || covImg || '/assets/images/product2.png');
-            const cSlug = slugify(body.slug || name) || `cat-${Date.now()}`;
+            const baseCatSlug = slugify(body.slug || name) || `cat-${Date.now()}`;
+            let cSlug = baseCatSlug;
+            for (let n = 2; n < 200; n++) {
+                const slugClash = await env.DB.prepare('SELECT id FROM categories WHERE slug = ? LIMIT 1')
+                    .bind(cSlug)
+                    .first()
+                    .catch(() => null);
+                if (!slugClash) break;
+                cSlug = `${baseCatSlug}-${n}`;
+            }
             const ins = await env.DB.prepare(
-                "INSERT INTO categories (name, slug, description, short_desc, parent_id, image, banner_image, display_order, status, is_featured, display_style, show_menu, show_home, show_search, show_filters, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now')) ON CONFLICT(slug) DO UPDATE SET name = excluded.name, description = excluded.description, short_desc = excluded.short_desc, parent_id = excluded.parent_id, image = excluded.image, banner_image = excluded.banner_image, display_order = excluded.display_order, status = excluded.status, is_featured = excluded.is_featured, display_style = excluded.display_style, updated_at = datetime('now')"
+                "INSERT INTO categories (name, slug, description, short_desc, parent_id, image, banner_image, display_order, status, is_featured, display_style, show_menu, show_home, show_search, show_filters, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))"
             )
                 .bind(
                     name,
@@ -6159,13 +6934,11 @@ export async function routeApiRequest(request, url, env, session) {
                     body.show_filters === false || body.show_filters === 0 ? 0 : 1
                 )
                 .run();
-            const savedRow = await env.DB.prepare('SELECT id FROM categories WHERE slug = ? LIMIT 1')
-                .bind(cSlug)
-                .first();
             return jsonResponse(
                 {
                     success: true,
-                    id: Number(ins.meta?.last_row_id || savedRow?.id || 0),
+                    id: Number(ins.meta?.last_row_id || 0),
+                    name,
                     slug: cSlug,
                     message: 'Category saved.',
                 },
@@ -7238,43 +8011,23 @@ export async function routeApiRequest(request, url, env, session) {
                 warnings: [],
             });
         }
-        const ids = [...new Set(items.map((x) => Number(x.product_id || x.id)).filter((n) => n > 0))];
-        if (ids.length === 0) return jsonResponse({ success: false, message: 'No valid products.' }, 400);
-        const prodRes = await env.DB.prepare(`SELECT * FROM products WHERE id IN (${ids.map(() => '?').join(',')})`)
-            .bind(...ids)
-            .all();
-        const byId = new Map((prodRes.results || []).map((r) => [Number(r.id), normalizeProduct(r, session.userRole)]));
-        const validated = [];
-        const warnings = [];
-        let subtotal = 0;
-        let totalQty = 0;
-        for (const reqItem of items) {
-            const pid = Number(reqItem.product_id || reqItem.id);
-            const prod = byId.get(pid);
-            if (!prod) {
-                warnings.push(`Product #${pid} unavailable.`);
-                continue;
-            }
-            const qty = Math.max(1, Math.min(999, Number(reqItem.qty || reqItem.quantity || 1)));
-            const lineTotal = Math.round(prod.effective_price * qty * 100) / 100;
-            subtotal += lineTotal;
-            totalQty += qty;
-            validated.push({
-                id: prod.id,
-                product_id: prod.id,
-                sku: prod.sku,
-                title: prod.title,
-                name: prod.title,
-                image: prod.image,
-                size: reqItem.size || prod.sizes[0] || '',
-                color: reqItem.color || prod.colors[0] || '',
-                qty,
-                quantity: qty,
-                unit_price: prod.effective_price,
-                line_total: lineTotal,
-            });
+        const auditRes = await validateAndPriceCartOrOrderItems(env, items, session);
+        if (auditRes.forbidden) {
+            return jsonResponse(
+                {
+                    success: false,
+                    code: 'B2B_WHOLESALE_ONLY',
+                    message:
+                        auditRes.errors[0] ||
+                        'Full Set products are exclusively available to verified Retailer and Wholesaler trade accounts.',
+                },
+                403
+            );
         }
-        subtotal = Math.round(subtotal * 100) / 100;
+        const validated = auditRes.validItems;
+        const warnings = [...auditRes.warnings];
+        const subtotal = auditRes.subtotal;
+        const totalQty = auditRes.totalQty;
         let discount = 0;
         let couponInfo = null;
         if (couponCode) {
@@ -7286,6 +8039,30 @@ export async function routeApiRequest(request, url, env, session) {
         const freeShip = afterDisc >= FREE_SHIPPING_THRESHOLD || afterDisc === 0;
         const shipping = freeShip ? 0 : STANDARD_SHIPPING_RATE;
         const grandTotal = Math.round((afterDisc + shipping) * 100) / 100;
+        if (auditRes.errors.length > 0) {
+            return jsonResponse(
+                {
+                    success: false,
+                    message: auditRes.errors.join(' '),
+                    errors: auditRes.errors,
+                    warnings,
+                    user_type: session.userRole,
+                    item_count: validated.length,
+                    total_qty: totalQty,
+                    items: validated,
+                    cart: validated,
+                    pricing: { subtotal, discount, shipping, grand_total: grandTotal },
+                    subtotal,
+                    discount,
+                    shipping,
+                    grand_total: grandTotal,
+                    free_shipping: freeShip,
+                    free_shipping_threshold: FREE_SHIPPING_THRESHOLD,
+                    shipping_rate: STANDARD_SHIPPING_RATE,
+                },
+                400
+            );
+        }
         return jsonResponse({
             success: true,
             user_type: session.userRole,

@@ -144,11 +144,16 @@ $total_products = count($products);
     <meta name="theme-color" content="#8A681F">
     <meta name="csrf-token" content="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
     <link rel="stylesheet" href="/assets/css/home.css?v=<?php echo @filemtime(__DIR__ . '/assets/css/home.css') ?: '3.2.1'; ?>">
+    <style>
+        body { font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; letter-spacing: -0.011em; }
+    </style>
 
     <!-- ════════════ GLOBAL DATA BOOTSTRAP ════════════ -->
     <script>
         window.DT_CSRF_TOKEN = <?= json_encode($csrfToken, JSON_UNESCAPED_SLASHES) ?>;
         window.DT_CURRENT_USER = <?= json_encode($currentUser ? ['id' => (int)$currentUser['id'], 'name' => (string)($currentUser['name'] ?? ''), 'type' => $currentUserRole] : null, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;
+        window.currentUserRole = <?= json_encode($currentUserRole) ?>;
+        window.isWholesaleUser = <?= $currentUserRole === 'wholesale' ? 'true' : 'false' ?>;
         window.shopProductsData = <?php echo json_encode(array_values($products)); ?>;
         window.allProducts = window.shopProductsData;
         <?php $GLOBALS['dt_all_products_bootstrapped'] = true; ?>
@@ -385,7 +390,7 @@ $total_products = count($products);
                 $pCols = !empty($p['colors']) ? $p['colors'] : [$p['color']];
                 $pSizes = !empty($p['size']) ? $p['size'] : ['Free Size'];
             ?>
-            <article class="product-card" role="listitem" data-product-id="<?= $p['id'] ?>" data-category="<?= htmlspecialchars($p['category']) ?>" data-price="<?= $p['price'] ?>" data-color="<?= htmlspecialchars($p['color']) ?>" data-discount="<?= $p['discount'] ?>">
+            <article class="product-card" role="listitem" data-product-id="<?= $p['id'] ?>" data-sku="<?= htmlspecialchars((string)($p['sku'] ?? '')) ?>" data-selling-type="<?= htmlspecialchars((string)($p['selling_type'] ?? 'single_piece')) ?>" data-is-featured="<?= !empty($p['is_featured']) ? '1' : '0' ?>" data-is-bestseller="<?= !empty($p['is_bestseller']) ? '1' : '0' ?>" data-is-new-arrival="<?= !empty($p['is_new_arrival']) ? '1' : '0' ?>" data-category="<?= htmlspecialchars($p['category']) ?>" data-price="<?= $p['price'] ?>" data-color="<?= htmlspecialchars($p['color']) ?>" data-discount="<?= $p['discount'] ?>">
                 <div class="card-image-wrap">
                     <a href="/product.php?id=<?= $p['id'] ?>" style="display:block;width:100%;height:100%;">
                         <img src="<?= htmlspecialchars($p['image']) ?>" alt="<?= htmlspecialchars($p['name']) ?>" class="card-img" loading="lazy" onerror="this.onerror=null; this.src='/assets/images/product1.png';" />
@@ -500,7 +505,7 @@ $total_products = count($products);
                     $dealFillPct = $dealStockQty <= 5 ? 86 : ($dealStockQty <= 15 ? 68 : ($dealStockQty <= 40 ? 48 : 34));
                     $dealLeftLabel = $dealStockQty <= 10 ? "Only {$dealStockQty} left" : ($dealStockQty <= 30 ? "Fast moving · {$dealStockQty} left" : "{$dealStockQty} in stock");
                 ?>
-                <div class="home-deal-card">
+                <div class="home-deal-card" data-product-id="<?= (int)$p['id'] ?>">
                     <div class="deal-card-img-wrap">
                         <span class="deal-card-badge-top">SAVE <?= (int)$p['discount'] ?>%</span>
                         <a href="/product.php?id=<?= (int)$p['id'] ?>" class="deal-card-img-link">
@@ -627,7 +632,7 @@ $total_products = count($products);
 
             <!-- Category Filter Pills Bar -->
             <div class="rec-filter-pills-bar">
-                <button type="button" class="rec-filter-pill active" onclick="window.filterRecommendedCategory('All', this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>All Picks (<?= count($products) ?>)</button>
+                <button type="button" class="rec-filter-pill active" id="recAllPicksBtn" onclick="window.filterRecommendedCategory('All', this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>All Picks (<span id="recAllPicksCount"><?= count($products) ?></span>)</button>
                 <?php foreach ($categoriesList as $catItem): ?>
                 <button type="button" class="rec-filter-pill" onclick="window.filterRecommendedCategory('<?= htmlspecialchars($catItem['name']) ?>', this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path></svg><?= htmlspecialchars($catItem['name']) ?></button>
                 <?php endforeach; ?>

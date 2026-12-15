@@ -89,7 +89,7 @@ $pfSellingType = trim((string)($prod['selling_type'] ?? 'single_piece')) ?: 'sin
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="color:#8A681F;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
             <span>Basic Information &amp; Taxonomy</span>
         </h3>
-        <button type="button" id="btnAiMagicGenerate" class="dt-ai-magic-btn" onclick="openAiImporterModal()" style="display:inline-flex; align-items:center; gap:6px; background:linear-gradient(135deg, #2A2010 0%, #443416 50%, #1C150B 100%); color:#FFE57F; border:1.5px solid #D4AF37; padding:5px 14px; border-radius:20px; font-size:12px; font-weight:800; cursor:pointer; box-shadow:0 2px 10px rgba(212,175,55,0.35); transition:all 0.25s ease; position:relative; overflow:hidden;">
+        <button type="button" id="btnAiMagicGenerate" class="dt-btn-dark dt-ai-magic-btn" onclick="openAiImporterModal()" style="display:inline-flex; align-items:center; gap:6px; background:linear-gradient(135deg, #2A2010 0%, #443416 50%, #1C150B 100%); color:#FFE57F; border:1.5px solid #D4AF37; padding:5px 14px; border-radius:20px; font-size:12px; font-weight:800; cursor:pointer; box-shadow:0 2px 10px rgba(212,175,55,0.35); transition:all 0.25s ease; position:relative; overflow:hidden;">
             <svg class="dt-ai-anim-sparkle" viewBox="0 0 24 24" width="15" height="15" fill="none" style="filter:drop-shadow(0 0 3px #FCD34D);">
                 <path d="M12 2L14.2 8.3L20.5 10.5L14.2 12.7L12 19L9.8 12.7L3.5 10.5L9.8 8.3L12 2Z" fill="#FCD34D" stroke="#D97706" stroke-width="1.2"/>
                 <path d="M19 16L20 18.5L22.5 19.5L20 20.5L19 23L18 20.5L15.5 19.5L18 18.5L19 16Z" fill="#F59E0B"/>
@@ -108,7 +108,7 @@ $pfSellingType = trim((string)($prod['selling_type'] ?? 'single_piece')) ?: 'sin
                 </label>
                 <span style="font-size:10px; color:#8A681F; font-weight:600;">Choose single piece or full catalog bundle</span>
             </div>
-            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:8px;">
+            <div class="dt-selling-type-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:8px;">
                 <label id="dtCardSinglePiece" style="display:flex; align-items:center; gap:8px; background:#FFFFFF; border:1.5px solid <?php echo $pfSellingType === 'single_piece' ? '#8A681F' : '#E2E8F0'; ?>; padding:6px 10px; border-radius:5px; cursor:pointer; box-shadow:<?php echo $pfSellingType === 'single_piece' ? '0 1px 4px rgba(138,104,31,0.12)' : 'none'; ?>; transition:all 0.15s ease;">
                     <input type="radio" name="pFormSellingType" value="single_piece" id="pFormSellingTypeSingle" <?php echo $pfSellingType === 'single_piece' ? 'checked' : ''; ?> onchange="window.dtOnSellingTypeChange('single_piece')" style="accent-color:#8A681F; width:13px; height:13px; margin:0; cursor:pointer;">
                     <div style="display:flex; flex-direction:column; gap:1px; min-width:0;">
@@ -157,17 +157,17 @@ $pfSellingType = trim((string)($prod['selling_type'] ?? 'single_piece')) ?: 'sin
                     <option value="Temple &amp; Pooja"></option>
                 </datalist>
             </div>
-            <div class="adm-form-group">
-                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; flex-wrap:wrap; gap:6px;">
+            <div class="adm-form-group dt-cat-select-row">
+                <div class="dt-cat-action-row" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; flex-wrap:wrap; gap:6px;">
                     <label class="adm-form-label" for="pFormCat" style="margin:0;">Category <span style="color:#b32d2e;">*</span></label>
-                    <div style="display:inline-flex; align-items:center; gap:6px;">
-                        <button type="button" onclick="dtReloadCategoryOptions()" title="Reload categories from live database" style="background:transparent; border:none; cursor:pointer; color:#8A681F; padding:2px 4px; display:inline-flex; align-items:center; font-size:11px; font-weight:700; text-decoration:none;" id="btnReloadCats">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="margin-right:3px;"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
+                    <div style="display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <button type="button" onclick="dtReloadCategoryOptions()" title="Reload categories from live database" class="dt-btn-action-sm pale-gold" style="height:24px; padding:0 8px; font-size:10.5px;" id="btnReloadCats">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
                             <span>Refresh</span>
                         </button>
-                        <button type="button" onclick="dtOpenQuickAddCategoryModal()" class="adm-btn-secondary" style="height:22px; padding:0 8px; font-size:10.5px; border-radius:4px; color:#8A681F; border-color:#D4AF37; background:#FAF5E8; display:inline-flex; align-items:center; gap:4px; font-weight:700; cursor:pointer;">
+                        <button type="button" onclick="dtOpenQuickAddCategoryModal()" class="dt-btn-action-sm pale-gold" style="height:24px; padding:0 9px; font-size:10.5px;">
                             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                            <span>+ Add Category</span>
+                            <span>Add Category</span>
                         </button>
                     </div>
                 </div>
@@ -180,22 +180,22 @@ $pfSellingType = trim((string)($prod['selling_type'] ?? 'single_piece')) ?: 'sin
                         <option value="<?php echo htmlspecialchars($pfCat); ?>" selected><?php echo htmlspecialchars($pfCat); ?> (Current category)</option>
                     <?php endif; ?>
                 </select>
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:3px; font-size:10.5px; color:#646970;">
-                    <span>Live categories (<b id="dtCatCountBadge"><?php echo count($pfCats); ?></b> available). <a href="javascript:void(0)" onclick="dtOpenQuickAddCategoryModal()" style="color:#8A681F; font-weight:700;">+ Quick Add</a></span>
-                    <a href="/admin/products/categories/" target="_blank" style="color:#8A681F; font-weight:700; text-decoration:none;">Manage Categories &nearr;</a>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px; font-size:10.5px; color:#646970; flex-wrap:wrap; gap:6px;">
+                    <span>Live categories (<b id="dtCatCountBadge"><?php echo count($pfCats); ?></b> available). <a href="javascript:void(0)" onclick="dtOpenQuickAddCategoryModal()" style="color:#8A681F; font-weight:700; display:inline-flex; align-items:center; gap:2px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg><span>Quick Add</span></a></span>
+                    <a href="/admin/products/categories/" target="_blank" style="color:#8A681F; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:3px;"><span>Manage Categories</span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></a>
                 </div>
             </div>
-            <div class="adm-form-group">
-                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; flex-wrap:wrap; gap:6px;">
+            <div class="adm-form-group dt-cat-select-row">
+                <div class="dt-cat-action-row" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; flex-wrap:wrap; gap:6px;">
                     <label class="adm-form-label" for="pFormSubCat" style="margin:0;">Subcategory</label>
-                    <div style="display:inline-flex; align-items:center; gap:6px;">
-                        <button type="button" onclick="dtReloadSubcategoryOptions()" title="Reload subcategories from live database" style="background:transparent; border:none; cursor:pointer; color:#8A681F; padding:2px 4px; display:inline-flex; align-items:center; font-size:11px; font-weight:700; text-decoration:none;" id="btnReloadSubCats">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="margin-right:3px;"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
+                    <div style="display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <button type="button" onclick="dtReloadSubcategoryOptions()" title="Reload subcategories from live database" class="dt-btn-action-sm pale-gold" style="height:24px; padding:0 8px; font-size:10.5px;" id="btnReloadSubCats">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
                             <span>Refresh</span>
                         </button>
-                        <button type="button" onclick="dtOpenQuickAddSubcategoryModal()" class="adm-btn-secondary" style="height:22px; padding:0 8px; font-size:10.5px; border-radius:4px; color:#8A681F; border-color:#D4AF37; background:#FAF5E8; display:inline-flex; align-items:center; gap:4px; font-weight:700; cursor:pointer;">
+                        <button type="button" onclick="dtOpenQuickAddSubcategoryModal()" class="dt-btn-action-sm pale-gold" style="height:24px; padding:0 9px; font-size:10.5px;">
                             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                            <span>+ Add Subcategory</span>
+                            <span>Add Subcategory</span>
                         </button>
                     </div>
                 </div>
@@ -216,9 +216,9 @@ $pfSellingType = trim((string)($prod['selling_type'] ?? 'single_piece')) ?: 'sin
                         <option value="<?php echo htmlspecialchars($pfSubCat); ?>" selected><?php echo htmlspecialchars($pfSubCat); ?> (Current subcategory)</option>
                     <?php endif; ?>
                 </select>
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:3px; font-size:10.5px; color:#646970;">
-                    <span>Live subcategories (<b id="dtSubCatCountBadge"><?php echo count($pfAllSubCats); ?></b> available). <a href="javascript:void(0)" onclick="dtOpenQuickAddSubcategoryModal()" style="color:#8A681F; font-weight:700;">+ Quick Add</a></span>
-                    <a href="/admin/products/subcategories/" target="_blank" style="color:#8A681F; font-weight:700; text-decoration:none;">Manage Subcategories &nearr;</a>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px; font-size:10.5px; color:#646970; flex-wrap:wrap; gap:6px;">
+                    <span>Live subcategories (<b id="dtSubCatCountBadge"><?php echo count($pfAllSubCats); ?></b> available). <a href="javascript:void(0)" onclick="dtOpenQuickAddSubcategoryModal()" style="color:#8A681F; font-weight:700; display:inline-flex; align-items:center; gap:2px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg><span>Quick Add</span></a></span>
+                    <a href="/admin/products/subcategories/" target="_blank" style="color:#8A681F; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:3px;"><span>Manage Subcategories</span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></a>
                 </div>
             </div>
             <div class="adm-form-group">
@@ -261,8 +261,8 @@ $pfSellingType = trim((string)($prod['selling_type'] ?? 'single_piece')) ?: 'sin
 <!-- ======================================================== -->
 <!-- PASTE & FILL: supplier text / WhatsApp catalog importer  -->
 <!-- ======================================================== -->
-<div id="aiImporterModal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(15,23,42,0.75); backdrop-filter:blur(5px); z-index:9999999; align-items:center; justify-content:center;">
-    <div style="background:#fff; width:95%; max-width:680px; border-radius:10px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.4); overflow:hidden; border:2px solid #D4AF37; animation:dtModalFadeIn 0.25s ease-out;">
+<div id="aiImporterModal" class="dt-quick-modal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(15,23,42,0.75); backdrop-filter:blur(5px); z-index:9999999; align-items:center; justify-content:center; padding:12px;">
+    <div class="dt-quick-modal-card" style="background:#fff; width:95%; max-width:680px; max-height:90vh; overflow-y:auto; border-radius:10px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.4); border:2px solid #D4AF37; animation:dtModalFadeIn 0.25s ease-out;">
         <div style="background:radial-gradient(ellipse at 20% 50%, rgba(212, 175, 55, 0.35) 0%, transparent 60%), linear-gradient(135deg, #261C0E 0%, #3A2C12 40%, #2A2010 75%, #18120A 100%); padding:14px 18px; color:#FAF5E8; display:flex; align-items:center; justify-content:space-between; border-bottom:2px solid #D4AF37;">
             <div style="display:flex; align-items:center; gap:10px;">
                 <div style="width:32px; height:32px; border-radius:50%; background:rgba(212,175,55,0.2); border:1.5px solid #D4AF37; display:flex; align-items:center; justify-content:center; box-shadow:0 0 10px rgba(212,175,55,0.3);">
@@ -319,8 +319,8 @@ Description: ..."></textarea>
 </div>
 
 <!-- QUICK ADD CATEGORY MODAL (WordPress/TailAdmin Luxury Standard) -->
-<div id="dtQuickAddCatModal" style="display:none; position:fixed; inset:0; background:rgba(17,24,39,0.7); backdrop-filter:blur(4px); z-index:999999; align-items:center; justify-content:center; padding:16px;">
-    <div style="background:#FFFFFF; border:1.5px solid #D4AF37; border-radius:10px; width:100%; max-width:480px; box-shadow:0 10px 30px rgba(0,0,0,0.35); overflow:hidden; animation:dtModalFadeIn 0.25s ease;">
+<div id="dtQuickAddCatModal" class="dt-quick-modal" style="display:none; position:fixed; inset:0; background:rgba(17,24,39,0.7); backdrop-filter:blur(4px); z-index:9999999; align-items:center; justify-content:center; padding:16px;">
+    <div class="dt-quick-modal-card" style="background:#FFFFFF; border:1.5px solid #D4AF37; border-radius:10px; width:100%; max-width:480px; max-height:90vh; overflow-y:auto; box-shadow:0 10px 30px rgba(0,0,0,0.35); animation:dtModalFadeIn 0.25s ease;">
         <div style="background:linear-gradient(135deg, #181512 0%, #2A241E 100%); border-bottom:1.5px solid #D4AF37; padding:12px 18px; display:flex; align-items:center; justify-content:space-between;">
             <div style="display:flex; align-items:center; gap:8px;">
                 <div style="width:28px; height:28px; border-radius:6px; background:#FAF5E8; border:1px solid #D4AF37; display:flex; align-items:center; justify-content:center; color:#8A681F;">
@@ -372,8 +372,8 @@ Description: ..."></textarea>
 </div>
 
 <!-- QUICK ADD SUBCATEGORY MODAL (WordPress/TailAdmin Luxury Standard) -->
-<div id="dtQuickAddSubCatModal" style="display:none; position:fixed; inset:0; background:rgba(17,24,39,0.7); backdrop-filter:blur(4px); z-index:999999; align-items:center; justify-content:center; padding:16px;">
-    <div style="background:#FFFFFF; border:1.5px solid #D4AF37; border-radius:10px; width:100%; max-width:480px; box-shadow:0 10px 30px rgba(0,0,0,0.35); overflow:hidden; animation:dtModalFadeIn 0.25s ease;">
+<div id="dtQuickAddSubCatModal" class="dt-quick-modal" style="display:none; position:fixed; inset:0; background:rgba(17,24,39,0.7); backdrop-filter:blur(4px); z-index:9999999; align-items:center; justify-content:center; padding:16px;">
+    <div class="dt-quick-modal-card" style="background:#FFFFFF; border:1.5px solid #D4AF37; border-radius:10px; width:100%; max-width:480px; max-height:90vh; overflow-y:auto; box-shadow:0 10px 30px rgba(0,0,0,0.35); animation:dtModalFadeIn 0.25s ease;">
         <div style="background:linear-gradient(135deg, #181512 0%, #2A241E 100%); border-bottom:1.5px solid #D4AF37; padding:12px 18px; display:flex; align-items:center; justify-content:space-between;">
             <div style="display:flex; align-items:center; gap:8px;">
                 <div style="width:28px; height:28px; border-radius:6px; background:#FAF5E8; border:1px solid #D4AF37; display:flex; align-items:center; justify-content:center; color:#8A681F;">
@@ -521,6 +521,8 @@ Description: ..."></textarea>
 
         var found = {
             sku: grab(raw, 'Code|SKU|Item|D\\.?\\s*No|Design\\s*No|Article'),
+            category: grab(raw, 'Category|Cat'),
+            subcategory: grab(raw, 'Subcategory|Sub\\s*Category|Sub-Category'),
             fabric: grab(raw, 'Fabric|Material|Cloth'),
             weave: grab(raw, 'Weave|Weaving'),
             border: grab(raw, 'Border|Pallu'),
@@ -532,17 +534,49 @@ Description: ..."></textarea>
             title: grab(raw, 'Title|Product|Name'),
             description: grab(raw, 'Description|Details|About')
         };
-        var priceTxt = grab(raw, 'Price|Cost|Rate|Amount|Purchase\\s*Price|MRP');
+        var priceTxt = grab(raw, 'Trade\\s*Price|Wholesale\\s*Price|Retail\\s*Price|Full\\s*Set\\s*Price|Price|Rate|Amount|Cost');
         var priceNum = parseFloat(String(priceTxt).replace(/[^0-9.]/g, ''));
+        var custPriceTxt = grab(raw, 'Customer\\s*Price|Consumer\\s*Price|Retail\\s*Customer\\s*Price|MRP');
+        var custPriceNum = parseFloat(String(custPriceTxt).replace(/[^0-9.]/g, ''));
+        var salePriceTxt = grab(raw, 'Sale\\s*Price|Offer\\s*Price|Discount\\s*Price');
+        var salePriceNum = parseFloat(String(salePriceTxt).replace(/[^0-9.]/g, ''));
+
+        var rawLower = raw.toLowerCase();
+        if (!found.category) {
+            var catEl = document.getElementById('pFormCat');
+            if (catEl && catEl.options) {
+                var bestCat = '';
+                for (var ci = 0; ci < catEl.options.length; ci++) {
+                    var cv = String(catEl.options[ci].value || '').trim();
+                    if (cv && rawLower.indexOf(cv.toLowerCase()) !== -1 && cv.length > bestCat.length) {
+                        bestCat = cv;
+                    }
+                }
+                if (bestCat) found.category = bestCat;
+            }
+        }
 
         var filled = [];
         fill('pFormName', found.title, 'Title', filled);
         fill('pFormSku', found.sku, 'SKU', filled);
-        // Category is only set when the text names one explicitly, and fill()
-        // rejects a name with no matching option, so a paste can never file the
-        // saree under a category nobody created — nor guess one from the fabric.
-        fill('pFormCat', grab(raw, 'Category'), 'Category', filled);
-        fill('pFormSubCat', grab(raw, 'Subcategory|Sub\\s*Category|Sub-Category'), 'Subcategory', filled);
+        var catFilled = fill('pFormCat', found.category, 'Category', filled);
+        if (catFilled && typeof window.dtOnCategoryChanged === 'function') {
+            window.dtOnCategoryChanged();
+        }
+        if (!found.subcategory) {
+            var subEl = document.getElementById('pFormSubCat');
+            if (subEl && subEl.options) {
+                var bestSub = '';
+                for (var si = 0; si < subEl.options.length; si++) {
+                    var sv = String(subEl.options[si].value || '').trim();
+                    if (sv && rawLower.indexOf(sv.toLowerCase()) !== -1 && sv.length > bestSub.length) {
+                        bestSub = sv;
+                    }
+                }
+                if (bestSub) found.subcategory = bestSub;
+            }
+        }
+        fill('pFormSubCat', found.subcategory, 'Subcategory', filled);
         fill('pFormFabric', found.fabric, 'Fabric', filled);
         fill('pFormWeave', found.weave, 'Weave', filled);
         fill('pFormOccasion', found.occasion, 'Occasion', filled);
@@ -556,11 +590,19 @@ Description: ..."></textarea>
         fill('varColorName', found.colour, 'Colour (ready to add)', filled);
         fill('varSizeName', found.size, 'Size (ready to add)', filled);
 
-        // A supplier's rate is a purchase cost, not a shop price, so it goes to
-        // the calculator box. The old importer wrote 1200 whenever it found no
-        // price at all and then derived a "sale price" from it.
-        if (isFinite(priceNum) && priceNum > 0 && fill('pFormCost', String(priceNum), 'Purchase cost', filled)) {
-            if (typeof window.dtSuggestFromCost === 'function') { window.dtSuggestFromCost(priceNum); }
+        var isFullSetMode = Boolean(document.getElementById('pFormSellingTypeFull') && document.getElementById('pFormSellingTypeFull').checked);
+        if (isFinite(priceNum) && priceNum > 0) {
+            if (isFullSetMode) {
+                fill('pFormFullSetRetailerPrice', String(priceNum), 'Full Set Price', filled);
+            } else {
+                fill('pFormRetail', String(priceNum), 'Trade Price', filled);
+            }
+        }
+        if (!isFullSetMode && isFinite(custPriceNum) && custPriceNum > 0) {
+            fill('pFormCustomerPrice', String(custPriceNum), 'Customer Price', filled);
+        }
+        if (isFinite(salePriceNum) && salePriceNum > 0) {
+            fill(isFullSetMode ? 'pFormFullSetRetailerSalePrice' : 'pFormRetailerSalePrice', String(salePriceNum), 'Sale Price', filled);
         }
         // The SEO boxes are deliberately left alone. They used to be written with
         // invented marketing copy ("Handcrafted in Surat with pure zari weave,
@@ -653,6 +695,7 @@ Description: ..."></textarea>
             if (!res || !res.success) {
                 throw new Error((res && res.message) ? res.message : 'Failed to create category.');
             }
+            var savedCatName = (res && res.name) ? String(res.name).trim() : name;
             var select = document.getElementById('pFormCat');
             if (select) {
                 if (select.tagName !== 'SELECT') {
@@ -664,15 +707,29 @@ Description: ..."></textarea>
                 }
                 var found = false;
                 for (var i = 0; i < select.options.length; i++) {
-                    if (select.options[i].value.toLowerCase() === name.toLowerCase()) {
+                    if (select.options[i].value.toLowerCase() === savedCatName.toLowerCase()) {
                         select.selectedIndex = i;
                         found = true;
                         break;
                     }
                 }
                 if (!found) {
-                    var opt = new Option(name, name, true, true);
+                    var opt = new Option(savedCatName, savedCatName, true, true);
                     select.add(opt);
+                }
+            }
+            var quickParent = document.getElementById('dtQuickSubCatParent');
+            if (quickParent) {
+                var parentExists = false;
+                for (var pi = 0; pi < quickParent.options.length; pi++) {
+                    if (quickParent.options[pi].value.toLowerCase() === savedCatName.toLowerCase()) {
+                        quickParent.selectedIndex = pi;
+                        parentExists = true;
+                        break;
+                    }
+                }
+                if (!parentExists) {
+                    quickParent.add(new Option(savedCatName, savedCatName, true, true));
                 }
             }
             var countBadge = document.getElementById('dtCatCountBadge');
@@ -683,8 +740,11 @@ Description: ..."></textarea>
                 }
                 countBadge.textContent = c;
             }
+            if (typeof window.dtOnCategoryChanged === 'function') {
+                window.dtOnCategoryChanged();
+            }
             window.dtCloseQuickAddCategoryModal();
-            toast(res.message || ('Category "' + name + '" created and selected!'), 'success');
+            toast(res.message || ('Category "' + savedCatName + '" created and selected!'), 'success');
         }).catch(function (err) {
             if (btn) {
                 btn.disabled = false;
@@ -694,14 +754,14 @@ Description: ..."></textarea>
         });
     };
 
-    window.dtReloadCategoryOptions = function () {
+    window.dtReloadCategoryOptions = function (selectName) {
         var btn = document.getElementById('btnReloadCats');
         if (btn) {
             btn.style.opacity = '0.5';
             btn.style.pointerEvents = 'none';
         }
         var select = document.getElementById('pFormCat');
-        var currentVal = select ? select.value : '';
+        var currentVal = selectName || (select ? select.value : '');
 
         fetch('/api/categories.php?all=1', {
             method: 'GET',
@@ -740,12 +800,29 @@ Description: ..."></textarea>
                     select.add(curOpt);
                 }
             }
+            var quickParent = document.getElementById('dtQuickSubCatParent');
+            if (quickParent && names.length) {
+                quickParent.innerHTML = '';
+                names.forEach(function (n) {
+                    var opt = new Option(n, n);
+                    if (currentVal && n.toLowerCase() === currentVal.toLowerCase()) {
+                        opt.selected = true;
+                    }
+                    quickParent.add(opt);
+                });
+            }
+            if (Array.isArray(data.subcategories)) {
+                window.DT_ALL_SUBCATEGORIES = data.subcategories;
+                if (typeof window.dtFilterSubcategoriesByCategory === 'function') {
+                    window.dtFilterSubcategoriesByCategory(select ? select.value : currentVal);
+                }
+            }
             var countBadge = document.getElementById('dtCatCountBadge');
             if (countBadge) {
                 countBadge.textContent = names.length;
             }
             toast('Live categories reloaded (' + names.length + ' available).', 'success');
-        }).catch(function (e) {
+        }).catch(function () {
             if (btn) {
                 btn.style.opacity = '1';
                 btn.style.pointerEvents = 'auto';
@@ -771,7 +848,7 @@ Description: ..."></textarea>
 
         for (var i = 0; i < all.length; i++) {
             var item = all[i];
-            var itemCat = String(item.category_name || '').trim().toLowerCase();
+            var itemCat = String(item.category_name || item.parent_name || '').trim().toLowerCase();
             if (!catClean || itemCat === catClean) {
                 matching.push(item);
             } else {
@@ -966,18 +1043,23 @@ Description: ..."></textarea>
                 }
             }
 
-            // Add new subcategory to window.DT_ALL_SUBCATEGORIES if not present
+            var savedSubName = (res && res.name) ? String(res.name).trim() : name;
+            var savedSubSlug = (res && res.slug) ? String(res.slug).trim() : slug;
+
+            // Add new subcategory to window.DT_ALL_SUBCATEGORIES if not present under this parent
             var newSubObj = {
                 id: res.id || 0,
-                name: name,
-                slug: slug,
+                name: savedSubName,
+                slug: savedSubSlug,
                 status: status,
                 category_name: parentCatName,
                 category_id: res.category_id || 0
             };
             var exists = false;
             for (var si = 0; si < window.DT_ALL_SUBCATEGORIES.length; si++) {
-                if (window.DT_ALL_SUBCATEGORIES[si].name.toLowerCase() === name.toLowerCase()) {
+                var curSub = window.DT_ALL_SUBCATEGORIES[si];
+                if (String(curSub.name || '').toLowerCase() === savedSubName.toLowerCase() &&
+                    String(curSub.category_name || curSub.parent_name || '').toLowerCase() === parentCatName.toLowerCase()) {
                     exists = true;
                     break;
                 }
@@ -987,11 +1069,11 @@ Description: ..."></textarea>
             }
 
             // Re-filter and select the new subcategory
-            window.DT_CURRENT_SUBCAT = name;
-            window.dtFilterSubcategoriesByCategory(parentCatName, name);
+            window.DT_CURRENT_SUBCAT = savedSubName;
+            window.dtFilterSubcategoriesByCategory(parentCatName, savedSubName);
 
             window.dtCloseQuickAddSubcategoryModal();
-            toast(res.message || ('Subcategory "' + name + '" created and selected!'), 'success');
+            toast(res.message || ('Subcategory "' + savedSubName + '" created and selected!'), 'success');
         }).catch(function (err) {
             if (btn) {
                 btn.disabled = false;
@@ -1001,7 +1083,7 @@ Description: ..."></textarea>
         });
     };
 
-    window.dtReloadSubcategoryOptions = function () {
+    window.dtReloadSubcategoryOptions = function (selectName) {
         var btn = document.getElementById('btnReloadSubCats');
         if (btn) {
             btn.style.opacity = '0.5';
@@ -1009,6 +1091,8 @@ Description: ..."></textarea>
         }
         var pCat = document.getElementById('pFormCat');
         var catName = pCat ? pCat.value : '';
+        var subSel = document.getElementById('pFormSubCat');
+        var preserveSub = selectName || (subSel ? subSel.value : '');
 
         fetch('/api/categories.php?all=1', {
             method: 'GET',
@@ -1026,10 +1110,10 @@ Description: ..."></textarea>
             }
             if (data.subcategories && Array.isArray(data.subcategories)) {
                 window.DT_ALL_SUBCATEGORIES = data.subcategories;
-                window.dtFilterSubcategoriesByCategory(catName);
+                window.dtFilterSubcategoriesByCategory(catName, preserveSub);
                 toast('Live subcategories reloaded (' + data.subcategories.length + ' available).', 'success');
             }
-        }).catch(function (e) {
+        }).catch(function () {
             if (btn) {
                 btn.style.opacity = '1';
                 btn.style.pointerEvents = 'auto';
@@ -1037,6 +1121,14 @@ Description: ..."></textarea>
             toast('Error reloading subcategories from database.', 'error');
         });
     };
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            window.closeAiImporterModal();
+            window.dtCloseQuickAddCategoryModal();
+            window.dtCloseQuickAddSubcategoryModal();
+        }
+    });
 
     // Initial filter run on page load
     if (document.readyState === 'loading') {

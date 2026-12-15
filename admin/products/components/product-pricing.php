@@ -27,7 +27,7 @@ $isFullSetMode = ($pfSellingType ?? 'single_piece') === 'full_set';
         <!-- ═══════════════════════════════════════════════════════════
              1. SINGLE PIECE PRICE MATRIX (Sections 17 & 18)
         ════════════════════════════════════════════════════════════ -->
-        <div id="pGroupSinglePieceMatrix" style="<?php echo $isFullSetMode ? 'display:none;' : ''; ?> display:flex; flex-direction:column; gap:12px;">
+        <div id="pGroupSinglePieceMatrix" style="display:<?php echo $isFullSetMode ? 'none' : 'flex'; ?>; flex-direction:column; gap:12px;">
 
             <!-- A. Guest & Retail Customer Tier -->
             <div style="background:#FAF8F5; border:1px solid #EAE5D9; border-radius:8px; padding:12px 14px;">
@@ -144,7 +144,7 @@ $isFullSetMode = ($pfSellingType ?? 'single_piece') === 'full_set';
             </div>
 
             <!-- Blocked / Authorized Indicators -->
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="dt-fs-access-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
                 <div style="background:#F1F5F9; border:1px dashed #CBD5E1; border-radius:6px; padding:8px 12px; display:flex; align-items:center; justify-content:space-between; opacity:0.85;">
                     <span style="font-size:11px; font-weight:700; color:#64748B;">Guest &bull; Customer &bull; Reseller</span>
                     <span style="font-size:9.5px; font-weight:800; color:#DC2626; background:#FEE2E2; padding:2px 6px; border-radius:3px;">BLOCKED (Trade Only)</span>

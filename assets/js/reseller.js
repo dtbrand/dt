@@ -2891,12 +2891,21 @@ function directAddWholesaleToCart(prodOrId, btn) {
             }
             return;
         }
+        if (String(prod.selling_type || '').toLowerCase() === 'full_set' || prod.is_purchasable === false) {
+            if (typeof window.showWsToast === 'function') {
+                window.showWsToast(
+                    'Full Set catalog lots are exclusively available to verified Retailers and Wholesalers.'
+                );
+            }
+            return;
+        }
         var raw = localStorage.getItem('dtbrands_cart');
         var cart = raw ? JSON.parse(raw) : [];
         var prodId = prod.id;
         var exists = cart.find(function (item) {
             return Number(item.id) === Number(prodId);
         });
+        var unitPrice = Number(prod.effective_price ?? prod.price ?? prod.reseller_price ?? prod.wholesale_price ?? 0);
         var addQty = Number(prod.moq) > 0 ? Number(prod.moq) : 1;
         if (exists) {
             exists.qty = (Number(exists.qty) || addQty) + addQty;
@@ -2904,9 +2913,10 @@ function directAddWholesaleToCart(prodOrId, btn) {
             cart.push({
                 id: prod.id,
                 name: prod.name,
-                price: Number(prod.wholesale_price) || Number(prod.price) || 0,
-                wholesale_price: Number(prod.wholesale_price) || Number(prod.price) || 0,
-                retail_price: Number(prod.retail_price) || Number(prod.old_price) || 0,
+                price: unitPrice,
+                reseller_price: unitPrice,
+                retail_price: Number(prod.retail_price) || Number(prod.old_price) || unitPrice,
+                selling_type: prod.selling_type || 'single_piece',
                 qty: addQty,
                 image: prod.image || '/assets/images/no-image.svg',
                 color: prod.color || '',
@@ -2952,16 +2962,25 @@ function openQuickOrderModal(prodOrId) {
         }
         return;
     }
+    if (String(prod.selling_type || '').toLowerCase() === 'full_set' || prod.is_purchasable === false) {
+        if (typeof window.showWsToast === 'function') {
+            window.showWsToast(
+                'Full Set catalog lots are exclusively available to verified Retailers and Wholesalers.'
+            );
+        }
+        return;
+    }
     var userRaw = localStorage.getItem('dtbrands_user');
     var user = userRaw ? JSON.parse(userRaw) : {};
     var company = user.companyName || 'Reseller Buyer';
     var gst = user.gst_number || 'Non-GST';
+    var resUnit = Number(prod.effective_price ?? prod.price ?? prod.reseller_price ?? prod.wholesale_price ?? 0);
 
     var text =
         `👑 *RESELLER BULK LOT INQUIRY — DT BRAND'S B2B*\n\n` +
         `*Product:* ${prod.name}${prod.sku ? ` (SKU: ${prod.sku})` : ''}\n` +
         (prod.hsn ? `*HSN Code:* ${prod.hsn}\n` : '') +
-        `*Reseller B2B Price:* ${Number(prod.wholesale_price || prod.price) > 0 ? '₹' + Number(prod.wholesale_price || prod.price) + ' / Pc' : 'to be confirmed'}\n` +
+        `*Reseller B2B Price:* ${resUnit > 0 ? '₹' + resUnit + ' / Pc' : 'to be confirmed'}\n` +
         (Number(prod.moq) > 0 ? `*Minimum Order Qty (MOQ):* ${Number(prod.moq)} Pcs\n` : '') +
         (prod.tier_prices ? `*Lot Pricing:* ${prod.tier_prices}\n` : '') +
         `\n` +
@@ -3016,10 +3035,12 @@ function shareWholesaleProduct(prod) {
         shareProductCard(prod.id);
         return;
     }
+    var resShareUnit = Number(prod.effective_price ?? prod.price ?? prod.reseller_price ?? prod.wholesale_price ?? 0);
+    var resShareMrp = Number(prod.old_price || prod.mrp || prod.retail_price || 0);
     var text =
         `*DT BRAND'S B2B RESELLER LOT*\n\n` +
         `*Product:* ${prod.name}${prod.sku ? ` (SKU: ${prod.sku})` : ''}\n` +
-        `*Reseller B2B Price:* ${Number(prod.wholesale_price) > 0 ? '₹' + Number(prod.wholesale_price) + ' / Pc' : 'to be confirmed'}${Number(prod.retail_price) > Number(prod.wholesale_price) ? ` (Catalogue MRP: ₹${Number(prod.retail_price)})` : ''}\n` +
+        `*Reseller B2B Price:* ${resShareUnit > 0 ? '₹' + resShareUnit + ' / Pc' : 'to be confirmed'}${resShareMrp > resShareUnit ? ` (Catalogue MRP: ₹${resShareMrp})` : ''}\n` +
         (Number(prod.moq) > 0 ? `*MOQ:* ${Number(prod.moq)} Pcs Pack\n` : '') +
         (prod.fabric ? `*Fabric:* ${prod.fabric}\n` : '') +
         (prod.tier_prices ? `*Lot Rates:* ${prod.tier_prices}\n` : '') +
@@ -4551,7 +4572,11 @@ function renderProfileProductsTab(_c) {
 function renderProfileRecommendedTab(c) {
     var container = document.getElementById('profRecommendedList');
     if (!container) return;
-    var prods = (window.allProducts || []).slice(0, 4);
+    var prods = (window.allProducts || [])
+        .filter(function (p) {
+            return p && String(p.selling_type || '').toLowerCase() !== 'full_set' && p.is_purchasable !== false;
+        })
+        .slice(0, 4);
     if (!prods.length) {
         container.innerHTML =
             '<div style="grid-column:1 / -1; padding:22px; text-align:center; border:1px dashed var(--ws-border);' +
@@ -4561,10 +4586,7 @@ function renderProfileRecommendedTab(c) {
     }
     container.innerHTML = prods
         .map(function (p) {
-            /* The price fell back to 2199 whenever a product had no trade
-                   price set, so an unpriced saree was quoted at a figure the
-                   firm never entered. */
-            var rCost = Number(p.wholesale_price) || Number(p.price) || 0;
+            var rCost = Number(p.effective_price ?? p.price ?? p.reseller_price ?? p.wholesale_price ?? 0);
             var rImg = p.image || '/assets/images/no-image.svg';
             return `
                     <div class="ws-product-card" style="padding:10px;">
@@ -5029,7 +5051,7 @@ function handleSaveCustomerSubmit() {
            table. 0 means no trade price is set for that product yet. */
 function qoProductCost(p) {
     if (!p) return 0;
-    return Number(p.wholesale_price) || Number(p.price) || 0;
+    return Number(p.effective_price ?? p.price ?? p.reseller_price ?? p.wholesale_price ?? 0);
 }
 
 function openResellerQuickOrderDrawer(prefillCustId, prefillProdId) {
@@ -5060,7 +5082,9 @@ function openResellerQuickOrderDrawer(prefillCustId, prefillProdId) {
                 .join('');
     }
 
-    var prods = window.allProducts || [];
+    var prods = (window.allProducts || []).filter(function (p) {
+        return p && String(p.selling_type || '').toLowerCase() !== 'full_set' && p.is_purchasable !== false;
+    });
     if (prodSelect) {
         // Every option used to carry data-cost="2199" data-mrp="3299" for any
         // product whose prices were not set, so the order form opened with an
@@ -5263,7 +5287,9 @@ function handleQoProductSearchInput(query) {
     var q = (query || '').trim().toLowerCase();
     if (clearBtn) clearBtn.style.display = q.length > 0 ? 'flex' : 'none';
 
-    var prods = window.allProducts || [];
+    var prods = (window.allProducts || []).filter(function (p) {
+        return p && String(p.selling_type || '').toLowerCase() !== 'full_set' && p.is_purchasable !== false;
+    });
     var matches = prods.filter(function (p) {
         var name = (p.name || '').toLowerCase();
         /* Searching used to match against an invented "JHT-<id>" code
@@ -5332,7 +5358,9 @@ function clearQoProductSearch() {
 }
 
 function selectQoProduct(prodId) {
-    var prods = window.allProducts || [];
+    var prods = (window.allProducts || []).filter(function (p) {
+        return p && String(p.selling_type || '').toLowerCase() !== 'full_set' && p.is_purchasable !== false;
+    });
     var p = prods.find(function (x) {
         return Number(x.id) === Number(prodId);
     });
@@ -5399,7 +5427,9 @@ function handleQoProductChange(prodId) {
     // back to 2199 / 3299, so an unpriced product still filled the form with
     // a cost and a selling price the firm never quoted. Both now come from
     // the product row and stay blank when the price is not set.
-    var prods = window.allProducts || [];
+    var prods = (window.allProducts || []).filter(function (p) {
+        return p && String(p.selling_type || '').toLowerCase() !== 'full_set' && p.is_purchasable !== false;
+    });
     var p = prods.find(function (x) {
         return Number(x.id) === Number(prodId);
     });
@@ -5500,8 +5530,13 @@ function closeRepeatOrderModal() {
 
 function recalcRepeatOrderTotal() {
     var qty = Number(document.getElementById('repeatOrderQty').value) || 1;
-    var baseProd = (window.allProducts && window.allProducts[0]) || null;
-    var unitPrice = baseProd ? Number(baseProd.reseller_price || baseProd.price || 0) : 0;
+    var baseProd =
+        (window.allProducts || []).find(function (p) {
+            return p && String(p.selling_type || '').toLowerCase() !== 'full_set' && p.is_purchasable !== false;
+        }) || null;
+    var unitPrice = baseProd
+        ? Number(baseProd.effective_price ?? baseProd.price ?? baseProd.reseller_price ?? baseProd.wholesale_price ?? 0)
+        : 0;
     var total = qty * unitPrice;
     var el = document.getElementById('repeatOrderEstimatedTotal');
     if (el) el.textContent = total > 0 ? '₹' + total.toLocaleString('en-IN') : 'Price on Quote';
@@ -5510,9 +5545,16 @@ function recalcRepeatOrderTotal() {
 function handleRepeatOrderConfirm() {
     var custId = Number(document.getElementById('repeatCustId').value);
     var qty = Number(document.getElementById('repeatOrderQty').value) || 1;
-    var baseProd = (window.allProducts && window.allProducts[0]) || null;
-    var unitPrice = baseProd ? Number(baseProd.reseller_price || baseProd.price || 0) : 0;
-    var marginPerPc = baseProd ? Number(baseProd.reseller_margin || 0) : 0;
+    var baseProd =
+        (window.allProducts || []).find(function (p) {
+            return p && String(p.selling_type || '').toLowerCase() !== 'full_set' && p.is_purchasable !== false;
+        }) || null;
+    var unitPrice = baseProd
+        ? Number(baseProd.effective_price ?? baseProd.price ?? baseProd.reseller_price ?? baseProd.wholesale_price ?? 0)
+        : 0;
+    var marginPerPc = baseProd
+        ? Number(baseProd.reseller_margin ?? Math.max(0, Number(baseProd.retail_price || 0) - unitPrice))
+        : 0;
     var total = qty * unitPrice;
     var profit = qty * marginPerPc;
 
@@ -5957,6 +5999,7 @@ function handleGlobalSearch(query) {
     });
 
     var prods = (window.allProducts || []).filter(function (p) {
+        if (!p || String(p.selling_type || '').toLowerCase() === 'full_set' || p.is_purchasable === false) return false;
         return (p.name || '').toLowerCase().indexOf(q) !== -1 || (p.category || '').toLowerCase().indexOf(q) !== -1;
     });
 
@@ -5996,11 +6039,12 @@ function handleGlobalSearch(query) {
     if (prods.length > 0) {
         html += '<div class="ws-search-group-title">Catalog Lots (' + prods.length + ')</div>';
         prods.slice(0, 4).forEach(function (p) {
+            var pDisp = Number(p.effective_price ?? p.price ?? p.reseller_price ?? p.wholesale_price ?? 0);
             html += `
                         <div class="ws-search-item" onclick="openResellerQuickOrderDrawer(); closeMobileSearchOverlay(); if(document.getElementById('wsGlobalSearchResults')) document.getElementById('wsGlobalSearchResults').style.display='none';">
                             <div>
                                 <div class="ws-search-item-title">${p.name}</div>
-                                <div class="ws-search-item-sub">₹${p.wholesale_price || p.price} &bull; ${p.category} &bull; MOQ: ${p.moq || 8} Pcs</div>
+                                <div class="ws-search-item-sub">${pDisp > 0 ? '₹' + pDisp.toLocaleString('en-IN') : 'Price on request'} &bull; ${p.category} &bull; MOQ: ${p.moq || 1} Pcs</div>
                             </div>
                             <span style="font-size:0.70rem; font-weight:800; color:#047857; display:inline-flex; align-items:center; gap:3px;">Quick Order <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
                         </div>
@@ -6683,12 +6727,12 @@ function generateCustomerRecommendations(custId) {
     }
 
     grid.innerHTML = prods
+        .filter(function (p) {
+            return p && String(p.selling_type || '').toLowerCase() !== 'full_set' && p.is_purchasable !== false;
+        })
         .slice(0, 6)
         .map(function (p) {
-            // Cost used to fall back to 2199, MRP to 3499, the category to
-            // 'Pure Silk' and the photo to product1.png, and every card carried
-            // an invented "99% Match" score that nothing computed.
-            var cost = Number(p.wholesale_price || p.price) || 0;
+            var cost = Number(p.effective_price ?? p.price ?? p.reseller_price ?? p.wholesale_price ?? 0);
             var mrp = Number(p.retail_price) || 0;
             var estProfit = cost > 0 && mrp > cost ? mrp - cost : 0;
             var catName = p.category || '';

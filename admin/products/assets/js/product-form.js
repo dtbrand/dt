@@ -452,8 +452,8 @@
         // The meta title / description / keyword boxes were removed: products has
         // no column for them. The preview reads the fields Google would actually
         // see — the page title and the product description.
-        var title = val('pFormSeoTitle') || name;
-        var desc = val('pFormSeoDesc') || val('pFormDesc');
+        var title = name;
+        var desc = val('pFormDesc');
         var slug = val('pFormSlug') || slugify(name);
 
         var gTitle = document.getElementById('dtGoogleTitlePreview');
@@ -510,15 +510,23 @@
             return;
         }
 
+        var category = val('pFormCat');
+        if (!category) {
+            toast('Select a category before saving.');
+            var catEl = document.getElementById('pFormCat');
+            if (catEl) {
+                catEl.focus();
+            }
+            return;
+        }
+
         var radSelling = document.querySelector('input[name="pFormSellingType"]:checked');
         var sellingType = radSelling ? String(radSelling.value).trim() : 'single_piece';
 
         var retail = num('pFormRetail');
         if (sellingType === 'full_set') {
-            if (retail <= 0) {
-                retail = num('pFormFullSetRetailerPrice') || num('pFormFullSetWholesalePrice');
-            }
-            if (retail <= 0) {
+            var fsRetailInput = num('pFormFullSetRetailerPrice') || num('pFormFullSetWholesalePrice');
+            if (fsRetailInput <= 0) {
                 toast('Enter the Full Set Retailer Price before saving.');
                 var fsEl = document.getElementById('pFormFullSetRetailerPrice');
                 if (fsEl) {
@@ -526,6 +534,7 @@
                 }
                 return;
             }
+            retail = fsRetailInput;
         } else {
             if (retail <= 0) {
                 // No invented 4899 fallback: a product with no price cannot be sold.

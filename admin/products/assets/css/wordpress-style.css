@@ -32,14 +32,16 @@
 }
 
 .wp-heading-inline {
-    font-family:
-        -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue',
-        sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
     font-size: 20px;
-    font-weight: 600;
-    color: #1d2327;
+    font-weight: 800;
+    color: #111827;
     margin: 0;
     line-height: 1.2;
+    letter-spacing: -0.011em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
 }
 
 .wp-page-title-action {
@@ -94,27 +96,33 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    height: 32px;
-    padding: 0 12px;
-    background: #faf5e8;
-    border: 1px solid #d4af37;
-    color: #705114;
+    min-height: 32px;
+    padding: 4px 12px;
+    background: #faf5e8 !important;
+    border: 1px solid #d4af37 !important;
+    color: #705114 !important;
     border-radius: 4px;
-    font-family: inherit;
+    font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
     font-size: 12px;
     font-weight: 700;
+    letter-spacing: -0.011em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
     text-decoration: none;
     cursor: pointer;
     box-sizing: border-box;
     transition: all 0.15s ease;
     white-space: nowrap;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
 .wp-button:hover {
-    background: #f5ecce;
-    color: #5a4210;
-    border-color: #8a681f;
+    background: #f5ecce !important;
+    color: #5a4210 !important;
+    border-color: #8a681f !important;
     transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(184, 134, 11, 0.2);
 }
 
 .wp-button.primary {
@@ -125,6 +133,7 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.4),
         0 2px 8px rgba(184, 134, 11, 0.35) !important;
     font-weight: 800 !important;
+    letter-spacing: -0.011em !important;
 }
 
 .wp-button.primary:hover {
@@ -134,6 +143,7 @@
         0 4px 14px rgba(184, 134, 11, 0.48) !important;
     transform: translateY(-1px) !important;
     color: #111827 !important;
+    border-color: #8a681f !important;
 }
 
 /* ── UNIVERSAL DT BRAND ACTION BUTTONS SYSTEM ── */
@@ -143,10 +153,14 @@
     justify-content: center;
     gap: 5px;
     padding: 4px 10px;
-    height: 28px;
+    min-height: 28px;
     border-radius: 4px;
+    font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
     font-size: 11.5px;
     font-weight: 700;
+    letter-spacing: -0.011em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     cursor: pointer;
     border: 1px solid transparent;
     transition: all 0.15s ease;
@@ -297,8 +311,9 @@
     height: 30px;
     line-height: 28px;
     padding: 0 22px 0 8px;
+    font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
     font-size: 12px;
-    color: #2c3338;
+    color: #1f2937;
     background: #ffffff;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
@@ -309,60 +324,9 @@
     box-sizing: border-box;
 }
 
-.wp-select:focus,
 .wp-select:hover {
-    border-color: #2271b1;
-    color: #0a4b78;
-}
-
-.wp-button {
-    height: 30px;
-    line-height: 28px;
-    padding: 0 12px;
-    font-size: 12px;
-    font-weight: 700;
-    color: #705114 !important;
-    background: #faf5e8 !important;
-    border: 1px solid #d4af37 !important;
-    border-radius: 4px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    white-space: nowrap;
-    transition: all 0.2s ease;
-    text-decoration: none;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-}
-
-.wp-button:hover {
-    background: #f5ecce !important;
-    border-color: #8a681f !important;
-    color: #5a4210 !important;
-    transform: translateY(-1px);
-    box-shadow: 0 3px 8px rgba(184, 134, 11, 0.2);
-}
-
-.wp-button.primary {
-    background: linear-gradient(135deg, #b8860b 0%, #d4af37 50%, #e6ca65 100%) !important;
-    border: 1px solid #8a681f !important;
-    color: #111827 !important;
-    font-weight: 800 !important;
-    letter-spacing: -0.011em !important;
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.4),
-        0 2px 8px rgba(184, 134, 11, 0.35) !important;
-}
-
-.wp-button.primary:hover {
-    background: linear-gradient(135deg, #c59312 0%, #dfc04e 50%, #f0d77b 100%) !important;
-    border-color: #8a681f !important;
-    color: #111827 !important;
-    transform: translateY(-1px);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.5),
-        0 4px 14px rgba(184, 134, 11, 0.48) !important;
+    border-color: #8a681f;
+    color: #111827;
 }
 
 .wp-search-box {
@@ -373,20 +337,16 @@
 
 .wp-search-input {
     height: 28px;
-    padding: 0 6px;
+    padding: 0 8px;
+    font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
     font-size: 12px;
-    color: #2c3338;
+    color: #111827;
     background: #ffffff;
-    border: 1px solid #8c8f94;
-    border-radius: 3px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
     outline: none;
     width: 150px;
     box-sizing: border-box;
-}
-
-.wp-search-input:focus {
-    border-color: #2271b1;
-    box-shadow: 0 0 0 1px #2271b1;
 }
 
 /* ── 4. WORDPRESS LIST TABLE (.wp-list-table) ── */
@@ -404,18 +364,22 @@
 .wp-list-table {
     width: 100%;
     border-collapse: collapse;
+    font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
     font-size: 12px;
-    color: #2c3338;
+    color: #1f2937;
     text-align: left;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
 }
 
 .wp-list-table thead th {
-    background: #f6f7f7;
-    color: #2c3338;
-    font-weight: 600;
+    background: #f8fafc;
+    color: #111827;
+    font-weight: 700;
     font-size: 12px;
-    padding: 6px 8px;
-    border-bottom: 1px solid #c3c4c7;
+    padding: 8px 10px;
+    border-bottom: 1px solid #cbd5e1;
     vertical-align: middle;
     white-space: nowrap;
 }
@@ -668,11 +632,16 @@
 }
 
 .wp-heading-inline {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
     font-size: 19px !important;
     font-weight: 800 !important;
-    color: #181512 !important;
+    color: #111827 !important;
     margin: 0 !important;
     line-height: 1.2 !important;
+    letter-spacing: -0.011em !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
 }
 
 .wp-button,
@@ -816,5 +785,10 @@
     }
     .dt-gallery-card-actions {
         opacity: 1 !important;
+    }
+    .wp-heading-wrap .wp-button,
+    .wp-heading-wrap .wp-page-title-action {
+        min-height: 38px !important;
+        padding: 6px 12px !important;
     }
 }

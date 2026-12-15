@@ -4121,6 +4121,11 @@
             var pid = parseInt(qParam('id') || qParam('cloned_from') || '0', 10);
             var isClone = cleanPath === '/admin/products/add.php' && !!qParam('cloned_from');
 
+            function nzPrice(v) {
+                var n = Number(v);
+                return isFinite(n) && n > 0 ? n : '';
+            }
+
             var catReq = apiJson('/api/categories.php?all=1').catch(function () {
                 return { categories: [], subcategories: [] };
             });
@@ -4138,11 +4143,35 @@
                     var subs = Array.isArray(taxData.subcategories) ? taxData.subcategories : [];
                     var prod = pair[1] && pair[1].product ? pair[1].product : null;
 
+                    if (isEditPage && !prod) {
+                        window.DT_PRODUCT = { primary_image: '', gallery: [], videos: [], embeds: [], variants: [] };
+                        if (typeof window.dtPrefillMedia === 'function') {
+                            window.dtPrefillMedia(window.DT_PRODUCT);
+                        }
+                        if (typeof window.dtPrefillVariants === 'function') {
+                            window.dtPrefillVariants([]);
+                        }
+                        document.title = "Product Not Found — DT Brand's Admin";
+                        var mainEl = document.querySelector('main.adm-content') || document.querySelector('.adm-main');
+                        if (mainEl) {
+                            mainEl.innerHTML =
+                                '<div style="max-width:560px;margin:60px auto;padding:24px;border:1.5px solid #D4AF37;border-radius:10px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.06);">' +
+                                '<h1 style="font-size:18px;font-weight:800;color:#111827;margin:0 0 8px;">Product not found</h1>' +
+                                '<p style="font-size:13px;color:#64748B;margin:0 0 16px;">No product exists with ID ' +
+                                esc(String(pid || 0)) +
+                                '. Nothing was loaded, so nothing can be overwritten.</p>' +
+                                '<a href="/admin/products/" class="wp-button adm-btn-pale" style="text-decoration:none;">' +
+                                '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>' +
+                                '<span>Back to Catalogue</span></a></div>';
+                        }
+                        return;
+                    }
+
                     var catSel = document.getElementById('pFormCat');
                     if (catSel && cats.length) {
                         var prevCat = catSel.value;
                         catSel.innerHTML =
-                            '<option value="">— Select Category —</option>' +
+                            '<option value="">\u2014 Not chosen yet \u2014</option>' +
                             cats
                                 .map(function (c) {
                                     return (
@@ -4163,7 +4192,15 @@
                     if (quickParent && cats.length) {
                         quickParent.innerHTML = cats
                             .map(function (c) {
-                                return '<option value="' + Number(c.id) + '">' + esc(c.name) + '</option>';
+                                return (
+                                    '<option value="' +
+                                    esc(c.name) +
+                                    '" data-id="' +
+                                    Number(c.id || 0) +
+                                    '">' +
+                                    esc(c.name) +
+                                    '</option>'
+                                );
                             })
                             .join('');
                     }
@@ -4171,26 +4208,34 @@
                     if (subSel) {
                         var prevSub = subSel.value;
                         subSel.innerHTML =
-                            '<option value="">— Select Subcategory —</option>' +
+                            '<option value="">\u2014 None / Choose Subcategory \u2014</option>' +
                             subs
                                 .map(function (s) {
+                                    var parentCatName = String(s.category_name || s.parent_name || '');
                                     return (
                                         '<option value="' +
                                         esc(s.name) +
                                         '" data-cat="' +
-                                        esc(String(s.parent_name || '').toLowerCase()) +
+                                        esc(parentCatName.toLowerCase()) +
                                         '" data-cat-id="' +
                                         Number(s.category_id || 0) +
                                         '" data-id="' +
                                         Number(s.id || 0) +
                                         '">' +
                                         esc(s.name) +
+                                        (parentCatName ? ' (' + esc(parentCatName) + ')' : '') +
                                         '</option>'
                                     );
                                 })
                                 .join('');
                         if (prevSub && !prod) subSel.value = prevSub;
                         setById('dtSubCatCountBadge', String(subs.length));
+                    }
+
+                    window.DT_ALL_SUBCATEGORIES = subs;
+                    if (!prod && typeof window.dtFilterSubcategoriesByCategory === 'function') {
+                        window.DT_CURRENT_SUBCAT = '';
+                        window.dtFilterSubcategoriesByCategory(catSel ? catSel.value : '', prevSub || '');
                     }
 
                     if (prod) {
@@ -4203,7 +4248,15 @@
                                 a.setAttribute('href', '/product.php?id=' + Number(prod.id));
                             });
                             document.querySelectorAll('[data-dt-save]').forEach(function (btn) {
-                                btn.setAttribute('onclick', 'saveProductToDatabase(false, ' + Number(prod.id) + ')');
+                                var isDraftBtn = btn.getAttribute('data-dt-save') === 'draft';
+                                btn.setAttribute(
+                                    'onclick',
+                                    'window.saveProductToDatabase && window.saveProductToDatabase(' +
+                                        (isDraftBtn ? 'true' : 'false') +
+                                        ', ' +
+                                        Number(prod.id) +
+                                        ')'
+                                );
                             });
                         } else if (isClone) {
                             setValById('pFormId', '');
@@ -4228,9 +4281,19 @@
                                         String(c.name).toLowerCase() === String(prod.category_name).toLowerCase())
                                 );
                             });
-                            catSel.value = matchCat ? matchCat.name : prod.category_name || '';
+                            var targetCatName = matchCat ? matchCat.name : prod.category_name || '';
+                            if (targetCatName && !matchCat) {
+                                catSel.add(
+                                    new Option(targetCatName + ' (Current category)', targetCatName, true, true)
+                                );
+                            }
+                            catSel.value = targetCatName;
                         }
+                        window.DT_CURRENT_SUBCAT = prod.subcategory || '';
                         if (typeof window.dtOnCategoryChanged === 'function') window.dtOnCategoryChanged();
+                        if (typeof window.dtFilterSubcategoriesByCategory === 'function') {
+                            window.dtFilterSubcategoriesByCategory(catSel ? catSel.value : '', prod.subcategory || '');
+                        }
                         if (subSel) subSel.value = prod.subcategory || '';
 
                         setValById('pFormStock', prod.stock_qty != null ? prod.stock_qty : 0);
@@ -4242,38 +4305,46 @@
                         if (bestEl)
                             bestEl.checked = Number(prod.is_bestseller || 0) === 1 || prod.is_bestseller === true;
 
-                        setValById('pFormRetail', prod.mrp || prod.retail_price || '');
-                        setValById('pFormCustomerPrice', prod.raw_customer_price || prod.retail_price || '');
-                        setValById('pFormCustomerSalePrice', prod.customer_sale_price || '');
-                        setValById('pFormRetailerSalePrice', prod.sale_price || '');
-                        setValById('pFormSalePrice', prod.sale_discount || '');
-                        setValById('pFormResellerPrice', prod.reseller_price || '');
-                        setValById('pFormResellerSalePrice', prod.reseller_sale_price || '');
-                        setValById('pFormWholesalePrice', prod.wholesale_price || '');
-                        setValById('pFormWholesaleSalePrice', prod.wholesale_sale_price || '');
-                        setValById('pFormFullSetRetailerPrice', prod.full_set_retailer_price || '');
-                        setValById('pFormFullSetRetailerSalePrice', prod.full_set_retailer_sale_price || '');
-                        setValById('pFormFullSetWholesalePrice', prod.full_set_wholesale_price || '');
-                        setValById('pFormFullSetWholesaleSalePrice', prod.full_set_wholesale_sale_price || '');
+                        setValById('pFormRetail', nzPrice(prod.retail_price));
+                        setValById(
+                            'pFormCustomerPrice',
+                            nzPrice(prod.raw_customer_price != null ? prod.raw_customer_price : prod.customer_price)
+                        );
+                        setValById('pFormCustomerSalePrice', nzPrice(prod.customer_sale_price));
+                        setValById('pFormRetailerSalePrice', nzPrice(prod.retailer_sale_price));
+                        setValById(
+                            'pFormSalePrice',
+                            nzPrice(prod.sale_discount != null ? prod.sale_discount : prod.sale_price)
+                        );
+                        setValById('pFormResellerPrice', nzPrice(prod.reseller_price));
+                        setValById('pFormResellerSalePrice', nzPrice(prod.reseller_sale_price));
+                        setValById('pFormWholesalePrice', nzPrice(prod.wholesale_price));
+                        setValById('pFormWholesaleSalePrice', nzPrice(prod.wholesale_sale_price));
+                        setValById('pFormFullSetRetailerPrice', nzPrice(prod.full_set_retailer_price));
+                        setValById('pFormFullSetRetailerSalePrice', nzPrice(prod.full_set_retailer_sale_price));
+                        setValById('pFormFullSetWholesalePrice', nzPrice(prod.full_set_wholesale_price));
+                        setValById('pFormFullSetWholesaleSalePrice', nzPrice(prod.full_set_wholesale_sale_price));
                         setValById('pFormMoqSingle', prod.moq_single != null ? prod.moq_single : '');
                         setValById('pFormMoqHalf', prod.moq_half_set != null ? prod.moq_half_set : '');
                         setValById('pFormMoqFull', prod.moq_full_set != null ? prod.moq_full_set : '');
-                        setValById('pFormMoqMaster', prod.moq_master_bale != null ? prod.moq_master_bale : '');
+                        setValById('pFormMoqBale', prod.moq_master_bale != null ? prod.moq_master_bale : '');
 
                         setValById('pFormBlouse', prod.blouse_piece || '');
                         setValById('pFormPallu', prod.pallu_style || '');
                         setValById('pFormZari', prod.zari_type || '');
-                        setValById('pFormSlug', prod.slug || '');
-                        setValById('pFormSeoTitle', prod.meta_title || '');
-                        setValById('pFormSeoDesc', prod.meta_description || '');
+                        setValById('pFormSlug', isClone ? '' : prod.slug || '');
 
+                        var mediaData = {
+                            primary_image: pImg(prod.primary_image),
+                            gallery: Array.isArray(prod.gallery) ? prod.gallery : [],
+                            videos: Array.isArray(prod.videos) ? prod.videos : [],
+                            embeds: Array.isArray(prod.embeds) ? prod.embeds : [],
+                        };
+                        window.DT_PRODUCT = Object.assign({}, mediaData, {
+                            variants: Array.isArray(prod.variants) ? prod.variants : [],
+                        });
                         if (typeof window.dtPrefillMedia === 'function') {
-                            window.dtPrefillMedia(
-                                pImg(prod.primary_image),
-                                prod.gallery || [],
-                                prod.videos || [],
-                                prod.embeds || []
-                            );
+                            window.dtPrefillMedia(mediaData);
                         }
                         if (typeof window.dtPrefillVariants === 'function') {
                             window.dtPrefillVariants(prod.variants || []);

@@ -284,7 +284,7 @@
             previewWrap.style.display = 'none';
         }
         if (dropzone) {
-            dropzone.style.display = 'block';
+            dropzone.style.display = 'flex';
         }
         if (dimLabel) {
             dimLabel.textContent = 'No cover photo yet';
@@ -687,6 +687,9 @@
             }
             if (dropzone) {
                 dropzone.style.display = 'flex';
+            }
+            if (dimLabel) {
+                dimLabel.textContent = 'No cover photo yet';
             }
         }
         (data.gallery || []).forEach(function (url) {

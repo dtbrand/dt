@@ -264,6 +264,11 @@
     }
 
     function mapServerCartItem(srv) {
+        var isFullSetSrv = String(srv.lot_type || srv.selling_type || '').toLowerCase() === 'full_set';
+        var srvPrice =
+            isFullSetSrv && Number(srv.set_price) > 0
+                ? Number(srv.set_price)
+                : Number(srv.unit_price || srv.price || 0);
         return {
             id: parseInt(srv.product_id || srv.id, 10),
             product_id: parseInt(srv.product_id || srv.id, 10),
@@ -272,13 +277,14 @@
             selling_type: srv.selling_type || 'single_piece',
             sku: srv.sku || '',
             name: srv.name || srv.title || 'Ethnic Wear',
-            price: Number(srv.unit_price || srv.price || 0),
+            price: srvPrice,
             old_price: srv.old_price ? Number(srv.old_price) : null,
             image: srv.image || '/assets/images/no-image.svg',
             size: srv.size || '',
             color: srv.color || '',
             qty: Math.max(1, parseInt(srv.qty || srv.quantity || 1, 10) || 1),
             mcq: Math.max(1, parseInt(srv.mcq || 1, 10) || 1),
+            full_set_pieces: isFullSetSrv ? Math.max(1, Number(srv.full_set_pieces || 1)) : 1,
         };
     }
 
@@ -328,9 +334,23 @@
                                     String(loc.color || '') === String(srv.color || '')
                                 );
                             });
-                            if (match && Number(srv.unit_price) > 0 && Number(match.price) !== Number(srv.unit_price)) {
-                                match.price = Number(srv.unit_price);
+                            if (!match) return;
+                            var isFullSetSrv =
+                                String(srv.lot_type || srv.selling_type || '').toLowerCase() === 'full_set';
+                            var syncedPrice =
+                                isFullSetSrv && Number(srv.set_price) > 0
+                                    ? Number(srv.set_price)
+                                    : Number(srv.unit_price || 0);
+                            if (syncedPrice > 0 && Number(match.price) !== syncedPrice) {
+                                match.price = syncedPrice;
                                 changed = true;
+                            }
+                            if (isFullSetSrv && Number(srv.full_set_pieces) > 0) {
+                                var fsPieces = Number(srv.full_set_pieces);
+                                if (Number(match.full_set_pieces || 0) !== fsPieces) {
+                                    match.full_set_pieces = fsPieces;
+                                    changed = true;
+                                }
                             }
                         });
                         if (changed) {
@@ -479,16 +499,34 @@
         var pType =
             p.product_type || (p.selling_type === 'full_set' || p.selling_type === 'set' ? 'full_set' : 'single_piece');
         var pSellingType = p.selling_type || (pType === 'full_set' ? 'full_set' : 'single_piece');
+
+        var curRole = String(
+            window.currentUserRole ||
+                (window.DT_CURRENT_USER && (window.DT_CURRENT_USER.type || window.DT_CURRENT_USER.role)) ||
+                'guest'
+        )
+            .toLowerCase()
+            .trim();
+        if (curRole === 'wholesaler') curRole = 'wholesale';
+        var isTradeRole = curRole === 'admin' || curRole === 'wholesale' || curRole === 'retailer';
+        if (p.is_purchasable === false || (pSellingType === 'full_set' && !isTradeRole)) {
+            dtToast('Full Set catalog lots are exclusively available to verified Retailers and Wholesalers.', 'remove');
+            return false;
+        }
+
         var itemMcq = Math.max(1, parseInt(opts.mcq || p.mcq || p.wholesaler_mcq || 1, 10) || 1);
+        if (curRole === 'wholesale' && pSellingType === 'single_piece' && opts.qty < itemMcq) {
+            opts.qty = itemMcq;
+        }
 
         var unitPrice = parsePriceNum(
-            p.price ||
-                p.effective_price ||
-                p.effective_customer_price ||
-                p.effective_retail_price ||
-                p.effective_wholesale_price ||
-                p.effective_reseller_price ||
-                p.selling_price ||
+            p.effective_price ??
+                p.price ??
+                p.effective_customer_price ??
+                p.effective_retail_price ??
+                p.effective_wholesale_price ??
+                p.effective_reseller_price ??
+                p.selling_price ??
                 0
         );
         if (unitPrice <= 0 && (p.retail_price || p.mrp)) {
@@ -537,6 +575,10 @@
                 color: opts.color || '',
                 qty: opts.qty,
                 mcq: itemMcq,
+                full_set_pieces:
+                    pSellingType === 'full_set'
+                        ? Math.max(1, parseInt(opts.full_set_pieces || p.full_set_pieces || 1, 10) || 1)
+                        : 1,
             });
         }
 

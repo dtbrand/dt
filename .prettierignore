@@ -12,3 +12,7 @@ dist
 build
 composer.lock
 package-lock.json
+cloudflare/public/
+cloudflare/admin_pages/
+cloudflare/pages/
+

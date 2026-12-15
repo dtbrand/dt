@@ -188,14 +188,18 @@ try {
     // Single product by ID
     if ($id > 0) {
         $product = ProductCatalog::getById($id);
+        if ($product && (!$isAdmin && ($product['status'] ?? '') === 'draft')) {
+            $product = null;
+        }
         if ($product) {
             // Apply role-based price filtering using centralized resolver
             $priceDisplay = ProductCatalog::getPriceDisplay($product, $userRole);
 
-            if (!$priceDisplay['is_purchasable']) {
+            if (!$priceDisplay['is_purchasable'] && !$isAdmin) {
                 http_response_code(403);
                 echo json_encode([
                     'success' => false,
+                    'code' => 'B2B_WHOLESALE_ONLY',
                     'message' => 'Full Set products are exclusively available to verified Retailers and Wholesalers.'
                 ], JSON_PRETTY_PRINT);
                 exit;
@@ -207,6 +211,7 @@ try {
             $product['show_sale'] = $priceDisplay['show_sale'];
             $product['price_label'] = $priceDisplay['price_label'];
             $product['effective_price'] = $priceDisplay['effective_price'];
+            $product['is_purchasable'] = $priceDisplay['is_purchasable'];
 
             // Hide unauthorized prices according to Master Price Matrix
             $maskRolePrices($product, $userRole, $isAdmin);
@@ -228,14 +233,18 @@ try {
     // Single product by SKU
     if (!empty($sku)) {
         $product = ProductCatalog::getBySku($sku);
+        if ($product && (!$isAdmin && ($product['status'] ?? '') === 'draft')) {
+            $product = null;
+        }
         if ($product) {
             // Apply role-based price filtering using centralized resolver
             $priceDisplay = ProductCatalog::getPriceDisplay($product, $userRole);
 
-            if (!$priceDisplay['is_purchasable']) {
+            if (!$priceDisplay['is_purchasable'] && !$isAdmin) {
                 http_response_code(403);
                 echo json_encode([
                     'success' => false,
+                    'code' => 'B2B_WHOLESALE_ONLY',
                     'message' => 'Full Set products are exclusively available to verified Retailers and Wholesalers.'
                 ], JSON_PRETTY_PRINT);
                 exit;
@@ -247,6 +256,7 @@ try {
             $product['show_sale'] = $priceDisplay['show_sale'];
             $product['price_label'] = $priceDisplay['price_label'];
             $product['effective_price'] = $priceDisplay['effective_price'];
+            $product['is_purchasable'] = $priceDisplay['is_purchasable'];
 
             // Hide unauthorized prices according to Master Price Matrix
             $maskRolePrices($product, $userRole, $isAdmin);

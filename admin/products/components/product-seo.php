@@ -35,7 +35,7 @@ $seoDesc = trim((string)($prod['description'] ?? ''));
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="color:#8A681F;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
             <span>Product URL &amp; Search Preview</span>
         </h3>
-        <button type="button" class="wp-button" onclick="dtSlugFromTitle()" style="height:26px; font-size:11px; font-weight:700; color:#8A681F; border-color:#D4AF37; background:#FAF5E8;">
+        <button type="button" class="dt-btn-action-sm pale-gold" onclick="dtSlugFromTitle()">
             <span>Build slug from title</span>
         </button>
     </div>

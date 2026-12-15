@@ -2927,20 +2927,28 @@
             var exists = cart.find(function (item) {
                 return Number(item.id) === Number(prodId);
             });
-            var addQty = Number(prod.moq) > 0 ? Number(prod.moq) : 1;
+            var unitPrice = Number(prod.effective_price ?? prod.price ?? prod.wholesale_price ?? 0);
+            var isFullSet = String(prod.selling_type || '') === 'full_set';
+            var fullSetPcs = Math.max(1, Number(prod.full_set_pieces || 1));
+            var addQty = isFullSet ? 1 : Math.max(1, Number(prod.wholesaler_mcq || prod.moq || 1));
             if (exists) {
                 exists.qty = (Number(exists.qty) || addQty) + addQty;
             } else {
                 cart.push({
                     id: prod.id,
+                    product_id: prod.id,
                     name: prod.name,
-                    price: Number(prod.wholesale_price) || Number(prod.price) || 0,
-                    wholesale_price: Number(prod.wholesale_price) || Number(prod.price) || 0,
-                    retail_price: Number(prod.retail_price) || Number(prod.old_price) || 0,
+                    price: unitPrice,
+                    wholesale_price: unitPrice,
+                    retail_price: Number(prod.old_price) || Number(prod.mrp) || Number(prod.retail_price) || 0,
                     qty: addQty,
                     image: prod.image || '/assets/images/no-image.svg',
                     color: prod.color || '',
                     moq: addQty,
+                    mcq: isFullSet ? fullSetPcs : addQty,
+                    full_set_pieces: isFullSet ? fullSetPcs : 1,
+                    product_type: isFullSet ? 'full_set' : 'single_piece',
+                    selling_type: prod.selling_type || 'single_piece',
                     category: prod.category || '',
                 });
             }
@@ -2987,11 +2995,12 @@
         var company = user.companyName || 'Wholesale Buyer';
         var gst = user.gst_number || 'Non-GST';
 
+        var wsUnit = Number(prod.effective_price ?? prod.price ?? prod.wholesale_price ?? 0);
         var text =
             `👑 *WHOLESALE BULK LOT INQUIRY — DT BRAND'S B2B*\n\n` +
             `*Product:* ${prod.name}${prod.sku ? ` (SKU: ${prod.sku})` : ''}\n` +
             (prod.hsn ? `*HSN Code:* ${prod.hsn}\n` : '') +
-            `*Wholesale Price:* ${Number(prod.wholesale_price || prod.price) > 0 ? '₹' + Number(prod.wholesale_price || prod.price) + ' / Pc' : 'to be confirmed'}\n` +
+            `*Wholesale Price:* ${wsUnit > 0 ? '₹' + wsUnit + ' / Pc' : 'to be confirmed'}\n` +
             (Number(prod.moq) > 0 ? `*Minimum Order Qty (MOQ):* ${Number(prod.moq)} Pcs\n` : '') +
             (prod.tier_prices ? `*Lot Pricing:* ${prod.tier_prices}\n` : '') +
             `\n` +
@@ -3046,10 +3055,12 @@
             window.shareProductCard(prod.id);
             return;
         }
+        var wsUnit = Number(prod.effective_price ?? prod.price ?? prod.wholesale_price ?? 0);
+        var wsMrp = Number(prod.old_price || prod.mrp || prod.retail_price || 0);
         var text =
             `*DT BRAND'S B2B WHOLESALE LOT*\n\n` +
             `*Product:* ${prod.name}${prod.sku ? ` (SKU: ${prod.sku})` : ''}\n` +
-            `*Wholesale Price:* ${Number(prod.wholesale_price) > 0 ? '₹' + Number(prod.wholesale_price) + ' / Pc' : 'to be confirmed'}${Number(prod.retail_price) > Number(prod.wholesale_price) ? ` (Retail MRP: ₹${Number(prod.retail_price)})` : ''}\n` +
+            `*Wholesale Price:* ${wsUnit > 0 ? '₹' + wsUnit + ' / Pc' : 'to be confirmed'}${wsMrp > wsUnit ? ` (Retail MRP: ₹${wsMrp})` : ''}\n` +
             (Number(prod.moq) > 0 ? `*MOQ:* ${Number(prod.moq)} Pcs Pack\n` : '') +
             (prod.fabric ? `*Fabric:* ${prod.fabric}\n` : '') +
             (prod.tier_prices ? `*Lot Rates:* ${prod.tier_prices}\n` : '') +
@@ -4257,20 +4268,28 @@ function directAddWholesaleToCart(prodOrId, _btn) {
         var exists = cart.find(function (item) {
             return Number(item.id) === Number(prodId);
         });
-        var addQty = Number(prod.moq) > 0 ? Number(prod.moq) : 1;
+        var unitPrice = Number(prod.effective_price ?? prod.price ?? prod.wholesale_price ?? 0);
+        var isFullSet = String(prod.selling_type || '') === 'full_set';
+        var fullSetPcs = Math.max(1, Number(prod.full_set_pieces || 1));
+        var addQty = isFullSet ? 1 : Math.max(1, Number(prod.wholesaler_mcq || prod.moq || 1));
         if (exists) {
             exists.qty = (Number(exists.qty) || addQty) + addQty;
         } else {
             cart.push({
                 id: prod.id,
+                product_id: prod.id,
                 name: prod.name,
-                price: Number(prod.wholesale_price) || Number(prod.price) || 0,
-                wholesale_price: Number(prod.wholesale_price) || Number(prod.price) || 0,
-                retail_price: Number(prod.retail_price) || Number(prod.old_price) || 0,
+                price: unitPrice,
+                wholesale_price: unitPrice,
+                retail_price: Number(prod.old_price) || Number(prod.mrp) || Number(prod.retail_price) || 0,
                 qty: addQty,
                 image: prod.image || '/assets/images/no-image.svg',
                 color: prod.color || '',
                 moq: addQty,
+                mcq: isFullSet ? fullSetPcs : addQty,
+                full_set_pieces: isFullSet ? fullSetPcs : 1,
+                product_type: isFullSet ? 'full_set' : 'single_piece',
+                selling_type: prod.selling_type || 'single_piece',
                 category: prod.category || '',
             });
         }
@@ -4329,8 +4348,8 @@ function toggleWholesaleWishlist(prodOrId, btn) {
             list.push({
                 id: prod.id,
                 name: prod.name,
-                price: Number(prod.wholesale_price) || Number(prod.price) || 0,
-                old_price: Number(prod.retail_price) || Number(prod.old_price) || 0,
+                price: Number(prod.effective_price ?? prod.price ?? prod.wholesale_price ?? 0),
+                old_price: Number(prod.old_price) || Number(prod.mrp) || Number(prod.retail_price) || 0,
                 image: prod.image || '/assets/images/no-image.svg',
                 category: prod.category || '',
             });

@@ -98,12 +98,12 @@ $vZari   = trim((string)($prod['zari_type'] ?? ''));
                     <button type="button" class="dt-btn-action-sm pale-gold" id="dtBuildMatrixBtn">
                         <span>Build rows from colours &amp; sizes</span>
                     </button>
-                    <button type="button" class="dt-btn-action-sm" id="dtClearMatrixBtn" style="color:#b32d2e;">
+                    <button type="button" class="dt-btn-action-sm danger" id="dtClearMatrixBtn">
                         <span>Clear rows</span>
                     </button>
                 </div>
             </div>
-            <div style="overflow-x:auto;">
+            <div class="adm-table-responsive" style="overflow-x:auto; -webkit-overflow-scrolling:touch; max-width:100%;">
                 <table class="wp-list-table" style="width:100%; border-collapse:collapse; font-size:11.5px;">
                     <thead>
                         <tr style="background:#f6f7f7;">

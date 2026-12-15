@@ -8,6 +8,10 @@
     border-radius: 8px;
     padding: 16px;
     margin-bottom: 16px;
+    font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
 }
 
 .dt-attr-chip {
@@ -19,7 +23,87 @@
     border: 1px solid rgba(212, 175, 55, 0.3);
     padding: 3px 10px;
     border-radius: 16px;
+    font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
     font-size: 0.78rem;
     font-weight: 700;
     margin: 4px;
+}
+
+#dtColorChips,
+#dtSizeChips,
+#dtSizePresets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+#dtSizePresets .dt-btn-action-sm {
+    min-height: 32px;
+    padding: 4px 10px;
+}
+
+.dt-form-section .adm-table-responsive {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+.dt-form-section .adm-table-responsive .wp-list-table {
+    width: 100%;
+    min-width: 680px !important;
+    border-collapse: collapse;
+}
+
+#dtVariantRows [data-vfield='sku'] {
+    min-width: 120px !important;
+    width: 100% !important;
+    min-height: 32px !important;
+    font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
+    color: #111827;
+}
+
+#dtVariantRows [data-vfield='stock'] {
+    min-width: 84px !important;
+    width: 100% !important;
+    min-height: 32px !important;
+    font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
+    color: #111827;
+}
+
+#dtVariantRows [data-vupload],
+#dtVariantRows [data-vdrop] {
+    min-height: 30px;
+    white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+    #varColorPicker,
+    #varColorHex,
+    #varColorName,
+    #dtAddColorBtn,
+    #varSizeName,
+    #dtAddSizeBtn,
+    #dtBuildMatrixBtn,
+    #dtClearMatrixBtn {
+        min-height: 36px !important;
+    }
+
+    #dtSizePresets .dt-btn-action-sm {
+        min-height: 34px;
+    }
+}
+
+@media (max-width: 640px) {
+    #varColorName,
+    #varSizeName {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 1 1 100%;
+    }
 }

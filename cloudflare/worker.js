@@ -635,12 +635,167 @@ window.b2bRoleMismatch = ${safeJsonInline(roleMismatch)};
 </script>`;
 }
 
-async function servePageTemplate(url, env, session, templateName) {
-    const assetReq = new Request(new URL(`/_pages/${templateName}`, url.origin), {
-        method: 'GET',
-        headers: { accept: 'text/html' },
-    });
-    const assetRes = await env.ASSETS.fetch(assetReq);
+async function enrichEdgeProducts(env, products, effectiveRole, isAdminView = false) {
+    if (!env?.DB || !Array.isArray(products) || products.length === 0) return products;
+    const ids = Array.from(new Set(products.map((p) => Number(p.id)).filter((n) => n > 0)));
+    if (ids.length === 0) return products;
+
+    const mediaByPid = new Map();
+    const varsByPid = new Map();
+
+    for (let i = 0; i < ids.length; i += 45) {
+        const chunk = ids.slice(i, i + 45);
+        const ph = chunk.map(() => '?').join(',');
+        const [mediaRes, variantsRes] = await Promise.all([
+            env.DB.prepare(
+                `SELECT product_id, image_url, is_primary, sort_order FROM product_media WHERE product_id IN (${ph}) ORDER BY product_id ASC, is_primary DESC, sort_order ASC, id ASC`
+            )
+                .bind(...chunk)
+                .all()
+                .catch(() => ({ results: [] })),
+            env.DB.prepare(
+                `SELECT pv.*, pc.name AS joined_color_name, pc.hex_code AS joined_color_hex, ps.name AS joined_size_name
+                 FROM product_variants pv
+                 LEFT JOIN product_colors pc ON pc.id = pv.color_id
+                 LEFT JOIN product_sizes ps ON ps.id = pv.size_id
+                 WHERE pv.product_id IN (${ph})
+                 ORDER BY pv.product_id ASC, pv.id ASC`
+            )
+                .bind(...chunk)
+                .all()
+                .catch(() => ({ results: [] })),
+        ]);
+
+        for (const m of mediaRes.results || []) {
+            const pid = Number(m.product_id || 0);
+            if (!mediaByPid.has(pid)) mediaByPid.set(pid, []);
+            mediaByPid.get(pid).push(m);
+        }
+        for (const v of variantsRes.results || []) {
+            const pid = Number(v.product_id || 0);
+            if (!varsByPid.has(pid)) varsByPid.set(pid, []);
+            varsByPid.get(pid).push(v);
+        }
+    }
+
+    for (const product of products) {
+        const pid = Number(product.id || 0);
+        const mergedGallery = [];
+        const pushImg = (u) => {
+            const clean = String(u || '').trim();
+            if (clean && !mergedGallery.includes(clean)) mergedGallery.push(clean);
+        };
+        pushImg(product.primary_image || product.image);
+        for (const img of product.gallery || []) pushImg(img);
+        for (const m of mediaByPid.get(pid) || []) pushImg(m.image_url);
+
+        const colorHexMap = {};
+        const variantColors = [];
+        const variantSizes = [];
+        const normalizedVariants = (varsByPid.get(pid) || []).map((v) => {
+            const cName = String(v.color_name || v.joined_color_name || '').trim();
+            const sName = String(v.size_name || v.joined_size_name || '').trim();
+            const cHex = String(v.color_hex || v.joined_color_hex || '').trim();
+            if (cName && cHex) colorHexMap[cName] = cHex;
+            if (cName && !variantColors.includes(cName)) variantColors.push(cName);
+            if (sName && !variantSizes.includes(sName)) variantSizes.push(sName);
+            if (v.image) pushImg(v.image);
+            let vPrice = Number(v.retail_price || v.price || product.effective_price || 0);
+            if (product.selling_type === 'full_set') {
+                vPrice = product.effective_price;
+            } else if (effectiveRole === 'wholesale' && Number(v.wholesale_price) > 0) {
+                vPrice = Number(v.wholesale_price);
+            } else if (effectiveRole === 'reseller' && Number(v.reseller_price) > 0) {
+                vPrice = Number(v.reseller_price);
+            } else if (effectiveRole === 'guest' || effectiveRole === 'customer') {
+                vPrice = product.effective_price;
+            }
+            const varObj = {
+                id: Number(v.id),
+                variant_id: Number(v.id),
+                product_id: pid,
+                color_id: v.color_id ? Number(v.color_id) : null,
+                color_name: cName,
+                color: cName,
+                color_hex: cHex || colorHexMap[cName] || '',
+                size_id: v.size_id ? Number(v.size_id) : null,
+                size_name: sName,
+                size: sName,
+                sku: v.sku || product.sku,
+                stock_qty: Number(v.stock_qty ?? product.stock_qty ?? 0),
+                mrp: Number(v.mrp || product.mrp || 0),
+                price: vPrice,
+                image: v.image || '',
+            };
+            if (isAdminView || effectiveRole === 'admin') {
+                varObj.retail_price =
+                    v.retail_price !== null && v.retail_price !== undefined ? Number(v.retail_price) : null;
+                varObj.wholesale_price =
+                    v.wholesale_price !== null && v.wholesale_price !== undefined ? Number(v.wholesale_price) : null;
+                varObj.reseller_price =
+                    v.reseller_price !== null && v.reseller_price !== undefined ? Number(v.reseller_price) : null;
+            } else if (effectiveRole === 'wholesale') {
+                varObj.wholesale_price =
+                    v.wholesale_price !== null && v.wholesale_price !== undefined ? Number(v.wholesale_price) : null;
+            } else if (effectiveRole === 'reseller') {
+                varObj.reseller_price =
+                    v.reseller_price !== null && v.reseller_price !== undefined ? Number(v.reseller_price) : null;
+            } else if (effectiveRole === 'retailer') {
+                varObj.retail_price =
+                    v.retail_price !== null && v.retail_price !== undefined ? Number(v.retail_price) : null;
+            }
+            return varObj;
+        });
+
+        product.gallery = mergedGallery;
+        product.images = mergedGallery;
+        product.variants = normalizedVariants;
+        product.color_hex_map = colorHexMap;
+        if (variantColors.length > 0) {
+            const baseColors = Array.isArray(product.colors) ? product.colors : [];
+            product.colors = [...new Set([...variantColors, ...baseColors])].filter(Boolean);
+            product.color = product.colors.join(', ');
+        }
+        if (variantSizes.length > 0) {
+            const baseSizes = Array.isArray(product.sizes) ? product.sizes : [];
+            product.sizes = [...new Set([...variantSizes, ...baseSizes])].filter(Boolean);
+            product.size = product.sizes;
+        }
+        if (normalizedVariants.length > 0) {
+            const cCnt = variantColors.length || (Array.isArray(product.colors) ? product.colors.length : 0);
+            const sCnt = variantSizes.length || (Array.isArray(product.sizes) ? product.sizes.length : 0);
+            product.wholesaler_mcq =
+                cCnt > 0 && sCnt > 0 ? cCnt * sCnt : cCnt > 0 ? cCnt : sCnt > 0 ? sCnt : normalizedVariants.length;
+        }
+        product.full_set_pieces =
+            product.selling_type === 'full_set'
+                ? Math.max(1, normalizedVariants.length || Number(product.wholesaler_mcq || 1))
+                : 1;
+        product.full_set_variants = product.selling_type === 'full_set' ? normalizedVariants : [];
+        product.has_video = Boolean(
+            (product.videos && product.videos.length > 0) || (product.embeds && product.embeds.length > 0)
+        );
+        if (!product.video && product.videos && product.videos.length > 0) product.video = product.videos[0];
+        if (!product.embed && product.embeds && product.embeds.length > 0) product.embed = product.embeds[0];
+    }
+    return products;
+}
+
+async function servePageTemplate(url, env, session, templateName, extraOptions = {}) {
+    let assetRes = await env.ASSETS.fetch(
+        new Request(new URL(`/_pages/${templateName}`, url.origin), {
+            method: 'GET',
+            headers: { accept: 'text/html' },
+        })
+    );
+    if (!assetRes.ok && templateName.startsWith('product-') && templateName !== 'product-1.html') {
+        assetRes = await env.ASSETS.fetch(
+            new Request(new URL('/_pages/product-1.html', url.origin), {
+                method: 'GET',
+                headers: { accept: 'text/html' },
+            })
+        );
+    }
     if (!assetRes.ok) {
         return new Response('Storefront template not found.', { status: 404 });
     }
@@ -658,7 +813,9 @@ async function servePageTemplate(url, env, session, templateName) {
         ? ensurePersonalLinkForUser(env, session.user, url.origin).catch(() => null)
         : Promise.resolve(null);
 
-    const activeCatChannel = templateName === 'reseller.html' || session.userRole === 'reseller' ? 'reseller' : 'all';
+    const isTradeRole = ['admin', 'retailer', 'wholesale'].includes(session.userRole);
+    const excludeFullSet = !isTradeRole || templateName === 'reseller.html';
+    const activeCatChannel = excludeFullSet ? 'reseller' : 'all';
     const [prodRes, taxonomy, addrRes, personalLink] = await Promise.all([
         env.DB.prepare("SELECT * FROM products WHERE status != 'draft' ORDER BY id ASC").all(),
         buildLiveCatalogTaxonomy(env, { channel: activeCatChannel }),
@@ -667,8 +824,9 @@ async function servePageTemplate(url, env, session, templateName) {
     ]);
     const savedAddresses = addrRes.results || [];
     const products = (prodRes.results || [])
-        .filter((r) => !(activeCatChannel === 'reseller' && String(r.selling_type || '').toLowerCase() === 'full_set'))
+        .filter((r) => !(excludeFullSet && String(r.selling_type || '').toLowerCase() === 'full_set'))
         .map((r) => normalizeProduct(r, session.userRole));
+    await enrichEdgeProducts(env, products, session.userRole, session.isAdmin);
     const categories = taxonomy.categories;
     const availableCategories = taxonomy.available_categories;
     const availableSubCategories = taxonomy.available_subcategories;
@@ -676,6 +834,59 @@ async function servePageTemplate(url, env, session, templateName) {
     const secret = await getSigningSecret(env);
     const csrfToken = await signToken({ sid: session.sid, exp: Date.now() + 86400000 }, secret);
     const userPayload = session.user ? { ...session.user, role: session.userRole } : null;
+
+    const pdpProduct = extraOptions.pdpProduct || null;
+    const pdpVideos = Array.isArray(extraOptions.pdpVideos) ? extraOptions.pdpVideos : [];
+    const isWholesaleUser = session.userRole === 'wholesale';
+    const pdpMcq = pdpProduct ? Math.max(1, Number(pdpProduct.wholesaler_mcq || 1)) : 1;
+
+    if (pdpProduct) {
+        const pdpName = String(pdpProduct.name || pdpProduct.title || "DT Brand's Product");
+        const pdpDescRaw = String(pdpProduct.description || '').trim();
+        const pdpDesc = pdpDescRaw
+            ? pdpDescRaw.slice(0, 160)
+            : `${pdpName}${pdpProduct.category_name ? ' — ' + pdpProduct.category_name : ''} | DT Brand's Ethnic Luxury`;
+        const pdpCanonical = `${url.origin}/product/${encodeURIComponent(pdpProduct.slug || String(pdpProduct.id))}`;
+        const rawPoster = String(pdpProduct.primary_image || pdpProduct.image || '/assets/images/no-image.svg').trim();
+        const pdpPosterAbs = /^https?:\/\//i.test(rawPoster)
+            ? rawPoster
+            : `${url.origin}${rawPoster.startsWith('/') ? '' : '/'}${rawPoster}`;
+        const pdpPriceStr = Number(pdpProduct.effective_price || pdpProduct.price || 0).toFixed(2);
+
+        html = html
+            .replace(
+                /<title>[\s\S]*?<\/title>/i,
+                () => `<title>${escapeHtml(pdpName)} — DT Brand's | Ethnic Luxury</title>`
+            )
+            .replace(
+                /<meta\s+name=["']description["'][^>]*>/i,
+                () => `<meta name="description" content="${escapeHtml(pdpDesc)}" />`
+            )
+            .replace(
+                /<link\s+rel=["']canonical["'][^>]*>/i,
+                () => `<link rel="canonical" href="${escapeHtml(pdpCanonical)}" />`
+            )
+            .replace(
+                /<meta\s+property=["']og:title["'][^>]*>/i,
+                () => `<meta property="og:title" content="${escapeHtml(pdpName)}" />`
+            )
+            .replace(
+                /<meta\s+property=["']og:description["'][^>]*>/i,
+                () => `<meta property="og:description" content="${escapeHtml(pdpDesc)}" />`
+            )
+            .replace(
+                /<meta\s+property=["']og:image["'][^>]*>/i,
+                () => `<meta property="og:image" content="${escapeHtml(pdpPosterAbs)}" />`
+            )
+            .replace(
+                /<meta\s+property=["']og:url["'][^>]*>/i,
+                () => `<meta property="og:url" content="${escapeHtml(pdpCanonical)}" />`
+            )
+            .replace(
+                /<meta\s+property=["']product:price:amount["'][^>]*>/i,
+                () => `<meta property="product:price:amount" content="${escapeHtml(pdpPriceStr)}" />`
+            );
+    }
 
     const hasMetaCsrf = /<meta\s+name=["']csrf-token["'][^>]*>/i.test(html);
     if (hasMetaCsrf) {
@@ -686,16 +897,26 @@ async function servePageTemplate(url, env, session, templateName) {
     }
     html = html.replace(
         /window\.DT_CSRF_TOKEN\s*=\s*['"][^'"]*['"];/g,
-        () => `window.DT_CSRF_TOKEN = ${JSON.stringify(csrfToken)};`
+        () => `window.DT_CSRF_TOKEN = ${safeJsonInline(csrfToken)};`
     );
 
+    const pdpBootstrapLines = pdpProduct
+        ? `window.currentProductData = ${safeJsonInline(pdpProduct)};
+window.currentPdpProduct = window.currentProductData;
+window.pdpVideosData = ${safeJsonInline(pdpVideos)};
+window.totalSlidesCount = ${Math.max(1, (pdpProduct.images || []).length)};`
+        : '';
+
     const hydrationScript = `${hasMetaCsrf ? '' : `<meta name="csrf-token" content="${escapeHtml(csrfToken)}" />\n`}<script>
-window.DT_CSRF_TOKEN = ${JSON.stringify(csrfToken)};
-window.DT_CURRENT_USER = ${JSON.stringify(userPayload)};
-window.DT_LOGGED_USER = ${JSON.stringify(userPayload)};
-window.DT_CUSTOMER_PROFILE = ${JSON.stringify(userPayload)};
-window.DT_SAVED_ADDRESSES = ${JSON.stringify(savedAddresses)};
-window.DT_PERSONAL_LINK = ${JSON.stringify(personalLink)};
+window.DT_CSRF_TOKEN = ${safeJsonInline(csrfToken)};
+window.DT_CURRENT_USER = ${safeJsonInline(userPayload)};
+window.DT_LOGGED_USER = ${safeJsonInline(userPayload)};
+window.DT_CUSTOMER_PROFILE = ${safeJsonInline(userPayload)};
+window.DT_SAVED_ADDRESSES = ${safeJsonInline(savedAddresses)};
+window.DT_PERSONAL_LINK = ${safeJsonInline(personalLink)};
+window.currentUserRole = ${safeJsonInline(session.userRole)};
+window.isWholesaleUser = ${isWholesaleUser ? 'true' : 'false'};
+window.wholesalerMcq = ${pdpMcq};
 (function(){var f=window.fetch;if(!f||f.__dtStoreCsrfPatched)return;var w=function(u,o){var isReq=typeof Request!=="undefined"&&u instanceof Request;var s=typeof u==="string"?u:(u&&u.url)||"";var m=String((o&&o.method)||(isReq&&u.method)||"GET").toUpperCase();if(s.indexOf("/api/")!==-1&&m!=="GET"&&m!=="HEAD"){o=Object.assign({},o||{});var h=new Headers(o.headers||(isReq?u.headers:{}));var tk=window.DT_CSRF_TOKEN||(document.querySelector('meta[name="csrf-token"]')||{}).content||window.DT_ADMIN_CSRF_TOKEN||"";if(!h.has("X-CSRF-Token")&&tk)h.set("X-CSRF-Token",tk);o.headers=h;if(!o.credentials)o.credentials="same-origin";}return f.call(this,u,o);};w.__dtStoreCsrfPatched=true;window.fetch=w;})();
 try {
     if (window.DT_CURRENT_USER) {
@@ -704,30 +925,43 @@ try {
         localStorage.removeItem('dtbrands_user');
     }
 } catch (e) {}
-window.shopProductsData = ${JSON.stringify(products)};
+window.shopProductsData = ${safeJsonInline(products)};
 window.allProducts = window.shopProductsData;
 window.products = window.allProducts;
 window.catalogProducts = window.allProducts;
-window.allCategories = ${JSON.stringify(categories)};
-window.allAvailableCategories = ${JSON.stringify(availableCategories)};
-window.allSubCategories = ${JSON.stringify(availableSubCategories)};
+window.allCategories = ${safeJsonInline(categories)};
+window.allAvailableCategories = ${safeJsonInline(availableCategories)};
+window.allSubCategories = ${safeJsonInline(availableSubCategories)};
+${pdpBootstrapLines}
 </script>`;
-
-    if (html.toLowerCase().includes('</head>')) {
-        html = injectBeforeFirstTag(html, '</head>', hydrationScript);
-    }
 
     // Replace static exported Shared/checkout.php nulls & build-time catalogs with live D1 data
     const liveCatalogJson = safeJsonInline(products);
     const liveCatsJson = safeJsonInline(categories);
     const liveSubsJson = safeJsonInline(availableSubCategories);
     html = html
-        .replaceAll('window.DT_LOGGED_USER = null;', `window.DT_LOGGED_USER = ${JSON.stringify(userPayload)};`)
+        .replaceAll('window.DT_LOGGED_USER = null;', () => `window.DT_LOGGED_USER = ${safeJsonInline(userPayload)};`)
         .replaceAll(
             'window.DT_CUSTOMER_PROFILE = null;',
-            `window.DT_CUSTOMER_PROFILE = ${JSON.stringify(userPayload)};`
+            () => `window.DT_CUSTOMER_PROFILE = ${safeJsonInline(userPayload)};`
         )
-        .replaceAll('window.DT_SAVED_ADDRESSES = [];', `window.DT_SAVED_ADDRESSES = ${JSON.stringify(savedAddresses)};`)
+        .replaceAll(
+            'window.DT_SAVED_ADDRESSES = [];',
+            () => `window.DT_SAVED_ADDRESSES = ${safeJsonInline(savedAddresses)};`
+        )
+        .replace(
+            /window\.DT_CURRENT_USER\s*=\s*[^\r\n;]+;/g,
+            () => `window.DT_CURRENT_USER = ${safeJsonInline(userPayload)};`
+        )
+        .replace(
+            /window\.currentUserRole\s*=\s*[^\r\n;]+;/g,
+            () => `window.currentUserRole = ${safeJsonInline(session.userRole)};`
+        )
+        .replace(
+            /window\.isWholesaleUser\s*=\s*[^\r\n;]+;/g,
+            () => `window.isWholesaleUser = ${isWholesaleUser ? 'true' : 'false'};`
+        )
+        .replace(/window\.wholesalerMcq\s*=\s*[^\r\n;]+;/g, () => `window.wholesalerMcq = ${pdpMcq};`)
         .replace(/window\.allCategories\s*=\s*\[[^\r\n]*\];/g, () => `window.allCategories = ${liveCatsJson};`)
         .replace(/window\.allSubCategories\s*=\s*\[[^\r\n]*\];/g, () => `window.allSubCategories = ${liveSubsJson};`)
         .replace(
@@ -738,6 +972,26 @@ window.allSubCategories = ${JSON.stringify(availableSubCategories)};
             /<script>\s*window\.shopProductsData\s*=\s*\[[\s\S]*?<\/script>/gi,
             () => `<script>window.shopProductsData = ${liveCatalogJson};</script>`
         );
+
+    if (pdpProduct) {
+        const pdpJson = safeJsonInline(pdpProduct);
+        const pdpVidsJson = safeJsonInline(pdpVideos);
+        html = html
+            .replace(
+                /window\.currentProductData\s*=\s*[\s\S]*?window\.currentPdpProduct\s*=\s*window\.currentProductData\s*;/,
+                () => `window.currentProductData = ${pdpJson};\nwindow.currentPdpProduct = window.currentProductData;`
+            )
+            .replace(/window\.allProducts\s*=\s*\[[^\r\n]*\];/, () => `window.allProducts = ${liveCatalogJson};`)
+            .replace(/window\.pdpVideosData\s*=\s*\[[^\r\n]*\];/, () => `window.pdpVideosData = ${pdpVidsJson};`)
+            .replace(
+                /window\.totalSlidesCount\s*=\s*\d+\s*;/,
+                () => `window.totalSlidesCount = ${Math.max(1, (pdpProduct.images || []).length)};`
+            );
+    }
+
+    if (html.toLowerCase().includes('</head>')) {
+        html = injectBeforeFirstTag(html, '</head>', hydrationScript);
+    }
 
     // Inject live D1 B2B portal data immediately before portal JS controllers load
     const b2bScript = await buildB2bHydrationScript(url, env, session, templateName, savedAddresses, personalLink);
@@ -766,7 +1020,8 @@ window.allSubCategories = ${JSON.stringify(availableSubCategories)};
         headers.append('set-cookie', buildCookieHeader(SID_COOKIE, session.sid, 86400 * 30, true));
     }
 
-    return new Response(html, { status: 200, headers });
+    const statusCode = Number(extraOptions.statusCode || 200);
+    return new Response(html, { status: statusCode, headers });
 }
 
 async function handleSitemap(url, env) {
@@ -807,39 +1062,76 @@ async function handleSitemap(url, env) {
 
 async function handleProductPage(url, env, session) {
     const path = url.pathname;
-    const idParam = Number(url.searchParams.get('id') || 0);
+    const rawId = (url.searchParams.get('id') || '').trim();
+    const idParam = /^\d+$/.test(rawId) ? Number(rawId) : 0;
     const slugParam = path.startsWith('/product/')
-        ? decodeURIComponent(path.slice('/product/'.length))
+        ? decodeURIComponent(path.slice('/product/'.length)).replace(/^\/+|\/+$/g, '')
         : (url.searchParams.get('slug') || '').trim();
     const skuParam = (url.searchParams.get('sku') || '').trim();
 
-    if (idParam === 0 && !slugParam && !skuParam) {
+    if (!rawId && !slugParam && !skuParam) {
         return Response.redirect(new URL('/shop.php', url.origin).toString(), 302);
     }
 
-    let prod = null;
+    let prodRow = null;
     if (skuParam) {
-        prod = await env.DB.prepare('SELECT id FROM products WHERE LOWER(sku) = LOWER(?) LIMIT 1')
+        prodRow = await env.DB.prepare('SELECT * FROM products WHERE LOWER(sku) = LOWER(?) LIMIT 1')
             .bind(skuParam)
             .first();
     } else if (slugParam) {
-        prod = await env.DB.prepare('SELECT id FROM products WHERE LOWER(slug) = LOWER(?) LIMIT 1')
+        prodRow = await env.DB.prepare('SELECT * FROM products WHERE LOWER(slug) = LOWER(?) LIMIT 1')
             .bind(slugParam)
             .first();
     } else if (idParam > 0) {
-        prod = await env.DB.prepare('SELECT id FROM products WHERE id = ? LIMIT 1').bind(idParam).first();
+        prodRow = await env.DB.prepare('SELECT * FROM products WHERE id = ? LIMIT 1').bind(idParam).first();
     }
 
-    if (!prod) {
+    const isDraft = prodRow && String(prodRow.status || '').toLowerCase() === 'draft';
+    if (!prodRow || (isDraft && !session.isAdmin)) {
         return new Response(
-            `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Product Not Found — DT Brand's</title></head><body style="font-family:Inter,sans-serif;text-align:center;padding:60px 20px;background:#FAF5E8;color:#111827;"><h1>Product Not Found</h1><p>This item is not in our catalogue.</p><p><a href="/shop.php" style="color:#8A681F;font-weight:700;">Browse Collection</a> &middot; <a href="/" style="color:#8A681F;font-weight:700;">Back to Home</a></p></body></html>`,
-            { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } }
+            `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Product Not Found — DT Brand's</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"></head><body style="font-family:'Inter','Plus Jakarta Sans',sans-serif;-webkit-font-smoothing:antialiased;text-align:center;padding:60px 20px;background:#FAF5E8;color:#111827;"><div style="max-width:520px;margin:0 auto;background:#FFFFFF;border:1.5px solid #E5DEC9;border-radius:16px;padding:32px 24px;box-shadow:0 12px 32px rgba(24,21,18,0.08);"><h1 style="font-family:'Cinzel',serif;margin:0 0 10px;color:#111827;">Product Not Found</h1><p style="color:#64748B;margin:0 0 22px;line-height:1.5;">This item is currently unavailable or has been removed from our catalogue.</p><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;"><a href="/shop.php" style="display:inline-flex;align-items:center;padding:10px 20px;border-radius:10px;background:linear-gradient(135deg,#B8860B 0%,#D4AF37 50%,#E6CA65 100%);border:1px solid #8A681F;color:#111827;font-weight:800;text-decoration:none;">Browse Collection</a><a href="/" style="display:inline-flex;align-items:center;padding:10px 20px;border-radius:10px;background:#FAF5E8;border:1px solid #D4AF37;color:#705114;font-weight:700;text-decoration:none;">Back to Home</a></div></div></body></html>`,
+            { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } }
         );
     }
 
-    const pid = Number(prod.id);
+    const isTradeRole = ['admin', 'retailer', 'wholesale'].includes(session.userRole);
+    const pdpProduct = normalizeProduct(prodRow, session.userRole);
+    const recSql = isTradeRole
+        ? "SELECT * FROM products WHERE id != ? AND status != 'draft' ORDER BY id DESC LIMIT 12"
+        : "SELECT * FROM products WHERE id != ? AND status != 'draft' AND COALESCE(selling_type, 'single_piece') != 'full_set' ORDER BY id DESC LIMIT 12";
+    const [recRes] = await Promise.all([
+        env.DB.prepare(recSql)
+            .bind(pdpProduct.id)
+            .all()
+            .catch(() => ({ results: [] })),
+        enrichEdgeProducts(env, [pdpProduct], session.userRole, session.isAdmin),
+    ]);
+    const recList = (recRes.results || []).map((r) => normalizeProduct(r, session.userRole));
+    pdpProduct.recommendations = recList;
+
+    const isFullSetGate = pdpProduct.selling_type === 'full_set' && !isTradeRole;
+    if (isFullSetGate) {
+        pdpProduct.is_purchasable = false;
+        pdpProduct.b2b_restricted = true;
+    }
+
+    const pdpVideos = [];
+    for (const v of pdpProduct.videos || []) {
+        const s = String(v || '').trim();
+        if (s) pdpVideos.push({ kind: 'video', src: s });
+    }
+    for (const e of pdpProduct.embeds || []) {
+        const s = String(e || '').trim();
+        if (s) pdpVideos.push({ kind: 'embed', src: s });
+    }
+
+    const pid = Number(pdpProduct.id);
     const tplName = pid >= 1 && pid <= 8 ? `product-${pid}.html` : 'product-1.html';
-    return servePageTemplate(url, env, session, tplName);
+    return servePageTemplate(url, env, session, tplName, {
+        pdpProduct,
+        pdpVideos,
+        statusCode: isFullSetGate ? 403 : 200,
+    });
 }
 
 export default {

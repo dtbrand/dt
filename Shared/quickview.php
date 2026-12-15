@@ -1020,12 +1020,32 @@ body.qv-modal-open #dtMobileBottomNav {
         return fallbackArr.slice();
     }
 
-    function resolveQvPrice(p) {
+    function getQvRole() {
         var user = window.DT_LOGGED_USER || window.DT_CURRENT_USER || null;
-        var role = user && (user.type || user.role) ? String(user.type || user.role).toLowerCase() : 'customer';
-        if (role === 'wholesale' && Number(p.wholesale_price) > 0) return Number(p.wholesale_price);
-        if (role === 'reseller' && Number(p.reseller_price) > 0) return Number(p.reseller_price);
-        return Number(p.effective_price || p.price || p.retail_price || 0);
+        var role = String(window.currentUserRole || (user && (user.type || user.role)) || 'guest')
+            .toLowerCase()
+            .trim();
+        if (role === 'wholesaler') role = 'wholesale';
+        if (role === '' || role === 'retail') role = 'customer';
+        return role;
+    }
+
+    function resolveQvPrice(p) {
+        if (!p) return 0;
+        if (p.effective_price !== undefined && p.effective_price !== null && Number(p.effective_price) >= 0) {
+            return Number(p.effective_price);
+        }
+        if (p.price !== undefined && p.price !== null && Number(p.price) > 0) {
+            return Number(p.price);
+        }
+        var role = getQvRole();
+        if (role === 'wholesale' && Number(p.effective_wholesale_price || p.wholesale_price) > 0) {
+            return Number(p.effective_wholesale_price || p.wholesale_price);
+        }
+        if (role === 'reseller' && Number(p.effective_reseller_price || p.reseller_price) > 0) {
+            return Number(p.effective_reseller_price || p.reseller_price);
+        }
+        return Number(p.retail_price || 0);
     }
 
     // Collect real SQL gallery & variant images of THIS product cleanly (never inject unrelated products)
@@ -1143,17 +1163,25 @@ body.qv-modal-open #dtMobileBottomNav {
                 '</div>';
         });
 
+        var userRole = getQvRole();
+        var isTradeRole = userRole === 'admin' || userRole === 'wholesale' || userRole === 'retailer';
+        var isFullSet = String(p.selling_type || 'single_piece') === 'full_set';
+        var isPurchasable = p.is_purchasable !== false && !(isFullSet && !isTradeRole);
+
         var effPrice = resolveQvPrice(p);
         var mrpVal = Number(p.mrp || p.old_price || 0);
-        var discPct = mrpVal > effPrice ? Math.round(((mrpVal - effPrice) / mrpVal) * 100) : Number(p.discount || 0);
+        var discPct = mrpVal > effPrice && effPrice > 0 ? Math.round(((mrpVal - effPrice) / mrpVal) * 100) : Number(p.discount || 0);
         var stockNum = typeof p.stock_qty === 'number' ? p.stock_qty : (p.in_stock === false ? 0 : 20);
-        var minQty = Math.max(1, Number(p.moq || p.moq_single || 1));
+        var wMcq = Math.max(1, Number(p.wholesaler_mcq || p.moq || p.moq_single || 1));
+        var minQty = isFullSet ? 1 : (userRole === 'wholesale' ? wMcq : Math.max(1, Number(p.moq || p.moq_single || 1)));
+        var qtyStep = (userRole === 'wholesale' && !isFullSet) ? minQty : 1;
         var selectedQty = minQty;
 
         var stockClass = stockNum <= 0 ? 'out' : (stockNum <= 10 ? 'low' : '');
         var stockLabel = stockNum <= 0 ? 'Out of Stock' : (stockNum <= 10 ? ('Only ' + stockNum + ' Left') : ('In Stock (' + stockNum + ' pcs)'));
-        var userRole = ((window.DT_LOGGED_USER && (window.DT_LOGGED_USER.type || window.DT_LOGGED_USER.role)) || '').toLowerCase();
-        var tierBadge = userRole === 'wholesale' ? 'Wholesale Trade Price' : (userRole === 'reseller' ? 'Reseller Margin Price' : '');
+        var tierBadge = !isPurchasable
+            ? 'B2B Trade Exclusive'
+            : (p.price_label || (userRole === 'wholesale' ? 'Wholesale Trade Price' : (userRole === 'reseller' ? 'Reseller Margin Price' : '')));
 
         content.innerHTML =
             '<div class="modal-image-area-wrap">' +
@@ -1172,7 +1200,7 @@ body.qv-modal-open #dtMobileBottomNav {
                     '<div class="modal-brand-name">' + escQv((p.brand || "DT BRAND'S") + (p.category_name || p.category ? ' • ' + (p.category_name || p.category) : '')) + '</div>' +
                     '<div class="qv-sku-rating-group">' +
                         (p.sku ? '<span class="qv-sku-pill" id="qvSkuText">SKU: ' + escQv(p.sku) + '</span>' : '') +
-                        '<span class="qv-rating-pill"><svg width="11" height="11" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>' + Number(p.rating || 4.9).toFixed(1) + ' (' + Number(p.reviews_count || 120) + ')</span>' +
+                        (Number(p.rating || 0) > 0 && Number(p.reviews_count || 0) > 0 ? '<span class="qv-rating-pill"><svg width="11" height="11" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>' + Number(p.rating).toFixed(1) + ' (' + Number(p.reviews_count) + ')</span>' : '') +
                     '</div>' +
                 '</div>' +
 
@@ -1186,13 +1214,20 @@ body.qv-modal-open #dtMobileBottomNav {
 
                 '<div class="qv-price-card">' +
                     '<div class="qv-price-main-row">' +
-                        '<span class="qv-price-val" id="qvPriceVal">₹' + Number(effPrice).toLocaleString('en-IN') + '</span>' +
-                        (mrpVal > effPrice ? '<span class="qv-mrp-val" id="qvMrpVal">MRP ₹' + Number(mrpVal).toLocaleString('en-IN') + '</span>' : '') +
-                        (discPct > 0 ? '<span class="qv-discount-badge" id="qvDiscountBadge">' + discPct + '% OFF</span>' : '') +
+                        '<span class="qv-price-val" id="qvPriceVal">' + (!isPurchasable ? 'Trade Exclusive' : (effPrice > 0 ? ('₹' + Number(effPrice).toLocaleString('en-IN')) : 'Price on request')) + '</span>' +
+                        (isPurchasable && mrpVal > effPrice ? '<span class="qv-mrp-val" id="qvMrpVal">MRP ₹' + Number(mrpVal).toLocaleString('en-IN') + '</span>' : '') +
+                        (isPurchasable && discPct > 0 ? '<span class="qv-discount-badge" id="qvDiscountBadge">' + discPct + '% OFF</span>' : '') +
                     '</div>' +
-                    '<span class="qv-tax-line">Inclusive of all taxes &bull; 100% Authentic Craftsmanship' + (minQty > 1 ? (' &bull; Min Order: ' + minQty + ' pcs') : '') + '</span>' +
+                    '<span class="qv-tax-line">' + (!isPurchasable ? 'Full Set catalog lots are restricted to verified Retailers &amp; Wholesalers.' : ('Inclusive of all taxes &bull; 100% Authentic Craftsmanship' + (minQty > 1 ? (' &bull; Min Order: ' + minQty + ' pcs') : ''))) + '</span>' +
                 '</div>' +
 
+                (!isPurchasable ? (
+                    '<div style="background:linear-gradient(135deg,#181512 0%,#2A241E 100%);border:1.5px solid #D4AF37;border-radius:10px;padding:12px 14px;color:#FAF5E8;font-size:0.78rem;line-height:1.5;">' +
+                        '<strong style="display:block;color:#E6CA65;margin-bottom:4px;">B2B Trade Gate — Full Set Lot</strong>' +
+                        '<span>Please sign in with an approved Retailer or Wholesale account to unlock Full Set pricing and ordering.</span>' +
+                        '<div style="margin-top:10px;"><a href="/account.php?tab=login" class="pdp-buy-btn" style="display:inline-flex;padding:0 16px;text-decoration:none;height:34px;">Partner Sign In</a></div>' +
+                    '</div>'
+                ) : (
                 '<div class="pdp-color-section">' +
                     '<div class="pdp-section-header">' +
                         '<span class="pdp-label-head">SELECT COLOUR: <strong id="qvSelectedColorName" class="pdp-selected-txt">' + escQv(defaultColor) + '</strong></span>' +
@@ -1212,7 +1247,7 @@ body.qv-modal-open #dtMobileBottomNav {
                 '</div>' +
 
                 '<div class="qv-qty-row">' +
-                    '<span class="qv-qty-label">Quantity</span>' +
+                    '<span class="qv-qty-label">' + (isFullSet ? 'Quantity (Sets)' : (userRole === 'wholesale' ? 'Quantity (Pcs / MCQ)' : 'Quantity')) + '</span>' +
                     '<div class="qv-qty-stepper">' +
                         '<button type="button" class="qv-qty-btn" id="qvQtyDec" aria-label="Decrease quantity">-</button>' +
                         '<span class="qv-qty-val" id="qvQtyVal">' + selectedQty + '</span>' +
@@ -1241,7 +1276,7 @@ body.qv-modal-open #dtMobileBottomNav {
                             '<span>WHATSAPP ORDER</span>' +
                         '</a>' +
                     '</div>' +
-                '</div>' +
+                '</div>')) +
 
                 '<div class="modal-perks">' +
                     '<div class="m-perk-item">' +
@@ -1433,7 +1468,7 @@ body.qv-modal-open #dtMobileBottomNav {
         if (decBtn && qtyEl) {
             decBtn.addEventListener('click', function() {
                 if (selectedQty > minQty) {
-                    selectedQty -= 1;
+                    selectedQty = Math.max(minQty, selectedQty - qtyStep);
                     qtyEl.textContent = selectedQty;
                     refreshSelectionState();
                 }
@@ -1442,8 +1477,8 @@ body.qv-modal-open #dtMobileBottomNav {
         if (incBtn && qtyEl) {
             incBtn.addEventListener('click', function() {
                 var cap = activeStock > 0 ? activeStock : 99;
-                if (selectedQty < cap) {
-                    selectedQty += 1;
+                if (selectedQty + qtyStep <= cap) {
+                    selectedQty += qtyStep;
                     qtyEl.textContent = selectedQty;
                     refreshSelectionState();
                 }
@@ -1460,11 +1495,13 @@ body.qv-modal-open #dtMobileBottomNav {
         var qvAtc = document.getElementById('qvAtc');
         if (qvAtc) {
             qvAtc.addEventListener('click', function() {
-                if (activeStock <= 0) return;
-                var cartProd = Object.assign({}, p, { price: activePrice, image: activeImage });
+                if (!isPurchasable || activeStock <= 0) return;
+                var resolvedQvPrice = isFullSet ? effPrice : activePrice;
+                var cartProd = Object.assign({}, p, { price: resolvedQvPrice, effective_price: resolvedQvPrice, image: activeImage });
+                var itemMcq = isFullSet ? Number(p.full_set_pieces || p.wholesaler_mcq || 1) : (userRole === 'wholesale' ? minQty : 1);
                 window.closeQV();
                 if (typeof window.dtAddToCart === 'function') {
-                    window.dtAddToCart(cartProd, { qty: selectedQty, size: activeSize, color: activeColor, openDrawer: true });
+                    window.dtAddToCart(cartProd, { qty: selectedQty, size: activeSize, color: activeColor, mcq: itemMcq, openDrawer: true });
                 } else if (typeof window.addToCart === 'function') {
                     window.addToCart(cartProd, activeSize, activeColor, selectedQty);
                 }
@@ -1474,10 +1511,12 @@ body.qv-modal-open #dtMobileBottomNav {
         var qvBuyNow = document.getElementById('qvBuyNow');
         if (qvBuyNow) {
             qvBuyNow.addEventListener('click', function() {
-                if (activeStock <= 0) return;
-                var cartProd = Object.assign({}, p, { price: activePrice, image: activeImage });
+                if (!isPurchasable || activeStock <= 0) return;
+                var resolvedQvPrice = isFullSet ? effPrice : activePrice;
+                var cartProd = Object.assign({}, p, { price: resolvedQvPrice, effective_price: resolvedQvPrice, image: activeImage });
+                var itemMcq = isFullSet ? Number(p.full_set_pieces || p.wholesaler_mcq || 1) : (userRole === 'wholesale' ? minQty : 1);
                 if (typeof window.dtBuyNow === 'function') {
-                    window.dtBuyNow(cartProd, { qty: selectedQty, size: activeSize, color: activeColor });
+                    window.dtBuyNow(cartProd, { qty: selectedQty, size: activeSize, color: activeColor, mcq: itemMcq });
                     return;
                 }
                 if (typeof window.addToCart === 'function') {
@@ -1556,7 +1595,7 @@ body.qv-modal-open #dtMobileBottomNav {
         }
 
         var lookupId = (p && p.id) || (typeof id !== 'object' ? id : '');
-        if (!lookupId) return;
+        if (!lookupId || (p && p.is_purchasable === false)) return;
 
         fetch('/api/products.php?id=' + encodeURIComponent(lookupId), { credentials: 'same-origin' })
             .then(function(r) { return r.json().catch(function() { return null; }); })
@@ -1565,6 +1604,13 @@ body.qv-modal-open #dtMobileBottomNav {
                 if (res && res.success && res.product) {
                     upsertCatalogCache(res.product);
                     renderQVProduct(res.product, content, overlay);
+                } else if (res && res.code === 'B2B_WHOLESALE_ONLY') {
+                    content.innerHTML =
+                        '<div style="grid-column:1/-1;padding:42px 20px;text-align:center;">' +
+                            '<h3 class="modal-name" style="margin:0 0 8px;color:#111827;font-family:\'Cinzel\',serif;">B2B Trade Exclusive — Full Set</h3>' +
+                            '<p style="margin:0 0 16px;color:#64748B;font-size:0.86rem;">Full Set catalog lots are exclusively available to verified Retailers and Wholesale Partners.</p>' +
+                            '<a href="/account.php?tab=login" class="pdp-buy-btn" style="display:inline-flex;padding:0 20px;text-decoration:none;">Partner Sign In</a>' +
+                        '</div>';
                 } else if (!p) {
                     content.innerHTML =
                         '<div style="grid-column:1/-1;padding:42px 20px;text-align:center;">' +
