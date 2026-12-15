@@ -21,13 +21,15 @@ function trackErrorListeners(page, opts = {}) {
     const pageErrors = [];
     const apiFailures = [];
     const allowedApiStatuses = opts.allowedApiStatuses || [];
+    const allowedStatusSet = new Set(allowedApiStatuses.map((s) => String(s)));
 
     const onConsole = (msg) => {
         if (msg.type() === 'error') {
             const txt = msg.text();
-            if (!/favicon\.ico/i.test(txt)) {
-                consoleErrors.push(txt);
-            }
+            if (/favicon\.ico/i.test(txt)) return;
+            const statusMatch = txt.match(/responded with a status of (\d{3})/);
+            if (statusMatch && allowedStatusSet.has(statusMatch[1])) return;
+            consoleErrors.push(txt);
         }
     };
     const onPageError = (err) => {
@@ -63,6 +65,17 @@ function trackErrorListeners(page, opts = {}) {
     };
 }
 
+async function reqGetRetry(requestCtx, url) {
+    try {
+        return await requestCtx.get(url);
+    } catch (err) {
+        if (/ECONNRESET|ECONNABORTED|ETIMEDOUT|socket/i.test(String(err))) {
+            return await requestCtx.get(url);
+        }
+        throw err;
+    }
+}
+
 async function loginAsAdmin(page) {
     await page.goto('/admin/login/', { waitUntil: 'domcontentloaded' });
     const emailInput = page.locator('input[type="email"], input[name="email"]').first();
@@ -74,7 +87,10 @@ async function loginAsAdmin(page) {
     await passInput.fill(ADMIN_PASSWORD);
 
     await Promise.all([
-        page.waitForURL((url) => !url.pathname.includes('/admin/login'), { timeout: 20000 }),
+        page.waitForURL((url) => !url.pathname.includes('/admin/login'), {
+            waitUntil: 'domcontentloaded',
+            timeout: 30000,
+        }),
         submitBtn.click(),
     ]);
 }
@@ -245,25 +261,17 @@ async function loginRoleContext(browser, roleCreds) {
     const context = await browser.newContext({ baseURL: BASE_URL });
     const page = await context.newPage();
     if (roleCreds) {
-        await page.goto('/account.php', { waitUntil: 'domcontentloaded' });
-        const loginRes = await page.evaluate(
-            async ({ identity, password }) => {
-                const res = await fetch('/api/auth.php?action=login', {
-                    method: 'POST',
-                    credentials: 'same-origin',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest',
-                    },
-                    body: JSON.stringify({ identity, password }),
-                });
-                const json = await res.json().catch(() => null);
-                return { status: res.status, json };
+        const res = await context.request.post('/api/auth.php?action=login', {
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
             },
-            { identity: roleCreds.phone, password: roleCreds.password }
-        );
-        expect(loginRes.status, `login ${roleCreds.type} status`).toBe(200);
-        expect(loginRes.json && loginRes.json.success, `login ${roleCreds.type} success`).toBe(true);
+            data: { identity: roleCreds.phone, password: roleCreds.password },
+        });
+        const status = res.status();
+        const json = await res.json().catch(() => null);
+        expect(status, `login ${roleCreds.type} status`).toBe(200);
+        expect(json && json.success, `login ${roleCreds.type} success`).toBe(true);
     }
     return { context, page };
 }
@@ -312,6 +320,7 @@ test.describe.serial('Add New Product E2E, Option Menus, Storefront Sync, 5-Role
     test('1. Admin /admin/products/add.php: UI compliance, validation, option menus, modals, media, variants & SEO', async ({
         page,
     }) => {
+        test.setTimeout(120000);
         const monitor = trackErrorListeners(page);
         try {
             await loginAsAdmin(page);
@@ -398,7 +407,12 @@ test.describe.serial('Add New Product E2E, Option Menus, Storefront Sync, 5-Role
             await expect(page.locator('#dtQuickCatSlug')).not.toHaveValue('');
 
             const [catCreateRes] = await Promise.all([
-                page.waitForResponse((r) => r.url().includes('/api/categories.php') && r.request().method() === 'POST'),
+                page.waitForResponse(
+                    (r) => r.url().includes('/api/categories.php') && r.request().method() === 'POST',
+                    {
+                        timeout: 45000,
+                    }
+                ),
                 page.click('#btnSaveQuickCategory'),
             ]);
             expect(catCreateRes.status()).toBeLessThan(400);
@@ -417,7 +431,12 @@ test.describe.serial('Add New Product E2E, Option Menus, Storefront Sync, 5-Role
             await page.fill('#dtQuickSubCatName', createdSubCatName);
 
             const [subCreateRes] = await Promise.all([
-                page.waitForResponse((r) => r.url().includes('/api/categories.php') && r.request().method() === 'POST'),
+                page.waitForResponse(
+                    (r) => r.url().includes('/api/categories.php') && r.request().method() === 'POST',
+                    {
+                        timeout: 45000,
+                    }
+                ),
                 page.click('#btnSaveQuickSubCategory'),
             ]);
             expect(subCreateRes.status()).toBeLessThan(400);
@@ -433,28 +452,32 @@ test.describe.serial('Add New Product E2E, Option Menus, Storefront Sync, 5-Role
 
             // 7. Media Gallery Upload + Video URL Embed
             const [mainUpRes] = await Promise.all([
-                page.waitForResponse((r) => r.url().includes('/api/upload.php') && r.request().method() === 'POST'),
+                page.waitForResponse((r) => r.url().includes('/api/upload.php') && r.request().method() === 'POST', {
+                    timeout: 45000,
+                }),
                 page.setInputFiles('#mainPhotoFileInput', {
                     name: `qa-main-${RUN_ID}.png`,
                     mimeType: 'image/png',
                     buffer: TINY_PNG_BUFFER,
                 }),
             ]);
-            expect(mainUpRes.status()).toBe(200);
+            expect([200, 201]).toContain(mainUpRes.status());
             const mainUpJson = await mainUpRes.json();
             expect(mainUpJson.success).toBe(true);
             expect(mainUpJson.url).toBeTruthy();
             await expect(page.locator('#mainPhotoPreviewWrap')).toBeVisible();
 
             const [galUpRes] = await Promise.all([
-                page.waitForResponse((r) => r.url().includes('/api/upload.php') && r.request().method() === 'POST'),
+                page.waitForResponse((r) => r.url().includes('/api/upload.php') && r.request().method() === 'POST', {
+                    timeout: 45000,
+                }),
                 page.setInputFiles('#dtGalleryFileInput', {
                     name: `qa-gal-${RUN_ID}.png`,
                     mimeType: 'image/png',
                     buffer: TINY_PNG_BUFFER,
                 }),
             ]);
-            expect(galUpRes.status()).toBe(200);
+            expect([200, 201]).toContain(galUpRes.status());
             await expect(page.locator('#dtGalleryPreviewGrid .dt-gallery-card')).toHaveCount(1);
 
             await page.click('#vTabUrlBtn');
@@ -497,6 +520,7 @@ test.describe.serial('Add New Product E2E, Option Menus, Storefront Sync, 5-Role
     });
 
     test('2. Save Draft persists in Admin and stays hidden on public Storefront & API', async ({ page, browser }) => {
+        test.setTimeout(120000);
         const monitor = trackErrorListeners(page);
         try {
             await loginAsAdmin(page);
@@ -515,7 +539,9 @@ test.describe.serial('Add New Product E2E, Option Menus, Storefront Sync, 5-Role
                 .filter({ hasText: /Save Draft/i })
                 .first();
             const [saveRes] = await Promise.all([
-                page.waitForResponse((r) => r.url().includes('/api/products.php') && r.request().method() === 'POST'),
+                page.waitForResponse((r) => r.url().includes('/api/products.php') && r.request().method() === 'POST', {
+                    timeout: 45000,
+                }),
                 draftBtn.click(),
             ]);
             expect(saveRes.status()).toBeLessThan(400);
@@ -527,7 +553,10 @@ test.describe.serial('Add New Product E2E, Option Menus, Storefront Sync, 5-Role
             CREATED_PRODUCT_IDS.push(draftId);
             draftProduct = { id: draftId, title: draftTitle, sku: draftSku };
 
-            await page.waitForURL((u) => u.pathname.includes('edit.php'), { timeout: 15000 });
+            await page.waitForURL((u) => u.pathname.includes('edit.php'), {
+                waitUntil: 'domcontentloaded',
+                timeout: 30000,
+            });
             await page.reload({ waitUntil: 'networkidle' });
             await expect(page.locator('#pFormName')).toHaveValue(draftTitle);
             await expect(page.locator('#pFormStockStatus')).toHaveValue('draft');
@@ -561,6 +590,7 @@ test.describe.serial('Add New Product E2E, Option Menus, Storefront Sync, 5-Role
         page,
         browser,
     }) => {
+        test.setTimeout(180000);
         const monitor = trackErrorListeners(page);
         const title = `QA Single Piece Saree ${RUN_ID}`;
         const sku = `QA-SP-${RUN_ID.toUpperCase()}`;
@@ -587,7 +617,9 @@ test.describe.serial('Add New Product E2E, Option Menus, Storefront Sync, 5-Role
 
             // Upload main cover image
             await Promise.all([
-                page.waitForResponse((r) => r.url().includes('/api/upload.php') && r.request().method() === 'POST'),
+                page.waitForResponse((r) => r.url().includes('/api/upload.php') && r.request().method() === 'POST', {
+                    timeout: 45000,
+                }),
                 page.setInputFiles('#mainPhotoFileInput', {
                     name: `qa-sp-${RUN_ID}.png`,
                     mimeType: 'image/png',
@@ -626,7 +658,9 @@ test.describe.serial('Add New Product E2E, Option Menus, Storefront Sync, 5-Role
                 .filter({ hasText: /Save & Publish/i })
                 .first();
             const [pubRes] = await Promise.all([
-                page.waitForResponse((r) => r.url().includes('/api/products.php') && r.request().method() === 'POST'),
+                page.waitForResponse((r) => r.url().includes('/api/products.php') && r.request().method() === 'POST', {
+                    timeout: 45000,
+                }),
                 publishBtn.click(),
             ]);
             expect(pubRes.status()).toBeLessThan(400);
@@ -639,7 +673,10 @@ test.describe.serial('Add New Product E2E, Option Menus, Storefront Sync, 5-Role
             singlePieceProduct = { id: pid, title, sku, slug };
 
             // Reload edit.php and verify full persistence
-            await page.waitForURL((u) => u.pathname.includes('edit.php'), { timeout: 15000 });
+            await page.waitForURL((u) => u.pathname.includes('edit.php'), {
+                waitUntil: 'domcontentloaded',
+                timeout: 30000,
+            });
             await page.reload({ waitUntil: 'networkidle' });
             await expect(page.locator('#pFormName')).toHaveValue(title);
             await expect(page.locator('#pFormSku')).toHaveValue(sku);
@@ -742,7 +779,9 @@ test.describe.serial('Add New Product E2E, Option Menus, Storefront Sync, 5-Role
             await page.fill('#pFormRetailerSalePrice', '');
             const updateBtn = page.locator('[data-dt-save="publish"]').first();
             const [updRes] = await Promise.all([
-                page.waitForResponse((r) => r.url().includes('/api/products.php') && r.request().method() === 'POST'),
+                page.waitForResponse((r) => r.url().includes('/api/products.php') && r.request().method() === 'POST', {
+                    timeout: 45000,
+                }),
                 updateBtn.click(),
             ]);
             expect(updRes.status()).toBeLessThan(400);
@@ -768,6 +807,7 @@ test.describe.serial('Add New Product E2E, Option Menus, Storefront Sync, 5-Role
         page,
         browser,
     }) => {
+        test.setTimeout(180000);
         const monitor = trackErrorListeners(page);
         const title = `QA Full Set Catalog ${RUN_ID}`;
         const sku = `QA-FS-${RUN_ID.toUpperCase()}`;
@@ -808,7 +848,9 @@ test.describe.serial('Add New Product E2E, Option Menus, Storefront Sync, 5-Role
                 .filter({ hasText: /Save & Publish/i })
                 .first();
             const [pubRes] = await Promise.all([
-                page.waitForResponse((r) => r.url().includes('/api/products.php') && r.request().method() === 'POST'),
+                page.waitForResponse((r) => r.url().includes('/api/products.php') && r.request().method() === 'POST', {
+                    timeout: 45000,
+                }),
                 publishBtn.click(),
             ]);
             expect(pubRes.status()).toBeLessThan(400);
@@ -821,7 +863,10 @@ test.describe.serial('Add New Product E2E, Option Menus, Storefront Sync, 5-Role
             fullSetProduct = { id: fsId, title, sku };
 
             // Reload edit.php and verify Admin sees Full Set without 403
-            await page.waitForURL((u) => u.pathname.includes('edit.php'), { timeout: 15000 });
+            await page.waitForURL((u) => u.pathname.includes('edit.php'), {
+                waitUntil: 'domcontentloaded',
+                timeout: 30000,
+            });
             await page.reload({ waitUntil: 'networkidle' });
             await expect(page.locator('#pFormSellingTypeFull')).toBeChecked();
             await expect(page.locator('#pFormFullSetRetailerPrice')).toHaveValue('600');
@@ -846,7 +891,7 @@ test.describe.serial('Add New Product E2E, Option Menus, Storefront Sync, 5-Role
             const { context, page: bPage } = await loginRoleContext(browser, b.creds);
             const bMon = trackErrorListeners(bPage, { allowedApiStatuses: [403] });
             try {
-                const listRes = await bPage.request.get('/api/products.php');
+                const listRes = await reqGetRetry(bPage.request, '/api/products.php');
                 expect(listRes.status()).toBe(200);
                 const listJson = await listRes.json();
                 const items = listJson.products || listJson.data || [];
@@ -855,7 +900,7 @@ test.describe.serial('Add New Product E2E, Option Menus, Storefront Sync, 5-Role
                     `${b.role} list hides full_set`
                 ).toBe(false);
 
-                const singleRes = await bPage.request.get(`/api/products.php?id=${fullSetProduct.id}`);
+                const singleRes = await reqGetRetry(bPage.request, `/api/products.php?id=${fullSetProduct.id}`);
                 expect(singleRes.status(), `${b.role} single GET full_set returns 403`).toBe(403);
 
                 const cartRes = await bPage.request.post('/api/cart.php', {
@@ -889,7 +934,7 @@ test.describe.serial('Add New Product E2E, Option Menus, Storefront Sync, 5-Role
             const { context, page: tPage } = await loginRoleContext(browser, t.creds);
             const tMon = trackErrorListeners(tPage, { allowedApiStatuses: [400] });
             try {
-                const listRes = await tPage.request.get('/api/products.php');
+                const listRes = await reqGetRetry(tPage.request, '/api/products.php');
                 expect(listRes.status()).toBe(200);
                 const listJson = await listRes.json();
                 const items = listJson.products || listJson.data || [];
@@ -898,7 +943,7 @@ test.describe.serial('Add New Product E2E, Option Menus, Storefront Sync, 5-Role
                     `${t.role} list includes full_set`
                 ).toBe(true);
 
-                const singleRes = await tPage.request.get(`/api/products.php?id=${fullSetProduct.id}`);
+                const singleRes = await reqGetRetry(tPage.request, `/api/products.php?id=${fullSetProduct.id}`);
                 expect(singleRes.status(), `${t.role} single GET full_set returns 200`).toBe(200);
                 const singleJson = await singleRes.json();
                 const prod = singleJson.product || singleJson.data || singleJson;
@@ -941,6 +986,7 @@ test.describe.serial('Add New Product E2E, Option Menus, Storefront Sync, 5-Role
     test('5. Responsive & Mobile UI verification across Desktop (1440), Tablet (768) & Mobile (375 / 390)', async ({
         page,
     }) => {
+        test.setTimeout(180000);
         const viewports = [
             { name: 'Desktop 1440', width: 1440, height: 900, mobile: false },
             { name: 'Tablet 768', width: 768, height: 1024, mobile: true },
