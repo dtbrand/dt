@@ -24,18 +24,33 @@ use DTBrand\DeveloperManager;
 use DTBrand\AuditManager;
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-$action = $_GET['action'] ?? $_POST['action'] ?? 'telemetry';
+$rawInput = file_get_contents('php://input');
+$jsonBody = is_string($rawInput) && $rawInput !== '' ? (json_decode($rawInput, true) ?: []) : [];
+$postData = !empty($jsonBody) ? $jsonBody : $_POST;
+$action = (string)($postData['action'] ?? ($_GET['action'] ?? 'telemetry'));
 
-// Enforce CSRF check for state-mutating actions
+// Enforce POST + CSRF check for state-mutating actions
 $mutatingActions = ['webhook_retry', 'queue_run', 'queue_retry', 'api_key_create', 'api_key_revoke'];
 if (in_array($action, $mutatingActions, true)) {
-    $token = $_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
-    $sessionToken = $_SESSION['csrf_token'] ?? '';
-    if (empty($token) || !hash_equals($sessionToken, $token)) {
-        http_response_code(403);
-        echo json_encode(['status' => 'error', 'message' => 'Forbidden: Invalid or expired CSRF token.'], JSON_UNESCAPED_SLASHES);
+    if ($method !== 'POST') {
+        http_response_code(405);
+        echo json_encode(['status' => 'error', 'success' => false, 'message' => 'Method Not Allowed: POST required.'], JSON_UNESCAPED_SLASHES);
         exit;
     }
+    dt_api_require_csrf(null, $postData);
+}
+
+$pdo = \DTBrand\Database::getConnection();
+$dbActions = ['webhooks', 'webhook_retry', 'queue', 'queue_run', 'queue_retry', 'api_keys', 'api_key_create', 'api_key_revoke'];
+if (in_array($action, $dbActions, true) && ($pdo === null || \DTBrand\Database::isMockMode())) {
+    http_response_code(503);
+    echo json_encode([
+        'status' => 'error',
+        'success' => false,
+        'source_state' => 'UNAVAILABLE',
+        'message' => 'Developer database is unavailable.'
+    ], JSON_UNESCAPED_SLASHES);
+    exit;
 }
 
 $devManager = DeveloperManager::getInstance();
@@ -79,8 +94,8 @@ try {
             break;
 
         case 'api_ping':
-            $endpoint = (string)($_POST['endpoint'] ?? $_GET['endpoint'] ?? '/api/health.php');
-            $pingMethod = (string)($_POST['method'] ?? $_GET['method'] ?? 'GET');
+            $endpoint = (string)($postData['endpoint'] ?? $_GET['endpoint'] ?? '/api/health.php');
+            $pingMethod = (string)($postData['method'] ?? $_GET['method'] ?? 'GET');
             $result = $devManager->pingEndpoint($endpoint, strtoupper($pingMethod));
 
             echo json_encode([
@@ -127,27 +142,38 @@ try {
             break;
 
         case 'webhook_retry':
-            $eventId = (string)($_POST['event_id'] ?? '');
-            if (empty($eventId)) {
+            $eventId = (string)($postData['event_id'] ?? '');
+            if ($eventId === '') {
                 http_response_code(400);
-                echo json_encode(['status' => 'error', 'message' => 'Missing event_id parameter.'], JSON_UNESCAPED_SLASHES);
+                echo json_encode(['status' => 'error', 'success' => false, 'message' => 'Missing event_id parameter.'], JSON_UNESCAPED_SLASHES);
                 exit;
             }
 
             $res = $devManager->retryWebhook($eventId);
-            AuditManager::logQuick('developer', 'webhook_retry', ['event_id' => $eventId, 'status' => 'success']);
+            if (empty($res['success'])) {
+                http_response_code(($res['status'] ?? '') === 'not_found' ? 404 : 503);
+                echo json_encode(['status' => 'error', 'success' => false, 'message' => $res['error'] ?? 'Webhook retry failed.', 'data' => $res], JSON_UNESCAPED_SLASHES);
+                exit;
+            }
+            AuditManager::logQuick('developer', 'webhook_retry', ['event_id' => $eventId, 'status' => 'pending']);
 
             echo json_encode([
                 'status' => 'success',
-                'message' => "Webhook {$eventId} redelivery initiated.",
+                'success' => true,
+                'message' => "Webhook {$eventId} queued for redelivery.",
                 'data' => $res
             ], JSON_UNESCAPED_SLASHES);
             break;
 
         case 'hmac_test':
-            $gateway = (string)($_POST['gateway'] ?? 'razorpay');
-            $payload = (string)($_POST['payload'] ?? '{}');
-            $secret = (string)($_POST['secret'] ?? 'test_secret_123');
+            $gateway = (string)($postData['gateway'] ?? 'razorpay');
+            $payload = (string)($postData['payload'] ?? '{}');
+            $secret = (string)($postData['secret'] ?? '');
+            if ($secret === '') {
+                http_response_code(400);
+                echo json_encode(['status' => 'error', 'success' => false, 'message' => 'HMAC test secret is required.'], JSON_UNESCAPED_SLASHES);
+                exit;
+            }
 
             $hmac = $devManager->testHmacSignature($gateway, $payload, $secret);
             echo json_encode([
@@ -171,37 +197,54 @@ try {
             break;
 
         case 'queue_run':
-            $jobId = (string)($_POST['job_id'] ?? '');
-            if (!empty($jobId)) {
+            $jobId = (string)($postData['job_id'] ?? '');
+            if ($jobId !== '') {
                 $res = $devManager->runQueueJob($jobId);
+                if (empty($res['success'])) {
+                    http_response_code(($res['status'] ?? '') === 'not_found' ? 404 : 503);
+                    echo json_encode(['status' => 'error', 'success' => false, 'message' => $res['error'] ?? 'Queue job execution failed.', 'result' => $res], JSON_UNESCAPED_SLASHES);
+                    exit;
+                }
                 AuditManager::logQuick('developer', 'queue_job_run', ['job_id' => $jobId]);
                 $msg = "Queue job {$jobId} processed successfully.";
             } else {
                 $res = $devManager->runAllPendingJobs();
+                if (empty($res['success'])) {
+                    http_response_code(503);
+                    echo json_encode(['status' => 'error', 'success' => false, 'message' => $res['error'] ?? 'Queue batch run failed.', 'result' => $res], JSON_UNESCAPED_SLASHES);
+                    exit;
+                }
                 AuditManager::logQuick('developer', 'queue_run_all', ['processed' => $res['processed_count']]);
                 $msg = "Processed {$res['processed_count']} pending queue job(s).";
             }
 
             echo json_encode([
                 'status' => 'success',
+                'success' => true,
                 'message' => $msg,
                 'result' => $res
             ], JSON_UNESCAPED_SLASHES);
             break;
 
         case 'queue_retry':
-            $jobId = (string)($_POST['job_id'] ?? '');
-            if (empty($jobId)) {
+            $jobId = (string)($postData['job_id'] ?? '');
+            if ($jobId === '') {
                 http_response_code(400);
-                echo json_encode(['status' => 'error', 'message' => 'Missing job_id parameter.'], JSON_UNESCAPED_SLASHES);
+                echo json_encode(['status' => 'error', 'success' => false, 'message' => 'Missing job_id parameter.'], JSON_UNESCAPED_SLASHES);
                 exit;
             }
 
             $res = $devManager->retryQueueJob($jobId);
+            if (empty($res['success'])) {
+                http_response_code(($res['status'] ?? '') === 'not_found' ? 404 : 503);
+                echo json_encode(['status' => 'error', 'success' => false, 'message' => $res['error'] ?? 'Queue retry failed.', 'result' => $res], JSON_UNESCAPED_SLASHES);
+                exit;
+            }
             AuditManager::logQuick('developer', 'queue_job_retry', ['job_id' => $jobId]);
 
             echo json_encode([
                 'status' => 'success',
+                'success' => true,
                 'message' => "Job {$jobId} marked for immediate retry.",
                 'result' => $res
             ], JSON_UNESCAPED_SLASHES);
@@ -249,34 +292,46 @@ try {
             break;
 
         case 'api_key_create':
-            $name = trim((string)($_POST['name'] ?? 'Production API Key'));
-            $role = (string)($_POST['role'] ?? 'read_only');
-            $scopes = isset($_POST['scopes']) ? (array)$_POST['scopes'] : ['catalog:read'];
-            $rateLimit = (int)($_POST['rate_limit'] ?? 120);
+            $name = trim((string)($postData['name'] ?? 'Production API Key'));
+            $role = (string)($postData['role'] ?? 'read_only');
+            $scopes = isset($postData['scopes']) ? (array)$postData['scopes'] : ['catalog:read'];
+            $rateLimit = (int)($postData['rate_limit'] ?? 120);
 
             $newKey = $devManager->createApiKey($name, $role, $scopes, $rateLimit, (int)($_SESSION['user_id'] ?? 1));
+            if (empty($newKey['success'])) {
+                http_response_code(503);
+                echo json_encode(['status' => 'error', 'success' => false, 'message' => $newKey['error'] ?? 'API key creation failed.'], JSON_UNESCAPED_SLASHES);
+                exit;
+            }
             AuditManager::logQuick('developer', 'api_key_created', ['key_prefix' => $newKey['key_record']['key_prefix']]);
 
             echo json_encode([
                 'status' => 'success',
+                'success' => true,
                 'message' => 'API Key created successfully.',
                 'data' => $newKey
             ], JSON_UNESCAPED_SLASHES);
             break;
 
         case 'api_key_revoke':
-            $keyId = (int)($_POST['id'] ?? 0);
+            $keyId = (int)($postData['id'] ?? 0);
             if ($keyId <= 0) {
                 http_response_code(400);
-                echo json_encode(['status' => 'error', 'message' => 'Missing or invalid key ID.'], JSON_UNESCAPED_SLASHES);
+                echo json_encode(['status' => 'error', 'success' => false, 'message' => 'Missing or invalid key ID.'], JSON_UNESCAPED_SLASHES);
                 exit;
             }
 
-            $devManager->revokeApiKey($keyId);
+            $revoked = $devManager->revokeApiKey($keyId);
+            if (!$revoked) {
+                http_response_code(404);
+                echo json_encode(['status' => 'error', 'success' => false, 'message' => 'API Key not found or could not be revoked.'], JSON_UNESCAPED_SLASHES);
+                exit;
+            }
             AuditManager::logQuick('developer', 'api_key_revoked', ['key_id' => $keyId]);
 
             echo json_encode([
                 'status' => 'success',
+                'success' => true,
                 'message' => "API Key ID {$keyId} revoked successfully."
             ], JSON_UNESCAPED_SLASHES);
             break;

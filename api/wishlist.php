@@ -11,6 +11,7 @@ cors_json();
 require_once __DIR__ . '/../src/ProductCatalog.php';
 require_once __DIR__ . '/../src/WishlistManager.php';
 require_once __DIR__ . '/../src/Auth.php';
+require_once __DIR__ . '/_guard.php';
 
 use DTBrand\WishlistManager;
 use DTBrand\Auth;
@@ -52,18 +53,21 @@ try {
 
     $effectiveCustomerId = $isAdmin ? $requestedCustomerId : $authUserId;
 
-    // ── CSRF GUARD FOR MUTATING ACTIONS ──
+    // ── CSRF & METHOD GUARD FOR MUTATING ACTIONS ──
+    $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     $writeActions = ['add', 'remove', 'toggle', 'clear'];
     if (in_array($action, $writeActions, true)) {
-        $submittedCsrf = $data['csrf_token'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? null);
-        if (!empty($_SESSION['csrf_token']) && !WishlistManager::validateCsrf($submittedCsrf)) {
-            http_response_code(403);
+        if ($method !== 'POST') {
+            http_response_code(405);
             echo json_encode([
                 'success' => false,
-                'error'   => 'CSRF Verification Failed',
-                'message' => 'Security Token Expired or Invalid. Please refresh the page and try again.'
+                'error'   => 'method_not_allowed',
+                'message' => 'POST method required for wishlist updates.'
             ], JSON_PRETTY_PRINT);
             exit;
+        }
+        if ($authUserId > 0 || $isAdmin || !empty($_SESSION['csrf_token'])) {
+            dt_api_require_csrf(null, $data);
         }
     }
 
@@ -121,9 +125,5 @@ try {
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 
 } catch (\Throwable $e) {
-    http_response_code(500);
-    echo json_encode([
-        'success' => false,
-        'error'   => $e->getMessage()
-    ]);
+    dt_api_error_response($e, 500, 'api/wishlist.php');
 }

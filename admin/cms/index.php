@@ -12,65 +12,34 @@ use DTBrand\Database;
 $page_title = "CMS Content & Policy Pages Manager";
 $active_nav = "cms";
 
-$cmsPages = [
-    [
-        'title' => "About DT Brand's & Jai Hanuman Tex",
-        'slug' => '/about-us',
-        'type' => 'Brand Story',
-        'content' => "DT Brand's & Jai Hanuman Tex heritage manufacturer of Surat pure silk & wedding bridal wear.",
-    ],
-    [
-        'title' => 'Wholesale B2B Terms & MOQ Bale Policy',
-        'slug' => '/wholesale-policy',
-        'type' => 'B2B Policy',
-        'content' => 'Direct Surat Mill B2B MOQ rules, bale billing, and GST invoicing policy.',
-    ],
-    [
-        'title' => 'Return, Exchange & Damage Replacement',
-        'slug' => '/return-policy',
-        'type' => 'Customer Policy',
-        'content' => '7-day transit damage and manufacturing defect replacement policy.',
-    ],
-    [
-        'title' => 'Privacy Policy & Data Security',
-        'slug' => '/privacy-policy',
-        'type' => 'Compliance',
-        'content' => 'Customer personal information protection and payment encryption standards.',
-    ],
-    [
-        'title' => 'Shipping & Delhivery Courier SLAs',
-        'slug' => '/shipping-policy',
-        'type' => 'Logistics',
-        'content' => '24-48h dispatch and pan-India courier delivery SLAs.',
-    ]
+$cmsTypeLookup = [
+    '/about-us' => 'Brand Story',
+    '/wholesale-policy' => 'B2B Policy',
+    '/return-policy' => 'Customer Policy',
+    '/privacy-policy' => 'Compliance',
+    '/shipping-policy' => 'Logistics',
 ];
+$cmsPages = [];
 try {
-    $dbRows = Database::query("SELECT id, slug, title, content, status, updated_at FROM cms_pages ORDER BY id ASC");
-    if (empty($dbRows)) {
-        $pdo = Database::getConnection();
-        if ($pdo) {
-            $ins = $pdo->prepare("INSERT INTO cms_pages (slug, title, content, status, created_at, updated_at) VALUES (?, ?, ?, 'published', NOW(), NOW())");
-            foreach ($cmsPages as $seed) {
-                $ins->execute([$seed['slug'], $seed['title'], $seed['content']]);
-            }
-            $dbRows = Database::query("SELECT id, slug, title, content, status, updated_at FROM cms_pages ORDER BY id ASC");
-        }
-    }
-    if (!empty($dbRows)) {
-        $typeLookup = array_column($cmsPages, 'type', 'slug');
-        $cmsPages = array_map(static function ($r) use ($typeLookup) {
-            return [
-                'id' => (int)$r['id'],
-                'title' => (string)$r['title'],
-                'slug' => (string)$r['slug'],
+    $pdo = Database::getConnection();
+    if ($pdo !== null && !Database::isMockMode()) {
+        $dbRows = Database::query("SELECT id, slug, title, content, status, updated_at FROM cms_pages ORDER BY id ASC");
+        foreach ($dbRows as $r) {
+            $slug = (string)($r['slug'] ?? '');
+            $cmsPages[] = [
+                'id' => (int)($r['id'] ?? 0),
+                'title' => (string)($r['title'] ?? ''),
+                'slug' => $slug,
                 'content' => (string)($r['content'] ?? ''),
-                'type' => $typeLookup[$r['slug']] ?? 'CMS Page',
-                'last_modified' => !empty($r['updated_at']) ? date('d M Y', strtotime($r['updated_at'])) : date('d M Y'),
+                'type' => $cmsTypeLookup[$slug] ?? 'CMS Page',
+                'last_modified' => !empty($r['updated_at']) ? date('d M Y', strtotime((string)$r['updated_at'])) : date('d M Y'),
                 'status' => ucfirst((string)($r['status'] ?? 'published'))
             ];
-        }, $dbRows);
+        }
     }
-} catch (\Throwable $e) {}
+} catch (\Throwable $e) {
+    $cmsPages = [];
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">

@@ -31,7 +31,7 @@
     <!-- Brand Logo Box -->
     <div class="adm-sidebar-brand">
         <a href="/admin" class="adm-brand-link" title="DT Brand's Executive Admin">
-            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-brand-logo-img">
+            <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-brand-logo-img">
             <div class="adm-brand-seal-mini" title="DT Brand's Admin">DT</div>
             <div class="adm-brand-meta">
                 <span class="adm-brand-name">DT Brand's</span>
@@ -281,10 +281,10 @@
 
                 <!-- ORDERS WITH REAL SVG SUBMENU -->
                 <li class="adm-nav-has-sub ">
-                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (2)">
+                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (0)">
                         <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span class="adm-nav-label">Orders</span>
-                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">2</span>
+                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">0</span>
                         <span class="adm-nav-arrow-wrap" onclick="event.preventDefault(); event.stopPropagation(); toggleSidebarSubmenu(this);" title="Toggle submenu">
                             <svg class="adm-nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </span>
@@ -294,7 +294,7 @@
                             <a href="/admin/orders/index.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Orders</span>
-                                <span class="adm-nav-badge">2</span>
+                                <span class="adm-nav-badge">0</span>
                             </a>
                         </li>
                         <li>
@@ -2247,7 +2247,7 @@
 
             <!-- Mobile Brand Logo Link -->
             <a href="/admin" class="adm-mobile-brand-link" title="DT Brand's Admin CRM">
-                <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-mobile-logo-img">
+                <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-mobile-logo-img">
                 <span class="adm-mobile-brand-title">DT Brand's</span>
             </a>
 
@@ -2412,9 +2412,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="d9ef40e696fa34d43da5009d3d021048597f933e8b32d1596c84fd4dd887e228" />
+<meta name="csrf-token" content="6e00ca3079ec8dbb4536faabdd6c567a42664d6e74e0815bac619e762c71617d" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = 'd9ef40e696fa34d43da5009d3d021048597f933e8b32d1596c84fd4dd887e228';
+window.DT_ADMIN_CSRF_TOKEN = '6e00ca3079ec8dbb4536faabdd6c567a42664d6e74e0815bac619e762c71617d';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2491,13 +2491,12 @@ window.showToast = window.showToast || function(msg, type) {
     window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
-    window.dtAutoClearCache = function() {
+    window.dtAutoClearCache = async function() {
         try {
-            // 1. Clear Web Application Cache Storage
+            // 1. Clear Web Application Cache Storage and wait for completion
             if ('caches' in window) {
-                caches.keys().then(function(cacheNames) {
-                    return Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
-                });
+                const cacheNames = await caches.keys();
+                await Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
             }
             // 2. Clear Session Storage
             sessionStorage.clear();
@@ -2510,7 +2509,7 @@ window.showToast = window.showToast || function(msg, type) {
             }
             localStorage.setItem('dt_cache_bust', Date.now().toString());
 
-            // 4. Show Instant Feedback Toast
+            // 4. Show Feedback Toast only after caches have finished deleting
             if (typeof window.showToast === 'function') {
                 window.showToast('Cache successfully purged! Reloading fresh assets...');
             }
@@ -2520,9 +2519,12 @@ window.showToast = window.showToast || function(msg, type) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('v_fresh', Date.now().toString());
                 window.location.href = url.toString();
-            }, 350);
+            }, 250);
         } catch(err) {
             console.error('Cache purge error:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Cache clear encountered an error. Reloading...', 'error');
+            }
             window.location.reload();
         }
     };
@@ -3101,28 +3103,12 @@ window.showToast = window.showToast || function(msg, type) {
                             </tr>
                         </thead>
                         <tbody>
-                                                                                                <tr>
-                                        <td>15 Dec 2026, 07:00 PM</td>
-                                        <td><code style="background:#FAF5E8; padding:2px 6px; border-radius:4px; color:#8A681F; font-weight:700;">BNR-SR-204</code> Royal Banarasi Meenakari Silk Saree</td>
-                                        <td><strong style="color:#DC2626;">-1 pcs</strong></td>
-                                        <td>#DT-ORD-89412</td>
-                                        <td style="text-align:right;">Blue Dart Aviation</td>
-                                    </tr>
-                                                                    <tr>
-                                        <td>15 Dec 2026, 07:00 PM</td>
-                                        <td><code style="background:#FAF5E8; padding:2px 6px; border-radius:4px; color:#8A681F; font-weight:700;">BNR-SR-204</code> Royal Banarasi Meenakari Silk Saree</td>
-                                        <td><strong style="color:#DC2626;">-8 pcs</strong></td>
-                                        <td>#DT-ORD-90281</td>
-                                        <td style="text-align:right;">Delhivery Express</td>
-                                    </tr>
-                                                                    <tr>
-                                        <td>15 Dec 2026, 07:00 PM</td>
-                                        <td><code style="background:#FAF5E8; padding:2px 6px; border-radius:4px; color:#8A681F; font-weight:700;">KLN-SR-111</code> Nilambari Silk Saree with Rich Zari Pallu</td>
-                                        <td><strong style="color:#DC2626;">-16 pcs</strong></td>
-                                        <td>#DT-ORD-90281</td>
-                                        <td style="text-align:right;">Delhivery Express</td>
-                                    </tr>
-                                                                                    </tbody>
+                                                            <tr>
+                                    <td colspan="5" style="text-align:center; padding:32px; color:#64748B;">
+                                        No recent outward dispatches recorded. Placed orders will automatically log stock deductions here.
+                                    </td>
+                                </tr>
+                                                    </tbody>
                     </table>
                 </div>
             </div>
@@ -3191,34 +3177,45 @@ function handleStockOutward(e) {
     const select = document.getElementById('outwardProductSelect');
     const id = select.value;
     const selectedOpt = select.options[select.selectedIndex];
-    const title = selectedOpt.getAttribute('data-title') || 'Product';
-    const qty = parseInt(document.getElementById('outwardQty').value) || 10;
-    const reason = document.getElementById('outwardReason').value || 'B2B Outward Dispatch';
+    const title = selectedOpt ? (selectedOpt.getAttribute('data-title') || 'Product') : 'Product';
+    const rawQty = document.getElementById('outwardQty').value;
+    const qty = Number(rawQty);
+    if (!Number.isInteger(qty) || qty <= 0) {
+        if (typeof window.showToast === 'function') {
+            window.showToast('Please enter a valid positive deduction quantity (minimum 1 pc).', 'error');
+        }
+        return;
+    }
+    const reason = document.getElementById('outwardReason').value.trim() || 'B2B Outward Dispatch';
 
+    const csrfToken = (typeof window.getCsrfToken === 'function' ? window.getCsrfToken() : '') || (document.querySelector('meta[name="csrf-token"]')?.content || '');
     const params = new URLSearchParams();
     params.append('action', 'adjust_stock');
     params.append('id', id);
-    params.append('adjustment', -qty);
+    params.append('adjustment', String(-qty));
     params.append('reason', reason);
     params.append('movement_type', 'outward');
+    if (csrfToken) params.append('csrf_token', csrfToken);
 
-    fetch('/api/products.php', { method: 'POST', body: params })
-        .then(res => res.json())
-        .then(data => {
+    const headers = csrfToken ? { 'X-CSRF-Token': csrfToken } : {};
+    const fetcher = window.dtAdminFetch || fetch;
+    fetcher('/api/products.php', { method: 'POST', headers, body: params, credentials: 'same-origin' })
+        .then(async res => {
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data || !data.success) {
+                throw new Error((data && data.message) || `Failed to record outward dispatch (HTTP ${res.status}).`);
+            }
             if (typeof window.showToast === 'function') {
-                window.showToast(`Stock deducted -${qty} pcs for "${title}" into MySQL ledger.`);
+                window.showToast(`Stock deducted -${qty} pcs for "${title}" into inventory ledger.`);
             }
             setTimeout(() => {
                 window.location.href = '/admin/inventory/ledger.php';
             }, 600);
         })
-        .catch(() => {
+        .catch(err => {
             if (typeof window.showToast === 'function') {
-                window.showToast(`Deducted -${qty} pcs outward dispatch.`);
+                window.showToast(err && err.message ? err.message : 'Network error recording outward dispatch.', 'error');
             }
-            setTimeout(() => {
-                window.location.href = '/admin/inventory/ledger.php';
-            }, 600);
         });
 }
 </script>

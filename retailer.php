@@ -44,7 +44,7 @@ $realKpis = [
 if ($currentUser && !empty($currentUser['id'])) {
     $dbUser = CustomerManager::getById((int)$currentUser['id']);
     $rawRole = strtolower(trim((string)($dbUser['type'] ?? ($currentUser['type'] ?? ''))));
-    if (!$isAdminUser && !in_array($rawRole, ['retail', 'retailer'], true)) {
+    if (!$isAdminUser && $rawRole !== 'retailer') {
         $b2bRoleMismatch = true;
         $dbUser = null;
         $currentUser = null;
@@ -209,11 +209,13 @@ if (!empty($userSavedAddresses)) {
     }
 }
 
+$isRetailerAuthorized = $isAdminUser || ($currentUser !== null && !$b2bRoleMismatch);
+
 /*
- * B2B catalogue, read straight from the products table.
+ * B2B catalogue, read straight from the products table (strictly gated to authorized retailer/admin sessions).
  */
 $catalogProducts = [];
-foreach (ProductCatalog::getAll() as $dp) {
+foreach (($isRetailerAuthorized ? ProductCatalog::getAll() : []) as $dp) {
     $saleDisc = (float)($dp['sale_discount'] ?? ($dp['sale_price'] ?? 0));
 
     // Use centralized price resolver for Retailer role

@@ -595,7 +595,7 @@ $admHdrUserRole = ucwords(str_replace('_', ' ', trim((string)($admHdrSessionUser
 
             <!-- Mobile Brand Logo Link -->
             <a href="/admin" class="adm-mobile-brand-link" title="DT Brand's Admin CRM">
-                <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-mobile-logo-img">
+                <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-mobile-logo-img">
                 <span class="adm-mobile-brand-title">DT Brand's</span>
             </a>
 
@@ -869,13 +869,12 @@ window.showToast = window.showToast || function(msg, type) {
     window.DT_GLOBAL_PARTNERS = <?= json_encode($hdrPartners, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
-    window.dtAutoClearCache = function() {
+    window.dtAutoClearCache = async function() {
         try {
-            // 1. Clear Web Application Cache Storage
+            // 1. Clear Web Application Cache Storage and wait for completion
             if ('caches' in window) {
-                caches.keys().then(function(cacheNames) {
-                    return Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
-                });
+                const cacheNames = await caches.keys();
+                await Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
             }
             // 2. Clear Session Storage
             sessionStorage.clear();
@@ -888,7 +887,7 @@ window.showToast = window.showToast || function(msg, type) {
             }
             localStorage.setItem('dt_cache_bust', Date.now().toString());
 
-            // 4. Show Instant Feedback Toast
+            // 4. Show Feedback Toast only after caches have finished deleting
             if (typeof window.showToast === 'function') {
                 window.showToast('Cache successfully purged! Reloading fresh assets...');
             }
@@ -898,9 +897,12 @@ window.showToast = window.showToast || function(msg, type) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('v_fresh', Date.now().toString());
                 window.location.href = url.toString();
-            }, 350);
+            }, 250);
         } catch(err) {
             console.error('Cache purge error:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Cache clear encountered an error. Reloading...', 'error');
+            }
             window.location.reload();
         }
     };

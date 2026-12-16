@@ -1,5 +1,5 @@
 {
-  "name": "dt-brands-arniya",
+  "name": "dt-brands-shop",
   "version": "1.0.0",
   "type": "module",
   "description": "DT Brand's & Jai Hanuman Tex Commerce & WhatsApp CRM Platform",
@@ -7,6 +7,7 @@
   "scripts": {
     "lint:js": "eslint \"assets/js/**/*.js\" \"Shared/**/*.js\" \"admin/**/*.js\" --no-error-on-unmatched-pattern",
     "lint:css": "stylelint \"assets/css/**/*.css\" \"Shared/**/*.css\" \"admin/**/*.css\" --allow-empty-input",
+    "lint:worker": "node --check cloudflare/worker.js && node --check cloudflare/lib/api-handlers.js && node --check cloudflare/admin-edge-bridge.js",
     "format:check": "prettier --check \"**/*.{js,json,css,md,yml,yaml}\"",
     "format:fix": "prettier --write \"**/*.{js,json,css,md,yml,yaml}\"",
     "test:e2e": "playwright test",

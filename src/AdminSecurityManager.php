@@ -525,7 +525,10 @@ class AdminSecurityManager
             }
         }
 
-        return ['success' => true, 'message' => "Account '{$name}' created successfully (mock mode).", 'id' => rand(10, 99)];
+        if (Database::isMockMode()) {
+            return ['success' => true, 'message' => "Account '{$name}' created successfully (mock mode).", 'id' => rand(10, 99)];
+        }
+        return ['success' => false, 'message' => 'Security database is unavailable. Unable to create admin account.'];
     }
 
     /**
@@ -584,7 +587,10 @@ class AdminSecurityManager
             }
         }
 
-        return ['success' => true, 'message' => "Account details updated (mock mode)."];
+        if (Database::isMockMode()) {
+            return ['success' => true, 'message' => "Account details updated (mock mode)."];
+        }
+        return ['success' => false, 'message' => 'Security database is unavailable. Unable to update admin account.'];
     }
 
     /**
@@ -634,7 +640,10 @@ class AdminSecurityManager
             }
         }
 
-        return ['success' => true, 'status' => 'active', 'message' => 'Status updated (mock mode).'];
+        if (Database::isMockMode()) {
+            return ['success' => true, 'status' => 'active', 'message' => 'Status updated (mock mode).'];
+        }
+        return ['success' => false, 'message' => 'Security database is unavailable. Unable to toggle account status.'];
     }
 
     /**
@@ -675,7 +684,10 @@ class AdminSecurityManager
             }
         }
 
-        return ['success' => true, 'message' => 'Password reset successfully (mock mode).'];
+        if (Database::isMockMode()) {
+            return ['success' => true, 'message' => 'Password reset successfully (mock mode).'];
+        }
+        return ['success' => false, 'message' => 'Security database is unavailable. Unable to reset password.'];
     }
 
     /**

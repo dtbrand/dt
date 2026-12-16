@@ -42,15 +42,19 @@ if ($expectedSecret === '' && $pdo !== null && !Database::isMockMode()) {
     } catch (\Throwable $e) {}
 }
 
-if ($expectedSecret !== '') {
-    $providedSig = $_SERVER['HTTP_X_TCI_SIGNATURE'] ?? ($_SERVER['HTTP_X_WEBHOOK_TOKEN'] ?? '');
-    $sigValid = hash_equals($expectedSecret, trim((string)$providedSig))
-        || hash_equals(hash_hmac('sha256', $rawPayload, $expectedSecret), trim((string)$providedSig));
-    if (!$sigValid) {
-        http_response_code(401);
-        echo json_encode(['success' => false, 'status' => 'INVALID_WEBHOOK_SIGNATURE']);
-        exit;
-    }
+if ($expectedSecret === '') {
+    http_response_code(503);
+    echo json_encode(['success' => false, 'status' => 'WEBHOOK_SECRET_NOT_CONFIGURED']);
+    exit;
+}
+
+$providedSig = trim((string)($_SERVER['HTTP_X_TCI_SIGNATURE'] ?? ($_SERVER['HTTP_X_WEBHOOK_TOKEN'] ?? '')));
+$sigValid = hash_equals($expectedSecret, $providedSig)
+    || hash_equals(hash_hmac('sha256', $rawPayload, $expectedSecret), $providedSig);
+if (!$sigValid) {
+    http_response_code(401);
+    echo json_encode(['success' => false, 'status' => 'INVALID_WEBHOOK_SIGNATURE']);
+    exit;
 }
 
 $awb = trim((string)($eventData['docket_no'] ?? ($eventData['lr_number'] ?? ($eventData['awb'] ?? ''))));

@@ -5,10 +5,11 @@
  */
 
 return [
-    'phone_number_id' => getenv('WHATSAPP_PHONE_ID') ?: '1098492019482',
-    'business_account_id' => getenv('WHATSAPP_WABA_ID') ?: '2049281048192',
+    'phone_number_id' => getenv('WHATSAPP_PHONE_ID') ?: '',
+    'business_account_id' => getenv('WHATSAPP_WABA_ID') ?: '',
     'access_token' => getenv('WHATSAPP_ACCESS_TOKEN') ?: '',
-    'verify_token' => getenv('WHATSAPP_VERIFY_TOKEN') ?: 'dtbrand_meta_secret_2026',
+    'verify_token' => getenv('WHATSAPP_VERIFY_TOKEN') ?: '',
+    'app_secret' => getenv('WHATSAPP_APP_SECRET') ?: '',
     'api_version' => 'v19.0',
     'templates' => [
         'order_confirmation' => 'dt_order_confirm_v1',

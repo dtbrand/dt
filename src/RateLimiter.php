@@ -9,6 +9,8 @@
  *   RateLimiter::check('forgot_password', $ip, 2, 60); // 2 per hour
  */
 
+namespace DTBrand;
+
 class RateLimiter
 {
     private static array $memCache = [];
@@ -195,6 +197,6 @@ class RateLimiter
     }
 }
 
-if (!class_exists('DTBrand\\RateLimiter', false)) {
-    class_alias('RateLimiter', 'DTBrand\\RateLimiter');
+if (!class_exists('RateLimiter', false)) {
+    class_alias(RateLimiter::class, 'RateLimiter');
 }

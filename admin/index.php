@@ -154,6 +154,9 @@ if ($dbLive) {
     $hsnBreakdown = $dtRows("SELECT COALESCE(NULLIF(TRIM(p.hsn_code), ''), '5007') AS hsn_code, COUNT(oi.id) AS line_count, COALESCE(SUM(oi.quantity), 0) AS qty, COALESCE(SUM(oi.subtotal), 0) AS taxable_value FROM `order_items` oi LEFT JOIN `products` p ON oi.product_id = p.id INNER JOIN `orders` o ON oi.order_id = o.id WHERE {$notCancelled} GROUP BY COALESCE(NULLIF(TRIM(p.hsn_code), ''), '5007') ORDER BY taxable_value DESC");
     $mediaFilesCount = (int)$dtNum("SELECT COUNT(*) FROM `media_files`");
     $brandsList = $dtRows("SELECT `id`, `name`, `slug` FROM `brands` WHERE `status` = 'active' ORDER BY `id` ASC");
+    $activeGatewaysCount = (int)$dtNum("SELECT COUNT(*) FROM `payment_gateways` WHERE `is_active` = 1");
+    $cmsPagesCount = (int)$dtNum("SELECT COUNT(*) FROM `cms_pages` WHERE LOWER(COALESCE(`status`, 'published')) IN ('published', 'active', 'live')");
+    $activeBannersCount = (int)$dtNum("SELECT COUNT(*) FROM `banners` WHERE LOWER(COALESCE(`status`, 'active')) = 'active'");
 } else {
     $allReviews = [];
     $reviewCounts = ['total' => 0, 'pending' => 0, 'approved' => 0, 'rejected' => 0, 'avg' => 0];
@@ -165,6 +168,9 @@ if ($dbLive) {
     $hsnBreakdown = [];
     $mediaFilesCount = 0;
     $brandsList = [];
+    $activeGatewaysCount = 0;
+    $cmsPagesCount = 0;
+    $activeBannersCount = 0;
 }
 
 
@@ -2445,7 +2451,7 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
                         <div style="display:flex; flex-direction:column; gap:14px; font-size:0.82rem;">
                             <div style="padding:10px; background:#FAF5E8; border:1px solid rgba(212,175,55,0.3); border-radius:8px;">
                                 <strong style="color:#8A681F;">WhatsApp Cloud API Status</strong>
-                                <p style="font-size:0.75rem; color:#5A4210; margin-top:2px;">Webhook Connected • 99.98% Deliverability</p>
+                                <p style="font-size:0.75rem; color:#5A4210; margin-top:2px;">Webhook Endpoint Ready • Open Integrations for live telemetry</p>
                             </div>
                             <div style="padding:10px; background:#F8F6F0; border:1px solid #E5E1D7; border-radius:8px;">
                                 <strong>Logistics Partners Configured</strong>
@@ -2645,7 +2651,7 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
                                                 <button type="button" class="adm-action-btn dt-btn dt-btn-pale" title="Approve Review" onclick="window.moderateTabReview(<?= $revId ?>, 'approved', this)">
                                                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
                                                 </button>
-                                                <a href="/admin/reviews/view.php?id=<?= $revId ?>" class="adm-action-btn dt-btn dt-btn-pale" title="View Review Details" style="text-decoration:none;">
+                                                <a href="/admin/reviews/?review_id=<?= $revId ?>" class="adm-action-btn dt-btn dt-btn-pale" title="View Review Details" style="text-decoration:none;">
                                                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                                                 </a>
                                             </div>
@@ -2829,7 +2835,7 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
                     <div class="adm-page-title-group">
                         <h1 class="adm-page-title">
                             <span>Payments &amp; Financial Ledger</span>
-                            <span class="adm-badge green" style="display:inline-flex; align-items:center; gap:5px;"><span class="dt-pulse-dot" style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#15803D;"></span>Gateway Active</span>
+                            <span class="adm-badge <?= $dbLive ? ($activeGatewaysCount > 0 ? 'green' : 'warning') : 'red' ?>" style="display:inline-flex; align-items:center; gap:5px;"><span class="dt-pulse-dot" style="display:inline-block; width:6px; height:6px; border-radius:50%; background:<?= $dbLive ? ($activeGatewaysCount > 0 ? '#15803D' : '#B45309') : '#DC2626' ?>;"></span><?= $dbLive ? ($activeGatewaysCount > 0 ? ($activeGatewaysCount . ' Gateways Active') : 'No Gateway Configured') : 'Database Offline' ?></span>
                         </h1>
                         <p class="adm-page-subtitle">Track incoming UPI, NetBanking, RTGS transfers, COD remittances, and reseller commission payouts.</p>
                     </div>
@@ -3000,25 +3006,29 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
                                 </tr>
                             </thead>
                             <tbody id="admCmsTabBody">
+                                <?php
+                                    $cmsHomeStatus = $dbLive ? ($activeBannersCount > 0 ? "{$activeBannersCount} Banners Active" : 'Settings Active') : 'Offline';
+                                    $cmsPagesBadge = $dbLive ? ($cmsPagesCount > 0 ? "{$cmsPagesCount} Pages Published" : 'Default Templates') : 'Offline';
+                                ?>
                                 <tr>
                                     <td><strong>Homepage &amp; Hero Sliders</strong></td>
                                     <td><code>/</code></td>
                                     <td>CMS Database Settings &amp; Banners</td>
-                                    <td><span class="adm-badge success">Live</span></td>
+                                    <td><span class="adm-badge <?= $dbLive ? ($activeBannersCount > 0 ? 'success' : 'gold') : 'danger' ?>"><?= htmlspecialchars($cmsHomeStatus, ENT_QUOTES, 'UTF-8') ?></span></td>
                                     <td><a href="/admin/cms/homepage.php" class="adm-btn-secondary adm-btn-sm dt-btn dt-btn-pale" style="text-decoration:none;">Edit</a></td>
                                 </tr>
                                 <tr>
                                     <td><strong>About Heritage &amp; Weaving Mills</strong></td>
                                     <td><code>/about-us</code></td>
                                     <td>CMS Brand Story Record</td>
-                                    <td><span class="adm-badge success">Live</span></td>
+                                    <td><span class="adm-badge <?= $dbLive ? 'success' : 'danger' ?>"><?= htmlspecialchars($cmsPagesBadge, ENT_QUOTES, 'UTF-8') ?></span></td>
                                     <td><a href="/admin/cms/about.php" class="adm-btn-secondary adm-btn-sm dt-btn dt-btn-pale" style="text-decoration:none;">Edit</a></td>
                                 </tr>
                                 <tr>
                                     <td><strong>Contact &amp; Wholesale Mill Office</strong></td>
                                     <td><code>/contact</code></td>
                                     <td>CMS Contact &amp; WhatsApp Record</td>
-                                    <td><span class="adm-badge success">Live</span></td>
+                                    <td><span class="adm-badge <?= $dbLive ? 'success' : 'danger' ?>"><?= $dbLive ? 'Configured' : 'Offline' ?></span></td>
                                     <td><a href="/admin/cms/contact.php" class="adm-btn-secondary adm-btn-sm dt-btn dt-btn-pale" style="text-decoration:none;">Edit</a></td>
                                 </tr>
                             </tbody>
@@ -3192,7 +3202,7 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
                     <div class="adm-page-title-group">
                         <h1 class="adm-page-title">
                             <span>System Health, Database &amp; APIs</span>
-                            <span class="adm-badge green" style="display:inline-flex; align-items:center; gap:5px;"><span class="dt-pulse-dot" style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#15803D;"></span>All Systems Nominal</span>
+                            <span class="adm-badge <?= $dbLive ? 'green' : 'red' ?>" style="display:inline-flex; align-items:center; gap:5px;"><span class="dt-pulse-dot" style="display:inline-block; width:6px; height:6px; border-radius:50%; background:<?= $dbLive ? '#15803D' : '#DC2626' ?>;"></span><?= $dbLive ? 'Database Connected' : 'Database Offline' ?></span>
                         </h1>
                         <p class="adm-page-subtitle">Monitor server response time, MySQL database connections, and create instant backup snapshots.</p>
                     </div>

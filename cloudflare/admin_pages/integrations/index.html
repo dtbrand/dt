@@ -20,7 +20,7 @@
     <!-- Brand Logo Box -->
     <div class="adm-sidebar-brand">
         <a href="/admin" class="adm-brand-link" title="DT Brand's Executive Admin">
-            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-brand-logo-img">
+            <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-brand-logo-img">
             <div class="adm-brand-seal-mini" title="DT Brand's Admin">DT</div>
             <div class="adm-brand-meta">
                 <span class="adm-brand-name">DT Brand's</span>
@@ -270,10 +270,10 @@
 
                 <!-- ORDERS WITH REAL SVG SUBMENU -->
                 <li class="adm-nav-has-sub ">
-                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (2)">
+                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (0)">
                         <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span class="adm-nav-label">Orders</span>
-                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">2</span>
+                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">0</span>
                         <span class="adm-nav-arrow-wrap" onclick="event.preventDefault(); event.stopPropagation(); toggleSidebarSubmenu(this);" title="Toggle submenu">
                             <svg class="adm-nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </span>
@@ -283,7 +283,7 @@
                             <a href="/admin/orders/index.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Orders</span>
-                                <span class="adm-nav-badge">2</span>
+                                <span class="adm-nav-badge">0</span>
                             </a>
                         </li>
                         <li>
@@ -2236,7 +2236,7 @@
 
             <!-- Mobile Brand Logo Link -->
             <a href="/admin" class="adm-mobile-brand-link" title="DT Brand's Admin CRM">
-                <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-mobile-logo-img">
+                <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-mobile-logo-img">
                 <span class="adm-mobile-brand-title">DT Brand's</span>
             </a>
 
@@ -2401,9 +2401,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="5f78ecc664a20c8bbcc17160688179fb5c89bb38ec705a9239511730a646155d" />
+<meta name="csrf-token" content="934488dc9b38ab1a7a67e7784006410f44c67dda4b9f8835794abcdc93323fad" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '5f78ecc664a20c8bbcc17160688179fb5c89bb38ec705a9239511730a646155d';
+window.DT_ADMIN_CSRF_TOKEN = '934488dc9b38ab1a7a67e7784006410f44c67dda4b9f8835794abcdc93323fad';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2480,13 +2480,12 @@ window.showToast = window.showToast || function(msg, type) {
     window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
-    window.dtAutoClearCache = function() {
+    window.dtAutoClearCache = async function() {
         try {
-            // 1. Clear Web Application Cache Storage
+            // 1. Clear Web Application Cache Storage and wait for completion
             if ('caches' in window) {
-                caches.keys().then(function(cacheNames) {
-                    return Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
-                });
+                const cacheNames = await caches.keys();
+                await Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
             }
             // 2. Clear Session Storage
             sessionStorage.clear();
@@ -2499,7 +2498,7 @@ window.showToast = window.showToast || function(msg, type) {
             }
             localStorage.setItem('dt_cache_bust', Date.now().toString());
 
-            // 4. Show Instant Feedback Toast
+            // 4. Show Feedback Toast only after caches have finished deleting
             if (typeof window.showToast === 'function') {
                 window.showToast('Cache successfully purged! Reloading fresh assets...');
             }
@@ -2509,9 +2508,12 @@ window.showToast = window.showToast || function(msg, type) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('v_fresh', Date.now().toString());
                 window.location.href = url.toString();
-            }, 350);
+            }, 250);
         } catch(err) {
             console.error('Cache purge error:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Cache clear encountered an error. Reloading...', 'error');
+            }
             window.location.reload();
         }
     };
@@ -3002,7 +3004,7 @@ window.showToast = window.showToast || function(msg, type) {
             <div class="itg-kpi-grid">
                 <div class="itg-kpi-card">
                     <div>
-                        <div class="itg-kpi-val">8 / 8</div>
+                        <div class="itg-kpi-val">1 / 7</div>
                         <div class="itg-kpi-label">Active Gateways</div>
                     </div>
                     <div class="itg-kpi-icon-wrap emerald">
@@ -3014,7 +3016,7 @@ window.showToast = window.showToast || function(msg, type) {
 
                 <div class="itg-kpi-card">
                     <div>
-                        <div class="itg-kpi-val">8</div>
+                        <div class="itg-kpi-val">0</div>
                         <div class="itg-kpi-label">Healthy (Score &gt; 90)</div>
                     </div>
                     <div class="itg-kpi-icon-wrap gold">
@@ -3027,7 +3029,7 @@ window.showToast = window.showToast || function(msg, type) {
 
                 <div class="itg-kpi-card">
                     <div>
-                        <div class="itg-kpi-val">100%</div>
+                        <div class="itg-kpi-val">0%</div>
                         <div class="itg-kpi-label">Webhook Health</div>
                     </div>
                     <div class="itg-kpi-icon-wrap blue">
@@ -3040,7 +3042,7 @@ window.showToast = window.showToast || function(msg, type) {
 
                 <div class="itg-kpi-card">
                     <div>
-                        <div class="itg-kpi-val">64 <span style="font-size:0.9rem; font-weight:600; color:#64748B;">ms</span></div>
+                        <div class="itg-kpi-val">0 <span style="font-size:0.9rem; font-weight:600; color:#64748B;">ms</span></div>
                         <div class="itg-kpi-label">Avg Cloud Latency</div>
                     </div>
                     <div class="itg-kpi-icon-wrap amber">
@@ -3056,7 +3058,7 @@ window.showToast = window.showToast || function(msg, type) {
                 <div class="itg-filter-pills">
                     <a href="?cat=all" class="itg-pill active">
                         <span>All Integrations</span>
-                        <span style="opacity:0.8; font-size:0.75rem;">(8)</span>
+                        <span style="opacity:0.8; font-size:0.75rem;">(7)</span>
                     </a>
                     <a href="?cat=payment" class="itg-pill ">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
@@ -3066,12 +3068,12 @@ window.showToast = window.showToast || function(msg, type) {
                     <a href="?cat=shipping" class="itg-pill ">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
                         <span>Shipping &amp; Logistics</span>
-                        <span style="opacity:0.8; font-size:0.75rem;">(3)</span>
+                        <span style="opacity:0.8; font-size:0.75rem;">(2)</span>
                     </a>
                     <a href="?cat=messaging" class="itg-pill ">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
                         <span>Messaging &amp; Alerts</span>
-                        <span style="opacity:0.8; font-size:0.75rem;">(3)</span>
+                        <span style="opacity:0.8; font-size:0.75rem;">(1)</span>
                     </a>
                 </div>
 
@@ -3083,33 +3085,33 @@ window.showToast = window.showToast || function(msg, type) {
 
             <!-- Integrations Grid -->
             <div class="itg-cards-grid">
-                                                        <div class="itg-card" id="card-razorpay">
+                                                        <div class="itg-card" id="card-">
                         <div>
                             <div class="itg-card-header">
                                 <div class="itg-card-brand">
                                     <div class="itg-avatar">
-                                                                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+                                                                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
                                                                             </div>
                                     <div>
-                                        <div class="itg-card-cat">PAYMENT</div>
-                                        <div class="itg-card-title">Razorpay Payments</div>
+                                        <div class="itg-card-cat">DATABASE</div>
+                                        <div class="itg-card-title">Cloudflare D1 SQL Database</div>
                                     </div>
                                 </div>
-                                <div id="badge-razorpay" class="itg-status-badge active">
+                                <div id="badge-" class="itg-status-badge active">
                                                                             <span class="itg-pulse-dot"></span> Active
                                                                     </div>
                             </div>
 
-                            <div class="itg-card-desc">Primary card, netbanking, and UPI gateway with HMAC webhook verification and instant settlement.</div>
+                            <div class="itg-card-desc"></div>
 
                             <div class="itg-metrics-row">
                                 <div class="itg-metric-item">
                                     <span class="itg-metric-label">Latency</span>
-                                    <span class="itg-metric-val latency" id="latency-razorpay">52 ms</span>
+                                    <span class="itg-metric-val latency" id="latency-">45 ms</span>
                                 </div>
                                 <div class="itg-metric-item">
                                     <span class="itg-metric-label">Last Probe</span>
-                                    <span class="itg-metric-val">Dec 15, 18:56</span>
+                                    <span class="itg-metric-val">Never</span>
                                 </div>
                                 <div class="itg-metric-item">
                                     <span class="itg-metric-label">HTTP Status</span>
@@ -3126,54 +3128,54 @@ window.showToast = window.showToast || function(msg, type) {
                         <div class="itg-card-actions">
                             <div style="display:flex; align-items:center; gap:8px;">
                                 <label class="itg-switch" title="Toggle Enable/Disable">
-                                    <input type="checkbox" checked onchange="toggleIntegration('razorpay', this.checked)">
+                                    <input type="checkbox" checked onchange="toggleIntegration('', this.checked)">
                                     <span class="itg-slider"></span>
                                 </label>
-                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('razorpay', this)">
+                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('', this)">
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                                     <span>Ping</span>
                                 </button>
                             </div>
 
                             <div style="display:flex; align-items:center; gap:6px;">
-                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 10px;" onclick="openDiagnosticsModal('razorpay', 'Razorpay Payments')">
+                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 10px;" onclick="openDiagnosticsModal('', 'Cloudflare D1 SQL Database')">
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
                                     <span>Diagnostics</span>
                                 </button>
-                                <button type="button" class="dt-btn dt-btn-dark" style="height:32px; font-size:11px; padding:0 10px;" onclick="openConfigModal('razorpay', 'Razorpay Payments')">
+                                <button type="button" class="dt-btn dt-btn-dark" style="height:32px; font-size:11px; padding:0 10px;" onclick="openConfigModal('', 'Cloudflare D1 SQL Database')">
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                                     <span>Keys</span>
                                 </button>
                             </div>
                         </div>
                     </div>
-                                                        <div class="itg-card" id="card-cashfree">
+                                                        <div class="itg-card" id="card-">
                         <div>
                             <div class="itg-card-header">
                                 <div class="itg-card-brand">
                                     <div class="itg-avatar">
-                                                                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+                                                                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
                                                                             </div>
                                     <div>
-                                        <div class="itg-card-cat">PAYMENT</div>
-                                        <div class="itg-card-title">Cashfree Drop PG</div>
+                                        <div class="itg-card-cat">STORAGE</div>
+                                        <div class="itg-card-title">Cloudflare KV Edge Storage</div>
                                     </div>
                                 </div>
-                                <div id="badge-cashfree" class="itg-status-badge active">
-                                                                            <span class="itg-pulse-dot"></span> Active
+                                <div id="badge-" class="itg-status-badge inactive">
+                                                                            Inactive
                                                                     </div>
                             </div>
 
-                            <div class="itg-card-desc">Secondary payment gateway with instant drop checkout, auto-refunds, and UPI rails.</div>
+                            <div class="itg-card-desc"></div>
 
                             <div class="itg-metrics-row">
                                 <div class="itg-metric-item">
                                     <span class="itg-metric-label">Latency</span>
-                                    <span class="itg-metric-val latency" id="latency-cashfree">68 ms</span>
+                                    <span class="itg-metric-val latency" id="latency-">45 ms</span>
                                 </div>
                                 <div class="itg-metric-item">
                                     <span class="itg-metric-label">Last Probe</span>
-                                    <span class="itg-metric-val">Dec 15, 18:42</span>
+                                    <span class="itg-metric-val">Never</span>
                                 </div>
                                 <div class="itg-metric-item">
                                     <span class="itg-metric-label">HTTP Status</span>
@@ -3190,28 +3192,156 @@ window.showToast = window.showToast || function(msg, type) {
                         <div class="itg-card-actions">
                             <div style="display:flex; align-items:center; gap:8px;">
                                 <label class="itg-switch" title="Toggle Enable/Disable">
-                                    <input type="checkbox" checked onchange="toggleIntegration('cashfree', this.checked)">
+                                    <input type="checkbox"  onchange="toggleIntegration('', this.checked)">
                                     <span class="itg-slider"></span>
                                 </label>
-                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('cashfree', this)">
+                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('', this)">
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                                     <span>Ping</span>
                                 </button>
                             </div>
 
                             <div style="display:flex; align-items:center; gap:6px;">
-                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 10px;" onclick="openDiagnosticsModal('cashfree', 'Cashfree Drop PG')">
+                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 10px;" onclick="openDiagnosticsModal('', 'Cloudflare KV Edge Storage')">
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
                                     <span>Diagnostics</span>
                                 </button>
-                                <button type="button" class="dt-btn dt-btn-dark" style="height:32px; font-size:11px; padding:0 10px;" onclick="openConfigModal('cashfree', 'Cashfree Drop PG')">
+                                <button type="button" class="dt-btn dt-btn-dark" style="height:32px; font-size:11px; padding:0 10px;" onclick="openConfigModal('', 'Cloudflare KV Edge Storage')">
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                                     <span>Keys</span>
                                 </button>
                             </div>
                         </div>
                     </div>
-                                                        <div class="itg-card" id="card-delhivery">
+                                                        <div class="itg-card" id="card-">
+                        <div>
+                            <div class="itg-card-header">
+                                <div class="itg-card-brand">
+                                    <div class="itg-avatar">
+                                                                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+                                                                            </div>
+                                    <div>
+                                        <div class="itg-card-cat">PAYMENT</div>
+                                        <div class="itg-card-title">Razorpay Payment Gateway</div>
+                                    </div>
+                                </div>
+                                <div id="badge-" class="itg-status-badge inactive">
+                                                                            Inactive
+                                                                    </div>
+                            </div>
+
+                            <div class="itg-card-desc"></div>
+
+                            <div class="itg-metrics-row">
+                                <div class="itg-metric-item">
+                                    <span class="itg-metric-label">Latency</span>
+                                    <span class="itg-metric-val latency" id="latency-">45 ms</span>
+                                </div>
+                                <div class="itg-metric-item">
+                                    <span class="itg-metric-label">Last Probe</span>
+                                    <span class="itg-metric-val">Never</span>
+                                </div>
+                                <div class="itg-metric-item">
+                                    <span class="itg-metric-label">HTTP Status</span>
+                                    <span class="itg-metric-val" style="color:#15803D;">200 OK</span>
+                                </div>
+                                <div class="itg-metric-item">
+                                    <span class="itg-metric-label">Webhook</span>
+                                    <span class="itg-metric-val" style="color:#15803D;">
+                                        Active                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="itg-card-actions">
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <label class="itg-switch" title="Toggle Enable/Disable">
+                                    <input type="checkbox"  onchange="toggleIntegration('', this.checked)">
+                                    <span class="itg-slider"></span>
+                                </label>
+                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('', this)">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                                    <span>Ping</span>
+                                </button>
+                            </div>
+
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 10px;" onclick="openDiagnosticsModal('', 'Razorpay Payment Gateway')">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                                    <span>Diagnostics</span>
+                                </button>
+                                <button type="button" class="dt-btn dt-btn-dark" style="height:32px; font-size:11px; padding:0 10px;" onclick="openConfigModal('', 'Razorpay Payment Gateway')">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                    <span>Keys</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                                                        <div class="itg-card" id="card-">
+                        <div>
+                            <div class="itg-card-header">
+                                <div class="itg-card-brand">
+                                    <div class="itg-avatar">
+                                                                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+                                                                            </div>
+                                    <div>
+                                        <div class="itg-card-cat">PAYMENT</div>
+                                        <div class="itg-card-title">Cashfree Payment Gateway</div>
+                                    </div>
+                                </div>
+                                <div id="badge-" class="itg-status-badge inactive">
+                                                                            Inactive
+                                                                    </div>
+                            </div>
+
+                            <div class="itg-card-desc"></div>
+
+                            <div class="itg-metrics-row">
+                                <div class="itg-metric-item">
+                                    <span class="itg-metric-label">Latency</span>
+                                    <span class="itg-metric-val latency" id="latency-">45 ms</span>
+                                </div>
+                                <div class="itg-metric-item">
+                                    <span class="itg-metric-label">Last Probe</span>
+                                    <span class="itg-metric-val">Never</span>
+                                </div>
+                                <div class="itg-metric-item">
+                                    <span class="itg-metric-label">HTTP Status</span>
+                                    <span class="itg-metric-val" style="color:#15803D;">200 OK</span>
+                                </div>
+                                <div class="itg-metric-item">
+                                    <span class="itg-metric-label">Webhook</span>
+                                    <span class="itg-metric-val" style="color:#15803D;">
+                                        Active                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="itg-card-actions">
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <label class="itg-switch" title="Toggle Enable/Disable">
+                                    <input type="checkbox"  onchange="toggleIntegration('', this.checked)">
+                                    <span class="itg-slider"></span>
+                                </label>
+                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('', this)">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                                    <span>Ping</span>
+                                </button>
+                            </div>
+
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 10px;" onclick="openDiagnosticsModal('', 'Cashfree Payment Gateway')">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                                    <span>Diagnostics</span>
+                                </button>
+                                <button type="button" class="dt-btn dt-btn-dark" style="height:32px; font-size:11px; padding:0 10px;" onclick="openConfigModal('', 'Cashfree Payment Gateway')">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                    <span>Keys</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                                                        <div class="itg-card" id="card-">
                         <div>
                             <div class="itg-card-header">
                                 <div class="itg-card-brand">
@@ -3223,21 +3353,21 @@ window.showToast = window.showToast || function(msg, type) {
                                         <div class="itg-card-title">Delhivery Express Logistics</div>
                                     </div>
                                 </div>
-                                <div id="badge-delhivery" class="itg-status-badge active">
-                                                                            <span class="itg-pulse-dot"></span> Active
+                                <div id="badge-" class="itg-status-badge inactive">
+                                                                            Inactive
                                                                     </div>
                             </div>
 
-                            <div class="itg-card-desc">Primary B2C Surface and Express courier partner with real-time AWB generation and tracking.</div>
+                            <div class="itg-card-desc"></div>
 
                             <div class="itg-metrics-row">
                                 <div class="itg-metric-item">
                                     <span class="itg-metric-label">Latency</span>
-                                    <span class="itg-metric-val latency" id="latency-delhivery">84 ms</span>
+                                    <span class="itg-metric-val latency" id="latency-">45 ms</span>
                                 </div>
                                 <div class="itg-metric-item">
                                     <span class="itg-metric-label">Last Probe</span>
-                                    <span class="itg-metric-val">Dec 15, 18:48</span>
+                                    <span class="itg-metric-val">Never</span>
                                 </div>
                                 <div class="itg-metric-item">
                                     <span class="itg-metric-label">HTTP Status</span>
@@ -3254,28 +3384,28 @@ window.showToast = window.showToast || function(msg, type) {
                         <div class="itg-card-actions">
                             <div style="display:flex; align-items:center; gap:8px;">
                                 <label class="itg-switch" title="Toggle Enable/Disable">
-                                    <input type="checkbox" checked onchange="toggleIntegration('delhivery', this.checked)">
+                                    <input type="checkbox"  onchange="toggleIntegration('', this.checked)">
                                     <span class="itg-slider"></span>
                                 </label>
-                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('delhivery', this)">
+                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('', this)">
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                                     <span>Ping</span>
                                 </button>
                             </div>
 
                             <div style="display:flex; align-items:center; gap:6px;">
-                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 10px;" onclick="openDiagnosticsModal('delhivery', 'Delhivery Express Logistics')">
+                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 10px;" onclick="openDiagnosticsModal('', 'Delhivery Express Logistics')">
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
                                     <span>Diagnostics</span>
                                 </button>
-                                <button type="button" class="dt-btn dt-btn-dark" style="height:32px; font-size:11px; padding:0 10px;" onclick="openConfigModal('delhivery', 'Delhivery Express Logistics')">
+                                <button type="button" class="dt-btn dt-btn-dark" style="height:32px; font-size:11px; padding:0 10px;" onclick="openConfigModal('', 'Delhivery Express Logistics')">
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                                     <span>Keys</span>
                                 </button>
                             </div>
                         </div>
                     </div>
-                                                        <div class="itg-card" id="card-bluedart">
+                                                        <div class="itg-card" id="card-">
                         <div>
                             <div class="itg-card-header">
                                 <div class="itg-card-brand">
@@ -3284,24 +3414,24 @@ window.showToast = window.showToast || function(msg, type) {
                                                                             </div>
                                     <div>
                                         <div class="itg-card-cat">SHIPPING</div>
-                                        <div class="itg-card-title">BlueDart Express</div>
+                                        <div class="itg-card-title">BlueDart Aviation</div>
                                     </div>
                                 </div>
-                                <div id="badge-bluedart" class="itg-status-badge active">
-                                                                            <span class="itg-pulse-dot"></span> Active
+                                <div id="badge-" class="itg-status-badge inactive">
+                                                                            Inactive
                                                                     </div>
                             </div>
 
-                            <div class="itg-card-desc">High-priority air express delivery for premium orders with automated manifest upload.</div>
+                            <div class="itg-card-desc"></div>
 
                             <div class="itg-metrics-row">
                                 <div class="itg-metric-item">
                                     <span class="itg-metric-label">Latency</span>
-                                    <span class="itg-metric-val latency" id="latency-bluedart">72 ms</span>
+                                    <span class="itg-metric-val latency" id="latency-">45 ms</span>
                                 </div>
                                 <div class="itg-metric-item">
                                     <span class="itg-metric-label">Last Probe</span>
-                                    <span class="itg-metric-val">Dec 15, 18:25</span>
+                                    <span class="itg-metric-val">Never</span>
                                 </div>
                                 <div class="itg-metric-item">
                                     <span class="itg-metric-label">HTTP Status</span>
@@ -3318,54 +3448,54 @@ window.showToast = window.showToast || function(msg, type) {
                         <div class="itg-card-actions">
                             <div style="display:flex; align-items:center; gap:8px;">
                                 <label class="itg-switch" title="Toggle Enable/Disable">
-                                    <input type="checkbox" checked onchange="toggleIntegration('bluedart', this.checked)">
+                                    <input type="checkbox"  onchange="toggleIntegration('', this.checked)">
                                     <span class="itg-slider"></span>
                                 </label>
-                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('bluedart', this)">
+                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('', this)">
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                                     <span>Ping</span>
                                 </button>
                             </div>
 
                             <div style="display:flex; align-items:center; gap:6px;">
-                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 10px;" onclick="openDiagnosticsModal('bluedart', 'BlueDart Express')">
+                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 10px;" onclick="openDiagnosticsModal('', 'BlueDart Aviation')">
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
                                     <span>Diagnostics</span>
                                 </button>
-                                <button type="button" class="dt-btn dt-btn-dark" style="height:32px; font-size:11px; padding:0 10px;" onclick="openConfigModal('bluedart', 'BlueDart Express')">
+                                <button type="button" class="dt-btn dt-btn-dark" style="height:32px; font-size:11px; padding:0 10px;" onclick="openConfigModal('', 'BlueDart Aviation')">
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                                     <span>Keys</span>
                                 </button>
                             </div>
                         </div>
                     </div>
-                                                        <div class="itg-card" id="card-tci">
+                                                        <div class="itg-card" id="card-">
                         <div>
                             <div class="itg-card-header">
                                 <div class="itg-card-brand">
                                     <div class="itg-avatar">
-                                                                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+                                                                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
                                                                             </div>
                                     <div>
-                                        <div class="itg-card-cat">SHIPPING</div>
-                                        <div class="itg-card-title">TCI Freight Logistics (B2B)</div>
+                                        <div class="itg-card-cat">MESSAGING</div>
+                                        <div class="itg-card-title">Meta WhatsApp Business API</div>
                                     </div>
                                 </div>
-                                <div id="badge-tci" class="itg-status-badge active">
-                                                                            <span class="itg-pulse-dot"></span> Active
+                                <div id="badge-" class="itg-status-badge inactive">
+                                                                            Inactive
                                                                     </div>
                             </div>
 
-                            <div class="itg-card-desc">B2B Cargo &amp; Bulk Surface Transport for Wholesaler MCQ lots, full bale dispatches, and LR tracking.</div>
+                            <div class="itg-card-desc"></div>
 
                             <div class="itg-metrics-row">
                                 <div class="itg-metric-item">
                                     <span class="itg-metric-label">Latency</span>
-                                    <span class="itg-metric-val latency" id="latency-tci">110 ms</span>
+                                    <span class="itg-metric-val latency" id="latency-">45 ms</span>
                                 </div>
                                 <div class="itg-metric-item">
                                     <span class="itg-metric-label">Last Probe</span>
-                                    <span class="itg-metric-val">Dec 15, 17:00</span>
+                                    <span class="itg-metric-val">Never</span>
                                 </div>
                                 <div class="itg-metric-item">
                                     <span class="itg-metric-label">HTTP Status</span>
@@ -3382,213 +3512,21 @@ window.showToast = window.showToast || function(msg, type) {
                         <div class="itg-card-actions">
                             <div style="display:flex; align-items:center; gap:8px;">
                                 <label class="itg-switch" title="Toggle Enable/Disable">
-                                    <input type="checkbox" checked onchange="toggleIntegration('tci', this.checked)">
+                                    <input type="checkbox"  onchange="toggleIntegration('', this.checked)">
                                     <span class="itg-slider"></span>
                                 </label>
-                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('tci', this)">
+                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('', this)">
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                                     <span>Ping</span>
                                 </button>
                             </div>
 
                             <div style="display:flex; align-items:center; gap:6px;">
-                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 10px;" onclick="openDiagnosticsModal('tci', 'TCI Freight Logistics (B2B)')">
+                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 10px;" onclick="openDiagnosticsModal('', 'Meta WhatsApp Business API')">
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
                                     <span>Diagnostics</span>
                                 </button>
-                                <button type="button" class="dt-btn dt-btn-dark" style="height:32px; font-size:11px; padding:0 10px;" onclick="openConfigModal('tci', 'TCI Freight Logistics (B2B)')">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                                    <span>Keys</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                                                        <div class="itg-card" id="card-whatsapp">
-                        <div>
-                            <div class="itg-card-header">
-                                <div class="itg-card-brand">
-                                    <div class="itg-avatar">
-                                                                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                                                                            </div>
-                                    <div>
-                                        <div class="itg-card-cat">MESSAGING</div>
-                                        <div class="itg-card-title">WhatsApp Cloud API</div>
-                                    </div>
-                                </div>
-                                <div id="badge-whatsapp" class="itg-status-badge active">
-                                                                            <span class="itg-pulse-dot"></span> Active
-                                                                    </div>
-                            </div>
-
-                            <div class="itg-card-desc">Meta Graph API official WhatsApp Business integration for automated order receipts and B2B concierge.</div>
-
-                            <div class="itg-metrics-row">
-                                <div class="itg-metric-item">
-                                    <span class="itg-metric-label">Latency</span>
-                                    <span class="itg-metric-val latency" id="latency-whatsapp">48 ms</span>
-                                </div>
-                                <div class="itg-metric-item">
-                                    <span class="itg-metric-label">Last Probe</span>
-                                    <span class="itg-metric-val">Dec 15, 18:59</span>
-                                </div>
-                                <div class="itg-metric-item">
-                                    <span class="itg-metric-label">HTTP Status</span>
-                                    <span class="itg-metric-val" style="color:#15803D;">200 OK</span>
-                                </div>
-                                <div class="itg-metric-item">
-                                    <span class="itg-metric-label">Webhook</span>
-                                    <span class="itg-metric-val" style="color:#15803D;">
-                                        Active                                    </span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="itg-card-actions">
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <label class="itg-switch" title="Toggle Enable/Disable">
-                                    <input type="checkbox" checked onchange="toggleIntegration('whatsapp', this.checked)">
-                                    <span class="itg-slider"></span>
-                                </label>
-                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('whatsapp', this)">
-                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                                    <span>Ping</span>
-                                </button>
-                            </div>
-
-                            <div style="display:flex; align-items:center; gap:6px;">
-                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 10px;" onclick="openDiagnosticsModal('whatsapp', 'WhatsApp Cloud API')">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-                                    <span>Diagnostics</span>
-                                </button>
-                                <button type="button" class="dt-btn dt-btn-dark" style="height:32px; font-size:11px; padding:0 10px;" onclick="openConfigModal('whatsapp', 'WhatsApp Cloud API')">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                                    <span>Keys</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                                                        <div class="itg-card" id="card-email">
-                        <div>
-                            <div class="itg-card-header">
-                                <div class="itg-card-brand">
-                                    <div class="itg-avatar">
-                                                                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                                                                            </div>
-                                    <div>
-                                        <div class="itg-card-cat">MESSAGING</div>
-                                        <div class="itg-card-title">Hostinger Enterprise SMTP</div>
-                                    </div>
-                                </div>
-                                <div id="badge-email" class="itg-status-badge active">
-                                                                            <span class="itg-pulse-dot"></span> Active
-                                                                    </div>
-                            </div>
-
-                            <div class="itg-card-desc">High-deliverability transactional email service over SSL port 465 with DKIM, SPF, and DMARC.</div>
-
-                            <div class="itg-metrics-row">
-                                <div class="itg-metric-item">
-                                    <span class="itg-metric-label">Latency</span>
-                                    <span class="itg-metric-val latency" id="latency-email">35 ms</span>
-                                </div>
-                                <div class="itg-metric-item">
-                                    <span class="itg-metric-label">Last Probe</span>
-                                    <span class="itg-metric-val">Dec 15, 18:52</span>
-                                </div>
-                                <div class="itg-metric-item">
-                                    <span class="itg-metric-label">HTTP Status</span>
-                                    <span class="itg-metric-val" style="color:#15803D;">200 OK</span>
-                                </div>
-                                <div class="itg-metric-item">
-                                    <span class="itg-metric-label">Webhook</span>
-                                    <span class="itg-metric-val" style="color:#64748B;">
-                                        N/A                                    </span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="itg-card-actions">
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <label class="itg-switch" title="Toggle Enable/Disable">
-                                    <input type="checkbox" checked onchange="toggleIntegration('email', this.checked)">
-                                    <span class="itg-slider"></span>
-                                </label>
-                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('email', this)">
-                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                                    <span>Ping</span>
-                                </button>
-                            </div>
-
-                            <div style="display:flex; align-items:center; gap:6px;">
-                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 10px;" onclick="openDiagnosticsModal('email', 'Hostinger Enterprise SMTP')">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-                                    <span>Diagnostics</span>
-                                </button>
-                                <button type="button" class="dt-btn dt-btn-dark" style="height:32px; font-size:11px; padding:0 10px;" onclick="openConfigModal('email', 'Hostinger Enterprise SMTP')">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                                    <span>Keys</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                                                        <div class="itg-card" id="card-sms">
-                        <div>
-                            <div class="itg-card-header">
-                                <div class="itg-card-brand">
-                                    <div class="itg-avatar">
-                                                                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                                                                            </div>
-                                    <div>
-                                        <div class="itg-card-cat">MESSAGING</div>
-                                        <div class="itg-card-title">DLT SMS Gateway (Fast2SMS)</div>
-                                    </div>
-                                </div>
-                                <div id="badge-sms" class="itg-status-badge active">
-                                                                            <span class="itg-pulse-dot"></span> Active
-                                                                    </div>
-                            </div>
-
-                            <div class="itg-card-desc">TRAI DLT-approved transactional SMS gateway with header DTHNTX for OTP and delivery alerts.</div>
-
-                            <div class="itg-metrics-row">
-                                <div class="itg-metric-item">
-                                    <span class="itg-metric-label">Latency</span>
-                                    <span class="itg-metric-val latency" id="latency-sms">41 ms</span>
-                                </div>
-                                <div class="itg-metric-item">
-                                    <span class="itg-metric-label">Last Probe</span>
-                                    <span class="itg-metric-val">Dec 15, 18:45</span>
-                                </div>
-                                <div class="itg-metric-item">
-                                    <span class="itg-metric-label">HTTP Status</span>
-                                    <span class="itg-metric-val" style="color:#15803D;">200 OK</span>
-                                </div>
-                                <div class="itg-metric-item">
-                                    <span class="itg-metric-label">Webhook</span>
-                                    <span class="itg-metric-val" style="color:#64748B;">
-                                        N/A                                    </span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="itg-card-actions">
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <label class="itg-switch" title="Toggle Enable/Disable">
-                                    <input type="checkbox" checked onchange="toggleIntegration('sms', this.checked)">
-                                    <span class="itg-slider"></span>
-                                </label>
-                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('sms', this)">
-                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                                    <span>Ping</span>
-                                </button>
-                            </div>
-
-                            <div style="display:flex; align-items:center; gap:6px;">
-                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 10px;" onclick="openDiagnosticsModal('sms', 'DLT SMS Gateway (Fast2SMS)')">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-                                    <span>Diagnostics</span>
-                                </button>
-                                <button type="button" class="dt-btn dt-btn-dark" style="height:32px; font-size:11px; padding:0 10px;" onclick="openConfigModal('sms', 'DLT SMS Gateway (Fast2SMS)')">
+                                <button type="button" class="dt-btn dt-btn-dark" style="height:32px; font-size:11px; padding:0 10px;" onclick="openConfigModal('', 'Meta WhatsApp Business API')">
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                                     <span>Keys</span>
                                 </button>

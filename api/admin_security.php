@@ -4,24 +4,25 @@
  * Section 34: Admin Users / Roles / Permissions
  */
 
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With');
-
-if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
-    http_response_code(200);
-    exit;
-}
+require_once __DIR__ . '/cors.php';
+cors_json();
 
 require_once __DIR__ . '/_guard.php';
 require_once __DIR__ . '/../src/AdminSecurityManager.php';
 
 use DTBrand\AdminSecurityManager;
 
-$manager = AdminSecurityManager::getInstance();
-$action = isset($_GET['action']) ? strtolower(trim($_GET['action'])) : (isset($_POST['action']) ? strtolower(trim($_POST['action'])) : 'overview');
+// Enforce admin authentication BEFORE any CSV export or security API query
+dt_api_require_admin('access security intelligence');
 
-// For CSV log export action
+$manager = AdminSecurityManager::getInstance();
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+$rawInput = file_get_contents('php://input');
+$jsonInput = is_string($rawInput) ? json_decode($rawInput, true) : null;
+$postData = is_array($jsonInput) ? $jsonInput : $_POST;
+$action = isset($_GET['action']) ? strtolower(trim((string)$_GET['action'])) : (isset($postData['action']) ? strtolower(trim((string)$postData['action'])) : 'overview');
+
+// For CSV log export action (Admin authenticated)
 if ($action === 'export_logs') {
     $type = isset($_GET['type']) ? strtolower(trim($_GET['type'])) : 'login';
     $csv = $manager->exportAuditCsv($type);
@@ -36,18 +37,6 @@ if ($action === 'export_logs') {
     exit;
 }
 
-// Ensure admin authentication for all API requests
-if (function_exists('dt_api_is_admin') && !dt_api_is_admin() && php_sapi_name() !== 'cli') {
-    http_response_code(401);
-    header('Content-Type: application/json; charset=utf-8');
-    echo json_encode([
-        'success' => false,
-        'error' => 'unauthorized',
-        'message' => 'Admin sign-in required to access security intelligence.'
-    ]);
-    exit;
-}
-
 if (!headers_sent()) {
     header('Content-Type: application/json; charset=utf-8');
 }
@@ -55,6 +44,16 @@ if (!headers_sent()) {
 $sessionRole = strtolower((string)($_SESSION['admin_user']['role'] ?? $_SESSION['admin_role'] ?? 'admin'));
 $adminName = (string)($_SESSION['admin_user']['name'] ?? 'Super Admin');
 $currentAdminId = (int)($_SESSION['admin_user']['id'] ?? 1);
+
+$mutatingSecurityActions = ['create_user', 'update_user', 'toggle_user_status', 'reset_password', 'delete_user', 'save_permissions', 'revoke_session', 'revoke_all_other_sessions'];
+if (in_array($action, $mutatingSecurityActions, true)) {
+    if ($method !== 'POST') {
+        http_response_code(405);
+        echo json_encode(['success' => false, 'message' => 'POST required.']);
+        exit;
+    }
+    dt_api_require_csrf(null, $postData);
+}
 
 try {
     switch ($action) {
@@ -75,7 +74,7 @@ try {
                 echo json_encode(['success' => false, 'message' => 'Only Super Admin may create new administrative staff accounts.']);
                 break;
             }
-            $res = $manager->createAdminUser($_POST, $adminName);
+            $res = $manager->createAdminUser($postData, $adminName);
             echo json_encode($res);
             break;
 
@@ -85,8 +84,8 @@ try {
                 echo json_encode(['success' => false, 'message' => 'Only Super Admin may modify administrative accounts.']);
                 break;
             }
-            $id = (int)($_POST['id'] ?? 0);
-            $res = $manager->updateAdminUser($id, $_POST, $adminName);
+            $id = (int)($postData['id'] ?? ($postData['user_id'] ?? 0));
+            $res = $manager->updateAdminUser($id, $postData, $adminName);
             echo json_encode($res);
             break;
 
@@ -96,7 +95,7 @@ try {
                 echo json_encode(['success' => false, 'message' => 'Only Super Admin may activate/deactivate accounts.']);
                 break;
             }
-            $id = (int)($_POST['id'] ?? 0);
+            $id = (int)($postData['id'] ?? ($postData['user_id'] ?? 0));
             $res = $manager->toggleUserStatus($id, $adminName);
             echo json_encode($res);
             break;
@@ -107,8 +106,8 @@ try {
                 echo json_encode(['success' => false, 'message' => 'Only Super Admin may reset staff passwords.']);
                 break;
             }
-            $id = (int)($_POST['id'] ?? 0);
-            $newPass = (string)($_POST['password'] ?? '');
+            $id = (int)($postData['id'] ?? ($postData['user_id'] ?? 0));
+            $newPass = (string)($postData['password'] ?? ($postData['new_password'] ?? ''));
             $res = $manager->resetUserPassword($id, $newPass, $adminName);
             echo json_encode($res);
             break;
@@ -119,7 +118,7 @@ try {
                 echo json_encode(['success' => false, 'message' => 'Only Super Admin may delete staff accounts.']);
                 break;
             }
-            $id = (int)($_POST['id'] ?? 0);
+            $id = (int)($postData['id'] ?? ($postData['user_id'] ?? 0));
             if ($id === $currentAdminId) {
                 echo json_encode(['success' => false, 'message' => 'You cannot delete your own active administrator account.']);
                 break;
@@ -134,7 +133,7 @@ try {
             break;
 
         case 'role_permissions':
-            $roleSlug = strtolower(trim((string)($_GET['role'] ?? $_POST['role'] ?? 'admin')));
+            $roleSlug = strtolower(trim((string)($_GET['role'] ?? $postData['role'] ?? 'admin')));
             $perms = $manager->getRolePermissions($roleSlug);
             echo json_encode(['success' => true, 'action' => $action, 'role' => $roleSlug, 'data' => $perms]);
             break;
@@ -145,8 +144,8 @@ try {
                 echo json_encode(['success' => false, 'message' => 'Only Super Admin may modify the role permission matrix.']);
                 break;
             }
-            $roleSlug = strtolower(trim((string)($_POST['role'] ?? '')));
-            $rawMatrix = $_POST['permissions'] ?? [];
+            $roleSlug = strtolower(trim((string)($postData['role'] ?? '')));
+            $rawMatrix = $postData['permissions'] ?? [];
             if (is_string($rawMatrix)) {
                 $rawMatrix = json_decode($rawMatrix, true) ?: [];
             }
@@ -165,7 +164,7 @@ try {
             break;
 
         case 'revoke_session':
-            $sessionId = trim((string)($_POST['session_id'] ?? ''));
+            $sessionId = trim((string)($postData['session_id'] ?? ''));
             if ($sessionId === '') {
                 echo json_encode(['success' => false, 'message' => 'Session identifier required.']);
                 break;
@@ -197,10 +196,5 @@ try {
             break;
     }
 } catch (\Throwable $e) {
-    http_response_code(500);
-    echo json_encode([
-        'success' => false,
-        'error' => 'server_exception',
-        'message' => 'An internal error occurred: ' . $e->getMessage()
-    ]);
+    dt_api_error_response($e, 500, 'api/admin_security.php');
 }

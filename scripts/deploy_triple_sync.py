@@ -14,30 +14,25 @@ import time
 # Ensure immediate unbuffered console output
 sys.stdout.reconfigure(line_buffering=True)
 
-FTP_HOST = '147.93.99.134'
-FTP_PORT = 21
-FTP_PASS = 'Gautam@9006'
+FTP_HOST = os.environ.get('DT_FTP_HOST', '')
+FTP_PORT = int(os.environ.get('DT_FTP_PORT', '21'))
+FTP_USER = os.environ.get('DT_FTP_USER', '')
+FTP_PASS = os.environ.get('DT_FTP_PASS', '')
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+if not (FTP_HOST and FTP_USER and FTP_PASS):
+    raise SystemExit('Missing DT_FTP_HOST / DT_FTP_USER / DT_FTP_PASS environment variables.')
 
 SERVERS = [
     {
-        'name': 'HarmitEthnic (yourdomain.com)',
-        'url': 'https://yourdomain.com',
+        'name': 'Primary Storefront',
+        'url': os.environ.get('APP_URL', 'https://yourdomain.com'),
         'host': FTP_HOST,
         'port': FTP_PORT,
-        'user': 'u602484543.yourdomain.com',
+        'user': FTP_USER,
         'pass': FTP_PASS,
         'root': '/public_html'
     },
-    {
-        'name': 'JaiHanumanTex (yourdomain.com)',
-        'url': 'https://yourdomain.com',
-        'host': FTP_HOST,
-        'port': FTP_PORT,
-        'user': 'u602484543.yourdomain.com',
-        'pass': FTP_PASS,
-        'root': '/public_html'
-    }
 ]
 
 # Explicit list of directories to synchronize completely

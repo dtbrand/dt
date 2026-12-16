@@ -12,21 +12,43 @@ $startTime = microtime(true);
 
 require_once __DIR__ . '/../src/Database.php';
 require_once __DIR__ . '/../src/ProductCatalog.php';
+require_once __DIR__ . '/_guard.php';
 
 use DTBrand\Database;
 use DTBrand\ProductCatalog;
 
 $dbConnected = (Database::getConnection() !== null);
+$isAdmin = function_exists('dt_api_is_admin') && dt_api_is_admin();
+
+if (!$isAdmin) {
+    if (!$dbConnected && !Database::isMockMode()) {
+        http_response_code(503);
+        echo json_encode([
+            'ok' => false,
+            'status' => 'degraded',
+            'timestamp' => gmdate('Y-m-d\TH:i:s\Z'),
+        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+    echo json_encode([
+        'ok' => true,
+        'status' => 'healthy',
+        'timestamp' => gmdate('Y-m-d\TH:i:s\Z'),
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
 $totalProducts = count(ProductCatalog::getAll());
 
 $response = [
+    'ok' => true,
     'status' => 'healthy',
     'timestamp' => gmdate('Y-m-d\TH:i:s\Z'),
     'api_version' => '1.0.0',
     'environment' => getenv('APP_ENV') ?: 'production',
     'subsystems' => [
         'api_router' => 'ONLINE',
-        'database_pdo' => $dbConnected ? 'CONNECTED' : 'MOCK_FALLBACK_ACTIVE',
+        'database_pdo' => $dbConnected ? 'CONNECTED' : 'OFFLINE',
         'catalog_engine' => 'ACTIVE',
         'total_skus' => $totalProducts,
         'cart_session' => 'READY',

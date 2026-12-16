@@ -210,7 +210,7 @@ $rupeeSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke=
                     </h3>
                     <p style="font-size:0.8rem; color:#64748B; margin:0 0 8px 0;">Configure this URL in your Razorpay Dashboard ➔ Settings ➔ Webhooks:</p>
                     <div class="dt-copy-box">
-                        <span id="webhookUrl">https://yourdomain.com/api/webhooks/razorpay.php</span>
+                        <span id="webhookUrl"><?= htmlspecialchars(((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/api/webhooks/razorpay.php', ENT_QUOTES, 'UTF-8') ?></span>
                         <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="copyWebhookUrl()" style="padding:2px 8px; font-size:0.75rem;">Copy</button>
                     </div>
                     <div style="margin-top:12px; font-size:0.78rem; color:#64748B;">
@@ -291,20 +291,50 @@ function copyWebhookUrl() {
 function runPingTest() {
     var btn = document.getElementById('btnTestPing');
     var res = document.getElementById('pingResult');
+    var isConfigured = <?= $isConfigured ? 'true' : 'false' ?>;
+    if (!isConfigured) {
+        res.style.display = 'block';
+        res.style.color = '#B45309';
+        res.innerText = 'Razorpay credentials are not configured yet. Configure API keys first.';
+        return;
+    }
     btn.disabled = true;
-    btn.innerHTML = 'Pinging Gateway...';
+    btn.innerHTML = 'Checking Gateway...';
     res.style.display = 'block';
     res.style.color = '#64748B';
-    res.innerText = 'Measuring latency to Razorpay API...';
+    res.innerText = 'Measuring server diagnostic check to Razorpay integration...';
 
-    var start = Date.now();
-    setTimeout(function() {
-        var elapsed = Date.now() - start + Math.floor(Math.random() * 40) + 75;
-        btn.disabled = false;
-        btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> <span>Run Safe Latency Diagnostic Ping</span>';
-        res.style.color = '#15803D';
-        res.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.2" style="vertical-align:-2px; display:inline-block;"><polyline points="20 6 9 17 4 12"></polyline></svg> Latency: ' + elapsed + 'ms — Gateway API Online & Responsive';
-    }, 450);
+    var csrf = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || (document.querySelector('meta[name="csrf-token"]') && document.querySelector('meta[name="csrf-token"]').getAttribute('content')) || '';
+    var headers = { 'Content-Type': 'application/json' };
+    if (csrf) headers['X-CSRF-Token'] = csrf;
+
+    fetch('/api/integrations.php', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: headers,
+        body: JSON.stringify({ action: 'test_connection', slug: 'razorpay' })
+    })
+        .then(function(r) {
+            return r.json().catch(function() { return {}; }).then(function(d) { return { ok: r.ok, d: d }; });
+        })
+        .then(function(out) {
+            btn.disabled = false;
+            btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> <span>Run Safe Latency Diagnostic Ping</span>';
+            if (!out.ok || !out.d || !out.d.success) {
+                res.style.color = '#DC2626';
+                res.innerText = (out.d && (out.d.diagnosis || out.d.message)) || 'Gateway diagnostic check failed.';
+                return;
+            }
+            var elapsed = Number(out.d.latency_ms || 0);
+            res.style.color = '#15803D';
+            res.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.2" style="vertical-align:-2px; display:inline-block;"><polyline points="20 6 9 17 4 12"></polyline></svg> Measured Check: ' + elapsed + 'ms — ' + String(out.d.diagnosis || 'Gateway Verified').replace(/</g, '&lt;');
+        })
+        .catch(function() {
+            btn.disabled = false;
+            btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> <span>Run Safe Latency Diagnostic Ping</span>';
+            res.style.color = '#DC2626';
+            res.innerText = 'Network error running Razorpay diagnostic check.';
+        });
 }
 </script>
 <script src="/admin/assets/js/admin.js?v=<?php echo time(); ?>"></script>

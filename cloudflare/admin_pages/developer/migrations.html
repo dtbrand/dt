@@ -22,7 +22,7 @@
     <!-- Brand Logo Box -->
     <div class="adm-sidebar-brand">
         <a href="/admin" class="adm-brand-link" title="DT Brand's Executive Admin">
-            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-brand-logo-img">
+            <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-brand-logo-img">
             <div class="adm-brand-seal-mini" title="DT Brand's Admin">DT</div>
             <div class="adm-brand-meta">
                 <span class="adm-brand-name">DT Brand's</span>
@@ -272,10 +272,10 @@
 
                 <!-- ORDERS WITH REAL SVG SUBMENU -->
                 <li class="adm-nav-has-sub ">
-                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (2)">
+                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (0)">
                         <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span class="adm-nav-label">Orders</span>
-                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">2</span>
+                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">0</span>
                         <span class="adm-nav-arrow-wrap" onclick="event.preventDefault(); event.stopPropagation(); toggleSidebarSubmenu(this);" title="Toggle submenu">
                             <svg class="adm-nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </span>
@@ -285,7 +285,7 @@
                             <a href="/admin/orders/index.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Orders</span>
-                                <span class="adm-nav-badge">2</span>
+                                <span class="adm-nav-badge">0</span>
                             </a>
                         </li>
                         <li>
@@ -2238,7 +2238,7 @@
 
             <!-- Mobile Brand Logo Link -->
             <a href="/admin" class="adm-mobile-brand-link" title="DT Brand's Admin CRM">
-                <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-mobile-logo-img">
+                <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-mobile-logo-img">
                 <span class="adm-mobile-brand-title">DT Brand's</span>
             </a>
 
@@ -2403,9 +2403,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="4593086019b747e920a0fa574314b27d4ee805c7d083803e3cfd05d51392af13" />
+<meta name="csrf-token" content="261ac3ff3e5563ce3631f1cc7555a13123de61f83cb8de8af382ea291f715f3a" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '4593086019b747e920a0fa574314b27d4ee805c7d083803e3cfd05d51392af13';
+window.DT_ADMIN_CSRF_TOKEN = '261ac3ff3e5563ce3631f1cc7555a13123de61f83cb8de8af382ea291f715f3a';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2482,13 +2482,12 @@ window.showToast = window.showToast || function(msg, type) {
     window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
-    window.dtAutoClearCache = function() {
+    window.dtAutoClearCache = async function() {
         try {
-            // 1. Clear Web Application Cache Storage
+            // 1. Clear Web Application Cache Storage and wait for completion
             if ('caches' in window) {
-                caches.keys().then(function(cacheNames) {
-                    return Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
-                });
+                const cacheNames = await caches.keys();
+                await Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
             }
             // 2. Clear Session Storage
             sessionStorage.clear();
@@ -2501,7 +2500,7 @@ window.showToast = window.showToast || function(msg, type) {
             }
             localStorage.setItem('dt_cache_bust', Date.now().toString());
 
-            // 4. Show Instant Feedback Toast
+            // 4. Show Feedback Toast only after caches have finished deleting
             if (typeof window.showToast === 'function') {
                 window.showToast('Cache successfully purged! Reloading fresh assets...');
             }
@@ -2511,9 +2510,12 @@ window.showToast = window.showToast || function(msg, type) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('v_fresh', Date.now().toString());
                 window.location.href = url.toString();
-            }, 350);
+            }, 250);
         } catch(err) {
             console.error('Cache purge error:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Cache clear encountered an error. Reloading...', 'error');
+            }
             window.location.reload();
         }
     };
@@ -2994,7 +2996,7 @@ window.showToast = window.showToast || function(msg, type) {
                     <a href="/admin/developer/webhooks.php" class="dev-tab">Webhook Events</a>
                     <a href="/admin/developer/queue.php" class="dev-tab">Queue / Jobs</a>
                     <a href="/admin/developer/routes.php" class="dev-tab">Route Map</a>
-                    <a href="/admin/developer/migrations.php" class="dev-tab active">Migrations (29)</a>
+                    <a href="/admin/developer/migrations.php" class="dev-tab active">Migrations (30)</a>
                     <a href="/admin/developer/diagnostics.php" class="dev-tab">Diagnostics</a>
                 </div>
 
@@ -3005,7 +3007,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <span>Total Migrations</span>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
                         </div>
-                        <div class="dev-kpi-value">29</div>
+                        <div class="dev-kpi-value">30</div>
                         <div class="dev-kpi-sub">database/migrations/*.sql files</div>
                     </div>
                     <div class="dev-kpi-card">
@@ -3013,7 +3015,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <span>Applied Migrations</span>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
                         </div>
-                        <div class="dev-kpi-value" style="color:#15803D;">29</div>
+                        <div class="dev-kpi-value" style="color:#15803D;">30</div>
                         <div class="dev-kpi-sub">100% Up to Date</div>
                     </div>
                     <div class="dev-kpi-card">
@@ -3346,7 +3348,7 @@ window.showToast = window.showToast || function(msg, type) {
                                     </td>
                                     <td>
                                         <span style="font-family:monospace; font-size:0.75rem; color:#64748B;">
-                                            d896c65b0421...
+                                            27b1fd79806a...
                                         </span>
                                     </td>
                                     <td>
@@ -3438,7 +3440,7 @@ window.showToast = window.showToast || function(msg, type) {
                                     </td>
                                     <td>
                                         <span style="font-family:monospace; font-size:0.75rem; color:#64748B;">
-                                            f282ffd8586c...
+                                            284bba17f2c1...
                                         </span>
                                     </td>
                                     <td>
@@ -3461,7 +3463,7 @@ window.showToast = window.showToast || function(msg, type) {
                                     </td>
                                     <td>
                                         <span style="font-family:monospace; font-size:0.75rem; color:#64748B;">
-                                            858fea8f032b...
+                                            a0718ba6d9e7...
                                         </span>
                                     </td>
                                     <td>
@@ -3484,7 +3486,7 @@ window.showToast = window.showToast || function(msg, type) {
                                     </td>
                                     <td>
                                         <span style="font-family:monospace; font-size:0.75rem; color:#64748B;">
-                                            f8c86e3eefd0...
+                                            9e42c356fcdd...
                                         </span>
                                     </td>
                                     <td>
@@ -3507,7 +3509,7 @@ window.showToast = window.showToast || function(msg, type) {
                                     </td>
                                     <td>
                                         <span style="font-family:monospace; font-size:0.75rem; color:#64748B;">
-                                            be3a7aacf620...
+                                            c2d4ba2bd30a...
                                         </span>
                                     </td>
                                     <td>
@@ -3530,7 +3532,7 @@ window.showToast = window.showToast || function(msg, type) {
                                     </td>
                                     <td>
                                         <span style="font-family:monospace; font-size:0.75rem; color:#64748B;">
-                                            1f4daf33e8ef...
+                                            c046d309366e...
                                         </span>
                                     </td>
                                     <td>
@@ -3553,7 +3555,7 @@ window.showToast = window.showToast || function(msg, type) {
                                     </td>
                                     <td>
                                         <span style="font-family:monospace; font-size:0.75rem; color:#64748B;">
-                                            99d4299824f6...
+                                            58923d3cd522...
                                         </span>
                                     </td>
                                     <td>
@@ -3576,7 +3578,7 @@ window.showToast = window.showToast || function(msg, type) {
                                     </td>
                                     <td>
                                         <span style="font-family:monospace; font-size:0.75rem; color:#64748B;">
-                                            faa6fa711f71...
+                                            7d2e6d7a5a38...
                                         </span>
                                     </td>
                                     <td>
@@ -3691,7 +3693,7 @@ window.showToast = window.showToast || function(msg, type) {
                                     </td>
                                     <td>
                                         <span style="font-family:monospace; font-size:0.75rem; color:#64748B;">
-                                            d27ecd3822a0...
+                                            a038b3986a9f...
                                         </span>
                                     </td>
                                     <td>
@@ -3715,6 +3717,29 @@ window.showToast = window.showToast || function(msg, type) {
                                     <td>
                                         <span style="font-family:monospace; font-size:0.75rem; color:#64748B;">
                                             13e457d088d4...
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span style="font-size:0.78rem; color:#64748B;">
+                                            Canonical Live                                        </span>
+                                    </td>
+                                </tr>
+                                                                <tr>
+                                    <td>30</td>
+                                    <td>
+                                        <div class="dev-endpoint-code" style="font-weight:700;">2026_09_18_000001_schema_parity_and_audit_cleanup.sql</div>
+                                    </td>
+                                    <td>
+                                        <span style="font-size:0.84rem; font-weight:600; color:#1F2937;">
+                                            Canonical schema migration                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="dev-status dev-status-success">
+                                            verified                                        </span>
+                                    </td>
+                                    <td>
+                                        <span style="font-family:monospace; font-size:0.75rem; color:#64748B;">
+                                            3f8af17e63a9...
                                         </span>
                                     </td>
                                     <td>

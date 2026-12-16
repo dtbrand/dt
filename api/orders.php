@@ -24,6 +24,34 @@ use DTBrand\CheckoutManager;
 use DTBrand\Database;
 use DTBrand\Auth;
 
+function dt_orders_table_columns(\PDO $pdo, string $table): array
+{
+    if (!preg_match('/^[a-zA-Z0-9_]+$/', $table)) {
+        return [];
+    }
+    try {
+        $driver = strtolower((string)$pdo->getAttribute(\PDO::ATTR_DRIVER_NAME));
+        if ($driver === 'sqlite') {
+            $rows = $pdo->query('PRAGMA table_info("' . $table . '")')->fetchAll(\PDO::FETCH_ASSOC);
+            return array_map(static fn($r) => strtolower((string)($r['name'] ?? '')), $rows ?: []);
+        }
+        $rows = $pdo->query("SHOW COLUMNS FROM `{$table}`")->fetchAll(\PDO::FETCH_ASSOC);
+        return array_map(static fn($r) => strtolower((string)($r['Field'] ?? '')), $rows ?: []);
+    } catch (\Throwable $e) {
+        return [];
+    }
+}
+
+function dt_orders_returns_table(\PDO $pdo): ?string
+{
+    foreach (['returns', 'order_returns'] as $tbl) {
+        if (!empty(dt_orders_table_columns($pdo, $tbl))) {
+            return $tbl;
+        }
+    }
+    return null;
+}
+
 try {
     Auth::initSession();
     $method = $_SERVER['REQUEST_METHOD'];
@@ -59,22 +87,30 @@ try {
                 try {
                     $curWhere  = $notCancelled;
                     $prevWhere = null;
+                    $curParams = [];
+                    $prevParams = [];
                     if ($days > 0) {
-                        $curWhere  .= " AND `created_at` >= (CURDATE() - INTERVAL " . ($days - 1) . " DAY)";
-                        $prevWhere  = $notCancelled
-                            . " AND `created_at` >= (CURDATE() - INTERVAL " . (($days * 2) - 1) . " DAY)"
-                            . " AND `created_at` <  (CURDATE() - INTERVAL " . ($days - 1) . " DAY)";
+                        $curStart = date('Y-m-d 00:00:00', strtotime('-' . ($days - 1) . ' days'));
+                        $prevStart = date('Y-m-d 00:00:00', strtotime('-' . (($days * 2) - 1) . ' days'));
+                        $curWhere .= ' AND created_at >= ?';
+                        $curParams[] = $curStart;
+                        $prevWhere = $notCancelled . ' AND created_at >= ? AND created_at < ?';
+                        $prevParams = [$prevStart, $curStart];
                     }
-                    $row = $pdo->query(
-                        "SELECT COALESCE(SUM(`total_amount`), 0) AS s, COUNT(*) AS c FROM `orders` WHERE {$curWhere}"
-                    )->fetch(\PDO::FETCH_ASSOC) ?: [];
+                    $curStmt = $pdo->prepare(
+                        "SELECT COALESCE(SUM(total_amount), 0) AS s, COUNT(*) AS c FROM orders WHERE {$curWhere}"
+                    );
+                    $curStmt->execute($curParams);
+                    $row = $curStmt->fetch(\PDO::FETCH_ASSOC) ?: [];
                     $totalSales = (float)($row['s'] ?? 0);
                     $orderCount = (int)($row['c'] ?? 0);
 
                     if ($prevWhere !== null) {
-                        $pRow = $pdo->query(
-                            "SELECT COALESCE(SUM(`total_amount`), 0) AS s, COUNT(*) AS c FROM `orders` WHERE {$prevWhere}"
-                        )->fetch(\PDO::FETCH_ASSOC) ?: [];
+                        $pStmt = $pdo->prepare(
+                            "SELECT COALESCE(SUM(total_amount), 0) AS s, COUNT(*) AS c FROM orders WHERE {$prevWhere}"
+                        );
+                        $pStmt->execute($prevParams);
+                        $pRow = $pStmt->fetch(\PDO::FETCH_ASSOC) ?: [];
                         $prevSales = (float)($pRow['s'] ?? 0);
                         $prevCount = (int)($pRow['c'] ?? 0);
                     }
@@ -95,6 +131,59 @@ try {
                 'prev_order_count' => $prevCount,
                 'growth_pct'       => $growth,
             ]);
+            exit;
+        }
+
+        if ($action === 'returns_list') {
+            dt_api_require_admin('list returns & RMAs');
+            $pdo = Database::getConnection();
+            if ($pdo === null || Database::isMockMode()) {
+                http_response_code(503);
+                echo json_encode(['success' => false, 'message' => 'Database unavailable.']);
+                exit;
+            }
+            $retTable = dt_orders_returns_table($pdo);
+            if ($retTable === null) {
+                echo json_encode(['success' => true, 'returns' => []]);
+                exit;
+            }
+            $ordCols = dt_orders_table_columns($pdo, 'orders');
+            $joinSelect = [
+                'r.*',
+                'o.customer_name AS order_customer_name',
+                'o.total_amount AS order_total',
+                'o.payment_method',
+            ];
+            $joinSelect[] = in_array('city', $ordCols, true)
+                ? 'o.city'
+                : (in_array('shipping_city', $ordCols, true) ? 'o.shipping_city AS city' : "'' AS city");
+            $joinSelect[] = in_array('state', $ordCols, true)
+                ? 'o.state'
+                : (in_array('shipping_state', $ordCols, true) ? 'o.shipping_state AS state' : "'' AS state");
+            $joinSelect[] = in_array('tracking_number', $ordCols, true)
+                ? 'o.tracking_number'
+                : (in_array('awb_number', $ordCols, true) ? 'o.awb_number AS tracking_number' : "'' AS tracking_number");
+            $joinSelect[] = in_array('courier_name', $ordCols, true)
+                ? 'o.courier_name'
+                : (in_array('courier_partner', $ordCols, true) ? 'o.courier_partner AS courier_name' : "'' AS courier_name");
+            $joinSelect[] = in_array('fulfillment_status', $ordCols, true)
+                ? 'o.fulfillment_status'
+                : (in_array('order_status', $ordCols, true) ? 'o.order_status AS fulfillment_status' : "'' AS fulfillment_status");
+
+            $stmt = $pdo->query(
+                'SELECT ' . implode(', ', $joinSelect)
+                . " FROM {$retTable} r LEFT JOIN orders o ON UPPER(r.order_number) = UPPER(o.order_number)"
+                . ' ORDER BY r.id DESC LIMIT 200'
+            );
+            $rows = $stmt ? ($stmt->fetchAll(\PDO::FETCH_ASSOC) ?: []) : [];
+            foreach ($rows as &$r) {
+                if (empty($r['customer_name']) && !empty($r['order_customer_name'])) {
+                    $r['customer_name'] = $r['order_customer_name'];
+                }
+                unset($r['order_customer_name']);
+            }
+            unset($r);
+            echo json_encode(['success' => true, 'returns' => $rows]);
             exit;
         }
 
@@ -269,6 +358,7 @@ try {
             // (admin/orders/assets/js/order-status.js). Unauthenticated, this let
             // anyone mark any order paid, dispatched or cancelled.
             dt_api_require_admin('update an order');
+            dt_api_require_csrf(null, $data);
 
             $orderId = $data['order_id'] ?? ($data['id'] ?? '');
             $status = trim($data['status'] ?? 'processing');
@@ -297,6 +387,7 @@ try {
         if ($action === 'delete') {
             // Admin-only, and irreversible.
             dt_api_require_admin('delete an order');
+            dt_api_require_csrf(null, $data);
 
             $orderId = $data['order_id'] ?? ($data['id'] ?? '');
             if (empty($orderId)) {
@@ -312,6 +403,7 @@ try {
         // Bulk Delete Orders (Multi-Select)
         if ($action === 'bulk_delete') {
             dt_api_require_admin('bulk delete orders');
+            dt_api_require_csrf(null, $data);
 
             $orderIds = $data['order_ids'] ?? ($data['ids'] ?? []);
             if (!is_array($orderIds) || empty($orderIds)) {
@@ -334,6 +426,7 @@ try {
         // Bulk Update Status (Multi-Select)
         if ($action === 'bulk_update_status') {
             dt_api_require_admin('bulk update order status');
+            dt_api_require_csrf(null, $data);
 
             $orderIds = $data['order_ids'] ?? ($data['ids'] ?? []);
             $status = trim($data['status'] ?? 'processing');
@@ -355,10 +448,11 @@ try {
             exit;
         }
 
-        // Save / Update Internal Order Notes in MariaDB
+        // Save / Update Internal Order Notes in DB
         if ($action === 'save_notes' || $action === 'add_note') {
             dt_api_require_admin('update order notes');
-            $orderId = trim((string)($data['order_id'] ?? ($data['id'] ?? '')));
+            dt_api_require_csrf(null, $data);
+            $orderId = trim((string)($data['order_id'] ?? ($data['id'] ?? ($data['order_number'] ?? ''))));
             if ($orderId === '') {
                 http_response_code(400);
                 echo json_encode(['success' => false, 'message' => 'Order ID required.']);
@@ -370,18 +464,43 @@ try {
                 echo json_encode(['success' => false, 'message' => 'Database unavailable.']);
                 exit;
             }
+            $lookupId = ctype_digit($orderId) ? (int)$orderId : -1;
+            $chk = $pdo->prepare('SELECT id, order_number FROM orders WHERE UPPER(order_number) = UPPER(?) OR id = ? LIMIT 1');
+            $chk->execute([$orderId, $lookupId]);
+            $ord = $chk->fetch(\PDO::FETCH_ASSOC);
+            if (!$ord) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'message' => 'Order not found.']);
+                exit;
+            }
             $notesRaw = $data['notes'] ?? ($data['note'] ?? '');
-            $notesVal = is_array($notesRaw) ? json_encode(array_values($notesRaw), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : (string)$notesRaw;
-            $st = $pdo->prepare("UPDATE orders SET notes = ?, updated_at = NOW() WHERE order_number = ? OR id = ?");
-            $ok = $st->execute([$notesVal, $orderId, (int)$orderId]);
-            echo json_encode(['success' => (bool)$ok, 'order_id' => $orderId, 'message' => $ok ? 'Order notes saved in database.' : 'Failed to save order notes.']);
+            $notesVal = is_array($notesRaw)
+                ? json_encode(array_values($notesRaw), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
+                : (string)$notesRaw;
+            $cols = dt_orders_table_columns($pdo, 'orders');
+            $setClauses = ['notes = ?'];
+            $params = [$notesVal];
+            if (in_array('updated_at', $cols, true)) {
+                $setClauses[] = 'updated_at = ?';
+                $params[] = date('Y-m-d H:i:s');
+            }
+            $params[] = (int)$ord['id'];
+            $st = $pdo->prepare('UPDATE orders SET ' . implode(', ', $setClauses) . ' WHERE id = ?');
+            $ok = $st->execute($params);
+            echo json_encode([
+                'success' => (bool)$ok,
+                'order_id' => (int)$ord['id'],
+                'order_number' => $ord['order_number'],
+                'message' => $ok ? 'Order notes saved in database.' : 'Failed to save order notes.'
+            ]);
             exit;
         }
 
-        // Update Order Shipping Address & Consignee in MariaDB
+        // Update Order Shipping & Billing Address in DB
         if ($action === 'update_address') {
             dt_api_require_admin('update order shipping address');
-            $orderId = trim((string)($data['order_id'] ?? ($data['id'] ?? '')));
+            dt_api_require_csrf(null, $data);
+            $orderId = trim((string)($data['order_id'] ?? ($data['id'] ?? ($data['order_number'] ?? ''))));
             $shippingAddress = trim((string)($data['shipping_address'] ?? ''));
             if ($orderId === '' || $shippingAddress === '') {
                 http_response_code(400);
@@ -394,16 +513,207 @@ try {
                 echo json_encode(['success' => false, 'message' => 'Database unavailable.']);
                 exit;
             }
+            $lookupId = ctype_digit($orderId) ? (int)$orderId : -1;
+            $chk = $pdo->prepare('SELECT id, order_number FROM orders WHERE UPPER(order_number) = UPPER(?) OR id = ? LIMIT 1');
+            $chk->execute([$orderId, $lookupId]);
+            $ord = $chk->fetch(\PDO::FETCH_ASSOC);
+            if (!$ord) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'message' => 'Order not found.']);
+                exit;
+            }
+
             $recipient = trim((string)($data['customer_name'] ?? ''));
             $phone = trim((string)($data['customer_phone'] ?? ''));
-            if ($recipient !== '' && $phone !== '') {
-                $st = $pdo->prepare("UPDATE orders SET shipping_address = ?, customer_name = ?, customer_phone = ?, updated_at = NOW() WHERE order_number = ? OR id = ?");
-                $ok = $st->execute([$shippingAddress, $recipient, $phone, $orderId, (int)$orderId]);
-            } else {
-                $st = $pdo->prepare("UPDATE orders SET shipping_address = ?, updated_at = NOW() WHERE order_number = ? OR id = ?");
-                $ok = $st->execute([$shippingAddress, $orderId, (int)$orderId]);
+            $city = trim((string)($data['city'] ?? ($data['shipping_city'] ?? '')));
+            $state = trim((string)($data['state'] ?? ($data['shipping_state'] ?? '')));
+            $pincode = trim((string)($data['pincode'] ?? ($data['shipping_pincode'] ?? '')));
+            $billingAddress = trim((string)($data['billing_address'] ?? ''));
+            $billingFirm = trim((string)($data['billing_firm'] ?? ''));
+            $billingGstin = strtoupper(trim((string)($data['billing_gstin'] ?? '')));
+
+            $cols = dt_orders_table_columns($pdo, 'orders');
+            $setClauses = ['shipping_address = ?'];
+            $params = [$shippingAddress];
+
+            if ($recipient !== '' && in_array('customer_name', $cols, true)) {
+                $setClauses[] = 'customer_name = ?';
+                $params[] = $recipient;
             }
-            echo json_encode(['success' => (bool)$ok, 'order_id' => $orderId, 'shipping_address' => $shippingAddress, 'message' => $ok ? 'Shipping address saved in database.' : 'Failed to update shipping address.']);
+            if ($phone !== '' && in_array('customer_phone', $cols, true)) {
+                $setClauses[] = 'customer_phone = ?';
+                $params[] = $phone;
+            }
+            if ($city !== '') {
+                if (in_array('city', $cols, true)) {
+                    $setClauses[] = 'city = ?';
+                    $params[] = $city;
+                } elseif (in_array('shipping_city', $cols, true)) {
+                    $setClauses[] = 'shipping_city = ?';
+                    $params[] = $city;
+                }
+            }
+            if ($state !== '') {
+                if (in_array('state', $cols, true)) {
+                    $setClauses[] = 'state = ?';
+                    $params[] = $state;
+                } elseif (in_array('shipping_state', $cols, true)) {
+                    $setClauses[] = 'shipping_state = ?';
+                    $params[] = $state;
+                }
+            }
+            if ($pincode !== '') {
+                if (in_array('pincode', $cols, true)) {
+                    $setClauses[] = 'pincode = ?';
+                    $params[] = $pincode;
+                } elseif (in_array('shipping_pincode', $cols, true)) {
+                    $setClauses[] = 'shipping_pincode = ?';
+                    $params[] = $pincode;
+                }
+            }
+            if ($billingAddress !== '' && in_array('billing_address', $cols, true)) {
+                $setClauses[] = 'billing_address = ?';
+                $params[] = $billingAddress;
+            }
+            if ($billingFirm !== '' && in_array('billing_firm', $cols, true)) {
+                $setClauses[] = 'billing_firm = ?';
+                $params[] = $billingFirm;
+            }
+            if ($billingGstin !== '' && in_array('billing_gstin', $cols, true)) {
+                $setClauses[] = 'billing_gstin = ?';
+                $params[] = $billingGstin;
+            }
+            if (in_array('updated_at', $cols, true)) {
+                $setClauses[] = 'updated_at = ?';
+                $params[] = date('Y-m-d H:i:s');
+            }
+
+            $params[] = (int)$ord['id'];
+            $st = $pdo->prepare('UPDATE orders SET ' . implode(', ', $setClauses) . ' WHERE id = ?');
+            $ok = $st->execute($params);
+            echo json_encode([
+                'success' => (bool)$ok,
+                'order_id' => (int)$ord['id'],
+                'order_number' => $ord['order_number'],
+                'shipping_address' => $shippingAddress,
+                'billing_address' => $billingAddress,
+                'billing_firm' => $billingFirm,
+                'billing_gstin' => $billingGstin,
+                'message' => $ok ? 'Shipping & billing addresses saved in database.' : 'Failed to update shipping address.'
+            ]);
+            exit;
+        }
+
+        // Update RMA / Return Status
+        if ($action === 'return_update') {
+            dt_api_require_admin('update return status');
+            dt_api_require_csrf(null, $data);
+            $pdo = Database::getConnection();
+            if ($pdo === null || Database::isMockMode()) {
+                http_response_code(503);
+                echo json_encode(['success' => false, 'message' => 'Database unavailable.']);
+                exit;
+            }
+
+            $retTable = dt_orders_returns_table($pdo);
+            if ($retTable === null) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'message' => 'Return record not found.']);
+                exit;
+            }
+
+            $id = (int)($data['id'] ?? 0);
+            $rmaRaw = trim((string)($data['rma_number'] ?? ($data['return_number'] ?? '')));
+            if ($id <= 0 && $rmaRaw === '') {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'message' => 'Valid return ID required.']);
+                exit;
+            }
+
+            $status = strtolower(trim((string)($data['status'] ?? 'approved')));
+            $allowedStatuses = [
+                'requested', 'pending', 'approved', 'pickup_scheduled', 'received',
+                'inspected', 'inspecting', 'completed', 'refunded', 'replaced',
+                'restocked', 'rejected', 'cancelled'
+            ];
+            if (!in_array($status, $allowedStatuses, true)) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'message' => 'Invalid return status value.']);
+                exit;
+            }
+
+            $retCols = dt_orders_table_columns($pdo, $retTable);
+            $existing = null;
+            if ($id > 0) {
+                $st = $pdo->prepare("SELECT * FROM {$retTable} WHERE id = ? LIMIT 1");
+                $st->execute([$id]);
+                $existing = $st->fetch(\PDO::FETCH_ASSOC) ?: null;
+            }
+            if (!$existing && $rmaRaw !== '') {
+                foreach (['rma_number', 'return_number'] as $colName) {
+                    if (in_array($colName, $retCols, true)) {
+                        $st = $pdo->prepare("SELECT * FROM {$retTable} WHERE UPPER({$colName}) = UPPER(?) LIMIT 1");
+                        $st->execute([$rmaRaw]);
+                        $existing = $st->fetch(\PDO::FETCH_ASSOC) ?: null;
+                        if ($existing) {
+                            break;
+                        }
+                    }
+                }
+                if (!$existing && preg_match('/(\d+)/', $rmaRaw, $m)) {
+                    $num = (int)$m[1];
+                    $candIds = $num >= 1000 ? [max(0, $num - 1000), $num] : [$num];
+                    foreach ($candIds as $candId) {
+                        if ($candId <= 0) continue;
+                        $st = $pdo->prepare("SELECT * FROM {$retTable} WHERE id = ? LIMIT 1");
+                        $st->execute([$candId]);
+                        $existing = $st->fetch(\PDO::FETCH_ASSOC) ?: null;
+                        if ($existing) {
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (!$existing) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'message' => 'Return record not found.']);
+                exit;
+            }
+
+            $setClauses = ['status = ?'];
+            $params = [$status];
+            $qcStatus = trim((string)($data['qc_status'] ?? ''));
+            $notes = trim((string)($data['notes'] ?? ($data['admin_notes'] ?? '')));
+            if ($qcStatus !== '' && in_array('qc_status', $retCols, true)) {
+                $setClauses[] = 'qc_status = ?';
+                $params[] = $qcStatus;
+            }
+            if ($notes !== '') {
+                if (in_array('admin_notes', $retCols, true)) {
+                    $setClauses[] = 'admin_notes = ?';
+                    $params[] = $notes;
+                } elseif (in_array('notes', $retCols, true)) {
+                    $setClauses[] = 'notes = ?';
+                    $params[] = $notes;
+                }
+            }
+            if (in_array('updated_at', $retCols, true)) {
+                $setClauses[] = 'updated_at = ?';
+                $params[] = date('Y-m-d H:i:s');
+            }
+            $params[] = (int)$existing['id'];
+            $upd = $pdo->prepare("UPDATE {$retTable} SET " . implode(', ', $setClauses) . ' WHERE id = ?');
+            $upd->execute($params);
+
+            $rmaOut = (string)($existing['rma_number'] ?? ($existing['return_number'] ?? ('RMA-' . (1000 + (int)$existing['id']))));
+            echo json_encode([
+                'success' => true,
+                'id' => (int)$existing['id'],
+                'rma_number' => $rmaOut,
+                'status' => $status,
+                'message' => "Return status updated to {$status}."
+            ]);
             exit;
         }
 
@@ -418,9 +728,8 @@ try {
             exit;
         }
 
-        // Check if full checkout payload with shipping address is submitted
-        $isFullCheckout = !empty($data['customer_phone']) && (!empty($data['shipping_address']) || !empty($data['address']));
-        if ($isFullCheckout && !dt_api_is_admin()) {
+        // Public storefront/customer orders MUST always pass full 14-step CheckoutManager validation
+        if (!dt_api_is_admin()) {
             $idempotencyKey = trim((string)($data['idempotency_key'] ?? ''));
             if (empty($idempotencyKey)) {
                 $hdrKey = $_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? ($_SERVER['HTTP_X_IDEMPOTENCY_KEY'] ?? '');
@@ -440,23 +749,26 @@ try {
                         'payment_method' => $checkoutRes['payment_method'],
                         'payment_status' => $checkoutRes['payment_status'],
                         'pricing'        => $checkoutRes['pricing'],
-                        'reused'         => $checkoutRes['reused_session']
+                        'reused'         => $checkoutRes['reused_session'] ?? false
                     ],
                     'checkout' => $checkoutRes,
-                    'message'  => $checkoutRes['message']
+                    'message'  => $checkoutRes['message'] ?? 'Order created successfully.'
                 ], JSON_PRETTY_PRINT);
             } else {
-                http_response_code(400);
+                $errTxt = (string)($checkoutRes['error'] ?? 'Checkout validation failed.');
+                $httpErr = stripos($errTxt, 'exclusively available to verified') !== false ? 403 : 400;
+                http_response_code($httpErr);
                 echo json_encode([
                     'success' => false,
                     'step'    => $checkoutRes['step'] ?? null,
-                    'message' => $checkoutRes['error'] ?? 'Checkout validation failed.',
-                    'errors'  => $checkoutRes['errors'] ?? [$checkoutRes['error'] ?? 'Validation error']
+                    'message' => $errTxt,
+                    'errors'  => $checkoutRes['errors'] ?? [$errTxt]
                 ], JSON_PRETTY_PRINT);
             }
             exit;
         }
 
+        // Back-office admin direct order creation
         $res = OrderManager::createOrder($data);
         if ($res['success']) {
             echo json_encode([
@@ -472,6 +784,5 @@ try {
     }
 
 } catch (\Throwable $e) {
-    http_response_code(500);
-    echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+    dt_api_error_response($e, 500, 'api/orders.php');
 }

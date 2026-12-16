@@ -397,6 +397,9 @@ CREATE TABLE IF NOT EXISTS orders (
     customer_phone TEXT NOT NULL,
     customer_email TEXT DEFAULT '',
     shipping_address TEXT DEFAULT '',
+    billing_address TEXT DEFAULT '',
+    billing_firm TEXT DEFAULT '',
+    billing_gstin TEXT DEFAULT '',
     city TEXT DEFAULT '',
     state TEXT DEFAULT '',
     pincode TEXT DEFAULT '',
@@ -449,6 +452,8 @@ CREATE TABLE IF NOT EXISTS returns (
     reason TEXT NOT NULL,
     refund_amount REAL DEFAULT 0,
     status TEXT DEFAULT 'requested',
+    qc_status TEXT DEFAULT 'pending',
+    notes TEXT DEFAULT '',
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -573,10 +578,10 @@ CREATE TABLE IF NOT EXISTS integrations (
     integration_key TEXT NOT NULL UNIQUE,
     name TEXT NOT NULL,
     category TEXT DEFAULT 'gateway',
-    is_enabled INTEGER DEFAULT 1,
+    is_enabled INTEGER DEFAULT 0,
     webhook_url TEXT DEFAULT '',
     config_json TEXT DEFAULT '{}',
-    status TEXT DEFAULT 'operational',
+    status TEXT DEFAULT 'unconfigured',
     updated_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -636,6 +641,112 @@ CREATE TABLE IF NOT EXISTS contact_messages (
     subject TEXT DEFAULT '',
     message TEXT NOT NULL,
     status TEXT DEFAULT 'new',
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS personal_links (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    customer_id INTEGER NOT NULL UNIQUE,
+    code TEXT NOT NULL UNIQUE,
+    title TEXT DEFAULT 'Private Collection & Invite Link',
+    channel TEXT DEFAULT 'customer',
+    is_private INTEGER DEFAULT 1,
+    access_pin_hash TEXT DEFAULT '',
+    status TEXT DEFAULT 'active',
+    clicks_count INTEGER DEFAULT 0,
+    signups_count INTEGER DEFAULT 0,
+    orders_count INTEGER DEFAULT 0,
+    revenue_generated REAL DEFAULT 0.00,
+    last_visited_at TEXT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS support_tickets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ticket_code TEXT NOT NULL UNIQUE,
+    customer_id INTEGER NOT NULL,
+    channel TEXT DEFAULT 'wholesale',
+    order_number TEXT DEFAULT '',
+    category TEXT DEFAULT 'General Query',
+    message TEXT NOT NULL,
+    status TEXT DEFAULT 'In Progress',
+    admin_reply TEXT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS review_audit_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    review_id INTEGER NOT NULL,
+    action TEXT NOT NULL,
+    performed_by TEXT DEFAULT 'admin',
+    ip_address TEXT DEFAULT '',
+    user_agent TEXT DEFAULT '',
+    details TEXT DEFAULT '',
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS developer_api_keys (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    key_prefix TEXT NOT NULL,
+    key_hash TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'read_only',
+    scopes_json TEXT NULL,
+    rate_limit_rpm INTEGER NOT NULL DEFAULT 120,
+    last_used_at TEXT NULL,
+    expires_at TEXT NULL,
+    is_active INTEGER NOT NULL DEFAULT 1,
+    created_by INTEGER NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS webhook_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    event_id TEXT NOT NULL UNIQUE,
+    event_type TEXT NOT NULL,
+    direction TEXT NOT NULL DEFAULT 'inbound',
+    source_gateway TEXT NOT NULL DEFAULT 'system',
+    target_url TEXT NULL,
+    payload_json TEXT NULL,
+    headers_json TEXT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    http_status INTEGER NULL,
+    response_body TEXT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    max_attempts INTEGER NOT NULL DEFAULT 5,
+    next_retry_at TEXT NULL,
+    signature TEXT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS queue_jobs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    job_id TEXT NOT NULL UNIQUE,
+    queue_name TEXT NOT NULL DEFAULT 'default',
+    job_type TEXT NOT NULL,
+    payload_json TEXT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    attempts INTEGER NOT NULL DEFAULT 0,
+    max_attempts INTEGER NOT NULL DEFAULT 3,
+    reserved_at TEXT NULL,
+    completed_at TEXT NULL,
+    error_message TEXT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS api_telemetry_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    endpoint TEXT NOT NULL,
+    method TEXT NOT NULL DEFAULT 'GET',
+    status_code INTEGER NOT NULL DEFAULT 200,
+    latency_ms INTEGER NOT NULL DEFAULT 0,
+    ip_address TEXT NULL,
+    user_agent TEXT NULL,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -699,27 +810,9 @@ INSERT OR IGNORE INTO announcements (id, message, link_url, display_order) VALUE
 (1, 'Free Pan-India Shipping on Retail Orders Above ₹1,999 — Direct Surat Loom Rates', '/shop', 1);
 
 INSERT OR IGNORE INTO coupons (id, code, title, discount_type, discount_value, min_order_value, max_discount, channel, status) VALUES
-(1, 'FESTIVE25', 'Festive Silk Promo', 'percentage', 25, 1999, 1500, 'all', 'active'),
-(2, 'VIPRESELLER', 'VIP Dropship Boost', 'percentage', 15, 3000, 2000, 'reseller', 'active'),
-(3, 'BULK50', 'Wholesale Depot Incentive', 'percentage', 50, 20000, 10000, 'wholesale', 'active'),
-(4, 'WELCOME10', 'Welcome Retail Discount', 'percentage', 10, 1500, 500, 'all', 'active'),
-(5, 'DTWHOLESALE', 'Wholesale Tier Promo', 'percentage', 15, 5000, 2000, 'wholesale', 'active'),
-(6, 'FLAT500', 'Flat ₹500 Festive Off', 'flat', 500, 2000, 500, 'all', 'active');
-
-INSERT OR IGNORE INTO reviews (id, product_id, customer_name, rating, review_title, review_text, verified_buyer, status) VALUES
-(1, 1, 'Meenakshi Iyer (Chennai)', 5, 'Exceptional Pure Silk Quality', 'The zari weave and silk weight are outstanding. Looks exactly like authentic showroom sarees.', 1, 'approved'),
-(2, 2, 'Sunita Agarwal (Varanasi)', 5, 'Grand Banarasi Craftsmanship', 'Heavy brocade with pure tested zari pallu. Highly recommended for festive gifting.', 1, 'approved'),
-(3, 3, 'Kavita Deshmukh (Pune)', 5, 'Authentic Yeola Paithani Pallu', 'The peacock border and silk sheen exceeded expectations for our bridal trousseau.', 1, 'approved'),
-(4, 5, 'Priya Malhotra (Delhi)', 5, 'Beautiful Festive Kurti Set', 'Intricate gota patti work and comfortable lining. Customers loved the finish.', 1, 'approved');
-
-INSERT OR IGNORE INTO orders (id, order_number, customer_id, customer_name, customer_phone, customer_email, shipping_address, city, state, pincode, channel, subtotal, discount, gst_amount, shipping_fee, total_amount, payment_method, payment_status, fulfillment_status, tracking_number, courier_name) VALUES
-(1, 'DT-ORD-90281', 101, 'Radhika Sarees Emporium', '9876543210', 'radhika@example.com', 'Ring Road Textile Market', 'Surat', 'Gujarat', '395002', 'wholesale', 44800, 2240, 2128, 0, 44688, 'upi', 'paid', 'dispatched', 'DEL-94028491', 'Delhivery Express'),
-(2, 'DT-ORD-89412', 102, 'Pooja Sharma', '9823456789', 'pooja@example.com', 'Johari Bazaar', 'Jaipur', 'Rajasthan', '302003', 'reseller', 8499, 500, 400, 0, 8399, 'upi', 'paid', 'delivered', 'BD-84920194', 'Blue Dart Aviation');
-
-INSERT OR IGNORE INTO order_items (id, order_id, product_id, product_title, sku, unit_price, quantity, total_price, image) VALUES
-(1, 1, 1, 'Nilambari Silk Saree with Rich Zari Pallu', 'KLN-SR-111', 1399, 16, 22384, '/assets/images/product1.png'),
-(2, 1, 2, 'Royal Banarasi Meenakari Silk Saree', 'BNR-SR-204', 2499, 8, 19992, '/assets/images/product2.png'),
-(3, 2, 2, 'Royal Banarasi Meenakari Silk Saree', 'BNR-SR-204', 8499, 1, 8499, '/assets/images/product2.png');
+(1, 'WELCOME10', 'Welcome Retail Discount', 'percentage', 10, 1500, 500, 'all', 'active'),
+(2, 'DTWHOLESALE', 'Wholesale Tier Promo', 'percentage', 15, 5000, 2000, 'wholesale', 'active'),
+(3, 'FLAT500', 'Flat ₹500 Festive Off', 'flat', 500, 2000, 500, 'all', 'active');
 
 INSERT OR IGNORE INTO payment_gateways (gateway_key, name, description, is_active, is_recommended, sort_order) VALUES
 ('upi_direct', 'Instant UPI & QR Pay', 'Pay via GPay, PhonePe, Paytm or BHIM (917046363528@okaxis)', 1, 1, 1),
@@ -738,26 +831,26 @@ INSERT OR IGNORE INTO notification_templates (template_key, channel, category, t
 ('contact_acknowledgement', 'email', 'support', 'Contact Enquiry Received', 'We received your enquiry — DT Brand''s', 'Namaste {{name}}, thank you for contacting our Surat concierge desk.');
 
 INSERT OR IGNORE INTO integrations (integration_key, name, category, is_enabled, webhook_url, status) VALUES
-('cloudflare_d1', 'Cloudflare D1 SQL Database', 'database', 1, '/api/db_health.php', 'operational'),
-('cloudflare_kv', 'Cloudflare KV Edge Storage', 'storage', 1, '/api/system.php', 'operational'),
-('razorpay', 'Razorpay Payment Gateway', 'payment', 1, '/api/webhooks/razorpay.php', 'operational'),
-('cashfree', 'Cashfree Payment Gateway', 'payment', 1, '/api/webhooks/cashfree.php', 'operational'),
-('delhivery', 'Delhivery Express Logistics', 'shipping', 1, '/api/webhooks/delhivery.php', 'operational'),
-('bluedart', 'BlueDart Aviation', 'shipping', 1, '/api/webhooks/bluedart.php', 'operational'),
-('whatsapp_cloud', 'Meta WhatsApp Business API', 'messaging', 1, '/api/webhooks/whatsapp.php', 'operational');
+('cloudflare_d1', 'Cloudflare D1 SQL Database', 'database', 1, '/api/db_health.php', 'configured'),
+('cloudflare_kv', 'Cloudflare KV Edge Storage', 'storage', 0, '/api/system.php', 'unconfigured'),
+('razorpay', 'Razorpay Payment Gateway', 'payment', 0, '/api/webhooks/razorpay.php', 'unconfigured'),
+('cashfree', 'Cashfree Payment Gateway', 'payment', 0, '/api/webhooks/cashfree.php', 'unconfigured'),
+('delhivery', 'Delhivery Express Logistics', 'shipping', 0, '/api/webhooks/delhivery.php', 'unconfigured'),
+('bluedart', 'BlueDart Aviation', 'shipping', 0, '/api/webhooks/bluedart.php', 'unconfigured'),
+('whatsapp_cloud', 'Meta WhatsApp Business API', 'messaging', 0, '/api/webhooks/whatsapp.php', 'unconfigured');
 
 INSERT OR IGNORE INTO settings (key_name, value, value_text, category) VALUES
 ('app_name', 'DT Brand''s & Jai Hanuman Tex', 'DT Brand''s & Jai Hanuman Tex', 'general'),
 ('store_phone', '+91 70463 63528', '+91 70463 63528', 'general'),
 ('whatsapp_number', '917046363528', '917046363528', 'general'),
-('support_email', 'support@yourdomain.com', 'support@yourdomain.com', 'general'),
+('support_email', '', '', 'general'),
 ('upi_id', '917046363528@okaxis', '917046363528@okaxis', 'payment'),
 ('upi_merchant_code', '5691', '5691', 'payment'),
 ('free_shipping_threshold', '1999', '1999', 'shipping'),
 ('standard_shipping_rate', '99', '99', 'shipping'),
 ('contact_showroom_address', 'Ring Road Textile Market, Surat, Gujarat 395002', 'Ring Road Textile Market, Surat, Gujarat 395002', 'general'),
 ('contact_whatsapp_hotline', '+91 70463 63528', '+91 70463 63528', 'general'),
-('contact_support_email', 'care@yourdomain.com', 'care@yourdomain.com', 'general');
+('contact_support_email', '', '', 'general');
 
 INSERT OR IGNORE INTO feature_flags (flag_key, label, enabled) VALUES
 ('b2b_wholesale_portal', 'B2B Wholesale Portal', 1),

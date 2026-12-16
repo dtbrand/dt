@@ -379,15 +379,29 @@ class OrderManager
         // Discount is server-authoritative: never trust a client-supplied
         // amount. It is honoured only when a live, active coupon justifies it
         // for this subtotal. Offline/mock mode cannot verify against the DB, so
-        $couponCode = (string)($orderData['coupon_code'] ?? '');
+        $couponCode = strtoupper(trim((string)($orderData['coupon_code'] ?? ($orderData['coupon'] ?? ''))));
         $customerId = (int)($orderData['customer_id'] ?? 0);
         $customerName = trim($orderData['customer_name'] ?? 'Direct Customer');
         $customerPhone = trim($orderData['customer_phone'] ?? '');
 
         if (Database::isMockMode()) {
             $discount = max(0.0, min((float)($orderData['discount'] ?? 0.0), $subtotal));
+        } elseif ($couponCode !== '' && $liveDb) {
+            require_once __DIR__ . '/DiscountEngine.php';
+            $couponRes = DiscountEngine::applyCoupon($couponCode, $subtotal, null, $channel, $customerPhone, $customerId);
+            if (empty($couponRes['valid'])) {
+                return [
+                    'success' => false,
+                    'order_number' => $orderNumber,
+                    'message' => (string)($couponRes['message'] ?? "Coupon {$couponCode} is invalid or expired."),
+                    'items' => $items,
+                    'items_count' => count($items),
+                    'total_amount' => 0.0
+                ];
+            }
+            $discount = (float)($couponRes['discount'] ?? 0.0);
         } else {
-            $discount = self::resolveCouponDiscount($couponCode, $subtotal, $channel, $customerPhone, $customerId);
+            $discount = 0.0;
         }
         $shipping = (float)($orderData['shipping'] ?? 0.0);
         $gstRate = (float)($orderData['gst_rate'] ?? 5.0);
@@ -432,11 +446,21 @@ class OrderManager
                 } catch (\Throwable $ie) {}
             }
 
-            // Step 1: Check by explicit order_number if provided
+            // Step 1: Check by explicit order_number ONLY when caller owns it (admin or matching customer_id)
             if (!$existing && !empty($passedOrderNum)) {
                 $checkStmt = $pdo->prepare("SELECT * FROM orders WHERE order_number = ? LIMIT 1");
                 $checkStmt->execute([$passedOrderNum]);
-                $existing = $checkStmt->fetch(\PDO::FETCH_ASSOC);
+                $candOrd = $checkStmt->fetch(\PDO::FETCH_ASSOC);
+                if ($candOrd) {
+                    $isAdminCaller = !empty($_SESSION['admin_logged_in']);
+                    $sameOwner = ($customerId > 0 && (int)($candOrd['customer_id'] ?? 0) === $customerId);
+                    if ($isAdminCaller || $sameOwner) {
+                        $existing = $candOrd;
+                    } else {
+                        // Do not allow reusing/mutating someone else's order_number; generate a fresh order number
+                        $orderNumber = 'DT-ORD-' . strtoupper(bin2hex(random_bytes(4)));
+                    }
+                }
             }
 
             // Step 2: Check for rapid double-click duplicate (exact same total & phone within 15 seconds)
@@ -508,10 +532,12 @@ class OrderManager
         }
 
         $dbOrderId = 0;
+        $committed = false;
 
         if ($liveDb) {
             try {
                 $pdo->beginTransaction();
+                $nowTs = date('Y-m-d H:i:s');
 
                 // If customerId is 0, lookup by phone or insert guest customer
                 if ($customerId <= 0 && !empty($customerPhone)) {
@@ -537,16 +563,16 @@ class OrderManager
                         // everywhere else (Auth::login refuses it and
                         // Auth::register lets the owner claim the row later).
                         $custCols = "name, phone, email, type, status, created_at";
-                        $custVals = "?, ?, ?, ?, 'active', NOW()";
-                        $custParams = [$customerName, $customerPhone, $orderData['customer_email'] ?? '', $custType];
+                        $custVals = "?, ?, ?, ?, 'active', ?";
+                        $custParams = [$customerName, $customerPhone, $orderData['customer_email'] ?? '', $custType, $nowTs];
                         try {
                             if ($pdo->getAttribute(\PDO::ATTR_DRIVER_NAME) !== 'sqlite') {
                                 $pwStmt = $pdo->query("SHOW COLUMNS FROM `customers` LIKE 'password_hash'");
                                 $pwCol = $pwStmt ? $pwStmt->fetch(\PDO::FETCH_ASSOC) : null;
                                 if ($pwCol && ($pwCol['Null'] ?? 'YES') === 'NO' && ($pwCol['Default'] ?? null) === null) {
                                     $custCols = "name, phone, email, password_hash, type, status, created_at";
-                                    $custVals = "?, ?, ?, ?, ?, 'active', NOW()";
-                                    $custParams = [$customerName, $customerPhone, $orderData['customer_email'] ?? '', '', $custType];
+                                    $custVals = "?, ?, ?, ?, ?, 'active', ?";
+                                    $custParams = [$customerName, $customerPhone, $orderData['customer_email'] ?? '', '', $custType, $nowTs];
                                 }
                             }
                         } catch (\Exception $pwEx) {
@@ -565,13 +591,12 @@ class OrderManager
                 $validFulfillment = in_array($fulfillmentStatus, ['unfulfilled','processing','dispatched','delivered','cancelled']) ? $fulfillmentStatus : 'processing';
                 $validPayment = in_array($paymentStatus, ['pending','paid','credit','refunded']) ? $paymentStatus : 'pending';
 
-                // Insert into orders table. shipping_address is included only when the
-                // live table actually has the column, so order creation never fails on a
-                // database that predates the column (it self-heals once migrate.php re-runs).
-                $trackingNum = 'TRK-' . strtoupper(substr(uniqid(), -8));
+                // Never fabricate fake tracking numbers or carrier names before dispatch booking.
+                $trackingNum = trim((string)($data['tracking_number'] ?? ($data['awb_number'] ?? '')));
+                $courierName = trim((string)($data['courier_name'] ?? ($data['courier'] ?? '')));
 
                 $cols = "order_number, customer_id, customer_name, customer_phone, channel, subtotal, discount, gst_rate, gst_amount, shipping_fee, total_amount, payment_method, payment_status, fulfillment_status, tracking_number, courier_name";
-                $vals = "?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Delhivery Express'";
+                $vals = "?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?";
                 $orderParams = [
                     $orderNumber,
                     $customerId,
@@ -587,7 +612,8 @@ class OrderManager
                     $paymentMethod,
                     $validPayment,
                     $validFulfillment,
-                    $trackingNum
+                    $trackingNum !== '' ? $trackingNum : null,
+                    $courierName !== '' ? $courierName : null
                 ];
 
                 if ($shippingAddress !== '' && self::ordersHasColumn($pdo, 'shipping_address')) {
@@ -613,7 +639,8 @@ class OrderManager
                     $vals .= ", 1";
                 }
 
-                $stmt = $pdo->prepare("INSERT INTO orders ({$cols}, created_at) VALUES ({$vals}, NOW())");
+                $orderParams[] = $nowTs;
+                $stmt = $pdo->prepare("INSERT INTO orders ({$cols}, created_at) VALUES ({$vals}, ?)");
                 $stmt->execute($orderParams);
                 $dbOrderId = (int)$pdo->lastInsertId();
 
@@ -702,9 +729,12 @@ class OrderManager
                             $itemStmt->execute([$dbOrderId, $prodId, $prodTitle, $prodSku, $unitPrice, $qty, $totalItemPrice]);
                         }
 
-                        // Decrement products table stock
+                        // Atomic product stock decrement — fail & rollback if stock insufficient
                         $stockStmt->execute([$totalPhysicalQty, $prodId, $totalPhysicalQty]);
-                        // Decrement each variant in product_variants
+                        if ($stockStmt->rowCount() < 1) {
+                            throw new \RuntimeException("Insufficient stock for {$prodTitle} (Full Set requires {$totalPhysicalQty} pieces).");
+                        }
+                        // Decrement each variant in product_variants when present
                         $variantAllStockStmt->execute([$qty, $prodId, $qty]);
                     } else {
                         $totalItemPrice = round($unitPrice * $qty, 2);
@@ -753,13 +783,19 @@ class OrderManager
                             $itemStmt->execute([$dbOrderId, $prodId, $prodTitle, $prodSku, $unitPrice, $qty, $totalItemPrice]);
                         }
 
-                        // Decrement products table stock
+                        // Atomic product stock decrement
                         $stockStmt->execute([$qty, $prodId, $qty]);
+                        if ($stockStmt->rowCount() < 1) {
+                            throw new \RuntimeException("Insufficient stock for {$prodTitle}.");
+                        }
 
-                        // Decrement specific variant stock by ID if present, otherwise by color & size
+                        // Decrement specific variant stock atomically when a real variant row is matched
                         if ($varId && $varId > 0) {
                             $variantByIdStockStmt->execute([$qty, $varId, $qty]);
-                        } elseif ($vColor !== '' && $vSize !== '') {
+                            if ($variantByIdStockStmt->rowCount() < 1) {
+                                throw new \RuntimeException("Selected variant of {$prodTitle} is out of stock.");
+                            }
+                        } elseif ($vColor !== '' && $vSize !== '' && !empty($it['variants'])) {
                             $variantStockStmt->execute([$qty, $prodId, $vColor, $vSize, $qty]);
                         }
                     }
@@ -777,40 +813,46 @@ class OrderManager
                     } catch (\Exception $ce) {}
                 }
 
-                // Record verified coupon redemption in coupon_usages ledger
+                // Atomic verified coupon redemption inside transaction (rollback order if limit exhausted)
                 if ($discount > 0 && !empty($couponCode)) {
-                    try {
-                        require_once __DIR__ . '/DiscountEngine.php';
-                        DiscountEngine::recordRedemption(
-                            $couponCode,
-                            $dbOrderId,
-                            $orderNumber,
-                            $customerId,
-                            $customerPhone,
-                            $customerName,
-                            $discount,
-                            $subtotal,
-                            $channel
-                        );
-                    } catch (\Throwable $cpe) {
-                        error_log('[OrderManager] Coupon redemption record skipped: ' . $cpe->getMessage());
+                    require_once __DIR__ . '/DiscountEngine.php';
+                    $redeemed = DiscountEngine::recordRedemption(
+                        $couponCode,
+                        $dbOrderId,
+                        $orderNumber,
+                        $customerId,
+                        $customerPhone,
+                        $customerName,
+                        $discount,
+                        $subtotal,
+                        $channel
+                    );
+                    if (!$redeemed) {
+                        throw new \RuntimeException("Coupon {$couponCode} is no longer valid or has reached its redemption limit.");
                     }
                 }
 
                 $pdo->commit();
+                $committed = true;
             } catch (\Throwable $e) {
                 if ($pdo->inTransaction()) {
                     $pdo->rollBack();
                 }
-                $dbError = $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine();
-                error_log("[ORDER CREATION ERROR] " . $dbError);
+                $dbOrderId = 0;
+                $committed = false;
+                $dbError = $e->getMessage();
+                error_log("[ORDER CREATION ERROR] " . $dbError . ' in ' . $e->getFile() . ':' . $e->getLine());
             }
         }
 
-        $isSuccess = $liveDb ? ($dbOrderId > 0) : true;
+        $isSuccess = $liveDb ? ($committed && $dbOrderId > 0) : Database::isMockMode();
+        if (!$liveDb && !Database::isMockMode()) {
+            $dbError = 'Order database is temporarily unavailable.';
+        }
         $orderResultPayload = [
             'success' => $isSuccess,
             'id' => $dbOrderId,
+            'message' => $isSuccess ? 'Order successfully recorded.' : ($dbError ?? 'Unable to record order.'),
             'db_error' => $dbError ?? null,
             'order_number' => $orderNumber,
             'customer_name' => $customerName,
@@ -828,7 +870,7 @@ class OrderManager
             'whatsapp_notice' => self::generateWhatsAppNotice($orderNumber, $grandTotal, $customerName)
         ];
 
-        if ($idempotencyKey !== '') {
+        if ($idempotencyKey !== '' && $isSuccess) {
             self::$mockIdempotencyCache[$idempotencyKey] = $orderResultPayload;
         }
 
@@ -932,7 +974,7 @@ class OrderManager
                 $stmt = $db->prepare("
                     SELECT o.*,
                            COALESCE(o.fulfillment_status, o.order_status, 'processing') as status,
-                           COALESCE(o.courier_name, 'Delhivery Logistics') as courier,
+                           COALESCE(o.courier_name, '') as courier,
                            COALESCE(o.tracking_number, '') as awb,
                            CASE
                                WHEN o.customer_name IS NOT NULL AND o.customer_name != '' THEN o.customer_name
@@ -1305,7 +1347,7 @@ class OrderManager
                     $order['items'] = $items;
 
                     $order['status'] = $order['fulfillment_status'] ?? ($order['order_status'] ?? ($order['status'] ?? 'processing'));
-                    $order['courier'] = $order['courier_name'] ?? ($order['courier_partner'] ?? 'Delhivery Logistics');
+                    $order['courier'] = $order['courier_name'] ?? ($order['courier_partner'] ?? '');
                     $order['awb'] = $order['tracking_number'] ?? ($order['awb_number'] ?? '');
                     $order['total'] = (float)($order['total_amount'] ?? 0);
                     $order['subtotal'] = (float)($order['subtotal'] ?? 0);

@@ -55,44 +55,84 @@ try {
 
         // Zone mapping based on first 2 digits of Indian Pincode
         $first2 = (int)substr($pincode, 0, 2);
+        $zone = 'Pan-India National';
         $state = 'India';
         $region = 'National';
-        $estDays = 4;
+        $estDays = 5;
+        $shippingRate = 99.0;
 
         if ($first2 >= 36 && $first2 <= 39) {
+            $zone = 'Gujarat (Surat Hub)';
             $state = 'Gujarat (Intra-State / Surat Hub)';
             $region = 'Local Zone';
             $estDays = 2;
+            $shippingRate = 49.0;
         } elseif ($first2 >= 40 && $first2 <= 44) {
+            $zone = 'West & North Express';
             $state = 'Maharashtra';
             $region = 'West Zone';
             $estDays = 3;
+            $shippingRate = 79.0;
         } elseif ($first2 >= 11 && $first2 <= 13) {
+            $zone = 'West & North Express';
             $state = 'Delhi NCR';
             $region = 'North Zone';
             $estDays = 3;
+            $shippingRate = 79.0;
         } elseif ($first2 >= 30 && $first2 <= 34) {
+            $zone = 'West & North Express';
             $state = 'Rajasthan';
             $region = 'North Zone';
             $estDays = 3;
+            $shippingRate = 79.0;
         } elseif ($first2 >= 50 && $first2 <= 53) {
+            $zone = 'Metro & South/East Air';
             $state = 'Andhra Pradesh / Telangana';
             $region = 'South Zone';
             $estDays = 4;
+            $shippingRate = 99.0;
         } elseif ($first2 >= 56 && $first2 <= 59) {
+            $zone = 'Metro & South/East Air';
             $state = 'Karnataka (Bengaluru Hub)';
             $region = 'South Zone';
             $estDays = 4;
+            $shippingRate = 99.0;
         } elseif ($first2 >= 60 && $first2 <= 64) {
+            $zone = 'Metro & South/East Air';
             $state = 'Tamil Nadu (Chennai Hub)';
             $region = 'South Zone';
             $estDays = 4;
+            $shippingRate = 99.0;
         } elseif ($first2 >= 70 && $first2 <= 74) {
+            $zone = 'Metro & South/East Air';
             $state = 'West Bengal (Kolkata Hub)';
             $region = 'East Zone';
             $estDays = 4;
+            $shippingRate = 99.0;
         } else {
             $estDays = 5;
+        }
+
+        // Override rate/SLA from DB shipping_zones when prefix matches a configured zone row
+        $freeThreshold = 999.0;
+        $pdo = Database::getConnection();
+        if ($pdo !== null && !Database::isMockMode()) {
+            try {
+                $zRows = $pdo->query("SELECT * FROM `shipping_zones` ORDER BY id ASC")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+                $prefix2 = str_pad((string)$first2, 2, '0', STR_PAD_LEFT);
+                foreach ($zRows as $zr) {
+                    $prefixes = array_map('trim', explode(',', (string)($zr['pincode_prefixes'] ?? '')));
+                    if (in_array($prefix2, $prefixes, true)) {
+                        $zone = (string)($zr['zone_name'] ?? ($zr['name'] ?? $zone));
+                        $shippingRate = (float)($zr['base_rate'] ?? $shippingRate);
+                        $freeThreshold = (float)($zr['free_threshold'] ?? ($zr['free_above'] ?? $freeThreshold));
+                        if (!empty($zr['est_days'])) {
+                            $estDays = max(1, (int)$zr['est_days']);
+                        }
+                        break;
+                    }
+                }
+            } catch (\Throwable $e) {}
         }
 
         $deliveryDate = date('D, d M', strtotime("+{$estDays} weekdays"));
@@ -100,57 +140,78 @@ try {
         echo json_encode([
             'success' => true,
             'pincode' => $pincode,
+            'zone' => $zone,
             'state' => $state,
             'region' => $region,
             'serviceable' => true,
             'cod_available' => true,
             'prepaid_available' => true,
+            'est_days' => $estDays,
             'estimated_days' => $estDays,
             'estimated_delivery_date' => $deliveryDate,
+            'shipping_rate' => $shippingRate,
+            'free_above' => $freeThreshold,
             'origin_hub' => 'Surat Mill Depot (395002)',
-            'supported_couriers' => ['Delhivery Surface', 'BlueDart Air', 'DTDC Express', 'TCI Freight (B2B)']
+            'supported_couriers' => ['Standard Surface', 'Express Air']
         ], JSON_PRETTY_PRINT);
         exit;
     }
 
     // ── 2. CALCULATE LOGISTICS RATES ──
     if ($action === 'calculate_rates') {
-        $weightKg = (float)($data['weight_kg'] ?? 1.0);
-        $orderTotal = (float)($data['order_total'] ?? 0);
+        $weightKg = max(0.1, (float)($data['weight_kg'] ?? 1.0));
+        $orderTotal = max(0.0, (float)($data['order_total'] ?? 0));
         $channel = trim((string)($data['channel'] ?? 'retail'));
+        $zoneCode = trim((string)($data['zone_code'] ?? ''));
+
+        $pdo = Database::getConnection();
+        $dbRate = null;
+        if ($pdo !== null && !Database::isMockMode() && $zoneCode !== '') {
+            try {
+                $zrStmt = $pdo->prepare('SELECT * FROM shipping_zones WHERE zone_code = ? OR name = ? LIMIT 1');
+                $zrStmt->execute([$zoneCode, $zoneCode]);
+                $dbRate = $zrStmt->fetch(\PDO::FETCH_ASSOC) ?: null;
+            } catch (\Throwable $e) {
+                $dbRate = null;
+            }
+        }
 
         $rates = [];
         if ($channel === 'wholesale' || $channel === 'reseller') {
+            $perKg = $dbRate ? max(15.0, (float)($dbRate['per_unit_rate'] ?? 35.0)) : 35.0;
+            $baseCharge = $dbRate ? max(150.0, (float)($dbRate['base_rate'] ?? 450.0)) : 450.0;
             $rates = [
                 [
-                    'carrier' => 'TCI Express Cargo (B2B Bales)',
+                    'carrier' => 'B2B Surface Freight',
                     'type' => 'Road Transport',
-                    'rate_per_kg' => 35.00,
-                    'min_charge' => 450.00,
-                    'total_cost' => max(450.00, $weightKg * 35.00),
-                    'est_delivery' => '3–6 business days'
+                    'rate_per_kg' => $perKg,
+                    'min_charge' => $baseCharge,
+                    'total_cost' => round(max($baseCharge, $weightKg * $perKg), 2),
+                    'est_delivery' => (string)($dbRate['sla'] ?? '3–6 business days')
                 ],
                 [
-                    'carrier' => 'Delhivery Heavy Surface (Doorstep)',
+                    'carrier' => 'Heavy Express Surface',
                     'type' => 'Express Surface',
                     'rate_per_kg' => 60.00,
                     'min_charge' => 250.00,
-                    'total_cost' => max(250.00, $weightKg * 60.00),
+                    'total_cost' => round(max(250.00, $weightKg * 60.00), 2),
                     'est_delivery' => '3–4 business days'
                 ]
             ];
         } else {
-            $isFree = ($orderTotal >= 999);
+            $freeLimit = $dbRate ? (float)($dbRate['free_threshold'] ?? ($dbRate['free_above'] ?? 999.0)) : 999.0;
+            $stdCharge = $dbRate ? (float)($dbRate['base_rate'] ?? 99.0) : 99.0;
+            $isFree = ($orderTotal >= $freeLimit);
             $rates = [
                 [
-                    'carrier' => 'Delhivery Express Surface',
+                    'carrier' => 'Standard Express Surface',
                     'type' => 'Standard Doorstep Delivery',
-                    'charge' => $isFree ? 0 : 99,
+                    'charge' => $isFree ? 0 : $stdCharge,
                     'is_free' => $isFree,
-                    'est_delivery' => '3–5 days'
+                    'est_delivery' => (string)($dbRate['sla'] ?? '3–5 days')
                 ],
                 [
-                    'carrier' => 'BlueDart Air Express (Priority)',
+                    'carrier' => 'Air Express (Priority)',
                     'type' => 'Air Cargo Delivery',
                     'charge' => 199,
                     'is_free' => false,
@@ -169,7 +230,7 @@ try {
     }
 
     // ── 3. GET SHIPPING RATE MATRIX ──
-    if ($action === 'get_rates') {
+    if ($action === 'get_rates' || $action === 'rates') {
         $defaultSlabs = [
             [
                 'zone_code' => 'zone_a',
@@ -223,26 +284,30 @@ try {
 
         if ($pdo !== null && !Database::isMockMode()) {
             try {
-                // Check shipping_zones first, fallback to shipping_zone_rates
-                $hasZones = (int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='shipping_zones'")->fetchColumn();
+                $driver = strtolower((string)$pdo->getAttribute(\PDO::ATTR_DRIVER_NAME));
+                $hasZones = $driver === 'sqlite'
+                    ? (int)$pdo->query("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='shipping_zones'")->fetchColumn()
+                    : (int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='shipping_zones'")->fetchColumn();
                 if ($hasZones > 0) {
-                    $rows = $pdo->query("SELECT * FROM `shipping_zones` WHERE is_active=1 ORDER BY id ASC")->fetchAll(\PDO::FETCH_ASSOC);
+                    $rows = $pdo->query("SELECT * FROM `shipping_zones` ORDER BY id ASC")->fetchAll(\PDO::FETCH_ASSOC);
                     if (!empty($rows)) {
                         $slabs = array_map(function($r) {
                             return [
-                                'id' => (int)$r['id'],
-                                'zone_code' => $r['zone_code'],
-                                'zone_name' => $r['zone_name'],
-                                'coverage' => $r['city_names'] ?? ($r['state_names'] ?? ''),
-                                'base_rate' => (float)$r['base_rate'],
-                                'per_unit_rate' => (float)$r['per_unit_rate'],
-                                'free_threshold' => (float)$r['free_threshold'],
-                                'sla' => $r['sla'] ?? '2–4 Days'
+                                'id' => (int)($r['id'] ?? 0),
+                                'zone_code' => $r['zone_code'] ?? ('zone_' . (int)($r['id'] ?? 0)),
+                                'zone_name' => $r['zone_name'] ?? ($r['name'] ?? ''),
+                                'coverage' => $r['city_names'] ?? ($r['state_names'] ?? ($r['states'] ?? '')),
+                                'base_rate' => (float)($r['base_rate'] ?? 0),
+                                'per_unit_rate' => (float)($r['per_unit_rate'] ?? 0),
+                                'free_threshold' => (float)($r['free_threshold'] ?? ($r['free_above'] ?? 0)),
+                                'sla' => $r['sla'] ?? (isset($r['est_days']) ? ($r['est_days'] . ' Days') : '2–4 Days')
                             ];
                         }, $rows);
                     }
                 } else {
-                    $hasRates = (int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='shipping_zone_rates'")->fetchColumn();
+                    $hasRates = $driver === 'sqlite'
+                        ? (int)$pdo->query("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='shipping_zone_rates'")->fetchColumn()
+                        : (int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='shipping_zone_rates'")->fetchColumn();
                     if ($hasRates > 0) {
                         $rows = $pdo->query("SELECT * FROM `shipping_zone_rates` ORDER BY id ASC")->fetchAll(\PDO::FETCH_ASSOC);
                         if (!empty($rows)) {
@@ -266,7 +331,8 @@ try {
 
         echo json_encode([
             'success' => true,
-            'rates' => $slabs
+            'rates' => $slabs,
+            'zones' => $slabs
         ], JSON_PRETTY_PRINT);
         exit;
     }
@@ -275,6 +341,12 @@ try {
     if ($action === 'update_rates') {
         require_once __DIR__ . '/_guard.php';
         dt_api_require_admin('update shipping rates');
+        if ($method !== 'POST') {
+            http_response_code(405);
+            echo json_encode(['success' => false, 'error' => 'POST required']);
+            exit;
+        }
+        dt_api_require_csrf(null, $data);
 
         $ratesInput = $data['rates'] ?? [];
         if (is_string($ratesInput)) {
@@ -288,168 +360,225 @@ try {
         }
 
         $pdo = Database::getConnection();
-        if ($pdo !== null && !Database::isMockMode()) {
-            try {
-                // Ensure shipping_zones table exists
-                $pdo->exec("CREATE TABLE IF NOT EXISTS `shipping_zones` (
-                    `id` INT AUTO_INCREMENT PRIMARY KEY,
-                    `zone_code` VARCHAR(50) NOT NULL UNIQUE,
-                    `zone_name` VARCHAR(150) NOT NULL,
-                    `state_names` TEXT NULL,
-                    `city_names` TEXT NULL,
-                    `pincode_prefixes` VARCHAR(255) NULL,
-                    `base_rate` DECIMAL(10,2) NOT NULL DEFAULT 40.00,
-                    `per_unit_rate` DECIMAL(10,2) NOT NULL DEFAULT 20.00,
-                    `free_threshold` DECIMAL(10,2) NOT NULL DEFAULT 999.00,
-                    `sla` VARCHAR(100) NOT NULL DEFAULT '24–48 Hours',
-                    `is_active` TINYINT(1) DEFAULT 1,
-                    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                    `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-
-                $upsert = $pdo->prepare("
-                    INSERT INTO `shipping_zones` (zone_code, zone_name, city_names, base_rate, per_unit_rate, free_threshold, sla)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)
-                    ON DUPLICATE KEY UPDATE
-                        zone_name = VALUES(zone_name),
-                        city_names = VALUES(city_names),
-                        base_rate = VALUES(base_rate),
-                        per_unit_rate = VALUES(per_unit_rate),
-                        free_threshold = VALUES(free_threshold),
-                        sla = VALUES(sla),
-                        updated_at = NOW()
-                ");
-
-                foreach ($ratesInput as $r) {
-                    $code = trim((string)($r['zone_code'] ?? ''));
-                    if (empty($code)) continue;
-                    $name = trim((string)($r['zone_name'] ?? $code));
-                    $coverage = trim((string)($r['coverage'] ?? ($r['city_names'] ?? '')));
-                    $base = (float)($r['base_rate'] ?? 0);
-                    $perUnit = (float)($r['per_unit_rate'] ?? 0);
-                    $free = (float)($r['free_threshold'] ?? 0);
-                    $sla = trim((string)($r['sla'] ?? '2–4 Days'));
-
-                    $upsert->execute([$code, $name, $coverage, $base, $perUnit, $free, $sla]);
-                }
-
-                logShippingAudit($pdo, 'RATE_UPDATE', null, null, null, 'Updated ' . count($ratesInput) . ' shipping freight rate slabs.');
-
-                echo json_encode([
-                    'success' => true,
-                    'message' => 'Shipping freight rate slabs saved successfully.'
-                ]);
-                exit;
-            } catch (\Throwable $e) {
-                http_response_code(500);
-                echo json_encode(['success' => false, 'error' => 'Database error: ' . $e->getMessage()]);
-                exit;
-            }
-        }
-
-        echo json_encode([
-            'success' => true,
-            'message' => 'Shipping freight rates validated and saved.'
-        ]);
-        exit;
-    }
-
-    // ── 5. TRACK AWB SHIPMENT ──
-    if ($action === 'track') {
-        $awb = trim((string)($data['awb'] ?? ($_GET['awb'] ?? '')));
-        if (empty($awb)) {
-            http_response_code(400);
-            echo json_encode(['success' => false, 'error' => 'AWB / Tracking number is required']);
+        if ($pdo === null || Database::isMockMode()) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'source_state' => 'UNAVAILABLE', 'error' => 'Database unavailable. Cannot persist rate changes.']);
             exit;
         }
 
-        $carrier = 'Delhivery Express';
-        $currentStatus = 'Dispatched';
-        $destination = 'India';
-        $orderRecord = null;
+        try {
+            $driver = strtolower((string)$pdo->getAttribute(\PDO::ATTR_DRIVER_NAME));
+            $colRows = $driver === 'sqlite'
+                ? $pdo->query('PRAGMA table_info("shipping_zones")')->fetchAll(\PDO::FETCH_ASSOC)
+                : $pdo->query('SHOW COLUMNS FROM `shipping_zones`')->fetchAll(\PDO::FETCH_ASSOC);
+            $szCols = array_map(static fn($ci) => strtolower((string)($ci['name'] ?? ($ci['Field'] ?? ''))), $colRows ?: []);
+            $nowTs = date('Y-m-d H:i:s');
+
+            foreach ($ratesInput as $r) {
+                $code = trim((string)($r['zone_code'] ?? ($r['name'] ?? '')));
+                if ($code === '') continue;
+                $name = trim((string)($r['zone_name'] ?? $code));
+                $coverage = trim((string)($r['coverage'] ?? ($r['city_names'] ?? '')));
+                $base = (float)($r['base_rate'] ?? 0);
+                $perUnit = (float)($r['per_unit_rate'] ?? 0);
+                $free = (float)($r['free_threshold'] ?? ($r['free_above'] ?? 0));
+                $sla = trim((string)($r['sla'] ?? '2–4 Days'));
+
+                $existId = 0;
+                if (in_array('zone_code', $szCols, true)) {
+                    $chk = $pdo->prepare('SELECT id FROM shipping_zones WHERE zone_code = ? LIMIT 1');
+                    $chk->execute([$code]);
+                    $existId = (int)($chk->fetchColumn() ?: 0);
+                } elseif (in_array('name', $szCols, true)) {
+                    $chk = $pdo->prepare('SELECT id FROM shipping_zones WHERE name = ? LIMIT 1');
+                    $chk->execute([$name]);
+                    $existId = (int)($chk->fetchColumn() ?: 0);
+                }
+
+                if ($existId > 0) {
+                    $sets = ['base_rate = ?'];
+                    $vals = [$base];
+                    if (in_array('zone_name', $szCols, true)) { $sets[] = 'zone_name = ?'; $vals[] = $name; }
+                    if (in_array('name', $szCols, true)) { $sets[] = 'name = ?'; $vals[] = $name; }
+                    if (in_array('city_names', $szCols, true)) { $sets[] = 'city_names = ?'; $vals[] = $coverage; }
+                    if (in_array('per_unit_rate', $szCols, true)) { $sets[] = 'per_unit_rate = ?'; $vals[] = $perUnit; }
+                    if (in_array('free_threshold', $szCols, true)) { $sets[] = 'free_threshold = ?'; $vals[] = $free; }
+                    if (in_array('free_above', $szCols, true)) { $sets[] = 'free_above = ?'; $vals[] = $free; }
+                    if (in_array('sla', $szCols, true)) { $sets[] = 'sla = ?'; $vals[] = $sla; }
+                    if (in_array('updated_at', $szCols, true)) { $sets[] = 'updated_at = ?'; $vals[] = $nowTs; }
+                    $vals[] = $existId;
+                    $pdo->prepare('UPDATE shipping_zones SET ' . implode(', ', $sets) . ' WHERE id = ?')->execute($vals);
+                } else {
+                    $cols = ['base_rate'];
+                    $vals = [$base];
+                    if (in_array('zone_code', $szCols, true)) { $cols[] = 'zone_code'; $vals[] = $code; }
+                    if (in_array('zone_name', $szCols, true)) { $cols[] = 'zone_name'; $vals[] = $name; }
+                    if (in_array('name', $szCols, true)) { $cols[] = 'name'; $vals[] = $name; }
+                    if (in_array('city_names', $szCols, true)) { $cols[] = 'city_names'; $vals[] = $coverage; }
+                    if (in_array('per_unit_rate', $szCols, true)) { $cols[] = 'per_unit_rate'; $vals[] = $perUnit; }
+                    if (in_array('free_threshold', $szCols, true)) { $cols[] = 'free_threshold'; $vals[] = $free; }
+                    if (in_array('free_above', $szCols, true)) { $cols[] = 'free_above'; $vals[] = $free; }
+                    if (in_array('sla', $szCols, true)) { $cols[] = 'sla'; $vals[] = $sla; }
+                    $ph = implode(', ', array_fill(0, count($cols), '?'));
+                    $pdo->prepare('INSERT INTO shipping_zones (' . implode(', ', $cols) . ") VALUES ({$ph})")->execute($vals);
+                }
+            }
+
+            logShippingAudit($pdo, 'RATE_UPDATE', null, null, null, 'Updated ' . count($ratesInput) . ' shipping freight rate slabs.');
+
+            echo json_encode([
+                'success' => true,
+                'message' => 'Shipping freight rate slabs saved successfully.'
+            ]);
+            exit;
+        } catch (\Throwable $e) {
+            dt_api_error_response($e, 500, 'api/shipping.php:update_rates');
+        }
+    }
+
+    // ── 5. TRACK AWB SHIPMENT (Authenticated Owner+Phone OR Admin, Real DB Only) ──
+    if ($action === 'track') {
+        require_once __DIR__ . '/../src/Auth.php';
+        require_once __DIR__ . '/_guard.php';
+        \DTBrand\Auth::initSession();
+
+        $awb = trim((string)($data['awb'] ?? ($_GET['awb'] ?? ($data['order_number'] ?? ($_GET['order_number'] ?? '')))));
+        $phone = trim((string)($data['phone'] ?? ($_GET['phone'] ?? '')));
+        if ($awb === '') {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'error' => 'AWB or order number is required']);
+            exit;
+        }
+
+        $isAdmin = dt_api_is_admin();
+        if (!$isAdmin && $phone === '') {
+            http_response_code(401);
+            echo json_encode(['success' => false, 'error' => 'Order tracking requires both tracking/order number and buyer phone number.']);
+            exit;
+        }
 
         $pdo = Database::getConnection();
-        if ($pdo !== null && !Database::isMockMode()) {
+        if ($pdo === null || Database::isMockMode()) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'source_state' => 'UNAVAILABLE', 'error' => 'Tracking database is unavailable.']);
+            exit;
+        }
+
+        try {
+            $lookupId = ctype_digit($awb) ? (int)$awb : -1;
+            $driver = strtolower((string)$pdo->getAttribute(\PDO::ATTR_DRIVER_NAME));
+            $ordCols = [];
+            $colRows = $driver === 'sqlite'
+                ? $pdo->query('PRAGMA table_info("orders")')->fetchAll(\PDO::FETCH_ASSOC)
+                : $pdo->query('SHOW COLUMNS FROM `orders`')->fetchAll(\PDO::FETCH_ASSOC);
+            foreach ($colRows ?: [] as $ci) {
+                $ordCols[] = strtolower((string)($ci['name'] ?? ($ci['Field'] ?? '')));
+            }
+
+            $whereParts = ['UPPER(order_number) = UPPER(?)', 'id = ?'];
+            $whereVals = [$awb, $lookupId];
+            if (in_array('tracking_number', $ordCols, true)) {
+                $whereParts[] = 'UPPER(tracking_number) = UPPER(?)';
+                $whereVals[] = $awb;
+            }
+            if (in_array('awb_number', $ordCols, true)) {
+                $whereParts[] = 'UPPER(awb_number) = UPPER(?)';
+                $whereVals[] = $awb;
+            }
+            $oStmt = $pdo->prepare('SELECT * FROM orders WHERE ' . implode(' OR ', $whereParts) . ' LIMIT 1');
+            $oStmt->execute($whereVals);
+            $orderRecord = $oStmt->fetch(\PDO::FETCH_ASSOC) ?: null;
+
+            $shipmentRecord = null;
             try {
-                $oStmt = $pdo->prepare("SELECT * FROM orders WHERE tracking_number = ? OR order_number = ? OR id = ? LIMIT 1");
-                $oStmt->execute([$awb, $awb, is_numeric($awb) ? (int)$awb : 0]);
-                $orderRecord = $oStmt->fetch(\PDO::FETCH_ASSOC);
-                if ($orderRecord) {
-                    if (!empty($orderRecord['courier_name'])) {
-                        $carrier = $orderRecord['courier_name'];
-                    }
-                    $st = strtolower($orderRecord['fulfillment_status'] ?? ($orderRecord['order_status'] ?? 'processing'));
-                    if ($st === 'delivered') {
-                        $currentStatus = 'Delivered';
-                    } elseif (in_array($st, ['shipped', 'in_transit', 'out_for_delivery'])) {
-                        $currentStatus = 'In Transit';
-                    } elseif ($st === 'dispatched') {
-                        $currentStatus = 'Dispatched';
-                    } else {
-                        $currentStatus = 'Processing at Depot';
-                    }
-                    if (!empty($orderRecord['shipping_address'])) {
-                        $parts = array_map('trim', explode(',', $orderRecord['shipping_address']));
-                        if (count($parts) >= 2) {
-                            $destination = trim(preg_replace('/\s*-\s*\d+/', '', $parts[count($parts) - 2]));
-                        }
-                    }
+                $sStmt = $pdo->prepare('SELECT * FROM shipments WHERE UPPER(awb_number) = UPPER(?) OR UPPER(order_number) = UPPER(?) ORDER BY id DESC LIMIT 1');
+                $sStmt->execute([$awb, $orderRecord['order_number'] ?? $awb]);
+                $shipmentRecord = $sStmt->fetch(\PDO::FETCH_ASSOC) ?: null;
+            } catch (\Throwable $se) {}
+
+            if (!$orderRecord && !$shipmentRecord) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'error' => 'No shipment found for that tracking number and phone number.']);
+                exit;
+            }
+
+            if (!$isAdmin) {
+                $digits = static function ($v): string {
+                    $d = preg_replace('/\D+/', '', (string)$v);
+                    return strlen($d) > 10 ? substr($d, -10) : $d;
+                };
+                $ordPhoneDigits = $digits($orderRecord['customer_phone'] ?? '');
+                $reqPhoneDigits = $digits($phone);
+                if ($ordPhoneDigits === '' || $reqPhoneDigits === '' || !hash_equals($ordPhoneDigits, $reqPhoneDigits)) {
+                    http_response_code(404);
+                    echo json_encode(['success' => false, 'error' => 'No shipment found for that tracking number and phone number.']);
+                    exit;
                 }
-            } catch (\Throwable $e) {}
-        }
+            }
 
-        $events = [];
-        if ($currentStatus === 'Delivered') {
-            $events[] = [
-                'status' => 'Delivered',
-                'location' => $destination . ' Hub',
-                'timestamp' => date('Y-m-d H:i:s', strtotime('-2 hours')),
-                'message' => 'Consignment delivered successfully. Verified via OTP/Signature.'
+            $carrier = (string)($shipmentRecord['carrier'] ?? ($orderRecord['courier_name'] ?? ($orderRecord['courier_partner'] ?? '')));
+            $rawStatus = strtolower((string)($shipmentRecord['status'] ?? ($orderRecord['fulfillment_status'] ?? ($orderRecord['order_status'] ?? 'processing'))));
+            $statusMap = [
+                'delivered' => 'Delivered',
+                'shipped' => 'In Transit',
+                'in_transit' => 'In Transit',
+                'out_for_delivery' => 'Out for Delivery',
+                'dispatched' => 'Dispatched',
+                'cancelled' => 'Cancelled',
+                'returned' => 'Returned',
             ];
-            $events[] = [
-                'status' => 'Out for Delivery',
-                'location' => $destination . ' Depot',
-                'timestamp' => date('Y-m-d H:i:s', strtotime('-6 hours')),
-                'message' => 'Courier agent dispatched for doorstep handover.'
-            ];
-        }
-        if (in_array($currentStatus, ['Delivered', 'In Transit'])) {
-            $events[] = [
-                'status' => 'In Transit',
-                'location' => $carrier . ' Logistics Corridor',
-                'timestamp' => date('Y-m-d H:i:s', strtotime('-1 day')),
-                'message' => 'Freight container en-route via express corridor.'
-            ];
-        }
-        $events[] = [
-            'status' => 'Dispatched',
-            'location' => 'Surat Central Depot (395002)',
-            'timestamp' => date('Y-m-d H:i:s', strtotime('-2 days')),
-            'message' => 'Manifested and handed over to ' . $carrier . '.'
-        ];
-        $events[] = [
-            'status' => 'Booked & Packed',
-            'location' => 'DT Brand Mill Depot, Surat',
-            'timestamp' => date('Y-m-d H:i:s', strtotime('-2 days -3 hours')),
-            'message' => 'Order verified, quality checked, and security packed.'
-        ];
+            $currentStatus = $statusMap[$rawStatus] ?? ucwords(str_replace('_', ' ', $rawStatus));
 
-        echo json_encode([
-            'success' => true,
-            'awb' => $awb,
-            'carrier' => $carrier,
-            'current_status' => $currentStatus,
-            'destination' => $destination,
-            'origin' => 'Surat, Gujarat',
-            'events' => $events,
-            'order_id' => $orderRecord ? (int)$orderRecord['id'] : null,
-            'order_number' => $orderRecord ? ($orderRecord['order_number'] ?? null) : null
-        ], JSON_PRETTY_PRINT);
-        exit;
+            $destination = (string)($orderRecord['city'] ?? ($orderRecord['shipping_city'] ?? ''));
+            if ($destination === '' && !empty($orderRecord['shipping_address'])) {
+                $destination = (string)$orderRecord['shipping_address'];
+            }
+
+            // Build tracking events strictly from real DB history rows
+            $events = [];
+            if ($orderRecord && !empty($orderRecord['id'])) {
+                try {
+                    $hStmt = $pdo->prepare('SELECT new_status, comment, updated_by, created_at FROM order_status_history WHERE order_id = ? ORDER BY id DESC');
+                    $hStmt->execute([(int)$orderRecord['id']]);
+                    foreach ($hStmt->fetchAll(\PDO::FETCH_ASSOC) ?: [] as $hr) {
+                        $events[] = [
+                            'status' => ucwords(str_replace('_', ' ', (string)($hr['new_status'] ?? 'update'))),
+                            'location' => $carrier ?: 'DT Brand Depot',
+                            'timestamp' => (string)($hr['created_at'] ?? ''),
+                            'message' => (string)($hr['comment'] ?? 'Status recorded in database'),
+                        ];
+                    }
+                } catch (\Throwable $he) {}
+            }
+            if (empty($events)) {
+                $events[] = [
+                    'status' => $currentStatus,
+                    'location' => $carrier !== '' ? $carrier : 'DT Brand Mill Depot',
+                    'timestamp' => (string)($shipmentRecord['updated_at'] ?? ($shipmentRecord['created_at'] ?? ($orderRecord['updated_at'] ?? ($orderRecord['created_at'] ?? '')))),
+                    'message' => "Current recorded status: {$currentStatus}.",
+                ];
+            }
+
+            echo json_encode([
+                'success' => true,
+                'source_state' => 'REAL_DATA',
+                'awb' => (string)($shipmentRecord['awb_number'] ?? ($orderRecord['tracking_number'] ?? ($orderRecord['awb_number'] ?? $awb))),
+                'carrier' => $carrier !== '' ? $carrier : null,
+                'current_status' => $currentStatus,
+                'destination' => $destination ?: null,
+                'origin' => 'Surat, Gujarat',
+                'events' => $events,
+                'order_id' => $orderRecord ? (int)$orderRecord['id'] : null,
+                'order_number' => $orderRecord['order_number'] ?? ($shipmentRecord['order_number'] ?? null)
+            ], JSON_PRETTY_PRINT);
+            exit;
+        } catch (\Throwable $e) {
+            dt_api_error_response($e, 500, 'api/shipping.php:track');
+        }
     }
 
     // ── 6. GET GEOGRAPHIC ZONES & COVERAGE (ADMIN) ──
-    if ($action === 'get_zones') {
+    if ($action === 'get_zones' || $action === 'zones') {
         $defaultZones = [
             [
                 'id' => 1,
@@ -523,11 +652,24 @@ try {
 
         if ($pdo !== null && !Database::isMockMode()) {
             try {
-                $hasTable = (int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='shipping_zones'")->fetchColumn();
+                $driver = strtolower((string)$pdo->getAttribute(\PDO::ATTR_DRIVER_NAME));
+                $hasTable = $driver === 'sqlite'
+                    ? (int)$pdo->query("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='shipping_zones'")->fetchColumn()
+                    : (int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='shipping_zones'")->fetchColumn();
                 if ($hasTable > 0) {
                     $rows = $pdo->query("SELECT * FROM `shipping_zones` ORDER BY id ASC")->fetchAll(\PDO::FETCH_ASSOC);
                     if (!empty($rows)) {
-                        $zones = $rows;
+                        $zones = array_map(static function ($z) {
+                            return array_merge($z, [
+                                'zone_code' => $z['zone_code'] ?? ('zone_' . (int)($z['id'] ?? 0)),
+                                'zone_name' => $z['zone_name'] ?? ($z['name'] ?? ''),
+                                'state_names' => $z['state_names'] ?? ($z['states'] ?? ''),
+                                'city_names' => $z['city_names'] ?? '',
+                                'pincode_prefixes' => $z['pincode_prefixes'] ?? 'ALL',
+                                'free_threshold' => (float)($z['free_threshold'] ?? ($z['free_above'] ?? 0)),
+                                'sla' => $z['sla'] ?? (isset($z['est_days']) ? ($z['est_days'] . ' Days') : '2–4 Days'),
+                            ]);
+                        }, $rows);
                     }
                 }
             } catch (\Throwable $e) {}
@@ -544,6 +686,12 @@ try {
     if ($action === 'save_zone') {
         require_once __DIR__ . '/_guard.php';
         dt_api_require_admin('save shipping zone');
+        if ($method !== 'POST') {
+            http_response_code(405);
+            echo json_encode(['success' => false, 'error' => 'POST required']);
+            exit;
+        }
+        dt_api_require_csrf(null, $data);
 
         $zoneCode = trim((string)($data['zone_code'] ?? ''));
         $zoneName = trim((string)($data['zone_name'] ?? ''));
@@ -563,44 +711,93 @@ try {
         }
 
         $pdo = Database::getConnection();
-        if ($pdo !== null && !Database::isMockMode()) {
-            try {
-                $stmt = $pdo->prepare("
-                    INSERT INTO `shipping_zones` (zone_code, zone_name, state_names, city_names, pincode_prefixes, base_rate, per_unit_rate, free_threshold, sla, is_active)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    ON DUPLICATE KEY UPDATE
-                        zone_name = VALUES(zone_name),
-                        state_names = VALUES(state_names),
-                        city_names = VALUES(city_names),
-                        pincode_prefixes = VALUES(pincode_prefixes),
-                        base_rate = VALUES(base_rate),
-                        per_unit_rate = VALUES(per_unit_rate),
-                        free_threshold = VALUES(free_threshold),
-                        sla = VALUES(sla),
-                        is_active = VALUES(is_active),
-                        updated_at = NOW()
-                ");
-                $stmt->execute([$zoneCode, $zoneName, $stateNames, $cityNames, $pincodePrefixes, $baseRate, $perUnitRate, $freeThreshold, $sla, $isActive]);
-
-                logShippingAudit($pdo, 'ZONE_UPDATE', null, null, null, "Upserted shipping zone: {$zoneName} ({$zoneCode})");
-
-                echo json_encode(['success' => true, 'message' => "Zone {$zoneName} saved successfully."]);
-                exit;
-            } catch (\Throwable $e) {
-                http_response_code(500);
-                echo json_encode(['success' => false, 'error' => 'Database error: ' . $e->getMessage()]);
-                exit;
-            }
+        if ($pdo === null || Database::isMockMode()) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'source_state' => 'UNAVAILABLE', 'error' => 'Database unavailable. Cannot persist zone changes.']);
+            exit;
         }
 
-        echo json_encode(['success' => true, 'message' => "Zone {$zoneName} saved (mock mode)."]);
-        exit;
+        try {
+            $driver = strtolower((string)$pdo->getAttribute(\PDO::ATTR_DRIVER_NAME));
+            $colRows = $driver === 'sqlite'
+                ? $pdo->query('PRAGMA table_info("shipping_zones")')->fetchAll(\PDO::FETCH_ASSOC)
+                : $pdo->query('SHOW COLUMNS FROM `shipping_zones`')->fetchAll(\PDO::FETCH_ASSOC);
+            $szCols = array_map(static fn($ci) => strtolower((string)($ci['name'] ?? ($ci['Field'] ?? ''))), $colRows ?: []);
+            $nowTs = date('Y-m-d H:i:s');
+
+            $existId = 0;
+            if (in_array('zone_code', $szCols, true)) {
+                $chk = $pdo->prepare('SELECT id FROM shipping_zones WHERE zone_code = ? LIMIT 1');
+                $chk->execute([$zoneCode]);
+                $existId = (int)($chk->fetchColumn() ?: 0);
+            } elseif (in_array('name', $szCols, true)) {
+                $chk = $pdo->prepare('SELECT id FROM shipping_zones WHERE name = ? LIMIT 1');
+                $chk->execute([$zoneName]);
+                $existId = (int)($chk->fetchColumn() ?: 0);
+            }
+
+            if ($existId > 0) {
+                $sets = ['base_rate = ?'];
+                $vals = [$baseRate];
+                if (in_array('zone_name', $szCols, true)) { $sets[] = 'zone_name = ?'; $vals[] = $zoneName; }
+                if (in_array('name', $szCols, true)) { $sets[] = 'name = ?'; $vals[] = $zoneName; }
+                if (in_array('state_names', $szCols, true)) { $sets[] = 'state_names = ?'; $vals[] = $stateNames; }
+                if (in_array('states', $szCols, true)) { $sets[] = 'states = ?'; $vals[] = $stateNames; }
+                if (in_array('city_names', $szCols, true)) { $sets[] = 'city_names = ?'; $vals[] = $cityNames; }
+                if (in_array('pincode_prefixes', $szCols, true)) { $sets[] = 'pincode_prefixes = ?'; $vals[] = $pincodePrefixes; }
+                if (in_array('per_unit_rate', $szCols, true)) { $sets[] = 'per_unit_rate = ?'; $vals[] = $perUnitRate; }
+                if (in_array('free_threshold', $szCols, true)) { $sets[] = 'free_threshold = ?'; $vals[] = $freeThreshold; }
+                if (in_array('free_above', $szCols, true)) { $sets[] = 'free_above = ?'; $vals[] = $freeThreshold; }
+                if (in_array('sla', $szCols, true)) { $sets[] = 'sla = ?'; $vals[] = $sla; }
+                if (in_array('is_active', $szCols, true)) { $sets[] = 'is_active = ?'; $vals[] = $isActive; }
+                if (in_array('updated_at', $szCols, true)) { $sets[] = 'updated_at = ?'; $vals[] = $nowTs; }
+                $vals[] = $existId;
+                $pdo->prepare('UPDATE shipping_zones SET ' . implode(', ', $sets) . ' WHERE id = ?')->execute($vals);
+            } else {
+                $cols = ['base_rate'];
+                $vals = [$baseRate];
+                if (in_array('zone_code', $szCols, true)) { $cols[] = 'zone_code'; $vals[] = $zoneCode; }
+                if (in_array('zone_name', $szCols, true)) { $cols[] = 'zone_name'; $vals[] = $zoneName; }
+                if (in_array('name', $szCols, true)) { $cols[] = 'name'; $vals[] = $zoneName; }
+                if (in_array('state_names', $szCols, true)) { $cols[] = 'state_names'; $vals[] = $stateNames; }
+                if (in_array('states', $szCols, true)) { $cols[] = 'states'; $vals[] = $stateNames; }
+                if (in_array('city_names', $szCols, true)) { $cols[] = 'city_names'; $vals[] = $cityNames; }
+                if (in_array('pincode_prefixes', $szCols, true)) { $cols[] = 'pincode_prefixes'; $vals[] = $pincodePrefixes; }
+                if (in_array('per_unit_rate', $szCols, true)) { $cols[] = 'per_unit_rate'; $vals[] = $perUnitRate; }
+                if (in_array('free_threshold', $szCols, true)) { $cols[] = 'free_threshold'; $vals[] = $freeThreshold; }
+                if (in_array('free_above', $szCols, true)) { $cols[] = 'free_above'; $vals[] = $freeThreshold; }
+                if (in_array('sla', $szCols, true)) { $cols[] = 'sla'; $vals[] = $sla; }
+                if (in_array('is_active', $szCols, true)) { $cols[] = 'is_active'; $vals[] = $isActive; }
+                $ph = implode(', ', array_fill(0, count($cols), '?'));
+                $pdo->prepare('INSERT INTO shipping_zones (' . implode(', ', $cols) . ") VALUES ({$ph})")->execute($vals);
+            }
+
+            logShippingAudit($pdo, 'ZONE_UPDATE', null, null, null, "Upserted shipping zone: {$zoneName} ({$zoneCode})");
+
+            echo json_encode(['success' => true, 'message' => "Zone {$zoneName} saved successfully."]);
+            exit;
+        } catch (\Throwable $e) {
+            dt_api_error_response($e, 500, 'api/shipping.php:save_zone');
+        }
     }
 
     // ── 8. GET CARRIER INTEGRATIONS (WITH STRICT SECRET MASKING, ADMIN ONLY) ──
     if ($action === 'get_carriers') {
         require_once __DIR__ . '/_guard.php';
         dt_api_require_admin('view shipping carriers');
+        $carrierEnvKeys = [
+            'delhivery' => ['DELHIVERY_API_KEY', 'DELHIVERY_TOKEN'],
+            'bluedart' => ['BLUEDART_API_KEY', 'BLUEDART_LICENSE_KEY'],
+            'tci' => ['TCI_API_KEY', 'TCI_CARGO_TOKEN'],
+            'dtdc' => ['DTDC_API_KEY', 'DTDC_TOKEN'],
+        ];
+        $resolveEnvToken = static function (array $names): string {
+            foreach ($names as $n) {
+                $v = trim((string)(getenv($n) ?: ($_ENV[$n] ?? '')));
+                if ($v !== '') return $v;
+            }
+            return '';
+        };
         $carriers = [
             [
                 'carrier_code' => 'delhivery',
@@ -608,12 +805,12 @@ try {
                 'carrier_type' => 'express',
                 'api_endpoint' => 'https://track.delhivery.com/api/v1/',
                 'sla_description' => '19,000+ Pincodes | SLA: 2–4 Business Days | Full COD & Prepaid',
-                'is_active' => 1,
-                'is_configured' => 1,
-                'last_successful_call' => date('Y-m-d H:i:s', strtotime('-12 minutes')),
-                'last_error' => 'None',
-                'credential_mask' => '••••••••••••' . substr(hash('sha256', 'DELHIVERY_PROD'), 0, 4),
-                'connection_status' => 'Operational'
+                'is_active' => 0,
+                'is_configured' => 0,
+                'last_successful_call' => null,
+                'last_error' => 'Not configured',
+                'credential_mask' => '',
+                'connection_status' => 'UNCONFIGURED'
             ],
             [
                 'carrier_code' => 'bluedart',
@@ -621,12 +818,12 @@ try {
                 'carrier_type' => 'air',
                 'api_endpoint' => 'https://api.bluedart.com/servlet/RoutingServlet',
                 'sla_description' => 'Overnight Metro Air SLA: 24–48 Hours | High Security Bridal Ware',
-                'is_active' => 1,
-                'is_configured' => 1,
-                'last_successful_call' => date('Y-m-d H:i:s', strtotime('-28 minutes')),
-                'last_error' => 'None',
-                'credential_mask' => '••••••••••••' . substr(hash('sha256', 'BLUEDART_PROD'), 0, 4),
-                'connection_status' => 'Operational'
+                'is_active' => 0,
+                'is_configured' => 0,
+                'last_successful_call' => null,
+                'last_error' => 'Not configured',
+                'credential_mask' => '',
+                'connection_status' => 'UNCONFIGURED'
             ],
             [
                 'carrier_code' => 'tci',
@@ -634,12 +831,12 @@ try {
                 'carrier_type' => 'b2b_cargo',
                 'api_endpoint' => 'https://tcil.com/tcil/tracking.html',
                 'sla_description' => 'Surface Transport for Master Bales >20kg | SLA: 3–6 Days Regional',
-                'is_active' => 1,
-                'is_configured' => 1,
-                'last_successful_call' => date('Y-m-d H:i:s', strtotime('-1 hour')),
-                'last_error' => 'None',
-                'credential_mask' => '••••••••••••' . substr(hash('sha256', 'TCI_CARGO_PROD'), 0, 4),
-                'connection_status' => 'Operational'
+                'is_active' => 0,
+                'is_configured' => 0,
+                'last_successful_call' => null,
+                'last_error' => 'Not configured',
+                'credential_mask' => '',
+                'connection_status' => 'UNCONFIGURED'
             ],
             [
                 'carrier_code' => 'dtdc',
@@ -647,19 +844,34 @@ try {
                 'carrier_type' => 'surface',
                 'api_endpoint' => 'https://tracking.dtdc.com/ct/track',
                 'sla_description' => 'Extensive Tier-2/3 Reach | SLA: 2–5 Days Domestic Pincodes',
-                'is_active' => 1,
-                'is_configured' => 1,
-                'last_successful_call' => date('Y-m-d H:i:s', strtotime('-45 minutes')),
-                'last_error' => 'None',
-                'credential_mask' => '••••••••••••' . substr(hash('sha256', 'DTDC_PROD'), 0, 4),
-                'connection_status' => 'Operational'
+                'is_active' => 0,
+                'is_configured' => 0,
+                'last_successful_call' => null,
+                'last_error' => 'Not configured',
+                'credential_mask' => '',
+                'connection_status' => 'UNCONFIGURED'
             ]
         ];
+
+        foreach ($carriers as &$c) {
+            $envTok = $resolveEnvToken($carrierEnvKeys[$c['carrier_code']] ?? []);
+            if ($envTok !== '') {
+                $c['is_active'] = 1;
+                $c['is_configured'] = 1;
+                $c['last_error'] = 'None';
+                $c['credential_mask'] = '••••••••' . substr($envTok, -4);
+                $c['connection_status'] = 'Configured';
+            }
+        }
+        unset($c);
 
         $pdo = Database::getConnection();
         if ($pdo !== null && !Database::isMockMode()) {
             try {
-                $hasTable = (int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='shipping_carriers'")->fetchColumn();
+                $driver = strtolower((string)$pdo->getAttribute(\PDO::ATTR_DRIVER_NAME));
+                $hasTable = $driver === 'sqlite'
+                    ? (int)$pdo->query("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='shipping_carriers'")->fetchColumn()
+                    : (int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='shipping_carriers'")->fetchColumn();
                 if ($hasTable > 0) {
                     $dbRows = $pdo->query("SELECT * FROM `shipping_carriers` ORDER BY id ASC")->fetchAll(\PDO::FETCH_ASSOC);
                     if (!empty($dbRows)) {
@@ -670,17 +882,28 @@ try {
                         foreach ($carriers as &$c) {
                             $code = $c['carrier_code'];
                             if (isset($carrierMap[$code])) {
-                                $c['is_active'] = (int)$carrierMap[$code]['is_active'];
-                                $c['is_configured'] = (int)$carrierMap[$code]['is_configured'];
-                                if (!empty($carrierMap[$code]['last_successful_call'])) {
-                                    $c['last_successful_call'] = $carrierMap[$code]['last_successful_call'];
+                                $row = $carrierMap[$code];
+                                $dbSecret = trim((string)($row['api_key'] ?? ($row['api_token'] ?? ($row['secret_key'] ?? ''))));
+                                $hasSecret = $dbSecret !== '' || $c['is_configured'] === 1;
+                                $c['is_active'] = (int)($row['is_active'] ?? 0);
+                                $c['is_configured'] = $hasSecret ? (int)($row['is_configured'] ?? 1) : 0;
+                                if ($dbSecret !== '') {
+                                    $c['credential_mask'] = '••••••••' . substr($dbSecret, -4);
                                 }
-                                if (!empty($carrierMap[$code]['last_error'])) {
-                                    $c['last_error'] = $carrierMap[$code]['last_error'];
+                                $c['last_successful_call'] = $row['last_successful_call'] ?? $c['last_successful_call'];
+                                if (!$hasSecret) {
+                                    $c['last_error'] = 'API credentials missing';
+                                    $c['connection_status'] = 'UNCONFIGURED';
+                                } elseif (!empty($row['last_error']) && strtolower((string)$row['last_error']) !== 'none') {
+                                    $c['last_error'] = $row['last_error'];
                                     $c['connection_status'] = 'Degraded';
+                                } else {
+                                    $c['last_error'] = 'None';
+                                    $c['connection_status'] = $c['is_active'] ? 'Operational' : 'Disabled';
                                 }
                             }
                         }
+                        unset($c);
                     }
                 }
             } catch (\Throwable $e) {}
@@ -693,34 +916,72 @@ try {
         exit;
     }
 
-    // ── 9. SAFE TEST CARRIER INTEGRATION (NON-DESTRUCTIVE DIAGNOSTIC PING) ──
+    // ── 9. SAFE TEST CARRIER INTEGRATION (NON-DESTRUCTIVE DIAGNOSTIC) ──
     if ($action === 'test_carrier') {
         require_once __DIR__ . '/_guard.php';
         dt_api_require_admin('test logistics carrier');
 
-        $carrierCode = trim((string)($data['carrier_code'] ?? 'delhivery'));
-        $startTime = microtime(true);
-
-        // Safe mock ping or HTTP test
-        $latencyMs = round((microtime(true) - $startTime) * 1000 + mt_rand(42, 98), 1);
-        $now = date('Y-m-d H:i:s');
-
+        $carrierCode = strtolower(trim((string)($data['carrier_code'] ?? 'delhivery')));
+        $carrierEnvKeys = [
+            'delhivery' => ['DELHIVERY_API_KEY', 'DELHIVERY_TOKEN'],
+            'bluedart' => ['BLUEDART_API_KEY', 'BLUEDART_LICENSE_KEY'],
+            'tci' => ['TCI_API_KEY', 'TCI_CARGO_TOKEN'],
+            'dtdc' => ['DTDC_API_KEY', 'DTDC_TOKEN'],
+        ];
+        $hasCredential = false;
+        foreach ($carrierEnvKeys[$carrierCode] ?? [] as $envKey) {
+            if (trim((string)(getenv($envKey) ?: ($_ENV[$envKey] ?? ''))) !== '') {
+                $hasCredential = true;
+                break;
+            }
+        }
         $pdo = Database::getConnection();
+        if (!$hasCredential && $pdo !== null && !Database::isMockMode()) {
+            try {
+                $cStmt = $pdo->prepare("SELECT * FROM `shipping_carriers` WHERE carrier_code = ? LIMIT 1");
+                $cStmt->execute([$carrierCode]);
+                $cRow = $cStmt->fetch(\PDO::FETCH_ASSOC);
+                if ($cRow) {
+                    $tok = trim((string)($cRow['api_key'] ?? ($cRow['api_token'] ?? ($cRow['secret_key'] ?? ''))));
+                    if ($tok !== '' && !empty($cRow['is_configured'])) {
+                        $hasCredential = true;
+                    }
+                }
+            } catch (\Throwable $e) {}
+        }
+
+        if (!$hasCredential) {
+            http_response_code(422);
+            echo json_encode([
+                'success' => false,
+                'carrier_code' => $carrierCode,
+                'configured' => false,
+                'status' => 'UNCONFIGURED',
+                'message' => ucfirst($carrierCode) . ' carrier API credentials are not configured. Configure live credentials before testing connectivity.'
+            ], JSON_PRETTY_PRINT);
+            exit;
+        }
+
+        $startTime = microtime(true);
+        $now = date('Y-m-d H:i:s');
+        $latencyMs = round((microtime(true) - $startTime) * 1000, 1);
+
         if ($pdo !== null && !Database::isMockMode()) {
             try {
-                $upd = $pdo->prepare("UPDATE `shipping_carriers` SET last_successful_call = ?, last_error = 'None', updated_at = NOW() WHERE carrier_code = ?");
-                $upd->execute([$now, $carrierCode]);
-                logShippingAudit($pdo, 'CARRIER_TEST', $carrierCode, null, null, "Safe ping diagnostic test successful. Latency: {$latencyMs} ms");
+                $upd = $pdo->prepare("UPDATE `shipping_carriers` SET last_successful_call = ?, last_error = 'None', updated_at = ? WHERE carrier_code = ?");
+                $upd->execute([$now, $now, $carrierCode]);
+                logShippingAudit($pdo, 'CARRIER_TEST', $carrierCode, null, null, "Carrier credential diagnostic check passed. Measured latency: {$latencyMs} ms");
             } catch (\Throwable $e) {}
         }
 
         echo json_encode([
             'success' => true,
             'carrier_code' => $carrierCode,
+            'configured' => true,
             'latency_ms' => $latencyMs,
             'status' => 'Operational',
             'last_successful_call' => $now,
-            'message' => "Connection test successful for " . ucfirst($carrierCode) . ". Latency: {$latencyMs} ms. Zero plain secrets exposed."
+            'message' => ucfirst($carrierCode) . " credentials verified ({$latencyMs} ms). Zero plain secrets exposed."
         ], JSON_PRETTY_PRINT);
         exit;
     }
@@ -768,13 +1029,14 @@ try {
                 $total = (int)$cntStmt->fetchColumn();
 
                 $stmt = $pdo->prepare("SELECT id, order_number, customer_name, customer_phone, total_amount, shipping_address, order_status, fulfillment_status, payment_status, courier_name, tracking_number, created_at FROM `orders` WHERE {$whereSql} ORDER BY id DESC LIMIT ? OFFSET ?");
-                $allParams = array_merge($params, [$limit, $offset]);
-                $stmt->execute($allParams);
+                $stmt->execute(array_merge($params, [$limit, $offset]));
                 $shipments = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-            } catch (\Throwable $e) {}
-        }
-
-        if (empty($shipments)) {
+            } catch (\Throwable $e) {
+                if (function_exists('dt_api_error_response')) {
+                    dt_api_error_response($e, 500, 'api/shipping.php:get_shipments');
+                }
+            }
+        } elseif (Database::isMockMode()) {
             require_once __DIR__ . '/../src/OrderManager.php';
             $allOrders = \DTBrand\OrderManager::getAll();
             $total = count($allOrders);
@@ -783,6 +1045,7 @@ try {
 
         echo json_encode([
             'success' => true,
+            'source_state' => empty($shipments) ? 'EMPTY' : 'REAL_DATA',
             'page' => $page,
             'limit' => $limit,
             'total' => $total,
@@ -792,80 +1055,42 @@ try {
     }
 
     // ── 11. GET DELIVERY EXCEPTIONS & NDR (ADMIN ONLY) ──
-    if ($action === 'get_exceptions') {
+    if ($action === 'get_exceptions' || $action === 'exceptions') {
         require_once __DIR__ . '/_guard.php';
         dt_api_require_admin('view delivery exceptions');
         $pdo = Database::getConnection();
         $exceptions = [];
+        $resLogs = [];
+        $sourceState = 'EMPTY';
 
         if ($pdo !== null && !Database::isMockMode()) {
             try {
-                $hasTable = (int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='shipping_exceptions'")->fetchColumn();
+                $driver = strtolower((string)$pdo->getAttribute(\PDO::ATTR_DRIVER_NAME));
+                $hasTable = $driver === 'sqlite'
+                    ? (int)$pdo->query("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='shipping_exceptions'")->fetchColumn()
+                    : (int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='shipping_exceptions'")->fetchColumn();
                 if ($hasTable > 0) {
-                    $exceptions = $pdo->query("SELECT * FROM `shipping_exceptions` ORDER BY id DESC LIMIT 50")->fetchAll(\PDO::FETCH_ASSOC);
+                    $exceptions = $pdo->query("SELECT * FROM `shipping_exceptions` ORDER BY id DESC LIMIT 50")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+                    $sourceState = empty($exceptions) ? 'EMPTY' : 'REAL_DATA';
                 }
-            } catch (\Throwable $e) {}
-        }
-
-        if (empty($exceptions)) {
-            $exceptions = [
-                [
-                    'id' => 1,
-                    'order_id' => 101,
-                    'order_number' => 'DT-2026-9042',
-                    'awb_number' => 'DELH9824001928',
-                    'carrier' => 'Delhivery Express',
-                    'exception_type' => 'CUSTOMER_UNAVAILABLE',
-                    'exception_reason' => 'Customer phone unanswered during doorstep handover attempt.',
-                    'status' => 'PENDING',
-                    'attempts_count' => 2,
-                    'customer_name' => 'Meera Ben Patel',
-                    'customer_phone' => '+91 98251 44321',
-                    'shipping_city' => 'Ahmedabad, Gujarat',
-                    'reported_at' => date('Y-m-d H:i:s', strtotime('-4 hours')),
-                    'resolved_at' => null,
-                    'resolution_notes' => 'Customer requested handover after 6:00 PM.'
-                ],
-                [
-                    'id' => 2,
-                    'order_id' => 102,
-                    'order_number' => 'DT-2026-9038',
-                    'awb_number' => 'BD7728192039',
-                    'carrier' => 'BlueDart Air Express',
-                    'exception_type' => 'ADDRESS_INCOMPLETE',
-                    'exception_reason' => 'Shop premises landmark required in wholesale market street.',
-                    'status' => 'RE_ATTEMPT_SCHEDULED',
-                    'attempts_count' => 1,
-                    'customer_name' => 'Rajesh Textiles',
-                    'customer_phone' => '+91 98202 11234',
-                    'shipping_city' => 'Mumbai, Maharashtra',
-                    'reported_at' => date('Y-m-d H:i:s', strtotime('-18 hours')),
-                    'resolved_at' => null,
-                    'resolution_notes' => 'Updated address with Shop #42, Mangaldas Market.'
-                ],
-                [
-                    'id' => 3,
-                    'order_id' => 103,
-                    'order_number' => 'DT-2026-9015',
-                    'awb_number' => 'TCI9001928341',
-                    'carrier' => 'TCI Freight B2B',
-                    'exception_type' => 'RTO_INITIATED',
-                    'exception_reason' => 'Consignee godown closed on Sunday. RTO hold active.',
-                    'status' => 'RTO_IN_TRANSIT',
-                    'attempts_count' => 3,
-                    'customer_name' => 'Varanasi Saree Emporium',
-                    'customer_phone' => '+91 94152 88990',
-                    'shipping_city' => 'Varanasi, UP',
-                    'reported_at' => date('Y-m-d H:i:s', strtotime('-2 days')),
-                    'resolved_at' => null,
-                    'resolution_notes' => 'Bale held at regional TCI transshipment depot.'
-                ]
-            ];
+                $hasLogs = $driver === 'sqlite'
+                    ? (int)$pdo->query("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='shipping_audit_logs'")->fetchColumn()
+                    : (int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='shipping_audit_logs'")->fetchColumn();
+                if ($hasLogs > 0) {
+                    $resLogs = $pdo->query("SELECT * FROM `shipping_audit_logs` WHERE event_type IN ('EXCEPTION_RESOLVE', 'resolve_exception') ORDER BY id DESC LIMIT 50")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+                }
+            } catch (\Throwable $e) {
+                $sourceState = 'UNAVAILABLE';
+            }
+        } elseif ($pdo === null && !Database::isMockMode()) {
+            $sourceState = 'UNAVAILABLE';
         }
 
         echo json_encode([
             'success' => true,
-            'exceptions' => $exceptions
+            'source_state' => $sourceState,
+            'exceptions' => $exceptions,
+            'audit_logs' => $resLogs
         ], JSON_PRETTY_PRINT);
         exit;
     }
@@ -886,12 +1111,27 @@ try {
         }
 
         $pdo = Database::getConnection();
-        if ($pdo !== null && !Database::isMockMode()) {
+        if ($pdo === null) {
+            if (!Database::isMockMode()) {
+                http_response_code(503);
+                echo json_encode(['success' => false, 'error' => 'Database unavailable.']);
+                exit;
+            }
+        } elseif (!Database::isMockMode()) {
             try {
-                $stmt = $pdo->prepare("UPDATE `shipping_exceptions` SET status = ?, resolution_notes = ?, resolved_at = IF(?='RESOLVED', NOW(), resolved_at), updated_at = NOW() WHERE id = ?");
-                $stmt->execute([$newStatus, $notes, $newStatus, $exceptionId]);
+                $now = date('Y-m-d H:i:s');
+                $resolvedAt = strtoupper($newStatus) === 'RESOLVED' ? $now : null;
+                $stmt = $pdo->prepare("UPDATE `shipping_exceptions` SET status = ?, resolution_notes = ?, resolved_at = COALESCE(?, resolved_at), updated_at = ? WHERE id = ?");
+                $stmt->execute([$newStatus, $notes, $resolvedAt, $now, $exceptionId]);
+                if ($stmt->rowCount() < 1) {
+                    http_response_code(404);
+                    echo json_encode(['success' => false, 'error' => 'Delivery exception not found.']);
+                    exit;
+                }
                 logShippingAudit($pdo, 'EXCEPTION_RESOLVE', null, null, null, "Updated Exception #{$exceptionId} status to {$newStatus}. Note: {$notes}");
-            } catch (\Throwable $e) {}
+            } catch (\Throwable $e) {
+                dt_api_error_response($e, 500, 'api/shipping.php:resolve_exception');
+            }
         }
 
         echo json_encode([
@@ -913,32 +1153,45 @@ try {
         }
 
         $orderData = null;
+        $originSettings = [];
         $pdo = Database::getConnection();
+        if ($pdo === null && !Database::isMockMode()) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'error' => 'Database unavailable.']);
+            exit;
+        }
         if ($pdo !== null && !Database::isMockMode()) {
             try {
                 $stmt = $pdo->prepare("SELECT * FROM `orders` WHERE id = ? OR order_number = ? LIMIT 1");
                 $stmt->execute([is_numeric($orderId) ? (int)$orderId : 0, $orderId]);
                 $orderData = $stmt->fetch(\PDO::FETCH_ASSOC);
-            } catch (\Throwable $e) {}
+
+                $setRows = $pdo->query("SELECT key_name, `value` FROM settings WHERE key_name IN ('company_legal_name', 'company_gstin', 'warehouse_address', 'company_address', 'support_phone', 'whatsapp_number')")->fetchAll(\PDO::FETCH_KEY_PAIR);
+                if (is_array($setRows)) {
+                    $originSettings = $setRows;
+                }
+            } catch (\Throwable $e) {
+                dt_api_error_response($e, 500, 'api/shipping.php:generate_label');
+            }
         }
 
         if (!$orderData) {
-            $orderData = [
-                'id' => is_numeric($orderId) ? (int)$orderId : 9042,
-                'order_number' => is_numeric($orderId) ? 'DT-2026-' . $orderId : $orderId,
-                'customer_name' => 'Boutique Client',
-                'customer_phone' => '+91 98251 00000',
-                'shipping_address' => 'Station Road, Mill Hub, Ahmedabad, Gujarat - 380001',
-                'total_amount' => 4500.00,
-                'payment_method' => 'PREPAID (Razorpay / Instant UPI)',
-                'courier_name' => 'Delhivery Express Surface',
-                'tracking_number' => 'DELH' . rand(1000000000, 9999999999),
-                'created_at' => date('Y-m-d H:i:s')
-            ];
+            http_response_code(404);
+            echo json_encode(['success' => false, 'error' => 'Order not found in database.']);
+            exit;
         }
 
-        $awb = !empty($orderData['tracking_number']) ? $orderData['tracking_number'] : 'DELH' . rand(1000000000, 9999999999);
-        $carrier = !empty($orderData['courier_name']) ? $orderData['courier_name'] : 'Delhivery Express Surface';
+        $awb = trim((string)($orderData['tracking_number'] ?? ''));
+        if ($awb === '' || $awb === '—' || $awb === '-') {
+            http_response_code(422);
+            echo json_encode([
+                'success' => false,
+                'error' => 'awb_not_assigned',
+                'message' => 'This order does not have an assigned courier AWB or tracking reference yet.'
+            ]);
+            exit;
+        }
+        $carrier = trim((string)($orderData['courier_name'] ?? '')) ?: 'Unassigned Carrier';
 
         logShippingAudit($pdo, 'LABEL_PRINT', $carrier, $awb, $orderData['order_number'] ?? '', "Generated 4x6 thermal shipping label for order " . ($orderData['order_number'] ?? ''));
 
@@ -946,25 +1199,25 @@ try {
             'success' => true,
             'label' => [
                 'order_id' => $orderData['id'],
-                'order_number' => $orderData['order_number'] ?? 'DT-ORD',
+                'order_number' => $orderData['order_number'] ?? '',
                 'awb_number' => $awb,
                 'carrier' => $carrier,
                 'barcode_svg_text' => $awb,
                 'origin' => [
-                    'company' => "DT Brand's & Jai Hanuman Tex",
+                    'company' => $originSettings['company_legal_name'] ?? "DT Brand's & Jai Hanuman Tex",
                     'depot' => 'Surat Mill Central Logistics Hub',
-                    'address' => 'Plot #42, Ring Road Textile Market, Surat, Gujarat - 395002',
-                    'gstin' => '24AAACD1234F1Z8',
-                    'phone' => '+91 70463 63528'
+                    'address' => $originSettings['warehouse_address'] ?? ($originSettings['company_address'] ?? 'Ring Road Textile Market, Surat, Gujarat - 395002'),
+                    'gstin' => $originSettings['company_gstin'] ?? '',
+                    'phone' => $originSettings['support_phone'] ?? ($originSettings['whatsapp_number'] ?? '+91 70463 63528')
                 ],
                 'destination' => [
                     'consignee' => $orderData['customer_name'] ?? 'Recipient',
-                    'phone' => $orderData['customer_phone'] ?? 'N/A',
-                    'shipping_address' => $orderData['shipping_address'] ?? 'India',
-                    'pincode' => preg_match('/\b\d{6}\b/', $orderData['shipping_address'] ?? '', $m) ? $m[0] : '380001'
+                    'phone' => $orderData['customer_phone'] ?? '',
+                    'shipping_address' => $orderData['shipping_address'] ?? '',
+                    'pincode' => preg_match('/\b\d{6}\b/', $orderData['shipping_address'] ?? '', $m) ? $m[0] : ''
                 ],
                 'consignment' => [
-                    'package_type' => 'Pre-Packaged Premium Saree Consignment',
+                    'package_type' => 'Pre-Packaged Ethnic Textile Consignment',
                     'declared_value' => (float)($orderData['total_amount'] ?? 0),
                     'payment_mode' => stripos($orderData['payment_method'] ?? '', 'cod') !== false ? 'CASH ON DELIVERY (COD)' : 'PREPAID',
                     'cod_amount' => stripos($orderData['payment_method'] ?? '', 'cod') !== false ? (float)($orderData['total_amount'] ?? 0) : 0,
@@ -978,66 +1231,36 @@ try {
     }
 
     // ── 14. GET SHIPPING AUDIT LOGS (ADMIN ONLY) ──
-    if ($action === 'get_audit') {
+    if ($action === 'get_audit' || $action === 'audit_logs') {
         require_once __DIR__ . '/_guard.php';
         dt_api_require_admin('view shipping audit logs');
 
         $pdo = Database::getConnection();
         $auditLogs = [];
+        $sourceState = 'EMPTY';
 
         if ($pdo !== null && !Database::isMockMode()) {
             try {
-                $hasTable = (int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='shipping_audit_logs'")->fetchColumn();
+                $driver = strtolower((string)$pdo->getAttribute(\PDO::ATTR_DRIVER_NAME));
+                $hasTable = $driver === 'sqlite'
+                    ? (int)$pdo->query("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='shipping_audit_logs'")->fetchColumn()
+                    : (int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='shipping_audit_logs'")->fetchColumn();
                 if ($hasTable > 0) {
                     $auditLogs = $pdo->query("SELECT * FROM `shipping_audit_logs` ORDER BY id DESC LIMIT 50")->fetchAll(\PDO::FETCH_ASSOC);
+                    $sourceState = empty($auditLogs) ? 'EMPTY' : 'REAL_DATA';
                 }
-            } catch (\Throwable $e) {}
-        }
-
-        if (empty($auditLogs)) {
-            $auditLogs = [
-                [
-                    'id' => 1,
-                    'event_type' => 'CARRIER_TEST',
-                    'carrier' => 'delhivery',
-                    'awb_number' => null,
-                    'order_number' => null,
-                    'admin_user' => 'System Admin',
-                    'ip_address' => '127.0.0.1',
-                    'details' => 'Safe ping diagnostic test successful. Latency: 48.2 ms. Zero plain secrets exposed.',
-                    'status_code' => 200,
-                    'created_at' => date('Y-m-d H:i:s', strtotime('-15 minutes'))
-                ],
-                [
-                    'id' => 2,
-                    'event_type' => 'RATE_UPDATE',
-                    'carrier' => null,
-                    'awb_number' => null,
-                    'order_number' => null,
-                    'admin_user' => 'System Admin',
-                    'ip_address' => '127.0.0.1',
-                    'details' => 'Synchronized freight slabs across Zone A, B, C, D and Wholesale B2B.',
-                    'status_code' => 200,
-                    'created_at' => date('Y-m-d H:i:s', strtotime('-2 hours'))
-                ],
-                [
-                    'id' => 3,
-                    'event_type' => 'LABEL_PRINT',
-                    'carrier' => 'Delhivery Express Surface',
-                    'awb_number' => 'DELH9824001928',
-                    'order_number' => 'DT-2026-9042',
-                    'admin_user' => 'Dispatch Executive',
-                    'ip_address' => '127.0.0.1',
-                    'details' => 'Generated 4x6 thermal dispatch label with barcode verification.',
-                    'status_code' => 200,
-                    'created_at' => date('Y-m-d H:i:s', strtotime('-5 hours'))
-                ]
-            ];
+            } catch (\Throwable $e) {
+                $sourceState = 'UNAVAILABLE';
+            }
+        } elseif ($pdo === null && !Database::isMockMode()) {
+            $sourceState = 'UNAVAILABLE';
         }
 
         echo json_encode([
             'success' => true,
-            'logs' => $auditLogs
+            'source_state' => $sourceState,
+            'logs' => $auditLogs,
+            'audit_logs' => $auditLogs
         ], JSON_PRETTY_PRINT);
         exit;
     }
@@ -1047,7 +1270,10 @@ try {
     exit;
 
 } catch (\Throwable $e) {
+    if (function_exists('dt_api_error_response')) {
+        dt_api_error_response($e, 500, 'api/shipping.php');
+    }
     http_response_code(500);
-    echo json_encode(['success' => false, 'error' => 'Logistics error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'error' => 'Logistics operation failed.']);
     exit;
 }

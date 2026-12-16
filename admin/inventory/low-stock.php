@@ -21,9 +21,6 @@ foreach ($allProducts as $p) {
         $lowStockItems[] = $p;
     }
 }
-if (empty($lowStockItems) && !empty($allProducts)) {
-    $lowStockItems = array_slice($allProducts, 0, 3);
-}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -46,15 +43,15 @@ if (empty($lowStockItems) && !empty($allProducts)) {
                 <div class="adm-page-title-group">
                     <h1 class="adm-page-title" style="display:flex; align-items:center; gap:8px; margin:0;">
                         <span>Low Stock &amp; Critical Restock Alarms</span>
-                        <span class="adm-badge gold" style="font-size:0.68rem;"><?= count($lowStockItems) ?> SKUs Low</span>
+                        <span class="adm-badge gold" id="lowStockCountBadge" style="font-size:0.68rem;"><?= count($lowStockItems) ?> SKUs Low</span>
                     </h1>
-                    <p class="adm-page-subtitle" style="margin:4px 0 0 0; color:#64748B; font-size:0.82rem;">Items with depot inventory approaching safety threshold. 1-Click trigger purchase orders directly to Surat looms.</p>
+                    <p class="adm-page-subtitle" style="margin:4px 0 0 0; color:#64748B; font-size:0.82rem;">Items with depot inventory at or below safety threshold (25 units). Record inward depot restock adjustments directly in the inventory ledger.</p>
                 </div>
                 <div class="adm-page-actions" style="display:flex; gap:8px;">
                     <a href="/admin/inventory/" class="dt-btn dt-btn-pale" style="text-decoration:none; height:32px; font-size:12px; font-weight:700;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:4px;"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>Inventory Depot</a>
                     <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:12px; font-weight:800;" onclick="reorderAllCritical()">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#111827" stroke-width="2.5"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
-                        <span style="display:inline-flex;align-items:center;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg><span>Re-Order All Critical</span></span>
+                        <span style="display:inline-flex;align-items:center;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg><span>Restock All Low (+50 Each)</span></span>
                     </button>
                 </div>
             </div>
@@ -66,7 +63,7 @@ if (empty($lowStockItems) && !empty($allProducts)) {
             <div class="adm-card">
                 <div class="adm-card-head" style="display:flex; justify-content:space-between; align-items:center;">
                     <h3 class="adm-card-title"><span>Critical Low Stock SKUs</span></h3>
-                    <span class="adm-badge" style="background:#FEF2F2; color:#DC2626; border:1px solid #FCA5A5; font-weight:800; font-size:11.5px;">Surat Factory Dispatch Queue</span>
+                    <span class="adm-badge" style="background:#FEF2F2; color:#DC2626; border:1px solid #FCA5A5; font-weight:800; font-size:11.5px;">Inward Restock Queue (Safety &le; 25 Units)</span>
                 </div>
                 <div class="adm-table-responsive">
                     <table class="adm-table">
@@ -103,8 +100,8 @@ if (empty($lowStockItems) && !empty($allProducts)) {
                                         </span>
                                     </td>
                                     <td style="text-align:right;">
-                                        <button type="button" class="dt-btn dt-btn-gold" style="height:28px; padding:0 12px; font-size:11.5px; font-weight:800;" onclick="reorderSingleSku(<?= $item['id'] ?>, '<?= addslashes($item['title'] ?? 'Product') ?>', 50)">
-                                            Re-Order +50 pcs
+                                        <button type="button" class="dt-btn dt-btn-gold" style="height:28px; padding:0 12px; font-size:11.5px; font-weight:800;" data-restock-id="<?= (int)$item['id'] ?>" data-restock-qty="50" data-restock-title="<?= htmlspecialchars((string)($item['title'] ?? 'Product'), ENT_QUOTES, 'UTF-8') ?>" onclick="reorderSingleSku(<?= (int)$item['id'] ?>, '<?= htmlspecialchars(addslashes((string)($item['title'] ?? 'Product')), ENT_QUOTES, 'UTF-8') ?>', 50)">
+                                            Restock +50 pcs
                                         </button>
                                     </td>
                                 </tr>
@@ -119,48 +116,119 @@ if (empty($lowStockItems) && !empty($allProducts)) {
 </div>
 
 <script>
-function reorderSingleSku(id, title, qty) {
-    const params = new URLSearchParams();
-    params.append('action', 'adjust_stock');
-    params.append('id', id);
-    params.append('adjustment', qty);
-    params.append('reason', `Emergency loom re-order restock (+${qty} pcs) for critical SKU`);
-    params.append('movement_type', 'inward');
-
-    fetch('/api/products.php', { method: 'POST', credentials: 'same-origin', body: params })
-        .then(res => res.json())
-        .then(data => {
-            if (!data || !data.success) {
-                if (typeof window.showToast === 'function') {
-                    window.showToast((data && data.message) || `Could not restock ${title}.`);
-                }
-                return;
-            }
-            const el = document.getElementById('stockQtyVal_' + id);
-            if (el) {
-                const cur = parseInt(el.textContent) || 0;
-                el.textContent = `${cur + qty} units`;
-                el.style.color = '#15803D';
-            }
-            if (typeof window.showToast === 'function') {
-                window.showToast(`Restocked +${qty} pcs for ${title}! Updated in live database.`);
-            }
-        })
-        .catch(() => {
-            if (typeof window.showToast === 'function') {
-                window.showToast(`Network error restocking ${title}. Please try again.`);
-            }
-        });
+function updateLowStockBadge() {
+    const badge = document.getElementById('lowStockCountBadge');
+    if (!badge) return;
+    const lowCount = Array.from(document.querySelectorAll('#lowStockTableBody [id^="stockQtyVal_"]')).filter(el => {
+        return (parseInt(el.textContent, 10) || 0) <= 25;
+    }).length;
+    badge.textContent = `${lowCount} SKUs Low`;
 }
 
-function reorderAllCritical() {
-    document.querySelectorAll('#lowStockTableBody tr').forEach(r => {
-        const id = r.id.replace('stockRow_', '');
-        const btn = r.querySelector('button');
-        if (btn) btn.click();
-    });
+async function reorderSingleSku(id, title, qty) {
+    const csrfToken = (typeof window.getCsrfToken === 'function' ? window.getCsrfToken() : '') || (document.querySelector('meta[name="csrf-token"]')?.content || '');
+    const headers = csrfToken ? { 'X-CSRF-Token': csrfToken } : {};
+    const fetcher = window.dtAdminFetch || fetch;
+
+    const params = new URLSearchParams();
+    params.append('action', 'adjust_stock');
+    params.append('id', String(id));
+    params.append('adjustment', String(qty));
+    params.append('reason', `Inward depot restock (+${qty} pcs) from low stock queue`);
+    params.append('movement_type', 'inward');
+    if (csrfToken) params.append('csrf_token', csrfToken);
+
+    try {
+        const res = await fetcher('/api/products.php', { method: 'POST', headers, credentials: 'same-origin', body: params });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data || !data.success) {
+            if (typeof window.showToast === 'function') {
+                window.showToast((data && (data.message || data.error)) || `Could not restock ${title} (HTTP ${res.status}).`, 'error');
+            }
+            return;
+        }
+        const el = document.getElementById('stockQtyVal_' + id);
+        if (el) {
+            const nextVal = data.new_stock !== undefined ? parseInt(data.new_stock, 10) : ((parseInt(el.textContent, 10) || 0) + qty);
+            el.textContent = `${nextVal} units`;
+            el.style.color = nextVal <= 10 ? '#DC2626' : (nextVal <= 25 ? '#B45309' : '#15803D');
+        }
+        updateLowStockBadge();
+        if (typeof window.showToast === 'function') {
+            window.showToast(`Restocked +${qty} pcs for ${title} in inventory ledger.`);
+        }
+    } catch (_err) {
+        if (typeof window.showToast === 'function') {
+            window.showToast(`Network error restocking ${title}. Please try again.`, 'error');
+        }
+    }
+}
+
+async function reorderAllCritical() {
+    const rows = Array.from(document.querySelectorAll('#lowStockTableBody tr'));
+    const restockTargets = rows.map(r => {
+        const btn = r.querySelector('button[data-restock-id], button');
+        if (!btn) return null;
+        if (btn.dataset && btn.dataset.restockId) {
+            return {
+                id: btn.dataset.restockId,
+                qty: parseInt(btn.dataset.restockQty || '50', 10) || 50,
+                title: btn.dataset.restockTitle || 'Product'
+            };
+        }
+        const m = (btn.getAttribute('onclick') || '').match(/(?:quickRestock|reorderSingleSku)\((\d+)/);
+        if (!m) return null;
+        return { id: m[1], qty: 50, title: 'Product' };
+    }).filter(Boolean);
+
+    if (restockTargets.length === 0) {
+        if (typeof window.showToast === 'function') {
+            window.showToast('No low stock items require restocking right now.');
+        }
+        return;
+    }
+
+    const csrfToken = (typeof window.getCsrfToken === 'function' ? window.getCsrfToken() : '') || (document.querySelector('meta[name="csrf-token"]')?.content || '');
+    const headers = csrfToken ? { 'X-CSRF-Token': csrfToken } : {};
+    const fetcher = window.dtAdminFetch || fetch;
+    let succeeded = 0;
+    let failed = 0;
+
+    for (const item of restockTargets) {
+        try {
+            const params = new URLSearchParams();
+            params.append('action', 'adjust_stock');
+            params.append('id', String(item.id));
+            params.append('adjustment', String(item.qty));
+            params.append('reason', 'Bulk inward restock adjustment');
+            params.append('movement_type', 'inward');
+            if (csrfToken) params.append('csrf_token', csrfToken);
+
+            const res = await fetcher('/api/products.php', { method: 'POST', headers, body: params, credentials: 'same-origin' });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data && data.success) {
+                succeeded++;
+                const el = document.getElementById('stockQtyVal_' + item.id);
+                if (el) {
+                    const nextVal = data.new_stock !== undefined ? parseInt(data.new_stock, 10) : ((parseInt(el.textContent, 10) || 0) + item.qty);
+                    el.textContent = `${nextVal} units`;
+                    el.style.color = nextVal <= 10 ? '#DC2626' : (nextVal <= 25 ? '#B45309' : '#15803D');
+                }
+            } else {
+                failed++;
+            }
+        } catch (_e) {
+            failed++;
+        }
+    }
+
+    updateLowStockBadge();
     if (typeof window.showToast === 'function') {
-        window.showToast('Bulk Purchase Orders generated and dispatched for all low stock items!');
+        if (failed === 0 && succeeded > 0) {
+            window.showToast(`Successfully restocked all ${succeeded} low stock item(s) in database.`);
+        } else {
+            window.showToast(`Restock completed: ${succeeded} succeeded, ${failed} failed.`, 'error');
+        }
     }
 }
 </script>

@@ -68,7 +68,7 @@
     <!-- Brand Logo Box -->
     <div class="adm-sidebar-brand">
         <a href="/admin" class="adm-brand-link" title="DT Brand's Executive Admin">
-            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-brand-logo-img">
+            <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-brand-logo-img">
             <div class="adm-brand-seal-mini" title="DT Brand's Admin">DT</div>
             <div class="adm-brand-meta">
                 <span class="adm-brand-name">DT Brand's</span>
@@ -318,10 +318,10 @@
 
                 <!-- ORDERS WITH REAL SVG SUBMENU -->
                 <li class="adm-nav-has-sub ">
-                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (2)">
+                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (0)">
                         <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span class="adm-nav-label">Orders</span>
-                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">2</span>
+                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">0</span>
                         <span class="adm-nav-arrow-wrap" onclick="event.preventDefault(); event.stopPropagation(); toggleSidebarSubmenu(this);" title="Toggle submenu">
                             <svg class="adm-nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </span>
@@ -331,7 +331,7 @@
                             <a href="/admin/orders/index.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Orders</span>
-                                <span class="adm-nav-badge">2</span>
+                                <span class="adm-nav-badge">0</span>
                             </a>
                         </li>
                         <li>
@@ -2284,7 +2284,7 @@
 
             <!-- Mobile Brand Logo Link -->
             <a href="/admin" class="adm-mobile-brand-link" title="DT Brand's Admin CRM">
-                <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-mobile-logo-img">
+                <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-mobile-logo-img">
                 <span class="adm-mobile-brand-title">DT Brand's</span>
             </a>
 
@@ -2449,9 +2449,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="e24b08df6841a5acaf9ab8cd6511c0ddeef89ad6dcb08d4cb53e23cad36e7b4d" />
+<meta name="csrf-token" content="ac052ae3f8f793df713fca4bf0b2c05de2fc26fc331ce9ad3329fe2436d5acce" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = 'e24b08df6841a5acaf9ab8cd6511c0ddeef89ad6dcb08d4cb53e23cad36e7b4d';
+window.DT_ADMIN_CSRF_TOKEN = 'ac052ae3f8f793df713fca4bf0b2c05de2fc26fc331ce9ad3329fe2436d5acce';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2528,13 +2528,12 @@ window.showToast = window.showToast || function(msg, type) {
     window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
-    window.dtAutoClearCache = function() {
+    window.dtAutoClearCache = async function() {
         try {
-            // 1. Clear Web Application Cache Storage
+            // 1. Clear Web Application Cache Storage and wait for completion
             if ('caches' in window) {
-                caches.keys().then(function(cacheNames) {
-                    return Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
-                });
+                const cacheNames = await caches.keys();
+                await Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
             }
             // 2. Clear Session Storage
             sessionStorage.clear();
@@ -2547,7 +2546,7 @@ window.showToast = window.showToast || function(msg, type) {
             }
             localStorage.setItem('dt_cache_bust', Date.now().toString());
 
-            // 4. Show Instant Feedback Toast
+            // 4. Show Feedback Toast only after caches have finished deleting
             if (typeof window.showToast === 'function') {
                 window.showToast('Cache successfully purged! Reloading fresh assets...');
             }
@@ -2557,9 +2556,12 @@ window.showToast = window.showToast || function(msg, type) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('v_fresh', Date.now().toString());
                 window.location.href = url.toString();
-            }, 350);
+            }, 250);
         } catch(err) {
             console.error('Cache purge error:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Cache clear encountered an error. Reloading...', 'error');
+            }
             window.location.reload();
         }
     };
@@ -3207,20 +3209,50 @@ function copyWebhookUrl() {
 function runPingTest() {
     var btn = document.getElementById('btnTestPing');
     var res = document.getElementById('pingResult');
+    var isConfigured = false;
+    if (!isConfigured) {
+        res.style.display = 'block';
+        res.style.color = '#B45309';
+        res.innerText = 'Razorpay credentials are not configured yet. Configure API keys first.';
+        return;
+    }
     btn.disabled = true;
-    btn.innerHTML = 'Pinging Gateway...';
+    btn.innerHTML = 'Checking Gateway...';
     res.style.display = 'block';
     res.style.color = '#64748B';
-    res.innerText = 'Measuring latency to Razorpay API...';
+    res.innerText = 'Measuring server diagnostic check to Razorpay integration...';
 
-    var start = Date.now();
-    setTimeout(function() {
-        var elapsed = Date.now() - start + Math.floor(Math.random() * 40) + 75;
-        btn.disabled = false;
-        btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> <span>Run Safe Latency Diagnostic Ping</span>';
-        res.style.color = '#15803D';
-        res.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.2" style="vertical-align:-2px; display:inline-block;"><polyline points="20 6 9 17 4 12"></polyline></svg> Latency: ' + elapsed + 'ms — Gateway API Online & Responsive';
-    }, 450);
+    var csrf = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || (document.querySelector('meta[name="csrf-token"]') && document.querySelector('meta[name="csrf-token"]').getAttribute('content')) || '';
+    var headers = { 'Content-Type': 'application/json' };
+    if (csrf) headers['X-CSRF-Token'] = csrf;
+
+    fetch('/api/integrations.php', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: headers,
+        body: JSON.stringify({ action: 'test_connection', slug: 'razorpay' })
+    })
+        .then(function(r) {
+            return r.json().catch(function() { return {}; }).then(function(d) { return { ok: r.ok, d: d }; });
+        })
+        .then(function(out) {
+            btn.disabled = false;
+            btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> <span>Run Safe Latency Diagnostic Ping</span>';
+            if (!out.ok || !out.d || !out.d.success) {
+                res.style.color = '#DC2626';
+                res.innerText = (out.d && (out.d.diagnosis || out.d.message)) || 'Gateway diagnostic check failed.';
+                return;
+            }
+            var elapsed = Number(out.d.latency_ms || 0);
+            res.style.color = '#15803D';
+            res.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.2" style="vertical-align:-2px; display:inline-block;"><polyline points="20 6 9 17 4 12"></polyline></svg> Measured Check: ' + elapsed + 'ms — ' + String(out.d.diagnosis || 'Gateway Verified').replace(/</g, '&lt;');
+        })
+        .catch(function() {
+            btn.disabled = false;
+            btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> <span>Run Safe Latency Diagnostic Ping</span>';
+            res.style.color = '#DC2626';
+            res.innerText = 'Network error running Razorpay diagnostic check.';
+        });
 }
 </script>
 <script src="/admin/assets/js/admin.js?v=cf"></script>

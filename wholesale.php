@@ -217,11 +217,13 @@ if (!empty($userSavedAddresses)) {
     }
 }
 
+$isWholesaleAuthorized = $isAdminUser || ($currentUser !== null && !$b2bRoleMismatch);
+
 /*
- * B2B catalogue, read straight from the products table.
+ * B2B catalogue, read straight from the products table (strictly gated to authorized wholesale/admin sessions).
  */
 $catalogProducts = [];
-foreach (ProductCatalog::getAll() as $dp) {
+foreach (($isWholesaleAuthorized ? ProductCatalog::getAll() : []) as $dp) {
     $saleDisc = (float)($dp['sale_discount'] ?? ($dp['sale_price'] ?? 0));
 
     // Use centralized price resolver for Wholesaler role

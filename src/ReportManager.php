@@ -156,25 +156,12 @@ class ReportManager
             }
         }
 
-        // Resilient Mock Fallback if Database is empty
-        if ($totalOrders <= 0) {
-            $grossRevenue = 1485200.00;
-            $totalOrders = 342;
-            $deliveredOrders = 288;
-            $pendingOrders = 42;
-            $cancelledOrders = 12;
-            $gstCollected = round($grossRevenue * 0.05, 2);
-            $totalCustomers = 186;
-            $totalProducts = 48;
-            $lowStockCount = 6;
-            $totalReturns = 4;
-            $refundAmount = 13700.00;
-        }
+        // Return honest zero metrics when database is empty or unavailable (zero fabricated numbers)
 
         $aov = $totalOrders > 0 ? round($grossRevenue / $totalOrders, 2) : 0.0;
         $returnRate = $totalOrders > 0 ? round(($totalReturns / $totalOrders) * 100, 2) : 0.0;
-        $grossProfit = round($grossRevenue * 0.35, 2);
-        $netProfit = round($grossRevenue * 0.27, 2);
+        $grossProfit = $totalOrders > 0 ? round($grossRevenue * 0.35, 2) : 0.0;
+        $netProfit = $totalOrders > 0 ? round($grossRevenue * 0.27, 2) : 0.0;
 
         return [
             'date_range' => $dateRange,
@@ -268,28 +255,10 @@ class ReportManager
             }
         }
 
-        // Mock Fallback
-        if ($totalRevenue <= 0) {
-            $channels['wholesale'] = ['name' => 'B2B Wholesale Portal', 'count' => 84, 'revenue' => 742500.00, 'aov' => 8839.28, 'share' => 50.0, 'color' => '#8A681F'];
-            $channels['retailer']  = ['name' => 'B2B Retailer Trade',   'count' => 96, 'revenue' => 386100.00, 'aov' => 4021.87, 'share' => 26.0, 'color' => '#B45309'];
-            $channels['reseller']  = ['name' => 'Reseller & WhatsApp',   'count' => 72, 'revenue' => 207900.00, 'aov' => 2887.50, 'share' => 14.0, 'color' => '#15803D'];
-            $channels['retail']    = ['name' => 'D2C Retail Storefront', 'count' => 90, 'revenue' => 148700.00, 'aov' => 1652.22, 'share' => 10.0, 'color' => '#1D4ED8'];
-            $totalOrders = 342;
-            $totalRevenue = 1485200.00;
-
-            // Generate sample trend
-            for ($i = 13; $i >= 0; $i--) {
-                $d = date('Y-m-d', strtotime("-$i days"));
-                $trend[] = [
-                    'dt' => $d,
-                    'cnt' => rand(10, 28),
-                    'rev' => rand(45000, 115000)
-                ];
-            }
-        } else {
+        if ($totalRevenue > 0) {
             foreach ($channels as $k => $c) {
                 $channels[$k]['aov'] = $c['count'] > 0 ? round($c['revenue'] / $c['count'], 2) : 0.0;
-                $channels[$k]['share'] = $totalRevenue > 0 ? round(($c['revenue'] / $totalRevenue) * 100, 1) : 0.0;
+                $channels[$k]['share'] = round(($c['revenue'] / $totalRevenue) * 100, 1);
             }
         }
 
@@ -369,24 +338,6 @@ class ReportManager
             } catch (\Throwable $e) {
                 error_log("ReportManager::getOrdersReport SQL fallback: " . $e->getMessage());
             }
-        }
-
-        // Mock Fallback
-        if ($totalOrders <= 0) {
-            $statusFunnel['new']['count'] = 18;
-            $statusFunnel['processing']['count'] = 24;
-            $statusFunnel['packed']['count'] = 16;
-            $statusFunnel['shipped']['count'] = 45;
-            $statusFunnel['delivered']['count'] = 223;
-            $statusFunnel['cancelled']['count'] = 12;
-            $statusFunnel['returned']['count'] = 4;
-            $totalOrders = 342;
-            $totalAmount = 1485200.00;
-
-            $paymentStatus['paid']     = ['label' => 'Paid / Captured', 'count' => 312, 'amount' => 1380500.00];
-            $paymentStatus['pending']  = ['label' => 'Payment Pending', 'count' => 20,  'amount' => 78200.00];
-            $paymentStatus['refunded'] = ['label' => 'Refunded',        'count' => 4,   'amount' => 13700.00];
-            $paymentStatus['failed']   = ['label' => 'Failed',          'count' => 6,   'amount' => 12800.00];
         }
 
         $fulfillmentRate = $totalOrders > 0 ? round(($statusFunnel['delivered']['count'] / $totalOrders) * 100, 1) : 0.0;
@@ -503,23 +454,6 @@ class ReportManager
             }
         }
 
-        // Mock Fallback
-        if (empty($products)) {
-            $sampleProducts = [
-                ['id' => 101, 'title' => 'Kanchipuram Pure Silk Gold Brocade Saree', 'sku' => 'KAN-SILK-001', 'category' => 'Silk Sarees', 'price' => 4500.00, 'cost_price' => 2900.00, 'stock' => 28, 'units_sold' => 142, 'total_gmv' => 639000.00, 'velocity' => 'Fast Mover'],
-                ['id' => 102, 'title' => 'Banarasi Katan Silk Floral Kadwa Zari Saree', 'sku' => 'BAN-KAT-002', 'category' => 'Silk Sarees', 'price' => 3800.00, 'cost_price' => 2450.00, 'stock' => 15, 'units_sold' => 98,  'total_gmv' => 372400.00, 'velocity' => 'Fast Mover'],
-                ['id' => 103, 'title' => 'Paithani Pure Silk Peacock Border Masterpiece', 'sku' => 'PAI-SILK-003', 'category' => 'Silk Sarees', 'price' => 5200.00, 'cost_price' => 3350.00, 'stock' => 12, 'units_sold' => 48,  'total_gmv' => 249600.00, 'velocity' => 'Medium'],
-                ['id' => 104, 'title' => 'Surat Designer Viscose Georgette Anarkali Kurti', 'sku' => 'ANA-GEO-004', 'category' => 'Kurtis & Sets', 'price' => 1850.00, 'cost_price' => 1150.00, 'stock' => 45, 'units_sold' => 64,  'total_gmv' => 118400.00, 'velocity' => 'Medium'],
-                ['id' => 105, 'title' => 'Chanderi Zari Butta Festive Partywear Saree', 'sku' => 'CHA-ZAR-005', 'category' => 'Festive Wear', 'price' => 2200.00, 'cost_price' => 1400.00, 'stock' => 3,  'units_sold' => 38,  'total_gmv' => 83600.00, 'velocity' => 'Medium'],
-                ['id' => 106, 'title' => 'Bandhani Handloom Pure Georgette Gharchola', 'sku' => 'BAN-GHA-006', 'category' => 'Wedding Collection', 'price' => 6500.00, 'cost_price' => 4200.00, 'stock' => 4,  'units_sold' => 12,  'total_gmv' => 78000.00, 'velocity' => 'Slow Mover'],
-            ];
-
-            foreach ($sampleProducts as $sp) {
-                $sp['margin_pct'] = round((($sp['price'] - $sp['cost_price']) / $sp['price']) * 100, 1);
-                $products[] = $sp;
-            }
-        }
-
         return $products;
     }
 
@@ -565,19 +499,8 @@ class ReportManager
             }
         }
 
-        // Mock Fallback
-        if (empty($categories)) {
-            $categories = [
-                ['name' => 'Silk Sarees',        'products_count' => 24, 'units_sold' => 288, 'gmv' => 1261000.00, 'avg_price' => 4378.00, 'share_pct' => 84.9],
-                ['name' => 'Kurtis & Sets',      'products_count' => 12, 'units_sold' => 64,  'gmv' => 118400.00,  'avg_price' => 1850.00, 'share_pct' => 8.0],
-                ['name' => 'Festive Wear',       'products_count' => 8,  'units_sold' => 38,  'gmv' => 83600.00,   'avg_price' => 2200.00, 'share_pct' => 5.6],
-                ['name' => 'Wedding Collection', 'products_count' => 4,  'units_sold' => 12,  'gmv' => 78000.00,   'avg_price' => 6500.00, 'share_pct' => 5.2],
-            ];
-            $totalGmv = 1541000.00;
-        } else {
-            foreach ($categories as $k => $c) {
-                $categories[$k]['share_pct'] = $totalGmv > 0 ? round(($c['gmv'] / $totalGmv) * 100, 1) : 0.0;
-            }
+        foreach ($categories as $k => $c) {
+            $categories[$k]['share_pct'] = $totalGmv > 0 ? round(($c['gmv'] / $totalGmv) * 100, 1) : 0.0;
         }
 
         return [
@@ -654,25 +577,7 @@ class ReportManager
             }
         }
 
-        // Mock Fallback
-        if ($totalItems <= 0) {
-            $totalItems = 48;
-            $totalUnits = 420;
-            $costValuation = 1260000.00;
-            $retailValuation = 1940000.00;
-            $inStockCount = 40;
-            $lowStockCount = 6;
-            $outOfStockCount = 2;
-
-            $inventoryLedger = [
-                ['id' => 101, 'title' => 'Kanchipuram Pure Silk Gold Brocade Saree', 'sku' => 'KAN-SILK-001', 'category' => 'Silk Sarees', 'stock' => 28, 'cost_price' => 2900.00, 'retail_price' => 4500.00, 'total_cost_value' => 81200.00, 'total_retail_value' => 126000.00, 'status' => 'In Stock'],
-                ['id' => 102, 'title' => 'Banarasi Katan Silk Floral Kadwa Zari Saree', 'sku' => 'BAN-KAT-002', 'category' => 'Silk Sarees', 'stock' => 15, 'cost_price' => 2450.00, 'retail_price' => 3800.00, 'total_cost_value' => 36750.00, 'total_retail_value' => 57000.00, 'status' => 'In Stock'],
-                ['id' => 105, 'title' => 'Chanderi Zari Butta Festive Partywear Saree', 'sku' => 'CHA-ZAR-005', 'category' => 'Festive Wear', 'stock' => 3, 'cost_price' => 1400.00, 'retail_price' => 2200.00, 'total_cost_value' => 4200.00, 'total_retail_value' => 6600.00, 'status' => 'Low Stock'],
-                ['id' => 106, 'title' => 'Bandhani Handloom Pure Georgette Gharchola', 'sku' => 'BAN-GHA-006', 'category' => 'Wedding Collection', 'stock' => 0, 'cost_price' => 4200.00, 'retail_price' => 6500.00, 'total_cost_value' => 0.00, 'total_retail_value' => 0.00, 'status' => 'Out of Stock'],
-            ];
-        }
-
-        $grossMarginPotential = $retailValuation > 0 ? round((($retailValuation - $costValuation) / $retailValuation) * 100, 1) : 35.0;
+        $grossMarginPotential = $retailValuation > 0 ? round((($retailValuation - $costValuation) / $retailValuation) * 100, 1) : 0.0;
 
         return [
             'total_items' => $totalItems,
@@ -741,24 +646,6 @@ class ReportManager
             }
         }
 
-        // Mock Fallback
-        if (empty($customers)) {
-            $customers = [
-                ['id' => 1, 'name' => 'Rajesh Texfab Surat', 'email' => 'rajesh@surattex.in', 'phone' => '+91 98251 22334', 'company_name' => 'Rajesh Textiles Pvt Ltd', 'role' => 'wholesaler', 'city' => 'Surat', 'state' => 'Gujarat', 'order_count' => 14, 'total_spent' => 245000.00, 'last_order_date' => date('Y-m-d H:i:s', strtotime('-1 day'))],
-                ['id' => 2, 'name' => 'Vandana Vastra Niketan', 'email' => 'contact@vandanavastra.com', 'phone' => '+91 94140 33219', 'company_name' => 'Vandana Vastra Niketan', 'role' => 'retailer', 'city' => 'Jaipur', 'state' => 'Rajasthan', 'order_count' => 9, 'total_spent' => 98500.00, 'last_order_date' => date('Y-m-d H:i:s', strtotime('-3 days'))],
-                ['id' => 3, 'name' => 'Meera Boutique Reselling', 'email' => 'meera.boutique@gmail.com', 'phone' => '+91 98790 12345', 'company_name' => 'Meera Sarees Boutique', 'role' => 'reseller', 'city' => 'Ahmedabad', 'state' => 'Gujarat', 'order_count' => 18, 'total_spent' => 84200.00, 'last_order_date' => date('Y-m-d H:i:s', strtotime('-2 days'))],
-                ['id' => 4, 'name' => 'Pooja Sharma', 'email' => 'pooja.sharma99@gmail.com', 'phone' => '+91 98980 99887', 'company_name' => 'Direct Buyer', 'role' => 'customer', 'city' => 'Mumbai', 'state' => 'Maharashtra', 'order_count' => 3, 'total_spent' => 14850.00, 'last_order_date' => date('Y-m-d H:i:s', strtotime('-5 days'))],
-            ];
-            $totalCustomers = 186;
-            $stateSplit = [
-                ['st' => 'Gujarat', 'cnt' => 88],
-                ['st' => 'Maharashtra', 'cnt' => 42],
-                ['st' => 'Rajasthan', 'cnt' => 28],
-                ['st' => 'Madhya Pradesh', 'cnt' => 16],
-                ['st' => 'Delhi NCR', 'cnt' => 12],
-            ];
-        }
-
         return [
             'total_customers' => $totalCustomers,
             'customers' => $customers,
@@ -821,37 +708,8 @@ class ReportManager
             }
         }
 
-        // Mock Fallback
-        if ($totalRev <= 0) {
-            $roles['guest']['users_count'] = 450;
-            $roles['guest']['orders_count'] = 36;
-            $roles['guest']['revenue'] = 45000.00;
-            $roles['guest']['aov'] = 1250.00;
-
-            $roles['customer']['users_count'] = 120;
-            $roles['customer']['orders_count'] = 54;
-            $roles['customer']['revenue'] = 103700.00;
-            $roles['customer']['aov'] = 1920.37;
-
-            $roles['retailer']['users_count'] = 32;
-            $roles['retailer']['orders_count'] = 96;
-            $roles['retailer']['revenue'] = 386100.00;
-            $roles['retailer']['aov'] = 4021.87;
-
-            $roles['reseller']['users_count'] = 24;
-            $roles['reseller']['orders_count'] = 72;
-            $roles['reseller']['revenue'] = 207900.00;
-            $roles['reseller']['aov'] = 2887.50;
-
-            $roles['wholesaler']['users_count'] = 10;
-            $roles['wholesaler']['orders_count'] = 84;
-            $roles['wholesaler']['revenue'] = 742500.00;
-            $roles['wholesaler']['aov'] = 8839.28;
-            $totalRev = 1485200.00;
-        } else {
-            foreach ($roles as $k => $v) {
-                $roles[$k]['aov'] = $v['orders_count'] > 0 ? round($v['revenue'] / $v['orders_count'], 2) : 0.0;
-            }
+        foreach ($roles as $k => $v) {
+            $roles[$k]['aov'] = $v['orders_count'] > 0 ? round($v['revenue'] / $v['orders_count'], 2) : 0.0;
         }
 
         return [
@@ -899,32 +757,6 @@ class ReportManager
                 }
             } catch (\Throwable $e) {
                 error_log("ReportManager::getRoleSpecificReport SQL fallback: " . $e->getMessage());
-            }
-        }
-
-        // Mock Fallback
-        if (empty($buyers)) {
-            if ($role === 'wholesaler') {
-                $buyers = [
-                    ['id' => 1, 'name' => 'Rajesh Patel', 'company_name' => 'Rajesh Textiles Pvt Ltd', 'phone' => '+91 98251 22334', 'city' => 'Surat', 'state' => 'Gujarat', 'order_count' => 14, 'total_revenue' => 245000.00, 'last_order_date' => date('Y-m-d H:i:s', strtotime('-1 day'))],
-                    ['id' => 8, 'name' => 'Mahaveer Silk Mills', 'company_name' => 'Mahaveer Sarees', 'phone' => '+91 98250 88771', 'city' => 'Varanasi', 'state' => 'Uttar Pradesh', 'order_count' => 18, 'total_revenue' => 312000.00, 'last_order_date' => date('Y-m-d H:i:s', strtotime('-2 days'))],
-                ];
-                $totalRev = 557000.00;
-                $totalOrders = 32;
-            } elseif ($role === 'reseller') {
-                $buyers = [
-                    ['id' => 3, 'name' => 'Meera Patel', 'company_name' => 'Meera Sarees Boutique', 'phone' => '+91 98790 12345', 'city' => 'Ahmedabad', 'state' => 'Gujarat', 'order_count' => 18, 'total_revenue' => 84200.00, 'last_order_date' => date('Y-m-d H:i:s', strtotime('-2 days'))],
-                    ['id' => 9, 'name' => 'Ananya Sharma', 'company_name' => 'Ananya Fashion Hub', 'phone' => '+91 98981 11223', 'city' => 'Jaipur', 'state' => 'Rajasthan', 'order_count' => 12, 'total_revenue' => 54300.00, 'last_order_date' => date('Y-m-d H:i:s', strtotime('-4 days'))],
-                ];
-                $totalRev = 138500.00;
-                $totalOrders = 30;
-            } else { // retailer
-                $buyers = [
-                    ['id' => 2, 'name' => 'Vandana Vastra Niketan', 'company_name' => 'Vandana Vastra Niketan', 'phone' => '+91 94140 33219', 'city' => 'Jaipur', 'state' => 'Rajasthan', 'order_count' => 9, 'total_revenue' => 98500.00, 'last_order_date' => date('Y-m-d H:i:s', strtotime('-3 days'))],
-                    ['id' => 10, 'name' => 'Shree Krishna Saree Emporium', 'company_name' => 'Krishna Emporium', 'phone' => '+91 98240 55667', 'city' => 'Indore', 'state' => 'Madhya Pradesh', 'order_count' => 11, 'total_revenue' => 114200.00, 'last_order_date' => date('Y-m-d H:i:s', strtotime('-1 day'))],
-                ];
-                $totalRev = 212700.00;
-                $totalOrders = 20;
             }
         }
 
@@ -993,32 +825,6 @@ class ReportManager
             }
         }
 
-        // Mock Fallback
-        if ($totalCollected <= 0) {
-            $gateways['upi']['count'] = 184;
-            $gateways['upi']['amount'] = 824000.00;
-            $gateways['upi']['fee_amount'] = 0.00;
-
-            $gateways['razorpay']['count'] = 76;
-            $gateways['razorpay']['amount'] = 345000.00;
-            $gateways['razorpay']['fee_amount'] = 6900.00;
-
-            $gateways['cashfree']['count'] = 32;
-            $gateways['cashfree']['amount'] = 142000.00;
-            $gateways['cashfree']['fee_amount'] = 2698.00;
-
-            $gateways['cod']['count'] = 28;
-            $gateways['cod']['amount'] = 68200.00;
-            $gateways['cod']['fee_amount'] = 1023.00;
-
-            $gateways['bank_transfer']['count'] = 22;
-            $gateways['bank_transfer']['amount'] = 106000.00;
-            $gateways['bank_transfer']['fee_amount'] = 0.00;
-
-            $totalCollected = 1485200.00;
-            $totalTransactions = 342;
-        }
-
         $totalGatewayFees = 0.0;
         foreach ($gateways as $k => $g) {
             $totalGatewayFees += $g['fee_amount'];
@@ -1084,29 +890,9 @@ class ReportManager
             }
         }
 
-        // Mock Fallback
-        if ($totalDispatched <= 0) {
-            $carriers['delhivery']['orders'] = 194;
-            $carriers['delhivery']['delivered'] = 186;
-            $carriers['delhivery']['rto'] = 5;
-            $carriers['delhivery']['cost'] = 19400.00;
-
-            $carriers['bluedart']['orders'] = 86;
-            $carriers['bluedart']['delivered'] = 84;
-            $carriers['bluedart']['rto'] = 1;
-            $carriers['bluedart']['cost'] = 17200.00;
-
-            $carriers['tci']['orders'] = 62;
-            $carriers['tci']['delivered'] = 60;
-            $carriers['tci']['rto'] = 1;
-            $carriers['tci']['cost'] = 18600.00;
-
-            $totalDispatched = 342;
-        }
-
         foreach ($carriers as $k => $c) {
-            $carriers[$k]['success_rate'] = $c['orders'] > 0 ? round(($c['delivered'] / $c['orders']) * 100, 1) : 95.0;
-            $carriers[$k]['rto_rate'] = $c['orders'] > 0 ? round(($c['rto'] / $c['orders']) * 100, 1) : 2.0;
+            $carriers[$k]['success_rate'] = $c['orders'] > 0 ? round(($c['delivered'] / $c['orders']) * 100, 1) : 0.0;
+            $carriers[$k]['rto_rate'] = $c['orders'] > 0 ? round(($c['rto'] / $c['orders']) * 100, 1) : 0.0;
         }
 
         return [
@@ -1168,24 +954,11 @@ class ReportManager
             }
         }
 
-        // Mock Fallback
-        if (empty($coupons)) {
-            $coupons = [
-                ['code' => 'DIWALI2026', 'title' => 'Festive 10% Off Saree Promo', 'type' => 'percentage', 'value' => 10.0, 'used_count' => 124, 'total_discount' => 45200.00, 'gmv_generated' => 452000.00, 'status' => 'active', 'roi_ratio' => 10.0],
-                ['code' => 'SURATFIRST', 'title' => 'First Wholesale Order Flat ₹500', 'type' => 'fixed', 'value' => 500.0, 'used_count' => 42, 'total_discount' => 21000.00, 'gmv_generated' => 294000.00, 'status' => 'active', 'roi_ratio' => 14.0],
-                ['code' => 'RESELLERVIP', 'title' => 'Reseller Margin Bonus 5%', 'type' => 'percentage', 'value' => 5.0, 'used_count' => 38, 'total_discount' => 12400.00, 'gmv_generated' => 198000.00, 'status' => 'active', 'roi_ratio' => 15.9],
-                ['code' => 'BULK1000', 'title' => 'Wholesale Bale Bulk Bonus', 'type' => 'fixed', 'value' => 1000.0, 'used_count' => 18, 'total_discount' => 18000.00, 'gmv_generated' => 324000.00, 'status' => 'active', 'roi_ratio' => 18.0],
-            ];
-            $totalRedemptions = 222;
-            $totalDiscountGiven = 96600.00;
-            $totalGmvGenerated = 1268000.00;
-        }
-
         return [
             'total_redemptions' => $totalRedemptions,
             'total_discount_disbursed' => $totalDiscountGiven,
             'total_gmv_generated' => $totalGmvGenerated,
-            'effective_discount_pct' => $totalGmvGenerated > 0 ? round(($totalDiscountGiven / $totalGmvGenerated) * 100, 1) : 7.6,
+            'effective_discount_pct' => $totalGmvGenerated > 0 ? round(($totalDiscountGiven / $totalGmvGenerated) * 100, 1) : 0.0,
             'coupons' => $coupons,
         ];
     }
@@ -1242,26 +1015,6 @@ class ReportManager
             } catch (\Throwable $e) {
                 error_log("ReportManager::getReturnsReport SQL fallback: " . $e->getMessage());
             }
-        }
-
-        // Mock Fallback
-        if (empty($returns)) {
-            $returns = [
-                ['id' => 1, 'return_number' => 'RET-2026-001', 'order_number' => 'DTB-1001', 'customer_name' => 'Pooja Sharma', 'customer_phone' => '+91 98251 44520', 'return_type' => 'refund', 'reason' => 'fabric_defect', 'status' => 'refunded', 'items_count' => 1, 'refund_amount' => 2450.00, 'courier_partner' => 'Delhivery Express', 'created_at' => date('Y-m-d H:i:s', strtotime('-12 days'))],
-                ['id' => 2, 'return_number' => 'RET-2026-002', 'order_number' => 'DTB-1002', 'customer_name' => 'Vandana Vastra Niketan', 'customer_phone' => '+91 94140 33219', 'return_type' => 'replacement', 'reason' => 'size_misfit', 'status' => 'replaced', 'items_count' => 2, 'refund_amount' => 3800.00, 'courier_partner' => 'BlueDart Air Cargo', 'created_at' => date('Y-m-d H:i:s', strtotime('-8 days'))],
-                ['id' => 3, 'return_number' => 'RET-2026-003', 'order_number' => 'DTB-1003', 'customer_name' => 'Meera Patel', 'customer_phone' => '+91 98790 12345', 'return_type' => 'refund', 'reason' => 'color_variation', 'status' => 'inspected', 'items_count' => 1, 'refund_amount' => 1850.00, 'courier_partner' => 'Delhivery Express', 'created_at' => date('Y-m-d H:i:s', strtotime('-3 days'))],
-                ['id' => 4, 'return_number' => 'RET-2026-004', 'order_number' => 'DTB-1004', 'customer_name' => 'Kavita Boutique', 'customer_phone' => '+91 98980 99887', 'return_type' => 'store_credit', 'reason' => 'damaged_in_transit', 'status' => 'approved', 'items_count' => 3, 'refund_amount' => 5600.00, 'courier_partner' => 'TCI Freight', 'created_at' => date('Y-m-d H:i:s', strtotime('-1 day'))],
-            ];
-            $totalReturns = 4;
-            $totalRefundAmount = 13700.00;
-            $reasons['fabric_defect']['count'] = 1;
-            $reasons['size_misfit']['count'] = 1;
-            $reasons['color_variation']['count'] = 1;
-            $reasons['damaged_in_transit']['count'] = 1;
-            $statusCounts['refunded'] = 1;
-            $statusCounts['replaced'] = 1;
-            $statusCounts['inspected'] = 1;
-            $statusCounts['approved'] = 1;
         }
 
         return [

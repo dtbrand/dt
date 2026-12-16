@@ -20,7 +20,7 @@
     <!-- Brand Logo Box -->
     <div class="adm-sidebar-brand">
         <a href="/admin" class="adm-brand-link" title="DT Brand's Executive Admin">
-            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-brand-logo-img">
+            <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-brand-logo-img">
             <div class="adm-brand-seal-mini" title="DT Brand's Admin">DT</div>
             <div class="adm-brand-meta">
                 <span class="adm-brand-name">DT Brand's</span>
@@ -270,10 +270,10 @@
 
                 <!-- ORDERS WITH REAL SVG SUBMENU -->
                 <li class="adm-nav-has-sub ">
-                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (2)">
+                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (0)">
                         <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span class="adm-nav-label">Orders</span>
-                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">2</span>
+                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">0</span>
                         <span class="adm-nav-arrow-wrap" onclick="event.preventDefault(); event.stopPropagation(); toggleSidebarSubmenu(this);" title="Toggle submenu">
                             <svg class="adm-nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </span>
@@ -283,7 +283,7 @@
                             <a href="/admin/orders/index.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Orders</span>
-                                <span class="adm-nav-badge">2</span>
+                                <span class="adm-nav-badge">0</span>
                             </a>
                         </li>
                         <li>
@@ -2236,7 +2236,7 @@
 
             <!-- Mobile Brand Logo Link -->
             <a href="/admin" class="adm-mobile-brand-link" title="DT Brand's Admin CRM">
-                <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-mobile-logo-img">
+                <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-mobile-logo-img">
                 <span class="adm-mobile-brand-title">DT Brand's</span>
             </a>
 
@@ -2401,9 +2401,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="ea58ab0886b856b9cefdaab906e4026a0f54980b110a8e0aeafbf551c8945405" />
+<meta name="csrf-token" content="7c1099c17c39043f2742559b25df5343c52d65c72ebc7ab4b86ac3cd50f6e7c2" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = 'ea58ab0886b856b9cefdaab906e4026a0f54980b110a8e0aeafbf551c8945405';
+window.DT_ADMIN_CSRF_TOKEN = '7c1099c17c39043f2742559b25df5343c52d65c72ebc7ab4b86ac3cd50f6e7c2';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2480,13 +2480,12 @@ window.showToast = window.showToast || function(msg, type) {
     window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
-    window.dtAutoClearCache = function() {
+    window.dtAutoClearCache = async function() {
         try {
-            // 1. Clear Web Application Cache Storage
+            // 1. Clear Web Application Cache Storage and wait for completion
             if ('caches' in window) {
-                caches.keys().then(function(cacheNames) {
-                    return Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
-                });
+                const cacheNames = await caches.keys();
+                await Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
             }
             // 2. Clear Session Storage
             sessionStorage.clear();
@@ -2499,7 +2498,7 @@ window.showToast = window.showToast || function(msg, type) {
             }
             localStorage.setItem('dt_cache_bust', Date.now().toString());
 
-            // 4. Show Instant Feedback Toast
+            // 4. Show Feedback Toast only after caches have finished deleting
             if (typeof window.showToast === 'function') {
                 window.showToast('Cache successfully purged! Reloading fresh assets...');
             }
@@ -2509,9 +2508,12 @@ window.showToast = window.showToast || function(msg, type) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('v_fresh', Date.now().toString());
                 window.location.href = url.toString();
-            }, 350);
+            }, 250);
         } catch(err) {
             console.error('Cache purge error:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Cache clear encountered an error. Reloading...', 'error');
+            }
             window.location.reload();
         }
     };
@@ -3126,87 +3128,8 @@ DT Brand's Master Concierge
                             </tr>
                         </thead>
                         <tbody>
-                                                                                                <tr>
-                                        <td>
-                                            <strong style="color:#111827; font-size:0.85rem; display:block;">Bengal Loom Traders</strong>
-                                            <code style="font-size:0.75rem; color:#1D4ED8;">purchase@bengalloom.com</code>
-                                        </td>
-                                        <td style="font-size:0.8rem; color:#1E293B; max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                            Order Confirmation #DT-88950                                        </td>
-                                        <td>
-                                            <code style="font-size:0.75rem; background:#F1F5F9; padding:2px 6px; border-radius:4px; color:#475569;">
-                                                &lt;msg-88950@yourdomain.com&gt;                                            </code>
-                                        </td>
-                                        <td>
-                                            <span class="dt-status-badge delivered">delivered</span>
-                                        </td>
-                                        <td style="font-size:0.78rem; color:#64748B;">
-                                            15 Dec 03:01                                        </td>
-                                        <td style="text-align:right;">
-                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="window.DTNotifications.showToast('Log #17 • Ref: &lt;msg-88950@yourdomain.com&gt;')">Inspect</button>
-                                        </td>
-                                    </tr>
-                                                                    <tr>
-                                        <td>
-                                            <strong style="color:#111827; font-size:0.85rem; display:block;">Silk Heritage Boutique</strong>
-                                            <code style="font-size:0.75rem; color:#1D4ED8;">info@silkheritage.com</code>
-                                        </td>
-                                        <td style="font-size:0.8rem; color:#1E293B; max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                            Order Confirmation #DT-88940                                        </td>
-                                        <td>
-                                            <code style="font-size:0.75rem; background:#F1F5F9; padding:2px 6px; border-radius:4px; color:#475569;">
-                                                &lt;msg-88940@yourdomain.com&gt;                                            </code>
-                                        </td>
-                                        <td>
-                                            <span class="dt-status-badge delivered">delivered</span>
-                                        </td>
-                                        <td style="font-size:0.78rem; color:#64748B;">
-                                            15 Dec 08:01                                        </td>
-                                        <td style="text-align:right;">
-                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="window.DTNotifications.showToast('Log #12 • Ref: &lt;msg-88940@yourdomain.com&gt;')">Inspect</button>
-                                        </td>
-                                    </tr>
-                                                                    <tr>
-                                        <td>
-                                            <strong style="color:#111827; font-size:0.85rem; display:block;">Surat Sarees Wholesale</strong>
-                                            <code style="font-size:0.75rem; color:#1D4ED8;">accounts@suratsarees.com</code>
-                                        </td>
-                                        <td style="font-size:0.8rem; color:#1E293B; max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                            Wholesale Lot Quotation — Bale #B-902                                        </td>
-                                        <td>
-                                            <code style="font-size:0.75rem; background:#F1F5F9; padding:2px 6px; border-radius:4px; color:#475569;">
-                                                &lt;msg-quote-902@yourdomain.com&gt;                                            </code>
-                                        </td>
-                                        <td>
-                                            <span class="dt-status-badge delivered">delivered</span>
-                                        </td>
-                                        <td style="font-size:0.78rem; color:#64748B;">
-                                            15 Dec 12:01                                        </td>
-                                        <td style="text-align:right;">
-                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="window.DTNotifications.showToast('Log #8 • Ref: &lt;msg-quote-902@yourdomain.com&gt;')">Inspect</button>
-                                        </td>
-                                    </tr>
-                                                                    <tr>
-                                        <td>
-                                            <strong style="color:#111827; font-size:0.85rem; display:block;">Deepak Singhal</strong>
-                                            <code style="font-size:0.75rem; color:#1D4ED8;">deepak.s@boutique.in</code>
-                                        </td>
-                                        <td style="font-size:0.8rem; color:#1E293B; max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                            Order Confirmation #DT-88915 — DT Brand&#039;s &amp; Jai Hanuman Tex                                        </td>
-                                        <td>
-                                            <code style="font-size:0.75rem; background:#F1F5F9; padding:2px 6px; border-radius:4px; color:#475569;">
-                                                &lt;msg-88915-smtp@yourdomain.com&gt;                                            </code>
-                                        </td>
-                                        <td>
-                                            <span class="dt-status-badge delivered">delivered</span>
-                                        </td>
-                                        <td style="font-size:0.78rem; color:#64748B;">
-                                            15 Dec 18:16                                        </td>
-                                        <td style="text-align:right;">
-                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="window.DTNotifications.showToast('Log #2 • Ref: &lt;msg-88915-smtp@yourdomain.com&gt;')">Inspect</button>
-                                        </td>
-                                    </tr>
-                                                                                    </tbody>
+                                                            <tr><td colspan="6" style="text-align:center; padding:20px; color:#64748B;">No email logs recorded yet.</td></tr>
+                                                    </tbody>
                     </table>
                 </div>
             </div>

@@ -105,7 +105,7 @@ $methodsContent = file_get_contents(__DIR__ . '/../admin/shipping/methods.php');
 dt_assert("methods.php does not contain raw API secret values in HTML",
     strpos($methodsContent, 'sk_live') === false &&
     strpos($methodsContent, 'api_secret_key_123') === false &&
-    strpos($methodsContent, 'Gautam@9006') === false
+    strpos($methodsContent, 'DB_PASSWORD') === false
 );
 
 dt_assert("methods.php contains masked secret representation",

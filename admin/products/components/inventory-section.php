@@ -1,4 +1,7 @@
 <?php
+/* DT admin access guard */ $__dtg = ($_SERVER['DOCUMENT_ROOT'] ?? '') . '/admin/includes/adminguard.php'; if (is_file($__dtg)) { require_once $__dtg; } elseif (is_file(__DIR__ . '/../../includes/adminguard.php')) { require_once __DIR__ . '/../../includes/adminguard.php'; } else { http_response_code(403); exit; }
+?>
+<?php
 /**
  * inventory-section.php — Inventory & Warehouse Stock Allocation
  */

@@ -12,28 +12,8 @@ if (!is_file($__dtg)) {
 if (is_file($__dtg)) require_once $__dtg;
 
 // Database Connection
-$pdo = null;
-$dbFile = __DIR__ . '/../../config/database.php';
-if (!is_file($dbFile)) {
-    $dbFile = __DIR__ . '/../../includes/db.php';
-}
-if (is_file($dbFile)) {
-    try {
-        require_once $dbFile;
-        if (isset($pdo) && $pdo instanceof PDO) {
-            // using existing $pdo
-        } elseif (isset($conn) && $conn instanceof PDO) {
-            $pdo = $conn;
-        } elseif (defined('DB_HOST') && defined('DB_NAME') && defined('DB_USER') && defined('DB_PASS')) {
-            $pdo = new PDO("mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4", DB_USER, DB_PASS, [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-            ]);
-        }
-    } catch (Exception $e) {
-        $pdo = null;
-    }
-}
+require_once __DIR__ . '/../../src/Database.php';
+$pdo = \DTBrand\Database::getConnection();
 
 require_once __DIR__ . '/../../src/IntegrationManager.php';
 use DT\Services\IntegrationManager;

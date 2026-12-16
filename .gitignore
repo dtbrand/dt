@@ -35,6 +35,8 @@ auth.json
 
 # Temporary, Logs, Builds & Scratch Files
 *.log
+*.zip
+.installed
 logs/
 backups/
 build/

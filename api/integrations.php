@@ -37,8 +37,14 @@ if ($method === 'POST') {
 
 $action = $_POST['action'] ?? ($_GET['action'] ?? 'stats');
 
-if ($method === 'POST' && in_array($action, ['toggle', 'save_config'], true)) {
-    dt_api_require_csrf();
+if ($pdo === null || Database::isMockMode()) {
+    http_response_code(503);
+    echo json_encode(['success' => false, 'source_state' => 'UNAVAILABLE', 'message' => 'Integration database is unavailable.']);
+    exit;
+}
+
+if ($method === 'POST' && in_array($action, ['toggle', 'save_config', 'test_connection', 'run_diagnostics'], true)) {
+    dt_api_require_csrf(null, $_POST);
 }
 
 try {
@@ -71,10 +77,14 @@ try {
         case 'test_connection':
             $slug = $_POST['slug'] ?? ($_GET['slug'] ?? '');
             if (empty($slug)) {
+                http_response_code(400);
                 echo json_encode(['success' => false, 'message' => 'Missing integration slug']);
                 break;
             }
             $res = $manager->testConnection($slug);
+            if (empty($res['success']) && !empty($res['http_status'])) {
+                http_response_code((int)$res['http_status']);
+            }
             echo json_encode($res);
             break;
 
@@ -82,10 +92,14 @@ try {
         case 'run_diagnostics':
             $slug = $_GET['slug'] ?? ($_POST['slug'] ?? '');
             if (empty($slug)) {
+                http_response_code(400);
                 echo json_encode(['success' => false, 'message' => 'Missing integration slug']);
                 break;
             }
             $diag = $manager->runDiagnostics($slug);
+            if (empty($diag['success']) && ($diag['message'] ?? '') === 'Integration not found') {
+                http_response_code(404);
+            }
             echo json_encode($diag);
             break;
 
@@ -93,10 +107,14 @@ try {
             $slug = $_POST['slug'] ?? '';
             $enabled = isset($_POST['is_enabled']) ? (bool)$_POST['is_enabled'] : true;
             if (empty($slug)) {
+                http_response_code(400);
                 echo json_encode(['success' => false, 'message' => 'Missing integration slug']);
                 break;
             }
             $ok = $manager->toggleStatus($slug, $enabled);
+            if (!$ok) {
+                http_response_code(404);
+            }
             echo json_encode([
                 'success' => $ok,
                 'slug' => $slug,
@@ -109,6 +127,7 @@ try {
             $slug = $_POST['slug'] ?? '';
             $config = $_POST['config'] ?? [];
             if (empty($slug)) {
+                http_response_code(400);
                 echo json_encode(['success' => false, 'message' => 'Missing integration slug']);
                 break;
             }
@@ -116,6 +135,9 @@ try {
                 $config = json_decode((string)$config, true) ?: [];
             }
             $saved = $manager->saveConfig($slug, $config);
+            if (!$saved) {
+                http_response_code(404);
+            }
             echo json_encode([
                 'success' => $saved,
                 'slug' => $slug,

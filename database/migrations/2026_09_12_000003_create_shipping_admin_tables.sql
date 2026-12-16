@@ -87,9 +87,9 @@ INSERT IGNORE INTO `shipping_zones` (`zone_code`, `zone_name`, `state_names`, `c
 ('zone_d', 'Zone D — Special Regions & Hill Tracts', 'Assam, Meghalaya, Manipur, Mizoram, Nagaland, Tripura, Arunachal Pradesh, Jammu & Kashmir, Ladakh', 'Guwahati, Shillong, Imphal, Srinagar, Jammu, Leh', '18,19,78,79', 120.00, 60.00, 2999.00, '5–7 Days', 1),
 ('wholesale_b2b', 'Wholesale Master B2B Bales (>20 kg)', 'All India Freight Transport Hubs', 'All Major Commercial Mill Corridors via TCI Freight / V-Trans', 'ALL', 18.00, 18.00, 25000.00, '3–6 Days Regional', 1);
 
--- 6. Seed Initial Logistics Carriers
+-- 6. Seed Initial Logistics Carriers (unconfigured until credentials saved in Integrations)
 INSERT IGNORE INTO `shipping_carriers` (`carrier_code`, `carrier_name`, `carrier_type`, `api_endpoint`, `sla_description`, `is_active`, `is_configured`, `last_successful_call`) VALUES
-('delhivery', 'Delhivery Express Surface & Air', 'express', 'https://track.delhivery.com/api/v1/', '19,000+ Pincodes | SLA: 2–4 Business Days | Full COD & Prepaid', 1, 1, NOW()),
-('bluedart', 'BlueDart Air Express (Priority)', 'air', 'https://api.bluedart.com/servlet/RoutingServlet', 'Overnight Metro Air SLA: 24–48 Hours | High Security Bridal Ware', 1, 1, NOW()),
-('tci', 'TCI Freight B2B Cargo Logistics', 'b2b_cargo', 'https://tcil.com/tcil/tracking.html', 'Surface Transport for Master Bales >20kg | SLA: 3–6 Days Regional', 1, 1, NOW()),
-('dtdc', 'DTDC Express Regional Logistics', 'surface', 'https://tracking.dtdc.com/ct/track', 'Extensive Tier-2/3 Reach | SLA: 2–5 Days Domestic Pincodes', 1, 1, NOW());
+('delhivery', 'Delhivery Express Surface & Air', 'express', 'https://track.delhivery.com/api/v1/', '19,000+ Pincodes | SLA: 2–4 Business Days | Full COD & Prepaid', 1, 0, NULL),
+('bluedart', 'BlueDart Air Express (Priority)', 'air', 'https://api.bluedart.com/servlet/RoutingServlet', 'Overnight Metro Air SLA: 24–48 Hours | High Security Bridal Ware', 1, 0, NULL),
+('tci', 'TCI Freight B2B Cargo Logistics', 'b2b_cargo', 'https://tcil.com/tcil/tracking.html', 'Surface Transport for Master Bales >20kg | SLA: 3–6 Days Regional', 1, 0, NULL),
+('dtdc', 'DTDC Express Regional Logistics', 'surface', 'https://tracking.dtdc.com/ct/track', 'Extensive Tier-2/3 Reach | SLA: 2–5 Days Domestic Pincodes', 1, 0, NULL);

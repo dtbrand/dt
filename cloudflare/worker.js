@@ -813,11 +813,21 @@ async function servePageTemplate(url, env, session, templateName, extraOptions =
         ? ensurePersonalLinkForUser(env, session.user, url.origin).catch(() => null)
         : Promise.resolve(null);
 
+    const isPortalAuthorized =
+        templateName === 'wholesale.html'
+            ? session.isAdmin || session.userRole === 'wholesale'
+            : templateName === 'retailer.html'
+              ? session.isAdmin || session.userRole === 'retailer'
+              : templateName === 'reseller.html'
+                ? session.isAdmin || session.userRole === 'reseller'
+                : true;
     const isTradeRole = ['admin', 'retailer', 'wholesale'].includes(session.userRole);
     const excludeFullSet = !isTradeRole || templateName === 'reseller.html';
     const activeCatChannel = excludeFullSet ? 'reseller' : 'all';
     const [prodRes, taxonomy, addrRes, personalLink] = await Promise.all([
-        env.DB.prepare("SELECT * FROM products WHERE status != 'draft' ORDER BY id ASC").all(),
+        isPortalAuthorized
+            ? env.DB.prepare("SELECT * FROM products WHERE status != 'draft' ORDER BY id ASC").all()
+            : Promise.resolve({ results: [] }),
         buildLiveCatalogTaxonomy(env, { channel: activeCatChannel }),
         addrPromise,
         pLinkPromise,
@@ -914,6 +924,7 @@ window.DT_LOGGED_USER = ${safeJsonInline(userPayload)};
 window.DT_CUSTOMER_PROFILE = ${safeJsonInline(userPayload)};
 window.DT_SAVED_ADDRESSES = ${safeJsonInline(savedAddresses)};
 window.DT_PERSONAL_LINK = ${safeJsonInline(personalLink)};
+window.b2bAccessRequired = ${!isPortalAuthorized ? 'true' : 'false'};
 window.currentUserRole = ${safeJsonInline(session.userRole)};
 window.isWholesaleUser = ${isWholesaleUser ? 'true' : 'false'};
 window.wholesalerMcq = ${pdpMcq};
@@ -971,7 +982,9 @@ ${pdpBootstrapLines}
         .replace(
             /<script>\s*window\.shopProductsData\s*=\s*\[[\s\S]*?<\/script>/gi,
             () => `<script>window.shopProductsData = ${liveCatalogJson};</script>`
-        );
+        )
+        .replace(/window\.shopProductsData\s*=\s*\[[^\r\n]*\];/g, () => `window.shopProductsData = ${liveCatalogJson};`)
+        .replace(/window\.allProducts\s*=\s*\[[^\r\n]*\];/g, () => `window.allProducts = ${liveCatalogJson};`);
 
     if (pdpProduct) {
         const pdpJson = safeJsonInline(pdpProduct);
@@ -1160,26 +1173,65 @@ export default {
 
             // 2. Cloud Storage public media delivery (/media/<key>)
             if (path.startsWith('/media/')) {
-                const fileKey = decodeURIComponent(path.slice('/media/'.length));
-                if (!fileKey) {
+                let fileKey = '';
+                try {
+                    fileKey = decodeURIComponent(path.slice('/media/'.length));
+                } catch (_e) {
+                    return jsonResponse({ success: false, message: 'Invalid media key.' }, 400);
+                }
+                if (!fileKey || fileKey.includes('..') || fileKey.startsWith('/')) {
                     return jsonResponse({ success: false, message: 'Media key is required.' }, 400);
                 }
                 const obj = await readCloudObject(env, fileKey);
                 if (!obj) {
                     return new Response('Media object not found.', { status: 404 });
                 }
+                const rawType = String(obj.contentType || 'application/octet-stream')
+                    .split(';')[0]
+                    .trim()
+                    .toLowerCase();
+                const safeInlineMedia = new Set([
+                    'image/png',
+                    'image/jpeg',
+                    'image/jpg',
+                    'image/webp',
+                    'image/gif',
+                    'image/avif',
+                    'video/mp4',
+                    'video/webm',
+                ]);
+                const isSafeInline = safeInlineMedia.has(rawType);
+                const baseName =
+                    fileKey
+                        .split('/')
+                        .pop()
+                        .replace(/[^a-zA-Z0-9._-]/g, '_') || 'download';
+                const headers = {
+                    'content-type': isSafeInline ? rawType : 'application/octet-stream',
+                    'cache-control': 'public, max-age=31536000, immutable',
+                    'x-content-type-options': 'nosniff',
+                };
+                if (!isSafeInline) {
+                    headers['content-disposition'] = `attachment; filename="${baseName}"`;
+                    headers['content-security-policy'] = "default-src 'none'; sandbox";
+                }
                 return new Response(obj.body, {
                     status: 200,
-                    headers: {
-                        'content-type': obj.contentType || 'application/octet-stream',
-                        'cache-control': 'public, max-age=31536000, immutable',
-                        'x-content-type-options': 'nosniff',
-                    },
+                    headers,
                 });
             }
 
             // 3. Edge Health Probes
             if (path === '/_worker/health' || path === '/health.php') {
+                const session = await getSessionContext(request, env);
+                if (!session?.isAdmin) {
+                    return jsonResponse({
+                        ok: true,
+                        success: true,
+                        status: 'healthy',
+                        service: 'dt-brands-cloudflare-storefront',
+                    });
+                }
                 const [prodRow, tblRow] = await Promise.all([
                     env.DB.prepare('SELECT COUNT(*) AS cnt FROM products').first(),
                     env.DB.prepare(

@@ -103,8 +103,14 @@ define('DT_ADMIN_GUARD_RAN', true);
         }
         exit;
     } catch (\Throwable $e) {
-        // Never take the admin console down on a guard failure. Fail open here so
-        // a bug in the guard cannot lock the owner out; correctness of the guard
-        // is verified before rollout.
+        error_log('DT adminguard failure (failing closed): ' . $e->getMessage());
+        $target = '/admin/login/';
+        if (!headers_sent()) {
+            http_response_code(503);
+            header('Location: ' . $target, true, 302);
+        } else {
+            echo '<meta http-equiv="refresh" content="0;url=' . $target . '">';
+        }
+        exit;
     }
 })();

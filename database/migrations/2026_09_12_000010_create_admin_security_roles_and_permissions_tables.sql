@@ -181,20 +181,6 @@ INSERT IGNORE INTO `admin_role_permissions` (`role_slug`, `module`, `action`) VA
 ('support_staff', 'shipping', 'view'),
 ('support_staff', 'reviews', 'view'), ('support_staff', 'reviews', 'approve');
 
--- ── SEED SAMPLE LOGIN AUDIT ROWS ──
-INSERT IGNORE INTO `admin_login_audit` (`user_id`, `attempted_identity`, `ip_address`, `user_agent`, `status`, `failure_reason`, `created_at`) VALUES
-(1, 'admin@dtbrand.in', '147.93.99.134', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/128.0.0.0', 'success', NULL, DATE_SUB(NOW(), INTERVAL 15 MINUTE)),
-(1, 'admin@dtbrand.in', '103.241.226.11', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15', 'success', NULL, DATE_SUB(NOW(), INTERVAL 3 HOUR)),
-(NULL, 'test_intruder@gmail.com', '185.220.101.5', 'Python-urllib/3.11', 'user_not_found', 'User identity does not exist', DATE_SUB(NOW(), INTERVAL 6 HOUR)),
-(1, 'admin@dtbrand.in', '147.93.99.134', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 'success', NULL, DATE_SUB(NOW(), INTERVAL 1 DAY)),
-(NULL, 'staff@dtbrand.in', '45.133.1.88', 'curl/7.88.1', 'failed_password', 'Invalid credentials provided', DATE_SUB(NOW(), INTERVAL 2 DAY));
-
--- ── SEED SAMPLE SECURITY EVENTS ──
-INSERT IGNORE INTO `security_events` (`category`, `severity`, `actor_id`, `actor_name`, `target_type`, `target_id`, `description`, `ip_address`, `created_at`) VALUES
-('auth', 'info', 1, 'DT Brand Admin', 'session', 'sess_master_001', 'Master Administrator authenticated via secure console', '147.93.99.134', DATE_SUB(NOW(), INTERVAL 15 MINUTE)),
-('security_policy', 'info', 1, 'DT Brand Admin', 'security_matrix', 'roles_all', 'Granular Role-Permission matrix initialized and calibrated', '147.93.99.134', DATE_SUB(NOW(), INTERVAL 1 HOUR)),
-('brute_force_alert', 'warning', NULL, 'Firewall Guardian', 'ip_block', '185.220.101.5', 'Multiple failed admin authentication attempts detected and throttled', '185.220.101.5', DATE_SUB(NOW(), INTERVAL 6 HOUR)),
-('sensitive_export', 'info', 1, 'DT Brand Admin', 'report', 'revenue_pl', 'Executive P&L Financial Statement exported to CSV with formula protection', '147.93.99.134', DATE_SUB(NOW(), INTERVAL 12 HOUR)),
-('role_changed', 'info', 1, 'DT Brand Admin', 'user', '2', 'Updated permissions for Operations Manager role', '147.93.99.134', DATE_SUB(NOW(), INTERVAL 1 DAY));
+-- Synthetic login_audit and security_events fixtures omitted from production migrations (DT-023).
 
 SET FOREIGN_KEY_CHECKS = 1;

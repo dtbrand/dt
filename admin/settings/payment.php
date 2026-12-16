@@ -356,12 +356,14 @@ $waCfg = $waGate['config'] ?? [];
 
                             <div class="adm-form-group">
                                 <label class="adm-form-label">Razorpay Key Secret</label>
-                                <input type="password" class="adm-form-input" name="config[key_secret]" value="<?= htmlspecialchars($rzpCfg['key_secret'] ?? (getenv('RAZORPAY_KEY_SECRET') ?: '')) ?>" placeholder="••••••••••••••••">
+                                <?php $rzpSecretVal = (string)($rzpCfg['key_secret'] ?? (getenv('RAZORPAY_KEY_SECRET') ?: '')); ?>
+                                <input type="password" class="adm-form-input" name="config[key_secret]" value="<?= $rzpSecretVal !== '' ? htmlspecialchars(\DTBrand\PaymentManager::maskSecretValue($rzpSecretVal)) : '' ?>" placeholder="••••••••••••••••" autocomplete="new-password">
                             </div>
 
                             <div class="adm-form-group">
                                 <label class="adm-form-label">Razorpay Webhook Secret</label>
-                                <input type="password" class="adm-form-input" name="config[webhook_secret]" value="<?= htmlspecialchars($rzpCfg['webhook_secret'] ?? (getenv('RAZORPAY_WEBHOOK_SECRET') ?: '')) ?>" placeholder="Webhook Secret for HMAC verification">
+                                <?php $rzpWhVal = (string)($rzpCfg['webhook_secret'] ?? (getenv('RAZORPAY_WEBHOOK_SECRET') ?: '')); ?>
+                                <input type="password" class="adm-form-input" name="config[webhook_secret]" value="<?= $rzpWhVal !== '' ? htmlspecialchars(\DTBrand\PaymentManager::maskSecretValue($rzpWhVal)) : '' ?>" placeholder="Webhook Secret for HMAC verification" autocomplete="new-password">
                             </div>
 
                             <div class="adm-form-group" style="grid-column: 1 / -1;">
@@ -419,12 +421,14 @@ $waCfg = $waGate['config'] ?? [];
 
                             <div class="adm-form-group">
                                 <label class="adm-form-label">Cashfree Secret Key</label>
-                                <input type="password" class="adm-form-input" name="config[secret_key]" value="<?= htmlspecialchars($cfCfg['secret_key'] ?? '') ?>" placeholder="••••••••••••••••">
+                                <?php $cfSecretVal = (string)($cfCfg['secret_key'] ?? ''); ?>
+                                <input type="password" class="adm-form-input" name="config[secret_key]" value="<?= $cfSecretVal !== '' ? htmlspecialchars(\DTBrand\PaymentManager::maskSecretValue($cfSecretVal)) : '' ?>" placeholder="••••••••••••••••" autocomplete="new-password">
                             </div>
 
                             <div class="adm-form-group">
                                 <label class="adm-form-label">Cashfree Webhook Secret</label>
-                                <input type="password" class="adm-form-input" name="config[webhook_secret]" value="<?= htmlspecialchars($cfCfg['webhook_secret'] ?? '') ?>" placeholder="Webhook Signature Verification Secret">
+                                <?php $cfWhVal = (string)($cfCfg['webhook_secret'] ?? ''); ?>
+                                <input type="password" class="adm-form-input" name="config[webhook_secret]" value="<?= $cfWhVal !== '' ? htmlspecialchars(\DTBrand\PaymentManager::maskSecretValue($cfWhVal)) : '' ?>" placeholder="Webhook Signature Verification Secret" autocomplete="new-password">
                             </div>
 
                             <div class="adm-form-group" style="grid-column: 1 / -1;">

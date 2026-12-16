@@ -24,7 +24,7 @@
     <!-- Brand Logo Box -->
     <div class="adm-sidebar-brand">
         <a href="/admin" class="adm-brand-link" title="DT Brand's Executive Admin">
-            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-brand-logo-img">
+            <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-brand-logo-img">
             <div class="adm-brand-seal-mini" title="DT Brand's Admin">DT</div>
             <div class="adm-brand-meta">
                 <span class="adm-brand-name">DT Brand's</span>
@@ -274,10 +274,10 @@
 
                 <!-- ORDERS WITH REAL SVG SUBMENU -->
                 <li class="adm-nav-has-sub open">
-                    <a href="/admin/orders/" class="adm-nav-item active" id="navItem-orders" data-title="Orders (2)">
+                    <a href="/admin/orders/" class="adm-nav-item active" id="navItem-orders" data-title="Orders (0)">
                         <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span class="adm-nav-label">Orders</span>
-                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">2</span>
+                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">0</span>
                         <span class="adm-nav-arrow-wrap" onclick="event.preventDefault(); event.stopPropagation(); toggleSidebarSubmenu(this);" title="Toggle submenu">
                             <svg class="adm-nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </span>
@@ -287,7 +287,7 @@
                             <a href="/admin/orders/index.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Orders</span>
-                                <span class="adm-nav-badge">2</span>
+                                <span class="adm-nav-badge">0</span>
                             </a>
                         </li>
                         <li>
@@ -2240,7 +2240,7 @@
 
             <!-- Mobile Brand Logo Link -->
             <a href="/admin" class="adm-mobile-brand-link" title="DT Brand's Admin CRM">
-                <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-mobile-logo-img">
+                <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-mobile-logo-img">
                 <span class="adm-mobile-brand-title">DT Brand's</span>
             </a>
 
@@ -2405,9 +2405,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="76823a72f4df6c822253e8d86e3e3abbae8a76518fb501ad250df8b0cfed4a87" />
+<meta name="csrf-token" content="48dcfb648c37e933debd21875491afb3e0048ccb1748608eef16c9d57893c78f" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '76823a72f4df6c822253e8d86e3e3abbae8a76518fb501ad250df8b0cfed4a87';
+window.DT_ADMIN_CSRF_TOKEN = '48dcfb648c37e933debd21875491afb3e0048ccb1748608eef16c9d57893c78f';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2484,13 +2484,12 @@ window.showToast = window.showToast || function(msg, type) {
     window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
-    window.dtAutoClearCache = function() {
+    window.dtAutoClearCache = async function() {
         try {
-            // 1. Clear Web Application Cache Storage
+            // 1. Clear Web Application Cache Storage and wait for completion
             if ('caches' in window) {
-                caches.keys().then(function(cacheNames) {
-                    return Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
-                });
+                const cacheNames = await caches.keys();
+                await Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
             }
             // 2. Clear Session Storage
             sessionStorage.clear();
@@ -2503,7 +2502,7 @@ window.showToast = window.showToast || function(msg, type) {
             }
             localStorage.setItem('dt_cache_bust', Date.now().toString());
 
-            // 4. Show Instant Feedback Toast
+            // 4. Show Feedback Toast only after caches have finished deleting
             if (typeof window.showToast === 'function') {
                 window.showToast('Cache successfully purged! Reloading fresh assets...');
             }
@@ -2513,9 +2512,12 @@ window.showToast = window.showToast || function(msg, type) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('v_fresh', Date.now().toString());
                 window.location.href = url.toString();
-            }, 350);
+            }, 250);
         } catch(err) {
             console.error('Cache purge error:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Cache clear encountered an error. Reloading...', 'error');
+            }
             window.location.reload();
         }
     };
@@ -2972,7 +2974,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <span>Delivered Orders</span>
                             <span class="dt-title-counter-badge">
                                 <span class="dt-counter-dot" style="background:#15803D; box-shadow:0 0 0 2px rgba(21,128,61,0.2);"></span>
-                                <strong>1</strong> Delivered
+                                <strong>0</strong> Delivered
                             </span>
                         </h1>
                         <p class="dt-orders-subtitle">Successfully completed consignments with confirmed recipient signatures and OTP delivery logs.</p>
@@ -2999,7 +3001,7 @@ window.showToast = window.showToast || function(msg, type) {
             </div>
         </div>
         <div class="dt-kpi-number-wrap">
-            <span class="dt-kpi-main-number">2</span>
+            <span class="dt-kpi-main-number">0</span>
             <span class="dt-kpi-trend-pill up">Verified</span>
         </div>
         <div class="dt-kpi-footer">
@@ -3059,13 +3061,13 @@ window.showToast = window.showToast || function(msg, type) {
             </div>
         </div>
         <div class="dt-kpi-number-wrap">
-            <span class="dt-kpi-main-number">1</span>
+            <span class="dt-kpi-main-number">0</span>
             <span class="dt-kpi-trend-pill emerald">Completed</span>
         </div>
         <div class="dt-kpi-footer">
             <span style="display:inline-flex; align-items:center; gap:2px;">
                 <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#15803D" stroke-width="2.4"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg>
-                <strong>₹53,087 Settled</strong>
+                <strong>₹0 Settled</strong>
             </span>
             <span class="dt-kpi-arrow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span>
         </div>
@@ -3084,7 +3086,7 @@ window.showToast = window.showToast || function(msg, type) {
                 <a href="/admin/orders/index.php" class="dt-flow-pill  dt-pill-all" data-status="all" onclick="window.DT_ORDER_LIST.selectStatusPill('all', this, event)">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
             <span class="dt-flow-label">All Orders</span>
-            <span class="dt-flow-count">2</span>
+            <span class="dt-flow-count">0</span>
         </a>
                 <a href="/admin/orders/pending.php" class="dt-flow-pill  dt-pill-pending" data-status="pending" onclick="window.DT_ORDER_LIST.selectStatusPill('pending', this, event)">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
@@ -3119,7 +3121,7 @@ window.showToast = window.showToast || function(msg, type) {
                 <a href="/admin/orders/delivered.php" class="dt-flow-pill active dt-pill-delivered" data-status="delivered" onclick="window.DT_ORDER_LIST.selectStatusPill('delivered', this, event)">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"></path></svg>
             <span class="dt-flow-label">Delivered</span>
-            <span class="dt-flow-count">1</span>
+            <span class="dt-flow-count">0</span>
         </a>
                 <a href="/admin/orders/cancelled.php" class="dt-flow-pill  dt-pill-cancelled" data-status="cancelled" onclick="window.DT_ORDER_LIST.selectStatusPill('cancelled', this, event)">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
@@ -3289,112 +3291,7 @@ window.showToast = window.showToast || function(msg, type) {
                 </tr>
             </thead>
             <tbody id="ordersTableBody">
-                                                <tr class="dt-order-row" data-id="DT-ORD-89412" data-customer="Pooja Sharma" data-phone="9823456789" data-status="delivered" data-payment="paid">
-                    <td class="col-check" style="text-align:center;">
-                        <input type="checkbox" class="dt-checkbox dt-order-check" onchange="window.DT_BULK_ACTIONS.onRowCheckChange(this)">
-                    </td>
-                    <td class="col-id">
-                        <div style="display:flex; align-items:center; gap:4px;">
-                            <button type="button" class="dt-expand-btn" onclick="window.DT_ORDER_VIEW.toggleRowDetails('DT-ORD-89412', this)" title="Quick Expand Row" style="background:none; border:none; padding:0; cursor:pointer; color:#64748B; display:flex; align-items:center; transition:transform 0.15s ease;">
-                                <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                            </button>
-                            <a href="/admin/orders/view.php?id=DT-ORD-89412" class="dt-order-id-link">DT-ORD-89412</a>
-                        </div>
-                    </td>
-                    <td class="col-date" style="white-space:nowrap; font-size:11px; color:#64748B;">
-                        15 Dec, 07:01 PM                    </td>
-                    <td class="col-customer">
-                        <div class="dt-customer-cell">
-                            <span class="dt-customer-name" title="Pooja Sharma">Pooja Sharma</span>
-                            <span class="dt-customer-phone">9823456789</span>
-                        </div>
-                    </td>
-                    <td class="col-items">
-                        <span class="dt-items-pill" title="Royal Banarasi Meenakari Silk Saree">
-                            <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#8A681F" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
-                            <span>1 item</span>
-                        </span>
-                    </td>
-                    <td class="col-amount">
-                        <div class="dt-amount-cell">
-                            <svg class="dt-rupee-svg" viewBox="0 0 24 24" width="10" height="10"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg>
-                            <span>8,399</span>
-                        </div>
-                    </td>
-                    <td class="col-payment">
-                        <div style="display:flex; flex-direction:column; gap:1px;">
-                            <span class="dt-pay-badge paid">PAID</span>
-                            <span style="font-size:9.5px; color:#64748B; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:95px;">upi</span>
-                        </div>
-                    </td>
-                    <td class="col-shipping">
-                        <div style="display:flex; flex-direction:column; gap:1px;">
-                            <span style="font-weight:700; font-size:10.5px; color:#334155; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:95px;">Blue Dart Aviation</span>
-                            <span style="font-size:9.5px; color:#64748B; font-family:monospace;">BD-84920194</span>
-                        </div>
-                    </td>
-                    <td class="col-status">
-                        <span id="statusBadge_DT-ORD-89412" class="dt-status-badge delivered">
-                            <span class="dt-status-dot"></span>
-                            <span>delivered</span>
-                        </span>
-                    </td>
-                    <td class="col-source">
-                        <span class="dt-kpi-badge up" style="font-size:9.5px; padding:1px 5px; background:#F8FAFC; border:1px solid #E2E8F0; color:#475569; white-space:nowrap;">Reseller</span>
-                    </td>
-                    <td class="col-actions" style="text-align:right;">
-                        <div class="dt-row-actions" style="justify-content:flex-end; gap:3px;">
-                            <!-- 1. Quick View Drawer Popup -->
-                            <button type="button" class="dt-action-btn view" onclick="window.DT_ORDER_VIEW.openDrawer('DT-ORD-89412')" title="Quick View Drawer Popup">
-                                <svg viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                            </button>
-                            <!-- 2. Edit / Update Status Modal Popup -->
-                            <button type="button" class="dt-action-btn edit" onclick="window.DT_ORDER_STATUS.openStatusModal('DT-ORD-89412', 'delivered')" title="Update Status & Tracking Popup">
-                                <svg viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-                            </button>
-                            <!-- 3. GST Tax Invoice Modal Popup -->
-                            <button type="button" class="dt-action-btn invoice" onclick="window.DT_ORDER_VIEW.openInvoiceModal('DT-ORD-89412')" title="GST Tax Invoice Popup">
-                                <svg viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-                            </button>
-                            <!-- 4. Courier Shipping Label & Box Barcode Popup -->
-                            <button type="button" class="dt-action-btn packing" onclick="window.DT_ORDER_VIEW.openShippingLabelModal('DT-ORD-89412')" title="Print Courier Shipping Label & Box Barcode">
-                                <svg viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-                            </button>
-                            <!-- 5. Permanent Delete Action Modal Popup -->
-                            <button type="button" class="dt-action-btn danger" onclick="window.DT_ORDER_STATUS.openDeleteModal('DT-ORD-89412')" title="Permanently Delete Order from Database">
-                                <svg viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
-                            </button>
-                        </div>
-                    </td>
-                </tr>
-
-                <!-- Expandable Inline Details Row -->
-                <tr id="detailsRow_DT-ORD-89412" class="dt-details-row" style="display:none; background:#FAF8F4;">
-                    <td colspan="11" style="padding:10px 14px; border-bottom:1.5px solid #E2DFD7;">
-                        <div style="display:grid; grid-template-columns: 1.5fr 1fr 1fr auto; gap:12px; align-items:center; background:#FFFFFF; border:1px solid #E2DFD7; border-radius:6px; padding:10px 12px;">
-                            <div>
-                                <div style="font-size:10px; font-weight:800; color:#8A681F; text-transform:uppercase;">Items Summary</div>
-                                <div style="font-size:11.5px; font-weight:700; color:#0F172A; margin-top:2px;">Royal Banarasi Meenakari Silk Saree</div>
-                                <div style="font-size:10px; color:#64748B;">Total Qty: 1 item • Valuation: ₹8,399</div>
-                            </div>
-                            <div>
-                                <div style="font-size:10px; font-weight:800; color:#8A681F; text-transform:uppercase;">Carrier &amp; Dispatch</div>
-                                <div style="font-size:11px; font-weight:700; color:#334155; margin-top:2px;">Blue Dart Aviation</div>
-                                <div style="font-size:10px; color:#1D4ED8; font-family:monospace;">AWB: BD-84920194</div>
-                            </div>
-                            <div>
-                                <div style="font-size:10px; font-weight:800; color:#8A681F; text-transform:uppercase;">Customer Contact</div>
-                                <div style="font-size:11px; font-weight:700; color:#334155; margin-top:2px;">Reseller</div>
-                                <div style="font-size:10px; color:#64748B;">9823456789</div>
-                            </div>
-                            <div style="display:flex; gap:6px;">
-                                <a href="/admin/orders/view.php?id=DT-ORD-89412" class="dt-btn dt-btn-pale" style="height:26px; font-size:10px; padding:0 8px;">Full Details</a>
-                                <a href="/admin/orders/invoice.php?id=DT-ORD-89412" class="dt-btn dt-btn-emerald" style="height:26px; font-size:10px; padding:0 8px;">Tax Invoice</a>
-                            </div>
-                        </div>
-                    </td>
-                </tr>
-                                            </tbody>
+                            </tbody>
         </table>
     </div>
 
@@ -3408,7 +3305,7 @@ window.showToast = window.showToast || function(msg, type) {
 
     <!-- Pagination Bar -->
     <div class="dt-pagination-bar">
-        <div class="dt-pagination-info" id="ordersCountDisplay">Showing 1–2 of 2 Orders</div>
+        <div class="dt-pagination-info" id="ordersCountDisplay">Showing 0 Orders</div>
         <div class="dt-pagination-controls">
             <button type="button" class="dt-page-btn" disabled>&laquo;</button>
             <button type="button" class="dt-page-btn" disabled>&lsaquo; Prev</button>
@@ -3788,12 +3685,12 @@ window.showToast = window.showToast || function(msg, type) {
                 <div>
                     <label style="font-size:11.5px; font-weight:750; color:#181512; display:flex; justify-content:space-between; margin-bottom:4px;">
                         <span>AWB / Tracking Number</span>
-                        <a href="javascript:void(0)" onclick="window.DT_ORDER_STATUS.autoGenerateAWB()" style="color:#8A681F; font-weight:700; font-size:10.5px; text-decoration:none; display:inline-flex; align-items:center; gap:3px;">
+                        <a href="javascript:void(0)" onclick="window.DT_ORDER_STATUS.autoGenerateAWB()" style="color:#8A681F; font-weight:700; font-size:10.5px; text-decoration:none; display:inline-flex; align-items:center; gap:3px;" title="Assign an internal manual dispatch reference">
                             <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#8A681F" stroke-width="2.3"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                            <span>Generate</span>
+                            <span>Assign Local Ref</span>
                         </a>
                     </label>
-                    <input type="text" id="modalTrackingInput" placeholder="e.g. VRL-99821" value="VRL-99821" class="dt-order-search-input" style="height:38px; border-radius:6px; border:1px solid #D4AF37; font-weight:750; padding:0 10px; width:100%; box-sizing:border-box;">
+                    <input type="text" id="modalTrackingInput" placeholder="Enter real courier AWB (or assign local ref)" value="" class="dt-order-search-input" style="height:38px; border-radius:6px; border:1px solid #D4AF37; font-weight:750; padding:0 10px; width:100%; box-sizing:border-box;">
                 </div>
             </div>
 

@@ -278,17 +278,23 @@ class DiscountEngine
         }
 
         try {
-            // 1. Fetch coupon ID
-            $stmt = $pdo->prepare("SELECT id FROM coupons WHERE code = ? LIMIT 1");
-            $stmt->execute([$code]);
-            $couponId = (int)$stmt->fetchColumn();
-
-            // 2. Increment used_count & times_used
+            // 1. Atomic conditional usage increment (prevents concurrent redemption past usage_limit)
             $updateSql = "UPDATE coupons SET
                 used_count = COALESCE(used_count, 0) + 1,
                 times_used = COALESCE(times_used, 0) + 1
-                WHERE code = ?";
-            $pdo->prepare($updateSql)->execute([$code]);
+                WHERE UPPER(code) = ?
+                  AND LOWER(COALESCE(status, 'active')) = 'active'
+                  AND (usage_limit IS NULL OR usage_limit <= 0 OR COALESCE(used_count, 0) < usage_limit)";
+            $upStmt = $pdo->prepare($updateSql);
+            $upStmt->execute([$code]);
+            if ($upStmt->rowCount() < 1) {
+                return false;
+            }
+
+            // 2. Fetch coupon ID
+            $stmt = $pdo->prepare("SELECT id FROM coupons WHERE UPPER(code) = ? LIMIT 1");
+            $stmt->execute([$code]);
+            $couponId = (int)$stmt->fetchColumn();
 
             // 3. Record in coupon_usages
             try {

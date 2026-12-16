@@ -24,7 +24,7 @@
     <!-- Brand Logo Box -->
     <div class="adm-sidebar-brand">
         <a href="/admin" class="adm-brand-link" title="DT Brand's Executive Admin">
-            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-brand-logo-img">
+            <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-brand-logo-img">
             <div class="adm-brand-seal-mini" title="DT Brand's Admin">DT</div>
             <div class="adm-brand-meta">
                 <span class="adm-brand-name">DT Brand's</span>
@@ -274,10 +274,10 @@
 
                 <!-- ORDERS WITH REAL SVG SUBMENU -->
                 <li class="adm-nav-has-sub open">
-                    <a href="/admin/orders/" class="adm-nav-item active" id="navItem-orders" data-title="Orders (2)">
+                    <a href="/admin/orders/" class="adm-nav-item active" id="navItem-orders" data-title="Orders (0)">
                         <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span class="adm-nav-label">Orders</span>
-                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">2</span>
+                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">0</span>
                         <span class="adm-nav-arrow-wrap" onclick="event.preventDefault(); event.stopPropagation(); toggleSidebarSubmenu(this);" title="Toggle submenu">
                             <svg class="adm-nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </span>
@@ -287,7 +287,7 @@
                             <a href="/admin/orders/index.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Orders</span>
-                                <span class="adm-nav-badge">2</span>
+                                <span class="adm-nav-badge">0</span>
                             </a>
                         </li>
                         <li>
@@ -2240,7 +2240,7 @@
 
             <!-- Mobile Brand Logo Link -->
             <a href="/admin" class="adm-mobile-brand-link" title="DT Brand's Admin CRM">
-                <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-mobile-logo-img">
+                <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-mobile-logo-img">
                 <span class="adm-mobile-brand-title">DT Brand's</span>
             </a>
 
@@ -2405,9 +2405,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="20214c4b14b1e6ca6f2feba74dc8fbd827467f09eba81ee17b2ab694633f9dcc" />
+<meta name="csrf-token" content="c4c1d6b77ec75c53d1a88abe6431e30d1e15475acf27620987ded6469df2e385" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '20214c4b14b1e6ca6f2feba74dc8fbd827467f09eba81ee17b2ab694633f9dcc';
+window.DT_ADMIN_CSRF_TOKEN = 'c4c1d6b77ec75c53d1a88abe6431e30d1e15475acf27620987ded6469df2e385';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2484,13 +2484,12 @@ window.showToast = window.showToast || function(msg, type) {
     window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
-    window.dtAutoClearCache = function() {
+    window.dtAutoClearCache = async function() {
         try {
-            // 1. Clear Web Application Cache Storage
+            // 1. Clear Web Application Cache Storage and wait for completion
             if ('caches' in window) {
-                caches.keys().then(function(cacheNames) {
-                    return Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
-                });
+                const cacheNames = await caches.keys();
+                await Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
             }
             // 2. Clear Session Storage
             sessionStorage.clear();
@@ -2503,7 +2502,7 @@ window.showToast = window.showToast || function(msg, type) {
             }
             localStorage.setItem('dt_cache_bust', Date.now().toString());
 
-            // 4. Show Instant Feedback Toast
+            // 4. Show Feedback Toast only after caches have finished deleting
             if (typeof window.showToast === 'function') {
                 window.showToast('Cache successfully purged! Reloading fresh assets...');
             }
@@ -2513,9 +2512,12 @@ window.showToast = window.showToast || function(msg, type) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('v_fresh', Date.now().toString());
                 window.location.href = url.toString();
-            }, 350);
+            }, 250);
         } catch(err) {
             console.error('Cache purge error:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Cache clear encountered an error. Reloading...', 'error');
+            }
             window.location.reload();
         }
     };
@@ -2999,7 +3001,7 @@ window.showToast = window.showToast || function(msg, type) {
             </div>
         </div>
         <div class="dt-kpi-number-wrap">
-            <span class="dt-kpi-main-number">2</span>
+            <span class="dt-kpi-main-number">0</span>
             <span class="dt-kpi-trend-pill up">Verified</span>
         </div>
         <div class="dt-kpi-footer">
@@ -3059,13 +3061,13 @@ window.showToast = window.showToast || function(msg, type) {
             </div>
         </div>
         <div class="dt-kpi-number-wrap">
-            <span class="dt-kpi-main-number">1</span>
+            <span class="dt-kpi-main-number">0</span>
             <span class="dt-kpi-trend-pill emerald">Completed</span>
         </div>
         <div class="dt-kpi-footer">
             <span style="display:inline-flex; align-items:center; gap:2px;">
                 <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#15803D" stroke-width="2.4"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg>
-                <strong>₹53,087 Settled</strong>
+                <strong>₹0 Settled</strong>
             </span>
             <span class="dt-kpi-arrow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span>
         </div>
@@ -3084,7 +3086,7 @@ window.showToast = window.showToast || function(msg, type) {
                 <a href="/admin/orders/index.php" class="dt-flow-pill  dt-pill-all" data-status="all" onclick="window.DT_ORDER_LIST.selectStatusPill('all', this, event)">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
             <span class="dt-flow-label">All Orders</span>
-            <span class="dt-flow-count">2</span>
+            <span class="dt-flow-count">0</span>
         </a>
                 <a href="/admin/orders/pending.php" class="dt-flow-pill  dt-pill-pending" data-status="pending" onclick="window.DT_ORDER_LIST.selectStatusPill('pending', this, event)">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
@@ -3119,7 +3121,7 @@ window.showToast = window.showToast || function(msg, type) {
                 <a href="/admin/orders/delivered.php" class="dt-flow-pill  dt-pill-delivered" data-status="delivered" onclick="window.DT_ORDER_LIST.selectStatusPill('delivered', this, event)">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"></path></svg>
             <span class="dt-flow-label">Delivered</span>
-            <span class="dt-flow-count">1</span>
+            <span class="dt-flow-count">0</span>
         </a>
                 <a href="/admin/orders/cancelled.php" class="dt-flow-pill  dt-pill-cancelled" data-status="cancelled" onclick="window.DT_ORDER_LIST.selectStatusPill('cancelled', this, event)">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
@@ -3289,7 +3291,7 @@ window.showToast = window.showToast || function(msg, type) {
                 </tr>
             </thead>
             <tbody id="ordersTableBody">
-                                                            </tbody>
+                            </tbody>
         </table>
     </div>
 
@@ -3303,7 +3305,7 @@ window.showToast = window.showToast || function(msg, type) {
 
     <!-- Pagination Bar -->
     <div class="dt-pagination-bar">
-        <div class="dt-pagination-info" id="ordersCountDisplay">Showing 1–2 of 2 Orders</div>
+        <div class="dt-pagination-info" id="ordersCountDisplay">Showing 0 Orders</div>
         <div class="dt-pagination-controls">
             <button type="button" class="dt-page-btn" disabled>&laquo;</button>
             <button type="button" class="dt-page-btn" disabled>&lsaquo; Prev</button>
@@ -3683,12 +3685,12 @@ window.showToast = window.showToast || function(msg, type) {
                 <div>
                     <label style="font-size:11.5px; font-weight:750; color:#181512; display:flex; justify-content:space-between; margin-bottom:4px;">
                         <span>AWB / Tracking Number</span>
-                        <a href="javascript:void(0)" onclick="window.DT_ORDER_STATUS.autoGenerateAWB()" style="color:#8A681F; font-weight:700; font-size:10.5px; text-decoration:none; display:inline-flex; align-items:center; gap:3px;">
+                        <a href="javascript:void(0)" onclick="window.DT_ORDER_STATUS.autoGenerateAWB()" style="color:#8A681F; font-weight:700; font-size:10.5px; text-decoration:none; display:inline-flex; align-items:center; gap:3px;" title="Assign an internal manual dispatch reference">
                             <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#8A681F" stroke-width="2.3"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                            <span>Generate</span>
+                            <span>Assign Local Ref</span>
                         </a>
                     </label>
-                    <input type="text" id="modalTrackingInput" placeholder="e.g. VRL-99821" value="VRL-99821" class="dt-order-search-input" style="height:38px; border-radius:6px; border:1px solid #D4AF37; font-weight:750; padding:0 10px; width:100%; box-sizing:border-box;">
+                    <input type="text" id="modalTrackingInput" placeholder="Enter real courier AWB (or assign local ref)" value="" class="dt-order-search-input" style="height:38px; border-radius:6px; border:1px solid #D4AF37; font-weight:750; padding:0 10px; width:100%; box-sizing:border-box;">
                 </div>
             </div>
 

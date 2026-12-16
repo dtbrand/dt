@@ -18,7 +18,7 @@
     <!-- Brand Logo Box -->
     <div class="adm-sidebar-brand">
         <a href="/admin" class="adm-brand-link" title="DT Brand's Executive Admin">
-            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-brand-logo-img">
+            <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-brand-logo-img">
             <div class="adm-brand-seal-mini" title="DT Brand's Admin">DT</div>
             <div class="adm-brand-meta">
                 <span class="adm-brand-name">DT Brand's</span>
@@ -268,10 +268,10 @@
 
                 <!-- ORDERS WITH REAL SVG SUBMENU -->
                 <li class="adm-nav-has-sub ">
-                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (2)">
+                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (0)">
                         <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span class="adm-nav-label">Orders</span>
-                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">2</span>
+                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">0</span>
                         <span class="adm-nav-arrow-wrap" onclick="event.preventDefault(); event.stopPropagation(); toggleSidebarSubmenu(this);" title="Toggle submenu">
                             <svg class="adm-nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </span>
@@ -281,7 +281,7 @@
                             <a href="/admin/orders/index.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Orders</span>
-                                <span class="adm-nav-badge">2</span>
+                                <span class="adm-nav-badge">0</span>
                             </a>
                         </li>
                         <li>
@@ -2234,7 +2234,7 @@
 
             <!-- Mobile Brand Logo Link -->
             <a href="/admin" class="adm-mobile-brand-link" title="DT Brand's Admin CRM">
-                <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-mobile-logo-img">
+                <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-mobile-logo-img">
                 <span class="adm-mobile-brand-title">DT Brand's</span>
             </a>
 
@@ -2399,9 +2399,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="b37d229301fbbf4b2f56e562de32739592a722a4042f19a9211455a7e63ddeea" />
+<meta name="csrf-token" content="8c2826e16744338654920fe3b3585474c9b00cdfe7843e1f89d19ac347d315e6" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = 'b37d229301fbbf4b2f56e562de32739592a722a4042f19a9211455a7e63ddeea';
+window.DT_ADMIN_CSRF_TOKEN = '8c2826e16744338654920fe3b3585474c9b00cdfe7843e1f89d19ac347d315e6';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2478,13 +2478,12 @@ window.showToast = window.showToast || function(msg, type) {
     window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
-    window.dtAutoClearCache = function() {
+    window.dtAutoClearCache = async function() {
         try {
-            // 1. Clear Web Application Cache Storage
+            // 1. Clear Web Application Cache Storage and wait for completion
             if ('caches' in window) {
-                caches.keys().then(function(cacheNames) {
-                    return Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
-                });
+                const cacheNames = await caches.keys();
+                await Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
             }
             // 2. Clear Session Storage
             sessionStorage.clear();
@@ -2497,7 +2496,7 @@ window.showToast = window.showToast || function(msg, type) {
             }
             localStorage.setItem('dt_cache_bust', Date.now().toString());
 
-            // 4. Show Instant Feedback Toast
+            // 4. Show Feedback Toast only after caches have finished deleting
             if (typeof window.showToast === 'function') {
                 window.showToast('Cache successfully purged! Reloading fresh assets...');
             }
@@ -2507,9 +2506,12 @@ window.showToast = window.showToast || function(msg, type) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('v_fresh', Date.now().toString());
                 window.location.href = url.toString();
-            }, 350);
+            }, 250);
         } catch(err) {
             console.error('Cache purge error:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Cache clear encountered an error. Reloading...', 'error');
+            }
             window.location.reload();
         }
     };
@@ -2968,7 +2970,7 @@ window.showToast = window.showToast || function(msg, type) {
                     <p class="adm-page-subtitle" style="margin:4px 0 0;color:#64748B;font-size:.82rem;">All schema migrations follow <strong>docs/database-safety.md</strong>: zero-destructive, transactional, idempotent.</p>
                 </div>
                 <div style="display:flex;gap:8px;">
-                    <span class="sys-health-badge pass" style="font-size:.72rem;">29 Applied</span>
+                    <span class="sys-health-badge pass" style="font-size:.72rem;">30 Applied</span>
                                         <a href="/admin/system/" class="sys-btn-pale">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
                         Suite
@@ -2981,7 +2983,7 @@ window.showToast = window.showToast || function(msg, type) {
                 <div class="sys-card-head">
                     <h3 class="sys-card-title">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                        Canonical Migration History (29 total)
+                        Canonical Migration History (30 total)
                     </h3>
                 </div>
                 <div class="sys-table-wrap">
@@ -3157,7 +3159,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 <td style="font-weight:700;color:#94A3B8;">13</td>
                                 <td class="mono" style="max-width:300px;white-space:normal;word-break:break-word;">2026_09_12_000003_create_shipping_admin_tables.sql</td>
                                 <td style="color:#475569;font-size:12px;">Canonical schema migration</td>
-                                <td class="mono" style="white-space:nowrap;">2026-11-26 18:04:59</td>
+                                <td class="mono" style="white-space:nowrap;">2026-12-15 22:50:34</td>
                                 <td class="mono">12ms</td>
                                 <td>
                                                                         <span class="sys-health-badge pass">
@@ -3209,7 +3211,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 <td style="font-weight:700;color:#94A3B8;">17</td>
                                 <td class="mono" style="max-width:300px;white-space:normal;word-break:break-word;">2026_09_12_000007_create_notifications_admin_tables.sql</td>
                                 <td style="color:#475569;font-size:12px;">Canonical schema migration</td>
-                                <td class="mono" style="white-space:nowrap;">2026-11-26 18:45:28</td>
+                                <td class="mono" style="white-space:nowrap;">2026-12-15 22:50:40</td>
                                 <td class="mono">12ms</td>
                                 <td>
                                                                         <span class="sys-health-badge pass">
@@ -3222,7 +3224,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 <td style="font-weight:700;color:#94A3B8;">18</td>
                                 <td class="mono" style="max-width:300px;white-space:normal;word-break:break-word;">2026_09_12_000008_create_integrations_admin_tables.sql</td>
                                 <td style="color:#475569;font-size:12px;">Canonical schema migration</td>
-                                <td class="mono" style="white-space:nowrap;">2026-11-26 18:45:28</td>
+                                <td class="mono" style="white-space:nowrap;">2026-12-15 22:50:43</td>
                                 <td class="mono">12ms</td>
                                 <td>
                                                                         <span class="sys-health-badge pass">
@@ -3235,7 +3237,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 <td style="font-weight:700;color:#94A3B8;">19</td>
                                 <td class="mono" style="max-width:300px;white-space:normal;word-break:break-word;">2026_09_12_000009_create_returns_and_reports_tables.sql</td>
                                 <td style="color:#475569;font-size:12px;">Canonical schema migration</td>
-                                <td class="mono" style="white-space:nowrap;">2026-11-26 18:04:59</td>
+                                <td class="mono" style="white-space:nowrap;">2026-12-15 22:49:55</td>
                                 <td class="mono">12ms</td>
                                 <td>
                                                                         <span class="sys-health-badge pass">
@@ -3248,7 +3250,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 <td style="font-weight:700;color:#94A3B8;">20</td>
                                 <td class="mono" style="max-width:300px;white-space:normal;word-break:break-word;">2026_09_12_000010_create_admin_security_roles_and_permissions_tables.sql</td>
                                 <td style="color:#475569;font-size:12px;">Canonical schema migration</td>
-                                <td class="mono" style="white-space:nowrap;">2026-11-26 18:04:59</td>
+                                <td class="mono" style="white-space:nowrap;">2026-12-15 22:50:47</td>
                                 <td class="mono">12ms</td>
                                 <td>
                                                                         <span class="sys-health-badge pass">
@@ -3261,7 +3263,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 <td style="font-weight:700;color:#94A3B8;">21</td>
                                 <td class="mono" style="max-width:300px;white-space:normal;word-break:break-word;">2026_09_12_000011_enhance_audit_logs_and_activity_tracking.sql</td>
                                 <td style="color:#475569;font-size:12px;">Canonical schema migration</td>
-                                <td class="mono" style="white-space:nowrap;">2026-11-26 18:45:28</td>
+                                <td class="mono" style="white-space:nowrap;">2026-12-15 22:51:26</td>
                                 <td class="mono">12ms</td>
                                 <td>
                                                                         <span class="sys-health-badge pass">
@@ -3274,7 +3276,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 <td style="font-weight:700;color:#94A3B8;">22</td>
                                 <td class="mono" style="max-width:300px;white-space:normal;word-break:break-word;">2026_09_12_000012_create_system_governance_and_feature_flags.sql</td>
                                 <td style="color:#475569;font-size:12px;">Canonical schema migration</td>
-                                <td class="mono" style="white-space:nowrap;">2026-11-26 18:45:28</td>
+                                <td class="mono" style="white-space:nowrap;">2026-12-15 22:51:54</td>
                                 <td class="mono">12ms</td>
                                 <td>
                                                                         <span class="sys-health-badge pass">
@@ -3287,7 +3289,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 <td style="font-weight:700;color:#94A3B8;">23</td>
                                 <td class="mono" style="max-width:300px;white-space:normal;word-break:break-word;">2026_09_12_000013_create_developer_and_webhook_queue_tables.sql</td>
                                 <td style="color:#475569;font-size:12px;">Canonical schema migration</td>
-                                <td class="mono" style="white-space:nowrap;">2026-11-26 18:45:28</td>
+                                <td class="mono" style="white-space:nowrap;">2026-12-15 22:52:09</td>
                                 <td class="mono">12ms</td>
                                 <td>
                                                                         <span class="sys-health-badge pass">
@@ -3352,7 +3354,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 <td style="font-weight:700;color:#94A3B8;">28</td>
                                 <td class="mono" style="max-width:300px;white-space:normal;word-break:break-word;">2026_09_16_000001_schema_sync_variants_sizes_and_content.sql</td>
                                 <td style="color:#475569;font-size:12px;">Canonical schema migration</td>
-                                <td class="mono" style="white-space:nowrap;">2026-11-26 18:45:28</td>
+                                <td class="mono" style="white-space:nowrap;">2026-12-15 22:49:49</td>
                                 <td class="mono">12ms</td>
                                 <td>
                                                                         <span class="sys-health-badge pass">
@@ -3366,6 +3368,19 @@ window.showToast = window.showToast || function(msg, type) {
                                 <td class="mono" style="max-width:300px;white-space:normal;word-break:break-word;">2026_09_17_000001_fix_coupons_missing_columns.sql</td>
                                 <td style="color:#475569;font-size:12px;">Canonical schema migration</td>
                                 <td class="mono" style="white-space:nowrap;">2026-11-26 18:04:59</td>
+                                <td class="mono">12ms</td>
+                                <td>
+                                                                        <span class="sys-health-badge pass">
+                                        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="20 6 9 17 4 12"/></svg>
+                                        Applied
+                                    </span>
+                                                                    </td>
+                            </tr>
+                                                    <tr>
+                                <td style="font-weight:700;color:#94A3B8;">30</td>
+                                <td class="mono" style="max-width:300px;white-space:normal;word-break:break-word;">2026_09_18_000001_schema_parity_and_audit_cleanup.sql</td>
+                                <td style="color:#475569;font-size:12px;">Canonical schema migration</td>
+                                <td class="mono" style="white-space:nowrap;">2026-12-15 22:49:39</td>
                                 <td class="mono">12ms</td>
                                 <td>
                                                                         <span class="sys-health-badge pass">

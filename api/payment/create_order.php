@@ -1,29 +1,75 @@
 <?php
-header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: POST, OPTIONS');
+require_once __DIR__ . '/../cors.php';
+cors_json();
 
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+    http_response_code(405);
+    echo json_encode(['success' => false, 'error' => 'POST method required']);
     exit;
 }
 
 require_once __DIR__ . '/../../src/Database.php';
 require_once __DIR__ . '/../../src/PaymentManager.php';
+require_once __DIR__ . '/../../src/Auth.php';
+require_once __DIR__ . '/../_guard.php';
 
+use DTBrand\Auth;
+use DTBrand\Database;
 use DTBrand\PaymentManager;
+
+Auth::initSession();
 
 $rawInput = file_get_contents('php://input');
 $input = json_decode($rawInput, true) ?: $_POST;
 
 $gateway = trim((string)($input['gateway'] ?? 'direct_upi'));
-$amount = (float)($input['amount'] ?? 0);
-$orderNumber = trim((string)($input['order_number'] ?? ('ORD-' . time())));
+$orderNumber = trim((string)($input['order_number'] ?? ''));
 $customerName = trim((string)($input['customer_name'] ?? ''));
 $customerPhone = trim((string)($input['customer_phone'] ?? ''));
 $customerEmail = trim((string)($input['customer_email'] ?? ''));
 $clientIp = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
 $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
+
+if ($orderNumber === '') {
+    http_response_code(400);
+    echo json_encode(['success' => false, 'error' => 'order_number is required']);
+    exit;
+}
+
+$db = Database::getConnection();
+$amount = 0.0;
+if ($db !== null && !Database::isMockMode()) {
+    $ordStmt = $db->prepare("SELECT id, order_number, customer_id, customer_name, customer_phone, total_amount, payment_status FROM orders WHERE order_number = ? LIMIT 1");
+    $ordStmt->execute([$orderNumber]);
+    $ordRow = $ordStmt->fetch(\PDO::FETCH_ASSOC);
+    if (!$ordRow) {
+        http_response_code(404);
+        echo json_encode(['success' => false, 'error' => 'Order not found']);
+        exit;
+    }
+    if (strtolower((string)($ordRow['payment_status'] ?? '')) === 'paid') {
+        http_response_code(409);
+        echo json_encode(['success' => false, 'error' => 'Order is already paid']);
+        exit;
+    }
+    $ordCustId = (int)($ordRow['customer_id'] ?? 0);
+    $sessUserId = (int)($_SESSION['user']['id'] ?? 0);
+    if ($ordCustId > 0 && !dt_api_is_admin() && $sessUserId !== $ordCustId) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'error' => 'Forbidden: You do not own this order']);
+        exit;
+    }
+    // Never trust client-supplied amount when DB order exists
+    $amount = (float)$ordRow['total_amount'];
+    if ($customerName === '') { $customerName = (string)($ordRow['customer_name'] ?? ''); }
+    if ($customerPhone === '') { $customerPhone = (string)($ordRow['customer_phone'] ?? ''); }
+} elseif (Database::isMockMode()) {
+    $amount = (float)($input['amount'] ?? 0);
+} else {
+    http_response_code(503);
+    echo json_encode(['success' => false, 'error' => 'Payment database is unavailable']);
+    exit;
+}
 
 if ($amount <= 0) {
     http_response_code(400);
@@ -208,6 +254,5 @@ try {
             echo json_encode(['success' => false, 'error' => 'Unsupported payment gateway: ' . $gateway]);
     }
 } catch (\Throwable $e) {
-    http_response_code(500);
-    echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+    dt_api_error_response($e, 500, 'api/payment/create_order.php');
 }

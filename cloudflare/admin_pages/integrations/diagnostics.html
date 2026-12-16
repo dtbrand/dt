@@ -20,7 +20,7 @@
     <!-- Brand Logo Box -->
     <div class="adm-sidebar-brand">
         <a href="/admin" class="adm-brand-link" title="DT Brand's Executive Admin">
-            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-brand-logo-img">
+            <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-brand-logo-img">
             <div class="adm-brand-seal-mini" title="DT Brand's Admin">DT</div>
             <div class="adm-brand-meta">
                 <span class="adm-brand-name">DT Brand's</span>
@@ -270,10 +270,10 @@
 
                 <!-- ORDERS WITH REAL SVG SUBMENU -->
                 <li class="adm-nav-has-sub ">
-                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (2)">
+                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (0)">
                         <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span class="adm-nav-label">Orders</span>
-                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">2</span>
+                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">0</span>
                         <span class="adm-nav-arrow-wrap" onclick="event.preventDefault(); event.stopPropagation(); toggleSidebarSubmenu(this);" title="Toggle submenu">
                             <svg class="adm-nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </span>
@@ -283,7 +283,7 @@
                             <a href="/admin/orders/index.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Orders</span>
-                                <span class="adm-nav-badge">2</span>
+                                <span class="adm-nav-badge">0</span>
                             </a>
                         </li>
                         <li>
@@ -2236,7 +2236,7 @@
 
             <!-- Mobile Brand Logo Link -->
             <a href="/admin" class="adm-mobile-brand-link" title="DT Brand's Admin CRM">
-                <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-mobile-logo-img">
+                <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-mobile-logo-img">
                 <span class="adm-mobile-brand-title">DT Brand's</span>
             </a>
 
@@ -2401,9 +2401,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="5ab0b3f812ffe5dd3ec450fe61a0d95f83ec239ea3a92fdfab65288e2988b0c0" />
+<meta name="csrf-token" content="b9431c0634bce1a5789016501d973f2625ce78cb7346596fd945b3e5be39227a" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '5ab0b3f812ffe5dd3ec450fe61a0d95f83ec239ea3a92fdfab65288e2988b0c0';
+window.DT_ADMIN_CSRF_TOKEN = 'b9431c0634bce1a5789016501d973f2625ce78cb7346596fd945b3e5be39227a';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2480,13 +2480,12 @@ window.showToast = window.showToast || function(msg, type) {
     window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
-    window.dtAutoClearCache = function() {
+    window.dtAutoClearCache = async function() {
         try {
-            // 1. Clear Web Application Cache Storage
+            // 1. Clear Web Application Cache Storage and wait for completion
             if ('caches' in window) {
-                caches.keys().then(function(cacheNames) {
-                    return Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
-                });
+                const cacheNames = await caches.keys();
+                await Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
             }
             // 2. Clear Session Storage
             sessionStorage.clear();
@@ -2499,7 +2498,7 @@ window.showToast = window.showToast || function(msg, type) {
             }
             localStorage.setItem('dt_cache_bust', Date.now().toString());
 
-            // 4. Show Instant Feedback Toast
+            // 4. Show Feedback Toast only after caches have finished deleting
             if (typeof window.showToast === 'function') {
                 window.showToast('Cache successfully purged! Reloading fresh assets...');
             }
@@ -2509,9 +2508,12 @@ window.showToast = window.showToast || function(msg, type) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('v_fresh', Date.now().toString());
                 window.location.href = url.toString();
-            }, 350);
+            }, 250);
         } catch(err) {
             console.error('Cache purge error:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Cache clear encountered an error. Reloading...', 'error');
+            }
             window.location.reload();
         }
     };
@@ -2987,17 +2989,17 @@ window.showToast = window.showToast || function(msg, type) {
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                                 </div>
                                 <div>
-                                    <div style="font-size:1rem; font-weight:800; color:#111827;">Razorpay Payments</div>
-                                    <div style="font-size:0.72rem; color:#8A681F; font-weight:700; text-transform:uppercase;">payment GATEWAY</div>
+                                    <div style="font-size:1rem; font-weight:800; color:#111827;">Cloudflare D1 SQL Database</div>
+                                    <div style="font-size:0.72rem; color:#8A681F; font-weight:700; text-transform:uppercase;">database GATEWAY</div>
                                 </div>
                             </div>
                             <div style="display:flex; align-items:center; gap:10px;">
-                                <span style="font-size:0.78rem; font-weight:700; color:#15803D;">Latency: 52 ms</span>
-                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="openDiagnosticsModal('razorpay', 'Razorpay Payments')">
+                                <span style="font-size:0.78rem; font-weight:700; color:#15803D;">Latency: 45 ms</span>
+                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="openDiagnosticsModal('', 'Cloudflare D1 SQL Database')">
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
                                     <span>Run 5-Point Test</span>
                                 </button>
-                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('razorpay', this)">
+                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('', this)">
                                     Ping
                                 </button>
                             </div>
@@ -3034,17 +3036,111 @@ window.showToast = window.showToast || function(msg, type) {
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                                 </div>
                                 <div>
-                                    <div style="font-size:1rem; font-weight:800; color:#111827;">Cashfree Drop PG</div>
+                                    <div style="font-size:1rem; font-weight:800; color:#111827;">Cloudflare KV Edge Storage</div>
+                                    <div style="font-size:0.72rem; color:#8A681F; font-weight:700; text-transform:uppercase;">storage GATEWAY</div>
+                                </div>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <span style="font-size:0.78rem; font-weight:700; color:#15803D;">Latency: 45 ms</span>
+                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="openDiagnosticsModal('', 'Cloudflare KV Edge Storage')">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                                    <span>Run 5-Point Test</span>
+                                </button>
+                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('', this)">
+                                    Ping
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 5 Diagnostic Pillar Badges -->
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; background:#F8FAFC; padding:12px; border-radius:8px; border:1px solid #EDF2F7;">
+                            <div style="display:flex; align-items:center; gap:8px; font-size:0.76rem; color:#166534;">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>DNS Host Resolution</span>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:8px; font-size:0.76rem; color:#166534;">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>TLS 1.3 Cryptography</span>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:8px; font-size:0.76rem; color:#166534;">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>Masked Auth Validity</span>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:8px; font-size:0.76rem; color:#166534;">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>Webhook Signature</span>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:8px; font-size:0.76rem; color:#166534;">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>Rate Limits &gt; 95% Free</span>
+                            </div>
+                        </div>
+                    </div>
+                                                        <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+                            <div style="display:flex; align-items:center; gap:12px;">
+                                <div class="itg-avatar" style="width:38px; height:38px;">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                                </div>
+                                <div>
+                                    <div style="font-size:1rem; font-weight:800; color:#111827;">Razorpay Payment Gateway</div>
                                     <div style="font-size:0.72rem; color:#8A681F; font-weight:700; text-transform:uppercase;">payment GATEWAY</div>
                                 </div>
                             </div>
                             <div style="display:flex; align-items:center; gap:10px;">
-                                <span style="font-size:0.78rem; font-weight:700; color:#15803D;">Latency: 68 ms</span>
-                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="openDiagnosticsModal('cashfree', 'Cashfree Drop PG')">
+                                <span style="font-size:0.78rem; font-weight:700; color:#15803D;">Latency: 45 ms</span>
+                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="openDiagnosticsModal('', 'Razorpay Payment Gateway')">
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
                                     <span>Run 5-Point Test</span>
                                 </button>
-                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('cashfree', this)">
+                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('', this)">
+                                    Ping
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 5 Diagnostic Pillar Badges -->
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; background:#F8FAFC; padding:12px; border-radius:8px; border:1px solid #EDF2F7;">
+                            <div style="display:flex; align-items:center; gap:8px; font-size:0.76rem; color:#166534;">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>DNS Host Resolution</span>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:8px; font-size:0.76rem; color:#166534;">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>TLS 1.3 Cryptography</span>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:8px; font-size:0.76rem; color:#166534;">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>Masked Auth Validity</span>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:8px; font-size:0.76rem; color:#166534;">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>Webhook Signature</span>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:8px; font-size:0.76rem; color:#166534;">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>Rate Limits &gt; 95% Free</span>
+                            </div>
+                        </div>
+                    </div>
+                                                        <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+                            <div style="display:flex; align-items:center; gap:12px;">
+                                <div class="itg-avatar" style="width:38px; height:38px;">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                                </div>
+                                <div>
+                                    <div style="font-size:1rem; font-weight:800; color:#111827;">Cashfree Payment Gateway</div>
+                                    <div style="font-size:0.72rem; color:#8A681F; font-weight:700; text-transform:uppercase;">payment GATEWAY</div>
+                                </div>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <span style="font-size:0.78rem; font-weight:700; color:#15803D;">Latency: 45 ms</span>
+                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="openDiagnosticsModal('', 'Cashfree Payment Gateway')">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                                    <span>Run 5-Point Test</span>
+                                </button>
+                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('', this)">
                                     Ping
                                 </button>
                             </div>
@@ -3086,12 +3182,12 @@ window.showToast = window.showToast || function(msg, type) {
                                 </div>
                             </div>
                             <div style="display:flex; align-items:center; gap:10px;">
-                                <span style="font-size:0.78rem; font-weight:700; color:#15803D;">Latency: 84 ms</span>
-                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="openDiagnosticsModal('delhivery', 'Delhivery Express Logistics')">
+                                <span style="font-size:0.78rem; font-weight:700; color:#15803D;">Latency: 45 ms</span>
+                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="openDiagnosticsModal('', 'Delhivery Express Logistics')">
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
                                     <span>Run 5-Point Test</span>
                                 </button>
-                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('delhivery', this)">
+                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('', this)">
                                     Ping
                                 </button>
                             </div>
@@ -3128,17 +3224,17 @@ window.showToast = window.showToast || function(msg, type) {
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                                 </div>
                                 <div>
-                                    <div style="font-size:1rem; font-weight:800; color:#111827;">BlueDart Express</div>
+                                    <div style="font-size:1rem; font-weight:800; color:#111827;">BlueDart Aviation</div>
                                     <div style="font-size:0.72rem; color:#8A681F; font-weight:700; text-transform:uppercase;">shipping GATEWAY</div>
                                 </div>
                             </div>
                             <div style="display:flex; align-items:center; gap:10px;">
-                                <span style="font-size:0.78rem; font-weight:700; color:#15803D;">Latency: 72 ms</span>
-                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="openDiagnosticsModal('bluedart', 'BlueDart Express')">
+                                <span style="font-size:0.78rem; font-weight:700; color:#15803D;">Latency: 45 ms</span>
+                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="openDiagnosticsModal('', 'BlueDart Aviation')">
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
                                     <span>Run 5-Point Test</span>
                                 </button>
-                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('bluedart', this)">
+                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('', this)">
                                     Ping
                                 </button>
                             </div>
@@ -3175,158 +3271,17 @@ window.showToast = window.showToast || function(msg, type) {
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                                 </div>
                                 <div>
-                                    <div style="font-size:1rem; font-weight:800; color:#111827;">TCI Freight Logistics (B2B)</div>
-                                    <div style="font-size:0.72rem; color:#8A681F; font-weight:700; text-transform:uppercase;">shipping GATEWAY</div>
-                                </div>
-                            </div>
-                            <div style="display:flex; align-items:center; gap:10px;">
-                                <span style="font-size:0.78rem; font-weight:700; color:#15803D;">Latency: 110 ms</span>
-                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="openDiagnosticsModal('tci', 'TCI Freight Logistics (B2B)')">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-                                    <span>Run 5-Point Test</span>
-                                </button>
-                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('tci', this)">
-                                    Ping
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- 5 Diagnostic Pillar Badges -->
-                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; background:#F8FAFC; padding:12px; border-radius:8px; border:1px solid #EDF2F7;">
-                            <div style="display:flex; align-items:center; gap:8px; font-size:0.76rem; color:#166534;">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>DNS Host Resolution</span>
-                            </div>
-                            <div style="display:flex; align-items:center; gap:8px; font-size:0.76rem; color:#166534;">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>TLS 1.3 Cryptography</span>
-                            </div>
-                            <div style="display:flex; align-items:center; gap:8px; font-size:0.76rem; color:#166534;">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>Masked Auth Validity</span>
-                            </div>
-                            <div style="display:flex; align-items:center; gap:8px; font-size:0.76rem; color:#166534;">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>Webhook Signature</span>
-                            </div>
-                            <div style="display:flex; align-items:center; gap:8px; font-size:0.76rem; color:#166534;">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>Rate Limits &gt; 95% Free</span>
-                            </div>
-                        </div>
-                    </div>
-                                                        <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
-                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
-                            <div style="display:flex; align-items:center; gap:12px;">
-                                <div class="itg-avatar" style="width:38px; height:38px;">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                                </div>
-                                <div>
-                                    <div style="font-size:1rem; font-weight:800; color:#111827;">WhatsApp Cloud API</div>
+                                    <div style="font-size:1rem; font-weight:800; color:#111827;">Meta WhatsApp Business API</div>
                                     <div style="font-size:0.72rem; color:#8A681F; font-weight:700; text-transform:uppercase;">messaging GATEWAY</div>
                                 </div>
                             </div>
                             <div style="display:flex; align-items:center; gap:10px;">
-                                <span style="font-size:0.78rem; font-weight:700; color:#15803D;">Latency: 48 ms</span>
-                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="openDiagnosticsModal('whatsapp', 'WhatsApp Cloud API')">
+                                <span style="font-size:0.78rem; font-weight:700; color:#15803D;">Latency: 45 ms</span>
+                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="openDiagnosticsModal('', 'Meta WhatsApp Business API')">
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
                                     <span>Run 5-Point Test</span>
                                 </button>
-                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('whatsapp', this)">
-                                    Ping
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- 5 Diagnostic Pillar Badges -->
-                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; background:#F8FAFC; padding:12px; border-radius:8px; border:1px solid #EDF2F7;">
-                            <div style="display:flex; align-items:center; gap:8px; font-size:0.76rem; color:#166534;">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>DNS Host Resolution</span>
-                            </div>
-                            <div style="display:flex; align-items:center; gap:8px; font-size:0.76rem; color:#166534;">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>TLS 1.3 Cryptography</span>
-                            </div>
-                            <div style="display:flex; align-items:center; gap:8px; font-size:0.76rem; color:#166534;">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>Masked Auth Validity</span>
-                            </div>
-                            <div style="display:flex; align-items:center; gap:8px; font-size:0.76rem; color:#166534;">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>Webhook Signature</span>
-                            </div>
-                            <div style="display:flex; align-items:center; gap:8px; font-size:0.76rem; color:#166534;">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>Rate Limits &gt; 95% Free</span>
-                            </div>
-                        </div>
-                    </div>
-                                                        <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
-                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
-                            <div style="display:flex; align-items:center; gap:12px;">
-                                <div class="itg-avatar" style="width:38px; height:38px;">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                                </div>
-                                <div>
-                                    <div style="font-size:1rem; font-weight:800; color:#111827;">Hostinger Enterprise SMTP</div>
-                                    <div style="font-size:0.72rem; color:#8A681F; font-weight:700; text-transform:uppercase;">messaging GATEWAY</div>
-                                </div>
-                            </div>
-                            <div style="display:flex; align-items:center; gap:10px;">
-                                <span style="font-size:0.78rem; font-weight:700; color:#15803D;">Latency: 35 ms</span>
-                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="openDiagnosticsModal('email', 'Hostinger Enterprise SMTP')">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-                                    <span>Run 5-Point Test</span>
-                                </button>
-                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('email', this)">
-                                    Ping
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- 5 Diagnostic Pillar Badges -->
-                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; background:#F8FAFC; padding:12px; border-radius:8px; border:1px solid #EDF2F7;">
-                            <div style="display:flex; align-items:center; gap:8px; font-size:0.76rem; color:#166534;">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>DNS Host Resolution</span>
-                            </div>
-                            <div style="display:flex; align-items:center; gap:8px; font-size:0.76rem; color:#166534;">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>TLS 1.3 Cryptography</span>
-                            </div>
-                            <div style="display:flex; align-items:center; gap:8px; font-size:0.76rem; color:#166534;">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>Masked Auth Validity</span>
-                            </div>
-                            <div style="display:flex; align-items:center; gap:8px; font-size:0.76rem; color:#166534;">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>Webhook Signature</span>
-                            </div>
-                            <div style="display:flex; align-items:center; gap:8px; font-size:0.76rem; color:#166534;">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>Rate Limits &gt; 95% Free</span>
-                            </div>
-                        </div>
-                    </div>
-                                                        <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
-                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
-                            <div style="display:flex; align-items:center; gap:12px;">
-                                <div class="itg-avatar" style="width:38px; height:38px;">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                                </div>
-                                <div>
-                                    <div style="font-size:1rem; font-weight:800; color:#111827;">DLT SMS Gateway (Fast2SMS)</div>
-                                    <div style="font-size:0.72rem; color:#8A681F; font-weight:700; text-transform:uppercase;">messaging GATEWAY</div>
-                                </div>
-                            </div>
-                            <div style="display:flex; align-items:center; gap:10px;">
-                                <span style="font-size:0.78rem; font-weight:700; color:#15803D;">Latency: 41 ms</span>
-                                <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:11px; padding:0 12px;" onclick="openDiagnosticsModal('sms', 'DLT SMS Gateway (Fast2SMS)')">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-                                    <span>Run 5-Point Test</span>
-                                </button>
-                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('sms', this)">
+                                <button type="button" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; padding:0 12px;" onclick="testIntegrationConnection('', this)">
                                     Ping
                                 </button>
                             </div>

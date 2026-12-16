@@ -111,34 +111,45 @@ function handleStockAdjustment(e) {
     const select = document.getElementById('adjustProductSelect');
     const id = select.value;
     const selectedOpt = select.options[select.selectedIndex];
-    const title = selectedOpt.getAttribute('data-title') || 'Product';
-    const qty = parseInt(document.getElementById('adjustQty').value) || 0;
-    const reason = document.getElementById('adjustReasonInput').value || 'Physical audit reconciliation';
+    const title = selectedOpt ? (selectedOpt.getAttribute('data-title') || 'Product') : 'Product';
+    const rawQty = document.getElementById('adjustQty').value;
+    const qty = Number(rawQty);
+    if (!Number.isInteger(qty) || qty === 0) {
+        if (typeof window.showToast === 'function') {
+            window.showToast('Please enter a non-zero integer adjustment quantity.', 'error');
+        }
+        return;
+    }
+    const reason = document.getElementById('adjustReasonInput').value.trim() || 'Physical audit reconciliation';
 
+    const csrfToken = (typeof window.getCsrfToken === 'function' ? window.getCsrfToken() : '') || (document.querySelector('meta[name="csrf-token"]')?.content || '');
     const params = new URLSearchParams();
     params.append('action', 'adjust_stock');
     params.append('id', id);
-    params.append('adjustment', qty);
+    params.append('adjustment', String(qty));
     params.append('reason', reason);
     params.append('movement_type', 'adjustment');
+    if (csrfToken) params.append('csrf_token', csrfToken);
 
-    fetch('/api/products.php', { method: 'POST', body: params })
-        .then(res => res.json())
-        .then(data => {
+    const headers = csrfToken ? { 'X-CSRF-Token': csrfToken } : {};
+    const fetcher = window.dtAdminFetch || fetch;
+    fetcher('/api/products.php', { method: 'POST', headers, body: params, credentials: 'same-origin' })
+        .then(async res => {
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data || !data.success) {
+                throw new Error((data && data.message) || `Failed to save stock reconciliation (HTTP ${res.status}).`);
+            }
             if (typeof window.showToast === 'function') {
-                window.showToast(`Stock reconciled (${qty > 0 ? '+' : ''}${qty} pcs) for "${title}" in MySQL ledger!`);
+                window.showToast(`Stock reconciled (${qty > 0 ? '+' : ''}${qty} pcs) for "${title}" in inventory ledger.`);
             }
             setTimeout(() => {
                 window.location.href = '/admin/inventory/ledger.php';
             }, 600);
         })
-        .catch(() => {
+        .catch(err => {
             if (typeof window.showToast === 'function') {
-                window.showToast(`Stock adjusted (${qty > 0 ? '+' : ''}${qty} pcs)!`);
+                window.showToast(err && err.message ? err.message : 'Network error reconciling stock.', 'error');
             }
-            setTimeout(() => {
-                window.location.href = '/admin/inventory/ledger.php';
-            }, 600);
         });
 }
 </script>

@@ -20,7 +20,7 @@
     <!-- Brand Logo Box -->
     <div class="adm-sidebar-brand">
         <a href="/admin" class="adm-brand-link" title="DT Brand's Executive Admin">
-            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-brand-logo-img">
+            <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-brand-logo-img">
             <div class="adm-brand-seal-mini" title="DT Brand's Admin">DT</div>
             <div class="adm-brand-meta">
                 <span class="adm-brand-name">DT Brand's</span>
@@ -270,10 +270,10 @@
 
                 <!-- ORDERS WITH REAL SVG SUBMENU -->
                 <li class="adm-nav-has-sub ">
-                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (2)">
+                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (0)">
                         <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span class="adm-nav-label">Orders</span>
-                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">2</span>
+                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">0</span>
                         <span class="adm-nav-arrow-wrap" onclick="event.preventDefault(); event.stopPropagation(); toggleSidebarSubmenu(this);" title="Toggle submenu">
                             <svg class="adm-nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </span>
@@ -283,7 +283,7 @@
                             <a href="/admin/orders/index.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Orders</span>
-                                <span class="adm-nav-badge">2</span>
+                                <span class="adm-nav-badge">0</span>
                             </a>
                         </li>
                         <li>
@@ -2236,7 +2236,7 @@
 
             <!-- Mobile Brand Logo Link -->
             <a href="/admin" class="adm-mobile-brand-link" title="DT Brand's Admin CRM">
-                <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-mobile-logo-img">
+                <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-mobile-logo-img">
                 <span class="adm-mobile-brand-title">DT Brand's</span>
             </a>
 
@@ -2401,9 +2401,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="8aee850f561875e74340067f277d8288b7f4283e06b82539aad05251c7a8e3cd" />
+<meta name="csrf-token" content="ba1fe337b9e285df29ac3cb538db2a1241010b67ac75ef55e9be391ee80f9e9e" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '8aee850f561875e74340067f277d8288b7f4283e06b82539aad05251c7a8e3cd';
+window.DT_ADMIN_CSRF_TOKEN = 'ba1fe337b9e285df29ac3cb538db2a1241010b67ac75ef55e9be391ee80f9e9e';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2480,13 +2480,12 @@ window.showToast = window.showToast || function(msg, type) {
     window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
-    window.dtAutoClearCache = function() {
+    window.dtAutoClearCache = async function() {
         try {
-            // 1. Clear Web Application Cache Storage
+            // 1. Clear Web Application Cache Storage and wait for completion
             if ('caches' in window) {
-                caches.keys().then(function(cacheNames) {
-                    return Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
-                });
+                const cacheNames = await caches.keys();
+                await Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
             }
             // 2. Clear Session Storage
             sessionStorage.clear();
@@ -2499,7 +2498,7 @@ window.showToast = window.showToast || function(msg, type) {
             }
             localStorage.setItem('dt_cache_bust', Date.now().toString());
 
-            // 4. Show Instant Feedback Toast
+            // 4. Show Feedback Toast only after caches have finished deleting
             if (typeof window.showToast === 'function') {
                 window.showToast('Cache successfully purged! Reloading fresh assets...');
             }
@@ -2509,9 +2508,12 @@ window.showToast = window.showToast || function(msg, type) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('v_fresh', Date.now().toString());
                 window.location.href = url.toString();
-            }, 350);
+            }, 250);
         } catch(err) {
             console.error('Cache purge error:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Cache clear encountered an error. Reloading...', 'error');
+            }
             window.location.reload();
         }
     };
@@ -3051,117 +3053,10 @@ window.showToast = window.showToast || function(msg, type) {
                             </tr>
                         </thead>
                         <tbody>
-                                                                                                <tr style="border-bottom:1px solid #F1F5F9; font-size:0.82rem;">
-                                        <td style="padding:12px 18px; color:#64748B; font-weight:700;">#1</td>
-                                        <td style="padding:12px 18px; color:#475569; font-size:0.75rem;">
-                                            18:59:30, 15 Dec                                        </td>
-                                        <td style="padding:12px 18px; font-weight:800; color:#111827; text-transform:uppercase;">
-                                            whatsapp                                        </td>
-                                        <td style="padding:12px 18px; font-weight:600; color:#0F172A;">
-                                            hsm_dispatch                                        </td>
-                                        <td style="padding:12px 18px; font-family:monospace; font-size:0.75rem; color:#1D4ED8; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                            https://graph.facebook.com/v19.0/1048291049281/messages                                        </td>
-                                        <td style="padding:12px 18px; font-weight:700; color:#15803D;">
-                                            48 ms
-                                        </td>
-                                        <td style="padding:12px 18px;">
-                                            <span style="background:#DCFCE7; color:#15803D; padding:2px 8px; border-radius:4px; font-size:0.72rem; font-weight:800;">
-                                                200 SUCCESS                                            </span>
-                                        </td>
-                                        <td style="padding:12px 18px; font-family:monospace; font-size:0.72rem; color:#64748B; max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                            {&quot;template&quot;:&quot;dt_order_placed&quot;,&quot;recipient&quot;:&quot;919876543210&quot;}                                        </td>
-                                        <td style="padding:12px 18px; color:#64748B; font-size:0.75rem;">
-                                            127.0.0.1                                        </td>
-                                    </tr>
-                                                                    <tr style="border-bottom:1px solid #F1F5F9; font-size:0.82rem;">
-                                        <td style="padding:12px 18px; color:#64748B; font-weight:700;">#2</td>
-                                        <td style="padding:12px 18px; color:#475569; font-size:0.75rem;">
-                                            18:56:30, 15 Dec                                        </td>
-                                        <td style="padding:12px 18px; font-weight:800; color:#111827; text-transform:uppercase;">
-                                            razorpay                                        </td>
-                                        <td style="padding:12px 18px; font-weight:600; color:#0F172A;">
-                                            webhook_verify                                        </td>
-                                        <td style="padding:12px 18px; font-family:monospace; font-size:0.75rem; color:#1D4ED8; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                            /api/webhooks/razorpay.php                                        </td>
-                                        <td style="padding:12px 18px; font-weight:700; color:#15803D;">
-                                            52 ms
-                                        </td>
-                                        <td style="padding:12px 18px;">
-                                            <span style="background:#DCFCE7; color:#15803D; padding:2px 8px; border-radius:4px; font-size:0.72rem; font-weight:800;">
-                                                200 SUCCESS                                            </span>
-                                        </td>
-                                        <td style="padding:12px 18px; font-family:monospace; font-size:0.72rem; color:#64748B; max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                            {&quot;event&quot;:&quot;payment.captured&quot;,&quot;order_id&quot;:&quot;order_Nxx9182&quot;}                                        </td>
-                                        <td style="padding:12px 18px; color:#64748B; font-size:0.75rem;">
-                                            52.74.201.93                                        </td>
-                                    </tr>
-                                                                    <tr style="border-bottom:1px solid #F1F5F9; font-size:0.82rem;">
-                                        <td style="padding:12px 18px; color:#64748B; font-weight:700;">#3</td>
-                                        <td style="padding:12px 18px; color:#475569; font-size:0.75rem;">
-                                            18:52:30, 15 Dec                                        </td>
-                                        <td style="padding:12px 18px; font-weight:800; color:#111827; text-transform:uppercase;">
-                                            email                                        </td>
-                                        <td style="padding:12px 18px; font-weight:600; color:#0F172A;">
-                                            smtp_send                                        </td>
-                                        <td style="padding:12px 18px; font-family:monospace; font-size:0.75rem; color:#1D4ED8; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                            smtp.hostinger.com:465                                        </td>
-                                        <td style="padding:12px 18px; font-weight:700; color:#15803D;">
-                                            35 ms
-                                        </td>
-                                        <td style="padding:12px 18px;">
-                                            <span style="background:#DCFCE7; color:#15803D; padding:2px 8px; border-radius:4px; font-size:0.72rem; font-weight:800;">
-                                                200 SUCCESS                                            </span>
-                                        </td>
-                                        <td style="padding:12px 18px; font-family:monospace; font-size:0.72rem; color:#64748B; max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                            {&quot;to&quot;:&quot;customer@example.com&quot;,&quot;subject&quot;:&quot;Order #ORD-1092 Confirmed&quot;}                                        </td>
-                                        <td style="padding:12px 18px; color:#64748B; font-size:0.75rem;">
-                                            127.0.0.1                                        </td>
-                                    </tr>
-                                                                    <tr style="border-bottom:1px solid #F1F5F9; font-size:0.82rem;">
-                                        <td style="padding:12px 18px; color:#64748B; font-weight:700;">#4</td>
-                                        <td style="padding:12px 18px; color:#475569; font-size:0.75rem;">
-                                            18:48:30, 15 Dec                                        </td>
-                                        <td style="padding:12px 18px; font-weight:800; color:#111827; text-transform:uppercase;">
-                                            delhivery                                        </td>
-                                        <td style="padding:12px 18px; font-weight:600; color:#0F172A;">
-                                            awb_manifest                                        </td>
-                                        <td style="padding:12px 18px; font-family:monospace; font-size:0.75rem; color:#1D4ED8; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                            https://track.delhivery.com/api/cmu/create.json                                        </td>
-                                        <td style="padding:12px 18px; font-weight:700; color:#15803D;">
-                                            84 ms
-                                        </td>
-                                        <td style="padding:12px 18px;">
-                                            <span style="background:#DCFCE7; color:#15803D; padding:2px 8px; border-radius:4px; font-size:0.72rem; font-weight:800;">
-                                                200 SUCCESS                                            </span>
-                                        </td>
-                                        <td style="padding:12px 18px; font-family:monospace; font-size:0.72rem; color:#64748B; max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                            {&quot;waybill&quot;:&quot;128910482910&quot;,&quot;order_id&quot;:&quot;ORD-1088&quot;}                                        </td>
-                                        <td style="padding:12px 18px; color:#64748B; font-size:0.75rem;">
-                                            127.0.0.1                                        </td>
-                                    </tr>
-                                                                    <tr style="border-bottom:1px solid #F1F5F9; font-size:0.82rem;">
-                                        <td style="padding:12px 18px; color:#64748B; font-weight:700;">#5</td>
-                                        <td style="padding:12px 18px; color:#475569; font-size:0.75rem;">
-                                            18:45:30, 15 Dec                                        </td>
-                                        <td style="padding:12px 18px; font-weight:800; color:#111827; text-transform:uppercase;">
-                                            sms                                        </td>
-                                        <td style="padding:12px 18px; font-weight:600; color:#0F172A;">
-                                            otp_dispatch                                        </td>
-                                        <td style="padding:12px 18px; font-family:monospace; font-size:0.75rem; color:#1D4ED8; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                            https://www.fast2sms.com/dev/bulkV2                                        </td>
-                                        <td style="padding:12px 18px; font-weight:700; color:#15803D;">
-                                            41 ms
-                                        </td>
-                                        <td style="padding:12px 18px;">
-                                            <span style="background:#DCFCE7; color:#15803D; padding:2px 8px; border-radius:4px; font-size:0.72rem; font-weight:800;">
-                                                200 SUCCESS                                            </span>
-                                        </td>
-                                        <td style="padding:12px 18px; font-family:monospace; font-size:0.72rem; color:#64748B; max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                            {&quot;sender_id&quot;:&quot;DTHNTX&quot;,&quot;numbers&quot;:&quot;9876543210&quot;}                                        </td>
-                                        <td style="padding:12px 18px; color:#64748B; font-size:0.75rem;">
-                                            127.0.0.1                                        </td>
-                                    </tr>
-                                                                                    </tbody>
+                                                            <tr>
+                                    <td colspan="9" style="text-align:center; padding:32px; color:#64748B;">No integration logs matching filter.</td>
+                                </tr>
+                                                    </tbody>
                     </table>
                 </div>
             </div>

@@ -475,20 +475,29 @@
         var checkedMode = document.querySelector('input[name="dtPaymentMode"]:checked');
         if (checkedMode) mode = checkedMode.value;
 
-        if (!window.dtActiveOrderNumber) {
-            window.dtActiveOrderNumber = 'DT-ORD-' + Math.floor(100000 + Math.random() * 900000);
-        }
+        var idempKey =
+            window.dtActiveIdempotencyKey ||
+            (window.crypto && typeof window.crypto.randomUUID === 'function'
+                ? window.crypto.randomUUID()
+                : 'dt_ord_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10));
+        window.dtActiveIdempotencyKey = idempKey;
 
         var payload = {
-            order_number: window.dtActiveOrderNumber,
+            idempotency_key: idempKey,
             customer_name: name,
             customer_phone: phone,
             customer_email: email,
-            shipping_address: addr + ', ' + city + ', ' + state + ' - ' + pin,
+            shipping_address: [addr, city, state].filter(Boolean).join(', ') + (pin ? ' - ' + pin : ''),
+            shipping_city: city,
+            shipping_state: state,
+            shipping_pincode: pin,
             payment_method: mode,
             gst_number: gst,
             items: cart,
         };
+        if (window.dtActiveOrderNumber) {
+            payload.order_number = window.dtActiveOrderNumber;
+        }
 
         var btn = document.getElementById('dtPlaceOrderBtn');
         if (btn) {
@@ -507,30 +516,46 @@
         fetch('/api/orders.php', {
             method: 'POST',
             credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': modalCsrf },
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': modalCsrf,
+                'X-Idempotency-Key': idempKey,
+            },
             body: JSON.stringify(payload),
         })
             .then(function (r) {
-                return r.json();
+                return r.json().then(function (j) {
+                    return { ok: r.ok, data: j };
+                });
             })
-            .then(function (res) {
+            .then(function (resWrap) {
+                var res = resWrap && resWrap.data ? resWrap.data : {};
                 window.dtIsPlacingOrder = false;
                 if (btn) {
                     btn.disabled = false;
                     btn.innerHTML = '<span>Place Order</span>';
                 }
-                if (res.success) {
-                    var orderNum =
-                        res.order && res.order.order_number
-                            ? res.order.order_number
-                            : res.order_number || window.dtActiveOrderNumber;
+                if (resWrap.ok && res.success) {
+                    var orderNum = (res.order && res.order.order_number) || res.order_number || '';
+                    if (!orderNum) {
+                        if (typeof window.showToast === 'function') {
+                            window.showToast(
+                                'Order response missing reference number. Please check My Orders.',
+                                'error'
+                            );
+                        }
+                        return;
+                    }
                     var ordNum = document.getElementById('dtSuccessOrderNumber');
                     if (ordNum) ordNum.textContent = orderNum;
                     window.dtActiveOrderNumber = null;
+                    window.dtActiveIdempotencyKey = null;
                     window.saveCart([]);
                     window.goToCheckoutStep(3);
                 } else {
-                    window.showToast(res.message || 'Order placement failed', 'error');
+                    if (typeof window.showToast === 'function') {
+                        window.showToast(res.message || 'Order placement failed. Your bag is preserved.', 'error');
+                    }
                 }
             })
             .catch(function () {
@@ -539,14 +564,12 @@
                     btn.disabled = false;
                     btn.innerHTML = '<span>Place Order</span>';
                 }
-                // Graceful fallback
-                var ordNum = document.getElementById('dtSuccessOrderNumber');
-                if (ordNum)
-                    ordNum.textContent =
-                        window.dtActiveOrderNumber || 'DT-ORD-' + Math.floor(100000 + Math.random() * 900000);
-                window.dtActiveOrderNumber = null;
-                window.saveCart([]);
-                window.goToCheckoutStep(3);
+                if (typeof window.showToast === 'function') {
+                    window.showToast(
+                        'Network error while confirming order. Your bag has been preserved — please retry.',
+                        'error'
+                    );
+                }
             });
     };
 

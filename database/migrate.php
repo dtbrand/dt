@@ -39,8 +39,8 @@ class DatabaseMigrationRunner {
 
         $host = getenv('DB_HOST') ?: 'localhost';
         $port = getenv('DB_PORT') ?: '3306';
-        $dbName = getenv('DB_NAME') ?: (getenv('DB_DATABASE') ?: 'u602484543_demodt121');
-        $username = getenv('DB_USER') ?: (getenv('DB_USERNAME') ?: 'u602484543_demodt121');
+        $dbName = getenv('DB_NAME') ?: (getenv('DB_DATABASE') ?: '');
+        $username = getenv('DB_USER') ?: (getenv('DB_USERNAME') ?: '');
         $password = getenv('DB_PASS') ?: (getenv('DB_PASSWORD') ?: '');
 
         try {
@@ -82,12 +82,39 @@ class DatabaseMigrationRunner {
 
     public function status(): array {
         $all = $this->listMigrations();
+        $appliedMap = [];
+        $pdo = $this->getPDO();
+        if ($pdo !== null) {
+            try {
+                $rows = $pdo->query('SELECT `migration`, `checksum`, `applied_at` FROM `_migrations`')->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+                foreach ($rows as $r) {
+                    $appliedMap[(string)$r['migration']] = [
+                        'checksum' => (string)($r['checksum'] ?? ''),
+                        'applied_at' => (string)($r['applied_at'] ?? ''),
+                    ];
+                }
+            } catch (\Throwable $e) {
+                // Ledger may not be initialized yet
+            }
+        }
+
         $report = [];
         foreach ($all as $m) {
+            $path = $this->migrationsPath . '/' . $m;
+            $diskHash = is_file($path) ? hash_file('sha256', $path) : '';
+            $rec = $appliedMap[$m] ?? null;
+            $status = 'PENDING';
+            if ($rec !== null) {
+                $status = ($rec['checksum'] !== '' && $diskHash !== '' && !hash_equals($rec['checksum'], $diskHash))
+                    ? 'CHECKSUM_MISMATCH'
+                    : 'APPLIED';
+            }
             $report[] = [
                 'migration' => $m,
-                'status' => 'PENDING_OR_APPLIED',
-                'file_path' => $this->migrationsPath . '/' . $m
+                'status' => $status,
+                'checksum' => $diskHash,
+                'applied_at' => $rec['applied_at'] ?? null,
+                'file_path' => $path
             ];
         }
         return $report;
@@ -96,125 +123,162 @@ class DatabaseMigrationRunner {
     public function runMigrations(bool $runAll = true): array {
         $pdo = $this->getPDO();
         if ($pdo === null) {
-            return ['status' => 'error', 'message' => 'Cannot connect to MySQL database'];
+            return ['status' => 'error', 'message' => 'Cannot connect to database'];
         }
 
-        $driver = $pdo->getAttribute(\PDO::ATTR_DRIVER_NAME);
-        $insertSql = ($driver === 'sqlite')
-            ? "INSERT OR IGNORE INTO `_migrations` (`migration`) VALUES (?)"
-            : "INSERT IGNORE INTO `_migrations` (`migration`) VALUES (?)";
+        $driver = strtolower((string)$pdo->getAttribute(\PDO::ATTR_DRIVER_NAME));
+        $lockAcquired = false;
 
-        // Create migrations tracking table if not exists
+        if ($driver !== 'sqlite') {
+            try {
+                $lockRow = $pdo->query("SELECT GET_LOCK('dtbrand_migrations', 10)")->fetchColumn();
+                if ((int)$lockRow !== 1) {
+                    return ['status' => 'error', 'message' => 'Could not acquire migration advisory lock (another migration is running).'];
+                }
+                $lockAcquired = true;
+            } catch (\Throwable $e) {
+                return ['status' => 'error', 'message' => 'Failed to acquire migration lock: ' . $e->getMessage()];
+            }
+        }
+
         try {
             if ($driver === 'sqlite') {
                 $pdo->exec("CREATE TABLE IF NOT EXISTS `_migrations` (
                     `id` INTEGER PRIMARY KEY AUTOINCREMENT,
                     `migration` VARCHAR(255) NOT NULL UNIQUE,
+                    `checksum` VARCHAR(64) NULL,
                     `applied_at` DATETIME DEFAULT CURRENT_TIMESTAMP
                 );");
+                $cols = $pdo->query("PRAGMA table_info(`_migrations`)")->fetchAll(\PDO::FETCH_ASSOC);
+                $colNames = array_map(static fn($c) => (string)($c['name'] ?? ''), $cols ?: []);
+                if (!in_array('checksum', $colNames, true)) {
+                    $pdo->exec("ALTER TABLE `_migrations` ADD COLUMN `checksum` VARCHAR(64) NULL");
+                }
             } else {
                 $pdo->exec("CREATE TABLE IF NOT EXISTS `_migrations` (
                     `id` INT AUTO_INCREMENT PRIMARY KEY,
                     `migration` VARCHAR(255) NOT NULL UNIQUE,
+                    `checksum` VARCHAR(64) NULL,
                     `applied_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
+                $chk = $pdo->query("SHOW COLUMNS FROM `_migrations` LIKE 'checksum'")->fetch();
+                if (!$chk) {
+                    $pdo->exec("ALTER TABLE `_migrations` ADD COLUMN `checksum` VARCHAR(64) NULL AFTER `migration`");
+                }
             }
-        } catch (\PDOException $e) {
-            // ignore if creation fails
-        }
 
-        $applied = [];
-        try {
-            $applied = $pdo->query("SELECT `migration` FROM `_migrations`")->fetchAll(\PDO::FETCH_COLUMN);
-        } catch (\PDOException $e) {
             $applied = [];
-        }
+            $rows = $pdo->query('SELECT `migration`, `checksum` FROM `_migrations`')->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+            foreach ($rows as $r) {
+                $applied[(string)$r['migration']] = (string)($r['checksum'] ?? '');
+            }
 
-        $results = [];
+            $upsertSql = ($driver === 'sqlite')
+                ? 'INSERT INTO `_migrations` (`migration`, `checksum`, `applied_at`) VALUES (?, ?, ?) ON CONFLICT(`migration`) DO UPDATE SET `checksum` = excluded.`checksum`'
+                : 'INSERT INTO `_migrations` (`migration`, `checksum`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `checksum` = COALESCE(`checksum`, VALUES(`checksum`))';
 
-        // 1. Run master production SQL if available
-        if (!empty($this->masterSqlFile) && file_exists($this->masterSqlFile) && !in_array(basename($this->masterSqlFile), $applied, true)) {
-            $masterName = basename($this->masterSqlFile);
-            $sql = file_get_contents($this->masterSqlFile);
-            try {
+            $results = [];
+
+            // 1. Run master production SQL only on a completely fresh DB when configured
+            if (!empty($this->masterSqlFile) && is_file($this->masterSqlFile) && !array_key_exists(basename($this->masterSqlFile), $applied) && empty($applied)) {
+                $masterName = basename($this->masterSqlFile);
+                $sql = (string)file_get_contents($this->masterSqlFile);
+                $sum = hash('sha256', $sql);
                 $pdo->exec($sql);
-                $stmt = $pdo->prepare($insertSql);
-                $stmt->execute([$masterName]);
+                $stmt = $pdo->prepare($upsertSql);
+                $stmt->execute($driver === 'sqlite' ? [$masterName, $sum, date('Y-m-d H:i:s')] : [$masterName, $sum]);
                 $results[] = [
                     'file' => $masterName,
+                    'checksum' => $sum,
                     'status' => 'EXECUTED_SUCCESSFULLY'
                 ];
-            } catch (\PDOException $e) {
-                $results[] = [
-                    'file' => $masterName,
-                    'status' => 'ERROR',
-                    'error' => $e->getMessage()
-                ];
             }
-        }
 
-        // 2. Run all migrations in sequential order
-        if ($runAll) {
-            $migrations = $this->listMigrations();
-            foreach ($migrations as $mFile) {
-                if (in_array($mFile, $applied, true)) {
-                    $results[] = [
-                        'file' => $mFile,
-                        'status' => 'ALREADY_APPLIED'
-                    ];
-                    continue;
-                }
+            // 2. Run all migrations in sequential order — fail closed on first SQL error or checksum drift
+            if ($runAll) {
+                $migrations = $this->listMigrations();
+                foreach ($migrations as $mFile) {
+                    $filePath = $this->migrationsPath . '/' . $mFile;
+                    $diskSum = is_file($filePath) ? (string)hash_file('sha256', $filePath) : '';
 
-                $filePath = $this->migrationsPath . '/' . $mFile;
-                if (pathinfo($mFile, PATHINFO_EXTENSION) === 'sql') {
-                    $sql = file_get_contents($filePath);
-                    try {
-                        $pdo->exec($sql);
-                        $stmt = $pdo->prepare($insertSql);
-                        $stmt->execute([$mFile]);
+                    if (array_key_exists($mFile, $applied)) {
+                        $recorded = $applied[$mFile];
+                        if ($recorded !== '' && $diskSum !== '' && !hash_equals($recorded, $diskSum)) {
+                            $results[] = [
+                                'file' => $mFile,
+                                'status' => 'ERROR_CHECKSUM_MISMATCH',
+                                'expected_checksum' => $recorded,
+                                'actual_checksum' => $diskSum,
+                            ];
+                            return [
+                                'status' => 'error',
+                                'message' => "Checksum mismatch detected for already-applied migration {$mFile}. Refusing to proceed.",
+                                'executed' => $results,
+                            ];
+                        }
+                        if ($recorded === '' && $diskSum !== '') {
+                            $backfill = $pdo->prepare('UPDATE `_migrations` SET `checksum` = ? WHERE `migration` = ?');
+                            $backfill->execute([$diskSum, $mFile]);
+                        }
                         $results[] = [
                             'file' => $mFile,
-                            'status' => 'EXECUTED_SUCCESSFULLY'
+                            'checksum' => $diskSum,
+                            'status' => 'ALREADY_APPLIED'
                         ];
-                    } catch (\PDOException $e) {
+                        continue;
+                    }
+
+                    if (pathinfo($mFile, PATHINFO_EXTENSION) === 'sql') {
+                        $sql = (string)file_get_contents($filePath);
+                        $pdo->exec($sql);
+                        $stmt = $pdo->prepare($upsertSql);
+                        $stmt->execute($driver === 'sqlite' ? [$mFile, $diskSum, date('Y-m-d H:i:s')] : [$mFile, $diskSum]);
                         $results[] = [
                             'file' => $mFile,
-                            'status' => 'ERROR',
-                            'error' => $e->getMessage()
+                            'checksum' => $diskSum,
+                            'status' => 'EXECUTED_SUCCESSFULLY'
                         ];
                     }
                 }
             }
-        }
 
-        // 3. Fetch table statistics
-        $tables = [];
-        $tableCounts = [];
-        try {
+            // 3. Fetch table statistics
+            $tables = [];
+            $tableCounts = [];
             if ($driver === 'sqlite') {
                 $stmt = $pdo->query("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'");
             } else {
-                $stmt = $pdo->query("SHOW TABLES");
+                $stmt = $pdo->query('SHOW TABLES');
             }
-            $tables = $stmt->fetchAll(\PDO::FETCH_COLUMN);
+            $tables = $stmt ? ($stmt->fetchAll(\PDO::FETCH_COLUMN) ?: []) : [];
             foreach ($tables as $t) {
+                if (!preg_match('/^[a-zA-Z0-9_]+$/', (string)$t)) {
+                    continue;
+                }
+                $cStmt = $pdo->query("SELECT COUNT(*) FROM `{$t}`");
+                $tableCounts[$t] = (int)$cStmt->fetchColumn();
+            }
+
+            return [
+                'status' => 'success',
+                'executed' => $results,
+                'tables_count' => count($tables),
+                'tables' => $tableCounts
+            ];
+        } catch (\Throwable $e) {
+            return [
+                'status' => 'error',
+                'message' => 'Migration halted on error: ' . $e->getMessage(),
+                'executed' => $results ?? []
+            ];
+        } finally {
+            if ($lockAcquired) {
                 try {
-                    $cStmt = $pdo->query("SELECT COUNT(*) FROM `{$t}`");
-                    $tableCounts[$t] = (int)$cStmt->fetchColumn();
-                } catch (\Exception $ex) {
-                    $tableCounts[$t] = -1;
+                    $pdo->query("SELECT RELEASE_LOCK('dtbrand_migrations')");
+                } catch (\Throwable $ignore) {
                 }
             }
-        } catch (\Exception $ex) {
-            // ignore
         }
-
-        return [
-            'status' => 'success',
-            'executed' => $results,
-            'tables_count' => count($tables),
-            'tables' => $tableCounts
-        ];
     }
 }
 
@@ -230,9 +294,11 @@ if (php_sapi_name() === 'cli') {
 
 if ($isDirectRun) {
     $isCli = (php_sapi_name() === 'cli');
-    $authKey = $_GET['key'] ?? '';
+    $authKey = (string)($_GET['key'] ?? '');
+    $envKey = (string)(getenv('DT_MIGRATE_KEY') ?: '');
+    $webAuthorized = (!$isCli && $envKey !== '' && strlen($envKey) >= 24 && hash_equals($envKey, $authKey));
 
-    if ($isCli || $authKey === 'Gautam9006MasterInstall' || $authKey === 'dt_audit_key_2026') {
+    if ($isCli || $webAuthorized) {
         $runner = new DatabaseMigrationRunner();
         $cliArg = ($isCli && isset($argv[1])) ? $argv[1] : '';
         $action = $_GET['action'] ?? ($cliArg ?: ($isCli ? 'cli' : 'status'));

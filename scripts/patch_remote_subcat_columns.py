@@ -10,19 +10,19 @@ import ssl
 import time
 import io
 
-FTP_HOST = '147.93.99.134'
-FTP_PASS = 'Gautam@9006'
+import os
+
+FTP_HOST = os.environ.get('DT_FTP_HOST', '')
+FTP_USER = os.environ.get('DT_FTP_USER', '')
+FTP_PASS = os.environ.get('DT_FTP_PASS', '')
+if not (FTP_HOST and FTP_USER and FTP_PASS):
+    raise SystemExit('Set DT_FTP_HOST, DT_FTP_USER, and DT_FTP_PASS env vars before running.')
 
 SERVERS = [
     {
-        'name': 'HarmitEthnic',
-        'user': 'u602484543.yourdomain.com',
-        'url': 'https://yourdomain.com/db_patch_subcat.php'
-    },
-    {
-        'name': 'JaiHanumanTex',
-        'user': 'u602484543.yourdomain.com',
-        'url': 'https://yourdomain.com/db_patch_subcat.php'
+        'name': 'Primary',
+        'user': FTP_USER,
+        'url': os.environ.get('APP_URL', 'https://yourdomain.com').rstrip('/') + '/db_patch_subcat.php'
     }
 ]
 

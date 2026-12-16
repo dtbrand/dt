@@ -42,14 +42,23 @@ $active_subnav = "categories";
                 var items = Array.from(document.querySelectorAll('.dt-tree-root > .dt-tree-node')).map(function(n, idx) {
                     return { id: Number(String(n.dataset.catId || idx + 1)), display_order: idx + 1 };
                 });
+                var csrf = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                var headers = { 'Content-Type': 'application/json' };
+                if (csrf) headers['X-CSRF-Token'] = csrf;
                 fetch('/api/categories.php', {
                     method: 'POST',
                     credentials: 'same-origin',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: headers,
                     body: JSON.stringify({ action: 'reorder', items: items })
                 })
-                .then(function(r) { return r.json(); })
-                .then(function(res) { if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast((res && res.message) || 'Category sort order saved!'); })
+                .then(async function(r) { return { ok: r.ok, status: r.status, res: await r.json().catch(function() { return {}; }) }; })
+                .then(function(out) {
+                    if (!out.ok || !out.res || !out.res.success) {
+                        if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast((out.res && (out.res.message || out.res.error)) || 'Failed to save category sort order.');
+                        return;
+                    }
+                    if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast(out.res.message || 'Category sort order saved!');
+                })
                 .catch(function() { if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Network error saving order.'); });
             };
             </script>

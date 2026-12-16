@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 
 const BASE_URL = process.env.BASE_URL || 'https://dt.gkv906128.workers.dev';
-const ADMIN_EMAIL = process.env.DT_ADMIN_EMAIL || 'gkv906@gmail.com';
-const ADMIN_PASSWORD = process.env.DT_ADMIN_PASSWORD || 'Gautam@9006';
+const ADMIN_EMAIL = process.env.DT_ADMIN_EMAIL || '';
+const ADMIN_PASSWORD = process.env.DT_ADMIN_PASSWORD || '';
 
 // Valid 1x1 gold PNG buffer for real upload verification
 const TINY_PNG_BUFFER = Buffer.from(
@@ -77,6 +77,9 @@ async function reqGetRetry(requestCtx, url) {
 }
 
 async function loginAsAdmin(page) {
+    if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+        throw new Error('Set DT_ADMIN_EMAIL and DT_ADMIN_PASSWORD environment variables to run admin E2E tests.');
+    }
     await page.goto('/admin/login/', { waitUntil: 'domcontentloaded' });
     const emailInput = page.locator('input[type="email"], input[name="email"]').first();
     const passInput = page.locator('input[type="password"], input[name="password"]').first();

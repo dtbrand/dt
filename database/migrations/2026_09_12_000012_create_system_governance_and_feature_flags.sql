@@ -80,12 +80,12 @@ ON DUPLICATE KEY UPDATE
 -- ── 5. SEED STANDARD SCHEDULED CRON JOBS ──
 INSERT INTO `cron_jobs` (`job_code`, `name`, `description`, `schedule`, `is_active`, `last_status`, `total_runs`)
 VALUES
-    ('inventory_sync', 'Inventory Stock Sync & Reservation Reconcile', 'Hourly synchronization of product stock quantities, safety reserves, and warehouse tallies', '0 * * * *', 1, 'success', 24),
-    ('order_timeout_cleanup', 'Stale Checkout & Order Reconciliation', 'Every 30 mins: cancels abandoned checkout locks older than 24 hours to free reserved inventory', '*/30 * * * *', 1, 'success', 48),
-    ('cart_abandonment_notifier', 'Daily Abandoned Cart WhatsApp Alert', 'Daily at 10:00 AM: sends automated concierge reminder to customers with items pending in cart', '0 10 * * *', 1, 'idle', 7),
-    ('whatsapp_queue_dispatcher', 'WhatsApp Dispatch Queue Worker', 'Every 5 mins: processes pending order confirmations and tracking updates in notification queue', '*/5 * * * *', 1, 'success', 288),
-    ('audit_log_retention_purge', 'Audit Log Retention Purge (7 Days)', 'Weekly on Sunday at 2:00 AM: purges routine audit entries older than platform 7-day retention policy', '0 2 * * 0', 1, 'success', 4),
-    ('backup_hourly_snapshot', 'Automated Database Snapshot', 'Daily at 3:00 AM: creates full SQL dump in backups/ with SHA-256 integrity verification', '0 3 * * *', 1, 'success', 14)
+    ('inventory_sync', 'Inventory Stock Sync & Reservation Reconcile', 'Hourly synchronization of product stock quantities, safety reserves, and warehouse tallies', '0 * * * *', 1, 'idle', 0),
+    ('order_timeout_cleanup', 'Stale Checkout & Order Reconciliation', 'Every 30 mins: cancels abandoned checkout locks older than 24 hours to free reserved inventory', '*/30 * * * *', 1, 'idle', 0),
+    ('cart_abandonment_notifier', 'Daily Abandoned Cart WhatsApp Alert', 'Daily at 10:00 AM: sends automated concierge reminder to customers with items pending in cart', '0 10 * * *', 1, 'idle', 0),
+    ('whatsapp_queue_dispatcher', 'WhatsApp Dispatch Queue Worker', 'Every 5 mins: processes pending order confirmations and tracking updates in notification queue', '*/5 * * * *', 1, 'idle', 0),
+    ('audit_log_retention_purge', 'Audit Log Retention Purge (7 Days)', 'Weekly on Sunday at 2:00 AM: purges routine audit entries older than platform 7-day retention policy', '0 2 * * 0', 1, 'idle', 0),
+    ('backup_hourly_snapshot', 'Automated Database Snapshot', 'Daily at 3:00 AM: creates full SQL dump in backups/ with SHA-256 integrity verification', '0 3 * * *', 1, 'idle', 0)
 ON DUPLICATE KEY UPDATE
     `name` = VALUES(`name`),
     `description` = VALUES(`description`),
@@ -95,8 +95,8 @@ ON DUPLICATE KEY UPDATE
 INSERT INTO `settings` (`key_name`, `value`)
 VALUES
     ('app_name', 'DT Brand\'s & Jai Hanuman Tex'),
-    ('app_url', 'https://yourdomain.com'),
-    ('store_email', 'sales@yourdomain.com'),
+    ('app_url', '/'),
+    ('store_email', ''),
     ('store_phone', '+91 70463 63528'),
     ('store_whatsapp', '917046363528'),
     ('timezone', 'Asia/Kolkata'),
@@ -110,8 +110,7 @@ VALUES
     ('debug_mode', '0'),
     ('maintenance_mode', '0'),
     ('maintenance_message', 'We are currently performing scheduled platform enhancements to bring you a more luxurious shopping experience. Our master WhatsApp concierge remains 100% active.'),
-    ('maintenance_whitelist_ips', '127.0.0.1, ::1'),
-    ('maintenance_bypass_key', 'dtbrand_master_vip')
+    ('maintenance_whitelist_ips', '127.0.0.1, ::1')
 ON DUPLICATE KEY UPDATE `key_name` = `key_name`;
 
 SET FOREIGN_KEY_CHECKS = 1;

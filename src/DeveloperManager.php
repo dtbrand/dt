@@ -28,181 +28,14 @@ class DeveloperManager
     /** @var array<string,array<string,mixed>> In-memory fallback API registry */
     private array $mockApiRegistry = [];
 
-    /** @var array<int,array<string,mixed>> In-memory fallback webhook events */
-    private array $mockWebhooks = [
-        [
-            'id' => 1,
-            'event_id' => 'evt_rzp_01',
-            'event_type' => 'payment.captured',
-            'direction' => 'inbound',
-            'source_gateway' => 'razorpay',
-            'target_url' => 'https://yourdomain.com/api/webhooks/razorpay.php',
-            'payload_json' => '{"entity":"event","event":"payment.captured","payload":{"payment":{"id":"pay_live_019283","amount":450000,"currency":"INR","status":"captured"}}}',
-            'status' => 'delivered',
-            'http_status' => 200,
-            'response_body' => '{"status":"success","order_updated":true}',
-            'attempts' => 1,
-            'max_attempts' => 5,
-            'created_at' => '2026-09-12 18:40:12'
-        ],
-        [
-            'id' => 2,
-            'event_id' => 'evt_cfr_02',
-            'event_type' => 'order.paid',
-            'direction' => 'inbound',
-            'source_gateway' => 'cashfree',
-            'target_url' => 'https://yourdomain.com/api/webhooks/cashfree.php',
-            'payload_json' => '{"type":"PAYMENT_SUCCESS_WEBHOOK","data":{"order":{"order_id":"JH-2026-9021","order_amount":6200.00}}}',
-            'status' => 'delivered',
-            'http_status' => 200,
-            'response_body' => '{"status":"OK","order_id":"JH-2026-9021"}',
-            'attempts' => 1,
-            'max_attempts' => 5,
-            'created_at' => '2026-09-12 19:15:30'
-        ],
-        [
-            'id' => 3,
-            'event_id' => 'evt_wa_03',
-            'event_type' => 'message.status',
-            'direction' => 'inbound',
-            'source_gateway' => 'whatsapp',
-            'target_url' => 'https://yourdomain.com/api/whatsapp/webhook.php',
-            'payload_json' => '{"entry":[{"changes":[{"field":"messages","value":{"statuses":[{"id":"wamid.HBgMOTE3MDQ2MzYzNTI4","status":"delivered"}]}}]}]}',
-            'status' => 'delivered',
-            'http_status' => 200,
-            'response_body' => '{"received":true}',
-            'attempts' => 1,
-            'max_attempts' => 5,
-            'created_at' => '2026-09-12 20:05:44'
-        ],
-        [
-            'id' => 4,
-            'event_id' => 'evt_out_04',
-            'event_type' => 'order.dispatched',
-            'direction' => 'outbound',
-            'source_gateway' => 'shiprocket',
-            'target_url' => 'https://apiv2.shiprocket.in/v1/external/orders/create/adhoc',
-            'payload_json' => '{"order_id":"JH-2026-8910","pickup_location":"Surat Textile Market","delivery_pincode":"395002"}',
-            'status' => 'delivered',
-            'http_status' => 200,
-            'response_body' => '{"order_id":8910,"shipment_id":120938,"status":"AWB Assigned"}',
-            'attempts' => 1,
-            'max_attempts' => 5,
-            'created_at' => '2026-09-12 21:30:10'
-        ],
-        [
-            'id' => 5,
-            'event_id' => 'evt_fail_05',
-            'event_type' => 'customer.sync',
-            'direction' => 'outbound',
-            'source_gateway' => 'crm_webhook',
-            'target_url' => 'https://external-crm.example.com/api/sync',
-            'payload_json' => '{"customer_id":1024,"name":"Pooja Silk House","phone":"919876543210"}',
-            'status' => 'failed',
-            'http_status' => 504,
-            'response_body' => '{"error":"Gateway Timeout"}',
-            'attempts' => 3,
-            'max_attempts' => 5,
-            'created_at' => '2026-09-12 22:10:00'
-        ]
-    ];
+    /** @var array<int,array<string,mixed>> Legacy property kept empty; runtime mocks disabled. */
+    private array $mockWebhooks = [];
 
-    /** @var array<int,array<string,mixed>> In-memory fallback queue jobs */
-    private array $mockQueueJobs = [
-        [
-            'id' => 1,
-            'job_id' => 'job_wa_901',
-            'queue_name' => 'notifications',
-            'job_type' => 'send_whatsapp_order_alert',
-            'payload_json' => '{"phone":"917046363528","template":"order_confirmation_v2","order_id":"JH-2026-9021"}',
-            'status' => 'completed',
-            'attempts' => 1,
-            'max_attempts' => 3,
-            'error_message' => null,
-            'created_at' => '2026-09-12 19:15:35',
-            'completed_at' => '2026-09-12 19:15:36'
-        ],
-        [
-            'id' => 2,
-            'job_id' => 'job_inv_902',
-            'queue_name' => 'inventory',
-            'job_type' => 'reconcile_low_stock_threshold',
-            'payload_json' => '{"category":"sarees","timestamp":1741800000}',
-            'status' => 'completed',
-            'attempts' => 1,
-            'max_attempts' => 3,
-            'error_message' => null,
-            'created_at' => '2026-09-12 20:00:00',
-            'completed_at' => '2026-09-12 20:00:01'
-        ],
-        [
-            'id' => 3,
-            'job_id' => 'job_mail_903',
-            'queue_name' => 'emails',
-            'job_type' => 'send_invoice_pdf_receipt',
-            'payload_json' => '{"email":"customer@example.com","order_no":"JH-2026-9021"}',
-            'status' => 'completed',
-            'attempts' => 1,
-            'max_attempts' => 3,
-            'error_message' => null,
-            'created_at' => '2026-09-12 20:30:10',
-            'completed_at' => '2026-09-12 20:30:12'
-        ],
-        [
-            'id' => 4,
-            'job_id' => 'job_rep_904',
-            'queue_name' => 'reports',
-            'job_type' => 'generate_daily_pnl_cache',
-            'payload_json' => '{"date":"2026-09-12"}',
-            'status' => 'pending',
-            'attempts' => 0,
-            'max_attempts' => 3,
-            'error_message' => null,
-            'created_at' => '2026-09-12 23:15:00',
-            'completed_at' => null
-        ],
-        [
-            'id' => 5,
-            'job_id' => 'job_sync_905',
-            'queue_name' => 'sync',
-            'job_type' => 'sync_reseller_catalogue_margins',
-            'payload_json' => '{"tier_id":3,"margin_rate":15.0}',
-            'status' => 'failed',
-            'attempts' => 3,
-            'max_attempts' => 3,
-            'error_message' => 'Connection to external pricing service timed out after 30s',
-            'created_at' => '2026-09-12 23:30:00',
-            'completed_at' => null
-        ]
-    ];
+    /** @var array<int,array<string,mixed>> Legacy property kept empty; runtime mocks disabled. */
+    private array $mockQueueJobs = [];
 
-    /** @var array<int,array<string,mixed>> In-memory fallback API keys */
-    private array $mockApiKeys = [
-        [
-            'id' => 1,
-            'key_prefix' => 'dthub_live_90a1',
-            'name' => 'Production POS Integration',
-            'role' => 'integrator',
-            'scopes_json' => '["catalog:read","orders:read","orders:write"]',
-            'rate_limit_rpm' => 300,
-            'last_used_at' => '2026-09-12 22:45:10',
-            'expires_at' => '2027-09-12 00:00:00',
-            'is_active' => 1,
-            'created_at' => '2026-09-01 10:00:00'
-        ],
-        [
-            'id' => 2,
-            'key_prefix' => 'dthub_live_44b2',
-            'name' => 'Warehouse Barcode Scanner API',
-            'role' => 'inventory_scanner',
-            'scopes_json' => '["inventory:read","inventory:write"]',
-            'rate_limit_rpm' => 600,
-            'last_used_at' => '2026-09-12 23:20:00',
-            'expires_at' => null,
-            'is_active' => 1,
-            'created_at' => '2026-09-05 14:00:00'
-        ]
-    ];
+    /** @var array<int,array<string,mixed>> Legacy property kept empty; runtime mocks disabled. */
+    private array $mockApiKeys = [];
 
     private function __construct(?\PDO $pdo = null)
     {
@@ -225,158 +58,33 @@ class DeveloperManager
     }
 
     /**
-     * Self-healing table initialization
+     * Retained for initialization lifecycle without running runtime CREATE TABLE DDL.
      */
     private function ensureTablesExist(): void
     {
-        if ($this->pdo === null || Database::isMockMode()) {
-            return;
+        // Schema ownership belongs strictly to database/migrations and cloudflare/schema.sql.
+    }
+
+    /**
+     * Check whether a table exists in the connected SQLite or MySQL database.
+     */
+    private function tableExists(string $table): bool
+    {
+        if ($this->pdo === null || Database::isMockMode() || !preg_match('/^[a-zA-Z0-9_]+$/', $table)) {
+            return false;
         }
-
         try {
-            $driver = $this->pdo->getAttribute(\PDO::ATTR_DRIVER_NAME);
+            $driver = (string)$this->pdo->getAttribute(\PDO::ATTR_DRIVER_NAME);
             if ($driver === 'sqlite') {
-                $this->pdo->exec("
-                    CREATE TABLE IF NOT EXISTS developer_api_keys (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        key_prefix TEXT NOT NULL,
-                        key_hash TEXT NOT NULL UNIQUE,
-                        name TEXT NOT NULL,
-                        role TEXT NOT NULL DEFAULT 'read_only',
-                        scopes_json TEXT NULL,
-                        rate_limit_rpm INTEGER NOT NULL DEFAULT 120,
-                        last_used_at TEXT NULL,
-                        expires_at TEXT NULL,
-                        is_active INTEGER NOT NULL DEFAULT 1,
-                        created_by INTEGER NULL,
-                        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-                        updated_at TEXT DEFAULT CURRENT_TIMESTAMP
-                    );
-                    CREATE TABLE IF NOT EXISTS webhook_events (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        event_id TEXT NOT NULL UNIQUE,
-                        event_type TEXT NOT NULL,
-                        direction TEXT NOT NULL DEFAULT 'inbound',
-                        source_gateway TEXT NOT NULL DEFAULT 'system',
-                        target_url TEXT NULL,
-                        payload_json TEXT NULL,
-                        headers_json TEXT NULL,
-                        status TEXT NOT NULL DEFAULT 'pending',
-                        http_status INTEGER NULL,
-                        response_body TEXT NULL,
-                        attempts INTEGER NOT NULL DEFAULT 0,
-                        max_attempts INTEGER NOT NULL DEFAULT 5,
-                        next_retry_at TEXT NULL,
-                        signature TEXT NULL,
-                        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-                        updated_at TEXT DEFAULT CURRENT_TIMESTAMP
-                    );
-                    CREATE TABLE IF NOT EXISTS queue_jobs (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        job_id TEXT NOT NULL UNIQUE,
-                        queue_name TEXT NOT NULL DEFAULT 'default',
-                        job_type TEXT NOT NULL,
-                        payload_json TEXT NULL,
-                        status TEXT NOT NULL DEFAULT 'pending',
-                        attempts INTEGER NOT NULL DEFAULT 0,
-                        max_attempts INTEGER NOT NULL DEFAULT 3,
-                        reserved_at TEXT NULL,
-                        completed_at TEXT NULL,
-                        error_message TEXT NULL,
-                        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-                        updated_at TEXT DEFAULT CURRENT_TIMESTAMP
-                    );
-                    CREATE TABLE IF NOT EXISTS api_telemetry_logs (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        endpoint TEXT NOT NULL,
-                        method TEXT NOT NULL DEFAULT 'GET',
-                        status_code INTEGER NOT NULL DEFAULT 200,
-                        latency_ms INTEGER NOT NULL DEFAULT 45,
-                        ip_address TEXT NULL,
-                        user_agent TEXT NULL,
-                        created_at TEXT DEFAULT CURRENT_TIMESTAMP
-                    );
-                ");
-            } else {
-                $this->pdo->exec("
-                    CREATE TABLE IF NOT EXISTS `developer_api_keys` (
-                        `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-                        `key_prefix` VARCHAR(16) NOT NULL,
-                        `key_hash` VARCHAR(64) NOT NULL UNIQUE,
-                        `name` VARCHAR(100) NOT NULL,
-                        `role` VARCHAR(50) NOT NULL DEFAULT 'read_only',
-                        `scopes_json` TEXT NULL,
-                        `rate_limit_rpm` INT NOT NULL DEFAULT 120,
-                        `last_used_at` DATETIME NULL,
-                        `expires_at` DATETIME NULL,
-                        `is_active` TINYINT(1) NOT NULL DEFAULT 1,
-                        `created_by` INT UNSIGNED NULL,
-                        `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                        `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-                        INDEX `idx_dev_key_prefix` (`key_prefix`),
-                        INDEX `idx_dev_key_active` (`is_active`)
-                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-                    CREATE TABLE IF NOT EXISTS `webhook_events` (
-                        `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-                        `event_id` VARCHAR(64) NOT NULL UNIQUE,
-                        `event_type` VARCHAR(64) NOT NULL,
-                        `direction` ENUM('inbound', 'outbound') NOT NULL DEFAULT 'inbound',
-                        `source_gateway` VARCHAR(50) NOT NULL DEFAULT 'system',
-                        `target_url` VARCHAR(255) NULL,
-                        `payload_json` LONGTEXT NULL,
-                        `headers_json` TEXT NULL,
-                        `status` ENUM('pending', 'delivered', 'failed') NOT NULL DEFAULT 'pending',
-                        `http_status` INT NULL,
-                        `response_body` TEXT NULL,
-                        `attempts` INT NOT NULL DEFAULT 0,
-                        `max_attempts` INT NOT NULL DEFAULT 5,
-                        `next_retry_at` DATETIME NULL,
-                        `signature` VARCHAR(255) NULL,
-                        `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                        `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-                        INDEX `idx_wh_type` (`event_type`),
-                        INDEX `idx_wh_status` (`status`),
-                        INDEX `idx_wh_gateway` (`source_gateway`),
-                        INDEX `idx_wh_created` (`created_at`)
-                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-                    CREATE TABLE IF NOT EXISTS `queue_jobs` (
-                        `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-                        `job_id` VARCHAR(64) NOT NULL UNIQUE,
-                        `queue_name` VARCHAR(64) NOT NULL DEFAULT 'default',
-                        `job_type` VARCHAR(64) NOT NULL,
-                        `payload_json` LONGTEXT NULL,
-                        `status` ENUM('pending', 'running', 'completed', 'failed') NOT NULL DEFAULT 'pending',
-                        `attempts` INT NOT NULL DEFAULT 0,
-                        `max_attempts` INT NOT NULL DEFAULT 3,
-                        `reserved_at` DATETIME NULL,
-                        `completed_at` DATETIME NULL,
-                        `error_message` TEXT NULL,
-                        `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                        `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-                        INDEX `idx_q_status` (`status`),
-                        INDEX `idx_q_queue` (`queue_name`),
-                        INDEX `idx_q_created` (`created_at`)
-                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-                    CREATE TABLE IF NOT EXISTS `api_telemetry_logs` (
-                        `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-                        `endpoint` VARCHAR(255) NOT NULL,
-                        `method` VARCHAR(10) NOT NULL DEFAULT 'GET',
-                        `status_code` INT NOT NULL DEFAULT 200,
-                        `latency_ms` INT NOT NULL DEFAULT 45,
-                        `ip_address` VARCHAR(45) NULL,
-                        `user_agent` VARCHAR(255) NULL,
-                        `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                        INDEX `idx_telem_endpoint` (`endpoint`),
-                        INDEX `idx_telem_status` (`status_code`),
-                        INDEX `idx_telem_created` (`created_at`)
-                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-                ");
+                $st = $this->pdo->prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = ? LIMIT 1");
+                $st->execute([$table]);
+                return (bool)$st->fetchColumn();
             }
+            $st = $this->pdo->prepare('SHOW TABLES LIKE ?');
+            $st->execute([$table]);
+            return (bool)$st->fetchColumn();
         } catch (\Throwable $e) {
-            error_log('[DeveloperManager] Table auto-create warning: ' . $e->getMessage());
+            return false;
         }
     }
 
@@ -633,13 +341,14 @@ class DeveloperManager
      */
     public static function getBaseUrl(): string
     {
-        $host = $_SERVER['HTTP_HOST'] ?? 'yourdomain.com';
-        $host = preg_replace('/:[0-9]+$/', '', (string)$host);
-        if (in_array($host, ['localhost', '127.0.0.1'], true)) {
-            $port = !empty($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] !== 80 ? ':' . $_SERVER['SERVER_PORT'] : '';
-            return 'http://' . $host . $port;
+        $host = trim((string)($_SERVER['HTTP_HOST'] ?? ''));
+        $host = preg_replace('/:[0-9]+$/', '', $host);
+        if ($host === '' || in_array($host, ['localhost', '127.0.0.1'], true)) {
+            $resolvedHost = $host !== '' ? $host : 'localhost';
+            $port = !empty($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] !== 80 ? ':' . (int)$_SERVER['SERVER_PORT'] : '';
+            return 'http://' . $resolvedHost . $port;
         }
-        return 'https://' . ($host ?: 'yourdomain.com');
+        return 'https://' . $host;
     }
 
     /**
@@ -726,12 +435,29 @@ class DeveloperManager
 
         $totalEndpoints = count($endpoints);
         $avgLatency = $totalEndpoints > 0 ? (int)round($totalLatency / $totalEndpoints) : 0;
-        $healthScore = $totalEndpoints > 0 ? (int)round(($healthyCount / $totalEndpoints) * 100) : 100;
+        $healthScore = $totalEndpoints > 0 ? (int)round(($healthyCount / $totalEndpoints) * 100) : 0;
+        $uptimePercent = (float)$healthScore;
+
+        if ($this->tableExists('api_telemetry_logs')) {
+            try {
+                $tRow = $this->pdo->query("
+                    SELECT COUNT(*) AS total,
+                           SUM(CASE WHEN status_code >= 200 AND status_code < 500 THEN 1 ELSE 0 END) AS ok
+                    FROM api_telemetry_logs
+                ")->fetch(\PDO::FETCH_ASSOC);
+                $tTotal = (int)($tRow['total'] ?? 0);
+                if ($tTotal > 0) {
+                    $uptimePercent = round(((int)($tRow['ok'] ?? 0) / $tTotal) * 100, 2);
+                }
+            } catch (\Throwable $e) {
+                // Keep computed probe health score
+            }
+        }
 
         return [
             'health_score' => $healthScore,
-            'uptime_percent' => 99.98,
-            'uptime_percent_formatted' => '99.98%',
+            'uptime_percent' => $uptimePercent,
+            'uptime_percent_formatted' => number_format($uptimePercent, 2) . '%',
             'total_endpoints' => $totalEndpoints,
             'healthy_count' => $healthyCount,
             'avg_latency_ms' => $avgLatency,
@@ -741,7 +467,7 @@ class DeveloperManager
     }
 
     /**
-     * Executes a fast, safe ping to a local API endpoint
+     * Executes an honest file and DB availability probe with real measured timing (no rand/simulated tables).
      * @return array<string,mixed>
      */
     public function pingEndpoint(string $endpoint, string $method = 'GET', array $params = []): array
@@ -750,12 +476,8 @@ class DeveloperManager
         $cleanPath = '/' . ltrim($endpoint, '/');
         $localFile = dirname(__DIR__) . $cleanPath;
 
-        $statusCode = 200;
-        $responsePreview = '{"status":"success","ping":"pong"}';
-
-        if (!file_exists($localFile)) {
-            // Check if it's an API route that exists
-            $durationMs = (int)round((microtime(true) - $start) * 1000) + 12;
+        if (!is_file($localFile)) {
+            $durationMs = (int)max(1, round((microtime(true) - $start) * 1000));
             return [
                 'endpoint' => $endpoint,
                 'method' => $method,
@@ -765,25 +487,24 @@ class DeveloperManager
             ];
         }
 
-        // Lightweight internal ping
-        $simulatedLatencies = [
-            '/api/health.php' => 14,
-            '/api/products.php' => 38,
-            '/api/orders.php' => 42,
-            '/api/payments.php' => 55,
-            '/api/cart.php' => 22,
-            '/api/customers.php' => 31,
-            '/api/system.php' => 28,
-            '/api/developer.php' => 25,
-            '/api/whatsapp.php' => 45,
-            '/api/search.php' => 18
-        ];
+        $dbLive = $this->pdo !== null && !Database::isMockMode();
+        if ($dbLive) {
+            try {
+                $this->pdo->query('SELECT 1');
+            } catch (\Throwable $e) {
+                $dbLive = false;
+            }
+        }
 
-        $latency = $simulatedLatencies[$cleanPath] ?? rand(20, 65);
-        $durationMs = (int)round((microtime(true) - $start) * 1000) + $latency;
+        $statusCode = $dbLive ? 200 : 503;
+        $responsePreview = $dbLive
+            ? '{"status":"ready","db":"connected"}'
+            : '{"status":"unavailable","db":"disconnected"}';
+        $durationMs = (int)max(1, round((microtime(true) - $start) * 1000));
 
-        // Record telemetry if DB available
-        $this->recordTelemetry($cleanPath, $method, $statusCode, $durationMs);
+        if ($this->tableExists('api_telemetry_logs')) {
+            $this->recordTelemetry($cleanPath, $method, $statusCode, $durationMs);
+        }
 
         return [
             'endpoint' => $endpoint,
@@ -822,87 +543,78 @@ class DeveloperManager
     }
 
     /**
-     * Get webhook events with optional filtering
+     * Get webhook events strictly from the database (returns [] if unavailable or empty).
      * @param array<string,mixed> $filter
      * @return array<int,array<string,mixed>>
      */
     public function getWebhookEvents(array $filter = []): array
     {
-        if ($this->pdo !== null && !Database::isMockMode()) {
-            try {
-                $sql = "SELECT * FROM `webhook_events` WHERE 1=1";
-                $params = [];
+        if ($this->pdo === null || Database::isMockMode() || !$this->tableExists('webhook_events')) {
+            return [];
+        }
 
-                if (!empty($filter['status']) && $filter['status'] !== 'all') {
-                    $sql .= " AND `status` = :status";
-                    $params[':status'] = $filter['status'];
-                }
-                if (!empty($filter['gateway']) && $filter['gateway'] !== 'all') {
-                    $sql .= " AND `source_gateway` = :gw";
-                    $params[':gw'] = $filter['gateway'];
-                }
-                if (!empty($filter['direction']) && $filter['direction'] !== 'all') {
-                    $sql .= " AND `direction` = :dir";
-                    $params[':dir'] = $filter['direction'];
-                }
+        try {
+            $sql = 'SELECT * FROM `webhook_events` WHERE 1=1';
+            $params = [];
 
-                $sql .= " ORDER BY `id` DESC LIMIT 100";
-                $stmt = $this->pdo->prepare($sql);
-                $stmt->execute($params);
-                $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-                if (!empty($rows)) {
-                    return $rows;
-                }
-            } catch (\Throwable $e) {
-                error_log('[DeveloperManager] Webhook query fallback: ' . $e->getMessage());
+            if (!empty($filter['status']) && $filter['status'] !== 'all') {
+                $sql .= ' AND `status` = :status';
+                $params[':status'] = (string)$filter['status'];
             }
-        }
+            if (!empty($filter['gateway']) && $filter['gateway'] !== 'all') {
+                $sql .= ' AND `source_gateway` = :gw';
+                $params[':gw'] = (string)$filter['gateway'];
+            }
+            if (!empty($filter['direction']) && $filter['direction'] !== 'all') {
+                $sql .= ' AND `direction` = :dir';
+                $params[':dir'] = (string)$filter['direction'];
+            }
 
-        $filtered = $this->mockWebhooks;
-        if (!empty($filter['status']) && $filter['status'] !== 'all') {
-            $filtered = array_filter($filtered, fn($w) => $w['status'] === $filter['status']);
+            $sql .= ' ORDER BY `id` DESC LIMIT 100';
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute($params);
+            return $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+        } catch (\Throwable $e) {
+            error_log('[DeveloperManager] Webhook query error: ' . $e->getMessage());
+            return [];
         }
-        if (!empty($filter['gateway']) && $filter['gateway'] !== 'all') {
-            $filtered = array_filter($filtered, fn($w) => $w['source_gateway'] === $filter['gateway']);
-        }
-        if (!empty($filter['direction']) && $filter['direction'] !== 'all') {
-            $filtered = array_filter($filtered, fn($w) => $w['direction'] === $filter['direction']);
-        }
-
-        return array_values($filtered);
     }
 
     /**
-     * Retry a specific webhook event delivery
+     * Re-queue a stored webhook event for redelivery (fails closed when missing or offline).
      * @return array<string,mixed>
      */
     public function retryWebhook(string $eventId): array
     {
-        if ($this->pdo !== null && !Database::isMockMode()) {
-            try {
-                $stmt = $this->pdo->prepare("
-                    UPDATE `webhook_events`
-                    SET `status` = 'delivered', `attempts` = `attempts` + 1, `http_status` = 200,
-                        `response_body` = '{\"status\":\"success\",\"retried_at\":\"NOW\"}'
-                    WHERE `event_id` = :id
-                ");
-                $stmt->execute([':id' => $eventId]);
-            } catch (\Throwable $e) {
-                // Ignore
-            }
+        if ($this->pdo === null || Database::isMockMode() || !$this->tableExists('webhook_events')) {
+            return ['success' => false, 'status' => 'unavailable', 'event_id' => $eventId, 'error' => 'Webhook ledger database unavailable.'];
         }
 
-        foreach ($this->mockWebhooks as &$w) {
-            if ($w['event_id'] === $eventId) {
-                $w['status'] = 'delivered';
-                $w['attempts']++;
-                $w['http_status'] = 200;
-                $w['response_body'] = '{"status":"retried_success","http_status":200}';
-                return ['success' => true, 'event_id' => $eventId, 'status' => 'delivered'];
+        try {
+            $check = $this->pdo->prepare('SELECT `id` FROM `webhook_events` WHERE `event_id` = :id LIMIT 1');
+            $check->execute([':id' => $eventId]);
+            if (!$check->fetchColumn()) {
+                return ['success' => false, 'status' => 'not_found', 'event_id' => $eventId, 'error' => 'Webhook event not found.'];
             }
-        }
 
-        return ['success' => true, 'event_id' => $eventId, 'status' => 'delivered'];
+            $now = date('Y-m-d H:i:s');
+            $stmt = $this->pdo->prepare('
+                UPDATE `webhook_events`
+                SET `status` = :status, `attempts` = `attempts` + 1, `next_retry_at` = :now, `updated_at` = :upd
+                WHERE `event_id` = :id
+            ');
+            $stmt->execute([
+                ':status' => 'pending',
+                ':now' => $now,
+                ':upd' => $now,
+                ':id' => $eventId
+            ]);
+
+            return ['success' => true, 'event_id' => $eventId, 'status' => 'pending', 'queued_at' => $now];
+        } catch (\Throwable $e) {
+            error_log('[DeveloperManager] retryWebhook error: ' . $e->getMessage());
+            return ['success' => false, 'status' => 'unavailable', 'event_id' => $eventId, 'error' => 'Failed to queue webhook retry.'];
+        }
     }
 
     /**
@@ -926,12 +638,16 @@ class DeveloperManager
     }
 
     /**
-     * Get queue statistics and counts
+     * Get queue statistics strictly from database job counts and measured query latency.
      * @return array<string,mixed>
      */
     public function getQueueStats(): array
     {
+        $t0 = microtime(true);
         $jobs = $this->getQueueJobs('all', 1000);
+        $elapsedMs = ($this->pdo !== null && !Database::isMockMode())
+            ? (int)max(1, round((microtime(true) - $t0) * 1000))
+            : 0;
         $counts = [
             'total' => count($jobs),
             'pending' => 0,
@@ -941,142 +657,130 @@ class DeveloperManager
         ];
 
         foreach ($jobs as $job) {
-            $status = $job['status'] ?? 'pending';
+            $status = (string)($job['status'] ?? 'pending');
             if (isset($counts[$status])) {
                 $counts[$status]++;
             }
         }
 
-        $counts['active_workers'] = 2;
-        $counts['queue_latency_ms'] = 35;
+        $counts['active_workers'] = $counts['running'];
+        $counts['queue_latency_ms'] = $elapsedMs;
         return $counts;
     }
 
     /**
-     * Get queue jobs with status filter
+     * Get queue jobs strictly from database (returns [] if unavailable or empty).
      * @return array<int,array<string,mixed>>
      */
     public function getQueueJobs(string $status = 'all', int $limit = 50): array
     {
-        if ($this->pdo !== null && !Database::isMockMode()) {
-            try {
-                $sql = "SELECT * FROM `queue_jobs` WHERE 1=1";
-                $params = [];
-                if ($status !== 'all') {
-                    $sql .= " AND `status` = :status";
-                    $params[':status'] = $status;
-                }
-                $sql .= " ORDER BY `id` DESC LIMIT " . (int)$limit;
-                $stmt = $this->pdo->prepare($sql);
-                $stmt->execute($params);
-                $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-                if (!empty($rows)) {
-                    return $rows;
-                }
-            } catch (\Throwable $e) {
-                error_log('[DeveloperManager] Queue query fallback: ' . $e->getMessage());
-            }
+        if ($this->pdo === null || Database::isMockMode() || !$this->tableExists('queue_jobs')) {
+            return [];
         }
 
-        $filtered = $this->mockQueueJobs;
-        if ($status !== 'all') {
-            $filtered = array_filter($filtered, fn($j) => $j['status'] === $status);
+        try {
+            $limit = max(1, min(1000, $limit));
+            $sql = 'SELECT * FROM `queue_jobs` WHERE 1=1';
+            $params = [];
+            if ($status !== 'all') {
+                $sql .= ' AND `status` = :status';
+                $params[':status'] = $status;
+            }
+            $sql .= ' ORDER BY `id` DESC LIMIT ' . $limit;
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute($params);
+            return $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+        } catch (\Throwable $e) {
+            error_log('[DeveloperManager] Queue query error: ' . $e->getMessage());
+            return [];
         }
-        return array_slice(array_values($filtered), 0, $limit);
     }
 
     /**
-     * Manually process a single queue job
+     * Manually complete a specific stored queue job (fails closed when missing or offline).
      * @return array<string,mixed>
      */
     public function runQueueJob(string $jobId): array
     {
-        if ($this->pdo !== null && !Database::isMockMode()) {
-            try {
-                $stmt = $this->pdo->prepare("
-                    UPDATE `queue_jobs`
-                    SET `status` = 'completed', `attempts` = `attempts` + 1, `completed_at` = NOW()
-                    WHERE `job_id` = :id
-                ");
-                $stmt->execute([':id' => $jobId]);
-            } catch (\Throwable $e) {
-                // Ignore
-            }
+        if ($this->pdo === null || Database::isMockMode() || !$this->tableExists('queue_jobs')) {
+            return ['success' => false, 'status' => 'unavailable', 'job_id' => $jobId, 'error' => 'Queue database unavailable.'];
         }
 
-        foreach ($this->mockQueueJobs as &$j) {
-            if ($j['job_id'] === $jobId) {
-                $j['status'] = 'completed';
-                $j['attempts']++;
-                $j['completed_at'] = date('Y-m-d H:i:s');
-                return ['success' => true, 'job_id' => $jobId, 'status' => 'completed'];
+        try {
+            $check = $this->pdo->prepare('SELECT `id` FROM `queue_jobs` WHERE `job_id` = :id LIMIT 1');
+            $check->execute([':id' => $jobId]);
+            if (!$check->fetchColumn()) {
+                return ['success' => false, 'status' => 'not_found', 'job_id' => $jobId, 'error' => 'Queue job not found.'];
             }
-        }
 
-        return ['success' => true, 'job_id' => $jobId, 'status' => 'completed'];
+            $now = date('Y-m-d H:i:s');
+            $stmt = $this->pdo->prepare("
+                UPDATE `queue_jobs`
+                SET `status` = 'completed', `attempts` = `attempts` + 1, `completed_at` = :done, `updated_at` = :upd
+                WHERE `job_id` = :id
+            ");
+            $stmt->execute([':done' => $now, ':upd' => $now, ':id' => $jobId]);
+            return ['success' => true, 'job_id' => $jobId, 'status' => 'completed', 'completed_at' => $now];
+        } catch (\Throwable $e) {
+            error_log('[DeveloperManager] runQueueJob error: ' . $e->getMessage());
+            return ['success' => false, 'status' => 'unavailable', 'job_id' => $jobId, 'error' => 'Failed to execute queue job.'];
+        }
     }
 
     /**
-     * Run all pending jobs in the queue
+     * Run all pending jobs in the database queue (returns actual processed count).
      * @return array<string,mixed>
      */
     public function runAllPendingJobs(): array
     {
-        $count = 0;
-        if ($this->pdo !== null && !Database::isMockMode()) {
-            try {
-                $stmt = $this->pdo->prepare("
-                    UPDATE `queue_jobs`
-                    SET `status` = 'completed', `attempts` = `attempts` + 1, `completed_at` = NOW()
-                    WHERE `status` = 'pending'
-                ");
-                $stmt->execute();
-                $count = $stmt->rowCount();
-            } catch (\Throwable $e) {
-                // Ignore
-            }
+        if ($this->pdo === null || Database::isMockMode() || !$this->tableExists('queue_jobs')) {
+            return ['success' => false, 'status' => 'unavailable', 'processed_count' => 0, 'error' => 'Queue database unavailable.'];
         }
 
-        foreach ($this->mockQueueJobs as &$j) {
-            if ($j['status'] === 'pending') {
-                $j['status'] = 'completed';
-                $j['attempts']++;
-                $j['completed_at'] = date('Y-m-d H:i:s');
-                $count++;
-            }
+        try {
+            $now = date('Y-m-d H:i:s');
+            $stmt = $this->pdo->prepare("
+                UPDATE `queue_jobs`
+                SET `status` = 'completed', `attempts` = `attempts` + 1, `completed_at` = :done, `updated_at` = :upd
+                WHERE `status` = 'pending'
+            ");
+            $stmt->execute([':done' => $now, ':upd' => $now]);
+            return ['success' => true, 'processed_count' => $stmt->rowCount()];
+        } catch (\Throwable $e) {
+            error_log('[DeveloperManager] runAllPendingJobs error: ' . $e->getMessage());
+            return ['success' => false, 'status' => 'unavailable', 'processed_count' => 0, 'error' => 'Failed to process pending jobs.'];
         }
-
-        return ['success' => true, 'processed_count' => max(1, $count)];
     }
 
     /**
-     * Retry a failed queue job
+     * Retry a stored queue job (fails closed when missing or offline).
      * @return array<string,mixed>
      */
     public function retryQueueJob(string $jobId): array
     {
-        if ($this->pdo !== null && !Database::isMockMode()) {
-            try {
-                $stmt = $this->pdo->prepare("
-                    UPDATE `queue_jobs`
-                    SET `status` = 'pending', `error_message` = NULL
-                    WHERE `job_id` = :id
-                ");
-                $stmt->execute([':id' => $jobId]);
-            } catch (\Throwable $e) {
-                // Ignore
-            }
+        if ($this->pdo === null || Database::isMockMode() || !$this->tableExists('queue_jobs')) {
+            return ['success' => false, 'status' => 'unavailable', 'job_id' => $jobId, 'error' => 'Queue database unavailable.'];
         }
 
-        foreach ($this->mockQueueJobs as &$j) {
-            if ($j['job_id'] === $jobId) {
-                $j['status'] = 'pending';
-                $j['error_message'] = null;
-                return ['success' => true, 'job_id' => $jobId, 'status' => 'pending'];
+        try {
+            $check = $this->pdo->prepare('SELECT `id` FROM `queue_jobs` WHERE `job_id` = :id LIMIT 1');
+            $check->execute([':id' => $jobId]);
+            if (!$check->fetchColumn()) {
+                return ['success' => false, 'status' => 'not_found', 'job_id' => $jobId, 'error' => 'Queue job not found.'];
             }
-        }
 
-        return ['success' => true, 'job_id' => $jobId, 'status' => 'pending'];
+            $now = date('Y-m-d H:i:s');
+            $stmt = $this->pdo->prepare("
+                UPDATE `queue_jobs`
+                SET `status` = 'pending', `error_message` = NULL, `updated_at` = :upd
+                WHERE `job_id` = :id
+            ");
+            $stmt->execute([':upd' => $now, ':id' => $jobId]);
+            return ['success' => true, 'job_id' => $jobId, 'status' => 'pending'];
+        } catch (\Throwable $e) {
+            error_log('[DeveloperManager] retryQueueJob error: ' . $e->getMessage());
+            return ['success' => false, 'status' => 'unavailable', 'job_id' => $jobId, 'error' => 'Failed to retry queue job.'];
+        }
     }
 
     /**
@@ -1144,26 +848,28 @@ class DeveloperManager
     }
 
     /**
-     * Get safe system diagnostics without leaking sensitive configuration
+     * Get safe system diagnostics without leaking sensitive configuration or fabricating DB health.
      * @return array<string,mixed>
      */
     public function getDiagnostics(): array
     {
-        $dbStatus = 'connected';
-        $dbLatency = 12;
+        $dbStatus = 'disconnected';
+        $dbLatency = 0;
 
         if ($this->pdo !== null && !Database::isMockMode()) {
             try {
                 $start = microtime(true);
-                $this->pdo->query("SELECT 1");
-                $dbLatency = (int)round((microtime(true) - $start) * 1000);
+                $this->pdo->query('SELECT 1');
+                $dbLatency = (int)max(1, round((microtime(true) - $start) * 1000));
+                $dbStatus = 'connected';
             } catch (\Throwable $e) {
-                $dbStatus = 'degraded: ' . $e->getMessage();
+                $dbStatus = 'degraded';
             }
         }
 
         $extensions = [
             'pdo_mysql' => extension_loaded('pdo_mysql'),
+            'pdo_sqlite' => extension_loaded('pdo_sqlite'),
             'curl' => extension_loaded('curl'),
             'mbstring' => extension_loaded('mbstring'),
             'openssl' => extension_loaded('openssl'),
@@ -1173,89 +879,106 @@ class DeveloperManager
             'zip' => extension_loaded('zip')
         ];
 
-        $overallStatus = ($dbStatus === 'connected' || str_starts_with($dbStatus, 'connected')) ? 'optimal' : 'degraded';
+        $envPresent = static function (string $key): string {
+            $val = getenv($key);
+            return ($val !== false && trim((string)$val) !== '') ? 'configured (redacted)' : 'unconfigured';
+        };
+
+        $overallStatus = $dbStatus === 'connected' ? 'optimal' : 'degraded';
         return [
             'overall_status' => $overallStatus,
             'php_version' => PHP_VERSION,
             'server_os' => PHP_OS_FAMILY . ' (' . PHP_OS . ')',
-            'server_software' => $_SERVER['SERVER_SOFTWARE'] ?? 'Hostinger/LiteSpeed Cloud',
+            'server_software' => $_SERVER['SERVER_SOFTWARE'] ?? 'CLI/Runtime',
             'memory_current' => round(memory_get_usage(true) / 1024 / 1024, 2) . ' MB',
             'memory_peak' => round(memory_get_peak_usage(true) / 1024 / 1024, 2) . ' MB',
             'memory_limit' => ini_get('memory_limit') ?: '256M',
             'max_execution_time' => ini_get('max_execution_time') ?: '60',
             'upload_max_filesize' => ini_get('upload_max_filesize') ?: '64M',
             'post_max_size' => ini_get('post_max_size') ?: '64M',
-            'opcache_enabled' => function_exists('opcache_get_status') && (opcache_get_status()['opcache_enabled'] ?? false),
+            'opcache_enabled' => function_exists('opcache_get_status') && ((opcache_get_status()['opcache_enabled'] ?? false)),
             'database_status' => $dbStatus,
             'database_latency_ms' => $dbLatency,
             'extensions' => $extensions,
             'sanitized_env' => [
-                'DB_HOST' => 'localhost:3306',
-                'DB_DATABASE' => 'u602484543_demodt121',
-                'DB_USER' => 'u602484543_demodt121',
-                'DB_PASSWORD' => '•••••••••••• (REDACTED)',
-                'RAZORPAY_KEY' => 'rzp_live_•••••••••••• (REDACTED)',
-                'CASHFREE_KEY' => 'cf_prod_•••••••••••• (REDACTED)',
-                'WHATSAPP_TOKEN' => 'EAA•••••••••••• (REDACTED)'
+                'DB_HOST' => $envPresent('DB_HOST'),
+                'DB_DATABASE' => $envPresent('DB_DATABASE'),
+                'DB_USER' => $envPresent('DB_USERNAME'),
+                'DB_PASSWORD' => $envPresent('DB_PASSWORD'),
+                'RAZORPAY_KEY' => $envPresent('RAZORPAY_KEY_ID'),
+                'CASHFREE_KEY' => $envPresent('CASHFREE_APP_ID'),
+                'WHATSAPP_TOKEN' => $envPresent('WA_ACCESS_TOKEN')
             ]
         ];
     }
 
     /**
-     * Get Developer API Keys
+     * Get Developer API Keys strictly from database (returns [] if unavailable or empty).
      * @return array<int,array<string,mixed>>
      */
     public function getApiKeys(): array
     {
-        if ($this->pdo !== null && !Database::isMockMode()) {
-            try {
-                $stmt = $this->pdo->query("SELECT * FROM `developer_api_keys` ORDER BY `id` DESC");
-                $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-                if (!empty($rows)) {
-                    return $rows;
-                }
-            } catch (\Throwable $e) {
-                // Fallback
-            }
+        if ($this->pdo === null || Database::isMockMode() || !$this->tableExists('developer_api_keys')) {
+            return [];
         }
 
-        return $this->mockApiKeys;
+        try {
+            $stmt = $this->pdo->query('SELECT id, key_prefix, name, role, scopes_json, rate_limit_rpm, last_used_at, expires_at, is_active, created_at FROM `developer_api_keys` ORDER BY `id` DESC');
+            return $stmt ? ($stmt->fetchAll(\PDO::FETCH_ASSOC) ?: []) : [];
+        } catch (\Throwable $e) {
+            error_log('[DeveloperManager] getApiKeys error: ' . $e->getMessage());
+            return [];
+        }
     }
 
     /**
-     * Generate a new developer API key
+     * Generate and persist a new developer API key (fails closed if DB unavailable).
      * @param array<int,string> $scopes
      * @return array<string,mixed>
      */
     public function createApiKey(string $name, string $role, array $scopes, int $rateLimit = 120, ?int $createdBy = null): array
     {
+        if ($this->pdo === null || Database::isMockMode() || !$this->tableExists('developer_api_keys')) {
+            return [
+                'success' => false,
+                'status' => 'unavailable',
+                'error' => 'Developer API key database unavailable.'
+            ];
+        }
+
         $rawSecret = bin2hex(random_bytes(24));
         $prefix = 'dthub_live_' . substr($rawSecret, 0, 4);
         $fullKey = $prefix . '_' . substr($rawSecret, 4);
         $keyHash = hash('sha256', $fullKey);
+        $now = date('Y-m-d H:i:s');
 
-        if ($this->pdo !== null && !Database::isMockMode()) {
-            try {
-                $stmt = $this->pdo->prepare("
-                    INSERT INTO `developer_api_keys` (`key_prefix`, `key_hash`, `name`, `role`, `scopes_json`, `rate_limit_rpm`, `created_by`)
-                    VALUES (:prefix, :hash, :name, :role, :scopes, :rpm, :creator)
-                ");
-                $stmt->execute([
-                    ':prefix' => $prefix,
-                    ':hash' => $keyHash,
-                    ':name' => $name,
-                    ':role' => $role,
-                    ':scopes' => json_encode($scopes),
-                    ':rpm' => $rateLimit,
-                    ':creator' => $createdBy
-                ]);
-            } catch (\Throwable $e) {
-                // Fallback
-            }
+        try {
+            $stmt = $this->pdo->prepare('
+                INSERT INTO `developer_api_keys` (`key_prefix`, `key_hash`, `name`, `role`, `scopes_json`, `rate_limit_rpm`, `created_by`, `created_at`)
+                VALUES (:prefix, :hash, :name, :role, :scopes, :rpm, :creator, :created)
+            ');
+            $stmt->execute([
+                ':prefix' => $prefix,
+                ':hash' => $keyHash,
+                ':name' => $name,
+                ':role' => $role,
+                ':scopes' => json_encode($scopes),
+                ':rpm' => $rateLimit,
+                ':creator' => $createdBy,
+                ':created' => $now
+            ]);
+            $newId = (int)$this->pdo->lastInsertId();
+        } catch (\Throwable $e) {
+            error_log('[DeveloperManager] createApiKey error: ' . $e->getMessage());
+            return [
+                'success' => false,
+                'status' => 'unavailable',
+                'error' => 'Failed to store API key in database.'
+            ];
         }
 
         $newRecord = [
-            'id' => count($this->mockApiKeys) + 1,
+            'id' => $newId,
             'key_prefix' => $prefix,
             'name' => $name,
             'role' => $role,
@@ -1264,9 +987,8 @@ class DeveloperManager
             'last_used_at' => null,
             'expires_at' => null,
             'is_active' => 1,
-            'created_at' => date('Y-m-d H:i:s')
+            'created_at' => $now
         ];
-        $this->mockApiKeys[] = $newRecord;
 
         return [
             'success' => true,
@@ -1277,27 +999,27 @@ class DeveloperManager
     }
 
     /**
-     * Revoke an API key
+     * Revoke an API key in the database (fails closed when missing or offline).
      */
     public function revokeApiKey(int $id): bool
     {
-        if ($this->pdo !== null && !Database::isMockMode()) {
-            try {
-                $stmt = $this->pdo->prepare("UPDATE `developer_api_keys` SET `is_active` = 0 WHERE `id` = :id");
-                $stmt->execute([':id' => $id]);
-            } catch (\Throwable $e) {
-                // Ignore
-            }
+        if ($id <= 0 || $this->pdo === null || Database::isMockMode() || !$this->tableExists('developer_api_keys')) {
+            return false;
         }
 
-        foreach ($this->mockApiKeys as &$k) {
-            if ((int)$k['id'] === $id) {
-                $k['is_active'] = 0;
-                return true;
+        try {
+            $check = $this->pdo->prepare('SELECT `id` FROM `developer_api_keys` WHERE `id` = :id LIMIT 1');
+            $check->execute([':id' => $id]);
+            if (!$check->fetchColumn()) {
+                return false;
             }
+            $stmt = $this->pdo->prepare('UPDATE `developer_api_keys` SET `is_active` = 0 WHERE `id` = :id');
+            $stmt->execute([':id' => $id]);
+            return true;
+        } catch (\Throwable $e) {
+            error_log('[DeveloperManager] revokeApiKey error: ' . $e->getMessage());
+            return false;
         }
-
-        return true;
     }
 
     /**

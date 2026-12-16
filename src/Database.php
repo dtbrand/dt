@@ -74,9 +74,15 @@ class Database
 
         $host     = getenv('DB_HOST')     ?: ($cfg['host'] ?? 'localhost');
         $port     = getenv('DB_PORT')     ?: ($cfg['port'] ?? '3306');
-        $dbName   = getenv('DB_DATABASE') ?: (getenv('DB_NAME') ?: ($cfg['database'] ?? 'u602484543_demodt121'));
-        $username = getenv('DB_USERNAME') ?: (getenv('DB_USER') ?: ($cfg['username'] ?? 'u602484543_demodt121'));
-        $password = getenv('DB_PASSWORD') ?: (getenv('DB_PASS') ?: ($cfg['password'] ?? 'Gautam@9006'));
+        $dbName   = getenv('DB_DATABASE') ?: (getenv('DB_NAME') ?: ($cfg['database'] ?? ''));
+        $username = getenv('DB_USERNAME') ?: (getenv('DB_USER') ?: ($cfg['username'] ?? ''));
+        $password = getenv('DB_PASSWORD') ?: (getenv('DB_PASS') ?: ($cfg['password'] ?? ''));
+
+        if ($dbName === '' || $username === '') {
+            self::$isMockMode = in_array(strtolower((string)(getenv('DT_ALLOW_MOCK_MODE') ?: '')), ['1', 'true', 'yes'], true);
+            self::$pdo = null;
+            return null;
+        }
 
         $candidates = array_unique(array_filter([
             $host,
@@ -84,11 +90,10 @@ class Database
             '127.0.0.1',
         ]));
 
-        // Ensure both the configured and master production db name are attempted
-        $dbCandidates = array_unique([$dbName, 'u602484543_demodt121']);
+        $dbCandidates = [$dbName];
 
         foreach ($dbCandidates as $dbTarget) {
-            $userTarget = ($dbTarget === 'u602484543_demodt121') ? 'u602484543_demodt121' : $username;
+            $userTarget = $username;
             foreach (array_unique($candidates) as $h) {
                 try {
                     $dsn = "mysql:host={$h};port={$port};dbname={$dbTarget};charset=utf8mb4";
@@ -112,8 +117,8 @@ class Database
             }
         }
 
-        // Graceful fallback when MySQL server is offline / local development mode
-        self::$isMockMode = true;
+        // Fail closed by default when DB is offline; mock mode only if explicitly opted in for tests.
+        self::$isMockMode = in_array(strtolower((string)(getenv('DT_ALLOW_MOCK_MODE') ?: '')), ['1', 'true', 'yes'], true);
         self::$pdo = null;
         return self::$pdo;
     }

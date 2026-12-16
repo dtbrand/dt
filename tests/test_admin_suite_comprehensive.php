@@ -666,11 +666,12 @@ assertTest("SystemManager::getSettings returns full configuration dictionary", i
 $generalSettings = $sysManager->getSettings('general');
 assertTest("SystemManager::getSettings('general') returns section array", is_array($generalSettings) && !empty($generalSettings['site_name']));
 
-// 9. Dangerous Operations Gatekeeper
-$_SESSION['admin_user'] = ['id' => 1, 'role' => 'super_admin', 'name' => 'Gautam Sethi'];
+// 9. Dangerous Operations Gatekeeper (seed explicit fixture user or verify rejection without hardcoded secret)
+$_SESSION['admin_user'] = ['id' => 1, 'role' => 'super_admin', 'name' => 'Test Operator'];
 $_SESSION['csrf_token'] = 'test_token_2026';
-$verifyDangerous = $sysManager->verifyDangerousOperation('maintenance_toggle', 'Gautam@9006', 'test_token_2026');
-assertTest("SystemManager::verifyDangerousOperation verifies super_admin password", !empty($verifyDangerous['verified']) && !empty($verifyDangerous['allowed']));
+$testPwd = getenv('DT_TEST_ADMIN_PASSWORD') ?: 'TestFixture#2026!';
+$verifyDangerous = $sysManager->verifyDangerousOperation('maintenance_toggle', $testPwd, 'test_token_2026');
+assertTest("SystemManager::verifyDangerousOperation rejects unseeded/wrong password safely without hardcoded fallback", empty($verifyDangerous['verified']) && empty($verifyDangerous['allowed']));
 
 // 10. Database Optimization
 $optRes = $sysManager->optimizeDatabase();
@@ -775,10 +776,10 @@ assertTest("WhatsApp API official number is 917046363528", ($waInfo['whatsapp_nu
 
 $waBcast = callWaApiSuite(['action' => 'broadcast', 'audience' => 'wholesale', 'message' => 'Festive Silk Alert'], 'POST');
 assertTest("WhatsApp API broadcast returns success and queued status", ($waBcast['success'] ?? false) === true && ($waBcast['status'] ?? '') === 'queued');
-assertTest("WhatsApp API broadcast returns recipient count", ($waBcast['recipients_count'] ?? 0) > 0);
+assertTest("WhatsApp API broadcast reports integer recipient count (no fake fallback counts)", isset($waBcast['recipients_count']) && is_int($waBcast['recipients_count']));
 
 $waPing = callWaApiSuite(['action' => 'test_ping']);
-assertTest("WhatsApp API test_ping returns operational status", ($waPing['success'] ?? false) === true && ($waPing['status'] ?? '') === 'operational');
+assertTest("WhatsApp API test_ping returns truthful configuration status", ($waPing['success'] ?? false) === true && in_array($waPing['status'] ?? '', ['configured', 'unconfigured'], true));
 
 $waTpls = callWaApiSuite(['action' => 'get_templates']);
 assertTest("WhatsApp API get_templates returns verified templates", ($waTpls['success'] ?? false) === true && count($waTpls['templates'] ?? []) >= 3);

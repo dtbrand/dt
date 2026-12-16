@@ -40,14 +40,23 @@ $active_subnav = "banners";
             <script>
             window.dtSaveBannerOrder = function() {
                 var ids = Array.from(document.querySelectorAll('#dtBannerGridList .dt-banner-card')).map(function(c) { return Number(c.dataset.bannerId); }).filter(Boolean);
+                var csrf = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                var headers = { 'Content-Type': 'application/json' };
+                if (csrf) headers['X-CSRF-Token'] = csrf;
                 fetch('/api/content.php', {
                     method: 'POST',
                     credentials: 'same-origin',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: headers,
                     body: JSON.stringify({ action: 'reorder_banners', order: ids })
                 })
-                .then(function(r) { return r.json(); })
-                .then(function(res) { if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast((res && res.message) || 'Banner sequence saved!'); })
+                .then(async function(r) { return { ok: r.ok, status: r.status, res: await r.json().catch(function() { return {}; }) }; })
+                .then(function(out) {
+                    if (!out.ok || !out.res || !out.res.success) {
+                        if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast((out.res && (out.res.message || out.res.error)) || 'Failed to save banner sequence.');
+                        return;
+                    }
+                    if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast(out.res.message || 'Banner sequence saved!');
+                })
                 .catch(function() { if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Network error saving banner order.'); });
             };
             </script>

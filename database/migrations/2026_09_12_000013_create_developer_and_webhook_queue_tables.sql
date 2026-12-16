@@ -159,20 +159,4 @@ SET @_x = (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA
 SET @_s = IF(@_x=0, 'ALTER TABLE `webhook_events` ADD INDEX `idx_wh_created` (`created_at`)', 'SELECT 1');
 PREPARE _st FROM @_s; EXECUTE _st; DEALLOCATE PREPARE _st;
 
--- Seed Default Production Webhook Events
-INSERT INTO `webhook_events` (`event_id`, `event_type`, `direction`, `source_gateway`, `target_url`, `payload_json`, `status`, `http_status`, `attempts`, `max_attempts`)
-VALUES
-('evt_rzp_01', 'payment.captured', 'inbound', 'razorpay', 'https://yourdomain.com/api/webhooks/razorpay.php', '{\"entity\":\"event\",\"event\":\"payment.captured\",\"payload\":{\"payment\":{\"id\":\"pay_live_019283\",\"amount\":450000,\"currency\":\"INR\",\"status\":\"captured\"}}}', 'delivered', 200, 1, 5),
-('evt_cfr_02', 'order.paid', 'inbound', 'cashfree', 'https://yourdomain.com/api/webhooks/cashfree.php', '{\"type\":\"PAYMENT_SUCCESS_WEBHOOK\",\"data\":{\"order\":{\"order_id\":\"JH-2026-9021\",\"order_amount\":6200.00}}}', 'delivered', 200, 1, 5),
-('evt_wa_03', 'message.status', 'inbound', 'whatsapp', 'https://yourdomain.com/api/whatsapp/webhook.php', '{\"entry\":[{\"changes\":[{\"field\":\"messages\",\"value\":{\"statuses\":[{\"id\":\"wamid.HBgMOTE3MDQ2MzYzNTI4FQIAERgSRTIwQzUxRjQ4RDhF\",\"status\":\"delivered\"}]}}]}]}', 'delivered', 200, 1, 5),
-('evt_out_04', 'order.dispatched', 'outbound', 'shiprocket', 'https://apiv2.shiprocket.in/v1/external/orders/create/adhoc', '{\"order_id\":\"JH-2026-8910\",\"pickup_location\":\"Surat Textile Market\",\"delivery_pincode\":\"395002\"}', 'delivered', 200, 1, 5)
-ON DUPLICATE KEY UPDATE `event_type` = VALUES(`event_type`);
-
--- Seed Default Background Queue Jobs
-INSERT INTO `queue_jobs` (`job_id`, `queue_name`, `job_type`, `payload_json`, `status`, `attempts`, `max_attempts`)
-VALUES
-('job_wa_901', 'notifications', 'send_whatsapp_order_alert', '{\"phone\":\"917046363528\",\"template\":\"order_confirmation_v2\",\"order_id\":\"JH-2026-9021\"}', 'completed', 1, 3),
-('job_inv_902', 'inventory', 'reconcile_low_stock_threshold', '{\"category\":\"sarees\",\"timestamp\":1741800000}', 'completed', 1, 3),
-('job_mail_903', 'emails', 'send_invoice_pdf_receipt', '{\"email\":\"customer@example.com\",\"order_no\":\"JH-2026-9021\"}', 'completed', 1, 3),
-('job_rep_904', 'reports', 'generate_daily_pnl_cache', '{\"date\":\"2026-09-12\"}', 'pending', 0, 3)
-ON DUPLICATE KEY UPDATE `job_type` = VALUES(`job_type`);
+-- Sample webhook_events and queue_jobs omitted from production migrations (DT-023 / DT-049).

@@ -19,7 +19,7 @@
     <!-- Brand Logo Box -->
     <div class="adm-sidebar-brand">
         <a href="/admin" class="adm-brand-link" title="DT Brand's Executive Admin">
-            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-brand-logo-img">
+            <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-brand-logo-img">
             <div class="adm-brand-seal-mini" title="DT Brand's Admin">DT</div>
             <div class="adm-brand-meta">
                 <span class="adm-brand-name">DT Brand's</span>
@@ -269,10 +269,10 @@
 
                 <!-- ORDERS WITH REAL SVG SUBMENU -->
                 <li class="adm-nav-has-sub ">
-                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (2)">
+                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (0)">
                         <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span class="adm-nav-label">Orders</span>
-                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">2</span>
+                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">0</span>
                         <span class="adm-nav-arrow-wrap" onclick="event.preventDefault(); event.stopPropagation(); toggleSidebarSubmenu(this);" title="Toggle submenu">
                             <svg class="adm-nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </span>
@@ -282,7 +282,7 @@
                             <a href="/admin/orders/index.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Orders</span>
-                                <span class="adm-nav-badge">2</span>
+                                <span class="adm-nav-badge">0</span>
                             </a>
                         </li>
                         <li>
@@ -2235,7 +2235,7 @@
 
             <!-- Mobile Brand Logo Link -->
             <a href="/admin" class="adm-mobile-brand-link" title="DT Brand's Admin CRM">
-                <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-mobile-logo-img">
+                <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-mobile-logo-img">
                 <span class="adm-mobile-brand-title">DT Brand's</span>
             </a>
 
@@ -2400,9 +2400,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="1d5220e5554fa7506b4a2a5e859679e741bf8b7b8b1104bc1e97b5aaa1766b39" />
+<meta name="csrf-token" content="21ea6578d109da8021b5311753c9d7957f0766500c246f042dc2a391ae79c3d1" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '1d5220e5554fa7506b4a2a5e859679e741bf8b7b8b1104bc1e97b5aaa1766b39';
+window.DT_ADMIN_CSRF_TOKEN = '21ea6578d109da8021b5311753c9d7957f0766500c246f042dc2a391ae79c3d1';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2479,13 +2479,12 @@ window.showToast = window.showToast || function(msg, type) {
     window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
-    window.dtAutoClearCache = function() {
+    window.dtAutoClearCache = async function() {
         try {
-            // 1. Clear Web Application Cache Storage
+            // 1. Clear Web Application Cache Storage and wait for completion
             if ('caches' in window) {
-                caches.keys().then(function(cacheNames) {
-                    return Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
-                });
+                const cacheNames = await caches.keys();
+                await Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
             }
             // 2. Clear Session Storage
             sessionStorage.clear();
@@ -2498,7 +2497,7 @@ window.showToast = window.showToast || function(msg, type) {
             }
             localStorage.setItem('dt_cache_bust', Date.now().toString());
 
-            // 4. Show Instant Feedback Toast
+            // 4. Show Feedback Toast only after caches have finished deleting
             if (typeof window.showToast === 'function') {
                 window.showToast('Cache successfully purged! Reloading fresh assets...');
             }
@@ -2508,9 +2507,12 @@ window.showToast = window.showToast || function(msg, type) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('v_fresh', Date.now().toString());
                 window.location.href = url.toString();
-            }, 350);
+            }, 250);
         } catch(err) {
             console.error('Cache purge error:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Cache clear encountered an error. Reloading...', 'error');
+            }
             window.location.reload();
         }
     };
@@ -2963,7 +2965,7 @@ window.showToast = window.showToast || function(msg, type) {
                 <div class="adm-page-title-group">
                     <h1 class="adm-page-title">
                         <span>Marketing Campaigns &amp; Promo Studio</span>
-                        <span class="adm-badge gold">6 Active Promos</span>
+                        <span class="adm-badge gold">3 Active Promos</span>
                     </h1>
                     <p class="adm-page-subtitle">Manage top banners, festive flash sale countdowns, and discount coupon codes.</p>
                 </div>
@@ -2981,7 +2983,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
                         </div>
                     </div>
-                    <div class="adm-kpi-val">6 Active</div>
+                    <div class="adm-kpi-val">3 Active</div>
                     <div class="adm-kpi-bottom">
                         <span class="adm-kpi-delta up">Festive Silk Mela</span>
                     </div>
@@ -3049,7 +3051,7 @@ window.showToast = window.showToast || function(msg, type) {
                             </tr>
                         </thead>
                         <tbody>
-                                                                                                                        <tr id="coupon-row-6">
+                                                                                                                        <tr id="coupon-row-3">
                                     <td><strong style="color:#8A681F; font-size:0.9rem; letter-spacing:0.04em;">FLAT500</strong></td>
                                     <td><strong>₹500 Flat Off</strong></td>
                                     <td>₹2,000</td>
@@ -3060,13 +3062,13 @@ window.showToast = window.showToast || function(msg, type) {
                                             <button type="button" class="dt-btn dt-btn-pale adm-btn-sm" onclick="navigator.clipboard.writeText('FLAT500'); window.showToast('Copied coupon code FLAT500!');">Copy</button>
                                             <form method="POST" style="margin:0; display:inline;" onsubmit="return confirm('Permanently delete coupon FLAT500?');">
                                                 <input type="hidden" name="action" value="delete_coupon">
-                                                <input type="hidden" name="id" value="6">
+                                                <input type="hidden" name="id" value="3">
                                                 <button type="submit" class="dt-btn dt-btn-pale adm-btn-sm" style="color:#DC2626; border-color:#FECACA; background:#FEF2F2;">Delete</button>
                                             </form>
                                         </div>
                                     </td>
                                 </tr>
-                                                                                            <tr id="coupon-row-5">
+                                                                                            <tr id="coupon-row-2">
                                     <td><strong style="color:#8A681F; font-size:0.9rem; letter-spacing:0.04em;">DTWHOLESALE</strong></td>
                                     <td><strong>15% Off</strong></td>
                                     <td>₹5,000</td>
@@ -3077,13 +3079,13 @@ window.showToast = window.showToast || function(msg, type) {
                                             <button type="button" class="dt-btn dt-btn-pale adm-btn-sm" onclick="navigator.clipboard.writeText('DTWHOLESALE'); window.showToast('Copied coupon code DTWHOLESALE!');">Copy</button>
                                             <form method="POST" style="margin:0; display:inline;" onsubmit="return confirm('Permanently delete coupon DTWHOLESALE?');">
                                                 <input type="hidden" name="action" value="delete_coupon">
-                                                <input type="hidden" name="id" value="5">
+                                                <input type="hidden" name="id" value="2">
                                                 <button type="submit" class="dt-btn dt-btn-pale adm-btn-sm" style="color:#DC2626; border-color:#FECACA; background:#FEF2F2;">Delete</button>
                                             </form>
                                         </div>
                                     </td>
                                 </tr>
-                                                                                            <tr id="coupon-row-4">
+                                                                                            <tr id="coupon-row-1">
                                     <td><strong style="color:#8A681F; font-size:0.9rem; letter-spacing:0.04em;">WELCOME10</strong></td>
                                     <td><strong>10% Off</strong></td>
                                     <td>₹1,500</td>
@@ -3093,57 +3095,6 @@ window.showToast = window.showToast || function(msg, type) {
                                         <div style="display:flex; gap:6px;">
                                             <button type="button" class="dt-btn dt-btn-pale adm-btn-sm" onclick="navigator.clipboard.writeText('WELCOME10'); window.showToast('Copied coupon code WELCOME10!');">Copy</button>
                                             <form method="POST" style="margin:0; display:inline;" onsubmit="return confirm('Permanently delete coupon WELCOME10?');">
-                                                <input type="hidden" name="action" value="delete_coupon">
-                                                <input type="hidden" name="id" value="4">
-                                                <button type="submit" class="dt-btn dt-btn-pale adm-btn-sm" style="color:#DC2626; border-color:#FECACA; background:#FEF2F2;">Delete</button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-                                                                                            <tr id="coupon-row-3">
-                                    <td><strong style="color:#8A681F; font-size:0.9rem; letter-spacing:0.04em;">BULK50</strong></td>
-                                    <td><strong>50% Off</strong></td>
-                                    <td>₹20,000</td>
-                                    <td><strong>0 used</strong></td>
-                                    <td><span class="adm-badge success">Active</span></td>
-                                    <td>
-                                        <div style="display:flex; gap:6px;">
-                                            <button type="button" class="dt-btn dt-btn-pale adm-btn-sm" onclick="navigator.clipboard.writeText('BULK50'); window.showToast('Copied coupon code BULK50!');">Copy</button>
-                                            <form method="POST" style="margin:0; display:inline;" onsubmit="return confirm('Permanently delete coupon BULK50?');">
-                                                <input type="hidden" name="action" value="delete_coupon">
-                                                <input type="hidden" name="id" value="3">
-                                                <button type="submit" class="dt-btn dt-btn-pale adm-btn-sm" style="color:#DC2626; border-color:#FECACA; background:#FEF2F2;">Delete</button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-                                                                                            <tr id="coupon-row-2">
-                                    <td><strong style="color:#8A681F; font-size:0.9rem; letter-spacing:0.04em;">VIPRESELLER</strong></td>
-                                    <td><strong>15% Off</strong></td>
-                                    <td>₹3,000</td>
-                                    <td><strong>0 used</strong></td>
-                                    <td><span class="adm-badge success">Active</span></td>
-                                    <td>
-                                        <div style="display:flex; gap:6px;">
-                                            <button type="button" class="dt-btn dt-btn-pale adm-btn-sm" onclick="navigator.clipboard.writeText('VIPRESELLER'); window.showToast('Copied coupon code VIPRESELLER!');">Copy</button>
-                                            <form method="POST" style="margin:0; display:inline;" onsubmit="return confirm('Permanently delete coupon VIPRESELLER?');">
-                                                <input type="hidden" name="action" value="delete_coupon">
-                                                <input type="hidden" name="id" value="2">
-                                                <button type="submit" class="dt-btn dt-btn-pale adm-btn-sm" style="color:#DC2626; border-color:#FECACA; background:#FEF2F2;">Delete</button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-                                                                                            <tr id="coupon-row-1">
-                                    <td><strong style="color:#8A681F; font-size:0.9rem; letter-spacing:0.04em;">FESTIVE25</strong></td>
-                                    <td><strong>25% Off</strong></td>
-                                    <td>₹1,999</td>
-                                    <td><strong>0 used</strong></td>
-                                    <td><span class="adm-badge success">Active</span></td>
-                                    <td>
-                                        <div style="display:flex; gap:6px;">
-                                            <button type="button" class="dt-btn dt-btn-pale adm-btn-sm" onclick="navigator.clipboard.writeText('FESTIVE25'); window.showToast('Copied coupon code FESTIVE25!');">Copy</button>
-                                            <form method="POST" style="margin:0; display:inline;" onsubmit="return confirm('Permanently delete coupon FESTIVE25?');">
                                                 <input type="hidden" name="action" value="delete_coupon">
                                                 <input type="hidden" name="id" value="1">
                                                 <button type="submit" class="dt-btn dt-btn-pale adm-btn-sm" style="color:#DC2626; border-color:#FECACA; background:#FEF2F2;">Delete</button>

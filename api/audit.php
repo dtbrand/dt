@@ -4,24 +4,25 @@
  * Section 35: Central Enterprise Audit Log Admin
  */
 
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With');
-
-if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
-    http_response_code(200);
-    exit;
-}
+require_once __DIR__ . '/cors.php';
+cors_json();
 
 require_once __DIR__ . '/_guard.php';
 require_once __DIR__ . '/../src/AuditManager.php';
 
 use DTBrand\AuditManager;
 
-$auditManager = AuditManager::getInstance();
-$action = isset($_GET['action']) ? strtolower(trim($_GET['action'])) : (isset($_POST['action']) ? strtolower(trim($_POST['action'])) : 'logs');
+// Enforce admin authentication BEFORE any CSV export or ledger query
+dt_api_require_admin('access audit ledger');
 
-// 1. CSV Stream Export Handler
+$auditManager = AuditManager::getInstance();
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+$rawInput = file_get_contents('php://input');
+$jsonInput = is_string($rawInput) ? json_decode($rawInput, true) : null;
+$inputData = is_array($jsonInput) ? $jsonInput : $_POST;
+$action = isset($_GET['action']) ? strtolower(trim((string)$_GET['action'])) : (isset($inputData['action']) ? strtolower(trim((string)$inputData['action'])) : 'logs');
+
+// 1. CSV Stream Export Handler (Admin authenticated)
 if ($action === 'export') {
     $filters = [
         'search'         => $_GET['search'] ?? '',
@@ -43,18 +44,6 @@ if ($action === 'export') {
         header('Cache-Control: max-age=0, no-cache, must-revalidate, proxy-revalidate');
     }
     echo $csv;
-    exit;
-}
-
-// 2. Ensure Admin Authentication for all API queries
-if (function_exists('dt_api_is_admin') && !dt_api_is_admin() && php_sapi_name() !== 'cli') {
-    http_response_code(401);
-    header('Content-Type: application/json; charset=utf-8');
-    echo json_encode([
-        'success' => false,
-        'error'   => 'unauthorized',
-        'message' => 'Administrative privileges required to access audit ledger.'
-    ]);
     exit;
 }
 
@@ -134,8 +123,14 @@ try {
             break;
 
         case 'log':
+            if ($method !== 'POST') {
+                http_response_code(405);
+                echo json_encode(['success' => false, 'message' => 'POST required.']);
+                break;
+            }
+            dt_api_require_csrf(null, $inputData);
             // Super-admin or staff with appropriate permission can record custom administrative events
-            $input = json_decode(file_get_contents('php://input'), true) ?? $_POST;
+            $input = $inputData;
             if (empty($input['action']) || empty($input['entity_type']) || empty($input['entity_id'])) {
                 http_response_code(400);
                 echo json_encode(['success' => false, 'message' => 'Action, entity_type, and entity_id are required fields.']);
@@ -151,6 +146,12 @@ try {
             break;
 
         case 'purge':
+            if ($method !== 'POST') {
+                http_response_code(405);
+                echo json_encode(['success' => false, 'message' => 'POST required.']);
+                break;
+            }
+            dt_api_require_csrf(null, $inputData);
             // Super admin check
             if ($sessionRole !== 'super_admin' && $sessionRole !== 'owner') {
                 http_response_code(403);
@@ -158,7 +159,7 @@ try {
                 break;
             }
 
-            $input = json_decode(file_get_contents('php://input'), true) ?? $_POST;
+            $input = $inputData;
             $retentionDays = isset($input['retention_days']) ? (int)$input['retention_days'] : 90;
 
             try {
@@ -180,10 +181,5 @@ try {
             break;
     }
 } catch (\Throwable $e) {
-    http_response_code(500);
-    echo json_encode([
-        'success' => false,
-        'error'   => 'server_error',
-        'message' => $e->getMessage(),
-    ]);
+    dt_api_error_response($e, 500, 'api/audit.php');
 }

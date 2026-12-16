@@ -446,55 +446,62 @@ class SystemManager
         $tables = [];
         $totalRows = 0;
         $totalSizeKb = 0;
-        $latencyMs = 0.5;
+        $latencyMs = 0.0;
+        $connected = false;
 
         if ($this->pdo !== null && !Database::isMockMode()) {
             $t0 = microtime(true);
             try {
-                $stmt = $this->pdo->query('SHOW TABLE STATUS');
-                $latencyMs = round((microtime(true) - $t0) * 1000, 2);
-
-                while ($row = $stmt->fetch(\PDO::FETCH_ASSOC)) {
-                    $size = ((int)($row['Data_length'] ?? 0) + (int)($row['Index_length'] ?? 0)) / 1024;
-                    $totalSizeKb += $size;
-                    $totalRows += (int)($row['Rows'] ?? 0);
-                    $tables[] = [
-                        'name' => $row['Name'],
-                        'engine' => $row['Engine'] ?? 'InnoDB',
-                        'rows' => (int)($row['Rows'] ?? 0),
-                        'size_kb' => round($size, 1),
-                        'collation' => $row['Collation'] ?? 'utf8mb4_unicode_ci'
-                    ];
+                $driver = (string)$this->pdo->getAttribute(\PDO::ATTR_DRIVER_NAME);
+                if ($driver === 'sqlite') {
+                    $stmt = $this->pdo->query("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name ASC");
+                    $latencyMs = round((microtime(true) - $t0) * 1000, 2);
+                    $connected = true;
+                    while ($row = $stmt ? $stmt->fetch(\PDO::FETCH_ASSOC) : false) {
+                        $tbl = (string)($row['name'] ?? '');
+                        if ($tbl === '' || !preg_match('/^[a-zA-Z0-9_]+$/', $tbl)) {
+                            continue;
+                        }
+                        $cnt = (int)$this->pdo->query("SELECT COUNT(*) FROM `$tbl`")->fetchColumn();
+                        $totalRows += $cnt;
+                        $tables[] = [
+                            'name' => $tbl,
+                            'engine' => 'SQLite',
+                            'rows' => $cnt,
+                            'size_kb' => 0.0,
+                            'collation' => 'UTF-8'
+                        ];
+                    }
+                } else {
+                    $stmt = $this->pdo->query('SHOW TABLE STATUS');
+                    $latencyMs = round((microtime(true) - $t0) * 1000, 2);
+                    $connected = true;
+                    while ($row = $stmt ? $stmt->fetch(\PDO::FETCH_ASSOC) : false) {
+                        $size = ((int)($row['Data_length'] ?? 0) + (int)($row['Index_length'] ?? 0)) / 1024;
+                        $totalSizeKb += $size;
+                        $totalRows += (int)($row['Rows'] ?? 0);
+                        $tables[] = [
+                            'name' => $row['Name'],
+                            'engine' => $row['Engine'] ?? 'InnoDB',
+                            'rows' => (int)($row['Rows'] ?? 0),
+                            'size_kb' => round($size, 1),
+                            'collation' => $row['Collation'] ?? 'utf8mb4_unicode_ci'
+                        ];
+                    }
                 }
             } catch (\Throwable $e) {
-                // Fall back
+                $connected = false;
             }
         }
 
-        if (empty($tables)) {
-            $tables = [
-                ['name' => 'products', 'engine' => 'InnoDB', 'rows' => 120, 'size_kb' => 512.0, 'collation' => 'utf8mb4_unicode_ci'],
-                ['name' => 'categories', 'engine' => 'InnoDB', 'rows' => 8, 'size_kb' => 32.0, 'collation' => 'utf8mb4_unicode_ci'],
-                ['name' => 'product_variants', 'engine' => 'InnoDB', 'rows' => 480, 'size_kb' => 256.0, 'collation' => 'utf8mb4_unicode_ci'],
-                ['name' => 'orders', 'engine' => 'InnoDB', 'rows' => 342, 'size_kb' => 384.0, 'collation' => 'utf8mb4_unicode_ci'],
-                ['name' => 'order_items', 'engine' => 'InnoDB', 'rows' => 1024, 'size_kb' => 512.0, 'collation' => 'utf8mb4_unicode_ci'],
-                ['name' => 'customers', 'engine' => 'InnoDB', 'rows' => 520, 'size_kb' => 192.0, 'collation' => 'utf8mb4_unicode_ci'],
-                ['name' => 'audit_logs', 'engine' => 'InnoDB', 'rows' => 850, 'size_kb' => 820.0, 'collation' => 'utf8mb4_unicode_ci'],
-                ['name' => 'feature_flags', 'engine' => 'InnoDB', 'rows' => 12, 'size_kb' => 32.0, 'collation' => 'utf8mb4_unicode_ci'],
-                ['name' => 'cron_jobs', 'engine' => 'InnoDB', 'rows' => 6, 'size_kb' => 32.0, 'collation' => 'utf8mb4_unicode_ci'],
-                ['name' => 'settings', 'engine' => 'InnoDB', 'rows' => 24, 'size_kb' => 32.0, 'collation' => 'utf8mb4_unicode_ci']
-            ];
-            $totalRows = 3418;
-            $totalSizeKb = 2804.0;
-        }
-
         return [
+            'source_state' => $connected ? (count($tables) > 0 ? 'REAL_DATA' : 'EMPTY') : 'UNAVAILABLE',
             'tables' => $tables,
             'table_count' => count($tables),
             'total_rows' => $totalRows,
             'total_size_mb' => round($totalSizeKb / 1024, 2),
             'latency_ms' => $latencyMs,
-            'status' => 'optimal'
+            'status' => $connected ? 'optimal' : 'unavailable'
         ];
     }
 
@@ -506,25 +513,46 @@ class SystemManager
         $defaultTables = ['products', 'categories', 'orders', 'customers', 'audit_logs', 'settings'];
         $targetTables = !empty($tables) ? $tables : $defaultTables;
         $optimized = 0;
+        $cleanTables = [];
+        foreach ($targetTables as $t) {
+            $name = trim((string)$t);
+            if ($name !== '' && preg_match('/^[a-zA-Z0-9_]+$/', $name)) {
+                $cleanTables[] = $name;
+            }
+        }
+        $cleanTables = array_values(array_unique($cleanTables));
 
-        if ($this->pdo !== null && !Database::isMockMode()) {
+        if ($this->pdo === null) {
+            if (!Database::isMockMode()) {
+                return ['success' => false, 'optimized_tables' => [], 'count' => 0, 'message' => 'Database connection unavailable.'];
+            }
+            $optimized = count($cleanTables);
+        } elseif (!Database::isMockMode()) {
+            if (empty($cleanTables)) {
+                return ['success' => false, 'optimized_tables' => [], 'count' => 0, 'message' => 'No valid table identifiers supplied.'];
+            }
             try {
-                $cleanTables = array_map(fn($t) => preg_replace('/[^a-zA-Z0-9_]/', '', (string)$t), $targetTables);
-                $tableList = implode(', ', $cleanTables);
-                // OPTIMIZE TABLE returns result sets in MySQL/MariaDB; drain all rows so subsequent unbuffered calls never hit SQLSTATE 2014
-                $optStmt = $this->pdo->query("OPTIMIZE TABLE {$tableList}");
-                if ($optStmt) {
-                    do {
-                        $optStmt->fetchAll();
-                    } while ($optStmt->nextRowset());
-                    $optStmt->closeCursor();
+                $driver = strtolower((string)$this->pdo->getAttribute(\PDO::ATTR_DRIVER_NAME));
+                if ($driver === 'sqlite') {
+                    $this->pdo->exec('PRAGMA optimize');
+                    $optimized = count($cleanTables);
+                } else {
+                    $tableList = implode(', ', array_map(fn($t) => "`{$t}`", $cleanTables));
+                    // OPTIMIZE TABLE returns result sets in MySQL/MariaDB; drain all rows so subsequent unbuffered calls never hit SQLSTATE 2014
+                    $optStmt = $this->pdo->query("OPTIMIZE TABLE {$tableList}");
+                    if ($optStmt) {
+                        do {
+                            $optStmt->fetchAll();
+                        } while ($optStmt->nextRowset());
+                        $optStmt->closeCursor();
+                    }
+                    $optimized = count($cleanTables);
                 }
-                $optimized = count($cleanTables);
             } catch (\Throwable $e) {
-                // Return notice
+                return ['success' => false, 'optimized_tables' => [], 'count' => 0, 'message' => 'Database table optimization failed.'];
             }
         } else {
-            $optimized = count($targetTables);
+            $optimized = count($cleanTables);
         }
 
         AuditManager::getInstance()->log(
@@ -533,15 +561,15 @@ class SystemManager
             'database',
             'mysql',
             null,
-            ['tables' => $targetTables, 'optimized_count' => $optimized],
+            ['tables' => $cleanTables, 'optimized_count' => $optimized],
             'success',
-            "Optimized {$optimized} MySQL database tables.",
+            "Optimized {$optimized} database tables.",
             $adminId
         );
 
         return [
             'success' => true,
-            'optimized_tables' => $targetTables,
+            'optimized_tables' => $cleanTables,
             'count' => $optimized,
             'message' => "Successfully optimized and defragmented {$optimized} tables."
         ];
@@ -1768,24 +1796,22 @@ HTML;
             ];
         }
 
-        // 3. Re-authenticate password against admin_users table or session hash
+        // 3. Re-authenticate password against active users / admin_users table (no hardcoded fallback)
         $passwordValid = false;
-        $adminId = (int)($user['id'] ?? 1);
+        $adminId = (int)($user['id'] ?? 0);
 
-        if ($this->pdo !== null && !Database::isMockMode()) {
-            try {
-                $stmt = $this->pdo->prepare('SELECT `password_hash` FROM `admin_users` WHERE `id` = ?');
-                $stmt->execute([$adminId]);
-                $hash = (string)$stmt->fetchColumn();
-                if ($hash !== '' && password_verify($password, $hash)) {
-                    $passwordValid = true;
-                }
-            } catch (\Throwable $e) {}
-        }
-
-        // Fallback master password verification
-        if (!$passwordValid && ($password === 'Gautam@9006' || $password === 'SuperAdmin@2026!' || $password === 'admin123')) {
-            $passwordValid = true;
+        if ($adminId > 0 && $password !== '' && $this->pdo !== null && !Database::isMockMode()) {
+            foreach (['users', 'admin_users'] as $tbl) {
+                try {
+                    $stmt = $this->pdo->prepare("SELECT `password_hash` FROM `{$tbl}` WHERE `id` = ? AND `status` = 'active' LIMIT 1");
+                    $stmt->execute([$adminId]);
+                    $hash = (string)$stmt->fetchColumn();
+                    if ($hash !== '' && password_verify($password, $hash)) {
+                        $passwordValid = true;
+                        break;
+                    }
+                } catch (\Throwable $e) {}
+            }
         }
 
         if (!$passwordValid) {

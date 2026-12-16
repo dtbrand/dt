@@ -377,14 +377,13 @@ Every button across all pages, modals, tables, and forms **MUST ALWAYS** follow 
   2. **GitHub**: Auto-commit with descriptive messages and push to `origin main`.
   3. **Live FTP Server**: Upload all modified files via Python `ftplib` to Hostinger live server `/public_html`.
 
-### 🌐 Production Credentials
+### 🌐 Deployment & Secret Storage Policy
 
-- **FTP Host**: `147.93.99.134:21` (User: `u602484543.yourdomain.com`, Pass: `Gautam@9006`, Remote Dir: `/public_html` (FTP root))
-- **MySQL Database**: `u602484543_demodt121` on `localhost:3306` (User: `u602484543_demodt121`, Pass: `Gautam@9006`)
-- **Website Base URL**: `https://yourdomain.com/`
-- **Official WhatsApp**: `917046363528` (`+91 70463 63528`)
-- **Official UPI VPA**: `917046363528@okaxis` / `dtbrands@icici` (MCC: `5691`)
-- **GitHub Repository**: `https://github.com/dtbrand/arniya.git` (Branch: `main`)
+- **FTP / Hosting Credentials:** Configured strictly via server `.env` and encrypted operator secret store (never committed to Git).
+- **MySQL Database:** Configured strictly via `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` environment variables.
+- **Official WhatsApp:** `917046363528` (`+91 70463 63528`)
+- **Official UPI VPA:** Configured via payment gateway settings (`MCC: 5691`)
+- **GitHub Repository:** `https://github.com/dtbrand/dt.git` (Branch: `main`)
 
 ---
 

@@ -20,7 +20,7 @@
     <!-- Brand Logo Box -->
     <div class="adm-sidebar-brand">
         <a href="/admin" class="adm-brand-link" title="DT Brand's Executive Admin">
-            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-brand-logo-img">
+            <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-brand-logo-img">
             <div class="adm-brand-seal-mini" title="DT Brand's Admin">DT</div>
             <div class="adm-brand-meta">
                 <span class="adm-brand-name">DT Brand's</span>
@@ -270,10 +270,10 @@
 
                 <!-- ORDERS WITH REAL SVG SUBMENU -->
                 <li class="adm-nav-has-sub ">
-                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (2)">
+                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (0)">
                         <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span class="adm-nav-label">Orders</span>
-                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">2</span>
+                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">0</span>
                         <span class="adm-nav-arrow-wrap" onclick="event.preventDefault(); event.stopPropagation(); toggleSidebarSubmenu(this);" title="Toggle submenu">
                             <svg class="adm-nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </span>
@@ -283,7 +283,7 @@
                             <a href="/admin/orders/index.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Orders</span>
-                                <span class="adm-nav-badge">2</span>
+                                <span class="adm-nav-badge">0</span>
                             </a>
                         </li>
                         <li>
@@ -2236,7 +2236,7 @@
 
             <!-- Mobile Brand Logo Link -->
             <a href="/admin" class="adm-mobile-brand-link" title="DT Brand's Admin CRM">
-                <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-mobile-logo-img">
+                <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-mobile-logo-img">
                 <span class="adm-mobile-brand-title">DT Brand's</span>
             </a>
 
@@ -2401,9 +2401,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="d89ff7f72164ddb11ca5e7242388dee8a975cdac9e095513bf1d2d33810ce350" />
+<meta name="csrf-token" content="7ffca705f7b21015a822eb7396b5a3d26e3aec4ec4170a637704bba629d6d664" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = 'd89ff7f72164ddb11ca5e7242388dee8a975cdac9e095513bf1d2d33810ce350';
+window.DT_ADMIN_CSRF_TOKEN = '7ffca705f7b21015a822eb7396b5a3d26e3aec4ec4170a637704bba629d6d664';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2480,13 +2480,12 @@ window.showToast = window.showToast || function(msg, type) {
     window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
-    window.dtAutoClearCache = function() {
+    window.dtAutoClearCache = async function() {
         try {
-            // 1. Clear Web Application Cache Storage
+            // 1. Clear Web Application Cache Storage and wait for completion
             if ('caches' in window) {
-                caches.keys().then(function(cacheNames) {
-                    return Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
-                });
+                const cacheNames = await caches.keys();
+                await Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
             }
             // 2. Clear Session Storage
             sessionStorage.clear();
@@ -2499,7 +2498,7 @@ window.showToast = window.showToast || function(msg, type) {
             }
             localStorage.setItem('dt_cache_bust', Date.now().toString());
 
-            // 4. Show Instant Feedback Toast
+            // 4. Show Feedback Toast only after caches have finished deleting
             if (typeof window.showToast === 'function') {
                 window.showToast('Cache successfully purged! Reloading fresh assets...');
             }
@@ -2509,9 +2508,12 @@ window.showToast = window.showToast || function(msg, type) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('v_fresh', Date.now().toString());
                 window.location.href = url.toString();
-            }, 350);
+            }, 250);
         } catch(err) {
             console.error('Cache purge error:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Cache clear encountered an error. Reloading...', 'error');
+            }
             window.location.reload();
         }
     };
@@ -2995,246 +2997,6 @@ window.showToast = window.showToast || function(msg, type) {
 
             <!-- Provider Cards Grid -->
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:18px;">
-                                                        <div class="adm-card" style="margin-bottom:0; border:1.5px solid #EAE5D9; border-top:4px solid #15803D; display:flex; flex-direction:column; justify-content:space-between;">
-                        <div>
-                            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
-                                <div>
-                                    <h3 style="margin:0 0 2px 0; font-size:1rem; font-weight:800; color:#111827;">
-                                        Meta WhatsApp Cloud API                                    </h3>
-                                    <code style="font-size:0.75rem; color:#64748B;">key: whatsapp_cloud</code>
-                                </div>
-                                <span class="dt-status-badge delivered">
-                                    <span class="dt-radar-dot-green"></span>
-                                    operational                                </span>
-                            </div>
-
-                            <!-- Provider Parameters & Masked Secrets Table -->
-                            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:12px; margin-bottom:14px;">
-                                <span style="font-size:0.7rem; font-weight:800; color:#64748B; text-transform:uppercase; display:block; margin-bottom:6px;">Parameters &amp; Security Vault:</span>
-                                <table style="width:100%; font-size:0.78rem; border-collapse:collapse;">
-                                                                            <tr style="border-bottom:1px solid #EDF2F7;">
-                                            <td style="padding:4px 0; color:#64748B; font-weight:600;">phone_number_id</td>
-                                            <td style="padding:4px 0; text-align:right;">
-                                                                                                    <code style="background:#FFFFFF; padding:2px 6px; border-radius:4px; border:1px solid #CBD5E1; color:#1E293B; font-weight:700;">1029384756</code>
-                                                                                            </td>
-                                        </tr>
-                                                                            <tr style="border-bottom:1px solid #EDF2F7;">
-                                            <td style="padding:4px 0; color:#64748B; font-weight:600;">waba_id</td>
-                                            <td style="padding:4px 0; text-align:right;">
-                                                                                                    <code style="background:#FFFFFF; padding:2px 6px; border-radius:4px; border:1px solid #CBD5E1; color:#1E293B; font-weight:700;">9876543210</code>
-                                                                                            </td>
-                                        </tr>
-                                                                            <tr style="border-bottom:1px solid #EDF2F7;">
-                                            <td style="padding:4px 0; color:#64748B; font-weight:600;">api_version</td>
-                                            <td style="padding:4px 0; text-align:right;">
-                                                                                                    <code style="background:#FFFFFF; padding:2px 6px; border-radius:4px; border:1px solid #CBD5E1; color:#1E293B; font-weight:700;">v19.0</code>
-                                                                                            </td>
-                                        </tr>
-                                                                            <tr style="border-bottom:1px solid #EDF2F7;">
-                                            <td style="padding:4px 0; color:#64748B; font-weight:600;">access_token</td>
-                                            <td style="padding:4px 0; text-align:right;">
-                                                                                                    <span class="dt-secret-pill">••••••••••••••••</span>
-                                                                                            </td>
-                                        </tr>
-                                                                    </table>
-                            </div>
-
-                            <!-- Health Metrics -->
-                            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:#64748B; margin-bottom:14px;">
-                                <div>
-                                    Ping Latency: <strong id="latency-whatsapp_cloud" style="color:#15803D;">42ms</strong>
-                                </div>
-                                <div>
-                                    Last Ping: <span style="color:#111827; font-weight:600;">18:56:30</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Action Button -->
-                        <div style="border-top:1px solid #EAE5D9; padding-top:12px; display:flex; justify-content:flex-end;">
-                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" style="display:inline-flex; align-items:center; gap:6px;" onclick="window.DTNotifications.testProvider('whatsapp_cloud', this)">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                                <span>Ping Handshake</span>
-                            </button>
-                        </div>
-                    </div>
-                                                        <div class="adm-card" style="margin-bottom:0; border:1.5px solid #EAE5D9; border-top:4px solid #1D4ED8; display:flex; flex-direction:column; justify-content:space-between;">
-                        <div>
-                            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
-                                <div>
-                                    <h3 style="margin:0 0 2px 0; font-size:1rem; font-weight:800; color:#111827;">
-                                        Hostinger Enterprise SMTP                                    </h3>
-                                    <code style="font-size:0.75rem; color:#64748B;">key: smtp_mail</code>
-                                </div>
-                                <span class="dt-status-badge delivered">
-                                    <span class="dt-radar-dot-green"></span>
-                                    operational                                </span>
-                            </div>
-
-                            <!-- Provider Parameters & Masked Secrets Table -->
-                            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:12px; margin-bottom:14px;">
-                                <span style="font-size:0.7rem; font-weight:800; color:#64748B; text-transform:uppercase; display:block; margin-bottom:6px;">Parameters &amp; Security Vault:</span>
-                                <table style="width:100%; font-size:0.78rem; border-collapse:collapse;">
-                                                                            <tr style="border-bottom:1px solid #EDF2F7;">
-                                            <td style="padding:4px 0; color:#64748B; font-weight:600;">host</td>
-                                            <td style="padding:4px 0; text-align:right;">
-                                                                                                    <code style="background:#FFFFFF; padding:2px 6px; border-radius:4px; border:1px solid #CBD5E1; color:#1E293B; font-weight:700;">smtp.hostinger.com</code>
-                                                                                            </td>
-                                        </tr>
-                                                                            <tr style="border-bottom:1px solid #EDF2F7;">
-                                            <td style="padding:4px 0; color:#64748B; font-weight:600;">port</td>
-                                            <td style="padding:4px 0; text-align:right;">
-                                                                                                    <code style="background:#FFFFFF; padding:2px 6px; border-radius:4px; border:1px solid #CBD5E1; color:#1E293B; font-weight:700;">465</code>
-                                                                                            </td>
-                                        </tr>
-                                                                            <tr style="border-bottom:1px solid #EDF2F7;">
-                                            <td style="padding:4px 0; color:#64748B; font-weight:600;">encryption</td>
-                                            <td style="padding:4px 0; text-align:right;">
-                                                                                                    <code style="background:#FFFFFF; padding:2px 6px; border-radius:4px; border:1px solid #CBD5E1; color:#1E293B; font-weight:700;">ssl</code>
-                                                                                            </td>
-                                        </tr>
-                                                                            <tr style="border-bottom:1px solid #EDF2F7;">
-                                            <td style="padding:4px 0; color:#64748B; font-weight:600;">username</td>
-                                            <td style="padding:4px 0; text-align:right;">
-                                                                                                    <code style="background:#FFFFFF; padding:2px 6px; border-radius:4px; border:1px solid #CBD5E1; color:#1E293B; font-weight:700;">concierge@yourdomain.com</code>
-                                                                                            </td>
-                                        </tr>
-                                                                            <tr style="border-bottom:1px solid #EDF2F7;">
-                                            <td style="padding:4px 0; color:#64748B; font-weight:600;">password</td>
-                                            <td style="padding:4px 0; text-align:right;">
-                                                                                                    <span class="dt-secret-pill">••••••••••••••••</span>
-                                                                                            </td>
-                                        </tr>
-                                                                    </table>
-                            </div>
-
-                            <!-- Health Metrics -->
-                            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:#64748B; margin-bottom:14px;">
-                                <div>
-                                    Ping Latency: <strong id="latency-smtp_mail" style="color:#1D4ED8;">58ms</strong>
-                                </div>
-                                <div>
-                                    Last Ping: <span style="color:#111827; font-weight:600;">18:51:30</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Action Button -->
-                        <div style="border-top:1px solid #EAE5D9; padding-top:12px; display:flex; justify-content:flex-end;">
-                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" style="display:inline-flex; align-items:center; gap:6px;" onclick="window.DTNotifications.testProvider('smtp_mail', this)">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                                <span>Ping Handshake</span>
-                            </button>
-                        </div>
-                    </div>
-                                                        <div class="adm-card" style="margin-bottom:0; border:1.5px solid #EAE5D9; border-top:4px solid #8A681F; display:flex; flex-direction:column; justify-content:space-between;">
-                        <div>
-                            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
-                                <div>
-                                    <h3 style="margin:0 0 2px 0; font-size:1rem; font-weight:800; color:#111827;">
-                                        MSG91 DLT Enterprise SMS                                    </h3>
-                                    <code style="font-size:0.75rem; color:#64748B;">key: msg91_sms</code>
-                                </div>
-                                <span class="dt-status-badge delivered">
-                                    <span class="dt-radar-dot-green"></span>
-                                    operational                                </span>
-                            </div>
-
-                            <!-- Provider Parameters & Masked Secrets Table -->
-                            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:12px; margin-bottom:14px;">
-                                <span style="font-size:0.7rem; font-weight:800; color:#64748B; text-transform:uppercase; display:block; margin-bottom:6px;">Parameters &amp; Security Vault:</span>
-                                <table style="width:100%; font-size:0.78rem; border-collapse:collapse;">
-                                                                            <tr style="border-bottom:1px solid #EDF2F7;">
-                                            <td style="padding:4px 0; color:#64748B; font-weight:600;">sender_id</td>
-                                            <td style="padding:4px 0; text-align:right;">
-                                                                                                    <code style="background:#FFFFFF; padding:2px 6px; border-radius:4px; border:1px solid #CBD5E1; color:#1E293B; font-weight:700;">DTHNTX</code>
-                                                                                            </td>
-                                        </tr>
-                                                                            <tr style="border-bottom:1px solid #EDF2F7;">
-                                            <td style="padding:4px 0; color:#64748B; font-weight:600;">route</td>
-                                            <td style="padding:4px 0; text-align:right;">
-                                                                                                    <code style="background:#FFFFFF; padding:2px 6px; border-radius:4px; border:1px solid #CBD5E1; color:#1E293B; font-weight:700;">4</code>
-                                                                                            </td>
-                                        </tr>
-                                                                            <tr style="border-bottom:1px solid #EDF2F7;">
-                                            <td style="padding:4px 0; color:#64748B; font-weight:600;">auth_key</td>
-                                            <td style="padding:4px 0; text-align:right;">
-                                                                                                    <span class="dt-secret-pill">••••••••••••••••</span>
-                                                                                            </td>
-                                        </tr>
-                                                                    </table>
-                            </div>
-
-                            <!-- Health Metrics -->
-                            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:#64748B; margin-bottom:14px;">
-                                <div>
-                                    Ping Latency: <strong id="latency-msg91_sms" style="color:#8A681F;">35ms</strong>
-                                </div>
-                                <div>
-                                    Last Ping: <span style="color:#111827; font-weight:600;">18:46:30</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Action Button -->
-                        <div style="border-top:1px solid #EAE5D9; padding-top:12px; display:flex; justify-content:flex-end;">
-                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" style="display:inline-flex; align-items:center; gap:6px;" onclick="window.DTNotifications.testProvider('msg91_sms', this)">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                                <span>Ping Handshake</span>
-                            </button>
-                        </div>
-                    </div>
-                                                        <div class="adm-card" style="margin-bottom:0; border:1.5px solid #EAE5D9; border-top:4px solid #9333EA; display:flex; flex-direction:column; justify-content:space-between;">
-                        <div>
-                            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
-                                <div>
-                                    <h3 style="margin:0 0 2px 0; font-size:1rem; font-weight:800; color:#111827;">
-                                        Firebase Cloud Messaging (FCM)                                    </h3>
-                                    <code style="font-size:0.75rem; color:#64748B;">key: fcm_push</code>
-                                </div>
-                                <span class="dt-status-badge delivered">
-                                    <span class="dt-radar-dot-green"></span>
-                                    operational                                </span>
-                            </div>
-
-                            <!-- Provider Parameters & Masked Secrets Table -->
-                            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:12px; margin-bottom:14px;">
-                                <span style="font-size:0.7rem; font-weight:800; color:#64748B; text-transform:uppercase; display:block; margin-bottom:6px;">Parameters &amp; Security Vault:</span>
-                                <table style="width:100%; font-size:0.78rem; border-collapse:collapse;">
-                                                                            <tr style="border-bottom:1px solid #EDF2F7;">
-                                            <td style="padding:4px 0; color:#64748B; font-weight:600;">project_id</td>
-                                            <td style="padding:4px 0; text-align:right;">
-                                                                                                    <code style="background:#FFFFFF; padding:2px 6px; border-radius:4px; border:1px solid #CBD5E1; color:#1E293B; font-weight:700;">dt-brands-arniya</code>
-                                                                                            </td>
-                                        </tr>
-                                                                            <tr style="border-bottom:1px solid #EDF2F7;">
-                                            <td style="padding:4px 0; color:#64748B; font-weight:600;">server_key</td>
-                                            <td style="padding:4px 0; text-align:right;">
-                                                                                                    <span class="dt-secret-pill">••••••••••••••••</span>
-                                                                                            </td>
-                                        </tr>
-                                                                    </table>
-                            </div>
-
-                            <!-- Health Metrics -->
-                            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:#64748B; margin-bottom:14px;">
-                                <div>
-                                    Ping Latency: <strong id="latency-fcm_push" style="color:#9333EA;">28ms</strong>
-                                </div>
-                                <div>
-                                    Last Ping: <span style="color:#111827; font-weight:600;">18:41:30</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Action Button -->
-                        <div style="border-top:1px solid #EAE5D9; padding-top:12px; display:flex; justify-content:flex-end;">
-                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" style="display:inline-flex; align-items:center; gap:6px;" onclick="window.DTNotifications.testProvider('fcm_push', this)">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                                <span>Ping Handshake</span>
-                            </button>
-                        </div>
-                    </div>
                             </div>
 
         </main>

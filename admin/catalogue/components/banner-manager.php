@@ -82,16 +82,20 @@ try {
 </div>
 <script>
 window.dtToggleBannerStatus = function(badgeEl, bannerId) {
+    var csrf = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    var headers = { 'Content-Type': 'application/json' };
+    if (csrf) headers['X-CSRF-Token'] = csrf;
     fetch('/api/content.php', {
         method: 'POST',
         credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
+        headers: headers,
         body: JSON.stringify({ action: 'toggle_banner', id: Number(bannerId) })
     })
-    .then(function(r) { return r.json(); })
-    .then(function(res) {
-        if (!res || !res.success) {
-            if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast((res && res.message) || 'Failed to update banner.');
+    .then(async function(r) { return { ok: r.ok, status: r.status, res: await r.json().catch(function() { return {}; }) }; })
+    .then(function(out) {
+        var res = out.res;
+        if (!out.ok || !res || !res.success) {
+            if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast((res && (res.message || res.error)) || 'Failed to update banner.');
             return;
         }
         var isLive = res.status === 'active';
@@ -103,16 +107,20 @@ window.dtToggleBannerStatus = function(badgeEl, bannerId) {
 };
 window.dtDeleteBannerCard = function(btn, bannerId, title) {
     var doDel = function() {
+        var csrf = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        var headers = { 'Content-Type': 'application/json' };
+        if (csrf) headers['X-CSRF-Token'] = csrf;
         fetch('/api/content.php', {
             method: 'POST',
             credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json' },
+            headers: headers,
             body: JSON.stringify({ action: 'delete_banner', id: Number(bannerId) })
         })
-        .then(function(r) { return r.json(); })
-        .then(function(res) {
-            if (!res || !res.success) {
-                if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast((res && res.message) || 'Failed to delete banner.');
+        .then(async function(r) { return { ok: r.ok, status: r.status, res: await r.json().catch(function() { return {}; }) }; })
+        .then(function(out) {
+            var res = out.res;
+            if (!out.ok || !res || !res.success) {
+                if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast((res && (res.message || res.error)) || 'Failed to delete banner.');
                 return;
             }
             var card = btn.closest('.dt-banner-card');

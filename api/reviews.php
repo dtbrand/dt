@@ -53,6 +53,11 @@ try {
                 echo json_encode(['success' => false, 'message' => 'Review not found.']);
                 exit;
             }
+            if (!dt_api_is_admin() && strtolower((string)($review['status'] ?? '')) !== 'approved') {
+                if (!headers_sent()) http_response_code(403);
+                echo json_encode(['success' => false, 'error' => 'forbidden', 'message' => 'Admin sign-in required to inspect non-approved reviews.']);
+                exit;
+            }
             echo json_encode(['success' => true, 'review' => $review], JSON_PRETTY_PRINT);
             exit;
         }
@@ -114,6 +119,7 @@ try {
         // A. Store Reply Action
         if ($postAction === 'reply') {
             dt_api_require_admin('reply to reviews');
+            dt_api_require_csrf(null, $data);
 
             if ($reviewId <= 0) {
                 if (!headers_sent()) http_response_code(400);
@@ -146,6 +152,7 @@ try {
         // B. Batch Moderation (Approve or Reject Multiple)
         if (in_array($postAction, ['batch_approve', 'batch_reject'], true)) {
             dt_api_require_admin('moderate reviews');
+            dt_api_require_csrf(null, $data);
             $ids = $data['ids'] ?? [];
             if (!is_array($ids) || empty($ids)) {
                 if (!headers_sent()) http_response_code(400);
@@ -167,6 +174,7 @@ try {
         // C. Single Moderation Actions
         if (in_array($postAction, ['approve', 'reject', 'flag', 'unpublish', 'delete'], true)) {
             dt_api_require_admin('moderate reviews');
+            dt_api_require_csrf(null, $data);
 
             if ($reviewId <= 0) {
                 if (!headers_sent()) http_response_code(400);

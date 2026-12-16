@@ -5,9 +5,13 @@ import ssl
 import time
 import io
 
-FTP_HOST = '147.93.99.134'
-FTP_USER = 'u602484543.yourdomain.com'
-FTP_PASS = 'Gautam@9006'
+import os
+
+FTP_HOST = os.environ.get('DT_FTP_HOST', '')
+FTP_USER = os.environ.get('DT_FTP_USER', '')
+FTP_PASS = os.environ.get('DT_FTP_PASS', '')
+if not (FTP_HOST and FTP_USER and FTP_PASS):
+    raise SystemExit('Set DT_FTP_HOST, DT_FTP_USER, and DT_FTP_PASS env vars before running.')
 
 PATCH_PHP = """<?php
 require_once __DIR__ . '/src/Database.php';

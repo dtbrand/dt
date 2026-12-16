@@ -20,31 +20,53 @@ use DTBrand\Database;
 try {
     Auth::initSession();
     $preAuthSessionId = session_id();
+    $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     $action = $_GET['action'] ?? ($_POST['action'] ?? 'session');
     $rawInput = file_get_contents('php://input');
     $data = json_decode($rawInput, true) ?: $_POST;
 
     if ($action === 'login') {
+        if ($method !== 'POST') {
+            http_response_code(405);
+            echo json_encode(['success' => false, 'message' => 'POST method required.'], JSON_PRETTY_PRINT);
+            exit;
+        }
         // Accept any of the field names the storefront forms use for the
         // phone-or-email identity. Auth::login() resolves either against
         // customers.phone / customers.email.
-        $phoneOrEmail = trim($data['identity'] ?? ($data['phone'] ?? ($data['email'] ?? '')));
-        $password = $data['password'] ?? '';
+        $phoneOrEmail = trim((string)($data['identity'] ?? ($data['phone'] ?? ($data['email'] ?? ''))));
+        $password = (string)($data['password'] ?? '');
         $res = Auth::login($phoneOrEmail, $password);
         if (!$res['success']) {
-            http_response_code(401);
-        } elseif (!empty($res['user']['id'])) {
-            CartManager::mergeGuestCartToCustomer($preAuthSessionId, (int)$res['user']['id']);
+            http_response_code(!empty($res['rate_limited']) ? 429 : (!empty($res['pending_approval']) ? 403 : 401));
+        } else {
+            if (!empty($res['user']['id'])) {
+                CartManager::mergeGuestCartToCustomer($preAuthSessionId, (int)$res['user']['id']);
+            }
+            $res['csrf_token'] = Auth::generateCsrfToken();
         }
         echo json_encode($res, JSON_PRETTY_PRINT);
         exit;
     }
 
     if ($action === 'register') {
+        if ($method !== 'POST') {
+            http_response_code(405);
+            echo json_encode(['success' => false, 'message' => 'POST method required.'], JSON_PRETTY_PRINT);
+            exit;
+        }
+        require_once __DIR__ . '/../src/RateLimiter.php';
+        $regIp = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+        $regRate = \DTBrand\RateLimiter::check('register', $regIp, 10, 60);
+        if (!$regRate['allowed']) {
+            http_response_code(429);
+            echo json_encode(['success' => false, 'rate_limited' => true, 'message' => "Too many registration attempts. Try again in {$regRate['retry_after']} minute(s)."], JSON_PRETTY_PRINT);
+            exit;
+        }
         $res = Auth::register($data);
         if (!$res['success']) {
-            http_response_code(400);
-        } elseif (!empty($res['user']['id'])) {
+            http_response_code(!empty($res['already_registered']) ? 409 : 400);
+        } elseif (!empty($res['user']['id']) && ($res['user']['status'] ?? '') === 'active') {
             CartManager::mergeGuestCartToCustomer($preAuthSessionId, (int)$res['user']['id']);
             $pdoConn = Database::getConnection();
             if ($pdoConn !== null && !Database::isMockMode()) {
@@ -58,12 +80,21 @@ try {
                     } catch (\Throwable $e) {}
                 }
             }
+            $res['csrf_token'] = Auth::generateCsrfToken();
+        } else {
+            http_response_code(201);
         }
         echo json_encode($res, JSON_PRETTY_PRINT);
         exit;
     }
 
     if ($action === 'logout') {
+        if ($method !== 'POST') {
+            http_response_code(405);
+            echo json_encode(['success' => false, 'message' => 'POST method required.'], JSON_PRETTY_PRINT);
+            exit;
+        }
+        dt_api_require_csrf(null, $data);
         Auth::logout();
         echo json_encode(['success' => true, 'message' => 'Logged out successfully.'], JSON_PRETTY_PRINT);
         exit;
@@ -227,33 +258,53 @@ try {
     }
 
     if ($action === 'forgot_password') {
+        if ($method !== 'POST') {
+            http_response_code(405);
+            echo json_encode(['success' => false, 'message' => 'POST method required.'], JSON_PRETTY_PRINT);
+            exit;
+        }
         // Always answers the same way whether or not the account exists, so this
         // cannot be used to enumerate registered phone numbers.
-        $identity = trim($data['identity'] ?? ($data['phone'] ?? ($data['email'] ?? '')));
+        $identity = trim((string)($data['identity'] ?? ($data['phone'] ?? ($data['email'] ?? ''))));
         $res = Auth::requestPasswordReset($identity);
+        if (!empty($res['rate_limited'])) {
+            http_response_code(429);
+        }
         echo json_encode($res, JSON_PRETTY_PRINT);
         exit;
     }
 
     if ($action === 'reset_password') {
-        $identity = trim($data['identity'] ?? ($data['phone'] ?? ($data['email'] ?? '')));
-        $code = trim($data['code'] ?? ($data['token'] ?? ''));
+        if ($method !== 'POST') {
+            http_response_code(405);
+            echo json_encode(['success' => false, 'message' => 'POST method required.'], JSON_PRETTY_PRINT);
+            exit;
+        }
+        $identity = trim((string)($data['identity'] ?? ($data['phone'] ?? ($data['email'] ?? ''))));
+        $code = trim((string)($data['code'] ?? ($data['token'] ?? '')));
         $newPw = (string)($data['new_password'] ?? ($data['password'] ?? ''));
         $res = Auth::resetPassword($code, $newPw, $identity);
         if (!$res['success']) {
-            http_response_code(400);
+            http_response_code(!empty($res['rate_limited']) ? 429 : 400);
         }
         echo json_encode($res, JSON_PRETTY_PRINT);
         exit;
     }
 
     if ($action === 'admin_login') {
-        $email = trim($data['email'] ?? ($data['username'] ?? ($data['phone'] ?? ($data['identity'] ?? ''))));
-        $password = $data['password'] ?? '';
+        if ($method !== 'POST') {
+            http_response_code(405);
+            echo json_encode(['success' => false, 'message' => 'POST method required.'], JSON_PRETTY_PRINT);
+            exit;
+        }
+        $email = trim((string)($data['email'] ?? ($data['username'] ?? ($data['phone'] ?? ($data['identity'] ?? '')))));
+        $password = (string)($data['password'] ?? '');
         $res = Auth::adminLogin($email, $password);
 
         if (!$res['success']) {
-            http_response_code(401);
+            http_response_code(!empty($res['rate_limited']) ? 429 : 401);
+        } else {
+            $res['csrf_token'] = Auth::generateCsrfToken();
         }
         echo json_encode($res, JSON_PRETTY_PRINT);
         exit;
@@ -346,7 +397,7 @@ try {
         exit;
     }
 
-    if ($action === 'session') {
+    if ($action === 'session' || $action === 'me') {
         $user = Auth::getCurrentUser();
         $isAdmin = dt_api_is_admin();
         $admin = $_SESSION['admin_user'] ?? ($_SESSION['admin'] ?? null);
@@ -356,6 +407,7 @@ try {
             ? dt_ensure_personal_link($pdoConn, $user)
             : null;
         echo json_encode([
+            'success' => true,
             'authenticated' => ($user !== null),
             'user' => $user,
             'personal_link' => $pLink,

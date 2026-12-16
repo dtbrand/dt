@@ -19,7 +19,7 @@
     <!-- Brand Logo Box -->
     <div class="adm-sidebar-brand">
         <a href="/admin" class="adm-brand-link" title="DT Brand's Executive Admin">
-            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-brand-logo-img">
+            <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-brand-logo-img">
             <div class="adm-brand-seal-mini" title="DT Brand's Admin">DT</div>
             <div class="adm-brand-meta">
                 <span class="adm-brand-name">DT Brand's</span>
@@ -269,10 +269,10 @@
 
                 <!-- ORDERS WITH REAL SVG SUBMENU -->
                 <li class="adm-nav-has-sub ">
-                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (2)">
+                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (0)">
                         <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span class="adm-nav-label">Orders</span>
-                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">2</span>
+                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">0</span>
                         <span class="adm-nav-arrow-wrap" onclick="event.preventDefault(); event.stopPropagation(); toggleSidebarSubmenu(this);" title="Toggle submenu">
                             <svg class="adm-nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </span>
@@ -282,7 +282,7 @@
                             <a href="/admin/orders/index.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Orders</span>
-                                <span class="adm-nav-badge">2</span>
+                                <span class="adm-nav-badge">0</span>
                             </a>
                         </li>
                         <li>
@@ -2235,7 +2235,7 @@
 
             <!-- Mobile Brand Logo Link -->
             <a href="/admin" class="adm-mobile-brand-link" title="DT Brand's Admin CRM">
-                <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-mobile-logo-img">
+                <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-mobile-logo-img">
                 <span class="adm-mobile-brand-title">DT Brand's</span>
             </a>
 
@@ -2400,9 +2400,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="ee0da2543d80af461c913dec2799772171fa7778c6578b4cc7d73f86d4f1188b" />
+<meta name="csrf-token" content="c95b6e1796fc131ecdb8e851a54b531dead67d10f8df1ce8b59298cd9bc14320" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = 'ee0da2543d80af461c913dec2799772171fa7778c6578b4cc7d73f86d4f1188b';
+window.DT_ADMIN_CSRF_TOKEN = 'c95b6e1796fc131ecdb8e851a54b531dead67d10f8df1ce8b59298cd9bc14320';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2479,13 +2479,12 @@ window.showToast = window.showToast || function(msg, type) {
     window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
-    window.dtAutoClearCache = function() {
+    window.dtAutoClearCache = async function() {
         try {
-            // 1. Clear Web Application Cache Storage
+            // 1. Clear Web Application Cache Storage and wait for completion
             if ('caches' in window) {
-                caches.keys().then(function(cacheNames) {
-                    return Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
-                });
+                const cacheNames = await caches.keys();
+                await Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
             }
             // 2. Clear Session Storage
             sessionStorage.clear();
@@ -2498,7 +2497,7 @@ window.showToast = window.showToast || function(msg, type) {
             }
             localStorage.setItem('dt_cache_bust', Date.now().toString());
 
-            // 4. Show Instant Feedback Toast
+            // 4. Show Feedback Toast only after caches have finished deleting
             if (typeof window.showToast === 'function') {
                 window.showToast('Cache successfully purged! Reloading fresh assets...');
             }
@@ -2508,9 +2507,12 @@ window.showToast = window.showToast || function(msg, type) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('v_fresh', Date.now().toString());
                 window.location.href = url.toString();
-            }, 350);
+            }, 250);
         } catch(err) {
             console.error('Cache purge error:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Cache clear encountered an error. Reloading...', 'error');
+            }
             window.location.reload();
         }
     };
@@ -2963,15 +2965,15 @@ window.showToast = window.showToast || function(msg, type) {
                 <div class="adm-page-title-group">
                     <h1 class="adm-page-title" style="display:flex; align-items:center; gap:8px; margin:0;">
                         <span>Low Stock &amp; Critical Restock Alarms</span>
-                        <span class="adm-badge gold" style="font-size:0.68rem;">1 SKUs Low</span>
+                        <span class="adm-badge gold" id="lowStockCountBadge" style="font-size:0.68rem;">1 SKUs Low</span>
                     </h1>
-                    <p class="adm-page-subtitle" style="margin:4px 0 0 0; color:#64748B; font-size:0.82rem;">Items with depot inventory approaching safety threshold. 1-Click trigger purchase orders directly to Surat looms.</p>
+                    <p class="adm-page-subtitle" style="margin:4px 0 0 0; color:#64748B; font-size:0.82rem;">Items with depot inventory at or below safety threshold (25 units). Record inward depot restock adjustments directly in the inventory ledger.</p>
                 </div>
                 <div class="adm-page-actions" style="display:flex; gap:8px;">
                     <a href="/admin/inventory/" class="dt-btn dt-btn-pale" style="text-decoration:none; height:32px; font-size:12px; font-weight:700;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:4px;"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>Inventory Depot</a>
                     <button type="button" class="dt-btn dt-btn-gold" style="height:32px; font-size:12px; font-weight:800;" onclick="reorderAllCritical()">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#111827" stroke-width="2.5"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
-                        <span style="display:inline-flex;align-items:center;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg><span>Re-Order All Critical</span></span>
+                        <span style="display:inline-flex;align-items:center;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg><span>Restock All Low (+50 Each)</span></span>
                     </button>
                 </div>
             </div>
@@ -3012,7 +3014,7 @@ window.showToast = window.showToast || function(msg, type) {
             <div class="adm-card">
                 <div class="adm-card-head" style="display:flex; justify-content:space-between; align-items:center;">
                     <h3 class="adm-card-title"><span>Critical Low Stock SKUs</span></h3>
-                    <span class="adm-badge" style="background:#FEF2F2; color:#DC2626; border:1px solid #FCA5A5; font-weight:800; font-size:11.5px;">Surat Factory Dispatch Queue</span>
+                    <span class="adm-badge" style="background:#FEF2F2; color:#DC2626; border:1px solid #FCA5A5; font-weight:800; font-size:11.5px;">Inward Restock Queue (Safety &le; 25 Units)</span>
                 </div>
                 <div class="adm-table-responsive">
                     <table class="adm-table">
@@ -3044,8 +3046,8 @@ window.showToast = window.showToast || function(msg, type) {
                                         </span>
                                     </td>
                                     <td style="text-align:right;">
-                                        <button type="button" class="dt-btn dt-btn-gold" style="height:28px; padding:0 12px; font-size:11.5px; font-weight:800;" onclick="reorderSingleSku(6, 'Velvet Zardozi Bridal Couture Lehenga', 50)">
-                                            Re-Order +50 pcs
+                                        <button type="button" class="dt-btn dt-btn-gold" style="height:28px; padding:0 12px; font-size:11.5px; font-weight:800;" data-restock-id="6" data-restock-qty="50" data-restock-title="Velvet Zardozi Bridal Couture Lehenga" onclick="reorderSingleSku(6, 'Velvet Zardozi Bridal Couture Lehenga', 50)">
+                                            Restock +50 pcs
                                         </button>
                                     </td>
                                 </tr>
@@ -3113,48 +3115,119 @@ window.showToast = window.showToast || function(msg, type) {
 </div>
 
 <script>
-function reorderSingleSku(id, title, qty) {
-    const params = new URLSearchParams();
-    params.append('action', 'adjust_stock');
-    params.append('id', id);
-    params.append('adjustment', qty);
-    params.append('reason', `Emergency loom re-order restock (+${qty} pcs) for critical SKU`);
-    params.append('movement_type', 'inward');
-
-    fetch('/api/products.php', { method: 'POST', credentials: 'same-origin', body: params })
-        .then(res => res.json())
-        .then(data => {
-            if (!data || !data.success) {
-                if (typeof window.showToast === 'function') {
-                    window.showToast((data && data.message) || `Could not restock ${title}.`);
-                }
-                return;
-            }
-            const el = document.getElementById('stockQtyVal_' + id);
-            if (el) {
-                const cur = parseInt(el.textContent) || 0;
-                el.textContent = `${cur + qty} units`;
-                el.style.color = '#15803D';
-            }
-            if (typeof window.showToast === 'function') {
-                window.showToast(`Restocked +${qty} pcs for ${title}! Updated in live database.`);
-            }
-        })
-        .catch(() => {
-            if (typeof window.showToast === 'function') {
-                window.showToast(`Network error restocking ${title}. Please try again.`);
-            }
-        });
+function updateLowStockBadge() {
+    const badge = document.getElementById('lowStockCountBadge');
+    if (!badge) return;
+    const lowCount = Array.from(document.querySelectorAll('#lowStockTableBody [id^="stockQtyVal_"]')).filter(el => {
+        return (parseInt(el.textContent, 10) || 0) <= 25;
+    }).length;
+    badge.textContent = `${lowCount} SKUs Low`;
 }
 
-function reorderAllCritical() {
-    document.querySelectorAll('#lowStockTableBody tr').forEach(r => {
-        const id = r.id.replace('stockRow_', '');
-        const btn = r.querySelector('button');
-        if (btn) btn.click();
-    });
+async function reorderSingleSku(id, title, qty) {
+    const csrfToken = (typeof window.getCsrfToken === 'function' ? window.getCsrfToken() : '') || (document.querySelector('meta[name="csrf-token"]')?.content || '');
+    const headers = csrfToken ? { 'X-CSRF-Token': csrfToken } : {};
+    const fetcher = window.dtAdminFetch || fetch;
+
+    const params = new URLSearchParams();
+    params.append('action', 'adjust_stock');
+    params.append('id', String(id));
+    params.append('adjustment', String(qty));
+    params.append('reason', `Inward depot restock (+${qty} pcs) from low stock queue`);
+    params.append('movement_type', 'inward');
+    if (csrfToken) params.append('csrf_token', csrfToken);
+
+    try {
+        const res = await fetcher('/api/products.php', { method: 'POST', headers, credentials: 'same-origin', body: params });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data || !data.success) {
+            if (typeof window.showToast === 'function') {
+                window.showToast((data && (data.message || data.error)) || `Could not restock ${title} (HTTP ${res.status}).`, 'error');
+            }
+            return;
+        }
+        const el = document.getElementById('stockQtyVal_' + id);
+        if (el) {
+            const nextVal = data.new_stock !== undefined ? parseInt(data.new_stock, 10) : ((parseInt(el.textContent, 10) || 0) + qty);
+            el.textContent = `${nextVal} units`;
+            el.style.color = nextVal <= 10 ? '#DC2626' : (nextVal <= 25 ? '#B45309' : '#15803D');
+        }
+        updateLowStockBadge();
+        if (typeof window.showToast === 'function') {
+            window.showToast(`Restocked +${qty} pcs for ${title} in inventory ledger.`);
+        }
+    } catch (_err) {
+        if (typeof window.showToast === 'function') {
+            window.showToast(`Network error restocking ${title}. Please try again.`, 'error');
+        }
+    }
+}
+
+async function reorderAllCritical() {
+    const rows = Array.from(document.querySelectorAll('#lowStockTableBody tr'));
+    const restockTargets = rows.map(r => {
+        const btn = r.querySelector('button[data-restock-id], button');
+        if (!btn) return null;
+        if (btn.dataset && btn.dataset.restockId) {
+            return {
+                id: btn.dataset.restockId,
+                qty: parseInt(btn.dataset.restockQty || '50', 10) || 50,
+                title: btn.dataset.restockTitle || 'Product'
+            };
+        }
+        const m = (btn.getAttribute('onclick') || '').match(/(?:quickRestock|reorderSingleSku)\((\d+)/);
+        if (!m) return null;
+        return { id: m[1], qty: 50, title: 'Product' };
+    }).filter(Boolean);
+
+    if (restockTargets.length === 0) {
+        if (typeof window.showToast === 'function') {
+            window.showToast('No low stock items require restocking right now.');
+        }
+        return;
+    }
+
+    const csrfToken = (typeof window.getCsrfToken === 'function' ? window.getCsrfToken() : '') || (document.querySelector('meta[name="csrf-token"]')?.content || '');
+    const headers = csrfToken ? { 'X-CSRF-Token': csrfToken } : {};
+    const fetcher = window.dtAdminFetch || fetch;
+    let succeeded = 0;
+    let failed = 0;
+
+    for (const item of restockTargets) {
+        try {
+            const params = new URLSearchParams();
+            params.append('action', 'adjust_stock');
+            params.append('id', String(item.id));
+            params.append('adjustment', String(item.qty));
+            params.append('reason', 'Bulk inward restock adjustment');
+            params.append('movement_type', 'inward');
+            if (csrfToken) params.append('csrf_token', csrfToken);
+
+            const res = await fetcher('/api/products.php', { method: 'POST', headers, body: params, credentials: 'same-origin' });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data && data.success) {
+                succeeded++;
+                const el = document.getElementById('stockQtyVal_' + item.id);
+                if (el) {
+                    const nextVal = data.new_stock !== undefined ? parseInt(data.new_stock, 10) : ((parseInt(el.textContent, 10) || 0) + item.qty);
+                    el.textContent = `${nextVal} units`;
+                    el.style.color = nextVal <= 10 ? '#DC2626' : (nextVal <= 25 ? '#B45309' : '#15803D');
+                }
+            } else {
+                failed++;
+            }
+        } catch (_e) {
+            failed++;
+        }
+    }
+
+    updateLowStockBadge();
     if (typeof window.showToast === 'function') {
-        window.showToast('Bulk Purchase Orders generated and dispatched for all low stock items!');
+        if (failed === 0 && succeeded > 0) {
+            window.showToast(`Successfully restocked all ${succeeded} low stock item(s) in database.`);
+        } else {
+            window.showToast(`Restock completed: ${succeeded} succeeded, ${failed} failed.`, 'error');
+        }
     }
 }
 </script>

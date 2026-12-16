@@ -26,7 +26,7 @@
     <!-- Brand Logo Box -->
     <div class="adm-sidebar-brand">
         <a href="/admin" class="adm-brand-link" title="DT Brand's Executive Admin">
-            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-brand-logo-img">
+            <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-brand-logo-img">
             <div class="adm-brand-seal-mini" title="DT Brand's Admin">DT</div>
             <div class="adm-brand-meta">
                 <span class="adm-brand-name">DT Brand's</span>
@@ -276,10 +276,10 @@
 
                 <!-- ORDERS WITH REAL SVG SUBMENU -->
                 <li class="adm-nav-has-sub ">
-                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (2)">
+                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (0)">
                         <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span class="adm-nav-label">Orders</span>
-                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">2</span>
+                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">0</span>
                         <span class="adm-nav-arrow-wrap" onclick="event.preventDefault(); event.stopPropagation(); toggleSidebarSubmenu(this);" title="Toggle submenu">
                             <svg class="adm-nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </span>
@@ -289,7 +289,7 @@
                             <a href="/admin/orders/index.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Orders</span>
-                                <span class="adm-nav-badge">2</span>
+                                <span class="adm-nav-badge">0</span>
                             </a>
                         </li>
                         <li>
@@ -2242,7 +2242,7 @@
 
             <!-- Mobile Brand Logo Link -->
             <a href="/admin" class="adm-mobile-brand-link" title="DT Brand's Admin CRM">
-                <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-mobile-logo-img">
+                <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-mobile-logo-img">
                 <span class="adm-mobile-brand-title">DT Brand's</span>
             </a>
 
@@ -2407,9 +2407,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="660cfe725b92df9ce3442d6bb6e68cbe4ba31f13a7ee69b47ff287c757743dfe" />
+<meta name="csrf-token" content="c479457cb64edeec7169a437f623717b737fbc3cde24bb3efb755f96f020acc5" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '660cfe725b92df9ce3442d6bb6e68cbe4ba31f13a7ee69b47ff287c757743dfe';
+window.DT_ADMIN_CSRF_TOKEN = 'c479457cb64edeec7169a437f623717b737fbc3cde24bb3efb755f96f020acc5';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2486,13 +2486,12 @@ window.showToast = window.showToast || function(msg, type) {
     window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
-    window.dtAutoClearCache = function() {
+    window.dtAutoClearCache = async function() {
         try {
-            // 1. Clear Web Application Cache Storage
+            // 1. Clear Web Application Cache Storage and wait for completion
             if ('caches' in window) {
-                caches.keys().then(function(cacheNames) {
-                    return Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
-                });
+                const cacheNames = await caches.keys();
+                await Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
             }
             // 2. Clear Session Storage
             sessionStorage.clear();
@@ -2505,7 +2504,7 @@ window.showToast = window.showToast || function(msg, type) {
             }
             localStorage.setItem('dt_cache_bust', Date.now().toString());
 
-            // 4. Show Instant Feedback Toast
+            // 4. Show Feedback Toast only after caches have finished deleting
             if (typeof window.showToast === 'function') {
                 window.showToast('Cache successfully purged! Reloading fresh assets...');
             }
@@ -2515,9 +2514,12 @@ window.showToast = window.showToast || function(msg, type) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('v_fresh', Date.now().toString());
                 window.location.href = url.toString();
-            }, 350);
+            }, 250);
         } catch(err) {
             console.error('Cache purge error:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Cache clear encountered an error. Reloading...', 'error');
+            }
             window.location.reload();
         }
     };
@@ -2971,7 +2973,7 @@ window.showToast = window.showToast || function(msg, type) {
                 <div class="adm-page-title-group">
                     <h1 class="adm-page-title" style="display:flex; align-items:center; gap:8px; margin:0;">
                         <span>Pending Review Moderation Queue</span>
-                        <span class="adm-badge gold" style="font-size:0.75rem;">2 Awaiting Verification</span>
+                        <span class="adm-badge gold" style="font-size:0.75rem;">0 Awaiting Verification</span>
                     </h1>
                     <p class="adm-page-subtitle" style="margin:4px 0 0 0; color:#64748B; font-size:0.82rem;">Audit and verify customer testimonials and rating stars before displaying publicly on storefront PDPs.</p>
                 </div>
@@ -2988,22 +2990,6 @@ window.showToast = window.showToast || function(msg, type) {
             </div>
 
             <!-- Batch Action Toolbar -->
-                            <div class="dt-batch-toolbar">
-                    <div style="display:flex; align-items:center; gap:10px;">
-                        <input type="checkbox" id="selectAllReviews" style="width:16px; height:16px; cursor:pointer;" onchange="toggleSelectAll(this.checked)">
-                        <label for="selectAllReviews" style="font-weight:700; font-size:13px; color:#181512; cursor:pointer;">Select All Pending (<span id="selectedCount">0</span> selected)</label>
-                    </div>
-                    <div style="display:flex; gap:8px;">
-                        <button type="button" class="dt-btn dt-btn-emerald dt-btn-sm" style="display:inline-flex; align-items:center; gap:4px;" onclick="executeBatchAction('batch_approve')">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                            <span>Batch Approve &amp; Publish</span>
-                        </button>
-                        <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" style="color:#DC2626; border-color:#FECACA; background:#FEF2F2;" onclick="executeBatchAction('batch_reject')">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                            <span>Batch Reject</span>
-                        </button>
-                    </div>
-                </div>
             
             <!-- Pending Reviews Card -->
             <div class="adm-card">
@@ -3031,125 +3017,13 @@ window.showToast = window.showToast || function(msg, type) {
                             </tr>
                         </thead>
                         <tbody>
+                                                            <tr>
+                                    <td colspan="6" style="text-align:center; padding:40px; color:#64748B;">
+                                        <div style="font-weight:700; font-size:14px; color:#15803D; margin-bottom:4px;">No Pending Reviews in Queue</div>
+                                        <div style="font-size:12px;">All customer reviews have been audited and verified.</div>
+                                    </td>
+                                </tr>
                             
-                                                                                            <tr id="reviewRow_5">
-                                    <td>
-                                        <input type="checkbox" class="review-checkbox" value="5" onchange="updateSelectedCount()" style="width:16px; height:16px; cursor:pointer;">
-                                    </td>
-                                    <td>
-                                        <div style="font-weight:700; color:#181512; display:flex; align-items:center; gap:4px;">
-                                            <span>Sunita Roy</span>
-                                                                                            <span title="Verified Handloom Buyer" style="display:inline-flex; align-items:center; color:#15803D;">
-                                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-                                                </span>
-                                                                                    </div>
-                                        <div style="font-size:11px; color:#64748B; margin-top:2px;">
-                                            Kolkata, WB &bull; 15 Dec 2026, 07:03 AM                                        </div>
-                                    </td>
-                                    <td>
-                                        <div style="font-weight:600; color:#1F2937; font-size:12.5px;">
-                                            Banarasi Royal Brocade Saree                                        </div>
-                                        <span class="adm-badge gold" style="font-weight:700; font-size:10.5px; margin-top:3px;">
-                                            SKU: PROD-2                                        </span>
-                                    </td>
-                                    <td>
-                                                                                    <div style="font-weight:700; font-size:12px; color:#181512; margin-bottom:2px;">Good Weave Quality</div>
-                                                                                <div style="font-size:12px; color:#334155; line-height:1.4;">
-                                            &ldquo;The saree border is very heavy and rich. Delivery took 4 days instead of 3, but the silk fabric and pallu are undeniably authentic.&rdquo;
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div style="display:inline-flex; align-items:center; gap:2px;">
-                                                                                            <svg width="12" height="12" viewBox="0 0 24 24" class="dt-star-fill" stroke-width="1.2">
-                                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                                                </svg>
-                                                                                            <svg width="12" height="12" viewBox="0 0 24 24" class="dt-star-fill" stroke-width="1.2">
-                                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                                                </svg>
-                                                                                            <svg width="12" height="12" viewBox="0 0 24 24" class="dt-star-fill" stroke-width="1.2">
-                                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                                                </svg>
-                                                                                            <svg width="12" height="12" viewBox="0 0 24 24" class="dt-star-fill" stroke-width="1.2">
-                                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                                                </svg>
-                                                                                            <svg width="12" height="12" viewBox="0 0 24 24" class="dt-star-empty" stroke-width="1.2">
-                                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                                                </svg>
-                                                                                        <span style="font-weight:800; font-size:11px; color:#181512; margin-left:3px;">(4.0)</span>
-                                        </div>
-                                    </td>
-                                    <td style="text-align:right;">
-                                        <div style="display:inline-flex; gap:6px;">
-                                            <button type="button" class="dt-btn dt-btn-emerald dt-btn-sm" style="display:inline-flex; align-items:center; gap:4px;" onclick="moderateReview(5, 'approve')">
-                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                                <span>Approve &amp; Publish</span>
-                                            </button>
-                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" style="color:#DC2626; border-color:#FECACA; background:#FEF2F2; display:inline-flex; align-items:center; gap:4px;" onclick="moderateReview(5, 'reject')">
-                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                                                <span>Reject</span>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                                                                                            <tr id="reviewRow_4">
-                                    <td>
-                                        <input type="checkbox" class="review-checkbox" value="4" onchange="updateSelectedCount()" style="width:16px; height:16px; cursor:pointer;">
-                                    </td>
-                                    <td>
-                                        <div style="font-weight:700; color:#181512; display:flex; align-items:center; gap:4px;">
-                                            <span>Kavita Patel</span>
-                                                                                            <span title="Verified Handloom Buyer" style="display:inline-flex; align-items:center; color:#15803D;">
-                                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-                                                </span>
-                                                                                    </div>
-                                        <div style="font-size:11px; color:#64748B; margin-top:2px;">
-                                            London, UK &bull; 14 Dec 2026, 07:03 PM                                        </div>
-                                    </td>
-                                    <td>
-                                        <div style="font-weight:600; color:#1F2937; font-size:12.5px;">
-                                            Bridal Velvet &amp; Zardosi Lehenga                                        </div>
-                                        <span class="adm-badge gold" style="font-weight:700; font-size:10.5px; margin-top:3px;">
-                                            SKU: PROD-4                                        </span>
-                                    </td>
-                                    <td>
-                                                                                    <div style="font-weight:700; font-size:12px; color:#181512; margin-bottom:2px;">Pure Bridal Glory</div>
-                                                                                <div style="font-size:12px; color:#334155; line-height:1.4;">
-                                            &ldquo;Ordered from London with international DHL shipping. Reached in 5 days in pristine royal condition! Everyone admired the zari work.&rdquo;
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div style="display:inline-flex; align-items:center; gap:2px;">
-                                                                                            <svg width="12" height="12" viewBox="0 0 24 24" class="dt-star-fill" stroke-width="1.2">
-                                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                                                </svg>
-                                                                                            <svg width="12" height="12" viewBox="0 0 24 24" class="dt-star-fill" stroke-width="1.2">
-                                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                                                </svg>
-                                                                                            <svg width="12" height="12" viewBox="0 0 24 24" class="dt-star-fill" stroke-width="1.2">
-                                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                                                </svg>
-                                                                                            <svg width="12" height="12" viewBox="0 0 24 24" class="dt-star-fill" stroke-width="1.2">
-                                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                                                </svg>
-                                                                                            <svg width="12" height="12" viewBox="0 0 24 24" class="dt-star-fill" stroke-width="1.2">
-                                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                                                </svg>
-                                                                                        <span style="font-weight:800; font-size:11px; color:#181512; margin-left:3px;">(5.0)</span>
-                                        </div>
-                                    </td>
-                                    <td style="text-align:right;">
-                                        <div style="display:inline-flex; gap:6px;">
-                                            <button type="button" class="dt-btn dt-btn-emerald dt-btn-sm" style="display:inline-flex; align-items:center; gap:4px;" onclick="moderateReview(4, 'approve')">
-                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                                <span>Approve &amp; Publish</span>
-                                            </button>
-                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" style="color:#DC2626; border-color:#FECACA; background:#FEF2F2; display:inline-flex; align-items:center; gap:4px;" onclick="moderateReview(4, 'reject')">
-                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                                                <span>Reject</span>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
                                                     </tbody>
                     </table>
                 </div>

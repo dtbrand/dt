@@ -22,7 +22,7 @@
     <!-- Brand Logo Box -->
     <div class="adm-sidebar-brand">
         <a href="/admin" class="adm-brand-link" title="DT Brand's Executive Admin">
-            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-brand-logo-img">
+            <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-brand-logo-img">
             <div class="adm-brand-seal-mini" title="DT Brand's Admin">DT</div>
             <div class="adm-brand-meta">
                 <span class="adm-brand-name">DT Brand's</span>
@@ -272,10 +272,10 @@
 
                 <!-- ORDERS WITH REAL SVG SUBMENU -->
                 <li class="adm-nav-has-sub ">
-                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (2)">
+                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (0)">
                         <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span class="adm-nav-label">Orders</span>
-                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">2</span>
+                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">0</span>
                         <span class="adm-nav-arrow-wrap" onclick="event.preventDefault(); event.stopPropagation(); toggleSidebarSubmenu(this);" title="Toggle submenu">
                             <svg class="adm-nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </span>
@@ -285,7 +285,7 @@
                             <a href="/admin/orders/index.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Orders</span>
-                                <span class="adm-nav-badge">2</span>
+                                <span class="adm-nav-badge">0</span>
                             </a>
                         </li>
                         <li>
@@ -2238,7 +2238,7 @@
 
             <!-- Mobile Brand Logo Link -->
             <a href="/admin" class="adm-mobile-brand-link" title="DT Brand's Admin CRM">
-                <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-mobile-logo-img">
+                <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-mobile-logo-img">
                 <span class="adm-mobile-brand-title">DT Brand's</span>
             </a>
 
@@ -2403,9 +2403,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="096c6b42174962a0a6506581e8f77df57ec8e0e580340f63129644b198a0a7e4" />
+<meta name="csrf-token" content="374cbcad84d3d37fb6a1f938761692e7adad8f12cc6f7f51979b24d91f506780" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '096c6b42174962a0a6506581e8f77df57ec8e0e580340f63129644b198a0a7e4';
+window.DT_ADMIN_CSRF_TOKEN = '374cbcad84d3d37fb6a1f938761692e7adad8f12cc6f7f51979b24d91f506780';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2482,13 +2482,12 @@ window.showToast = window.showToast || function(msg, type) {
     window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
-    window.dtAutoClearCache = function() {
+    window.dtAutoClearCache = async function() {
         try {
-            // 1. Clear Web Application Cache Storage
+            // 1. Clear Web Application Cache Storage and wait for completion
             if ('caches' in window) {
-                caches.keys().then(function(cacheNames) {
-                    return Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
-                });
+                const cacheNames = await caches.keys();
+                await Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
             }
             // 2. Clear Session Storage
             sessionStorage.clear();
@@ -2501,7 +2500,7 @@ window.showToast = window.showToast || function(msg, type) {
             }
             localStorage.setItem('dt_cache_bust', Date.now().toString());
 
-            // 4. Show Instant Feedback Toast
+            // 4. Show Feedback Toast only after caches have finished deleting
             if (typeof window.showToast === 'function') {
                 window.showToast('Cache successfully purged! Reloading fresh assets...');
             }
@@ -2511,9 +2510,12 @@ window.showToast = window.showToast || function(msg, type) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('v_fresh', Date.now().toString());
                 window.location.href = url.toString();
-            }, 350);
+            }, 250);
         } catch(err) {
             console.error('Cache purge error:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Cache clear encountered an error. Reloading...', 'error');
+            }
             window.location.reload();
         }
     };
@@ -3004,43 +3006,6 @@ window.showToast = window.showToast || function(msg, type) {
             </div>
 
             <!-- Geographic Distribution Ribbon -->
-                        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:20px;">
-                                <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:8px; padding:10px 16px; display:flex; align-items:center; gap:10px; box-shadow:0 1px 3px rgba(0,0,0,0.03);">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                    <div>
-                        <div style="font-weight:700; font-size:0.84rem; color:#111827;">Gujarat</div>
-                        <div style="font-size:0.72rem; color:#64748B;">88 Registered Buyers</div>
-                    </div>
-                </div>
-                                <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:8px; padding:10px 16px; display:flex; align-items:center; gap:10px; box-shadow:0 1px 3px rgba(0,0,0,0.03);">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                    <div>
-                        <div style="font-weight:700; font-size:0.84rem; color:#111827;">Maharashtra</div>
-                        <div style="font-size:0.72rem; color:#64748B;">42 Registered Buyers</div>
-                    </div>
-                </div>
-                                <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:8px; padding:10px 16px; display:flex; align-items:center; gap:10px; box-shadow:0 1px 3px rgba(0,0,0,0.03);">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                    <div>
-                        <div style="font-weight:700; font-size:0.84rem; color:#111827;">Rajasthan</div>
-                        <div style="font-size:0.72rem; color:#64748B;">28 Registered Buyers</div>
-                    </div>
-                </div>
-                                <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:8px; padding:10px 16px; display:flex; align-items:center; gap:10px; box-shadow:0 1px 3px rgba(0,0,0,0.03);">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                    <div>
-                        <div style="font-weight:700; font-size:0.84rem; color:#111827;">Madhya Pradesh</div>
-                        <div style="font-size:0.72rem; color:#64748B;">16 Registered Buyers</div>
-                    </div>
-                </div>
-                                <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:8px; padding:10px 16px; display:flex; align-items:center; gap:10px; box-shadow:0 1px 3px rgba(0,0,0,0.03);">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                    <div>
-                        <div style="font-weight:700; font-size:0.84rem; color:#111827;">Delhi NCR</div>
-                        <div style="font-size:0.72rem; color:#64748B;">12 Registered Buyers</div>
-                    </div>
-                </div>
-                            </div>
             
             <!-- Customer Lifetime Value Table -->
             <div class="dt-report-table-card">
@@ -3049,7 +3014,7 @@ window.showToast = window.showToast || function(msg, type) {
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                         <span>Top High-Value Buyers &amp; Lifetime Spend</span>
                     </div>
-                    <span class="dt-badge emerald">4 Accounts Listed</span>
+                    <span class="dt-badge emerald">0 Accounts Listed</span>
                 </div>
                 <div class="adm-table-responsive" style="overflow-x:auto;">
                     <table class="dt-report-table">
@@ -3064,70 +3029,6 @@ window.showToast = window.showToast || function(msg, type) {
                             </tr>
                         </thead>
                         <tbody>
-                                                        <tr>
-                                <td>
-                                    <div style="font-weight:700; color:#111827;">Rajesh Texfab Surat</div>
-                                    <div style="font-size:0.75rem; color:#64748B;">Rajesh Textiles Pvt Ltd</div>
-                                </td>
-                                <td>
-                                    <span class="dt-badge gold">Wholesaler</span>
-                                </td>
-                                <td>
-                                    <div style="font-weight:600; color:#334155;">Surat, Gujarat</div>
-                                    <div style="font-size:0.75rem; color:#64748B;">+91 98251 22334</div>
-                                </td>
-                                <td style="text-align:center; font-weight:800;">14</td>
-                                <td style="text-align:right; font-weight:800; color:#15803D;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px; display:inline-block;"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg> 245,000</td>
-                                <td style="text-align:right; color:#64748B; font-size:0.78rem;">2026-12-14 19:03:24</td>
-                            </tr>
-                                                        <tr>
-                                <td>
-                                    <div style="font-weight:700; color:#111827;">Vandana Vastra Niketan</div>
-                                    <div style="font-size:0.75rem; color:#64748B;">Vandana Vastra Niketan</div>
-                                </td>
-                                <td>
-                                    <span class="dt-badge amber">Retailer</span>
-                                </td>
-                                <td>
-                                    <div style="font-weight:600; color:#334155;">Jaipur, Rajasthan</div>
-                                    <div style="font-size:0.75rem; color:#64748B;">+91 94140 33219</div>
-                                </td>
-                                <td style="text-align:center; font-weight:800;">9</td>
-                                <td style="text-align:right; font-weight:800; color:#15803D;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px; display:inline-block;"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg> 98,500</td>
-                                <td style="text-align:right; color:#64748B; font-size:0.78rem;">2026-12-12 19:03:24</td>
-                            </tr>
-                                                        <tr>
-                                <td>
-                                    <div style="font-weight:700; color:#111827;">Meera Boutique Reselling</div>
-                                    <div style="font-size:0.75rem; color:#64748B;">Meera Sarees Boutique</div>
-                                </td>
-                                <td>
-                                    <span class="dt-badge emerald">Reseller</span>
-                                </td>
-                                <td>
-                                    <div style="font-weight:600; color:#334155;">Ahmedabad, Gujarat</div>
-                                    <div style="font-size:0.75rem; color:#64748B;">+91 98790 12345</div>
-                                </td>
-                                <td style="text-align:center; font-weight:800;">18</td>
-                                <td style="text-align:right; font-weight:800; color:#15803D;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px; display:inline-block;"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg> 84,200</td>
-                                <td style="text-align:right; color:#64748B; font-size:0.78rem;">2026-12-13 19:03:24</td>
-                            </tr>
-                                                        <tr>
-                                <td>
-                                    <div style="font-weight:700; color:#111827;">Pooja Sharma</div>
-                                    <div style="font-size:0.75rem; color:#64748B;">Direct Buyer</div>
-                                </td>
-                                <td>
-                                    <span class="dt-badge blue">Customer</span>
-                                </td>
-                                <td>
-                                    <div style="font-weight:600; color:#334155;">Mumbai, Maharashtra</div>
-                                    <div style="font-size:0.75rem; color:#64748B;">+91 98980 99887</div>
-                                </td>
-                                <td style="text-align:center; font-weight:800;">3</td>
-                                <td style="text-align:right; font-weight:800; color:#15803D;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px; display:inline-block;"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg> 14,850</td>
-                                <td style="text-align:right; color:#64748B; font-size:0.78rem;">2026-12-10 19:03:24</td>
-                            </tr>
                                                     </tbody>
                     </table>
                 </div>

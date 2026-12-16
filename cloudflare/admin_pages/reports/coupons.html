@@ -22,7 +22,7 @@
     <!-- Brand Logo Box -->
     <div class="adm-sidebar-brand">
         <a href="/admin" class="adm-brand-link" title="DT Brand's Executive Admin">
-            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-brand-logo-img">
+            <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-brand-logo-img">
             <div class="adm-brand-seal-mini" title="DT Brand's Admin">DT</div>
             <div class="adm-brand-meta">
                 <span class="adm-brand-name">DT Brand's</span>
@@ -272,10 +272,10 @@
 
                 <!-- ORDERS WITH REAL SVG SUBMENU -->
                 <li class="adm-nav-has-sub ">
-                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (2)">
+                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (0)">
                         <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span class="adm-nav-label">Orders</span>
-                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">2</span>
+                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">0</span>
                         <span class="adm-nav-arrow-wrap" onclick="event.preventDefault(); event.stopPropagation(); toggleSidebarSubmenu(this);" title="Toggle submenu">
                             <svg class="adm-nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </span>
@@ -285,7 +285,7 @@
                             <a href="/admin/orders/index.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Orders</span>
-                                <span class="adm-nav-badge">2</span>
+                                <span class="adm-nav-badge">0</span>
                             </a>
                         </li>
                         <li>
@@ -2238,7 +2238,7 @@
 
             <!-- Mobile Brand Logo Link -->
             <a href="/admin" class="adm-mobile-brand-link" title="DT Brand's Admin CRM">
-                <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-mobile-logo-img">
+                <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-mobile-logo-img">
                 <span class="adm-mobile-brand-title">DT Brand's</span>
             </a>
 
@@ -2403,9 +2403,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="2e9f2e11f2493f671a6870752566ba53f286c121150c28db1afae31400aedf6a" />
+<meta name="csrf-token" content="5a32bc5dac7cdbc92e78427cb8a0f3a07ffa81cdd50ff594bcf6c526d0895b25" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '2e9f2e11f2493f671a6870752566ba53f286c121150c28db1afae31400aedf6a';
+window.DT_ADMIN_CSRF_TOKEN = '5a32bc5dac7cdbc92e78427cb8a0f3a07ffa81cdd50ff594bcf6c526d0895b25';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2482,13 +2482,12 @@ window.showToast = window.showToast || function(msg, type) {
     window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
-    window.dtAutoClearCache = function() {
+    window.dtAutoClearCache = async function() {
         try {
-            // 1. Clear Web Application Cache Storage
+            // 1. Clear Web Application Cache Storage and wait for completion
             if ('caches' in window) {
-                caches.keys().then(function(cacheNames) {
-                    return Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
-                });
+                const cacheNames = await caches.keys();
+                await Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
             }
             // 2. Clear Session Storage
             sessionStorage.clear();
@@ -2501,7 +2500,7 @@ window.showToast = window.showToast || function(msg, type) {
             }
             localStorage.setItem('dt_cache_bust', Date.now().toString());
 
-            // 4. Show Instant Feedback Toast
+            // 4. Show Feedback Toast only after caches have finished deleting
             if (typeof window.showToast === 'function') {
                 window.showToast('Cache successfully purged! Reloading fresh assets...');
             }
@@ -2511,9 +2510,12 @@ window.showToast = window.showToast || function(msg, type) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('v_fresh', Date.now().toString());
                 window.location.href = url.toString();
-            }, 350);
+            }, 250);
         } catch(err) {
             console.error('Cache purge error:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Cache clear encountered an error. Reloading...', 'error');
+            }
             window.location.reload();
         }
     };
@@ -2994,7 +2996,7 @@ window.showToast = window.showToast || function(msg, type) {
                     </div>
                     <div class="dt-report-kpi-val">0 Uses</div>
                     <div class="dt-report-kpi-sub">
-                        <span class="dt-badge emerald">6 Campaigns Tracked</span>
+                        <span class="dt-badge emerald">3 Campaigns Tracked</span>
                     </div>
                 </div>
 
@@ -3007,7 +3009,7 @@ window.showToast = window.showToast || function(msg, type) {
                     </div>
                     <div class="dt-report-kpi-val"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px; display:inline-block;"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg> 0</div>
                     <div class="dt-report-kpi-sub">
-                        <span class="dt-badge amber">7.6% Effective Discount</span>
+                        <span class="dt-badge amber">0% Effective Discount</span>
                     </div>
                 </div>
 
@@ -3047,63 +3049,6 @@ window.showToast = window.showToast || function(msg, type) {
                             </tr>
                         </thead>
                         <tbody>
-                                                        <tr>
-                                <td>
-                                    <div style="font-weight:800; color:#111827; letter-spacing:0.04em;">FESTIVE25</div>
-                                    <div style="font-size:0.75rem; color:#64748B;">Festive Silk Promo</div>
-                                </td>
-                                <td>
-                                    <span class="dt-badge blue">
-                                        25% Off                                    </span>
-                                </td>
-                                <td style="text-align:center; font-weight:800; font-size:0.95rem;">0</td>
-                                <td style="text-align:right; font-weight:700; color:#B45309;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px; display:inline-block;"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg> 0</td>
-                                <td style="text-align:right; font-weight:800; color:#15803D;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px; display:inline-block;"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg> 0</td>
-                                <td style="text-align:center;">
-                                    <span class="dt-badge emerald" style="font-weight:800;">12x Return</span>
-                                </td>
-                                <td style="text-align:center;">
-                                    <span class="dt-badge emerald">Active</span>
-                                </td>
-                            </tr>
-                                                        <tr>
-                                <td>
-                                    <div style="font-weight:800; color:#111827; letter-spacing:0.04em;">VIPRESELLER</div>
-                                    <div style="font-size:0.75rem; color:#64748B;">VIP Dropship Boost</div>
-                                </td>
-                                <td>
-                                    <span class="dt-badge blue">
-                                        15% Off                                    </span>
-                                </td>
-                                <td style="text-align:center; font-weight:800; font-size:0.95rem;">0</td>
-                                <td style="text-align:right; font-weight:700; color:#B45309;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px; display:inline-block;"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg> 0</td>
-                                <td style="text-align:right; font-weight:800; color:#15803D;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px; display:inline-block;"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg> 0</td>
-                                <td style="text-align:center;">
-                                    <span class="dt-badge emerald" style="font-weight:800;">12x Return</span>
-                                </td>
-                                <td style="text-align:center;">
-                                    <span class="dt-badge emerald">Active</span>
-                                </td>
-                            </tr>
-                                                        <tr>
-                                <td>
-                                    <div style="font-weight:800; color:#111827; letter-spacing:0.04em;">BULK50</div>
-                                    <div style="font-size:0.75rem; color:#64748B;">Wholesale Depot Incentive</div>
-                                </td>
-                                <td>
-                                    <span class="dt-badge blue">
-                                        50% Off                                    </span>
-                                </td>
-                                <td style="text-align:center; font-weight:800; font-size:0.95rem;">0</td>
-                                <td style="text-align:right; font-weight:700; color:#B45309;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px; display:inline-block;"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg> 0</td>
-                                <td style="text-align:right; font-weight:800; color:#15803D;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px; display:inline-block;"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg> 0</td>
-                                <td style="text-align:center;">
-                                    <span class="dt-badge emerald" style="font-weight:800;">12x Return</span>
-                                </td>
-                                <td style="text-align:center;">
-                                    <span class="dt-badge emerald">Active</span>
-                                </td>
-                            </tr>
                                                         <tr>
                                 <td>
                                     <div style="font-weight:800; color:#111827; letter-spacing:0.04em;">WELCOME10</div>

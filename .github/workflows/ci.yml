@@ -21,7 +21,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
-          extensions: mbstring, intl, pdo_mysql, curl, gd
+          extensions: mbstring, intl, pdo_mysql, pdo_sqlite, curl, gd
           coverage: none
 
       - name: Validate Composer Configuration
@@ -36,8 +36,19 @@ jobs:
       - name: Run PHPUnit Test Suite
         run: vendor/bin/phpunit --configuration phpunit.xml
 
+      - name: Run Security & Parity Unit Suites
+        run: |
+          php tests/test_unit_p0_security.php
+          php tests/test_unit_p0_commerce_payment.php
+          php tests/test_unit_p0_uploads_ssrf_admin.php
+          php tests/test_unit_p1_commerce_parity.php
+          php tests/test_unit_p1_routes_and_orders.php
+          php tests/test_unit_p1_zero_fake_admin.php
+          php tests/test_unit_admin_security.php
+          php tests/test_b2b_api_security.php
+
   frontend-qa:
-    name: Frontend Linters, Formatting & Playwright UI
+    name: Frontend Linters, Formatting & Worker Syntax
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
@@ -52,14 +63,20 @@ jobs:
       - name: Install NPM Dependencies
         run: npm ci
 
+      - name: Verify Cloudflare Worker & Handlers Syntax
+        run: |
+          node --check cloudflare/worker.js
+          node --check cloudflare/lib/api-handlers.js
+          node --check cloudflare/admin-edge-bridge.js
+
       - name: Check Code Formatting (Prettier)
-        run: npm run format:check || true
+        run: npm run format:check
 
       - name: Lint JavaScript (ESLint)
-        run: npm run lint:js || true
+        run: npm run lint:js
 
       - name: Lint CSS Stylesheets (Stylelint)
-        run: npm run lint:css || true
+        run: npm run lint:css
 
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps chromium
@@ -67,7 +84,7 @@ jobs:
       - name: Run Playwright E2E & Accessibility Tests
         run: npx playwright test
         env:
-          BASE_URL: 'https://dt.gkv906128.workers.dev'
+          BASE_URL: ${{ vars.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:8787' }}
 
   security-audit:
     name: Supply-Chain & Dependency Security Audit
@@ -82,10 +99,10 @@ jobs:
           php-version: '8.2'
 
       - name: Composer Security Audit
-        run: composer audit || true
+        run: composer audit
 
       - name: NPM Security Audit Gate
-        run: npm audit --audit-level=high || true
+        run: npm audit --audit-level=high
 
   package-artifact:
     name: Build & Verify Deployable Artifact

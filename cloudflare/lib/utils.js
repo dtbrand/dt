@@ -710,6 +710,7 @@ export function normalizeProduct(row, userRole = 'guest') {
         delete out.customer_sale_price;
         delete out.effective_customer_price;
         delete out.raw_customer_price;
+        delete out.retail_price;
         delete out.retailer_sale_price;
         delete out.effective_retail_price;
         delete out.full_set_retailer_price;
@@ -719,13 +720,12 @@ export function normalizeProduct(row, userRole = 'guest') {
         delete out.effective_full_set_retailer_price;
         delete out.effective_full_set_wholesale_price;
         delete out.boutique_margin;
+        delete out.reseller_margin;
+        delete out.trade_price;
         if (sellingType === 'full_set') {
             delete out.reseller_price;
             delete out.reseller_sale_price;
             delete out.effective_reseller_price;
-            delete out.retail_price;
-            delete out.trade_price;
-            delete out.reseller_margin;
         } else {
             out.reseller_price = reseller > 0 ? reseller : retail;
         }
@@ -743,6 +743,8 @@ export function normalizeProduct(row, userRole = 'guest') {
         delete out.full_set_wholesale_price;
         delete out.full_set_wholesale_sale_price;
         delete out.effective_full_set_wholesale_price;
+        delete out.boutique_margin;
+        delete out.reseller_margin;
     } else if (role === 'wholesale') {
         delete out.reseller_price;
         delete out.reseller_sale_price;
@@ -751,10 +753,15 @@ export function normalizeProduct(row, userRole = 'guest') {
         delete out.customer_sale_price;
         delete out.effective_customer_price;
         delete out.raw_customer_price;
+        delete out.retail_price;
+        delete out.effective_retail_price;
         delete out.retailer_sale_price;
         delete out.full_set_retailer_price;
         delete out.full_set_retailer_sale_price;
         delete out.effective_full_set_retailer_price;
+        delete out.boutique_margin;
+        delete out.reseller_margin;
+        delete out.trade_price;
         out.wholesale_price = wholesale > 0 ? wholesale : retail;
     }
 

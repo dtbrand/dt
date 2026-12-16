@@ -64,11 +64,19 @@ try {
             }
         }
 
+        $dbName = null;
+        try {
+            $drv = (string)$pdo->getAttribute(\PDO::ATTR_DRIVER_NAME);
+            $dbName = $drv === 'sqlite' ? 'sqlite' : ((string)$pdo->query('SELECT DATABASE()')->fetchColumn() ?: 'configured');
+        } catch (\Throwable $e) {
+            $dbName = 'configured';
+        }
+
         echo json_encode([
             'success' => true,
             'tables' => $tableList,
             'row_counts' => $counts,
-            'database' => 'u602484543_demodt121'
+            'database' => $dbName
         ], JSON_PRETTY_PRINT);
         exit;
     }
@@ -173,12 +181,14 @@ try {
         try {
             $adminCount = (int)$pdo->query("SELECT COUNT(*) FROM `users`")->fetchColumn();
             if ($adminCount === 0) {
-                $adminEmail = strtolower(trim(getenv('ADMIN_EMAIL') ?: 'admin@dtbrand.in'));
-                $adminPass  = getenv('ADMIN_PASSWORD') ?: 'Gautam@9006';
-                $adminName  = getenv('ADMIN_NAME') ?: 'DT Brand Admin';
-                $hash = password_hash($adminPass, PASSWORD_BCRYPT);
-                $ins = $pdo->prepare("INSERT INTO `users` (name, email, password_hash, role, status, created_at) VALUES (?, ?, ?, 'super_admin', 'active', NOW())");
-                $ins->execute([$adminName, $adminEmail, $hash]);
+                $adminEmail = strtolower(trim((string)(getenv('ADMIN_EMAIL') ?: '')));
+                $adminPass  = (string)(getenv('ADMIN_PASSWORD') ?: '');
+                $adminName  = (string)(getenv('ADMIN_NAME') ?: 'DT Brand Admin');
+                if ($adminEmail !== '' && $adminPass !== '') {
+                    $hash = password_hash($adminPass, PASSWORD_BCRYPT);
+                    $ins = $pdo->prepare("INSERT INTO `users` (name, email, password_hash, role, status, created_at) VALUES (?, ?, ?, 'super_admin', 'active', NOW())");
+                    $ins->execute([$adminName, $adminEmail, $hash]);
+                }
             }
         } catch (\Exception $ex) {}
 

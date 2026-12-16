@@ -430,6 +430,11 @@ class PaymentManager
             ];
         }
 
+        $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+        $host = trim((string)($_SERVER['HTTP_HOST'] ?? ''));
+        $returnBaseUrl = rtrim((string)(getenv('APP_URL') ?: ($host !== '' ? $scheme . '://' . $host : 'http://localhost')), '/');
+        $fallbackEmailDomain = $host !== '' ? preg_replace('/:\d+$/', '', $host) : 'dtbrands.local';
+
         $baseUrl = $isTest ? 'https://sandbox.cashfree.com/pg' : 'https://api.cashfree.com/pg';
         $payload = [
             'order_id'       => $orderNumber . '_' . time(),
@@ -439,10 +444,10 @@ class PaymentManager
                 'customer_id'    => 'CUST_' . preg_replace('/[^0-9]/', '', $customerPhone ?: '0000000000'),
                 'customer_name'  => $customerName ?: 'Customer',
                 'customer_phone' => preg_replace('/[^0-9]/', '', $customerPhone ?: '9999999999'),
-                'customer_email' => $customerEmail ?: 'guest@yourdomain.com'
+                'customer_email' => $customerEmail ?: ('guest@' . $fallbackEmailDomain)
             ],
             'order_meta' => [
-                'return_url' => 'https://yourdomain.com/checkout.php?status=success&order_id={order_id}'
+                'return_url' => $returnBaseUrl . '/checkout.php?status=success&order_id={order_id}'
             ]
         ];
 
@@ -568,60 +573,106 @@ class PaymentManager
     public static function markOrderPaidAndAdjustStock(string $orderNumber, string $gateway, string $paymentRef = '', array $extraData = []): bool
     {
         $db = Database::getConnection();
-        if ($db === null || Database::isMockMode()) {
+        if ($db === null) {
+            return Database::isMockMode();
+        }
+        if (Database::isMockMode()) {
             return true;
         }
 
+        $startedTx = false;
         try {
-            // Idempotency check (Section 23 & 34: Safe against duplicate callbacks)
-            $stmtCheck = $db->prepare("SELECT payment_status FROM `orders` WHERE `order_number` = :ord LIMIT 1");
-            $stmtCheck->execute([':ord' => $orderNumber]);
-            $currentStatus = $stmtCheck->fetchColumn();
+            $isSqlite = ($db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite');
+            $nowSql = $isSqlite ? "datetime('now')" : "NOW()";
 
-            if ($currentStatus === 'paid') {
-                return true;
+            if (!$db->inTransaction()) {
+                $db->beginTransaction();
+                $startedTx = true;
             }
 
-            // 1. Update Order Table
+            // Inspect orders columns so SQL works on both MySQL & D1/SQLite schemas
+            $ordCols = [];
+            try {
+                if ($isSqlite) {
+                    $oInfo = $db->query("PRAGMA table_info(`orders`)")->fetchAll(PDO::FETCH_ASSOC);
+                    $ordCols = array_map('strtolower', array_column($oInfo ?: [], 'name'));
+                } else {
+                    $oInfo = $db->query("SHOW COLUMNS FROM `orders`")->fetchAll(PDO::FETCH_ASSOC);
+                    $ordCols = array_map('strtolower', array_column($oInfo ?: [], 'Field'));
+                }
+            } catch (\Throwable $ce) {
+                $ordCols = [];
+            }
+
+            $ordSetClauses = ["`payment_status` = 'paid'"];
+            $ordParams = [':ord' => $orderNumber];
+            if (empty($ordCols) || in_array('payment_gateway', $ordCols, true)) {
+                $ordSetClauses[] = "`payment_gateway` = :gateway";
+                $ordParams[':gateway'] = $gateway;
+            }
+            if (empty($ordCols) || in_array('gateway_payment_id', $ordCols, true)) {
+                $ordSetClauses[] = "`gateway_payment_id` = :pid";
+                $ordParams[':pid'] = $paymentRef;
+            }
+            if (empty($ordCols) || in_array('updated_at', $ordCols, true)) {
+                $ordSetClauses[] = "`updated_at` = {$nowSql}";
+            }
+
+            // 1. Atomic conditional idempotent transition to paid (never overwrite already paid/refunded)
             $stmtOrder = $db->prepare("
                 UPDATE `orders`
-                SET `payment_status` = 'paid',
-                    `payment_gateway` = :gateway,
-                    `gateway_payment_id` = :pid,
-                    `updated_at` = NOW()
+                SET " . implode(",\n                    ", $ordSetClauses) . "
                 WHERE `order_number` = :ord
+                  AND LOWER(COALESCE(`payment_status`, 'pending')) NOT IN ('paid', 'refunded')
             ");
-            $stmtOrder->execute([
-                ':gateway' => $gateway,
-                ':pid'     => $paymentRef,
-                ':ord'     => $orderNumber
-            ]);
-
-            // 2. Fetch order items to decrement inventory stock safely (if not already reserved)
-            $alreadyDecremented = false;
-            try {
-                $checkNotes = $db->prepare("SELECT notes, stock_decremented FROM `orders` WHERE `order_number` = :ord LIMIT 1");
-                $checkNotes->execute([':ord' => $orderNumber]);
-                $orderRow = $checkNotes->fetch(PDO::FETCH_ASSOC);
-                if ($orderRow) {
-                    if (!empty($orderRow['stock_decremented']) || (isset($orderRow['notes']) && strpos((string)$orderRow['notes'], '[stock_reserved]') !== false)) {
-                        $alreadyDecremented = true;
-                    }
+            $stmtOrder->execute($ordParams);
+            if ($stmtOrder->rowCount() === 0) {
+                $chk = $db->prepare("SELECT payment_status FROM `orders` WHERE `order_number` = :ord LIMIT 1");
+                $chk->execute([':ord' => $orderNumber]);
+                $curSt = strtolower((string)$chk->fetchColumn());
+                if ($startedTx && $db->inTransaction()) {
+                    $db->commit();
                 }
+                return ($curSt === 'paid');
+            }
+
+            // 2. Atomically claim stock_decremented ONCE across concurrent callers
+            $alreadyDecremented = true;
+            try {
+                $claimStmt = $db->prepare("
+                    UPDATE `orders`
+                    SET `stock_decremented` = 1,
+                        `notes` = CASE
+                            WHEN `notes` IS NULL OR `notes` = '' THEN '[stock_reserved]'
+                            WHEN INSTR(`notes`, '[stock_reserved]') > 0 THEN `notes`
+                            ELSE " . ($isSqlite ? "`notes` || ' [stock_reserved]'" : "CONCAT(`notes`, ' [stock_reserved]')") . "
+                        END
+                    WHERE `order_number` = :ord
+                      AND COALESCE(`stock_decremented`, 0) = 0
+                      AND COALESCE(`notes`, '') NOT LIKE '%[stock_reserved]%'
+                ");
+                $claimStmt->execute([':ord' => $orderNumber]);
+                $alreadyDecremented = ($claimStmt->rowCount() < 1);
             } catch (\Throwable $ne) {
-                // Fallback to notes query if stock_decremented column is not yet present
+                // Fallback claim when stock_decremented column does not yet exist
                 try {
-                    $fallbackNotes = $db->prepare("SELECT notes FROM `orders` WHERE `order_number` = :ord LIMIT 1");
-                    $fallbackNotes->execute([':ord' => $orderNumber]);
-                    $orderNotes = (string)$fallbackNotes->fetchColumn();
-                    if (strpos($orderNotes, '[stock_reserved]') !== false) {
-                        $alreadyDecremented = true;
-                    }
-                } catch (\Throwable $fe) {}
+                    $claimFallback = $db->prepare("
+                        UPDATE `orders`
+                        SET `notes` = CASE
+                            WHEN `notes` IS NULL OR `notes` = '' THEN '[stock_reserved]'
+                            ELSE " . ($isSqlite ? "`notes` || ' [stock_reserved]'" : "CONCAT(`notes`, ' [stock_reserved]')") . "
+                        END
+                        WHERE `order_number` = :ord
+                          AND COALESCE(`notes`, '') NOT LIKE '%[stock_reserved]%'
+                    ");
+                    $claimFallback->execute([':ord' => $orderNumber]);
+                    $alreadyDecremented = ($claimFallback->rowCount() < 1);
+                } catch (\Throwable $fe) {
+                    $alreadyDecremented = true;
+                }
             }
 
             if (!$alreadyDecremented) {
-                $isSqlite = ($db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite');
                 $hasVarIdCol = true;
                 try {
                     if ($isSqlite) {
@@ -691,7 +742,6 @@ class PaymentManager
 
                             // Log to inventory_ledger
                             try {
-                                $nowSql = $isSqlite ? "datetime('now')" : "NOW()";
                                 $db->prepare("
                                     INSERT INTO `inventory_ledger`
                                     (`product_id`, `variant_id`, `sku`, `movement_type`, `previous_qty`, `adjustment_qty`, `new_qty`, `reason`, `reference_id`, `operator`, `created_at`)
@@ -713,26 +763,51 @@ class PaymentManager
                             } catch (\Throwable $dve) {}
                         }
                     }
-
-                    // Mark as stock decremented & reserved to prevent any future duplicate decrement
-                    try {
-                        $updNoteSql = $isSqlite
-                            ? "UPDATE `orders` SET `stock_decremented` = 1, `notes` = COALESCE(`notes`, '') || ' [stock_reserved]' WHERE `order_number` = :ord"
-                            : "UPDATE `orders` SET `stock_decremented` = 1, `notes` = CASE WHEN `notes` IS NULL OR `notes` = '' THEN '[stock_reserved]' ELSE CONCAT(`notes`, ' [stock_reserved]') END WHERE `order_number` = :ord";
-                        $db->prepare($updNoteSql)->execute([':ord' => $orderNumber]);
-                    } catch (\Throwable $noteEx) {
-                        try {
-                            $db->prepare("UPDATE `orders` SET `notes` = CONCAT(COALESCE(`notes`, ''), ' [stock_reserved]') WHERE `order_number` = :ord")->execute([':ord' => $orderNumber]);
-                        } catch (\Throwable $fEx) {}
-                    }
                 }
             }
 
+            if ($startedTx && $db->inTransaction()) {
+                $db->commit();
+            }
             return true;
         } catch (\Throwable $e) {
+            if ($startedTx && $db->inTransaction()) {
+                $db->rollBack();
+            }
             error_log("PaymentManager::markOrderPaidAndAdjustStock error: " . $e->getMessage());
             return false;
         }
+    }
+
+    /**
+     * Mask secret keys in gateway payload before returning to API/HTML views (DT-072).
+     */
+    public static function maskSecretValue(string $val): string
+    {
+        $val = trim($val);
+        if ($val === '') {
+            return '';
+        }
+        $tail = strlen($val) > 4 ? substr($val, -4) : '****';
+        return '••••••••' . $tail;
+    }
+
+    public static function maskGatewayConfig(?array $gateway): ?array
+    {
+        if (!is_array($gateway)) {
+            return $gateway;
+        }
+        $secretKeys = ['key_secret', 'webhook_secret', 'secret_key', 'salt_key', 'client_secret', 'api_secret'];
+        if (!empty($gateway['config']) && is_array($gateway['config'])) {
+            foreach ($secretKeys as $sk) {
+                if (isset($gateway['config'][$sk]) && trim((string)$gateway['config'][$sk]) !== '') {
+                    $raw = (string)$gateway['config'][$sk];
+                    $gateway['config'][$sk . '_configured'] = true;
+                    $gateway['config'][$sk] = str_starts_with($raw, '••••') ? $raw : self::maskSecretValue($raw);
+                }
+            }
+        }
+        return $gateway;
     }
 
     /**
@@ -753,7 +828,19 @@ class PaymentManager
             $isTest = isset($data['is_test_mode']) ? (int)$data['is_test_mode'] : (int)($existing['is_test_mode'] ?? 0);
             $isRec = isset($data['is_recommended']) ? (int)$data['is_recommended'] : (int)($existing['is_recommended'] ?? 0);
             $sortOrder = isset($data['sort_order']) ? (int)$data['sort_order'] : (int)($existing['sort_order'] ?? 0);
-            $config = $data['config'] ?? ($existing['config'] ?? []);
+            $existingCfg = is_array($existing['config'] ?? null) ? $existing['config'] : [];
+            $incomingCfg = is_array($data['config'] ?? null) ? $data['config'] : $existingCfg;
+            // Preserve existing secret values when form submits masked '••••' placeholders (DT-072)
+            $secretKeys = ['key_secret', 'webhook_secret', 'secret_key', 'salt_key', 'client_secret', 'api_secret'];
+            foreach ($secretKeys as $sk) {
+                if (isset($incomingCfg[$sk])) {
+                    $vStr = trim((string)$incomingCfg[$sk]);
+                    if ((str_starts_with($vStr, '••••') || str_starts_with($vStr, '****')) && !empty($existingCfg[$sk])) {
+                        $incomingCfg[$sk] = $existingCfg[$sk];
+                    }
+                }
+            }
+            $config = $incomingCfg;
 
             if ($db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
                 $stmt = $db->prepare("
@@ -951,17 +1038,19 @@ class PaymentManager
             // Log the duplicate attempt
             try {
                 if ($db !== null && !Database::isMockMode()) {
+                    $nowTs = date('Y-m-d H:i:s');
                     $db->prepare("
                         INSERT INTO `payment_webhooks`
                         (`gateway`, `event_id`, `event_type`, `signature_header`, `payload_json`, `status`, `ip_address`, `processed_at`)
-                        VALUES (:gw, :eid, :etype, :sig, :payload, 'REPLAY_IGNORED', :ip, NOW())
+                        VALUES (:gw, :eid, :etype, :sig, :payload, 'REPLAY_IGNORED', :ip, :ts)
                     ")->execute([
                         ':gw'      => $gateway,
                         ':eid'     => $eventId,
                         ':etype'   => $eventType,
                         ':sig'     => $signature,
                         ':payload' => $payloadStr,
-                        ':ip'      => $ip
+                        ':ip'      => $ip,
+                        ':ts'      => $nowTs
                     ]);
                 }
             } catch (\Throwable $e) {}
@@ -980,10 +1069,11 @@ class PaymentManager
 
         try {
             if ($db !== null && !Database::isMockMode()) {
+                $nowTs = date('Y-m-d H:i:s');
                 $db->prepare("
                     INSERT INTO `payment_webhooks`
                     (`gateway`, `event_id`, `event_type`, `signature_header`, `payload_json`, `status`, `ip_address`, `processed_at`)
-                    VALUES (:gw, :eid, :etype, :sig, :payload, :status, :ip, NOW())
+                    VALUES (:gw, :eid, :etype, :sig, :payload, :status, :ip, :ts)
                 ")->execute([
                     ':gw'      => $gateway,
                     ':eid'     => $eventId,
@@ -991,7 +1081,8 @@ class PaymentManager
                     ':sig'     => $signature,
                     ':payload' => $payloadStr,
                     ':status'  => $status,
-                    ':ip'      => $ip
+                    ':ip'      => $ip,
+                    ':ts'      => $nowTs
                 ]);
             }
         } catch (\Throwable $e) {

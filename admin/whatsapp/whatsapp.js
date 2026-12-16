@@ -505,15 +505,21 @@
                     headers: { Accept: 'application/json' },
                 });
                 const data = await res.json().catch(() => null);
-                if (data && data.success) {
+                if (res.ok && data && data.success) {
                     DTWhatsApp.hydrateAllStudioViews(data);
                     if (!opts.quiet) {
-                        DTWhatsApp.showToast('WhatsApp CRM synced cleanly with live D1 SQL.', 'success');
+                        DTWhatsApp.showToast('WhatsApp CRM synced cleanly with live database.', 'success');
                     }
                     return data;
                 }
+                if (!opts.quiet) {
+                    DTWhatsApp.showToast(
+                        (data && (data.message || data.error)) || 'Failed to sync WhatsApp studio.',
+                        'error'
+                    );
+                }
             } catch {
-                if (!opts.quiet) DTWhatsApp.showToast('Unable to sync WhatsApp studio from D1.', 'error');
+                if (!opts.quiet) DTWhatsApp.showToast('Unable to sync WhatsApp studio from server.', 'error');
             } finally {
                 if (btn) btn.classList.remove('is-syncing');
             }
@@ -551,14 +557,22 @@
             params.append('audience', audience);
             params.append('message', message);
 
+            const csrf =
+                window.DT_ADMIN_CSRF_TOKEN ||
+                window.DT_CSRF_TOKEN ||
+                document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+                '';
+            const bHeaders = { 'Content-Type': 'application/x-www-form-urlencoded' };
+            if (csrf) bHeaders['X-CSRF-Token'] = csrf;
+
             fetch('/api/whatsapp.php', {
                 method: 'POST',
                 credentials: 'same-origin',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                headers: bHeaders,
                 body: params.toString(),
             })
-                .then((res) => res.json())
-                .then((data) => {
+                .then(async (res) => ({ ok: res.ok, data: await res.json().catch(() => null) }))
+                .then(({ ok, data }) => {
                     if (progress) {
                         progress.style.width = '100%';
                         setTimeout(() => {
@@ -566,7 +580,7 @@
                         }, 1800);
                     }
 
-                    if (data && data.success) {
+                    if (ok && data && data.success) {
                         const count = Number(data.recipients_count || 0);
                         DTWhatsApp.showToast(
                             data.message || `Campaign ${data.campaign_id} queued for ${count} contact(s).`,
@@ -603,16 +617,23 @@
                 return false;
             }
             if (btn) btn.disabled = true;
+            const csrf =
+                window.DT_ADMIN_CSRF_TOKEN ||
+                window.DT_CSRF_TOKEN ||
+                document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+                '';
+            const tplHeaders = { 'Content-Type': 'application/json' };
+            if (csrf) tplHeaders['X-CSRF-Token'] = csrf;
             fetch('/api/whatsapp.php', {
                 method: 'POST',
                 credentials: 'same-origin',
-                headers: { 'Content-Type': 'application/json' },
+                headers: tplHeaders,
                 body: JSON.stringify({ action: 'save_template', template_key: key, title, category, content }),
             })
-                .then((r) => r.json())
-                .then((d) => {
+                .then(async (r) => ({ ok: r.ok, d: await r.json().catch(() => null) }))
+                .then(({ ok, d }) => {
                     if (btn) btn.disabled = false;
-                    if (d && d.success) {
+                    if (ok && d && d.success) {
                         DTWhatsApp.showToast(d.message || 'Template saved to D1!', 'success');
                         if (document.getElementById('waNewTplForm')) document.getElementById('waNewTplForm').reset();
                         DTWhatsApp.syncStudioData({ quiet: true });
@@ -636,8 +657,8 @@
             }
 
             fetch('/api/whatsapp.php?action=test_ping&_ts=' + Date.now(), { credentials: 'same-origin' })
-                .then((res) => res.json())
-                .then((data) => {
+                .then(async (res) => ({ ok: res.ok, data: await res.json().catch(() => null) }))
+                .then(({ ok, data }) => {
                     if (buttonElem) {
                         buttonElem.disabled = false;
                         buttonElem.innerHTML =
@@ -645,7 +666,7 @@
                             `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg><span>Ping Gateway</span> <small id="${esc(latencyBadgeId)}" style="color:#15803D; font-weight:700;"></small>`;
                     }
                     const badge = document.getElementById(latencyBadgeId);
-                    if (data && data.success) {
+                    if (ok && data && data.success) {
                         if (badge) {
                             badge.textContent = `${data.latency_ms}ms`;
                             badge.style.color = '#15803D';
@@ -683,15 +704,23 @@
             params.append('lead_id', leadId);
             params.append('status', newStatus);
 
+            const csrf =
+                window.DT_ADMIN_CSRF_TOKEN ||
+                window.DT_CSRF_TOKEN ||
+                document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+                '';
+            const lHeaders = { 'Content-Type': 'application/x-www-form-urlencoded' };
+            if (csrf) lHeaders['X-CSRF-Token'] = csrf;
+
             fetch('/api/whatsapp.php', {
                 method: 'POST',
                 credentials: 'same-origin',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                headers: lHeaders,
                 body: params.toString(),
             })
-                .then((res) => res.json())
-                .then((data) => {
-                    if (data && data.success) {
+                .then(async (res) => ({ ok: res.ok, data: await res.json().catch(() => null) }))
+                .then(({ ok, data }) => {
+                    if (ok && data && data.success) {
                         DTWhatsApp.showToast(`Lead #${leadId} marked as ${newStatus.toUpperCase()}`, 'success');
                         if (btnElem) {
                             btnElem.textContent = newStatus === 'active' ? 'Approved' : 'Updated';

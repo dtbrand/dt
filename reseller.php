@@ -231,11 +231,13 @@ if ($chartMaxVal <= 0) {
     $initialChartArea = $initialChartLine . ' L 546,158 L 40,158 Z';
 }
 
+$isResellerAuthorized = $isAdminUser || ($currentUser !== null && !$b2bRoleMismatch);
+
 /*
- * B2B catalogue, read straight from the products table.
+ * B2B catalogue, read straight from the products table (strictly gated to authorized reseller/admin sessions).
  */
 $catalogProducts = [];
-foreach (ProductCatalog::getForRole('reseller') as $dp) {
+foreach (($isResellerAuthorized ? ProductCatalog::getForRole('reseller') : []) as $dp) {
     if (($dp['selling_type'] ?? 'single_piece') === 'full_set') {
         continue;
     }

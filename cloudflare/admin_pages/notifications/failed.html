@@ -20,7 +20,7 @@
     <!-- Brand Logo Box -->
     <div class="adm-sidebar-brand">
         <a href="/admin" class="adm-brand-link" title="DT Brand's Executive Admin">
-            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-brand-logo-img">
+            <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-brand-logo-img">
             <div class="adm-brand-seal-mini" title="DT Brand's Admin">DT</div>
             <div class="adm-brand-meta">
                 <span class="adm-brand-name">DT Brand's</span>
@@ -270,10 +270,10 @@
 
                 <!-- ORDERS WITH REAL SVG SUBMENU -->
                 <li class="adm-nav-has-sub ">
-                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (2)">
+                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (0)">
                         <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span class="adm-nav-label">Orders</span>
-                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">2</span>
+                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">0</span>
                         <span class="adm-nav-arrow-wrap" onclick="event.preventDefault(); event.stopPropagation(); toggleSidebarSubmenu(this);" title="Toggle submenu">
                             <svg class="adm-nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </span>
@@ -283,7 +283,7 @@
                             <a href="/admin/orders/index.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Orders</span>
-                                <span class="adm-nav-badge">2</span>
+                                <span class="adm-nav-badge">0</span>
                             </a>
                         </li>
                         <li>
@@ -2236,7 +2236,7 @@
 
             <!-- Mobile Brand Logo Link -->
             <a href="/admin" class="adm-mobile-brand-link" title="DT Brand's Admin CRM">
-                <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-mobile-logo-img">
+                <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-mobile-logo-img">
                 <span class="adm-mobile-brand-title">DT Brand's</span>
             </a>
 
@@ -2401,9 +2401,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="7677e9f5032b467c7772d47c155be777fac695e2f77bd7deb0712a83adb0e39b" />
+<meta name="csrf-token" content="ccfdeb3f9607bd512b62cfb13657ddb2a9703185a7b227f622856a506f93280d" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '7677e9f5032b467c7772d47c155be777fac695e2f77bd7deb0712a83adb0e39b';
+window.DT_ADMIN_CSRF_TOKEN = 'ccfdeb3f9607bd512b62cfb13657ddb2a9703185a7b227f622856a506f93280d';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2480,13 +2480,12 @@ window.showToast = window.showToast || function(msg, type) {
     window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
-    window.dtAutoClearCache = function() {
+    window.dtAutoClearCache = async function() {
         try {
-            // 1. Clear Web Application Cache Storage
+            // 1. Clear Web Application Cache Storage and wait for completion
             if ('caches' in window) {
-                caches.keys().then(function(cacheNames) {
-                    return Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
-                });
+                const cacheNames = await caches.keys();
+                await Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
             }
             // 2. Clear Session Storage
             sessionStorage.clear();
@@ -2499,7 +2498,7 @@ window.showToast = window.showToast || function(msg, type) {
             }
             localStorage.setItem('dt_cache_bust', Date.now().toString());
 
-            // 4. Show Instant Feedback Toast
+            // 4. Show Feedback Toast only after caches have finished deleting
             if (typeof window.showToast === 'function') {
                 window.showToast('Cache successfully purged! Reloading fresh assets...');
             }
@@ -2509,9 +2508,12 @@ window.showToast = window.showToast || function(msg, type) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('v_fresh', Date.now().toString());
                 window.location.href = url.toString();
-            }, 350);
+            }, 250);
         } catch(err) {
             console.error('Cache purge error:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Cache clear encountered an error. Reloading...', 'error');
+            }
             window.location.reload();
         }
     };
@@ -2967,7 +2969,7 @@ window.showToast = window.showToast || function(msg, type) {
                     <h1 class="adm-page-title" style="display:flex; align-items:center; gap:10px; margin:0;">
                         <span>Failed Messages &amp; Dead-Letter Queue (DLQ)</span>
                         <span class="adm-badge" style="background:#FEF2F2; color:#DC2626; border:1px solid #FECACA; font-weight:800; font-size:0.7rem;">
-                            2 FAILED
+                            0 FAILED
                         </span>
                     </h1>
                     <p class="adm-page-subtitle" style="margin:4px 0 0 0; color:#64748B; font-size:0.82rem;">
@@ -2976,10 +2978,6 @@ window.showToast = window.showToast || function(msg, type) {
                 </div>
                 <div class="adm-page-actions" style="display:flex; gap:8px;">
                     <a href="/admin/notifications/" class="dt-btn dt-btn-pale" style="text-decoration:none; height:34px; font-size:12px; font-weight:700;">&larr; Hub</a>
-                                            <button type="button" id="btnBatchRetry" class="dt-btn dt-btn-gold" style="height:34px; font-size:12px; font-weight:800; display:inline-flex; align-items:center; gap:6px;" onclick="triggerBatchRetry()">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.8"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
-                            <span>Batch Retry All (2)</span>
-                        </button>
                                     </div>
             </div>
 
@@ -3016,64 +3014,14 @@ window.showToast = window.showToast || function(msg, type) {
                             </tr>
                         </thead>
                         <tbody>
-                                                                                                <tr>
-                                        <td>
-                                                                                            <span class="adm-badge" style="background:#DCFCE7; color:#15803D; font-weight:700;">WhatsApp</span>
-                                                                                    </td>
-                                        <td>
-                                            <strong style="color:#111827; font-size:0.85rem; display:block;">Kavita Sundaram</strong>
-                                            <code style="font-size:0.75rem; color:#DC2626;">+91 99999 11111</code>
-                                        </td>
-                                        <td style="max-width:280px;">
-                                            <span style="font-size:0.78rem; color:#475569; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                                Great news Kavita! Your parcel for order #DT-88890 is on its way via BlueDart AWB BD11029.                                            </span>
-                                        </td>
-                                        <td style="max-width:260px;">
-                                            <div style="color:#B91C1C; font-size:0.75rem; font-weight:700; line-height:1.35; background:#FEF2F2; border:1px solid #FECACA; padding:4px 8px; border-radius:4px;">
-                                                User phone number not opted in or rate limit reached on Cloud API.                                            </div>
-                                        </td>
-                                        <td style="font-size:0.78rem; color:#64748B;">
-                                            <strong>0</strong> tries
-                                                                                    </td>
-                                        <td style="font-size:0.78rem; color:#64748B;">
-                                            15 Dec 14:01                                        </td>
-                                        <td style="text-align:right;">
-                                            <button type="button" class="dt-btn dt-btn-gold dt-btn-sm" style="display:inline-flex; align-items:center; gap:4px;" onclick="window.DTNotifications.retryMessage(6, this)">
-                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.5"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
-                                                <span>Retry</span>
-                                            </button>
-                                        </td>
-                                    </tr>
-                                                                    <tr>
-                                        <td>
-                                                                                            <span class="adm-badge" style="background:#FAF5E8; color:#8A681F; font-weight:700;">SMS</span>
-                                                                                    </td>
-                                        <td>
-                                            <strong style="color:#111827; font-size:0.85rem; display:block;">Invalid Mobile Test</strong>
-                                            <code style="font-size:0.75rem; color:#DC2626;">+91 90000 00000</code>
-                                        </td>
-                                        <td style="max-width:280px;">
-                                            <span style="font-size:0.78rem; color:#475569; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                                Dear Customer, DT Brand order #DT-88899 of Rs.2,400 confirmed. - DTHNTX                                            </span>
-                                        </td>
-                                        <td style="max-width:260px;">
-                                            <div style="color:#B91C1C; font-size:0.75rem; font-weight:700; line-height:1.35; background:#FEF2F2; border:1px solid #FECACA; padding:4px 8px; border-radius:4px;">
-                                                Destination mobile unreachable or invalid DLT telecom routing.                                            </div>
-                                        </td>
-                                        <td style="font-size:0.78rem; color:#64748B;">
-                                            <strong>1</strong> tries
-                                                                                            <div style="font-size:0.7rem; color:#94A3B8;">(Last: 18:01)</div>
-                                                                                    </td>
-                                        <td style="font-size:0.78rem; color:#64748B;">
-                                            15 Dec 15:01                                        </td>
-                                        <td style="text-align:right;">
-                                            <button type="button" class="dt-btn dt-btn-gold dt-btn-sm" style="display:inline-flex; align-items:center; gap:4px;" onclick="window.DTNotifications.retryMessage(5, this)">
-                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.5"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
-                                                <span>Retry</span>
-                                            </button>
-                                        </td>
-                                    </tr>
-                                                                                    </tbody>
+                                                            <tr>
+                                    <td colspan="7" style="text-align:center; padding:36px; color:#15803D;">
+                                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2" style="margin-bottom:8px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                                        <div style="font-size:0.95rem; font-weight:800; color:#15803D;">Zero Failed Messages in Queue!</div>
+                                        <div style="font-size:0.78rem; color:#64748B; margin-top:2px;">All multi-channel notifications are successfully delivered to recipients.</div>
+                                    </td>
+                                </tr>
+                                                    </tbody>
                     </table>
                 </div>
             </div>
@@ -3140,7 +3088,7 @@ window.showToast = window.showToast || function(msg, type) {
 <script src="/admin/assets/js/admin.js?v=cf"></script>
 <script src="/admin/notifications/notifications.js?v=cf"></script>
 <script>
-const failedIds = [6,5];
+const failedIds = [];
 
 function triggerBatchRetry() {
     const btn = document.getElementById('btnBatchRetry');

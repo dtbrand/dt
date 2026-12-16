@@ -1,20 +1,21 @@
 <?php
-header('Content-Type: application/json');
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once __DIR__ . '/../cors.php';
+cors_json();
 
-// Check admin authentication
-if (empty($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true) {
-    http_response_code(401);
-    echo json_encode(['success' => false, 'error' => 'Unauthorized admin access']);
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+    http_response_code(405);
+    echo json_encode(['success' => false, 'error' => 'POST method required']);
     exit;
 }
 
 require_once __DIR__ . '/../../src/Database.php';
 require_once __DIR__ . '/../../src/PaymentManager.php';
+require_once __DIR__ . '/../_guard.php';
 
 use DTBrand\PaymentManager;
+
+// Admin + CSRF required via centralized guard
+dt_api_require_admin('manage payment gateways');
 
 $rawInput = file_get_contents('php://input');
 $input = json_decode($rawInput, true) ?: $_POST;
@@ -32,13 +33,12 @@ try {
         echo json_encode([
             'success' => true,
             'message' => 'Payment gateway settings saved successfully',
-            'gateway' => PaymentManager::getGateway($gatewayKey)
+            'gateway' => PaymentManager::maskGatewayConfig(PaymentManager::getGateway($gatewayKey))
         ]);
     } else {
         http_response_code(500);
         echo json_encode(['success' => false, 'error' => 'Failed to save gateway configuration']);
     }
 } catch (\Throwable $e) {
-    http_response_code(500);
-    echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+    dt_api_error_response($e, 500, 'api/payment/admin_save.php');
 }

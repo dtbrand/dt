@@ -139,17 +139,25 @@ window.DT_CATALOGUE = {
             .filter((n) => n > 0);
         if (!ids.length) return;
 
+        const csrf =
+            window.DT_ADMIN_CSRF_TOKEN ||
+            window.DT_CSRF_TOKEN ||
+            document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+            '';
+        const bulkHeaders = { 'Content-Type': 'application/json' };
+        if (csrf) bulkHeaders['X-CSRF-Token'] = csrf;
+
         const runBulk = function () {
             fetch('/api/categories.php', {
                 method: 'POST',
                 credentials: 'same-origin',
-                headers: { 'Content-Type': 'application/json' },
+                headers: bulkHeaders,
                 body: JSON.stringify({ action: apiAction, ids: ids }),
             })
-                .then((r) => r.json())
-                .then((res) => {
-                    if (!res || !res.success) {
-                        self.showToast((res && res.message) || 'Bulk action could not be completed.');
+                .then(async (r) => ({ ok: r.ok, res: await r.json().catch(() => ({})) }))
+                .then(({ ok, res }) => {
+                    if (!ok || !res || !res.success) {
+                        self.showToast((res && (res.message || res.error)) || 'Bulk action could not be completed.');
                         return;
                     }
                     checkedBoxes.forEach((chk) => {
@@ -219,16 +227,24 @@ window.DT_CATALOGUE = {
               : { action: 'delete', id: itemId };
 
         this._confirm(`Are you sure you want to permanently delete "${itemName}" from database?`, function () {
+            const csrf =
+                window.DT_ADMIN_CSRF_TOKEN ||
+                window.DT_CSRF_TOKEN ||
+                document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+                '';
+            const delHeaders = { 'Content-Type': 'application/json' };
+            if (csrf) delHeaders['X-CSRF-Token'] = csrf;
+
             fetch(endpoint, {
                 method: 'POST',
                 credentials: 'same-origin',
-                headers: { 'Content-Type': 'application/json' },
+                headers: delHeaders,
                 body: JSON.stringify(payload),
             })
-                .then((r) => r.json())
-                .then((res) => {
-                    if (!res || !res.success) {
-                        self.showToast((res && res.message) || `Cannot delete "${itemName}".`);
+                .then(async (r) => ({ ok: r.ok, res: await r.json().catch(() => ({})) }))
+                .then(({ ok, res }) => {
+                    if (!ok || !res || !res.success) {
+                        self.showToast((res && (res.message || res.error)) || `Cannot delete "${itemName}".`);
                         return;
                     }
                     row.style.transition = 'all 0.25s ease';
@@ -266,18 +282,24 @@ window.DT_CATALOGUE = {
         if (img) img.dataset.uploading = '1';
         const fd = new FormData();
         fd.append('file', file);
+        const upCsrf =
+            window.DT_ADMIN_CSRF_TOKEN ||
+            window.DT_CSRF_TOKEN ||
+            document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+            '';
         fetch('/api/upload.php', {
             method: 'POST',
             credentials: 'same-origin',
+            headers: upCsrf ? { 'X-CSRF-Token': upCsrf } : {},
             body: fd,
         })
-            .then((r) => r.json())
-            .then((res) => {
+            .then(async (r) => ({ ok: r.ok, res: await r.json().catch(() => ({})) }))
+            .then(({ ok, res }) => {
                 const uploadedUrl =
                     (res && (res.url || res.path || res.image_url)) ||
                     (res && Array.isArray(res.files) && res.files[0] && (res.files[0].url || res.files[0])) ||
                     '';
-                if (res && res.success && uploadedUrl) {
+                if (ok && res && res.success && uploadedUrl) {
                     if (img) {
                         img.src = uploadedUrl;
                         img.dataset.uploadedUrl = uploadedUrl;

@@ -9,6 +9,8 @@ if (!empty($input['is_admin'])) {
     }
     $_SESSION['admin_logged_in'] = true;
     $_SESSION['admin_user'] = ['id' => 1, 'role' => 'super_admin', 'name' => 'Admin'];
+    $_SESSION['csrf_token'] = 'prod_test_csrf_2026';
+    $_SERVER['HTTP_X_CSRF_TOKEN'] = $_SESSION['csrf_token'];
 }
 $_GET = $input['params'] ?? [];
 $_POST = $input['params'] ?? [];

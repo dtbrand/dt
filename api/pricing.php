@@ -44,6 +44,59 @@ try {
     $manager = PriceHistoryManager::getInstance();
     $action = trim((string)($_REQUEST['action'] ?? 'history'));
 
+    if ($action === 'matrix' || $action === 'tiers') {
+        $pdo = \DTBrand\Database::getConnection();
+        if ($pdo === null || \DTBrand\Database::isMockMode()) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'source_state' => 'UNAVAILABLE', 'error' => 'Database unavailable.'], JSON_PRETTY_PRINT);
+            exit;
+        }
+        $cats = $pdo->query("SELECT * FROM categories WHERE status = 'active' ORDER BY display_order ASC")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+        $prods = $pdo->query('SELECT * FROM products ORDER BY id ASC')->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+        $coupons = $pdo->query("SELECT * FROM coupons WHERE status = 'active' ORDER BY id DESC")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+
+        $matrix = [];
+        foreach ($cats as $cat) {
+            $cName = (string)($cat['name'] ?? '');
+            $cSlug = (string)($cat['slug'] ?? '');
+            $cProds = array_values(array_filter($prods, static function ($p) use ($cName, $cSlug) {
+                $pCat = strtolower((string)($p['category_name'] ?? ''));
+                $pSlug = strtolower((string)($p['category_slug'] ?? ''));
+                return ($cName !== '' && $pCat === strtolower($cName)) || ($cSlug !== '' && ($pSlug === strtolower($cSlug) || $pCat === strtolower($cSlug)));
+            }));
+            $cnt = count($cProds);
+            $avgMrp = $cnt > 0 ? round(array_sum(array_map(static fn($p) => (float)($p['mrp'] ?? ($p['retail_price'] ?? 0)), $cProds)) / $cnt) : 0;
+            $avgRetail = $cnt > 0 ? round(array_sum(array_map(static fn($p) => (float)($p['retail_price'] ?? 0), $cProds)) / $cnt) : 0;
+            $avgReseller = $cnt > 0 ? round(array_sum(array_map(static fn($p) => (float)($p['reseller_price'] ?? 0), $cProds)) / $cnt) : 0;
+            $avgWholesale = $cnt > 0 ? round(array_sum(array_map(static fn($p) => (float)($p['wholesale_price'] ?? 0), $cProds)) / $cnt) : 0;
+            $marginPct = ($avgRetail > 0 && $avgWholesale > 0) ? round((($avgRetail - $avgWholesale) / $avgRetail) * 100, 1) : 0;
+            $matrix[] = [
+                'category_id' => (int)($cat['id'] ?? 0),
+                'category' => $cName,
+                'category_name' => $cName,
+                'slug' => $cSlug,
+                'sku_count' => $cnt,
+                'products_count' => $cnt,
+                'avg_mrp' => $avgMrp,
+                'avg_retail' => $avgRetail,
+                'avg_reseller' => $avgReseller,
+                'avg_wholesale' => $avgWholesale,
+                'avg_full_set' => round($avgWholesale * 0.9),
+                'bulk_bale_price' => round($avgWholesale * 0.9),
+                'margin_pct' => $marginPct,
+            ];
+        }
+
+        echo json_encode([
+            'success' => true,
+            'matrix' => $matrix,
+            'bands' => $matrix,
+            'coupons' => $coupons,
+            'active_coupons' => $coupons,
+        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+
     if ($action === 'history') {
         $page = (int)($_GET['page'] ?? 1);
         $limit = (int)($_GET['limit'] ?? 25);
@@ -140,9 +193,5 @@ try {
     echo json_encode(['success' => false, 'error' => "Unknown action '{$action}'"], JSON_PRETTY_PRINT);
 
 } catch (\Throwable $e) {
-    http_response_code(500);
-    echo json_encode([
-        'success' => false,
-        'error' => 'Server error processing pricing API request.'
-    ], JSON_PRETTY_PRINT);
+    dt_api_error_response($e, 500, 'api/pricing.php');
 }

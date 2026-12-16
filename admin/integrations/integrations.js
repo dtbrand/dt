@@ -6,9 +6,34 @@
 (function () {
     'use strict';
 
+    function csrfHeaders() {
+        const csrf =
+            window.DT_ADMIN_CSRF_TOKEN ||
+            window.DT_CSRF_TOKEN ||
+            document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+            '';
+        const headers = { 'Content-Type': 'application/json' };
+        if (csrf) headers['X-CSRF-Token'] = csrf;
+        return headers;
+    }
+
+    function escHtml(v) {
+        return String(v == null ? '' : v).replace(
+            /[&<>"']/g,
+            (c) =>
+                ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#39;',
+                })[c]
+        );
+    }
+
     window.testIntegrationConnection = function (slug, btnElement) {
         if (!slug) return;
-        const btn = btnElement || event.currentTarget;
+        const btn = btnElement || (typeof event !== 'undefined' ? event.currentTarget : null);
         const originalHtml = btn ? btn.innerHTML : '';
         if (btn) {
             btn.disabled = true;
@@ -17,29 +42,29 @@
 
         fetch('/api/integrations.php', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            headers: csrfHeaders(),
             body: JSON.stringify({ action: 'test_connection', slug: slug }),
         })
-            .then((response) => response.json())
-            .then((data) => {
+            .then(async (response) => ({ ok: response.ok, data: await response.json().catch(() => ({})) }))
+            .then(({ ok, data }) => {
                 if (btn) {
                     btn.disabled = false;
                     btn.innerHTML = originalHtml;
                 }
-                if (data.success) {
+                if (ok && data && data.success) {
                     if (typeof window.showToast === 'function') {
                         window.showToast(
-                            `${slug.toUpperCase()} Connected! Status: ${data.http_status} OK (${data.latency_ms} ms)`,
+                            `${slug.toUpperCase()} Verified (${data.http_status || 200} · ${data.latency_ms} ms)`,
                             'success'
                         );
                     }
-                    // Update latency badge on card if present
                     const latencyEl = document.getElementById(`latency-${slug}`);
                     if (latencyEl) {
                         latencyEl.textContent = `${data.latency_ms} ms`;
                     }
                 } else {
-                    var errNotice = `Connection Test Failed for ${slug}: ${data.message || 'Unknown error'}`;
+                    var errNotice = `Connection Check Failed for ${slug}: ${(data && (data.diagnosis || data.message)) || 'Unknown error'}`;
                     if (typeof window.showToast === 'function') window.showToast(errNotice, 'error');
                     else console.warn(errNotice);
                 }
@@ -58,16 +83,17 @@
     window.toggleIntegration = function (slug, isChecked) {
         fetch('/api/integrations.php', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            headers: csrfHeaders(),
             body: JSON.stringify({
                 action: 'toggle',
                 slug: slug,
                 is_enabled: isChecked ? 1 : 0,
             }),
         })
-            .then((res) => res.json())
-            .then((data) => {
-                if (data.success) {
+            .then(async (res) => ({ ok: res.ok, data: await res.json().catch(() => ({})) }))
+            .then(({ ok, data }) => {
+                if (ok && data && data.success) {
                     const badge = document.getElementById(`badge-${slug}`);
                     if (badge) {
                         if (isChecked) {
@@ -79,7 +105,7 @@
                         }
                     }
                 } else {
-                    var errNotice = 'Failed to update status: ' + (data.message || 'Unknown error');
+                    var errNotice = 'Failed to update status: ' + ((data && data.message) || 'Unknown error');
                     if (typeof window.showToast === 'function') window.showToast(errNotice, 'error');
                     else console.warn(errNotice);
                 }
@@ -160,22 +186,24 @@
                     let html = '';
                     for (const [k, v] of Object.entries(config)) {
                         const isMasked = typeof v === 'string' && v.includes('••••');
-                        const label = k.replace(/_/g, ' ').toUpperCase();
+                        const safeKey = escHtml(k);
+                        const safeVal = escHtml(v);
+                        const label = escHtml(k.replace(/_/g, ' ').toUpperCase());
                         html += `
                     <div style="margin-bottom:14px;">
                         <label style="display:block; font-size:0.75rem; font-weight:700; color:#475569; margin-bottom:4px;">
                             ${label} ${isMasked ? '<span style="color:#B45309; font-size:0.7rem;">(Protected Secret)</span>' : ''}
                         </label>
-                        <input type="text" name="config[${k}]" value="${v}" class="dt-input-field ${isMasked ? 'itg-secret-field' : ''}" style="width:100%;" />
+                        <input type="text" name="config[${safeKey}]" value="${safeVal}" class="dt-input-field ${isMasked ? 'itg-secret-field' : ''}" style="width:100%;" />
                     </div>`;
                     }
                     container.innerHTML = html || '<div style="color:#64748B;">No configurable keys available.</div>';
                 } else {
-                    container.innerHTML = `<div style="color:#DC2626;">Error: ${data.message || 'Could not load'}</div>`;
+                    container.innerHTML = `<div style="color:#DC2626;">Error: ${escHtml(data.message || 'Could not load')}</div>`;
                 }
             })
             .catch((err) => {
-                container.innerHTML = `<div style="color:#DC2626;">Error: ${err.message}</div>`;
+                container.innerHTML = `<div style="color:#DC2626;">Error: ${escHtml(err.message)}</div>`;
             });
     };
 
@@ -203,21 +231,22 @@
 
         fetch('/api/integrations.php', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            headers: csrfHeaders(),
             body: JSON.stringify({
                 action: 'save_config',
                 slug: slug,
                 config: config,
             }),
         })
-            .then((res) => res.json())
-            .then((data) => {
-                if (data.success) {
+            .then(async (res) => ({ ok: res.ok, data: await res.json().catch(() => ({})) }))
+            .then(({ ok, data }) => {
+                if (ok && data && data.success) {
                     if (typeof window.showToast === 'function')
                         window.showToast('Credentials and configuration saved securely!', 'success');
                     window.closeConfigModal();
                 } else {
-                    var errNotice = 'Failed to save config: ' + (data.message || 'Unknown error');
+                    var errNotice = 'Failed to save config: ' + ((data && data.message) || 'Unknown error');
                     if (typeof window.showToast === 'function') window.showToast(errNotice, 'error');
                     else console.warn(errNotice);
                 }
