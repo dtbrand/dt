@@ -165,8 +165,33 @@ p14_assert(
     !str_contains($ciYml, '|| true')
     && str_contains($ciYml, 'pdo_sqlite')
     && str_contains($ciYml, 'test_unit_p1_zero_fake_admin.php')
-    && str_contains($ciYml, 'cloudflare/worker.js'),
-    'DT-024: .github/workflows/ci.yml removes all || true error masking and enables SQLite + Worker gates'
+    && str_contains($ciYml, 'test_unit_p2_enterprise.php')
+    && str_contains($ciYml, 'test_unit_p3_crm_support_track.php')
+    && str_contains($ciYml, 'cloudflare/worker.js')
+    && str_contains($ciYml, 'cloudflare/lib/phase2-handlers.js')
+    && str_contains($ciYml, 'test_worker_p2_parity.mjs'),
+    'DT-024: .github/workflows/ci.yml removes all || true error masking and enables SQLite + Worker/Phase 2-3 gates'
+);
+$deploySync = (string)file_get_contents($root . '/scripts/deploy_triple_sync.py');
+$pkgArtifact = (string)file_get_contents($root . '/scripts/package-artifact.php');
+preg_match('/SYNC_DIRECTORIES\s*=\s*\[(.*?)\]/s', $deploySync, $mSyncDirs);
+preg_match('/SYNC_ROOT_FILES\s*=\s*\[(.*?)\]/s', $deploySync, $mSyncRoots);
+$syncDirsBlock = $mSyncDirs[1] ?? '';
+$syncRootsBlock = $mSyncRoots[1] ?? '';
+p14_assert(
+    $syncDirsBlock !== '' && $syncRootsBlock !== ''
+    && !str_contains($syncDirsBlock, "'tests'")
+    && !str_contains($syncRootsBlock, "'install.php'")
+    && !str_contains($syncRootsBlock, "'dt_install_direct.php'")
+    && !str_contains($syncRootsBlock, "'test_master_spec.php'")
+    && !str_contains($syncRootsBlock, "'.installed'")
+    && str_contains($deploySync, "'.zip'")
+    && str_contains($pkgArtifact, "'zip'")
+    && str_contains($pkgArtifact, "'cloudflare'")
+    && str_contains($pkgArtifact, "'SECURITY_AUDIT_2026-12-09.md'")
+    && str_contains($pkgArtifact, "'storage/sessions'")
+    && str_contains($pkgArtifact, "'.phpunit-cache'"),
+    'Release scripts exclude tests, legacy installers/flags, .zip archives, Cloudflare Worker tree, and local audit notes'
 );
 p14_assert(
     !str_contains($composer, 'arniya')

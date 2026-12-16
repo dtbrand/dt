@@ -42,8 +42,11 @@ jobs:
           php tests/test_unit_p0_commerce_payment.php
           php tests/test_unit_p0_uploads_ssrf_admin.php
           php tests/test_unit_p1_commerce_parity.php
+          php tests/test_unit_p1_migrations_and_ci.php
           php tests/test_unit_p1_routes_and_orders.php
           php tests/test_unit_p1_zero_fake_admin.php
+          php tests/test_unit_p2_enterprise.php
+          php tests/test_unit_p3_crm_support_track.php
           php tests/test_unit_admin_security.php
           php tests/test_b2b_api_security.php
 
@@ -67,7 +70,14 @@ jobs:
         run: |
           node --check cloudflare/worker.js
           node --check cloudflare/lib/api-handlers.js
+          node --check cloudflare/lib/phase2-handlers.js
+          node --check cloudflare/lib/admin-data.js
+          node --check cloudflare/lib/storage.js
+          node --check cloudflare/lib/utils.js
           node --check cloudflare/admin-edge-bridge.js
+
+      - name: Run Worker Parity Suite
+        run: node tests/test_worker_p2_parity.mjs
 
       - name: Check Code Formatting (Prettier)
         run: npm run format:check
