@@ -393,7 +393,7 @@ foreach (['wholesale.php', 'retailer.php', 'reseller.php'] as $b2bPage) {
 // 5. DT-012/DT-013/DT-014/DT-054 static JS checks on Worker files
 $apiHandlersSrc = (string)file_get_contents(__DIR__ . '/../cloudflare/lib/api-handlers.js');
 $workerSrc = (string)file_get_contents(__DIR__ . '/../cloudflare/worker.js');
-$utilsSrc = (string)file_get_contents(__DIR__ . '/../cloudflare/lib/utils.js');
+$utilsSrc = str_replace(["\r\n", "\r"], "\n", (string)file_get_contents(__DIR__ . '/../cloudflare/lib/utils.js'));
 p11_assert(
     strpos($apiHandlersSrc, 'sold as Single Piece only') !== false
     && strpos($apiHandlersSrc, 'is incomplete and cannot be ordered') !== false
