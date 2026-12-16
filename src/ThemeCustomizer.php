@@ -15,6 +15,7 @@ use PDO;
 class ThemeCustomizer
 {
     private static ?self $instance = null;
+    private static bool $publicHeadTagEmitted = false;
     private ?PDO $pdo = null;
 
     public const DEFAULT_TOKENS = [
@@ -472,10 +473,32 @@ class ThemeCustomizer
         ];
     }
 
+    public static function resetPublicHeadTagFlag(): void
+    {
+        self::$publicHeadTagEmitted = false;
+    }
+
+    public static function renderActivePublicHeadTag(bool $force = false): string
+    {
+        if (self::$publicHeadTagEmitted && !$force) {
+            return '';
+        }
+        self::$publicHeadTagEmitted = true;
+        try {
+            $isAdmPreview = !empty($_SESSION['admin_logged_in']) || !empty($_SESSION['admin_user']['id']);
+            $previewTok = isset($_GET['theme_preview']) ? (string)$_GET['theme_preview'] : null;
+            return self::getInstance()->renderPublicCssTag($previewTok, $isAdmPreview);
+        } catch (\Throwable $e) {
+            return '';
+        }
+    }
+
     public function renderPublicCssTag(?string $previewToken = null, bool $isAdmin = false): string
     {
         $theme = $this->getActiveTheme($previewToken, $isAdmin);
         $t = $theme['tokens'] ?? self::DEFAULT_TOKENS;
+        $shell = is_array($theme['shell_config'] ?? null) ? $theme['shell_config'] : self::DEFAULT_SHELL;
+        $showAiHelp = !array_key_exists('show_ai_help', $shell) || !empty($shell['show_ai_help']);
         $css = sprintf(
             ":root { --dt-primary: %s; --dt-accent: %s; --dt-obsidian: %s; --dt-cream: %s; --dt-ink: %s; --dt-muted: %s; --dt-radius: %dpx; --dt-font-body: '%s', sans-serif; --dt-font-heading: '%s', serif; }",
             $t['primary'],
@@ -490,6 +513,9 @@ class ThemeCustomizer
         );
         if (!empty($theme['custom_css'])) {
             $css .= "\n" . $theme['custom_css'];
+        }
+        if (!$showAiHelp) {
+            $css .= "\n.dt-ai-launcher, #dtAiHelpDrawer { display: none !important; }";
         }
         return '<style id="dtCustomizerThemeTokens">' . $css . '</style>';
     }

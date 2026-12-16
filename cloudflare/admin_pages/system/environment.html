@@ -526,6 +526,12 @@
                             </a>
                         </li>
                         <li>
+                            <a href="/admin/customers/support.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                                <span>Support Tickets</span>
+                            </a>
+                        </li>
+                        <li>
                             <a href="/admin/customers/export.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                                 <span>Export Studio</span>
@@ -2424,9 +2430,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="5c6afc2ca7a74a088873cffd6affc861b86e27d00611faa18a455c168b652580" />
+<meta name="csrf-token" content="9923002ca194e2e3c5c94a6b606e11a9246024163ed7248578dc4e1c4837cd3f" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '5c6afc2ca7a74a088873cffd6affc861b86e27d00611faa18a455c168b652580';
+window.DT_ADMIN_CSRF_TOKEN = '9923002ca194e2e3c5c94a6b606e11a9246024163ed7248578dc4e1c4837cd3f';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -3008,7 +3014,7 @@ window.showToast = window.showToast || function(msg, type) {
                         PHP & Extension Requirements
                     </h3>
                                         <span class="sys-health-badge fail">
-                        6 Failed                    </span>
+                        4 Failed                    </span>
                 </div>
                 <div class="sys-table-wrap">
                     <table class="sys-table">
@@ -3068,11 +3074,11 @@ window.showToast = window.showToast || function(msg, type) {
                                                     <tr>
                                 <td style="font-weight:700;color:#1F2937;">GD / Imagick</td>
                                 <td class="mono">gd</td>
-                                <td class="mono">Missing</td>
+                                <td class="mono">Enabled</td>
                                 <td>
-                                                                        <span class="sys-health-badge fail">
-                                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                                        Fail
+                                                                        <span class="sys-health-badge pass">
+                                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="20 6 9 17 4 12"/></svg>
+                                        Pass
                                     </span>
                                                                     </td>
                             </tr>
@@ -3112,11 +3118,11 @@ window.showToast = window.showToast || function(msg, type) {
                                                     <tr>
                                 <td style="font-weight:700;color:#1F2937;">zip Extension</td>
                                 <td class="mono">zip</td>
-                                <td class="mono">Missing</td>
+                                <td class="mono">Enabled</td>
                                 <td>
-                                                                        <span class="sys-health-badge fail">
-                                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                                        Fail
+                                                                        <span class="sys-health-badge pass">
+                                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="20 6 9 17 4 12"/></svg>
+                                        Pass
                                     </span>
                                                                     </td>
                             </tr>
@@ -3233,7 +3239,7 @@ window.showToast = window.showToast || function(msg, type) {
                                                 <div class="sys-list-item" style="padding:10px 16px;">
                             <div class="sys-list-body">
                                 <div class="sys-list-name" style="font-size:12px;">Current Server Time</div>
-                                <div class="sys-list-meta">2026-12-16 15:43:47 UTC</div>
+                                <div class="sys-list-meta">2026-12-16 17:55:52 UTC</div>
                             </div>
                         </div>
                                             </div>
@@ -3318,7 +3324,7 @@ window.showToast = window.showToast || function(msg, type) {
             <!-- Loaded Extensions -->
             <div class="sys-card" style="margin-top:16px;">
                 <div class="sys-card-head">
-                    <h3 class="sys-card-title">Loaded PHP Extensions (37)</h3>
+                    <h3 class="sys-card-title">Loaded PHP Extensions (44)</h3>
                 </div>
                 <div class="sys-card-body">
                     <div style="display:flex;flex-wrap:wrap;gap:6px;">
@@ -3353,12 +3359,19 @@ window.showToast = window.showToast || function(msg, type) {
                                                 <span style="display:inline-block;padding:3px 10px;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:6px;font-size:11.5px;font-weight:600;color:#374151;font-family:monospace;">xmlreader</span>
                                                 <span style="display:inline-block;padding:3px 10px;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:6px;font-size:11.5px;font-weight:600;color:#374151;font-family:monospace;">xmlwriter</span>
                                                 <span style="display:inline-block;padding:3px 10px;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:6px;font-size:11.5px;font-weight:600;color:#374151;font-family:monospace;">curl</span>
+                                                <span style="display:inline-block;padding:3px 10px;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:6px;font-size:11.5px;font-weight:600;color:#374151;font-family:monospace;">fileinfo</span>
+                                                <span style="display:inline-block;padding:3px 10px;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:6px;font-size:11.5px;font-weight:600;color:#374151;font-family:monospace;">gd</span>
+                                                <span style="display:inline-block;padding:3px 10px;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:6px;font-size:11.5px;font-weight:600;color:#374151;font-family:monospace;">intl</span>
                                                 <span style="display:inline-block;padding:3px 10px;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:6px;font-size:11.5px;font-weight:600;color:#374151;font-family:monospace;">mbstring</span>
                                                 <span style="display:inline-block;padding:3px 10px;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:6px;font-size:11.5px;font-weight:600;color:#374151;font-family:monospace;">mysqli</span>
                                                 <span style="display:inline-block;padding:3px 10px;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:6px;font-size:11.5px;font-weight:600;color:#374151;font-family:monospace;">Phar</span>
                                                 <span style="display:inline-block;padding:3px 10px;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:6px;font-size:11.5px;font-weight:600;color:#374151;font-family:monospace;">pdo_mysql</span>
                                                 <span style="display:inline-block;padding:3px 10px;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:6px;font-size:11.5px;font-weight:600;color:#374151;font-family:monospace;">pdo_sqlite</span>
                                                 <span style="display:inline-block;padding:3px 10px;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:6px;font-size:11.5px;font-weight:600;color:#374151;font-family:monospace;">sqlite3</span>
+                                                <span style="display:inline-block;padding:3px 10px;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:6px;font-size:11.5px;font-weight:600;color:#374151;font-family:monospace;">zip</span>
+                                                <span style="display:inline-block;padding:3px 10px;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:6px;font-size:11.5px;font-weight:600;color:#374151;font-family:monospace;">exif</span>
+                                                <span style="display:inline-block;padding:3px 10px;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:6px;font-size:11.5px;font-weight:600;color:#374151;font-family:monospace;">sodium</span>
+                                                <span style="display:inline-block;padding:3px 10px;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:6px;font-size:11.5px;font-weight:600;color:#374151;font-family:monospace;">ftp</span>
                                             </div>
                 </div>
             </div>
@@ -3369,12 +3382,11 @@ window.showToast = window.showToast || function(msg, type) {
     <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
         <span style="display:inline-flex; align-items:center; gap:6px; color:#15803D; font-weight:700;">
             <span style="width:7px; height:7px; border-radius:50%; background:#15803D; box-shadow:0 0 6px #15803D;"></span>
-            Hostinger Live Cloud: Synchronized
-        </span>
+            Database: Connected        </span>
         <span style="color:#DCD7CD;">|</span>
-        <span>DB Version: <strong>v2.8.4 Enterprise</strong></span>
+        <span>Engine: <strong>PDO SQLITE</strong></span>
         <span style="color:#DCD7CD;">|</span>
-        <span>Active CRM WebSockets: <strong>14 Sessions</strong></span>
+        <span>PHP <strong>8.5</strong> &bull; Session CSRF Guard Active</span>
     </div>
 
     <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">

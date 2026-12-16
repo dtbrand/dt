@@ -164,6 +164,42 @@
 
 ---
 
+## Phase 3 Storefront, CRM Support, Order Tracking & Accessibility Parity Evidence (`U4`–`U6`, `ENT-05`–`ENT-07`)
+
+### 11. Single-Emit Storefront Theme Sync & AI Widget Toggle Parity
+
+- **`src/ThemeCustomizer.php::renderActivePublicHeadTag()` & `renderPublicCssTag()`:** Emits `--dt-*` customizer tokens, sanitized `custom_css`, and `.dt-ai-launcher, #dtAiHelpDrawer { display: none !important; }` when `shell_config['show_ai_help'] === false`, guarded to emit once per HTTP request.
+- Synced `includes/shopheader.php`, `includes/singleproductheader.php`, `includes/header.php`, `checkout.php`, `cart.php`, `reseller.php` (also removed duplicate malformed `</head>` tag), `wholesale.php`, and `retailer.php`, and updated `cloudflare/worker.js` to strip baked build-time `style#dtCustomizerThemeTokens` before injecting live D1 preview/published theme CSS in `<head>`.
+
+### 12. Unified Support Tickets Desk & Dual-Runtime API (`ENT-07`)
+
+- Added [api/support.php](../../api/support.php) (`list` with status/channel/search filters + `customers` join + KPI totals, `reply` / `update_status`, `delete` with `404` missing-ticket check, `create`, admin + CSRF guards, offline `503`, `AuditManager` string-cast logging) and added `db_id` to `dt_b2b_create_ticket` in `api/_b2b_helpers.php`.
+- Added parity `handleSupportApi` in `cloudflare/lib/phase2-handlers.js` and wired `/api/support.php` + `/api/support` in `cloudflare/lib/api-handlers.js`.
+- Built responsive [admin/customers/support.php](../../admin/customers/support.php) with reply modal and linked it in `admin/includes/adminsidebar.php` (`cloudflare/admin_pages/customers/support.html` rebuilt cleanly).
+
+### 13. Order Tracking Pipeline, Reseller Profit KPIs, Honest Admin Footer & Mobile Pinch-Zoom
+
+- **`track.php`:** Added `'unfulfilled' => 1`, `'dispatched' => 4`, `'in_transit' => 4`, `'in-transit' => 4`, and `'out_for_delivery' => 4` to `$statusPipeline`; updated JS `stageFromStatus` so `cancelled`/`returned`/`refunded` resolve cleanly to Stage `0` instead of Stage `1`; rendered explicit `.dt-track-halt-alert` status notice on cancelled/halted orders; cleared `#dtTrackDynamicAlert` before retry lookup.
+- **`admin/includes/adminfooter.php`:** Replaced hardcoded `Hostinger Live Cloud: Synchronized`, `v2.8.4 Enterprise`, and `Active CRM WebSockets: 14 Sessions` claims with live PDO driver / `Database::isMockMode()` status and PHP major.minor + CSRF session indicator.
+- **`reseller.php` & `assets/js/reseller.js` (`ENT-05` / `ENT-06`):** Replaced hardcoded `₹58,490` / `₹24,850` / `₹8,420` / `₹4,200` Profit Ledger KPI placeholders with dynamic client calculation (`computeResellerOrderMargin`, `setProfitKpis`) across `activeOrdersList` and added RFC-4180 formula-cell neutralization (`safeCsvCell`) in `exportProfitLedgerCSV`.
+- **Mobile Viewport Accessibility:** Removed `maximum-scale=1.0, user-scalable=no` across all 20 PHP templates (`Shared/Auth/myaccount.php`, `about-us.php`, `account.php`, `admin/categories.php`, `admin/index.php`, `admin/login.php`, `admin/orders.php`, `admin/products.php`, `adminlogin.php`, `checkout.php`, `contact.php`, `index.php`, `privacy.php`, `reseller.php`, `retailer.php`, `shipping.php`, `shop.php`, `terms.php`, `track.php`, `wholesale.php`), verified `0` viewport zoom locks across all PHP and rebuilt Cloudflare HTML exports.
+
+### Observed Post-Edit Verification Results (Phase 3)
+
+| Check / Suite                                 | Command / Target                                                                                                           | Observed Result                                                                                                  |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Full PHP Syntax Lint                          | `php scripts/lint-all.php`                                                                                                 | **604 scanned, 0 syntax errors** (exit `0`)                                                                      |
+| JS / CSS / Worker Lint                        | `npm run lint:js`, `npm run lint:css`, `npm run lint:worker` + `node --check phase2-handlers.js`                           | **0 errors, 0 warnings** (exit `0`)                                                                              |
+| Cloudflare Storefront & Admin Exports         | `php cloudflare/export-pages.php`, `php cloudflare/export-admin.php`, `node cloudflare/prepare-assets.mjs`                 | **23 storefront pages (`0` `DT054` leaks, `0` zoom locks) + 238 admin templates incl. `customers/support.html`** |
+| Worker D1 Parity Suite (inc. Support Desk)    | `node tests/test_worker_p2_parity.mjs`                                                                                     | **7 PASSED, 0 FAILED** (exit `0`)                                                                                |
+| Phase 3 PHP Enterprise Suite                  | `php tests/test_unit_p3_crm_support_track.php`                                                                             | **5 PASSED, 0 FAILED** (exit `0`)                                                                                |
+| Phase 2 PHP Enterprise Suite                  | `php tests/test_unit_p2_enterprise.php`                                                                                    | **20 PASSED, 0 FAILED** (exit `0`)                                                                               |
+| P0 / P1 / RBAC / IDOR / Guard PHP Suites (10) | `test_unit_p0_*`, `test_unit_p1_*`, `test_b2b_api_security.php`, `test_unit_admin_security.php`, `test_guard_security.php` | **All 10 suites exited `0` (zero failures)**                                                                     |
+| Local Playwright Accessibility + Phase 3 E2E  | `tests/e2e/accessibility.spec.js` + `tests/e2e/phase3-parity.spec.js` vs local `127.0.0.1:8789` PHP/SQLite                 | **12 passed, 0 failed** (`[chromium]` + `[Mobile Chrome]`)                                                       |
+| Local Playwright UI Regression                | `tests/e2e/ui-regression.spec.js` vs local `127.0.0.1:8789` (`Sarees` product #99 fixture seeded in scratch SQLite)        | **18 passed, 0 failed** (`[chromium]` + `[Mobile Chrome]`)                                                       |
+
+---
+
 ## Release & Live Operations Gate Checklist
 
 - **Awaiting Owner Decision / Execution (`fix/v11-audit-remediation` held pre-merge/pre-deploy per `A4`):**

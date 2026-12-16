@@ -530,6 +530,12 @@
                             </a>
                         </li>
                         <li>
+                            <a href="/admin/customers/support.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                                <span>Support Tickets</span>
+                            </a>
+                        </li>
+                        <li>
                             <a href="/admin/customers/export.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                                 <span>Export Studio</span>
@@ -2428,9 +2434,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="de40f47a7946d502fc3413572fe24fbdde93e20aa31120ff263ba4461c95be28" />
+<meta name="csrf-token" content="466338fa838cd147f6bc88640888551d3a08877ced824157f25ee45bd0fd84bf" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = 'de40f47a7946d502fc3413572fe24fbdde93e20aa31120ff263ba4461c95be28';
+window.DT_ADMIN_CSRF_TOKEN = '466338fa838cd147f6bc88640888551d3a08877ced824157f25ee45bd0fd84bf';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -3094,7 +3100,7 @@ window.showToast = window.showToast || function(msg, type) {
                                         <td><span class="dev-method dev-method-get">GET</span></td>
                                         <td id="quick-ping-0">
                                             <span class="dev-status dev-status-success">200 OK</span>
-                                            <span style="font-weight:700; margin-left:6px; color:#15803D;">4ms</span>
+                                            <span style="font-weight:700; margin-left:6px; color:#15803D;">1ms</span>
                                         </td>
                                         <td>
                                             <button class="dt-btn-pale" onclick="DevStudio.pingEndpoint('/api/health.php', 'GET', 'quick-ping-0')">
@@ -3264,12 +3270,11 @@ window.showToast = window.showToast || function(msg, type) {
     <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
         <span style="display:inline-flex; align-items:center; gap:6px; color:#15803D; font-weight:700;">
             <span style="width:7px; height:7px; border-radius:50%; background:#15803D; box-shadow:0 0 6px #15803D;"></span>
-            Hostinger Live Cloud: Synchronized
-        </span>
+            Database: Connected        </span>
         <span style="color:#DCD7CD;">|</span>
-        <span>DB Version: <strong>v2.8.4 Enterprise</strong></span>
+        <span>Engine: <strong>PDO SQLITE</strong></span>
         <span style="color:#DCD7CD;">|</span>
-        <span>Active CRM WebSockets: <strong>14 Sessions</strong></span>
+        <span>PHP <strong>8.5</strong> &bull; Session CSRF Guard Active</span>
     </div>
 
     <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">

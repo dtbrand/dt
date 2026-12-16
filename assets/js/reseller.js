@@ -6103,6 +6103,25 @@ function exportCustomersCSV() {
     showWsToast(' Customers CSV exported!');
 }
 
+function computeResellerOrderMargin(o) {
+    var commRate = Number((window.b2bUser && window.b2bUser.commission_rate) || 15);
+    if (!(commRate > 0)) commRate = 15;
+    var sell = Number(o.total_amount || o.total || 0);
+    var profit =
+        o.estimated_margin !== undefined && o.estimated_margin !== null && Number(o.estimated_margin) >= 0
+            ? Math.round(Number(o.estimated_margin))
+            : Math.round(sell * (commRate / 100));
+    var cost = Math.max(0, Math.round(sell - profit));
+    var margin = sell > 0 ? ((profit / sell) * 100).toFixed(1) + '%' : commRate.toFixed(1) + '%';
+    return { sell: sell, cost: cost, profit: profit, margin: margin };
+}
+
+function safeCsvCell(val) {
+    var s = String(val == null ? '' : val).replace(/"/g, '""');
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return '"' + s + '"';
+}
+
 function exportProfitLedgerCSV() {
     if (!activeOrdersList || activeOrdersList.length === 0) {
         showWsToast('No completed resale orders to export.');
@@ -6111,15 +6130,14 @@ function exportProfitLedgerCSV() {
     var csv = 'OrderID,Customer,Quantity,SellingPrice,BaseCost,NetProfit,MarginPct,Status,Date\n';
     activeOrdersList.forEach(function (o) {
         var id = o.order_number || o.id;
-        var cust = (o.customer_name || 'Customer').replace(/,/g, ' ');
+        var cust = o.customer_name || 'Customer';
         var qty = o.items_count || 1;
-        var sell = Number(o.total_amount || o.total || 0);
-        var cost = Math.round(sell * 0.8);
-        var profit = sell - cost;
-        var margin = '20.0%';
-        var status = o.status || 'Confirmed';
+        var calc = computeResellerOrderMargin(o);
+        var status = o.fulfillment_status || o.status || 'Confirmed';
         var date = (o.date || o.created_at || '').split(' ')[0];
-        csv += `"${id}","${cust}","${qty}","${sell}","${cost}","${profit}","${margin}","${status}","${date}"\n`;
+        csv +=
+            [id, cust, qty, calc.sell, calc.cost, calc.profit, calc.margin, status, date].map(safeCsvCell).join(',') +
+            '\n';
     });
 
     var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -6167,9 +6185,24 @@ document.addEventListener('DOMContentLoaded', function () {
     else if (typeof window.updateCrmCounts === 'function') updateCrmCounts();
     if (typeof renderDashboardCrmWidgets === 'function') renderDashboardCrmWidgets();
     else if (typeof window.renderDashboardCrmWidgets === 'function') renderDashboardCrmWidgets();
+    if (typeof renderProfitLedger === 'function') renderProfitLedger();
 });
 
 /* ── Profit Ledger Renderer (Qty Only, Product Name Removed) ── */
+function setProfitKpis(realized, monthVal, weekVal, pendingVal) {
+    var fmt = function (n) {
+        return '₹' + Math.max(0, Math.round(Number(n) || 0)).toLocaleString('en-IN');
+    };
+    var elTotal = document.getElementById('profitTotalRealized');
+    var elMonth = document.getElementById('profitMonthVal');
+    var elWeek = document.getElementById('profitWeekVal');
+    var elPending = document.getElementById('profitPendingVal');
+    if (elTotal) elTotal.textContent = fmt(realized);
+    if (elMonth) elMonth.textContent = fmt(monthVal);
+    if (elWeek) elWeek.textContent = fmt(weekVal);
+    if (elPending) elPending.textContent = fmt(pendingVal);
+}
+
 function renderProfitLedger() {
     var tbody = document.getElementById('crmProfitTbody');
     var mobList = document.getElementById('crmProfitMobileList');
@@ -6177,6 +6210,7 @@ function renderProfitLedger() {
 
     var orders = Array.isArray(activeOrdersList) ? activeOrdersList : [];
     if (orders.length === 0) {
+        setProfitKpis(0, 0, 0, 0);
         tbody.innerHTML =
             '<tr><td colspan="9" style="text-align:center; padding:30px; color:var(--ws-text-muted);">No resale orders recorded yet. Place orders from the live catalog to track real-time profit margins.</td></tr>';
         if (mobList) {
@@ -6186,16 +6220,46 @@ function renderProfitLedger() {
         return;
     }
 
+    var nowMs = Date.now();
+    var dayMs = 86400000;
+    var realizedTotal = 0;
+    var monthTotal = 0;
+    var weekTotal = 0;
+    var pendingTotal = 0;
+
     var profitData = orders.map(function (o) {
         var id = '#' + (o.order_number || o.id);
         var cust = o.customer_name || (o.shipping_address ? o.shipping_address.split(',')[0] : 'Resale Consignment');
         var qty = (o.items_count || 1) + ' Pcs';
-        var sell = Number(o.total_amount || o.total || 0);
-        var cost = Math.round(sell * 0.8);
-        var profit = sell - cost;
-        var margin = '20.0%';
-        var status = o.status || 'Confirmed';
-        var date = (o.date || o.created_at || '').split(' ')[0] || 'Today';
+        var calc = computeResellerOrderMargin(o);
+        var sell = calc.sell;
+        var profit = calc.profit;
+        var cost = calc.cost;
+        var margin = calc.margin;
+        var status = o.fulfillment_status || o.status || 'Confirmed';
+        var stLower = String(status).toLowerCase();
+        var rawDate = o.date || o.created_at || '';
+        var date = rawDate ? String(rawDate).split(' ')[0] : 'Today';
+        var parsedTs = rawDate ? Date.parse(String(rawDate).replace(' ', 'T')) : NaN;
+        var isCancelled =
+            stLower.indexOf('cancel') !== -1 || stLower.indexOf('return') !== -1 || stLower.indexOf('refund') !== -1;
+        var isDelivered = stLower.indexOf('deliver') !== -1 || stLower.indexOf('confirm') !== -1;
+
+        if (!isCancelled) {
+            if (isDelivered) {
+                realizedTotal += profit;
+            } else {
+                pendingTotal += profit;
+            }
+            if (!isNaN(parsedTs)) {
+                if (nowMs - parsedTs <= 30 * dayMs) monthTotal += profit;
+                if (nowMs - parsedTs <= 7 * dayMs) weekTotal += profit;
+            } else {
+                monthTotal += profit;
+                weekTotal += profit;
+            }
+        }
+
         return {
             id: id,
             cust: cust,
@@ -6208,6 +6272,8 @@ function renderProfitLedger() {
             date: date,
         };
     });
+
+    setProfitKpis(realizedTotal, monthTotal, weekTotal, pendingTotal);
 
     // 1. Desktop Table
     tbody.innerHTML = profitData

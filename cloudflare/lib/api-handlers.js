@@ -53,6 +53,7 @@ import {
     handleAiApi,
     handleAutoAuditApi,
     handleCustomizerApi,
+    handleSupportApi,
     handleWhatsAppInboxAction,
     handleWhatsAppWebhookEvents,
 } from './phase2-handlers.js';
@@ -189,6 +190,7 @@ function getApiDirectory(env) {
             ai: '/api/ai.php',
             customizer: '/api/customizer.php',
             auto_audit: '/api/auto_audit.php',
+            support: '/api/support.php',
         },
     };
 }
@@ -9218,6 +9220,10 @@ export async function routeApiRequest(request, url, env, session) {
 
     if (path === '/api/auto_audit.php' || path === '/api/auto_audit') {
         return handleAutoAuditApi(request, url, env, session);
+    }
+
+    if (path === '/api/support.php' || path === '/api/support') {
+        return handleSupportApi(request, url, env, session);
     }
 
     if (

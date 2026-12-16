@@ -526,6 +526,12 @@
                             </a>
                         </li>
                         <li>
+                            <a href="/admin/customers/support.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                                <span>Support Tickets</span>
+                            </a>
+                        </li>
+                        <li>
                             <a href="/admin/customers/export.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                                 <span>Export Studio</span>
@@ -2424,9 +2430,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="2ada25962ee4e2fff84503779525d2bc8dcba1569f25253cd401b7880bab30e7" />
+<meta name="csrf-token" content="2d9fc390f7c6014eb3807832d5f842c720d85012b53814abb355458635c2b8ee" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '2ada25962ee4e2fff84503779525d2bc8dcba1569f25253cd401b7880bab30e7';
+window.DT_ADMIN_CSRF_TOKEN = '2d9fc390f7c6014eb3807832d5f842c720d85012b53814abb355458635c2b8ee';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -3005,16 +3011,16 @@ window.showToast = window.showToast || function(msg, type) {
                 <div class="sys-card-head">
                     <h3 class="sys-card-title">Disk Usage Overview</h3>
                     <span class="sys-health-badge warn">
-                        83% Used
+                        82% Used
                     </span>
                 </div>
                 <div class="sys-card-body">
                     <div class="sys-storage-bar-wrap" style="height:12px;margin-bottom:10px;">
-                        <div class="sys-storage-bar warn" data-pct="83"></div>
+                        <div class="sys-storage-bar warn" data-pct="82"></div>
                     </div>
                     <div style="display:flex;justify-content:space-between;font-size:12px;color:#64748B;font-weight:600;flex-wrap:wrap;gap:8px;">
-                        <span>Used: <strong style="color:#111827;">272.02 GB</strong></span>
-                        <span>Free: <strong style="color:#15803D;">56.81 GB</strong></span>
+                        <span>Used: <strong style="color:#111827;">269.61 GB</strong></span>
+                        <span>Free: <strong style="color:#15803D;">59.21 GB</strong></span>
                         <span>Total: <strong style="color:#111827;">328.83 GB</strong></span>
                     </div>
                 </div>
@@ -3143,12 +3149,11 @@ window.showToast = window.showToast || function(msg, type) {
     <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
         <span style="display:inline-flex; align-items:center; gap:6px; color:#15803D; font-weight:700;">
             <span style="width:7px; height:7px; border-radius:50%; background:#15803D; box-shadow:0 0 6px #15803D;"></span>
-            Hostinger Live Cloud: Synchronized
-        </span>
+            Database: Connected        </span>
         <span style="color:#DCD7CD;">|</span>
-        <span>DB Version: <strong>v2.8.4 Enterprise</strong></span>
+        <span>Engine: <strong>PDO SQLITE</strong></span>
         <span style="color:#DCD7CD;">|</span>
-        <span>Active CRM WebSockets: <strong>14 Sessions</strong></span>
+        <span>PHP <strong>8.5</strong> &bull; Session CSRF Guard Active</span>
     </div>
 
     <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">

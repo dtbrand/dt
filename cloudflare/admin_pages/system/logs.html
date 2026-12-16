@@ -526,6 +526,12 @@
                             </a>
                         </li>
                         <li>
+                            <a href="/admin/customers/support.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                                <span>Support Tickets</span>
+                            </a>
+                        </li>
+                        <li>
                             <a href="/admin/customers/export.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                                 <span>Export Studio</span>
@@ -2424,9 +2430,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="5cebfc9a066c2208b78b59f020eb1abd" />
+<meta name="csrf-token" content="5863fd8ab23af731aab932aee8fbbc60" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '5cebfc9a066c2208b78b59f020eb1abd';
+window.DT_ADMIN_CSRF_TOKEN = '5863fd8ab23af731aab932aee8fbbc60';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -3103,7 +3109,7 @@ window.showToast = window.showToast || function(msg, type) {
                     <p style="font-size:13px;color:#64748B;margin:0 0 16px;" id="sysDangerLabel">Flush All System Logs</p>
                     <form method="POST" action="/api/system.php" id="sysDangerForm">
                         <input type="hidden" name="action" id="sysDangerAction">
-                        <input type="hidden" name="_csrf" value="5cebfc9a066c2208b78b59f020eb1abd">
+                        <input type="hidden" name="_csrf" value="5863fd8ab23af731aab932aee8fbbc60">
                         <div class="sys-field" style="margin-bottom:14px;">
                             <label class="sys-field-label">Confirm your admin password</label>
                             <input type="password" name="password" id="sysDangerPwd" class="sys-input" autocomplete="current-password" required>
@@ -3122,12 +3128,11 @@ window.showToast = window.showToast || function(msg, type) {
     <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
         <span style="display:inline-flex; align-items:center; gap:6px; color:#15803D; font-weight:700;">
             <span style="width:7px; height:7px; border-radius:50%; background:#15803D; box-shadow:0 0 6px #15803D;"></span>
-            Hostinger Live Cloud: Synchronized
-        </span>
+            Database: Connected        </span>
         <span style="color:#DCD7CD;">|</span>
-        <span>DB Version: <strong>v2.8.4 Enterprise</strong></span>
+        <span>Engine: <strong>PDO SQLITE</strong></span>
         <span style="color:#DCD7CD;">|</span>
-        <span>Active CRM WebSockets: <strong>14 Sessions</strong></span>
+        <span>PHP <strong>8.5</strong> &bull; Session CSRF Guard Active</span>
     </div>
 
     <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">

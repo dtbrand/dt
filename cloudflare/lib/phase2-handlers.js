@@ -6,7 +6,14 @@
  * - Daily AI Auto Audit, Controlled Safe Repair & Automation Rules (U10..U11)
  */
 
-import { jsonResponse, logAudit, normalizePhone10, normalizeProduct, readRequestBody } from './utils.js';
+import {
+    ensureB2bAndLinkSchema,
+    jsonResponse,
+    logAudit,
+    normalizePhone10,
+    normalizeProduct,
+    readRequestBody,
+} from './utils.js';
 
 export const DEFAULT_THEME_TOKENS = {
     primary: '#8A681F',
@@ -2692,4 +2699,211 @@ export async function handleAutoAuditApi(request, url, env, session) {
     }
 
     return jsonResponse({ success: false, message: 'Unknown auto_audit action.' }, 400);
+}
+
+// ============================================================================
+// SUPPORT TICKETS DESK HANDLER (/api/support.php)
+// ============================================================================
+
+export async function handleSupportApi(request, url, env, session) {
+    const deny = requireAdminJson(session, 'manage customer support tickets');
+    if (deny) return deny;
+    await ensureB2bAndLinkSchema(env);
+
+    const body = await readRequestBody(request.clone()).catch(() => ({}));
+    const action = String(body.action || url.searchParams.get('action') || 'list')
+        .trim()
+        .toLowerCase();
+
+    const writeActions = new Set(['reply', 'update_status', 'delete', 'create']);
+    if (writeActions.has(action) && request.method !== 'POST') {
+        return jsonResponse({ success: false, message: 'POST required for support ticket mutations.' }, 405);
+    }
+
+    const allowedStatuses = ['In Progress', 'Awaiting Customer', 'Resolved', 'Closed'];
+
+    if (action === 'list') {
+        const filterStatus = String(url.searchParams.get('status') || body.status || 'all').trim();
+        const filterChannel = String(url.searchParams.get('channel') || body.channel || 'all')
+            .trim()
+            .toLowerCase();
+        const searchQ = String(url.searchParams.get('q') || body.q || '')
+            .trim()
+            .toLowerCase();
+
+        const res = await env.DB.prepare(
+            `SELECT t.id, t.ticket_code, t.customer_id, t.channel, t.order_number,
+                    t.category, t.message, t.status, t.admin_reply, t.created_at, t.updated_at,
+                    COALESCE(c.name, 'Storefront Buyer') AS customer_name,
+                    COALESCE(c.phone, '') AS customer_phone,
+                    COALESCE(c.email, '') AS customer_email,
+                    COALESCE(c.type, t.channel) AS customer_type
+             FROM support_tickets t
+             LEFT JOIN customers c ON c.id = t.customer_id
+             ORDER BY t.id DESC
+             LIMIT 250`
+        )
+            .all()
+            .catch(() => ({ results: [] }));
+        const allRows = res.results || [];
+        let openCount = 0;
+        let resolvedCount = 0;
+        let aiHandoffCount = 0;
+        const tickets = [];
+
+        for (const row of allRows) {
+            const stLower = String(row.status || 'In Progress')
+                .trim()
+                .toLowerCase();
+            const chLower = String(row.channel || 'wholesale')
+                .trim()
+                .toLowerCase();
+            const catLower = String(row.category || '')
+                .trim()
+                .toLowerCase();
+            if (stLower === 'resolved' || stLower === 'closed') resolvedCount++;
+            else openCount++;
+            if (chLower === 'storefront' || catLower.includes('ai') || catLower.includes('handoff')) aiHandoffCount++;
+
+            if (filterStatus && filterStatus.toLowerCase() !== 'all' && stLower !== filterStatus.toLowerCase())
+                continue;
+            if (filterChannel && filterChannel !== 'all' && chLower !== filterChannel) continue;
+            if (searchQ) {
+                const hay = [
+                    row.ticket_code,
+                    row.order_number,
+                    row.category,
+                    row.message,
+                    row.admin_reply,
+                    row.customer_name,
+                    row.customer_phone,
+                    row.customer_email,
+                ]
+                    .map((v) => String(v || ''))
+                    .join(' ')
+                    .toLowerCase();
+                if (!hay.includes(searchQ)) continue;
+            }
+            tickets.push(row);
+        }
+
+        return jsonResponse({
+            success: true,
+            source_state: allRows.length === 0 ? 'EMPTY' : 'REAL_DATA',
+            tickets,
+            kpis: {
+                total: allRows.length,
+                open_count: openCount,
+                resolved_count: resolvedCount,
+                ai_handoff_count: aiHandoffCount,
+            },
+        });
+    }
+
+    if (action === 'reply' || action === 'update_status') {
+        const tid = Number(body.id || body.ticket_id || 0);
+        if (tid <= 0) return jsonResponse({ success: false, message: 'Valid ticket id is required.' }, 400);
+        const existing = await env.DB.prepare('SELECT * FROM support_tickets WHERE id = ? LIMIT 1').bind(tid).first();
+        if (!existing) return jsonResponse({ success: false, message: 'Support ticket not found.' }, 404);
+
+        const replyText = String(body.admin_reply ?? body.reply ?? '').trim();
+        if (action === 'reply' && !replyText) {
+            return jsonResponse({ success: false, message: 'Reply message is required.' }, 400);
+        }
+        const reqStatus = String(
+            body.status || (action === 'reply' ? 'Resolved' : existing.status || 'In Progress')
+        ).trim();
+        const nextStatus = allowedStatuses.includes(reqStatus)
+            ? reqStatus
+            : action === 'reply'
+              ? 'Resolved'
+              : 'In Progress';
+        const finalReply = replyText || String(existing.admin_reply || '');
+
+        await env.DB.prepare(
+            'UPDATE support_tickets SET admin_reply = ?, status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?'
+        )
+            .bind(finalReply, nextStatus, tid)
+            .run();
+
+        await logAudit(
+            env,
+            session.admin?.email || 'admin',
+            'reply_support_ticket',
+            'support_tickets',
+            String(existing.ticket_code || tid),
+            JSON.stringify({ status: nextStatus }),
+            request
+        );
+
+        const updated = await env.DB.prepare(
+            `SELECT t.*, COALESCE(c.name, 'Storefront Buyer') AS customer_name, COALESCE(c.phone, '') AS customer_phone
+             FROM support_tickets t
+             LEFT JOIN customers c ON c.id = t.customer_id
+             WHERE t.id = ? LIMIT 1`
+        )
+            .bind(tid)
+            .first();
+
+        return jsonResponse({
+            success: true,
+            ticket: updated || existing,
+            message: `Ticket ${existing.ticket_code} updated cleanly (${nextStatus}).`,
+        });
+    }
+
+    if (action === 'delete') {
+        const tid = Number(body.id || body.ticket_id || 0);
+        if (tid <= 0) return jsonResponse({ success: false, message: 'Valid ticket id is required.' }, 400);
+        const existing = await env.DB.prepare('SELECT id, ticket_code FROM support_tickets WHERE id = ? LIMIT 1')
+            .bind(tid)
+            .first();
+        if (!existing) return jsonResponse({ success: false, message: 'Support ticket not found.' }, 404);
+
+        await env.DB.prepare('DELETE FROM support_tickets WHERE id = ?').bind(tid).run();
+        await logAudit(
+            env,
+            session.admin?.email || 'admin',
+            'delete_support_ticket',
+            'support_tickets',
+            String(existing.ticket_code || tid),
+            'Ticket deleted',
+            request
+        );
+
+        return jsonResponse({
+            success: true,
+            deleted_id: tid,
+            message: `Support ticket ${existing.ticket_code} deleted.`,
+        });
+    }
+
+    if (action === 'create') {
+        const cid = Number(body.customer_id || 0);
+        const channel =
+            String(body.channel || 'wholesale')
+                .trim()
+                .toLowerCase() || 'wholesale';
+        const orderNo = String(body.order_number || '').trim() || 'General';
+        const category = String(body.category || 'General Query').trim() || 'General Query';
+        const message = String(body.message || '').trim();
+        if (cid <= 0 || !message) {
+            return jsonResponse({ success: false, message: 'Valid customer_id and ticket message are required.' }, 400);
+        }
+        const tmpCode = `TCK-TMP-${Date.now()}-${Math.floor(Math.random() * 9999)}`;
+        const ins = await env.DB.prepare(
+            "INSERT INTO support_tickets (ticket_code, customer_id, channel, order_number, category, message, status) VALUES (?, ?, ?, ?, ?, ?, 'In Progress')"
+        )
+            .bind(tmpCode, cid, channel, orderNo, category, message)
+            .run();
+        const tid = Number(ins.meta?.last_row_id || 0);
+        const code = `TCK-${1000 + tid}`;
+        await env.DB.prepare('UPDATE support_tickets SET ticket_code = ? WHERE id = ?').bind(code, tid).run();
+        return jsonResponse(
+            { success: true, id: code, db_id: tid, message: `Support ticket #${code} created cleanly.` },
+            201
+        );
+    }
+
+    return jsonResponse({ success: false, message: 'Unknown support action.' }, 400);
 }

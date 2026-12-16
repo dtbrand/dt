@@ -1004,6 +1004,7 @@ ${pdpBootstrapLines}
     }
 
     const themeStyleTag = await renderThemeHeadInjection(env, url, session).catch(() => '');
+    html = html.replace(/<style\s+id=["']dtCustomizerThemeTokens["'][^>]*>[\s\S]*?<\/style>/gi, '');
     if (html.toLowerCase().includes('</head>')) {
         html = injectBeforeFirstTag(html, '</head>', `${themeStyleTag}\n${hydrationScript}`);
     }

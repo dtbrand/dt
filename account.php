@@ -20,7 +20,7 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars($page_title); ?></title>
 
     <link rel="manifest" href="/manifest.json">

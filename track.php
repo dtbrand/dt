@@ -54,11 +54,16 @@ if ($searched) {
 // Stage map
 $statusPipeline = [
     'pending'          => 1,
+    'unfulfilled'      => 1,
     'confirmed'        => 1,
     'processing'       => 2,
     'packed'           => 3,
     'shipped'          => 4,
+    'dispatched'       => 4,
+    'in_transit'       => 4,
+    'in-transit'       => 4,
     'out-for-delivery' => 4,
+    'out_for_delivery' => 4,
     'delivered'        => 5,
     'cancelled'        => 0,
     'returned'         => 0,
@@ -66,13 +71,13 @@ $statusPipeline = [
 ];
 
 $curStatus = strtolower(trim((string)($order['fulfillment_status'] ?? ($order['status'] ?? 'processing'))));
-$curStage = $statusPipeline[$curStatus] ?? 2;
+$curStage = array_key_exists($curStatus, $statusPipeline) ? $statusPipeline[$curStatus] : 2;
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Track Order &amp; Shipment — DT Brand's &amp; Jai Hanuman Tex</title>
     <meta name="description" content="Live real-time order and shipment tracking for DT Brand's & Jai Hanuman Tex. Enter your order ID and mobile number to track dispatch and delivery." />
     <link rel="canonical" href="https://<?= htmlspecialchars($_SERVER['HTTP_HOST'] ?? 'yourdomain.com') ?>/track" />
@@ -519,6 +524,9 @@ $curStage = $statusPipeline[$curStatus] ?? 2;
 
         <!-- Visual Timeline -->
         <h3 style="margin: 0 0 12px; font-size: 1.05rem; font-weight: 800; color: #181512;">Shipment Status Pipeline</h3>
+        <?php if ($curStage === 0): ?>
+        <div class="track-alert-error dt-track-halt-alert" style="margin-bottom: 14px;">Order Status: <?= htmlspecialchars(ucfirst($curStatus)) ?> — This shipment is not advancing through the dispatch pipeline. Contact DT Concierge if assistance is needed.</div>
+        <?php endif; ?>
 
         <div class="track-timeline">
             <div class="timeline-step <?= $curStage >= 1 ? ($curStage === 1 ? 'active' : 'completed') : '' ?>">
@@ -677,7 +685,8 @@ $curStage = $statusPipeline[$curStatus] ?? 2;
     }
 
     function stageFromStatus(status) {
-        var st = String(status || 'processing').toLowerCase();
+        var st = String(status || 'processing').toLowerCase().trim();
+        if (st.indexOf('cancel') !== -1 || st.indexOf('return') !== -1 || st.indexOf('refund') !== -1) return 0;
         if (st.indexOf('deliver') !== -1) return 5;
         if (st.indexOf('dispatch') !== -1 || st.indexOf('ship') !== -1 || st.indexOf('transit') !== -1) return 4;
         if (st.indexOf('pack') !== -1) return 3;
@@ -753,6 +762,7 @@ $curStage = $statusPipeline[$curStatus] ?? 2;
             '  </div>' +
             '  <h3 style="margin:0 0 6px;font-size:1.05rem;font-weight:800;color:#181512;">Shipment Status Pipeline — ' + esc(String(order.fulfillment_status || 'Processing').toUpperCase()) + '</h3>' +
             '  <div style="font-size:0.84rem;color:#64748B;margin-bottom:14px;">Customer verified' + customerLine + ' &bull; Auto-synced with SQL database</div>' +
+            (curStage === 0 ? '<div class="track-alert-error dt-track-halt-alert" style="margin-bottom:14px;">Order Status: ' + esc(String(order.fulfillment_status || order.status || 'Halted')) + ' — Shipment is halted. Please contact DT Concierge for support.</div>' : '') +
             '  <div class="track-timeline">' + timelineHtml + '</div>' +
             '  <div class="courier-box">' +
             '    <div class="courier-left">' +
@@ -779,6 +789,7 @@ $curStage = $statusPipeline[$curStatus] ?? 2;
         var alertEl = document.getElementById('dtTrackDynamicAlert');
         var cardWrap = document.getElementById('dtTrackDynamicCard');
         if (!quiet && cardWrap) cardWrap.innerHTML = '';
+        if (!quiet && alertEl) alertEl.style.display = 'none';
         if (!ordNo || !phone) return;
         activeLookupOrd = ordNo;
         activeLookupPhone = phone;

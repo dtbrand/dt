@@ -5,7 +5,13 @@
  */
 $currentScript = basename($_SERVER['PHP_SELF'] ?? '');
 $isHome = ($currentScript === 'index.php' || $currentScript === 'home.php');
+$dtCustomThemeTag = '';
+if (is_file(__DIR__ . '/../src/ThemeCustomizer.php')) {
+    require_once __DIR__ . '/../src/ThemeCustomizer.php';
+    $dtCustomThemeTag = \DTBrand\ThemeCustomizer::renderActivePublicHeadTag();
+}
 ?>
+<?= $dtCustomThemeTag ?>
 <header class="dt-master-header" id="dtMasterHeader">
 
     <!-- Top Announcement Auto-Sliding Bar -->

@@ -20,13 +20,7 @@ $isHomePage = (
 $dtCustomThemeTag = '';
 if (is_file(__DIR__ . '/../src/ThemeCustomizer.php')) {
     require_once __DIR__ . '/../src/ThemeCustomizer.php';
-    try {
-        $isAdmPreview = !empty($_SESSION['admin_logged_in']) || !empty($_SESSION['admin_user']['id']);
-        $previewTok = isset($_GET['theme_preview']) ? (string)$_GET['theme_preview'] : null;
-        $dtCustomThemeTag = \DTBrand\ThemeCustomizer::getInstance()->renderPublicCssTag($previewTok, $isAdmPreview);
-    } catch (\Throwable $e) {
-        $dtCustomThemeTag = '';
-    }
+    $dtCustomThemeTag = \DTBrand\ThemeCustomizer::renderActivePublicHeadTag();
 }
 ?>
 <?= $dtCustomThemeTag ?>

@@ -4,7 +4,13 @@
  * Dedicated Luxury Header for Single Product Page (PDP)
  * Features Breadcrumbs, Return to Shop Navigation, Live Wishlist & Cart Counters, and VIP User Status
  */
+$dtCustomThemeTag = '';
+if (is_file(__DIR__ . '/../src/ThemeCustomizer.php')) {
+    require_once __DIR__ . '/../src/ThemeCustomizer.php';
+    $dtCustomThemeTag = \DTBrand\ThemeCustomizer::renderActivePublicHeadTag();
+}
 ?>
+<?= $dtCustomThemeTag ?>
 <style>
 /* ── Single Product Header ─────────────────────────────────────────── */
 .pdp-header {

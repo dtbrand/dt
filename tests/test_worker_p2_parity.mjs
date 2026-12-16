@@ -333,12 +333,66 @@ for (const pf of pageFiles) {
     if (matches && matches.length > 0) dt054Leaks += matches.length;
 }
 const hasAiWidget = pageFiles.some((pf) => fs.readFileSync(path.join(pagesDir, pf), 'utf8').includes('dtAiHelpDrawer'));
-const admPagesOk = ['ai/index.html', 'whatsapp/inbox.html', 'cms/customizer.html', 'system/auto-audit.html'].every(
-    (rel) => fs.existsSync(path.join(rootDir, 'cloudflare', 'admin_pages', rel))
+const admPagesOk = [
+    'ai/index.html',
+    'whatsapp/inbox.html',
+    'cms/customizer.html',
+    'system/auto-audit.html',
+    'customers/support.html',
+].every((rel) => fs.existsSync(path.join(rootDir, 'cloudflare', 'admin_pages', rel)));
+const noViewportLock = pageFiles.every(
+    (pf) => !fs.readFileSync(path.join(pagesDir, pf), 'utf8').includes('user-scalable=no')
 );
 assert(
-    pageFiles.length >= 15 && dt054Leaks === 0 && hasAiWidget && admPagesOk,
-    `Cloudflare rebuilt exports verified (${pageFiles.length} storefront pages, ${dt054Leaks} DT054 leaks, AI widget + 4 Phase 2 admin templates present)`
+    pageFiles.length >= 15 && dt054Leaks === 0 && hasAiWidget && admPagesOk && noViewportLock,
+    `Cloudflare rebuilt exports verified (${pageFiles.length} storefront pages, ${dt054Leaks} DT054 leaks, AI widget + Phase 2/3 admin templates present, zero viewport zoom locks)`
+);
+
+console.log('\n5. Verifying Worker /api/support.php parity & KPIs...');
+const supCreate = await callWorkerApi('/api/support.php', {
+    method: 'POST',
+    session: adminSession,
+    csrf: adminCsrf,
+    body: {
+        action: 'create',
+        customer_id: 901,
+        channel: 'wholesale',
+        order_number: 'ORD-9001',
+        category: 'AI Handoff',
+        message: 'Confirm carton dispatch tracking for SURAT wholesale lot.',
+    },
+});
+const supList = await callWorkerApi('/api/support.php?action=list&channel=wholesale&q=carton', {
+    method: 'GET',
+    session: adminSession,
+});
+const supId = Number(supCreate.json?.db_id || 0);
+const supReply = await callWorkerApi('/api/support.php', {
+    method: 'POST',
+    session: adminSession,
+    csrf: adminCsrf,
+    body: { action: 'reply', id: supId, status: 'Resolved', admin_reply: 'AWB shared via WhatsApp.' },
+});
+const supDelete = await callWorkerApi('/api/support.php', {
+    method: 'POST',
+    session: adminSession,
+    csrf: adminCsrf,
+    body: { action: 'delete', id: supId },
+});
+const supMissing = await callWorkerApi('/api/support.php', {
+    method: 'POST',
+    session: adminSession,
+    csrf: adminCsrf,
+    body: { action: 'delete', id: supId },
+});
+assert(
+    supCreate.status === 201 &&
+        (supList.json?.kpis?.total || 0) >= 1 &&
+        supList.json?.tickets?.[0]?.customer_name === 'Aarav Boutique' &&
+        supReply.json?.ticket?.status === 'Resolved' &&
+        supDelete.json?.success === true &&
+        supMissing.status === 404,
+    'Worker /api/support.php CRUD, customer join, KPI summary & 404 boundary pass'
 );
 
 console.log(`\nWorker P2 Parity Summary: ${passed} PASSED, ${failed} FAILED`);

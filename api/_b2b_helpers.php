@@ -283,7 +283,7 @@ if (!function_exists('dt_b2b_create_ticket')) {
         $code = 'TCK-' . (1000 + $tid);
         $pdo->prepare("UPDATE `support_tickets` SET ticket_code = ? WHERE id = ?")->execute([$code, $tid]);
         $tickets = dt_b2b_get_tickets($pdo, $customerId, $channel);
-        return ['success' => true, 'id' => $code, 'tickets' => $tickets, 'message' => "Support ticket #{$code} created cleanly."];
+        return ['success' => true, 'id' => $code, 'db_id' => $tid, 'tickets' => $tickets, 'message' => "Support ticket #{$code} created cleanly."];
     }
 }
 
