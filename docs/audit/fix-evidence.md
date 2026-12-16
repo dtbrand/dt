@@ -8,7 +8,7 @@
 
 ## Summary Status
 
-- **P0 Findings (25 items):** `24 FIXED`, `1 PARTIAL` (`DT-001` — tracked secrets & deployment archive scrubbed on branch; live password/key rotation requires owner execution approval per `A4`).
+- **P0 Findings (25 items):** `25 FIXED` (`DT-001` — tracked secrets & legacy deployment ZIP scrubbed on branch and deleted locally; owner confirmed live credential rotation complete prior to local `main` merge per `A4`).
 - **P1 Findings (45 items):** `45 FIXED` across both runtimes (**PHP/MySQL** and **Cloudflare Worker/D1**), migrations/seeds, CI gates, and static Cloudflare asset exports.
 - **P2 Findings (2 items):** `2 FIXED` (`DT-028` consolidated header/footer includes + broken fallback removal, `DT-051` server-grounded `/api/ai.php` `generate_copy` replacing fabricated Silk Mark strings in `admin/catalogue/assets/js/catalogue.js`).
 - **Priority Phase 2 Capabilities (`U7–U11`):** Implemented across **PHP/MySQL** and **Cloudflare Worker/D1** (`cloudflare/lib/phase2-handlers.js`, `cloudflare/lib/api-handlers.js`, `cloudflare/lib/utils.js`, `cloudflare/worker.js`, `cloudflare/schema.sql`, `database/migrations/2026_09_18_000002_phase2_wa_customizer_ai_audit.sql`).

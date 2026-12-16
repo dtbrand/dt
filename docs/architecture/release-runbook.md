@@ -1,6 +1,6 @@
 # Release & Rollback Runbook (`fix/v11-audit-remediation` -> `main`)
 
-**Status:** Held pending explicit owner authorization per [owner-decisions.md](../audit/owner-decisions.md) (`A4`).
+**Status:** Owner confirmed `DT-001` credential rotation and authorized local `main` merge; `wrangler.jsonc` `ORIGIN_URL` kept untouched until custom origin domain is finalized, and GitHub push / live deploy remain held pending explicit cutover command per [owner-decisions.md](../audit/owner-decisions.md) (`A4`).
 
 ---
 
