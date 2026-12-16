@@ -53,7 +53,10 @@ CREATE TABLE IF NOT EXISTS brands (
     tagline TEXT DEFAULT '',
     description TEXT DEFAULT '',
     tier TEXT DEFAULT 'Primary Flagship',
+    country TEXT DEFAULT 'India',
     logo_url TEXT DEFAULT '/assets/images/logo.png',
+    meta_title TEXT DEFAULT '',
+    meta_description TEXT DEFAULT '',
     status TEXT DEFAULT 'active',
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
@@ -76,7 +79,9 @@ CREATE TABLE IF NOT EXISTS products (
     slug TEXT NOT NULL UNIQUE,
     category_id INTEGER DEFAULT 1,
     category_name TEXT NOT NULL,
+    subcategory_id INTEGER DEFAULT 0,
     subcategory TEXT DEFAULT '',
+    brand TEXT DEFAULT 'DT Brand''s',
     fabric TEXT DEFAULT 'Pure Silk',
     weave TEXT DEFAULT 'Handloom Brocade',
     zari_type TEXT DEFAULT 'Tested Gold Zari',
@@ -84,10 +89,19 @@ CREATE TABLE IF NOT EXISTS products (
     blouse_piece TEXT DEFAULT 'Running Blouse Included (0.8m)',
     occasion TEXT DEFAULT 'Bridal & Festive',
     mrp REAL NOT NULL,
+    customer_price REAL DEFAULT NULL,
+    customer_sale_price REAL DEFAULT NULL,
+    sale_price REAL DEFAULT 0,
     retail_price REAL NOT NULL,
-    retailer_sale_price REAL DEFAULT 0,
+    retailer_sale_price REAL DEFAULT NULL,
     wholesale_price REAL NOT NULL,
+    wholesale_sale_price REAL DEFAULT NULL,
     reseller_price REAL NOT NULL,
+    reseller_sale_price REAL DEFAULT NULL,
+    full_set_retailer_price REAL DEFAULT NULL,
+    full_set_retailer_sale_price REAL DEFAULT NULL,
+    full_set_wholesale_price REAL DEFAULT NULL,
+    full_set_wholesale_sale_price REAL DEFAULT NULL,
     moq_single INTEGER DEFAULT 1,
     moq_half_set INTEGER DEFAULT 4,
     moq_full_set INTEGER DEFAULT 8,
@@ -97,9 +111,16 @@ CREATE TABLE IF NOT EXISTS products (
     reviews_count INTEGER DEFAULT 0,
     primary_image TEXT NOT NULL,
     gallery_json TEXT DEFAULT '[]',
+    videos_json TEXT DEFAULT '[]',
+    embeds_json TEXT DEFAULT '[]',
     colors_json TEXT DEFAULT '[]',
     sizes_json TEXT DEFAULT '[]',
     badge TEXT DEFAULT 'Bestseller',
+    is_featured INTEGER DEFAULT 0,
+    is_bestseller INTEGER DEFAULT 0,
+    is_new_arrival INTEGER DEFAULT 0,
+    meta_title TEXT DEFAULT '',
+    meta_description TEXT DEFAULT '',
     selling_type TEXT DEFAULT 'single_piece',
     status TEXT DEFAULT 'in_stock',
     description TEXT DEFAULT '',
@@ -142,8 +163,21 @@ CREATE TABLE IF NOT EXISTS product_variants (
     mrp REAL DEFAULT NULL,
     price REAL DEFAULT NULL,
     retail_price REAL DEFAULT NULL,
+    retailer_price REAL DEFAULT NULL,
+    retail_sale_price REAL DEFAULT NULL,
+    retailer_sale_price REAL DEFAULT NULL,
     wholesale_price REAL DEFAULT NULL,
+    wholesale_sale_price REAL DEFAULT NULL,
     reseller_price REAL DEFAULT NULL,
+    reseller_sale_price REAL DEFAULT NULL,
+    customer_price REAL DEFAULT NULL,
+    customer_sale_price REAL DEFAULT NULL,
+    full_set_retailer_price REAL DEFAULT NULL,
+    full_set_wholesale_price REAL DEFAULT NULL,
+    full_set_retailer_sale_price REAL DEFAULT NULL,
+    full_set_wholesale_sale_price REAL DEFAULT NULL,
+    selling_type TEXT DEFAULT 'single_piece',
+    status TEXT DEFAULT 'active',
     image TEXT DEFAULT NULL
 );
 
@@ -356,6 +390,8 @@ CREATE TABLE IF NOT EXISTS coupons (
     max_discount REAL DEFAULT 0,
     usage_limit INTEGER DEFAULT 1000,
     used_count INTEGER DEFAULT 0,
+    starts_at TEXT DEFAULT NULL,
+    expires_at TEXT DEFAULT NULL,
     channel TEXT DEFAULT 'all',
     status TEXT DEFAULT 'active'
 );
@@ -397,6 +433,9 @@ CREATE TABLE IF NOT EXISTS orders (
     customer_phone TEXT NOT NULL,
     customer_email TEXT DEFAULT '',
     shipping_address TEXT DEFAULT '',
+    billing_address TEXT DEFAULT '',
+    billing_firm TEXT DEFAULT '',
+    billing_gstin TEXT DEFAULT '',
     city TEXT DEFAULT '',
     state TEXT DEFAULT '',
     pincode TEXT DEFAULT '',
@@ -432,8 +471,11 @@ CREATE TABLE IF NOT EXISTS order_items (
 CREATE TABLE IF NOT EXISTS inventory_ledger (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     product_id INTEGER NOT NULL,
+    variant_id INTEGER DEFAULT NULL,
     sku TEXT DEFAULT '',
-    delta INTEGER NOT NULL,
+    movement_type TEXT DEFAULT 'adjustment',
+    delta INTEGER NOT NULL DEFAULT 0,
+    adjustment_qty INTEGER DEFAULT 0,
     previous_qty INTEGER DEFAULT 0,
     new_qty INTEGER DEFAULT 0,
     reason TEXT DEFAULT '',
@@ -449,6 +491,8 @@ CREATE TABLE IF NOT EXISTS returns (
     reason TEXT NOT NULL,
     refund_amount REAL DEFAULT 0,
     status TEXT DEFAULT 'requested',
+    qc_status TEXT DEFAULT 'pending',
+    notes TEXT DEFAULT '',
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -573,10 +617,10 @@ CREATE TABLE IF NOT EXISTS integrations (
     integration_key TEXT NOT NULL UNIQUE,
     name TEXT NOT NULL,
     category TEXT DEFAULT 'gateway',
-    is_enabled INTEGER DEFAULT 1,
+    is_enabled INTEGER DEFAULT 0,
     webhook_url TEXT DEFAULT '',
     config_json TEXT DEFAULT '{}',
-    status TEXT DEFAULT 'operational',
+    status TEXT DEFAULT 'unconfigured',
     updated_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -636,6 +680,112 @@ CREATE TABLE IF NOT EXISTS contact_messages (
     subject TEXT DEFAULT '',
     message TEXT NOT NULL,
     status TEXT DEFAULT 'new',
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS personal_links (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    customer_id INTEGER NOT NULL UNIQUE,
+    code TEXT NOT NULL UNIQUE,
+    title TEXT DEFAULT 'Private Collection & Invite Link',
+    channel TEXT DEFAULT 'customer',
+    is_private INTEGER DEFAULT 1,
+    access_pin_hash TEXT DEFAULT '',
+    status TEXT DEFAULT 'active',
+    clicks_count INTEGER DEFAULT 0,
+    signups_count INTEGER DEFAULT 0,
+    orders_count INTEGER DEFAULT 0,
+    revenue_generated REAL DEFAULT 0.00,
+    last_visited_at TEXT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS support_tickets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ticket_code TEXT NOT NULL UNIQUE,
+    customer_id INTEGER NOT NULL,
+    channel TEXT DEFAULT 'wholesale',
+    order_number TEXT DEFAULT '',
+    category TEXT DEFAULT 'General Query',
+    message TEXT NOT NULL,
+    status TEXT DEFAULT 'In Progress',
+    admin_reply TEXT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS review_audit_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    review_id INTEGER NOT NULL,
+    action TEXT NOT NULL,
+    performed_by TEXT DEFAULT 'admin',
+    ip_address TEXT DEFAULT '',
+    user_agent TEXT DEFAULT '',
+    details TEXT DEFAULT '',
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS developer_api_keys (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    key_prefix TEXT NOT NULL,
+    key_hash TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'read_only',
+    scopes_json TEXT NULL,
+    rate_limit_rpm INTEGER NOT NULL DEFAULT 120,
+    last_used_at TEXT NULL,
+    expires_at TEXT NULL,
+    is_active INTEGER NOT NULL DEFAULT 1,
+    created_by INTEGER NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS webhook_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    event_id TEXT NOT NULL UNIQUE,
+    event_type TEXT NOT NULL,
+    direction TEXT NOT NULL DEFAULT 'inbound',
+    source_gateway TEXT NOT NULL DEFAULT 'system',
+    target_url TEXT NULL,
+    payload_json TEXT NULL,
+    headers_json TEXT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    http_status INTEGER NULL,
+    response_body TEXT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    max_attempts INTEGER NOT NULL DEFAULT 5,
+    next_retry_at TEXT NULL,
+    signature TEXT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS queue_jobs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    job_id TEXT NOT NULL UNIQUE,
+    queue_name TEXT NOT NULL DEFAULT 'default',
+    job_type TEXT NOT NULL,
+    payload_json TEXT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    attempts INTEGER NOT NULL DEFAULT 0,
+    max_attempts INTEGER NOT NULL DEFAULT 3,
+    reserved_at TEXT NULL,
+    completed_at TEXT NULL,
+    error_message TEXT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS api_telemetry_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    endpoint TEXT NOT NULL,
+    method TEXT NOT NULL DEFAULT 'GET',
+    status_code INTEGER NOT NULL DEFAULT 200,
+    latency_ms INTEGER NOT NULL DEFAULT 0,
+    ip_address TEXT NULL,
+    user_agent TEXT NULL,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -699,27 +849,9 @@ INSERT OR IGNORE INTO announcements (id, message, link_url, display_order) VALUE
 (1, 'Free Pan-India Shipping on Retail Orders Above ₹1,999 — Direct Surat Loom Rates', '/shop', 1);
 
 INSERT OR IGNORE INTO coupons (id, code, title, discount_type, discount_value, min_order_value, max_discount, channel, status) VALUES
-(1, 'FESTIVE25', 'Festive Silk Promo', 'percentage', 25, 1999, 1500, 'all', 'active'),
-(2, 'VIPRESELLER', 'VIP Dropship Boost', 'percentage', 15, 3000, 2000, 'reseller', 'active'),
-(3, 'BULK50', 'Wholesale Depot Incentive', 'percentage', 50, 20000, 10000, 'wholesale', 'active'),
-(4, 'WELCOME10', 'Welcome Retail Discount', 'percentage', 10, 1500, 500, 'all', 'active'),
-(5, 'DTWHOLESALE', 'Wholesale Tier Promo', 'percentage', 15, 5000, 2000, 'wholesale', 'active'),
-(6, 'FLAT500', 'Flat ₹500 Festive Off', 'flat', 500, 2000, 500, 'all', 'active');
-
-INSERT OR IGNORE INTO reviews (id, product_id, customer_name, rating, review_title, review_text, verified_buyer, status) VALUES
-(1, 1, 'Meenakshi Iyer (Chennai)', 5, 'Exceptional Pure Silk Quality', 'The zari weave and silk weight are outstanding. Looks exactly like authentic showroom sarees.', 1, 'approved'),
-(2, 2, 'Sunita Agarwal (Varanasi)', 5, 'Grand Banarasi Craftsmanship', 'Heavy brocade with pure tested zari pallu. Highly recommended for festive gifting.', 1, 'approved'),
-(3, 3, 'Kavita Deshmukh (Pune)', 5, 'Authentic Yeola Paithani Pallu', 'The peacock border and silk sheen exceeded expectations for our bridal trousseau.', 1, 'approved'),
-(4, 5, 'Priya Malhotra (Delhi)', 5, 'Beautiful Festive Kurti Set', 'Intricate gota patti work and comfortable lining. Customers loved the finish.', 1, 'approved');
-
-INSERT OR IGNORE INTO orders (id, order_number, customer_id, customer_name, customer_phone, customer_email, shipping_address, city, state, pincode, channel, subtotal, discount, gst_amount, shipping_fee, total_amount, payment_method, payment_status, fulfillment_status, tracking_number, courier_name) VALUES
-(1, 'DT-ORD-90281', 101, 'Radhika Sarees Emporium', '9876543210', 'radhika@example.com', 'Ring Road Textile Market', 'Surat', 'Gujarat', '395002', 'wholesale', 44800, 2240, 2128, 0, 44688, 'upi', 'paid', 'dispatched', 'DEL-94028491', 'Delhivery Express'),
-(2, 'DT-ORD-89412', 102, 'Pooja Sharma', '9823456789', 'pooja@example.com', 'Johari Bazaar', 'Jaipur', 'Rajasthan', '302003', 'reseller', 8499, 500, 400, 0, 8399, 'upi', 'paid', 'delivered', 'BD-84920194', 'Blue Dart Aviation');
-
-INSERT OR IGNORE INTO order_items (id, order_id, product_id, product_title, sku, unit_price, quantity, total_price, image) VALUES
-(1, 1, 1, 'Nilambari Silk Saree with Rich Zari Pallu', 'KLN-SR-111', 1399, 16, 22384, '/assets/images/product1.png'),
-(2, 1, 2, 'Royal Banarasi Meenakari Silk Saree', 'BNR-SR-204', 2499, 8, 19992, '/assets/images/product2.png'),
-(3, 2, 2, 'Royal Banarasi Meenakari Silk Saree', 'BNR-SR-204', 8499, 1, 8499, '/assets/images/product2.png');
+(1, 'WELCOME10', 'Welcome Retail Discount', 'percentage', 10, 1500, 500, 'all', 'active'),
+(2, 'DTWHOLESALE', 'Wholesale Tier Promo', 'percentage', 15, 5000, 2000, 'wholesale', 'active'),
+(3, 'FLAT500', 'Flat ₹500 Festive Off', 'flat', 500, 2000, 500, 'all', 'active');
 
 INSERT OR IGNORE INTO payment_gateways (gateway_key, name, description, is_active, is_recommended, sort_order) VALUES
 ('upi_direct', 'Instant UPI & QR Pay', 'Pay via GPay, PhonePe, Paytm or BHIM (917046363528@okaxis)', 1, 1, 1),
@@ -738,26 +870,26 @@ INSERT OR IGNORE INTO notification_templates (template_key, channel, category, t
 ('contact_acknowledgement', 'email', 'support', 'Contact Enquiry Received', 'We received your enquiry — DT Brand''s', 'Namaste {{name}}, thank you for contacting our Surat concierge desk.');
 
 INSERT OR IGNORE INTO integrations (integration_key, name, category, is_enabled, webhook_url, status) VALUES
-('cloudflare_d1', 'Cloudflare D1 SQL Database', 'database', 1, '/api/db_health.php', 'operational'),
-('cloudflare_kv', 'Cloudflare KV Edge Storage', 'storage', 1, '/api/system.php', 'operational'),
-('razorpay', 'Razorpay Payment Gateway', 'payment', 1, '/api/webhooks/razorpay.php', 'operational'),
-('cashfree', 'Cashfree Payment Gateway', 'payment', 1, '/api/webhooks/cashfree.php', 'operational'),
-('delhivery', 'Delhivery Express Logistics', 'shipping', 1, '/api/webhooks/delhivery.php', 'operational'),
-('bluedart', 'BlueDart Aviation', 'shipping', 1, '/api/webhooks/bluedart.php', 'operational'),
-('whatsapp_cloud', 'Meta WhatsApp Business API', 'messaging', 1, '/api/webhooks/whatsapp.php', 'operational');
+('cloudflare_d1', 'Cloudflare D1 SQL Database', 'database', 1, '/api/db_health.php', 'configured'),
+('cloudflare_kv', 'Cloudflare KV Edge Storage', 'storage', 0, '/api/system.php', 'unconfigured'),
+('razorpay', 'Razorpay Payment Gateway', 'payment', 0, '/api/webhooks/razorpay.php', 'unconfigured'),
+('cashfree', 'Cashfree Payment Gateway', 'payment', 0, '/api/webhooks/cashfree.php', 'unconfigured'),
+('delhivery', 'Delhivery Express Logistics', 'shipping', 0, '/api/webhooks/delhivery.php', 'unconfigured'),
+('bluedart', 'BlueDart Aviation', 'shipping', 0, '/api/webhooks/bluedart.php', 'unconfigured'),
+('whatsapp_cloud', 'Meta WhatsApp Business API', 'messaging', 0, '/api/webhooks/whatsapp.php', 'unconfigured');
 
 INSERT OR IGNORE INTO settings (key_name, value, value_text, category) VALUES
 ('app_name', 'DT Brand''s & Jai Hanuman Tex', 'DT Brand''s & Jai Hanuman Tex', 'general'),
 ('store_phone', '+91 70463 63528', '+91 70463 63528', 'general'),
 ('whatsapp_number', '917046363528', '917046363528', 'general'),
-('support_email', 'support@yourdomain.com', 'support@yourdomain.com', 'general'),
+('support_email', '', '', 'general'),
 ('upi_id', '917046363528@okaxis', '917046363528@okaxis', 'payment'),
 ('upi_merchant_code', '5691', '5691', 'payment'),
 ('free_shipping_threshold', '1999', '1999', 'shipping'),
 ('standard_shipping_rate', '99', '99', 'shipping'),
 ('contact_showroom_address', 'Ring Road Textile Market, Surat, Gujarat 395002', 'Ring Road Textile Market, Surat, Gujarat 395002', 'general'),
 ('contact_whatsapp_hotline', '+91 70463 63528', '+91 70463 63528', 'general'),
-('contact_support_email', 'care@yourdomain.com', 'care@yourdomain.com', 'general');
+('contact_support_email', '', '', 'general');
 
 INSERT OR IGNORE INTO feature_flags (flag_key, label, enabled) VALUES
 ('b2b_wholesale_portal', 'B2B Wholesale Portal', 1),
@@ -765,3 +897,235 @@ INSERT OR IGNORE INTO feature_flags (flag_key, label, enabled) VALUES
 ('upi_qr_checkout', 'Instant UPI QR Checkout', 1),
 ('cloud_media_uploads', 'Cloudflare Media Upload Storage', 1),
 ('transactional_email', 'Transactional Email Outbox', 1);
+
+-- ============================================================================
+-- PHASE 2 TABLES: WHATSAPP INBOX, THEME CUSTOMIZER, AI COMMAND & AUTO AUDIT
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS wa_conversations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    phone TEXT NOT NULL UNIQUE,
+    customer_id INTEGER DEFAULT NULL,
+    contact_name TEXT DEFAULT 'WhatsApp Contact',
+    channel_role TEXT DEFAULT 'retail',
+    status TEXT NOT NULL DEFAULT 'open',
+    assigned_admin_id INTEGER DEFAULT NULL,
+    assigned_admin_name TEXT DEFAULT '',
+    bot_enabled INTEGER NOT NULL DEFAULT 1,
+    unread_count INTEGER NOT NULL DEFAULT 0,
+    last_message_preview TEXT DEFAULT '',
+    last_message_at TEXT DEFAULT NULL,
+    opt_in_status TEXT NOT NULL DEFAULT 'unknown',
+    opt_in_source TEXT DEFAULT '',
+    tags_json TEXT DEFAULT '[]',
+    notes TEXT DEFAULT '',
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS wa_messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    conversation_id INTEGER NOT NULL,
+    direction TEXT NOT NULL DEFAULT 'outbound',
+    sender_type TEXT NOT NULL DEFAULT 'agent',
+    sender_id INTEGER DEFAULT NULL,
+    body TEXT NOT NULL,
+    media_url TEXT DEFAULT '',
+    media_mime TEXT DEFAULT '',
+    template_key TEXT DEFAULT '',
+    provider TEXT DEFAULT 'manual_wa_me',
+    provider_msg_id TEXT DEFAULT '',
+    delivery_status TEXT NOT NULL DEFAULT 'queued',
+    is_ai_generated INTEGER NOT NULL DEFAULT 0,
+    error_message TEXT DEFAULT '',
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_wa_msg_conv ON wa_messages(conversation_id);
+CREATE INDEX IF NOT EXISTS idx_wa_msg_pid ON wa_messages(provider_msg_id);
+
+CREATE TABLE IF NOT EXISTS theme_versions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    version_code TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'draft',
+    tokens_json TEXT DEFAULT '{}',
+    sections_json TEXT DEFAULT '[]',
+    shell_config_json TEXT DEFAULT '{}',
+    custom_css TEXT DEFAULT '',
+    preview_token_hash TEXT DEFAULT '',
+    created_by INTEGER DEFAULT NULL,
+    published_by INTEGER DEFAULT NULL,
+    published_at TEXT DEFAULT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS user_dashboard_config (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    admin_id INTEGER NOT NULL DEFAULT 0,
+    role_name TEXT NOT NULL DEFAULT 'super_admin',
+    layout_json TEXT DEFAULT '[]',
+    saved_views_json TEXT DEFAULT '{}',
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(admin_id, role_name)
+);
+
+CREATE TABLE IF NOT EXISTS ai_providers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    provider_key TEXT NOT NULL UNIQUE,
+    display_name TEXT NOT NULL,
+    base_url TEXT DEFAULT '',
+    model_id TEXT DEFAULT '',
+    is_enabled INTEGER NOT NULL DEFAULT 0,
+    is_default INTEGER NOT NULL DEFAULT 0,
+    config_json TEXT DEFAULT '{}',
+    api_key_env_var TEXT DEFAULT '',
+    daily_budget_usd REAL DEFAULT 5.0,
+    max_tokens_per_call INTEGER DEFAULT 1024,
+    last_status TEXT DEFAULT 'unconfigured',
+    last_error TEXT DEFAULT '',
+    last_checked_at TEXT DEFAULT NULL,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS ai_knowledge_docs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    doc_key TEXT NOT NULL UNIQUE,
+    title TEXT NOT NULL,
+    category TEXT DEFAULT 'faq',
+    role_scope TEXT DEFAULT 'all',
+    content TEXT NOT NULL,
+    is_active INTEGER NOT NULL DEFAULT 1,
+    updated_by INTEGER DEFAULT NULL,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS ai_conversations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    session_key TEXT NOT NULL,
+    user_role TEXT DEFAULT 'guest',
+    customer_id INTEGER DEFAULT NULL,
+    admin_id INTEGER DEFAULT NULL,
+    channel TEXT DEFAULT 'storefront',
+    title TEXT DEFAULT 'Assistant Thread',
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS ai_action_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    conversation_id INTEGER DEFAULT NULL,
+    channel TEXT DEFAULT 'storefront',
+    actor_role TEXT DEFAULT 'guest',
+    actor_id INTEGER DEFAULT NULL,
+    provider_key TEXT DEFAULT 'deterministic',
+    model_id TEXT DEFAULT '',
+    prompt_preview TEXT DEFAULT '',
+    tool_called TEXT DEFAULT '',
+    action_risk TEXT DEFAULT 'read',
+    approval_token TEXT DEFAULT '',
+    approved_by INTEGER DEFAULT NULL,
+    status TEXT DEFAULT 'completed',
+    tokens_used INTEGER DEFAULT 0,
+    latency_ms INTEGER DEFAULT 0,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS audit_runs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_uid TEXT NOT NULL UNIQUE,
+    trigger_source TEXT DEFAULT 'manual',
+    status TEXT DEFAULT 'completed',
+    overall_health TEXT DEFAULT 'unknown',
+    checked_count INTEGER DEFAULT 0,
+    passed_count INTEGER DEFAULT 0,
+    failed_count INTEGER DEFAULT 0,
+    skipped_count INTEGER DEFAULT 0,
+    summary_json TEXT DEFAULT '{}',
+    started_at TEXT DEFAULT NULL,
+    completed_at TEXT DEFAULT NULL
+);
+
+CREATE TABLE IF NOT EXISTS audit_findings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id INTEGER DEFAULT NULL,
+    code TEXT NOT NULL,
+    category TEXT DEFAULT 'integrity',
+    severity TEXT DEFAULT 'medium',
+    title TEXT NOT NULL,
+    component TEXT DEFAULT '',
+    details TEXT DEFAULT '',
+    expected_state TEXT DEFAULT '',
+    observed_state TEXT DEFAULT '',
+    remediation_type TEXT DEFAULT 'proposal_only',
+    remediation_action TEXT DEFAULT '',
+    status TEXT DEFAULT 'open',
+    first_seen_at TEXT DEFAULT NULL,
+    last_seen_at TEXT DEFAULT NULL,
+    resolved_at TEXT DEFAULT NULL
+);
+
+CREATE TABLE IF NOT EXISTS audit_repair_proposals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    finding_id INTEGER DEFAULT NULL,
+    action_key TEXT NOT NULL,
+    title TEXT NOT NULL,
+    risk_level TEXT DEFAULT 'medium',
+    payload_json TEXT DEFAULT '{}',
+    before_state_json TEXT DEFAULT '{}',
+    after_state_json TEXT DEFAULT '{}',
+    status TEXT DEFAULT 'pending',
+    proposed_by TEXT DEFAULT 'auto_audit',
+    approved_by INTEGER DEFAULT NULL,
+    executed_at TEXT DEFAULT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS coupon_audit_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    coupon_id INTEGER DEFAULT NULL,
+    coupon_code TEXT NOT NULL,
+    action TEXT NOT NULL,
+    actor TEXT DEFAULT 'Admin',
+    ip_address TEXT DEFAULT NULL,
+    details TEXT DEFAULT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS automation_rules (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    rule_key TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    trigger_event TEXT NOT NULL,
+    condition_json TEXT DEFAULT '{}',
+    action_type TEXT NOT NULL,
+    action_config_json TEXT DEFAULT '{}',
+    is_enabled INTEGER NOT NULL DEFAULT 0,
+    last_triggered_at TEXT DEFAULT NULL,
+    run_count INTEGER NOT NULL DEFAULT 0,
+    created_by INTEGER DEFAULT NULL,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT OR IGNORE INTO theme_versions (version_code, name, status, tokens_json, sections_json, shell_config_json, custom_css, published_at) VALUES
+('v1.0-heritage-gold', 'Heritage Gold Sovereign (Default)', 'published',
+ '{"primary":"#8A681F","accent":"#D4AF37","obsidian":"#181512","cream":"#FAF5E8","ink":"#111827","muted":"#64748B","radius_px":10,"font_body":"Inter","font_heading":"Cinzel"}',
+ '["hero","categories","bestsellers","full_sets","collections","trust_pillars"]',
+ '{"announcement_bar":"Free Pan-India Shipping on Retail Orders Above ₹1,999 — Direct Surat Loom Rates","show_ai_help":true,"compact_mobile_nav":true}',
+ '', CURRENT_TIMESTAMP);
+
+INSERT OR IGNORE INTO ai_providers (provider_key, display_name, base_url, model_id, is_enabled, is_default, api_key_env_var, last_status) VALUES
+('gemini', 'Google Gemini API', 'https://generativelanguage.googleapis.com/v1beta', 'gemini-2.5-flash', 0, 1, 'GEMINI_API_KEY', 'unconfigured'),
+('openai', 'OpenAI API', 'https://api.openai.com/v1', 'gpt-4o-mini', 0, 0, 'OPENAI_API_KEY', 'unconfigured'),
+('anthropic', 'Anthropic Claude API', 'https://api.anthropic.com/v1', 'claude-3-5-sonnet-latest', 0, 0, 'ANTHROPIC_API_KEY', 'unconfigured'),
+('deepseek', 'DeepSeek API', 'https://api.deepseek.com/v1', 'deepseek-chat', 0, 0, 'DEEPSEEK_API_KEY', 'unconfigured');
+
+INSERT OR IGNORE INTO ai_knowledge_docs (doc_key, title, category, role_scope, content, is_active) VALUES
+('b2b-kyc-policy', 'B2B Account Approval & MCQ Rules', 'b2b', 'all', 'Retail customer accounts activate immediately upon registration. Wholesale, Retailer, and Reseller B2B trade registrations enter pending status for admin KYC review before accessing wholesale rates or Full Set assortment bundles. Full Set orders require all active color/size assortment variants to be in stock.', 1),
+('shipping-dispatch-policy', 'Surat Depot Dispatch & Free Shipping', 'shipping', 'all', 'Orders ship from our Surat Textile Market depot. Standard zones apply Gujarat Local, West & North Express, and Pan-India delivery slabs with free retail shipping threshold configured in live checkout settings.', 1),
+('payments-concierge-policy', 'Verified Payment Methods & WhatsApp Support', 'policy', 'all', 'We accept server-verified Razorpay, Cashfree, Direct UPI QR (917046363528@okaxis, MCC 5691), and eligible COD orders. Official WhatsApp concierge support is +91 70463 63528.', 1);
+
+INSERT OR IGNORE INTO automation_rules (rule_key, name, trigger_event, condition_json, action_type, action_config_json, is_enabled) VALUES
+('daily_health_watchdog', 'Daily System & Data Integrity Audit', 'daily.schedule', '{"cron":"0 3 * * *"}', 'run_auto_audit', '{"apply_safe_repairs":false,"record_proposals":true}', 1),
+('low_stock_alert_digest', 'Low Stock Threshold Watchdog', 'stock.threshold_crossed', '{"threshold":25}', 'create_audit_finding', '{"severity":"medium","notify_admin":true}', 1),
+('b2b_pending_review_alert', 'Pending B2B KYC Queue Reminder', 'customer.registered', '{"types":["wholesale","retailer","reseller"]}', 'queue_admin_notice', '{"target":"admin_inbox"}', 1);

@@ -58,7 +58,7 @@
     <!-- Brand Logo Box -->
     <div class="adm-sidebar-brand">
         <a href="/admin" class="adm-brand-link" title="DT Brand's Executive Admin">
-            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-brand-logo-img">
+            <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-brand-logo-img">
             <div class="adm-brand-seal-mini" title="DT Brand's Admin">DT</div>
             <div class="adm-brand-meta">
                 <span class="adm-brand-name">DT Brand's</span>
@@ -100,6 +100,12 @@
                             </a>
                         </li>
                         <li>
+                            <a href="/admin/whatsapp/inbox.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+                                <span>Team Inbox &amp; Consent</span>
+                            </a>
+                        </li>
+                        <li>
                             <a href="/admin/whatsapp/broadcast.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                                 <span>Broadcast Studio</span>
@@ -124,6 +130,13 @@
                             </a>
                         </li>
                     </ul>
+                </li>
+                <li>
+                    <a href="/admin/ai/" class="adm-nav-item " id="navItem-ai" data-title="AI Command Center">
+                        <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                        <span class="adm-nav-label">AI Command Center</span>
+                        <span class="adm-nav-badge gold">AI</span>
+                    </a>
                 </li>
             </ul>
         </div>
@@ -308,10 +321,10 @@
 
                 <!-- ORDERS WITH REAL SVG SUBMENU -->
                 <li class="adm-nav-has-sub ">
-                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (2)">
+                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (0)">
                         <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span class="adm-nav-label">Orders</span>
-                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">2</span>
+                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">0</span>
                         <span class="adm-nav-arrow-wrap" onclick="event.preventDefault(); event.stopPropagation(); toggleSidebarSubmenu(this);" title="Toggle submenu">
                             <svg class="adm-nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </span>
@@ -321,7 +334,7 @@
                             <a href="/admin/orders/index.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Orders</span>
-                                <span class="adm-nav-badge">2</span>
+                                <span class="adm-nav-badge">0</span>
                             </a>
                         </li>
                         <li>
@@ -550,6 +563,12 @@
                             <a href="/admin/customers/analytics.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
                                 <span>Customer Analytics</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/admin/customers/support.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                                <span>Support Tickets</span>
                             </a>
                         </li>
                         <li>
@@ -882,6 +901,12 @@
                         </span>
                     </a>
                     <ul class="adm-nav-submenu " id="admSubmenu-cms">
+                        <li>
+                            <a href="/admin/cms/customizer.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="13.5" cy="6.5" r=".5"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
+                                <span>Theme Customizer</span>
+                            </a>
+                        </li>
                         <li>
                             <a href="/admin/cms/homepage.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
@@ -1341,6 +1366,12 @@
                             <a href="/admin/system/health.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
                                 <span>Health Monitor</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/admin/system/auto-audit.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                                <span>AI Auto Audit &amp; Repair</span>
                             </a>
                         </li>
                         <li>
@@ -2274,7 +2305,7 @@
 
             <!-- Mobile Brand Logo Link -->
             <a href="/admin" class="adm-mobile-brand-link" title="DT Brand's Admin CRM">
-                <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-mobile-logo-img">
+                <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-mobile-logo-img">
                 <span class="adm-mobile-brand-title">DT Brand's</span>
             </a>
 
@@ -2439,9 +2470,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="cebcb55d3643e5302ad70348dec38f7deedd30b137e5c82902fb7d49e464d311" />
+<meta name="csrf-token" content="42b77402e8c363c52a015a95e088d1f8e0f0ff67c573ee99b93389b106e3465c" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = 'cebcb55d3643e5302ad70348dec38f7deedd30b137e5c82902fb7d49e464d311';
+window.DT_ADMIN_CSRF_TOKEN = '42b77402e8c363c52a015a95e088d1f8e0f0ff67c573ee99b93389b106e3465c';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2518,13 +2549,12 @@ window.showToast = window.showToast || function(msg, type) {
     window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
-    window.dtAutoClearCache = function() {
+    window.dtAutoClearCache = async function() {
         try {
-            // 1. Clear Web Application Cache Storage
+            // 1. Clear Web Application Cache Storage and wait for completion
             if ('caches' in window) {
-                caches.keys().then(function(cacheNames) {
-                    return Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
-                });
+                const cacheNames = await caches.keys();
+                await Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
             }
             // 2. Clear Session Storage
             sessionStorage.clear();
@@ -2537,7 +2567,7 @@ window.showToast = window.showToast || function(msg, type) {
             }
             localStorage.setItem('dt_cache_bust', Date.now().toString());
 
-            // 4. Show Instant Feedback Toast
+            // 4. Show Feedback Toast only after caches have finished deleting
             if (typeof window.showToast === 'function') {
                 window.showToast('Cache successfully purged! Reloading fresh assets...');
             }
@@ -2547,9 +2577,12 @@ window.showToast = window.showToast || function(msg, type) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('v_fresh', Date.now().toString());
                 window.location.href = url.toString();
-            }, 350);
+            }, 250);
         } catch(err) {
             console.error('Cache purge error:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Cache clear encountered an error. Reloading...', 'error');
+            }
             window.location.reload();
         }
     };
@@ -3002,8 +3035,8 @@ window.showToast = window.showToast || function(msg, type) {
             <div class="wp-heading-wrap" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
                 <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                     <h1 class="wp-heading-inline" style="font-size:22px; font-weight:800; color:#181512; margin:0;">Product Reviews &amp; Ratings</h1>
-                    <span class="adm-badge gold" style="font-weight:700; font-size:11px; padding:3px 8px; display:inline-flex; align-items:center; gap:4px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><span>5.00 / 5.0 Average</span></span>
-                    <span class="adm-badge" style="background:#FAF5E8; border:1px solid #D4AF37; color:#8A681F; font-weight:700; font-size:11px;">4 Approved</span>
+                    <span class="adm-badge gold" style="font-weight:700; font-size:11px; padding:3px 8px; display:inline-flex; align-items:center; gap:4px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><span>— Average</span></span>
+                    <span class="adm-badge" style="background:#FAF5E8; border:1px solid #D4AF37; color:#8A681F; font-weight:700; font-size:11px;">0 Approved</span>
                 </div>
 
                 <div style="display:flex; align-items:center; gap:8px;">
@@ -3026,7 +3059,7 @@ window.showToast = window.showToast || function(msg, type) {
                     </div>
                     <div>
                         <div style="font-size:11px; color:#646970; font-weight:600;">SATISFACTION RATING</div>
-                        <div style="font-size:17px; font-weight:800; color:#181512;">5.00 / 5.0</div>
+                        <div style="font-size:17px; font-weight:800; color:#181512;">—</div>
                     </div>
                 </div>
                 <div class="dt-kpi-card">
@@ -3035,7 +3068,7 @@ window.showToast = window.showToast || function(msg, type) {
                     </div>
                     <div>
                         <div style="font-size:11px; color:#646970; font-weight:600;">APPROVED &amp; LIVE</div>
-                        <div style="font-size:17px; font-weight:800; color:#15803D;">4 Reviews</div>
+                        <div style="font-size:17px; font-weight:800; color:#15803D;">0 Reviews</div>
                     </div>
                 </div>
                 <div class="dt-kpi-card">
@@ -3060,8 +3093,8 @@ window.showToast = window.showToast || function(msg, type) {
 
             <!-- 3. Status filter tabs -->
             <ul class="wp-subsubsub" style="margin-bottom:12px;">
-                <li><a href="/admin/products/reviews/" class="current">All <span class="count">(4)</span></a> <span class="sep">|</span></li>
-                <li><a href="/admin/products/reviews/?status=approved" class="">Approved <span class="count">(4)</span></a> <span class="sep">|</span></li>
+                <li><a href="/admin/products/reviews/" class="current">All <span class="count">(0)</span></a> <span class="sep">|</span></li>
+                <li><a href="/admin/products/reviews/?status=approved" class="">Approved <span class="count">(0)</span></a> <span class="sep">|</span></li>
                 <li><a href="/admin/products/reviews/?status=pending" class="">Pending <span class="count">(0)</span></a> <span class="sep">|</span></li>
                 <li><a href="/admin/products/reviews/?status=rejected" class="">Rejected <span class="count">(0)</span></a></li>
             </ul>
@@ -3099,167 +3132,8 @@ window.showToast = window.showToast || function(msg, type) {
                         </tr>
                     </thead>
                     <tbody id="reviewsTableBody">
-                                                                                            <tr id="review-row-4" data-status="approved" style="border-bottom:1px solid #f0f0f1;">
-                            <td style="text-align:center; padding:12px 8px; vertical-align:top;">
-                                <input type="checkbox" class="review-row-check" value="4" style="cursor:pointer;">
-                            </td>
-                            <td style="padding:12px 12px; vertical-align:top;">
-                                <div style="display:flex; align-items:center; gap:8px;">
-                                    <div class="dt-review-avatar">PR</div>
-                                    <div>
-                                        <strong style="font-size:13px; color:#181512; display:block;">Priya Malhotra (Delhi)</strong>
-                                                                                <span class="adm-badge" style="background:#DCFCE7; color:#15803D; font-size:10px; padding:2px 6px; font-weight:700; display:inline-flex; align-items:center; gap:3px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Verified Buyer</span></span>
-                                                                                <small style="display:block; color:#646970; font-size:11px; margin-top:2px;">2026-12-15 19:03</small>
-                                    </div>
-                                </div>
-                            </td>
-                            <td style="padding:12px 10px; vertical-align:top;">
-                                <div style="display:inline-flex; align-items:center; gap:2px; margin-bottom:2px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></div>
-                                <span style="font-size:11.5px; font-weight:700; color:#181512;">5.0 Rating</span>
-                            </td>
-                            <td style="padding:12px 12px; vertical-align:top;">
-                                                                <strong style="font-size:13px; color:#181512; display:block; margin-bottom:4px;">"Beautiful Festive Kurti Set"</strong>
-                                                                <p style="font-size:12.5px; color:#2c3338; line-height:1.45; margin:0 0 8px 0;">Intricate gota patti work and comfortable lining. Customers loved the finish.</p>
-                                                            </td>
-                            <td style="padding:12px 10px; vertical-align:top;">
-                                <a href="/admin/products/edit.php?id=5" style="font-size:12px; font-weight:700; color:#181512; text-decoration:none;">Surat Designer Embroidered Anarkali Kurti</a>
-                                <code style="display:block; font-size:10.5px; color:#8A681F; font-weight:700;">DKR-KT-412</code>
-                            </td>
-                            <td style="padding:12px 10px; vertical-align:top;">
-                                                                <span class="adm-badge" style="background:#DCFCE7; color:#15803D; font-weight:700; font-size:11px; padding:3px 8px; border-radius:12px;">Approved</span>
-                                                            </td>
-                            <td style="padding:12px 12px; vertical-align:top; text-align:right;">
-                                <div style="display:flex; flex-direction:column; gap:5px; align-items:flex-end;">
-                                                                        <button type="button" class="dt-action-pill" style="background:#EFF6FF; border-color:#93C5FD; color:#1D4ED8;" onclick="openReplyModal(4, 'Priya Malhotra (Delhi)')">
-                                        <span>Reply</span>
-                                    </button>
-                                    <button type="button" class="dt-action-pill" style="background:#FEF2F2; border-color:#FECACA; color:#DC2626;" onclick="moderateReview(4, 'delete')">
-                                        <span>Trash</span>
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                                                                        <tr id="review-row-3" data-status="approved" style="border-bottom:1px solid #f0f0f1;">
-                            <td style="text-align:center; padding:12px 8px; vertical-align:top;">
-                                <input type="checkbox" class="review-row-check" value="3" style="cursor:pointer;">
-                            </td>
-                            <td style="padding:12px 12px; vertical-align:top;">
-                                <div style="display:flex; align-items:center; gap:8px;">
-                                    <div class="dt-review-avatar">KA</div>
-                                    <div>
-                                        <strong style="font-size:13px; color:#181512; display:block;">Kavita Deshmukh (Pune)</strong>
-                                                                                <span class="adm-badge" style="background:#DCFCE7; color:#15803D; font-size:10px; padding:2px 6px; font-weight:700; display:inline-flex; align-items:center; gap:3px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Verified Buyer</span></span>
-                                                                                <small style="display:block; color:#646970; font-size:11px; margin-top:2px;">2026-12-15 19:03</small>
-                                    </div>
-                                </div>
-                            </td>
-                            <td style="padding:12px 10px; vertical-align:top;">
-                                <div style="display:inline-flex; align-items:center; gap:2px; margin-bottom:2px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></div>
-                                <span style="font-size:11.5px; font-weight:700; color:#181512;">5.0 Rating</span>
-                            </td>
-                            <td style="padding:12px 12px; vertical-align:top;">
-                                                                <strong style="font-size:13px; color:#181512; display:block; margin-bottom:4px;">"Authentic Yeola Paithani Pallu"</strong>
-                                                                <p style="font-size:12.5px; color:#2c3338; line-height:1.45; margin:0 0 8px 0;">The peacock border and silk sheen exceeded expectations for our bridal trousseau.</p>
-                                                            </td>
-                            <td style="padding:12px 10px; vertical-align:top;">
-                                <a href="/admin/products/edit.php?id=3" style="font-size:12px; font-weight:700; color:#181512; text-decoration:none;">Maharani Paithani Pure Silk Saree</a>
-                                <code style="display:block; font-size:10.5px; color:#8A681F; font-weight:700;">PTH-SR-308</code>
-                            </td>
-                            <td style="padding:12px 10px; vertical-align:top;">
-                                                                <span class="adm-badge" style="background:#DCFCE7; color:#15803D; font-weight:700; font-size:11px; padding:3px 8px; border-radius:12px;">Approved</span>
-                                                            </td>
-                            <td style="padding:12px 12px; vertical-align:top; text-align:right;">
-                                <div style="display:flex; flex-direction:column; gap:5px; align-items:flex-end;">
-                                                                        <button type="button" class="dt-action-pill" style="background:#EFF6FF; border-color:#93C5FD; color:#1D4ED8;" onclick="openReplyModal(3, 'Kavita Deshmukh (Pune)')">
-                                        <span>Reply</span>
-                                    </button>
-                                    <button type="button" class="dt-action-pill" style="background:#FEF2F2; border-color:#FECACA; color:#DC2626;" onclick="moderateReview(3, 'delete')">
-                                        <span>Trash</span>
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                                                                        <tr id="review-row-2" data-status="approved" style="border-bottom:1px solid #f0f0f1;">
-                            <td style="text-align:center; padding:12px 8px; vertical-align:top;">
-                                <input type="checkbox" class="review-row-check" value="2" style="cursor:pointer;">
-                            </td>
-                            <td style="padding:12px 12px; vertical-align:top;">
-                                <div style="display:flex; align-items:center; gap:8px;">
-                                    <div class="dt-review-avatar">SU</div>
-                                    <div>
-                                        <strong style="font-size:13px; color:#181512; display:block;">Sunita Agarwal (Varanasi)</strong>
-                                                                                <span class="adm-badge" style="background:#DCFCE7; color:#15803D; font-size:10px; padding:2px 6px; font-weight:700; display:inline-flex; align-items:center; gap:3px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Verified Buyer</span></span>
-                                                                                <small style="display:block; color:#646970; font-size:11px; margin-top:2px;">2026-12-15 19:03</small>
-                                    </div>
-                                </div>
-                            </td>
-                            <td style="padding:12px 10px; vertical-align:top;">
-                                <div style="display:inline-flex; align-items:center; gap:2px; margin-bottom:2px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></div>
-                                <span style="font-size:11.5px; font-weight:700; color:#181512;">5.0 Rating</span>
-                            </td>
-                            <td style="padding:12px 12px; vertical-align:top;">
-                                                                <strong style="font-size:13px; color:#181512; display:block; margin-bottom:4px;">"Grand Banarasi Craftsmanship"</strong>
-                                                                <p style="font-size:12.5px; color:#2c3338; line-height:1.45; margin:0 0 8px 0;">Heavy brocade with pure tested zari pallu. Highly recommended for festive gifting.</p>
-                                                            </td>
-                            <td style="padding:12px 10px; vertical-align:top;">
-                                <a href="/admin/products/edit.php?id=2" style="font-size:12px; font-weight:700; color:#181512; text-decoration:none;">Royal Banarasi Meenakari Silk Saree</a>
-                                <code style="display:block; font-size:10.5px; color:#8A681F; font-weight:700;">BNR-SR-204</code>
-                            </td>
-                            <td style="padding:12px 10px; vertical-align:top;">
-                                                                <span class="adm-badge" style="background:#DCFCE7; color:#15803D; font-weight:700; font-size:11px; padding:3px 8px; border-radius:12px;">Approved</span>
-                                                            </td>
-                            <td style="padding:12px 12px; vertical-align:top; text-align:right;">
-                                <div style="display:flex; flex-direction:column; gap:5px; align-items:flex-end;">
-                                                                        <button type="button" class="dt-action-pill" style="background:#EFF6FF; border-color:#93C5FD; color:#1D4ED8;" onclick="openReplyModal(2, 'Sunita Agarwal (Varanasi)')">
-                                        <span>Reply</span>
-                                    </button>
-                                    <button type="button" class="dt-action-pill" style="background:#FEF2F2; border-color:#FECACA; color:#DC2626;" onclick="moderateReview(2, 'delete')">
-                                        <span>Trash</span>
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                                                                        <tr id="review-row-1" data-status="approved" style="border-bottom:1px solid #f0f0f1;">
-                            <td style="text-align:center; padding:12px 8px; vertical-align:top;">
-                                <input type="checkbox" class="review-row-check" value="1" style="cursor:pointer;">
-                            </td>
-                            <td style="padding:12px 12px; vertical-align:top;">
-                                <div style="display:flex; align-items:center; gap:8px;">
-                                    <div class="dt-review-avatar">ME</div>
-                                    <div>
-                                        <strong style="font-size:13px; color:#181512; display:block;">Meenakshi Iyer (Chennai)</strong>
-                                                                                <span class="adm-badge" style="background:#DCFCE7; color:#15803D; font-size:10px; padding:2px 6px; font-weight:700; display:inline-flex; align-items:center; gap:3px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Verified Buyer</span></span>
-                                                                                <small style="display:block; color:#646970; font-size:11px; margin-top:2px;">2026-12-15 19:03</small>
-                                    </div>
-                                </div>
-                            </td>
-                            <td style="padding:12px 10px; vertical-align:top;">
-                                <div style="display:inline-flex; align-items:center; gap:2px; margin-bottom:2px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></div>
-                                <span style="font-size:11.5px; font-weight:700; color:#181512;">5.0 Rating</span>
-                            </td>
-                            <td style="padding:12px 12px; vertical-align:top;">
-                                                                <strong style="font-size:13px; color:#181512; display:block; margin-bottom:4px;">"Exceptional Pure Silk Quality"</strong>
-                                                                <p style="font-size:12.5px; color:#2c3338; line-height:1.45; margin:0 0 8px 0;">The zari weave and silk weight are outstanding. Looks exactly like authentic showroom sarees.</p>
-                                                            </td>
-                            <td style="padding:12px 10px; vertical-align:top;">
-                                <a href="/admin/products/edit.php?id=1" style="font-size:12px; font-weight:700; color:#181512; text-decoration:none;">Nilambari Silk Saree with Rich Zari Pallu</a>
-                                <code style="display:block; font-size:10.5px; color:#8A681F; font-weight:700;">KLN-SR-111</code>
-                            </td>
-                            <td style="padding:12px 10px; vertical-align:top;">
-                                                                <span class="adm-badge" style="background:#DCFCE7; color:#15803D; font-weight:700; font-size:11px; padding:3px 8px; border-radius:12px;">Approved</span>
-                                                            </td>
-                            <td style="padding:12px 12px; vertical-align:top; text-align:right;">
-                                <div style="display:flex; flex-direction:column; gap:5px; align-items:flex-end;">
-                                                                        <button type="button" class="dt-action-pill" style="background:#EFF6FF; border-color:#93C5FD; color:#1D4ED8;" onclick="openReplyModal(1, 'Meenakshi Iyer (Chennai)')">
-                                        <span>Reply</span>
-                                    </button>
-                                    <button type="button" class="dt-action-pill" style="background:#FEF2F2; border-color:#FECACA; color:#DC2626;" onclick="moderateReview(1, 'delete')">
-                                        <span>Trash</span>
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                                                                </tbody>
+                                            <tr><td colspan="7" style="padding:24px; text-align:center; color:#64748B;">No reviews yet. Customer reviews submitted on the product page land here for moderation.</td></tr>
+                                        </tbody>
                 </table>
                 </div>
             </div>
@@ -3270,12 +3144,11 @@ window.showToast = window.showToast || function(msg, type) {
     <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
         <span style="display:inline-flex; align-items:center; gap:6px; color:#15803D; font-weight:700;">
             <span style="width:7px; height:7px; border-radius:50%; background:#15803D; box-shadow:0 0 6px #15803D;"></span>
-            Hostinger Live Cloud: Synchronized
-        </span>
+            Database: Connected        </span>
         <span style="color:#DCD7CD;">|</span>
-        <span>DB Version: <strong>v2.8.4 Enterprise</strong></span>
+        <span>Engine: <strong>PDO SQLITE</strong></span>
         <span style="color:#DCD7CD;">|</span>
-        <span>Active CRM WebSockets: <strong>14 Sessions</strong></span>
+        <span>PHP <strong>8.5</strong> &bull; Session CSRF Guard Active</span>
     </div>
 
     <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">

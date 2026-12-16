@@ -68,7 +68,7 @@ if (!$db || Database::isMockMode()) {
 
 try {
     // Check order exists and is pending
-    $stmt = $db->prepare("SELECT id, order_number, total_amount, payment_status, fulfillment_status FROM orders WHERE order_number = ?");
+    $stmt = $db->prepare("SELECT id, order_number, customer_phone, total_amount, payment_status, fulfillment_status FROM orders WHERE order_number = ? LIMIT 1");
     $stmt->execute([$orderNumber]);
     $order = $stmt->fetch(\PDO::FETCH_ASSOC);
 
@@ -104,15 +104,14 @@ try {
         'notes' => 'Manually verified via admin UPI verification',
     ]);
 
-    // Mark order paid and adjust stock
+    // Atomic mark paid and adjust stock first
     $stockOk = PaymentManager::markOrderPaidAndAdjustStock($orderNumber, 'direct_upi', $utrReference);
 
-    // Update order fulfillment status
+    // Update order fulfillment & utr_reference (SQLite & MySQL safe timestamp)
     $fulfillmentOk = OrderManager::updateStatus($orderNumber, 'processing', null, null, 'Admin UPI Verification');
-
-    // Update payment status in orders table
-    $stmt = $db->prepare("UPDATE orders SET payment_status = 'paid', payment_gateway = 'direct_upi', gateway_payment_id = ?, updated_at = NOW() WHERE order_number = ?");
-    $stmt->execute([$utrReference, $orderNumber]);
+    $nowTs = date('Y-m-d H:i:s');
+    $stmt = $db->prepare("UPDATE orders SET utr_reference = ?, updated_at = ? WHERE order_number = ?");
+    $stmt->execute([$utrReference, $nowTs, $orderNumber]);
 
     // Send WhatsApp notification if possible
     $waSent = false;

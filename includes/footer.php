@@ -417,3 +417,4 @@ $footerCleanPhone = preg_replace('/[^0-9]/', '', $footerPhone) ?: '917046363528'
     }
     </script>
 </footer>
+<?php if (is_file(__DIR__ . '/ai_help_widget.php')) { include_once __DIR__ . '/ai_help_widget.php'; } ?>

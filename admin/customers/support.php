@@ -1,0 +1,314 @@
+<?php
+/* DT admin access guard */ $__dtg = __DIR__ . '/../includes/adminguard.php'; if (!is_file($__dtg)) $__dtg = $_SERVER['DOCUMENT_ROOT'] . '/admin/includes/adminguard.php'; if (is_file($__dtg)) require_once $__dtg;
+
+/**
+ * admin/customers/support.php — Support Tickets & AI Handoff Desk
+ * DT Brand's & Jai Hanuman Tex (ENT-07)
+ */
+$page_title = "Support Tickets Desk";
+$active_nav = "customers";
+$current_subnav = "support";
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support Tickets Desk — DT Brand's Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/admin/assets/css/admin.css?v=<?= @filemtime(__DIR__ . '/../assets/css/admin.css') ?: '3.2.1' ?>">
+    <style>
+        .sup-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 16px; }
+        .sup-kpi-card { background: #FFFFFF; border: 1px solid #EAE5D9; border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+        .sup-kpi-val { font-size: 1.55rem; font-weight: 800; color: #111827; line-height: 1.1; }
+        .sup-kpi-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #64748B; margin-top: 4px; }
+        .sup-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+        .sup-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .sup-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); display: none; align-items: center; justify-content: center; z-index: 1200; padding: 16px; }
+        .sup-modal-backdrop.open { display: flex; }
+        .sup-modal { width: 95%; max-width: 540px; max-height: 90vh; overflow-y: auto; background: #FFFFFF; border: 1.5px solid #D4AF37; border-radius: 14px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.22); }
+        @media (max-width: 768px) {
+            .sup-filters { width: 100%; }
+            .sup-filters select, .sup-filters input { flex: 1; min-width: 140px; }
+        }
+    </style>
+</head>
+<body>
+<div class="adm-layout">
+    <?php include_once __DIR__ . '/../includes/adminsidebar.php'; ?>
+    <div class="adm-main">
+        <?php include_once __DIR__ . '/../includes/adminheader.php'; ?>
+        <main class="adm-content">
+            <div class="adm-page-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                <div class="adm-page-title-group">
+                    <h1 class="adm-page-title" style="display:flex; align-items:center; gap:8px; margin:0;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                        <span>Support Tickets Desk</span>
+                        <span class="adm-badge gold" id="supTotalBadge">0 Tickets</span>
+                    </h1>
+                    <p class="adm-page-subtitle" style="margin:4px 0 0; color:#64748B; font-size:0.82rem;">Central inbox for Wholesale, Reseller, Retailer, and Storefront AI Assistant escalations.</p>
+                </div>
+                <div class="adm-page-actions" style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <a href="/admin/customers/index.php" class="dt-btn dt-btn-pale" style="text-decoration:none;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+                        <span>All Customers</span>
+                    </a>
+                    <button type="button" class="dt-btn dt-btn-gold" onclick="supLoadTickets()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                        <span>Refresh Queue</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live KPI Ribbon -->
+            <div class="sup-kpi-grid">
+                <div class="sup-kpi-card">
+                    <div>
+                        <div class="sup-kpi-val" id="supKpiTotal">0</div>
+                        <div class="sup-kpi-label">Total Tickets</div>
+                    </div>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                </div>
+                <div class="sup-kpi-card">
+                    <div>
+                        <div class="sup-kpi-val" id="supKpiOpen" style="color:#B45309;">0</div>
+                        <div class="sup-kpi-label">Open / In Progress</div>
+                    </div>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                </div>
+                <div class="sup-kpi-card">
+                    <div>
+                        <div class="sup-kpi-val" id="supKpiResolved" style="color:#15803D;">0</div>
+                        <div class="sup-kpi-label">Resolved &amp; Closed</div>
+                    </div>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                </div>
+                <div class="sup-kpi-card">
+                    <div>
+                        <div class="sup-kpi-val" id="supKpiAi" style="color:#1D4ED8;">0</div>
+                        <div class="sup-kpi-label">Storefront / AI Handoffs</div>
+                    </div>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                </div>
+            </div>
+
+            <!-- Filter Bar & Queue Table -->
+            <div class="adm-card" style="padding:16px;">
+                <div class="sup-toolbar">
+                    <div class="sup-filters">
+                        <select id="supStatusFilter" class="adm-form-select" style="height:36px;" onchange="supLoadTickets()">
+                            <option value="all">All Statuses</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Awaiting Customer">Awaiting Customer</option>
+                            <option value="Resolved">Resolved</option>
+                            <option value="Closed">Closed</option>
+                        </select>
+                        <select id="supChannelFilter" class="adm-form-select" style="height:36px;" onchange="supLoadTickets()">
+                            <option value="all">All Channels</option>
+                            <option value="wholesale">Wholesale B2B</option>
+                            <option value="reseller">Reseller Partner</option>
+                            <option value="retailer">Retailer Trade</option>
+                            <option value="storefront">Storefront Help</option>
+                        </select>
+                    </div>
+                    <div style="display:flex; gap:8px; flex:1; max-width:360px;">
+                        <input type="text" id="supSearchInput" class="adm-form-input" placeholder="Search ticket #, order, phone, message..." style="flex:1; height:36px;" onkeydown="if(event.key==='Enter') supLoadTickets()">
+                        <button type="button" class="dt-btn dt-btn-gold" onclick="supLoadTickets()">Search</button>
+                    </div>
+                </div>
+
+                <div class="adm-table-responsive" style="overflow-x:auto;">
+                    <table class="adm-table" style="width:100%; min-width:860px; border-collapse:collapse;">
+                        <thead>
+                            <tr>
+                                <th>Ticket #</th>
+                                <th>Customer / Partner</th>
+                                <th>Channel</th>
+                                <th>Order &amp; Category</th>
+                                <th>Customer Message</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="supTableBody">
+                            <tr><td colspan="7" style="text-align:center; padding:24px; color:#64748B;">Loading support queue...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+        <?php include_once __DIR__ . '/../includes/adminfooter.php'; ?>
+    </div>
+</div>
+
+<!-- Ticket Reply Modal -->
+<div class="sup-modal-backdrop" id="supReplyModal" role="dialog" aria-modal="true" aria-labelledby="supModalTitle">
+    <div class="sup-modal">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 id="supModalTitle" style="margin:0; font-size:1.05rem; color:#111827;">Reply to Support Ticket</h3>
+            <button type="button" class="dt-btn dt-btn-pale" style="height:30px; padding:0 10px;" onclick="supCloseModal()">Close</button>
+        </div>
+        <div id="supModalMeta" style="background:#FAF5E8; border:1px solid #D4AF37; border-radius:8px; padding:10px 12px; font-size:12.5px; color:#1F2937; margin-bottom:12px;"></div>
+        <input type="hidden" id="supEditId" value="">
+        <label style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:4px;">Status</label>
+        <select id="supEditStatus" class="adm-form-select" style="width:100%; height:36px; margin-bottom:10px;">
+            <option value="In Progress">In Progress</option>
+            <option value="Awaiting Customer">Awaiting Customer</option>
+            <option value="Resolved">Resolved</option>
+            <option value="Closed">Closed</option>
+        </select>
+        <label style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:4px;">Admin Resolution Reply</label>
+        <textarea id="supEditReply" class="adm-form-input" rows="4" style="width:100%; margin-bottom:12px;" placeholder="Enter verified response for the buyer or B2B partner..."></textarea>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button type="button" class="dt-btn dt-btn-pale" onclick="supCloseModal()">Cancel</button>
+            <button type="button" class="dt-btn dt-btn-gold" onclick="supSaveReply()">Save Reply &amp; Update</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let supTicketsCache = [];
+
+function supEsc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+}
+
+function supToast(msg, kind) {
+    if (typeof window.showToast === 'function') window.showToast(msg, kind || 'success');
+}
+
+function supStatusBadgeClass(status) {
+    const s = String(status || '').toLowerCase();
+    if (s === 'resolved' || s === 'closed') return 'success';
+    if (s === 'awaiting customer') return 'info';
+    return 'warning';
+}
+
+async function supLoadTickets() {
+    const status = document.getElementById('supStatusFilter').value;
+    const channel = document.getElementById('supChannelFilter').value;
+    const q = document.getElementById('supSearchInput').value.trim();
+    const qs = new URLSearchParams({ action: 'list', status, channel, q });
+    const res = await fetch('/api/support.php?' + qs.toString(), { credentials: 'same-origin' });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.success) {
+        document.getElementById('supTableBody').innerHTML =
+            '<tr><td colspan="7" style="text-align:center; padding:24px; color:#DC2626;">' + supEsc(data.message || 'Unable to load tickets.') + '</td></tr>';
+        return;
+    }
+
+    supTicketsCache = Array.isArray(data.tickets) ? data.tickets : [];
+    const kpis = data.kpis || {};
+    document.getElementById('supKpiTotal').textContent = String(kpis.total || 0);
+    document.getElementById('supKpiOpen').textContent = String(kpis.open_count || 0);
+    document.getElementById('supKpiResolved').textContent = String(kpis.resolved_count || 0);
+    document.getElementById('supKpiAi').textContent = String(kpis.ai_handoff_count || 0);
+    document.getElementById('supTotalBadge').textContent = (kpis.total || 0) + ' Tickets';
+
+    const tbody = document.getElementById('supTableBody');
+    if (supTicketsCache.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:28px; color:#64748B;">No support tickets match the selected filters.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = supTicketsCache.map((t) => {
+        const cleanPhone = String(t.customer_phone || '').replace(/\D+/g, '');
+        const waPhone = cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone;
+        const waText = encodeURIComponent('Hello ' + (t.customer_name || '') + ', update on Support Ticket #' + (t.ticket_code || '') + ': ');
+        const waBtn = waPhone
+            ? `<a class="dt-btn dt-btn-emerald" style="height:28px; font-size:11px; padding:0 9px; text-decoration:none;" target="_blank" rel="noopener" href="https://wa.me/${supEsc(waPhone)}?text=${waText}">WhatsApp</a>`
+            : '';
+        const custLink = Number(t.customer_id) > 0
+            ? `<a href="/admin/customers/view.php?id=${Number(t.customer_id)}" style="font-weight:700; color:#8A681F; text-decoration:none;">${supEsc(t.customer_name || 'Buyer #' + t.customer_id)}</a>`
+            : `<strong>${supEsc(t.customer_name || 'Guest Buyer')}</strong>`;
+
+        return `
+            <tr>
+                <td>
+                    <strong>${supEsc(t.ticket_code)}</strong>
+                    <div style="font-size:11px; color:#64748B;">${supEsc(String(t.created_at || '').slice(0, 16))}</div>
+                </td>
+                <td>
+                    ${custLink}
+                    <div style="font-size:11.5px; color:#475569;">${supEsc(t.customer_phone || t.customer_email || '-')}</div>
+                </td>
+                <td><span class="adm-badge gold">${supEsc(t.channel || 'wholesale')}</span></td>
+                <td>
+                    <div style="font-weight:700; font-size:12px;">${supEsc(t.category || 'General Query')}</div>
+                    <div style="font-size:11px; color:#64748B;">Order: ${supEsc(t.order_number || 'General')}</div>
+                </td>
+                <td style="max-width:300px;">
+                    <div style="font-size:12.5px; color:#1F2937;">${supEsc(t.message)}</div>
+                    ${t.admin_reply ? `<div style="margin-top:4px; padding:4px 8px; background:#F0FDF4; border-left:2px solid #15803D; font-size:11.5px; color:#166534;">Reply: ${supEsc(t.admin_reply)}</div>` : ''}
+                </td>
+                <td><span class="adm-badge ${supStatusBadgeClass(t.status)}">${supEsc(t.status || 'In Progress')}</span></td>
+                <td>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button type="button" class="dt-btn dt-btn-gold" style="height:28px; font-size:11px; padding:0 10px;" onclick="supOpenReply(${Number(t.id)})">Reply</button>
+                        ${waBtn}
+                        <button type="button" class="dt-btn dt-btn-pale" style="height:28px; font-size:11px; padding:0 9px;" onclick="supDeleteTicket(${Number(t.id)})">Delete</button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function supOpenReply(id) {
+    const t = supTicketsCache.find((row) => Number(row.id) === Number(id));
+    if (!t) return;
+    document.getElementById('supEditId').value = String(t.id);
+    document.getElementById('supModalTitle').textContent = 'Ticket ' + (t.ticket_code || '#' + t.id);
+    document.getElementById('supModalMeta').innerHTML =
+        '<div><strong>Customer:</strong> ' + supEsc(t.customer_name) + ' (' + supEsc(t.channel) + ')</div>' +
+        '<div style="margin-top:4px;"><strong>Query:</strong> ' + supEsc(t.message) + '</div>';
+    document.getElementById('supEditStatus').value = t.status || 'Resolved';
+    document.getElementById('supEditReply').value = t.admin_reply || '';
+    document.getElementById('supReplyModal').classList.add('open');
+}
+
+function supCloseModal() {
+    document.getElementById('supReplyModal').classList.remove('open');
+}
+
+async function supSaveReply() {
+    const id = Number(document.getElementById('supEditId').value || 0);
+    const status = document.getElementById('supEditStatus').value;
+    const admin_reply = document.getElementById('supEditReply').value.trim();
+    const res = await fetch('/api/support.php', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': window.DT_CSRF_TOKEN || '' },
+        body: JSON.stringify({ action: 'reply', id, status, admin_reply }),
+    });
+    const data = await res.json().catch(() => ({}));
+    supToast(data.message || 'Done', res.ok && data.success ? 'success' : 'error');
+    if (res.ok && data.success) {
+        supCloseModal();
+        await supLoadTickets();
+    }
+}
+
+async function supDeleteTicket(id) {
+    if (!confirm('Delete this support ticket permanently?')) return;
+    const res = await fetch('/api/support.php', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': window.DT_CSRF_TOKEN || '' },
+        body: JSON.stringify({ action: 'delete', id }),
+    });
+    const data = await res.json().catch(() => ({}));
+    supToast(data.message || 'Deleted', res.ok && data.success ? 'success' : 'error');
+    if (res.ok && data.success) {
+        await supLoadTickets();
+    }
+}
+
+document.addEventListener('DOMContentLoaded', supLoadTickets);
+</script>
+</body>
+</html>

@@ -231,11 +231,13 @@ if ($chartMaxVal <= 0) {
     $initialChartArea = $initialChartLine . ' L 546,158 L 40,158 Z';
 }
 
+$isResellerAuthorized = $isAdminUser || ($currentUser !== null && !$b2bRoleMismatch);
+
 /*
- * B2B catalogue, read straight from the products table.
+ * B2B catalogue, read straight from the products table (strictly gated to authorized reseller/admin sessions).
  */
 $catalogProducts = [];
-foreach (ProductCatalog::getForRole('reseller') as $dp) {
+foreach (($isResellerAuthorized ? ProductCatalog::getForRole('reseller') : []) as $dp) {
     if (($dp['selling_type'] ?? 'single_piece') === 'full_set') {
         continue;
     }
@@ -320,7 +322,7 @@ $catalogHasProducts = $catalogProducts !== [];
 <head>
 
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reseller B2B Dashboard — DT Brand's Couture</title>
 
     <link rel="manifest" href="/manifest.json">
@@ -349,7 +351,6 @@ $catalogHasProducts = $catalogProducts !== [];
         window.openQuickView = function(id) { if(typeof window.openQV === 'function') window.openQV(id); };
         window.openQuickViewModal = function(id) { if(typeof window.openQV === 'function') window.openQV(id); };
     </script>
-</head>
 
     <style>
         .ws-smart-input-wrap svg,
@@ -433,6 +434,12 @@ $catalogHasProducts = $catalogProducts !== [];
         window.openQuickView = function(id) { if(typeof window.openQV === 'function') window.openQV(id); };
         window.openQuickViewModal = function(id) { if(typeof window.openQV === 'function') window.openQV(id); };
     </script>
+<?php
+if (is_file(__DIR__ . '/src/ThemeCustomizer.php')) {
+    require_once __DIR__ . '/src/ThemeCustomizer.php';
+    echo \DTBrand\ThemeCustomizer::renderActivePublicHeadTag();
+}
+?>
 </head>
 <body>
 
@@ -2426,7 +2433,7 @@ $catalogHasProducts = $catalogProducts !== [];
                     <div class="crm-kpi-grid">
                         <div class="crm-kpi-card">
                             <div>
-                                <div class="crm-kpi-val gold" id="profitTotalRealized">₹58,490</div>
+                                <div class="crm-kpi-val gold" id="profitTotalRealized">₹0</div>
                                 <div class="crm-kpi-label">Total Realized Profit</div>
                             </div>
                             <div class="crm-kpi-icon">
@@ -2437,21 +2444,21 @@ $catalogHasProducts = $catalogProducts !== [];
                         </div>
                         <div class="crm-kpi-card">
                             <div>
-                                <div class="crm-kpi-val" style="color:#10B981;" id="profitMonthVal">₹24,850</div>
+                                <div class="crm-kpi-val" style="color:#10B981;" id="profitMonthVal">₹0</div>
                                 <div class="crm-kpi-label">Profit This Month</div>
                             </div>
                             <div class="crm-kpi-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#10B981" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg></div>
                         </div>
                         <div class="crm-kpi-card">
                             <div>
-                                <div class="crm-kpi-val" style="color:#3B82F6;" id="profitWeekVal">₹8,420</div>
+                                <div class="crm-kpi-val" style="color:#3B82F6;" id="profitWeekVal">₹0</div>
                                 <div class="crm-kpi-label">Profit This Week</div>
                             </div>
                             <div class="crm-kpi-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3B82F6" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></div>
                         </div>
                         <div class="crm-kpi-card">
                             <div>
-                                <div class="crm-kpi-val" style="color:#F59E0B;" id="profitPendingVal">₹4,200</div>
+                                <div class="crm-kpi-val" style="color:#F59E0B;" id="profitPendingVal">₹0</div>
                                 <div class="crm-kpi-label">In-Transit / Pending Profit</div>
                             </div>
                             <div class="crm-kpi-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#F59E0B" stroke-width="2"><path d="M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"></path></svg></div>

@@ -217,31 +217,18 @@ textarea:focus,
   2. **GitHub**: Auto-commit with clear descriptive messages and auto-push to GitHub `origin main`.
   3. **Live FTP Server**: Auto-upload and deploy all modified files via Python `ftplib` directly to Hostinger live server.
 
-### 🌐 Live Server & FTP Details
+### 🌐 Live Server & Secret Management
 
-- **FTP Host / IP**: `147.93.99.134` (Port `21`)
-- **FTP Username**: `u602484543.yourdomain.com`
-- **FTP Password**: `Gautam@9006`
-- **Remote Folder**: `/public_html`
-- **Live URL**: `https://yourdomain.com/`
-
-### 🗄️ Hostinger Live MySQL Database Credentials
-
-- **Database Name**: `u602484543_demodt121`
-- **Database User**: `u602484543_demodt121`
-- **Database Password**: `Gautam@9006`
-- **Database Host**: `localhost` (Port `3306`)
-- **Website Base URL**: `https://yourdomain.com/`
+- **FTP / Hostinger & MySQL Credentials**: Configured strictly via server `.env` and encrypted secret store (`DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `DT_FTP_*`). Never store plaintext credentials in tracked files.
 
 ### 📱 Official DT Brand WhatsApp Master Contact
 
 - **Official WhatsApp Number**: `917046363528` (Formatting: `+91 70463 63528`)
 - **Direct WhatsApp API Link**: `https://api.whatsapp.com/send?phone=917046363528&text=...` / `https://wa.me/917046363528`
-- **Official UPI VPA**: `917046363528@okaxis` / `dtbrands@icici` (MCC: `5691`)
 
 ### 🐙 GitHub Repository Details
 
-- **Repository URL**: `https://github.com/dtbrand/arniya.git`
+- **Repository URL**: `https://github.com/dtbrand/dt.git`
 - **Branch**: `main`
 
 ---

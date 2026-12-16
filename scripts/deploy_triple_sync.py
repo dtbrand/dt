@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """
-deploy_triple_sync.py — Unified Dual-FTP Deployment & Synchronizer
-Deploys all updated code across BOTH live production storefronts:
-1. HarmitEthnic (https://yourdomain.com/) -> u602484543.yourdomain.com
-2. JaiHanumanTex (https://yourdomain.com/) -> u602484543.yourdomain.com
+deploy_triple_sync.py — Unified FTP Production Deployment & Synchronizer
+Deploys verified runtime PHP/asset files cleanly while excluding tests,
+installers, local scratch databases, archives, audit docs, and .env secrets.
 DT Brand's & Jai Hanuman Tex
 """
 import ftplib
@@ -14,33 +13,29 @@ import time
 # Ensure immediate unbuffered console output
 sys.stdout.reconfigure(line_buffering=True)
 
-FTP_HOST = '147.93.99.134'
-FTP_PORT = 21
-FTP_PASS = 'Gautam@9006'
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-SERVERS = [
-    {
-        'name': 'HarmitEthnic (yourdomain.com)',
-        'url': 'https://yourdomain.com',
-        'host': FTP_HOST,
-        'port': FTP_PORT,
-        'user': 'u602484543.yourdomain.com',
-        'pass': FTP_PASS,
-        'root': '/public_html'
-    },
-    {
-        'name': 'JaiHanumanTex (yourdomain.com)',
-        'url': 'https://yourdomain.com',
-        'host': FTP_HOST,
-        'port': FTP_PORT,
-        'user': 'u602484543.yourdomain.com',
-        'pass': FTP_PASS,
-        'root': '/public_html'
-    }
-]
 
-# Explicit list of directories to synchronize completely
+def get_ftp_servers():
+    ftp_host = os.environ.get('DT_FTP_HOST', '').strip()
+    ftp_port = int(os.environ.get('DT_FTP_PORT', '21'))
+    ftp_user = os.environ.get('DT_FTP_USER', '').strip()
+    ftp_pass = os.environ.get('DT_FTP_PASS', '').strip()
+    if not (ftp_host and ftp_user and ftp_pass):
+        raise SystemExit('Missing DT_FTP_HOST / DT_FTP_USER / DT_FTP_PASS environment variables.')
+    return [
+        {
+            'name': 'Primary Storefront',
+            'url': os.environ.get('APP_URL', 'https://yourdomain.com'),
+            'host': ftp_host,
+            'port': ftp_port,
+            'user': ftp_user,
+            'pass': ftp_pass,
+            'root': '/public_html'
+        },
+    ]
+
+# Explicit list of runtime directories to synchronize completely
 SYNC_DIRECTORIES = [
     'api',
     'src',
@@ -50,10 +45,9 @@ SYNC_DIRECTORIES = [
     'assets',
     'includes',
     'Shared',
-    'tests',
 ]
 
-# Root files to synchronize
+# Runtime root files to synchronize (excludes locked installers, tests, and local docs)
 SYNC_ROOT_FILES = [
     '.htaccess',
     'index.php',
@@ -67,20 +61,37 @@ SYNC_ROOT_FILES = [
     'checkout.php',
     'wishlist.php',
     'about-us.php',
+    'contact.php',
+    'health.php',
+    'logout.php',
+    'privacy.php',
+    'shipping.php',
+    'terms.php',
+    's.php',
     'adminlogin.php',
     'admin.php',
-    'dt_install_direct.php',
-    'install.php',
-    'test_master_spec.php',
     'sitemap.php',
     'track.php',
     'manifest.json',
     'robots.txt',
-    '.installed',
 ]
 
-EXCLUDE_EXTENSIONS = {'.pyc', '.log', '.tmp', '.zip'}
-EXCLUDE_FILES = {'.env'} # CRITICAL: NEVER overwrite domain-specific .env!
+EXCLUDE_DIR_NAMES = {'node_modules', '.git', '__pycache__', 'backups', 'scratch', 'tests'}
+EXCLUDE_EXTENSIONS = {'.pyc', '.log', '.tmp', '.zip', '.sqlite', '.sqlite3', '.db'}
+# CRITICAL: NEVER overwrite domain-specific .env or ship locked installers/notes
+EXCLUDE_FILES = {
+    '.env',
+    '.installed',
+    'AGENTS.md',
+    'GEMINI.md',
+    'ARNIYA_MASTER_AUDIT-1.md',
+    'SECURITY_AUDIT_2026-12-09.md',
+    'audit-report.html',
+    'dt_install_direct.php',
+    'install.php',
+    'test_master_spec.php',
+    'db_reset_migrations.php',
+}
 
 def gather_files_to_deploy():
     deploy_files = set()
@@ -90,6 +101,7 @@ def gather_files_to_deploy():
         if not os.path.isdir(full_dir):
             continue
         for root, dirs, files in os.walk(full_dir):
+            dirs[:] = [dn for dn in dirs if dn not in EXCLUDE_DIR_NAMES]
             for f in files:
                 ext = os.path.splitext(f)[1].lower()
                 if ext in EXCLUDE_EXTENSIONS or f in EXCLUDE_FILES:
@@ -217,7 +229,7 @@ def main():
     print(f"Total files in synchronization manifest: {len(files)}")
 
     overall_ok = True
-    for srv in SERVERS:
+    for srv in get_ftp_servers():
         ok = deploy_to_server(srv, files)
         if not ok:
             overall_ok = False

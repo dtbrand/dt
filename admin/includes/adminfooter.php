@@ -7,17 +7,45 @@
  */
 $curr_nav = isset($active_nav) ? $active_nav : 'dashboard';
 ?>
+<?php
+$dtFooterStatusColor = '#15803D';
+$dtFooterStatusText = 'Database: Connected';
+$dtFooterEngineLabel = 'PDO';
+if (!class_exists('\\DTBrand\\Database')) {
+    $dtDbFile = __DIR__ . '/../../src/Database.php';
+    if (is_file($dtDbFile)) {
+        require_once $dtDbFile;
+    }
+}
+if (class_exists('\\DTBrand\\Database')) {
+    try {
+        if (\DTBrand\Database::isMockMode()) {
+            $dtFooterStatusColor = '#B45309';
+            $dtFooterStatusText = 'Database: Offline Safe Mode';
+            $dtFooterEngineLabel = 'Offline Fallback';
+        } else {
+            $pdoFooter = \DTBrand\Database::getConnection();
+            if ($pdoFooter !== null) {
+                $drvFooter = strtoupper((string)$pdoFooter->getAttribute(\PDO::ATTR_DRIVER_NAME));
+                $dtFooterEngineLabel = $drvFooter !== '' ? ('PDO ' . $drvFooter) : 'PDO';
+            }
+        }
+    } catch (\Throwable $e) {
+    }
+}
+$dtFooterPhpVer = PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;
+?>
 <!-- ══ Desktop Wholesaler-Style Status Bar ══ -->
 <footer class="adm-desktop-footer">
     <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-        <span style="display:inline-flex; align-items:center; gap:6px; color:#15803D; font-weight:700;">
-            <span style="width:7px; height:7px; border-radius:50%; background:#15803D; box-shadow:0 0 6px #15803D;"></span>
-            Hostinger Live Cloud: Synchronized
+        <span style="display:inline-flex; align-items:center; gap:6px; color:<?= $dtFooterStatusColor ?>; font-weight:700;">
+            <span style="width:7px; height:7px; border-radius:50%; background:<?= $dtFooterStatusColor ?>; box-shadow:0 0 6px <?= $dtFooterStatusColor ?>;"></span>
+            <?= htmlspecialchars($dtFooterStatusText, ENT_QUOTES, 'UTF-8') ?>
         </span>
         <span style="color:#DCD7CD;">|</span>
-        <span>DB Version: <strong>v2.8.4 Enterprise</strong></span>
+        <span>Engine: <strong><?= htmlspecialchars($dtFooterEngineLabel, ENT_QUOTES, 'UTF-8') ?></strong></span>
         <span style="color:#DCD7CD;">|</span>
-        <span>Active CRM WebSockets: <strong>14 Sessions</strong></span>
+        <span>PHP <strong><?= htmlspecialchars($dtFooterPhpVer, ENT_QUOTES, 'UTF-8') ?></strong> &bull; Session CSRF Guard Active</span>
     </div>
 
     <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">

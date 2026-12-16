@@ -20,7 +20,7 @@
     <!-- Brand Logo Box -->
     <div class="adm-sidebar-brand">
         <a href="/admin" class="adm-brand-link" title="DT Brand's Executive Admin">
-            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-brand-logo-img">
+            <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-brand-logo-img">
             <div class="adm-brand-seal-mini" title="DT Brand's Admin">DT</div>
             <div class="adm-brand-meta">
                 <span class="adm-brand-name">DT Brand's</span>
@@ -62,6 +62,12 @@
                             </a>
                         </li>
                         <li>
+                            <a href="/admin/whatsapp/inbox.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+                                <span>Team Inbox &amp; Consent</span>
+                            </a>
+                        </li>
+                        <li>
                             <a href="/admin/whatsapp/broadcast.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                                 <span>Broadcast Studio</span>
@@ -86,6 +92,13 @@
                             </a>
                         </li>
                     </ul>
+                </li>
+                <li>
+                    <a href="/admin/ai/" class="adm-nav-item " id="navItem-ai" data-title="AI Command Center">
+                        <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                        <span class="adm-nav-label">AI Command Center</span>
+                        <span class="adm-nav-badge gold">AI</span>
+                    </a>
                 </li>
             </ul>
         </div>
@@ -270,10 +283,10 @@
 
                 <!-- ORDERS WITH REAL SVG SUBMENU -->
                 <li class="adm-nav-has-sub ">
-                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (2)">
+                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (0)">
                         <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span class="adm-nav-label">Orders</span>
-                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">2</span>
+                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">0</span>
                         <span class="adm-nav-arrow-wrap" onclick="event.preventDefault(); event.stopPropagation(); toggleSidebarSubmenu(this);" title="Toggle submenu">
                             <svg class="adm-nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </span>
@@ -283,7 +296,7 @@
                             <a href="/admin/orders/index.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Orders</span>
-                                <span class="adm-nav-badge">2</span>
+                                <span class="adm-nav-badge">0</span>
                             </a>
                         </li>
                         <li>
@@ -512,6 +525,12 @@
                             <a href="/admin/customers/analytics.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
                                 <span>Customer Analytics</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/admin/customers/support.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                                <span>Support Tickets</span>
                             </a>
                         </li>
                         <li>
@@ -844,6 +863,12 @@
                         </span>
                     </a>
                     <ul class="adm-nav-submenu " id="admSubmenu-cms">
+                        <li>
+                            <a href="/admin/cms/customizer.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="13.5" cy="6.5" r=".5"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
+                                <span>Theme Customizer</span>
+                            </a>
+                        </li>
                         <li>
                             <a href="/admin/cms/homepage.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
@@ -1303,6 +1328,12 @@
                             <a href="/admin/system/health.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
                                 <span>Health Monitor</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/admin/system/auto-audit.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                                <span>AI Auto Audit &amp; Repair</span>
                             </a>
                         </li>
                         <li>
@@ -2236,7 +2267,7 @@
 
             <!-- Mobile Brand Logo Link -->
             <a href="/admin" class="adm-mobile-brand-link" title="DT Brand's Admin CRM">
-                <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-mobile-logo-img">
+                <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-mobile-logo-img">
                 <span class="adm-mobile-brand-title">DT Brand's</span>
             </a>
 
@@ -2401,9 +2432,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="ac39c35922866681f312bf1b913c9f6c695a0c882ea95fdae5b6e7dbc7f0a730" />
+<meta name="csrf-token" content="6aa9951172ab719b93be55caa38a25f6fd73c7d62ab33261c34ed49bc329942e" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = 'ac39c35922866681f312bf1b913c9f6c695a0c882ea95fdae5b6e7dbc7f0a730';
+window.DT_ADMIN_CSRF_TOKEN = '6aa9951172ab719b93be55caa38a25f6fd73c7d62ab33261c34ed49bc329942e';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2480,13 +2511,12 @@ window.showToast = window.showToast || function(msg, type) {
     window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
-    window.dtAutoClearCache = function() {
+    window.dtAutoClearCache = async function() {
         try {
-            // 1. Clear Web Application Cache Storage
+            // 1. Clear Web Application Cache Storage and wait for completion
             if ('caches' in window) {
-                caches.keys().then(function(cacheNames) {
-                    return Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
-                });
+                const cacheNames = await caches.keys();
+                await Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
             }
             // 2. Clear Session Storage
             sessionStorage.clear();
@@ -2499,7 +2529,7 @@ window.showToast = window.showToast || function(msg, type) {
             }
             localStorage.setItem('dt_cache_bust', Date.now().toString());
 
-            // 4. Show Instant Feedback Toast
+            // 4. Show Feedback Toast only after caches have finished deleting
             if (typeof window.showToast === 'function') {
                 window.showToast('Cache successfully purged! Reloading fresh assets...');
             }
@@ -2509,9 +2539,12 @@ window.showToast = window.showToast || function(msg, type) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('v_fresh', Date.now().toString());
                 window.location.href = url.toString();
-            }, 350);
+            }, 250);
         } catch(err) {
             console.error('Cache purge error:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Cache clear encountered an error. Reloading...', 'error');
+            }
             window.location.reload();
         }
     };
@@ -2975,7 +3008,7 @@ window.showToast = window.showToast || function(msg, type) {
                 <div class="adm-page-actions" style="display:flex; gap:8px; flex-wrap:wrap;">
                     <a href="/admin/notifications/failed.php" class="dt-btn dt-btn-pale" style="text-decoration:none; height:34px; font-size:12px; font-weight:700; display:inline-flex; align-items:center; gap:6px;">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-                        <span>Dead-Letter Queue (2)</span>
+                        <span>Dead-Letter Queue (0)</span>
                     </a>
                     <button type="button" class="dt-btn dt-btn-gold" style="height:34px; font-size:12px; font-weight:800; display:inline-flex; align-items:center; gap:6px;" onclick="openQuickTestModal()">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
@@ -2993,7 +3026,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                         </div>
                     </div>
-                    <div class="adm-kpi-val">38</div>
+                    <div class="adm-kpi-val">0</div>
                     <div class="adm-kpi-bottom">
                         <span class="adm-kpi-delta up">High Delivery Volume</span>
                     </div>
@@ -3006,7 +3039,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
                         </div>
                     </div>
-                    <div class="adm-kpi-val">90%</div>
+                    <div class="adm-kpi-val">0%</div>
                     <div class="adm-kpi-bottom">
                         <span class="adm-kpi-delta up"><span class="dt-radar-dot-green"></span> SLA Target Met</span>
                     </div>
@@ -3019,7 +3052,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
                         </div>
                     </div>
-                    <div class="adm-kpi-val">8</div>
+                    <div class="adm-kpi-val">0</div>
                     <div class="adm-kpi-bottom">
                         <a href="/admin/notifications/templates.php" style="color:#8A681F; font-size:0.75rem; font-weight:700; text-decoration:none;">Manage Templates &rarr;</a>
                     </div>
@@ -3032,7 +3065,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
                         </div>
                     </div>
-                    <div class="adm-kpi-val" style="color:#DC2626;">2</div>
+                    <div class="adm-kpi-val" style="color:#15803D;">0</div>
                     <div class="adm-kpi-bottom">
                         <a href="/admin/notifications/failed.php" style="color:#DC2626; font-size:0.75rem; font-weight:700; text-decoration:none;">View &amp; Retry DLQ &rarr;</a>
                     </div>
@@ -3061,7 +3094,7 @@ window.showToast = window.showToast || function(msg, type) {
                         </p>
                     </div>
                     <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #EAE5D9; padding-top:12px; margin-top:10px;">
-                        <span style="font-size:0.75rem; color:#64748B;">Total: <strong>9 msgs</strong></span>
+                        <span style="font-size:0.75rem; color:#64748B;">Total: <strong>0 msgs</strong></span>
                         <div style="display:flex; gap:6px;">
                             <a href="/admin/whatsapp/templates.php" class="dt-btn dt-btn-pale" style="height:28px; font-size:11px; font-weight:700; text-decoration:none;">Console</a>
                             <button type="button" class="dt-btn dt-btn-emerald" style="height:28px; font-size:11px; font-weight:700;" onclick="quickTestChannel('whatsapp')">Quick Test</button>
@@ -3089,7 +3122,7 @@ window.showToast = window.showToast || function(msg, type) {
                         </p>
                     </div>
                     <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #EAE5D9; padding-top:12px; margin-top:10px;">
-                        <span style="font-size:0.75rem; color:#64748B;">Total: <strong>4 emails</strong></span>
+                        <span style="font-size:0.75rem; color:#64748B;">Total: <strong>0 emails</strong></span>
                         <div style="display:flex; gap:6px;">
                             <a href="/admin/notifications/email.php" class="dt-btn dt-btn-pale" style="height:28px; font-size:11px; font-weight:700; text-decoration:none;">Console</a>
                             <button type="button" class="dt-btn dt-btn-gold" style="height:28px; font-size:11px; font-weight:800;" onclick="quickTestChannel('email')">Quick Test</button>
@@ -3117,7 +3150,7 @@ window.showToast = window.showToast || function(msg, type) {
                         </p>
                     </div>
                     <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #EAE5D9; padding-top:12px; margin-top:10px;">
-                        <span style="font-size:0.75rem; color:#64748B;">Total: <strong>5 SMS</strong></span>
+                        <span style="font-size:0.75rem; color:#64748B;">Total: <strong>0 SMS</strong></span>
                         <div style="display:flex; gap:6px;">
                             <a href="/admin/notifications/sms.php" class="dt-btn dt-btn-pale" style="height:28px; font-size:11px; font-weight:700; text-decoration:none;">Console</a>
                             <button type="button" class="dt-btn dt-btn-gold" style="height:28px; font-size:11px; font-weight:800;" onclick="quickTestChannel('sms')">Quick Test</button>
@@ -3145,7 +3178,7 @@ window.showToast = window.showToast || function(msg, type) {
                         </p>
                     </div>
                     <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #EAE5D9; padding-top:12px; margin-top:10px;">
-                        <span style="font-size:0.75rem; color:#64748B;">Total: <strong>2 pushes</strong></span>
+                        <span style="font-size:0.75rem; color:#64748B;">Total: <strong>0 pushes</strong></span>
                         <div style="display:flex; gap:6px;">
                             <a href="/admin/notifications/push.php" class="dt-btn dt-btn-pale" style="height:28px; font-size:11px; font-weight:700; text-decoration:none;">Console</a>
                             <button type="button" class="dt-btn dt-btn-gold" style="height:28px; font-size:11px; font-weight:800;" onclick="quickTestChannel('push')">Quick Test</button>
@@ -3181,260 +3214,10 @@ window.showToast = window.showToast || function(msg, type) {
                             </tr>
                         </thead>
                         <tbody>
-                                                                                                <tr>
-                                        <td>
-                                                                                            <span class="adm-badge" style="background:#DCFCE7; color:#15803D; font-weight:700;">WhatsApp</span>
-                                                                                    </td>
-                                        <td>
-                                            <strong style="color:#111827; font-size:0.85rem; display:block;">Deepa Nair</strong>
-                                            <span style="font-size:0.75rem; color:#64748B; font-family:monospace;">+91 98765 43210</span>
-                                        </td>
-                                        <td style="max-width:320px;">
-                                                                                        <span style="font-size:0.78rem; color:#475569; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                                Order #DT-88965 has shipped via Delhivery AWB DL772211.                                            </span>
-                                        </td>
-                                        <td>
-                                            <code style="font-size:0.75rem; background:#F1F5F9; padding:2px 6px; border-radius:4px; color:#334155;">
-                                                whatsapp_cloud                                            </code>
-                                        </td>
-                                        <td>
-                                                                                            <span class="dt-status-badge delivered">Delivered</span>
-                                                                                    </td>
-                                        <td style="font-size:0.78rem; color:#64748B;">
-                                            15 Dec 00:01                                        </td>
-                                        <td style="text-align:right;">
-                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:20,&quot;channel&quot;:&quot;whatsapp&quot;,&quot;recipient&quot;:&quot;+91 98765 43210&quot;,&quot;recipient_name&quot;:&quot;Deepa Nair&quot;,&quot;template_key&quot;:&quot;dt_dispatch_tracking_wa&quot;,&quot;subject&quot;:null,&quot;message&quot;:&quot;Order #DT-88965 has shipped via Delhivery AWB DL772211.&quot;,&quot;order_id&quot;:88965,&quot;status&quot;:&quot;delivered&quot;,&quot;provider&quot;:&quot;whatsapp_cloud&quot;,&quot;provider_msg_id&quot;:&quot;wamid.HBgMOTE5ODc2NTQzMjEw&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;latency_ms\&quot;:41}&quot;,&quot;sent_at&quot;:&quot;2026-12-15 00:01:27&quot;,&quot;delivered_at&quot;:&quot;2026-12-15 00:01:27&quot;})">View</button>
-                                                                                    </td>
-                                    </tr>
-                                                                    <tr>
-                                        <td>
-                                                                                            <span class="adm-badge" style="background:#DCFCE7; color:#15803D; font-weight:700;">WhatsApp</span>
-                                                                                    </td>
-                                        <td>
-                                            <strong style="color:#111827; font-size:0.85rem; display:block;">Tarun Chopra</strong>
-                                            <span style="font-size:0.75rem; color:#64748B; font-family:monospace;">+91 99887 66554</span>
-                                        </td>
-                                        <td style="max-width:320px;">
-                                                                                        <span style="font-size:0.78rem; color:#475569; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                                Namaste Tarun! Order #DT-88960 placed successfully.                                            </span>
-                                        </td>
-                                        <td>
-                                            <code style="font-size:0.75rem; background:#F1F5F9; padding:2px 6px; border-radius:4px; color:#334155;">
-                                                whatsapp_cloud                                            </code>
-                                        </td>
-                                        <td>
-                                                                                            <span class="dt-status-badge delivered">Delivered</span>
-                                                                                    </td>
-                                        <td style="font-size:0.78rem; color:#64748B;">
-                                            15 Dec 01:01                                        </td>
-                                        <td style="text-align:right;">
-                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:19,&quot;channel&quot;:&quot;whatsapp&quot;,&quot;recipient&quot;:&quot;+91 99887 66554&quot;,&quot;recipient_name&quot;:&quot;Tarun Chopra&quot;,&quot;template_key&quot;:&quot;dt_order_placed_wa&quot;,&quot;subject&quot;:null,&quot;message&quot;:&quot;Namaste Tarun! Order #DT-88960 placed successfully.&quot;,&quot;order_id&quot;:88960,&quot;status&quot;:&quot;delivered&quot;,&quot;provider&quot;:&quot;whatsapp_cloud&quot;,&quot;provider_msg_id&quot;:&quot;wamid.HBgMOTE5OTg4NzY2NTU0&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;latency_ms\&quot;:38}&quot;,&quot;sent_at&quot;:&quot;2026-12-15 01:01:27&quot;,&quot;delivered_at&quot;:&quot;2026-12-15 01:01:27&quot;})">View</button>
-                                                                                    </td>
-                                    </tr>
-                                                                    <tr>
-                                        <td>
-                                                                                            <span class="adm-badge" style="background:#FAF5E8; color:#8A681F; font-weight:700;">SMS</span>
-                                                                                    </td>
-                                        <td>
-                                            <strong style="color:#111827; font-size:0.85rem; display:block;">Gita Nambiar</strong>
-                                            <span style="font-size:0.75rem; color:#64748B; font-family:monospace;">+91 97333 44556</span>
-                                        </td>
-                                        <td style="max-width:320px;">
-                                                                                        <span style="font-size:0.78rem; color:#475569; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                                Dear Customer, DT Brand order #DT-88955 confirmed. - DTHNTX                                            </span>
-                                        </td>
-                                        <td>
-                                            <code style="font-size:0.75rem; background:#F1F5F9; padding:2px 6px; border-radius:4px; color:#334155;">
-                                                msg91_sms                                            </code>
-                                        </td>
-                                        <td>
-                                                                                            <span class="dt-status-badge delivered">Delivered</span>
-                                                                                    </td>
-                                        <td style="font-size:0.78rem; color:#64748B;">
-                                            15 Dec 02:01                                        </td>
-                                        <td style="text-align:right;">
-                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:18,&quot;channel&quot;:&quot;sms&quot;,&quot;recipient&quot;:&quot;+91 97333 44556&quot;,&quot;recipient_name&quot;:&quot;Gita Nambiar&quot;,&quot;template_key&quot;:&quot;dt_order_placed_sms&quot;,&quot;subject&quot;:null,&quot;message&quot;:&quot;Dear Customer, DT Brand order #DT-88955 confirmed. - DTHNTX&quot;,&quot;order_id&quot;:88955,&quot;status&quot;:&quot;delivered&quot;,&quot;provider&quot;:&quot;msg91_sms&quot;,&quot;provider_msg_id&quot;:&quot;msg91_9733344556&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;latency_ms\&quot;:33}&quot;,&quot;sent_at&quot;:&quot;2026-12-15 02:01:27&quot;,&quot;delivered_at&quot;:&quot;2026-12-15 02:01:27&quot;})">View</button>
-                                                                                    </td>
-                                    </tr>
-                                                                    <tr>
-                                        <td>
-                                                                                            <span class="adm-badge" style="background:#EFF6FF; color:#1D4ED8; font-weight:700;">Email</span>
-                                                                                    </td>
-                                        <td>
-                                            <strong style="color:#111827; font-size:0.85rem; display:block;">Bengal Loom Traders</strong>
-                                            <span style="font-size:0.75rem; color:#64748B; font-family:monospace;">purchase@bengalloom.com</span>
-                                        </td>
-                                        <td style="max-width:320px;">
-                                                                                            <strong style="color:#111827; font-size:0.8rem; display:block;">Order Confirmation #DT-88950</strong>
-                                                                                        <span style="font-size:0.78rem; color:#475569; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                                Dear Bengal Loom Traders, order #DT-88950 is processed.                                            </span>
-                                        </td>
-                                        <td>
-                                            <code style="font-size:0.75rem; background:#F1F5F9; padding:2px 6px; border-radius:4px; color:#334155;">
-                                                smtp_mail                                            </code>
-                                        </td>
-                                        <td>
-                                                                                            <span class="dt-status-badge delivered">Delivered</span>
-                                                                                    </td>
-                                        <td style="font-size:0.78rem; color:#64748B;">
-                                            15 Dec 03:01                                        </td>
-                                        <td style="text-align:right;">
-                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:17,&quot;channel&quot;:&quot;email&quot;,&quot;recipient&quot;:&quot;purchase@bengalloom.com&quot;,&quot;recipient_name&quot;:&quot;Bengal Loom Traders&quot;,&quot;template_key&quot;:&quot;dt_order_placed_email&quot;,&quot;subject&quot;:&quot;Order Confirmation #DT-88950&quot;,&quot;message&quot;:&quot;Dear Bengal Loom Traders, order #DT-88950 is processed.&quot;,&quot;order_id&quot;:88950,&quot;status&quot;:&quot;delivered&quot;,&quot;provider&quot;:&quot;smtp_mail&quot;,&quot;provider_msg_id&quot;:&quot;&lt;msg-88950@yourdomain.com&gt;&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;latency_ms\&quot;:55}&quot;,&quot;sent_at&quot;:&quot;2026-12-15 03:01:27&quot;,&quot;delivered_at&quot;:&quot;2026-12-15 03:01:27&quot;})">View</button>
-                                                                                    </td>
-                                    </tr>
-                                                                    <tr>
-                                        <td>
-                                                                                            <span class="adm-badge" style="background:#DCFCE7; color:#15803D; font-weight:700;">WhatsApp</span>
-                                                                                    </td>
-                                        <td>
-                                            <strong style="color:#111827; font-size:0.85rem; display:block;">Kiran Desai</strong>
-                                            <span style="font-size:0.75rem; color:#64748B; font-family:monospace;">+91 98990 12345</span>
-                                        </td>
-                                        <td style="max-width:320px;">
-                                                                                        <span style="font-size:0.78rem; color:#475569; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                                Order #DT-88948 has been dispatched via Delhivery.                                            </span>
-                                        </td>
-                                        <td>
-                                            <code style="font-size:0.75rem; background:#F1F5F9; padding:2px 6px; border-radius:4px; color:#334155;">
-                                                whatsapp_cloud                                            </code>
-                                        </td>
-                                        <td>
-                                                                                            <span class="dt-status-badge delivered">Delivered</span>
-                                                                                    </td>
-                                        <td style="font-size:0.78rem; color:#64748B;">
-                                            15 Dec 04:01                                        </td>
-                                        <td style="text-align:right;">
-                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:16,&quot;channel&quot;:&quot;whatsapp&quot;,&quot;recipient&quot;:&quot;+91 98990 12345&quot;,&quot;recipient_name&quot;:&quot;Kiran Desai&quot;,&quot;template_key&quot;:&quot;dt_dispatch_tracking_wa&quot;,&quot;subject&quot;:null,&quot;message&quot;:&quot;Order #DT-88948 has been dispatched via Delhivery.&quot;,&quot;order_id&quot;:88948,&quot;status&quot;:&quot;delivered&quot;,&quot;provider&quot;:&quot;whatsapp_cloud&quot;,&quot;provider_msg_id&quot;:&quot;wamid.HBgMOTE5ODk5MDEyMzQ1&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;latency_ms\&quot;:43}&quot;,&quot;sent_at&quot;:&quot;2026-12-15 04:01:27&quot;,&quot;delivered_at&quot;:&quot;2026-12-15 04:01:27&quot;})">View</button>
-                                                                                    </td>
-                                    </tr>
-                                                                    <tr>
-                                        <td>
-                                                                                            <span class="adm-badge" style="background:#F3E8FF; color:#9333EA; font-weight:700;">Push</span>
-                                                                                    </td>
-                                        <td>
-                                            <strong style="color:#111827; font-size:0.85rem; display:block;">Wholesale Buyers Topic</strong>
-                                            <span style="font-size:0.75rem; color:#64748B; font-family:monospace;">topic_wholesale</span>
-                                        </td>
-                                        <td style="max-width:320px;">
-                                                                                            <strong style="color:#111827; font-size:0.8rem; display:block;">Surat Loom Bale Stock Restocked!</strong>
-                                                                                        <span style="font-size:0.78rem; color:#475569; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                                New handloom cotton and tissue silk lots available for immediate bale booking.                                            </span>
-                                        </td>
-                                        <td>
-                                            <code style="font-size:0.75rem; background:#F1F5F9; padding:2px 6px; border-radius:4px; color:#334155;">
-                                                fcm_push                                            </code>
-                                        </td>
-                                        <td>
-                                                                                            <span class="dt-status-badge sent">Sent</span>
-                                                                                    </td>
-                                        <td style="font-size:0.78rem; color:#64748B;">
-                                            15 Dec 05:01                                        </td>
-                                        <td style="text-align:right;">
-                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:15,&quot;channel&quot;:&quot;push&quot;,&quot;recipient&quot;:&quot;topic_wholesale&quot;,&quot;recipient_name&quot;:&quot;Wholesale Buyers Topic&quot;,&quot;template_key&quot;:&quot;dt_push_festive_drop&quot;,&quot;subject&quot;:&quot;Surat Loom Bale Stock Restocked!&quot;,&quot;message&quot;:&quot;New handloom cotton and tissue silk lots available for immediate bale booking.&quot;,&quot;order_id&quot;:null,&quot;status&quot;:&quot;sent&quot;,&quot;provider&quot;:&quot;fcm_push&quot;,&quot;provider_msg_id&quot;:&quot;projects\/dt-brands-arniya\/messages\/0:1694500000015&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;devices_count\&quot;:512}&quot;,&quot;sent_at&quot;:&quot;2026-12-15 05:01:27&quot;,&quot;delivered_at&quot;:null})">View</button>
-                                                                                    </td>
-                                    </tr>
-                                                                    <tr>
-                                        <td>
-                                                                                            <span class="adm-badge" style="background:#DCFCE7; color:#15803D; font-weight:700;">WhatsApp</span>
-                                                                                    </td>
-                                        <td>
-                                            <strong style="color:#111827; font-size:0.85rem; display:block;">Pooja Jain</strong>
-                                            <span style="font-size:0.75rem; color:#64748B; font-family:monospace;">+91 97111 88990</span>
-                                        </td>
-                                        <td style="max-width:320px;">
-                                                                                        <span style="font-size:0.78rem; color:#475569; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                                Namaste Pooja! Your handloom order #DT-88945 has been packed.                                            </span>
-                                        </td>
-                                        <td>
-                                            <code style="font-size:0.75rem; background:#F1F5F9; padding:2px 6px; border-radius:4px; color:#334155;">
-                                                whatsapp_cloud                                            </code>
-                                        </td>
-                                        <td>
-                                                                                            <span class="dt-status-badge delivered">Delivered</span>
-                                                                                    </td>
-                                        <td style="font-size:0.78rem; color:#64748B;">
-                                            15 Dec 06:01                                        </td>
-                                        <td style="text-align:right;">
-                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:14,&quot;channel&quot;:&quot;whatsapp&quot;,&quot;recipient&quot;:&quot;+91 97111 88990&quot;,&quot;recipient_name&quot;:&quot;Pooja Jain&quot;,&quot;template_key&quot;:&quot;dt_order_placed_wa&quot;,&quot;subject&quot;:null,&quot;message&quot;:&quot;Namaste Pooja! Your handloom order #DT-88945 has been packed.&quot;,&quot;order_id&quot;:88945,&quot;status&quot;:&quot;delivered&quot;,&quot;provider&quot;:&quot;whatsapp_cloud&quot;,&quot;provider_msg_id&quot;:&quot;wamid.HBgMOTE5NzExMTg4OTkw&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;latency_ms\&quot;:39}&quot;,&quot;sent_at&quot;:&quot;2026-12-15 06:01:27&quot;,&quot;delivered_at&quot;:&quot;2026-12-15 06:01:27&quot;})">View</button>
-                                                                                    </td>
-                                    </tr>
-                                                                    <tr>
-                                        <td>
-                                                                                            <span class="adm-badge" style="background:#FAF5E8; color:#8A681F; font-weight:700;">SMS</span>
-                                                                                    </td>
-                                        <td>
-                                            <strong style="color:#111827; font-size:0.85rem; display:block;">Vandana Rao</strong>
-                                            <span style="font-size:0.75rem; color:#64748B; font-family:monospace;">+91 98450 12345</span>
-                                        </td>
-                                        <td style="max-width:320px;">
-                                                                                        <span style="font-size:0.78rem; color:#475569; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                                DT Brand order #DT-88942 dispatched via Delhivery. - DTHNTX                                            </span>
-                                        </td>
-                                        <td>
-                                            <code style="font-size:0.75rem; background:#F1F5F9; padding:2px 6px; border-radius:4px; color:#334155;">
-                                                msg91_sms                                            </code>
-                                        </td>
-                                        <td>
-                                                                                            <span class="dt-status-badge delivered">Delivered</span>
-                                                                                    </td>
-                                        <td style="font-size:0.78rem; color:#64748B;">
-                                            15 Dec 07:01                                        </td>
-                                        <td style="text-align:right;">
-                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:13,&quot;channel&quot;:&quot;sms&quot;,&quot;recipient&quot;:&quot;+91 98450 12345&quot;,&quot;recipient_name&quot;:&quot;Vandana Rao&quot;,&quot;template_key&quot;:&quot;dt_dispatch_sms&quot;,&quot;subject&quot;:null,&quot;message&quot;:&quot;DT Brand order #DT-88942 dispatched via Delhivery. - DTHNTX&quot;,&quot;order_id&quot;:88942,&quot;status&quot;:&quot;delivered&quot;,&quot;provider&quot;:&quot;msg91_sms&quot;,&quot;provider_msg_id&quot;:&quot;msg91_9845012345&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;latency_ms\&quot;:31}&quot;,&quot;sent_at&quot;:&quot;2026-12-15 07:01:27&quot;,&quot;delivered_at&quot;:&quot;2026-12-15 07:01:27&quot;})">View</button>
-                                                                                    </td>
-                                    </tr>
-                                                                    <tr>
-                                        <td>
-                                                                                            <span class="adm-badge" style="background:#EFF6FF; color:#1D4ED8; font-weight:700;">Email</span>
-                                                                                    </td>
-                                        <td>
-                                            <strong style="color:#111827; font-size:0.85rem; display:block;">Silk Heritage Boutique</strong>
-                                            <span style="font-size:0.75rem; color:#64748B; font-family:monospace;">info@silkheritage.com</span>
-                                        </td>
-                                        <td style="max-width:320px;">
-                                                                                            <strong style="color:#111827; font-size:0.8rem; display:block;">Order Confirmation #DT-88940</strong>
-                                                                                        <span style="font-size:0.78rem; color:#475569; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                                Dear Boutique Buyer, order #DT-88940 is confirmed.                                            </span>
-                                        </td>
-                                        <td>
-                                            <code style="font-size:0.75rem; background:#F1F5F9; padding:2px 6px; border-radius:4px; color:#334155;">
-                                                smtp_mail                                            </code>
-                                        </td>
-                                        <td>
-                                                                                            <span class="dt-status-badge delivered">Delivered</span>
-                                                                                    </td>
-                                        <td style="font-size:0.78rem; color:#64748B;">
-                                            15 Dec 08:01                                        </td>
-                                        <td style="text-align:right;">
-                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:12,&quot;channel&quot;:&quot;email&quot;,&quot;recipient&quot;:&quot;info@silkheritage.com&quot;,&quot;recipient_name&quot;:&quot;Silk Heritage Boutique&quot;,&quot;template_key&quot;:&quot;dt_order_placed_email&quot;,&quot;subject&quot;:&quot;Order Confirmation #DT-88940&quot;,&quot;message&quot;:&quot;Dear Boutique Buyer, order #DT-88940 is confirmed.&quot;,&quot;order_id&quot;:88940,&quot;status&quot;:&quot;delivered&quot;,&quot;provider&quot;:&quot;smtp_mail&quot;,&quot;provider_msg_id&quot;:&quot;&lt;msg-88940@yourdomain.com&gt;&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;latency_ms\&quot;:62}&quot;,&quot;sent_at&quot;:&quot;2026-12-15 08:01:27&quot;,&quot;delivered_at&quot;:&quot;2026-12-15 08:01:27&quot;})">View</button>
-                                                                                    </td>
-                                    </tr>
-                                                                    <tr>
-                                        <td>
-                                                                                            <span class="adm-badge" style="background:#DCFCE7; color:#15803D; font-weight:700;">WhatsApp</span>
-                                                                                    </td>
-                                        <td>
-                                            <strong style="color:#111827; font-size:0.85rem; display:block;">Anil Agarwal</strong>
-                                            <span style="font-size:0.75rem; color:#64748B; font-family:monospace;">+91 99123 44556</span>
-                                        </td>
-                                        <td style="max-width:320px;">
-                                                                                        <span style="font-size:0.78rem; color:#475569; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                                Order #DT-88938 verified.                                            </span>
-                                        </td>
-                                        <td>
-                                            <code style="font-size:0.75rem; background:#F1F5F9; padding:2px 6px; border-radius:4px; color:#334155;">
-                                                whatsapp_cloud                                            </code>
-                                        </td>
-                                        <td>
-                                                                                            <span class="dt-status-badge delivered">Delivered</span>
-                                                                                    </td>
-                                        <td style="font-size:0.78rem; color:#64748B;">
-                                            15 Dec 09:01                                        </td>
-                                        <td style="text-align:right;">
-                                                                                            <button type="button" class="dt-btn dt-btn-pale dt-btn-sm" onclick="viewLogPayload({&quot;id&quot;:11,&quot;channel&quot;:&quot;whatsapp&quot;,&quot;recipient&quot;:&quot;+91 99123 44556&quot;,&quot;recipient_name&quot;:&quot;Anil Agarwal&quot;,&quot;template_key&quot;:&quot;dt_order_placed_wa&quot;,&quot;subject&quot;:null,&quot;message&quot;:&quot;Order #DT-88938 verified.&quot;,&quot;order_id&quot;:88938,&quot;status&quot;:&quot;delivered&quot;,&quot;provider&quot;:&quot;whatsapp_cloud&quot;,&quot;provider_msg_id&quot;:&quot;wamid.HBgMOTE5OTEyMzQ0NTU2&quot;,&quot;error_message&quot;:null,&quot;retry_count&quot;:0,&quot;last_retry_at&quot;:null,&quot;metadata_json&quot;:&quot;{\&quot;latency_ms\&quot;:40}&quot;,&quot;sent_at&quot;:&quot;2026-12-15 09:01:27&quot;,&quot;delivered_at&quot;:&quot;2026-12-15 09:01:27&quot;})">View</button>
-                                                                                    </td>
-                                    </tr>
-                                                                                    </tbody>
+                                                            <tr>
+                                    <td colspan="7" style="text-align:center; padding:24px; color:#64748B;">No notification dispatch records logged yet.</td>
+                                </tr>
+                                                    </tbody>
                     </table>
                 </div>
             </div>
@@ -3445,12 +3228,11 @@ window.showToast = window.showToast || function(msg, type) {
     <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
         <span style="display:inline-flex; align-items:center; gap:6px; color:#15803D; font-weight:700;">
             <span style="width:7px; height:7px; border-radius:50%; background:#15803D; box-shadow:0 0 6px #15803D;"></span>
-            Hostinger Live Cloud: Synchronized
-        </span>
+            Database: Connected        </span>
         <span style="color:#DCD7CD;">|</span>
-        <span>DB Version: <strong>v2.8.4 Enterprise</strong></span>
+        <span>Engine: <strong>PDO SQLITE</strong></span>
         <span style="color:#DCD7CD;">|</span>
-        <span>Active CRM WebSockets: <strong>14 Sessions</strong></span>
+        <span>PHP <strong>8.5</strong> &bull; Session CSRF Guard Active</span>
     </div>
 
     <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">

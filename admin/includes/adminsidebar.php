@@ -98,6 +98,8 @@ if (isset($active_nav) && !empty($active_nav)) {
     $current_nav = 'system';
 } elseif (strpos($req_uri, '/developer/') !== false || strpos($req_uri, '/components/') !== false) {
     $current_nav = 'developer';
+} elseif (strpos($req_uri, '/ai/') !== false) {
+    $current_nav = 'ai';
 } elseif (strpos($req_uri, '/whatsapp/') !== false) {
     $current_nav = 'whatsapp';
 } else {
@@ -110,6 +112,8 @@ if (isset($active_subnav) && !empty($active_subnav)) {
     $current_subnav = 'gst';
 } elseif (strpos($req_uri, '/users/activity-logs.php') !== false) {
     $current_subnav = 'activity-logs';
+} elseif (strpos($req_uri, '/whatsapp/inbox.php') !== false) {
+    $current_subnav = 'inbox';
 } elseif (strpos($req_uri, '/whatsapp/broadcast.php') !== false) {
     $current_subnav = 'broadcast';
 } elseif (strpos($req_uri, '/whatsapp/leads.php') !== false) {
@@ -118,6 +122,8 @@ if (isset($active_subnav) && !empty($active_subnav)) {
     $current_subnav = (isset($_GET['tab']) && $_GET['tab'] === 'gateway') ? 'gateway' : 'templates';
 } elseif (strpos($req_uri, '/whatsapp/chat.php') !== false) {
     $current_subnav = 'chat';
+} elseif (strpos($req_uri, '/ai/') !== false) {
+    $current_nav = 'ai';
 } elseif (strpos($req_uri, '/whatsapp/') !== false) {
     $current_subnav = 'chat';
 } elseif (strpos($req_uri, '/settings/general.php') !== false) {
@@ -132,6 +138,10 @@ if (isset($active_subnav) && !empty($active_subnav)) {
     $current_subnav = 'overview';
 } elseif (strpos($req_uri, '/products/subcategories/') !== false) {
     $current_subnav = 'subcategories';
+} elseif (strpos($req_uri, '/system/auto-audit.php') !== false) {
+    $current_subnav = 'auto-audit';
+} elseif (strpos($req_uri, '/cms/customizer.php') !== false) {
+    $current_subnav = 'customizer';
 } elseif (strpos($req_uri, '/cms/homepage.php') !== false) {
     $current_subnav = 'homepage';
 } elseif (strpos($req_uri, '/cms/about.php') !== false) {
@@ -420,7 +430,7 @@ if (isset($active_subnav) && !empty($active_subnav)) {
     <!-- Brand Logo Box -->
     <div class="adm-sidebar-brand">
         <a href="/admin" class="adm-brand-link" title="DT Brand's Executive Admin">
-            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-brand-logo-img">
+            <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-brand-logo-img">
             <div class="adm-brand-seal-mini" title="DT Brand's Admin">DT</div>
             <div class="adm-brand-meta">
                 <span class="adm-brand-name">DT Brand's</span>
@@ -462,6 +472,12 @@ if (isset($active_subnav) && !empty($active_subnav)) {
                             </a>
                         </li>
                         <li>
+                            <a href="/admin/whatsapp/inbox.php" class="adm-nav-subitem <?php echo ($current_nav === 'whatsapp' && $current_subnav === 'inbox') ? 'active' : ''; ?>">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+                                <span>Team Inbox &amp; Consent</span>
+                            </a>
+                        </li>
+                        <li>
                             <a href="/admin/whatsapp/broadcast.php" class="adm-nav-subitem <?php echo ($current_nav === 'whatsapp' && $current_subnav === 'broadcast') ? 'active' : ''; ?>">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                                 <span>Broadcast Studio</span>
@@ -486,6 +502,13 @@ if (isset($active_subnav) && !empty($active_subnav)) {
                             </a>
                         </li>
                     </ul>
+                </li>
+                <li>
+                    <a href="/admin/ai/" class="adm-nav-item <?php echo $current_nav === 'ai' ? 'active' : ''; ?>" id="navItem-ai" data-title="AI Command Center">
+                        <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                        <span class="adm-nav-label">AI Command Center</span>
+                        <span class="adm-nav-badge gold">AI</span>
+                    </a>
                 </li>
             </ul>
         </div>
@@ -924,6 +947,12 @@ if (isset($active_subnav) && !empty($active_subnav)) {
                             </a>
                         </li>
                         <li>
+                            <a href="/admin/customers/support.php" class="adm-nav-subitem <?php echo $current_subnav === 'support' ? 'active' : ''; ?>">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                                <span>Support Tickets</span>
+                            </a>
+                        </li>
+                        <li>
                             <a href="/admin/customers/export.php" class="adm-nav-subitem <?php echo $current_subnav === 'export' ? 'active' : ''; ?>">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                                 <span>Export Studio</span>
@@ -1253,6 +1282,12 @@ if (isset($active_subnav) && !empty($active_subnav)) {
                         </span>
                     </a>
                     <ul class="adm-nav-submenu <?php echo $current_nav === 'cms' ? 'open' : ''; ?>" id="admSubmenu-cms">
+                        <li>
+                            <a href="/admin/cms/customizer.php" class="adm-nav-subitem <?php echo ($current_nav === 'cms' && $current_subnav === 'customizer') ? 'active' : ''; ?>">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="13.5" cy="6.5" r=".5"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
+                                <span>Theme Customizer</span>
+                            </a>
+                        </li>
                         <li>
                             <a href="/admin/cms/homepage.php" class="adm-nav-subitem <?php echo ($current_nav === 'cms' && $current_subnav === 'homepage') ? 'active' : ''; ?>">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
@@ -1716,6 +1751,12 @@ if (isset($active_subnav) && !empty($active_subnav)) {
                             <a href="/admin/system/health.php" class="adm-nav-subitem <?php echo $current_subnav === 'health' ? 'active' : ''; ?>">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
                                 <span>Health Monitor</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/admin/system/auto-audit.php" class="adm-nav-subitem <?php echo $current_subnav === 'auto-audit' ? 'active' : ''; ?>">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                                <span>AI Auto Audit &amp; Repair</span>
                             </a>
                         </li>
                         <li>

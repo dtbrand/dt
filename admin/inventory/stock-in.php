@@ -119,36 +119,47 @@ function handleStockInward(e) {
     const select = document.getElementById('inwardProductSelect');
     const id = select.value;
     const selectedOpt = select.options[select.selectedIndex];
-    const title = selectedOpt.getAttribute('data-title') || 'Product';
-    const qty = parseInt(document.getElementById('inwardQty').value) || 50;
-    const mill = document.getElementById('inwardMillInput').value || 'Surat Looms';
-    const depot = document.getElementById('inwardDepotSelect').value || 'Surat Central Depot';
+    const title = selectedOpt ? (selectedOpt.getAttribute('data-title') || 'Product') : 'Product';
+    const rawQty = document.getElementById('inwardQty').value;
+    const qty = Number(rawQty);
+    if (!Number.isInteger(qty) || qty <= 0) {
+        if (typeof window.showToast === 'function') {
+            window.showToast('Please enter a valid positive inward quantity (minimum 1 pc).', 'error');
+        }
+        return;
+    }
+    const mill = document.getElementById('inwardMillInput').value.trim() || 'Surat Looms';
+    const depot = document.getElementById('inwardDepotSelect').value.trim() || 'Surat Central Depot';
     const reason = `Mill consignment from ${mill} received at ${depot}`;
 
+    const csrfToken = (typeof window.getCsrfToken === 'function' ? window.getCsrfToken() : '') || (document.querySelector('meta[name="csrf-token"]')?.content || '');
     const params = new URLSearchParams();
     params.append('action', 'adjust_stock');
     params.append('id', id);
-    params.append('adjustment', qty);
+    params.append('adjustment', String(qty));
     params.append('reason', reason);
     params.append('movement_type', 'inward');
+    if (csrfToken) params.append('csrf_token', csrfToken);
 
-    fetch('/api/products.php', { method: 'POST', body: params })
-        .then(res => res.json())
-        .then(data => {
+    const headers = csrfToken ? { 'X-CSRF-Token': csrfToken } : {};
+    const fetcher = window.dtAdminFetch || fetch;
+    fetcher('/api/products.php', { method: 'POST', headers, body: params, credentials: 'same-origin' })
+        .then(async res => {
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data || !data.success) {
+                throw new Error((data && data.message) || `Failed to record inward stock (HTTP ${res.status}).`);
+            }
             if (typeof window.showToast === 'function') {
-                window.showToast(`Successfully recorded +${qty} pcs for "${title}" into MySQL ledger!`);
+                window.showToast(`Successfully recorded +${qty} pcs for "${title}" into inventory ledger.`);
             }
             setTimeout(() => {
                 window.location.href = '/admin/inventory/ledger.php';
             }, 600);
         })
-        .catch(() => {
+        .catch(err => {
             if (typeof window.showToast === 'function') {
-                window.showToast(`Recorded +${qty} pcs inward consignment!`);
+                window.showToast(err && err.message ? err.message : 'Network error recording inward consignment.', 'error');
             }
-            setTimeout(() => {
-                window.location.href = '/admin/inventory/ledger.php';
-            }, 600);
         });
 }
 </script>

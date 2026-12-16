@@ -204,43 +204,43 @@ $active_subnav = "overview";
 <script>
 function quickAdjustStock(prodId, delta, sku) {
     const valEl = document.getElementById('stock-val-' + prodId);
-    let currentQty = parseInt(valEl ? valEl.textContent.replace(/[^0-9]/g, '') : '0') || 0;
-    let newQty = Math.max(0, currentQty + delta);
-
-    if (valEl) {
-        valEl.textContent = newQty + ' units';
-        valEl.style.color = newQty <= 15 ? '#DC2626' : '#15803D';
-    }
     const badgeEl = document.getElementById('stock-badge-' + prodId);
-    if (badgeEl) {
-        badgeEl.className = 'adm-badge ' + (newQty <= 0 ? 'danger' : (newQty <= 15 ? 'warning' : 'success'));
-        badgeEl.textContent = newQty <= 0 ? 'Out of Stock' : (newQty <= 15 ? 'Low Stock' : 'Healthy');
-    }
+    const csrfToken = (typeof window.getCsrfToken === 'function' ? window.getCsrfToken() : '') || (document.querySelector('meta[name="csrf-token"]')?.content || '');
 
     const params = new URLSearchParams();
     params.append('action', 'adjust_stock');
     params.append('id', prodId);
     params.append('adjustment', delta);
     params.append('reason', `Quick ${delta > 0 ? '+' : ''}${delta} adjustment from warehouse table console`);
-    fetch('/api/products.php', { method: 'POST', body: params })
-        .then(res => res.json())
-        .then((data) => {
-            if (data && data.success && data.new_stock !== undefined) {
-                newQty = data.new_stock;
-                if (valEl) {
-                    valEl.textContent = newQty + ' units';
-                    valEl.style.color = newQty <= 15 ? '#DC2626' : '#15803D';
-                }
-                if (badgeEl) {
-                    badgeEl.className = 'adm-badge ' + (newQty <= 0 ? 'danger' : (newQty <= 15 ? 'warning' : 'success'));
-                    badgeEl.textContent = newQty <= 0 ? 'Out of Stock' : (newQty <= 15 ? 'Low Stock' : 'Healthy');
-                }
+    if (csrfToken) params.append('csrf_token', csrfToken);
+
+    const headers = csrfToken ? { 'X-CSRF-Token': csrfToken } : {};
+    const fetcher = window.dtAdminFetch || fetch;
+    fetcher('/api/products.php', { method: 'POST', headers, body: params, credentials: 'same-origin' })
+        .then(async res => {
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data || !data.success) {
+                throw new Error((data && data.message) || `Failed to adjust stock for ${sku} (HTTP ${res.status}).`);
+            }
+            const prevQty = parseInt(valEl ? valEl.textContent.replace(/[^0-9-]/g, '') : '0', 10) || 0;
+            const newQty = data.new_stock !== undefined ? parseInt(data.new_stock, 10) : Math.max(0, prevQty + delta);
+            if (valEl) {
+                valEl.textContent = newQty + ' units';
+                valEl.style.color = newQty <= 15 ? '#DC2626' : '#15803D';
+            }
+            if (badgeEl) {
+                badgeEl.className = 'adm-badge ' + (newQty <= 0 ? 'danger' : (newQty <= 15 ? 'warning' : 'success'));
+                badgeEl.textContent = newQty <= 0 ? 'Out of Stock' : (newQty <= 15 ? 'Low Stock' : 'Healthy');
             }
             if (typeof window.showToast === 'function') {
                 window.showToast(`Stock for ${sku} adjusted (${delta > 0 ? '+' : ''}${delta} pcs) and recorded in ledger!`);
             }
         })
-        .catch(() => {});
+        .catch(err => {
+            if (typeof window.showToast === 'function') {
+                window.showToast(err && err.message ? err.message : `Error adjusting stock for ${sku}.`, 'error');
+            }
+        });
 }
 </script>
 <script src="/admin/assets/js/admin.js?v=<?php echo time(); ?>"></script>

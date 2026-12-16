@@ -319,11 +319,11 @@ try {
         return $p;
     }, $products);
 
-    // Apply sorting
+    // Apply sorting on role-resolved visible effective price (never nulled retail_price)
     if ($sort === 'price_asc') {
-        usort($products, fn($a, $b) => $a['retail_price'] <=> $b['retail_price']);
+        usort($products, fn($a, $b) => ((float)($a['effective_price'] ?? ($a['price'] ?? 0))) <=> ((float)($b['effective_price'] ?? ($b['price'] ?? 0))));
     } elseif ($sort === 'price_desc') {
-        usort($products, fn($a, $b) => $b['retail_price'] <=> $a['retail_price']);
+        usort($products, fn($a, $b) => ((float)($b['effective_price'] ?? ($b['price'] ?? 0))) <=> ((float)($a['effective_price'] ?? ($a['price'] ?? 0))));
     } elseif ($sort === 'discount') {
         usort($products, fn($a, $b) => ($b['discount'] ?? 0) <=> ($a['discount'] ?? 0));
     } elseif ($sort === 'newest') {

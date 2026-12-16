@@ -35,6 +35,39 @@ try {
     $data = !empty($jsonData) ? $jsonData : $_POST;
     $action = $data['action'] ?? ($_GET['action'] ?? '');
 
+    $writeActions = ['save_template', 'delete_template', 'send_test', 'dispatch', 'retry', 'batch_retry', 'test_provider', 'mark_read', 'create', 'delete'];
+    if (in_array($action, $writeActions, true)) {
+        if ($method !== 'POST') {
+            http_response_code(405);
+            echo json_encode(['success' => false, 'error' => 'method_not_allowed', 'message' => 'POST required for notification mutations.']);
+            exit;
+        }
+        dt_api_require_csrf(null, $data);
+    }
+
+    if ($pdo === null || Database::isMockMode()) {
+        http_response_code(503);
+        echo json_encode([
+            'success' => false,
+            'source_state' => 'UNAVAILABLE',
+            'error' => 'service_unavailable',
+            'message' => 'Notifications database is unavailable.'
+        ]);
+        exit;
+    }
+
+    $hasNotificationsTable = false;
+    try {
+        $drv = (string)$pdo->getAttribute(\PDO::ATTR_DRIVER_NAME);
+        if ($drv === 'sqlite') {
+            $hasNotificationsTable = (int)$pdo->query("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='notifications'")->fetchColumn() > 0;
+        } else {
+            $hasNotificationsTable = (int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'notifications'")->fetchColumn() > 0;
+        }
+    } catch (\Throwable $e) {
+        $hasNotificationsTable = false;
+    }
+
     // ─────────────────────────────────────────────────────────────
     // 1. SECTION 31 NOTIFICATION MANAGER ADMIN ACTIONS
     // ─────────────────────────────────────────────────────────────
@@ -64,8 +97,8 @@ try {
         if ($saved) {
             echo json_encode(['success' => true, 'message' => 'Template saved successfully']);
         } else {
-            if (!headers_sent()) http_response_code(400);
-            echo json_encode(['success' => false, 'error' => 'Template key, title, and content are required']);
+            http_response_code(400);
+            echo json_encode(['success' => false, 'error' => 'Template key, title, and content are required (or database unavailable)']);
         }
         exit;
     }
@@ -74,7 +107,10 @@ try {
     if ($action === 'delete_template') {
         $id = (int)($data['id'] ?? ($_GET['id'] ?? 0));
         $deleted = NotificationManager::deleteTemplate($id);
-        echo json_encode(['success' => $deleted, 'message' => $deleted ? 'Template deleted' : 'Failed to delete template']);
+        if (!$deleted) {
+            http_response_code(404);
+        }
+        echo json_encode(['success' => $deleted, 'message' => $deleted ? 'Template deleted' : 'Template not found or could not be deleted']);
         exit;
     }
 
@@ -92,13 +128,17 @@ try {
             'simulate_fail' => !empty($data['simulate_fail'])
         ];
 
-        if (empty($recipient) || empty($templateKey)) {
-            if (!headers_sent()) http_response_code(400);
+        if ($recipient === '' || $templateKey === '') {
+            http_response_code(400);
             echo json_encode(['success' => false, 'error' => 'Recipient and template/content are required']);
             exit;
         }
 
         $result = NotificationManager::sendNotification($channel, $recipient, $templateKey, $variables, $options);
+        if (empty($result['success'])) {
+            $st = (string)($result['status'] ?? '');
+            http_response_code($st === 'unavailable' ? 503 : 422);
+        }
         echo json_encode($result);
         exit;
     }
@@ -107,6 +147,10 @@ try {
     if ($action === 'retry') {
         $logId = (int)($data['log_id'] ?? ($_GET['log_id'] ?? 0));
         $result = NotificationManager::retryMessage($logId);
+        if (empty($result['success'])) {
+            $st = (string)($result['status'] ?? '');
+            http_response_code($st === 'not_found' ? 404 : ($st === 'unavailable' ? 503 : 422));
+        }
         echo json_encode($result);
         exit;
     }
@@ -115,6 +159,10 @@ try {
     if ($action === 'batch_retry') {
         $logIds = is_array($data['log_ids'] ?? null) ? $data['log_ids'] : (json_decode($data['log_ids'] ?? '[]', true) ?: []);
         $result = NotificationManager::batchRetry($logIds);
+        if (empty($result['success'])) {
+            $st = (string)($result['status'] ?? '');
+            http_response_code($st === 'unavailable' ? 503 : 422);
+        }
         echo json_encode($result);
         exit;
     }
@@ -156,12 +204,16 @@ try {
     // TEST PROVIDER CONNECTIVITY
     if ($action === 'test_provider') {
         $providerKey = trim((string)($data['provider_key'] ?? ($_GET['provider_key'] ?? '')));
-        if (empty($providerKey)) {
-            if (!headers_sent()) http_response_code(400);
+        if ($providerKey === '') {
+            http_response_code(400);
             echo json_encode(['success' => false, 'error' => 'Provider key required']);
             exit;
         }
         $result = NotificationManager::testProvider($providerKey);
+        if (empty($result['success'])) {
+            $st = (string)($result['status'] ?? '');
+            http_response_code($st === 'unavailable' ? 503 : 422);
+        }
         echo json_encode($result);
         exit;
     }
@@ -172,14 +224,17 @@ try {
 
     // MARK IN-APP NOTIFICATION AS READ
     if ($action === 'mark_read') {
+        if (!$hasNotificationsTable) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'error' => 'notifications_table_missing', 'message' => 'Notifications table is unavailable.']);
+            exit;
+        }
         $id = (int)($data['id'] ?? ($_GET['id'] ?? 0));
-        if ($pdo !== null && !Database::isMockMode()) {
-            if ($id > 0) {
-                $stmt = $pdo->prepare("UPDATE notifications SET is_read = 1 WHERE id = ?");
-                $stmt->execute([$id]);
-            } else {
-                $pdo->exec("UPDATE notifications SET is_read = 1 WHERE is_read = 0");
-            }
+        if ($id > 0) {
+            $stmt = $pdo->prepare('UPDATE notifications SET is_read = 1 WHERE id = ?');
+            $stmt->execute([$id]);
+        } else {
+            $pdo->exec('UPDATE notifications SET is_read = 1 WHERE is_read = 0');
         }
         echo json_encode(['success' => true, 'message' => 'Notifications marked as read']);
         exit;
@@ -187,6 +242,11 @@ try {
 
     // CREATE IN-APP NOTIFICATION
     if ($action === 'create') {
+        if (!$hasNotificationsTable) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'error' => 'notifications_table_missing', 'message' => 'Notifications table is unavailable.']);
+            exit;
+        }
         $title = trim((string)($data['title'] ?? ''));
         $message = trim((string)($data['message'] ?? ''));
         $type = trim((string)($data['type'] ?? 'info'));
@@ -194,21 +254,19 @@ try {
         $userId = !empty($data['user_id']) ? (int)$data['user_id'] : null;
         $customerId = !empty($data['customer_id']) ? (int)$data['customer_id'] : null;
 
-        if (empty($title) || empty($message)) {
-            if (!headers_sent()) http_response_code(400);
+        if ($title === '' || $message === '') {
+            http_response_code(400);
             echo json_encode(['success' => false, 'error' => 'Title and message are required']);
             exit;
         }
 
-        $notifId = 0;
-        if ($pdo !== null && !Database::isMockMode()) {
-            $stmt = $pdo->prepare("
-                INSERT INTO notifications (user_id, customer_id, type, title, message, link, is_read, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, 0, NOW())
-            ");
-            $stmt->execute([$userId, $customerId, $type, $title, $message, $link]);
-            $notifId = (int)$pdo->lastInsertId();
-        }
+        $now = date('Y-m-d H:i:s');
+        $stmt = $pdo->prepare('
+            INSERT INTO notifications (user_id, customer_id, type, title, message, link, is_read, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, 0, ?)
+        ');
+        $stmt->execute([$userId, $customerId, $type, $title, $message, $link, $now]);
+        $notifId = (int)$pdo->lastInsertId();
 
         echo json_encode([
             'success' => true,
@@ -220,10 +278,23 @@ try {
 
     // DELETE IN-APP NOTIFICATION
     if ($action === 'delete') {
+        if (!$hasNotificationsTable) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'error' => 'notifications_table_missing', 'message' => 'Notifications table is unavailable.']);
+            exit;
+        }
         $id = (int)($data['id'] ?? ($_GET['id'] ?? 0));
-        if ($id > 0 && $pdo !== null && !Database::isMockMode()) {
-            $stmt = $pdo->prepare("DELETE FROM notifications WHERE id = ?");
-            $stmt->execute([$id]);
+        if ($id <= 0) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'error' => 'Valid notification ID required']);
+            exit;
+        }
+        $stmt = $pdo->prepare('DELETE FROM notifications WHERE id = ?');
+        $stmt->execute([$id]);
+        if ($stmt->rowCount() <= 0) {
+            http_response_code(404);
+            echo json_encode(['success' => false, 'error' => 'Notification not found']);
+            exit;
         }
         echo json_encode(['success' => true, 'message' => 'Notification deleted']);
         exit;
@@ -232,47 +303,24 @@ try {
     // ─────────────────────────────────────────────────────────────
     // 3. DEFAULT GET FEED (BELL / HEADER POLLING)
     // ─────────────────────────────────────────────────────────────
-    $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 20;
+    $limit = isset($_GET['limit']) ? max(1, min(200, (int)$_GET['limit'])) : 20;
     $unreadOnly = !empty($_GET['unread_only']);
 
     $notifications = [];
     $unreadCount = 0;
 
-    if ($pdo !== null && !Database::isMockMode()) {
-        $whereSql = $unreadOnly ? "WHERE is_read = 0" : "";
-        $stmt = $pdo->prepare("SELECT * FROM notifications {$whereSql} ORDER BY id DESC LIMIT ?");
-        $stmt->bindValue(1, $limit, \PDO::PARAM_INT);
-        $stmt->execute();
-        $notifications = $stmt->fetchAll() ?: [];
+    if ($hasNotificationsTable) {
+        $whereSql = $unreadOnly ? 'WHERE is_read = 0' : '';
+        $stmt = $pdo->query("SELECT * FROM notifications {$whereSql} ORDER BY id DESC LIMIT {$limit}");
+        $notifications = $stmt ? ($stmt->fetchAll(\PDO::FETCH_ASSOC) ?: []) : [];
 
-        $cntRow = $pdo->query("SELECT COUNT(*) as unread FROM notifications WHERE is_read = 0")->fetch();
+        $cntRow = $pdo->query('SELECT COUNT(*) AS unread FROM notifications WHERE is_read = 0')->fetch(\PDO::FETCH_ASSOC);
         $unreadCount = (int)($cntRow['unread'] ?? 0);
-    } else {
-        $notifications = [
-            [
-                'id' => 1,
-                'type' => 'order',
-                'title' => 'New Wholesale Order #DT-88921',
-                'message' => 'Shree Balaji Sarees (Ahmedabad) placed a wholesale bale order of ₹45,000.',
-                'link' => '/admin/orders/view.php?id=1',
-                'is_read' => 0,
-                'created_at' => date('Y-m-d H:i:s', strtotime('-15 minutes'))
-            ],
-            [
-                'id' => 2,
-                'type' => 'inventory',
-                'title' => 'Low Stock Alert: Kanjivaram Brocade',
-                'message' => 'SKU: KLN-SR-111 has only 3 physical pieces left in Surat Loom Depot.',
-                'link' => '/admin/products/variants/',
-                'is_read' => 0,
-                'created_at' => date('Y-m-d H:i:s', strtotime('-1 hour'))
-            ]
-        ];
-        $unreadCount = 2;
     }
 
     echo json_encode([
         'success' => true,
+        'source_state' => count($notifications) > 0 ? 'REAL_DATA' : 'EMPTY',
         'unread_count' => $unreadCount,
         'notifications' => $notifications
     ], JSON_PRETTY_PRINT);

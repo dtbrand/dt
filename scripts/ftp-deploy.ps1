@@ -1,4 +1,4 @@
-<#>
+﻿<#>
 .SYNOPSIS
     FTP Deploy to Hostinger Live Server for DT Brand's & Jai Hanuman Tex
 .DESCRIPTION
@@ -6,14 +6,17 @@
     Usage: powershell -ExecutionPolicy Bypass -File scripts\ftp-deploy.ps1
 #>
 
-# ─── FTP CONFIGURATION (Updated for yourdomain.com) ───
+# ─── FTP CONFIGURATION (read from environment; never commit live secrets) ───
 $ftpConfig = @{
-    Host      = '147.93.99.134'
-    Port      = 21
-    User      = 'u602484543.yourdomain.com'
-    Pass      = 'Gautam@9006'
-    RemoteDir = '/'        # FTP root IS public_html on this server
-    LocalDir  = 'C:\Users\sai\Desktop\DT Reseller HUB'
+    Host      = $env:DT_FTP_HOST
+    Port      = if ($env:DT_FTP_PORT) { [int]$env:DT_FTP_PORT } else { 21 }
+    User      = $env:DT_FTP_USER
+    Pass      = $env:DT_FTP_PASS
+    RemoteDir = '/'
+    LocalDir  = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+}
+if (-not ($ftpConfig.Host -and $ftpConfig.User -and $ftpConfig.Pass)) {
+    throw 'Set DT_FTP_HOST, DT_FTP_USER, and DT_FTP_PASS environment variables first.'
 }
 
 # ─── Files to DEPLOY (from git status + new files) ───

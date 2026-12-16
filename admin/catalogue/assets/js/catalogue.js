@@ -139,17 +139,25 @@ window.DT_CATALOGUE = {
             .filter((n) => n > 0);
         if (!ids.length) return;
 
+        const csrf =
+            window.DT_ADMIN_CSRF_TOKEN ||
+            window.DT_CSRF_TOKEN ||
+            document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+            '';
+        const bulkHeaders = { 'Content-Type': 'application/json' };
+        if (csrf) bulkHeaders['X-CSRF-Token'] = csrf;
+
         const runBulk = function () {
             fetch('/api/categories.php', {
                 method: 'POST',
                 credentials: 'same-origin',
-                headers: { 'Content-Type': 'application/json' },
+                headers: bulkHeaders,
                 body: JSON.stringify({ action: apiAction, ids: ids }),
             })
-                .then((r) => r.json())
-                .then((res) => {
-                    if (!res || !res.success) {
-                        self.showToast((res && res.message) || 'Bulk action could not be completed.');
+                .then(async (r) => ({ ok: r.ok, res: await r.json().catch(() => ({})) }))
+                .then(({ ok, res }) => {
+                    if (!ok || !res || !res.success) {
+                        self.showToast((res && (res.message || res.error)) || 'Bulk action could not be completed.');
                         return;
                     }
                     checkedBoxes.forEach((chk) => {
@@ -219,16 +227,24 @@ window.DT_CATALOGUE = {
               : { action: 'delete', id: itemId };
 
         this._confirm(`Are you sure you want to permanently delete "${itemName}" from database?`, function () {
+            const csrf =
+                window.DT_ADMIN_CSRF_TOKEN ||
+                window.DT_CSRF_TOKEN ||
+                document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+                '';
+            const delHeaders = { 'Content-Type': 'application/json' };
+            if (csrf) delHeaders['X-CSRF-Token'] = csrf;
+
             fetch(endpoint, {
                 method: 'POST',
                 credentials: 'same-origin',
-                headers: { 'Content-Type': 'application/json' },
+                headers: delHeaders,
                 body: JSON.stringify(payload),
             })
-                .then((r) => r.json())
-                .then((res) => {
-                    if (!res || !res.success) {
-                        self.showToast((res && res.message) || `Cannot delete "${itemName}".`);
+                .then(async (r) => ({ ok: r.ok, res: await r.json().catch(() => ({})) }))
+                .then(({ ok, res }) => {
+                    if (!ok || !res || !res.success) {
+                        self.showToast((res && (res.message || res.error)) || `Cannot delete "${itemName}".`);
                         return;
                     }
                     row.style.transition = 'all 0.25s ease';
@@ -266,18 +282,24 @@ window.DT_CATALOGUE = {
         if (img) img.dataset.uploading = '1';
         const fd = new FormData();
         fd.append('file', file);
+        const upCsrf =
+            window.DT_ADMIN_CSRF_TOKEN ||
+            window.DT_CSRF_TOKEN ||
+            document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+            '';
         fetch('/api/upload.php', {
             method: 'POST',
             credentials: 'same-origin',
+            headers: upCsrf ? { 'X-CSRF-Token': upCsrf } : {},
             body: fd,
         })
-            .then((r) => r.json())
-            .then((res) => {
+            .then(async (r) => ({ ok: r.ok, res: await r.json().catch(() => ({})) }))
+            .then(({ ok, res }) => {
                 const uploadedUrl =
                     (res && (res.url || res.path || res.image_url)) ||
                     (res && Array.isArray(res.files) && res.files[0] && (res.files[0].url || res.files[0])) ||
                     '';
-                if (res && res.success && uploadedUrl) {
+                if (ok && res && res.success && uploadedUrl) {
                     if (img) {
                         img.src = uploadedUrl;
                         img.dataset.uploadedUrl = uploadedUrl;
@@ -312,8 +334,29 @@ window.DT_CATALOGUE = {
         }
     },
 
-    // ════ AI SEO Auto-Generator ════
-    generateAiSeo: function (catName, catSlug) {
+    // ════ AI / Rule-Based SEO Draft Generator (DT-051) ════
+    _fetchAiCopy: async function (kind, name, slug) {
+        const csrf =
+            window.DT_ADMIN_CSRF_TOKEN ||
+            window.DT_CSRF_TOKEN ||
+            document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+            '';
+        const headers = { 'Content-Type': 'application/json' };
+        if (csrf) headers['X-CSRF-Token'] = csrf;
+        const r = await fetch('/api/ai.php', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: headers,
+            body: JSON.stringify({ action: 'generate_copy', kind: kind, name: name, slug: slug }),
+        });
+        const res = await r.json().catch(() => ({}));
+        if (!r.ok || !res || !res.success) {
+            throw new Error((res && res.message) || 'Could not generate draft copy.');
+        }
+        return res;
+    },
+
+    generateAiSeo: async function (catName, catSlug) {
         const titleInput = document.getElementById('seoTitleInput');
         const descInput = document.getElementById('seoDescInput');
         const titleDisplay = document.getElementById('serpTitleDisplay');
@@ -321,63 +364,63 @@ window.DT_CATALOGUE = {
         const titleCount = document.getElementById('seoTitleCount');
         const descCount = document.getElementById('seoDescCount');
 
-        const cleanName = catName || 'Silk Sarees & Handlooms';
-        const cleanSlug = catSlug || cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        const cleanName = catName || 'DT Brands Catalogue';
+        const cleanSlug =
+            catSlug ||
+            cleanName
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-|-$/g, '');
 
-        const aiTitles = [
-            `Pure ${cleanName} Wholesale | Direct Surat Factory Rates`,
-            `Buy Authentic ${cleanName} Wholesale Catalogues | DT Brand's`,
-            `Surat ${cleanName} Central Depot Wholesale Ready Stock Lots`,
-        ];
-
-        const aiDescriptions = [
-            `Buy authentic pure ${cleanName.toLowerCase()} at direct Surat factory wholesale rates. Certified handloom and luxury weaves with fast 24h ready depot dispatch across India.`,
-            `Explore Surat's finest ${cleanName.toLowerCase()} collection. Exclusive wholesale lot deals, GST invoicing, verified Silk Mark quality, and instant WhatsApp support.`,
-            `Premium ${cleanName.toLowerCase()} wholesale assortment from Surat central depot. Best reseller profit margins, low MOQ lot bundles, and express doorstep delivery.`,
-        ];
-
-        const selectedTitle = aiTitles[Math.floor(Math.random() * aiTitles.length)];
-        const selectedDesc = aiDescriptions[Math.floor(Math.random() * aiDescriptions.length)];
-
-        const slugDisplay = document.getElementById('serpSlugDisplay');
-        if (slugDisplay) slugDisplay.textContent = cleanSlug;
-        const routePathEl = document.getElementById('serpRoutePath');
-        if (routePathEl) routePathEl.textContent = cleanSlug.replace(/^\/+/, '') || 'home';
-        const kwInput = document.getElementById('seoKeywordsInput');
-        if (kwInput && !kwInput.value.trim()) {
-            kwInput.value = `${cleanName.toLowerCase()} wholesale, surat textile depot, bulk lot price, dt brands surat`;
+        try {
+            const res = await this._fetchAiCopy('seo', cleanName, cleanSlug);
+            const slugDisplay = document.getElementById('serpSlugDisplay');
+            if (slugDisplay) slugDisplay.textContent = cleanSlug;
+            const routePathEl = document.getElementById('serpRoutePath');
+            if (routePathEl) routePathEl.textContent = cleanSlug.replace(/^\/+/, '') || 'home';
+            const kwInput = document.getElementById('seoKeywordsInput');
+            if (kwInput && !kwInput.value.trim() && res.keywords) {
+                kwInput.value = res.keywords;
+            }
+            if (titleInput && res.title) {
+                titleInput.value = res.title;
+                if (titleDisplay) titleDisplay.textContent = res.title;
+                if (titleCount) titleCount.textContent = res.title.length + ' / 60';
+            }
+            if (descInput && res.description) {
+                descInput.value = res.description;
+                if (descDisplay) descDisplay.textContent = res.description;
+                if (descCount) descCount.textContent = res.description.length + ' / 160';
+            }
+            this.showToast(
+                res.ai_configured && res.source === 'llm'
+                    ? `AI SEO Meta Generated via ${res.provider} for "${cleanName}"!`
+                    : `Rule-based factual SEO draft ready for "${cleanName}". Review before saving.`
+            );
+        } catch (err) {
+            this.showToast((err && err.message) || 'Failed to generate SEO draft.');
         }
-
-        if (titleInput) {
-            titleInput.value = selectedTitle;
-            if (titleDisplay) titleDisplay.textContent = selectedTitle;
-            if (titleCount) titleCount.textContent = selectedTitle.length + ' / 60';
-        }
-
-        if (descInput) {
-            descInput.value = selectedDesc;
-            if (descDisplay) descDisplay.textContent = selectedDesc;
-            if (descCount) descCount.textContent = selectedDesc.length + ' / 160';
-        }
-
-        this.showToast(`AI SEO Meta Generated for "${cleanName}"!`);
     },
 
-    // ════ AI Category Description Auto-Generator ════
-    generateAiCategoryDesc: function (targetTextareaId, catName) {
+    // ════ Category Description Draft Generator (DT-051) ════
+    generateAiCategoryDesc: async function (targetTextareaId, catName) {
         const textarea = document.getElementById(targetTextareaId);
         if (!textarea) return;
 
-        const cleanName = catName || 'Silk Sarees & Handlooms';
-        const aiDescs = [
-            `Surat central depot master collection of pure ${cleanName.toLowerCase()}. Sourced directly from registered master weavers with certified zari purity, authentic border weaving, and 24-hour priority dispatch for wholesale buyers and boutiques.`,
-            `Handcrafted and premium powerloom ${cleanName.toLowerCase()} manufactured in Surat textile hub. High colorfastness, rich pallu motifs, standard wholesale bundle packaging, and verified reseller price margins.`,
-            `Exclusive festive and bridal ${cleanName.toLowerCase()} assortment featuring heavy zari embroidery, soft drape fabrics, and Silk Mark certified handloom lots tailored for top retail boutiques.`,
-        ];
-
-        const selected = aiDescs[Math.floor(Math.random() * aiDescs.length)];
-        textarea.value = selected;
-        this.showToast(`AI Generated Description for "${cleanName}"!`);
+        const cleanName = catName || 'DT Brands Collection';
+        try {
+            const res = await this._fetchAiCopy('category', cleanName, '');
+            if (res.description) {
+                textarea.value = res.description;
+            }
+            this.showToast(
+                res.ai_configured && res.source === 'llm'
+                    ? `AI Description Generated via ${res.provider}!`
+                    : `Rule-based factual description draft loaded for "${cleanName}".`
+            );
+        } catch (err) {
+            this.showToast((err && err.message) || 'Failed to generate category description draft.');
+        }
     },
 
     // ════ Interactive Device Preview Switcher (Desktop vs Mobile) ════
@@ -470,36 +513,26 @@ window.DT_CATALOGUE = {
         }
     },
 
-    // ════ AI Banner Copy Auto-Generator ════
-    generateAiBannerCopy: function () {
+    // ════ Banner Copy Draft Generator (DT-051) ════
+    generateAiBannerCopy: async function () {
         const titleInput = document.getElementById('bannerTitle');
         const subInput = document.getElementById('bannerSubtitle');
         const ctaInput = document.getElementById('bannerCta');
+        const seedName = (titleInput && titleInput.value.trim()) || 'Seasonal Silk Edit';
 
-        const headlines = [
-            {
-                title: 'Surat Central Depot Mega Festival 2026',
-                sub: 'Authentic Pure Silk & Handloom Sarees • Direct Weaver Wholesale Pricing',
-                cta: 'Explore Wholesale Catalogues',
-            },
-            {
-                title: 'Royal Bridal & Velvet Heritage Edit',
-                sub: 'Heavy Hand Embroidered Zardosi Lehengas for Boutique Collections',
-                cta: 'View Bridal Assortment',
-            },
-            {
-                title: 'Reseller Low MOQ Deals (MOQ 4)',
-                sub: 'High Profit Resale Bundles • 24-Hour Express Depot Dispatch Across India',
-                cta: 'Order Wholesale Lots',
-            },
-        ];
-
-        const chosen = headlines[Math.floor(Math.random() * headlines.length)];
-        if (titleInput) titleInput.value = chosen.title;
-        if (subInput) subInput.value = chosen.sub;
-        if (ctaInput) ctaInput.value = chosen.cta;
-
-        this.showToast(`AI Generated Banner Headlines & CTA!`);
+        try {
+            const res = await this._fetchAiCopy('banner', seedName, '/shop');
+            if (titleInput && res.banner_title) titleInput.value = res.banner_title;
+            if (subInput && res.banner_subtitle) subInput.value = res.banner_subtitle;
+            if (ctaInput && res.banner_cta) ctaInput.value = res.banner_cta;
+            this.showToast(
+                res.ai_configured && res.source === 'llm'
+                    ? `AI Banner Copy generated via ${res.provider}!`
+                    : 'Rule-based factual banner copy draft loaded. Review before publishing.'
+            );
+        } catch (err) {
+            this.showToast((err && err.message) || 'Failed to generate banner copy draft.');
+        }
     },
 };
 

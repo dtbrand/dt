@@ -29,25 +29,31 @@ $stamp = date('Ymd-Hi');
 $zipPath = $distDir . "/dtbrand-production-{$stamp}.zip";
 
 $excludeDirs = [
-    '.git', '.github', '.uix', '.vscode', '.idea', '.antigravity',
+    '.git', '.github', '.agents', '.uix', '.vscode', '.idea', '.antigravity',
     'node_modules', 'vendor', 'tests', 'scripts', 'backups', 'scratch',
-    'dist', 'storage/logs', 'DT Brand', 'DT Brand New', 'AI', 'docs',
-    '.phpunit.cache', 'build',
+    'dist', 'storage/logs', 'storage/sessions', 'storage/cache', 'storage/tmp',
+    'DT Brand', 'DT Brand New', 'AI', 'docs',
+    'cloudflare', 'playwright-report', 'test-results',
+    '.phpunit.cache', '.phpunit-cache', 'build',
 ];
 $excludeFiles = [
-    '.env', 'composer.phar', 'phpstan.neon',
+    '.env', '.installed', 'composer.phar', 'phpstan.neon',
     'phpunit.xml', '.php-cs-fixer.cache',
     '.php-cs-fixer.php', 'commitlint.config.js', 'eslint.config.js',
     'lighthouserc.js', 'playwright.config.js', '.prettierignore',
     'renovate.json', 'release-please-config.json', '.release-please-manifest.json',
     '.prettierrc', '.stylelintrc.json', '.hadolint.yaml',
     '.hintrc', '.shellcheckrc', '.browserslistrc', '.editorconfig',
-    'cspell.json', 'package.json', 'package-lock.json',
-    'DT_BRAND_MASTER_DESIGN_SYSTEM.md', 'GEMINI.md',
-    'MASTER_ARCHITECTURE_AUDIT.md', 'CONTRIBUTING.md',
-    'image.png',
+    '.cspell.json', '.markdownlint.json', '.user.ini',
+    'cspell.json', 'package.json', 'package-lock.json', 'wrangler.jsonc',
+    'AGENTS.md', 'CLAUDE.md', 'GEMINI.md', 'TESTING.md',
+    'DT_BRAND_MASTER_DESIGN_SYSTEM.md', 'MASTER_ARCHITECTURE_AUDIT.md',
+    'ARNIYA_MASTER_AUDIT-1.md', 'SECURITY_AUDIT_2026-12-09.md',
+    'CONTRIBUTING.md', 'audit-report.html', 'image.png',
+    'dt_install_direct.php', 'test_master_spec.php',
+    'db_reset_migrations.php', 'dt_debug.php',
 ];
-$excludeExt = ['cache', 'log', 'tmp'];
+$excludeExt = ['cache', 'log', 'tmp', 'zip', 'sqlite', 'sqlite3', 'db'];
 
 $iter = new RecursiveIteratorIterator(
     new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS),

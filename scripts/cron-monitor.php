@@ -1,19 +1,38 @@
 <?php
+declare(strict_types=1);
+
 /**
- * cron-monitor.php — Background Scheduled Task & Cron Health Watchdog
- * DT Brand's & Jai Hanuman Tex
+ * scripts/cron-monitor.php — Scheduled Auto Audit & Cron Health Runner (CLI Only)
+ * DT Brand's & Jai Hanuman Tex (U10 / AUD-AI-01)
  */
-
-$cronRegistry = [
-    'hourly_backup' => ['interval_min' => 60, 'last_run' => time() - 1200, 'status' => 'OK'],
-    'inventory_sync' => ['interval_min' => 15, 'last_run' => time() - 300, 'status' => 'OK'],
-    'cart_recovery_broadcast' => ['interval_min' => 30, 'last_run' => time() - 600, 'status' => 'OK'],
-    'log_rotation' => ['interval_min' => 1440, 'last_run' => time() - 7200, 'status' => 'OK']
-];
-
-echo "=== DT Brand's Cron Watchdog Status ===\n";
-foreach ($cronRegistry as $task => $info) {
-    $ageMinutes = round((time() - $info['last_run']) / 60);
-    echo sprintf(" - [%s] %-25s | Interval: %4d min | Last Run: %4d min ago\n", $info['status'], $task, $info['interval_min'], $ageMinutes);
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit("Forbidden\n");
 }
-echo "Cron watchdog active. All background runners operational.\n";
+
+require_once __DIR__ . '/../src/Database.php';
+require_once __DIR__ . '/../src/AutoAuditEngine.php';
+
+use DTBrand\AutoAuditEngine;
+use DTBrand\Database;
+
+$pdo = Database::getConnection();
+if ($pdo === null || Database::isMockMode()) {
+    fwrite(STDERR, "[CRON] Database unavailable — skipped audit cleanly without fabricating status.\n");
+    exit(2);
+}
+
+$applySafe = in_array('--safe-repair', $argv ?? [], true);
+$result = AutoAuditEngine::getInstance($pdo)->runAudit('cron', $applySafe, null);
+
+echo "=== DT Brand's Scheduled Audit & Cron Watchdog ===\n";
+echo sprintf(
+    "Run UID: %s | Overall Health: %s | Checked: %d | Passed: %d | Attention/Failed: %d | Skipped: %d\n",
+    (string)($result['run_uid'] ?? 'none'),
+    strtoupper((string)($result['overall_health'] ?? 'unknown')),
+    (int)($result['checked_count'] ?? 0),
+    (int)($result['passed_count'] ?? 0),
+    (int)($result['failed_count'] ?? 0),
+    (int)($result['skipped_count'] ?? 0)
+);
+exit(!empty($result['success']) ? 0 : 1);

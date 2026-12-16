@@ -20,7 +20,7 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars($page_title); ?></title>
 
     <link rel="manifest" href="/manifest.json">
@@ -2173,7 +2173,7 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
 <body>
 
     <!-- ════════════ OFFICIAL MASTER SHOP HEADER ════════════ -->
-    <?php include_once __DIR__ . '/includes/shophader.php'; ?>
+    <?php include_once __DIR__ . '/includes/shopheader.php'; ?>
 
     <div class="page-wrapper">
         <!-- ════════════ MAIN CONTENT CANVAS ════════════ -->
@@ -2989,7 +2989,7 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
     </div>
 
     <!-- ════════════ OFFICIAL MASTER SHOP FOOTER ════════════ -->
-    <?php include_once __DIR__ . '/includes/shopbottomfotoer.php'; ?>
+    <?php include_once __DIR__ . '/includes/shopfooter.php'; ?>
 
     <!-- ════════════ JAVASCRIPT CONTROLLER ════════════ -->
     <script>

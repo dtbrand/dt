@@ -96,7 +96,7 @@ $total_products = count($products);
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Shop direct from Surat manufacturers — sarees, kurtis, lehengas, suits, reseller margins & wholesale lots at DT Brand's." />
     <title>DT Brand's — Premium Ethnic Wear, Reseller & Wholesale Hub</title>
 
@@ -167,7 +167,7 @@ $total_products = count($products);
 <body>
 
 <!-- ════════════ SECTION 1: EXISTING HEADER PARTIAL ════════════ -->
-<?php include_once __DIR__ . '/includes/shophader.php'; ?>
+<?php include_once __DIR__ . '/includes/shopheader.php'; ?>
 
 <div class="page-wrapper">
 

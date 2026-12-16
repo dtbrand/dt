@@ -228,9 +228,10 @@ class ProductCatalog
                 'id' => (int)($v['id'] ?? 0),
                 'variant_id' => (int)($v['id'] ?? 0),
                 'sku' => trim((string)($v['sku'] ?? '')),
-                'color' => trim((string)($v['color_name'] ?? '')),
-                'size' => trim((string)($v['size_name'] ?? '')),
+                'color' => trim((string)($v['color_name'] ?? ($v['color'] ?? ''))),
+                'size' => trim((string)($v['size_name'] ?? ($v['size'] ?? ''))),
                 'stock_qty' => (int)($v['stock_qty'] ?? 0),
+                'status' => strtolower(trim((string)($v['status'] ?? 'active'))) ?: 'active',
 
                 // Single Piece Price Fields (per variant)
                 'price' => isset($v['price']) && $v['price'] !== null ? (float)$v['price'] : null,
@@ -964,18 +965,18 @@ class ProductCatalog
             $item['effective_wholesale_price'] = null;
             $item['effective_price'] = $item['effective_customer_price'] ?? ($item['price'] ?? 0);
             $item['boutique_margin'] = null;
+            $item['reseller_margin'] = null;
             $item['full_set_retailer_price'] = null;
             $item['full_set_wholesale_price'] = null;
             $item['full_set_retailer_sale_price'] = null;
             $item['full_set_wholesale_sale_price'] = null;
             $item['effective_full_set_retailer_price'] = null;
             $item['effective_full_set_wholesale_price'] = null;
-            $item['trade_price'] = $item['price'] ?? 0;
+            $item['trade_price'] = null;
             if (($item['selling_type'] ?? '') === 'full_set') {
                 $item['customer_price'] = null;
                 $item['customer_sale_price'] = null;
                 $item['effective_customer_price'] = null;
-                $item['trade_price'] = null;
             }
             if (!empty($item['variants']) && is_array($item['variants'])) {
                 foreach ($item['variants'] as &$v) {
@@ -1000,10 +1001,13 @@ class ProductCatalog
             $item['retailer_sale_price'] = null;
             $item['effective_retail_price'] = null;
             $item['effective_wholesale_price'] = null;
+            $item['retail_price'] = null;
             $item['customer_price'] = null;
             $item['customer_sale_price'] = null;
             $item['effective_customer_price'] = null;
             $item['boutique_margin'] = null;
+            $item['reseller_margin'] = null;
+            $item['trade_price'] = null;
             $item['full_set_retailer_price'] = null;
             $item['full_set_wholesale_price'] = null;
             $item['full_set_retailer_sale_price'] = null;
@@ -1014,13 +1018,15 @@ class ProductCatalog
                 $item['reseller_price'] = null;
                 $item['reseller_sale_price'] = null;
                 $item['effective_reseller_price'] = null;
-                $item['retail_price'] = null;
-                $item['trade_price'] = null;
             }
             if (!empty($item['variants']) && is_array($item['variants'])) {
                 foreach ($item['variants'] as &$v) {
                     $v['wholesale_price'] = null;
                     $v['wholesale_sale_price'] = null;
+                    $v['retail_price'] = null;
+                    $v['retailer_price'] = null;
+                    $v['retail_sale_price'] = null;
+                    $v['retailer_sale_price'] = null;
                     $v['customer_price'] = null;
                     $v['customer_sale_price'] = null;
                     $v['full_set_retailer_price'] = null;
@@ -1040,6 +1046,8 @@ class ProductCatalog
             $item['reseller_price'] = null;
             $item['reseller_sale_price'] = null;
             $item['effective_reseller_price'] = null;
+            $item['boutique_margin'] = null;
+            $item['reseller_margin'] = null;
             $item['full_set_wholesale_price'] = null;
             $item['full_set_wholesale_sale_price'] = null;
             $item['effective_full_set_wholesale_price'] = null;
@@ -1062,13 +1070,22 @@ class ProductCatalog
             $item['effective_customer_price'] = null;
             $item['reseller_price'] = null;
             $item['reseller_sale_price'] = null;
+            $item['retail_price'] = null;
+            $item['effective_retail_price'] = null;
             $item['retailer_sale_price'] = null;
             $item['effective_reseller_price'] = null;
+            $item['boutique_margin'] = null;
+            $item['reseller_margin'] = null;
+            $item['trade_price'] = null;
             $item['full_set_retailer_price'] = null;
             $item['full_set_retailer_sale_price'] = null;
             $item['effective_full_set_retailer_price'] = null;
             if (!empty($item['variants']) && is_array($item['variants'])) {
                 foreach ($item['variants'] as &$v) {
+                    $v['retail_price'] = null;
+                    $v['retailer_price'] = null;
+                    $v['retail_sale_price'] = null;
+                    $v['retailer_sale_price'] = null;
                     $v['reseller_price'] = null;
                     $v['reseller_sale_price'] = null;
                     $v['customer_price'] = null;
@@ -2695,9 +2712,11 @@ class ProductCatalog
         }
 
         try {
+            $isSqlite = ($pdo->getAttribute(\PDO::ATTR_DRIVER_NAME) === 'sqlite');
+            $nowExpr = $isSqlite ? "datetime('now')" : 'NOW()';
             $stmt = $pdo->prepare(
                 "INSERT INTO categories (name, slug, description, image, banner_image, products_count, display_order, status, created_at)
-                 VALUES (?, ?, ?, ?, ?, 0, ?, ?, NOW())"
+                 VALUES (?, ?, ?, ?, ?, 0, ?, ?, {$nowExpr})"
             );
             $stmt->execute([
                 mb_substr($name, 0, 100),

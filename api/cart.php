@@ -15,6 +15,7 @@ require_once __DIR__ . '/../src/DiscountEngine.php';
 require_once __DIR__ . '/../src/CartManager.php';
 require_once __DIR__ . '/../src/WishlistManager.php';
 require_once __DIR__ . '/../src/Auth.php';
+require_once __DIR__ . '/_guard.php';
 
 use DTBrand\CartManager;
 use DTBrand\WishlistManager;
@@ -56,17 +57,19 @@ try {
         $userType = 'guest';
     }
 
-    // CSRF verification for mutating DB persistence actions
+    // Reject GET for state-changing cart mutations and enforce CSRF for authenticated sessions
     $writeActions = ['sync', 'save', 'add', 'update', 'remove', 'clear', 'merge'];
-    if ($method === 'POST' && in_array($action, $writeActions, true) && !empty($_SESSION['csrf_token'])) {
-        $submittedCsrf = $data['csrf_token'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? null);
-        if (!WishlistManager::validateCsrf($submittedCsrf)) {
-            http_response_code(403);
+    if (in_array($action, $writeActions, true)) {
+        if ($method !== 'POST') {
+            http_response_code(405);
             echo json_encode([
                 'success' => false,
-                'message' => 'Security Token Expired or Invalid. Please refresh the page and try again.'
+                'message' => 'POST method required for cart modifications.'
             ], JSON_PRETTY_PRINT);
             exit;
+        }
+        if ($authUserId > 0 || !empty($_SESSION['admin_logged_in']) || !empty($_SESSION['csrf_token'])) {
+            dt_api_require_csrf(null, $data);
         }
     }
 
@@ -184,9 +187,5 @@ try {
     ], JSON_PRETTY_PRINT);
 
 } catch (\Throwable $e) {
-    http_response_code(500);
-    echo json_encode([
-        'success' => false,
-        'message' => $e->getMessage()
-    ], JSON_PRETTY_PRINT);
+    dt_api_error_response($e, 500, 'api/cart.php');
 }

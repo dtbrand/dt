@@ -199,7 +199,7 @@
     <!-- Brand Logo Box -->
     <div class="adm-sidebar-brand">
         <a href="/admin" class="adm-brand-link" title="DT Brand's Executive Admin">
-            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-brand-logo-img">
+            <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-brand-logo-img">
             <div class="adm-brand-seal-mini" title="DT Brand's Admin">DT</div>
             <div class="adm-brand-meta">
                 <span class="adm-brand-name">DT Brand's</span>
@@ -241,6 +241,12 @@
                             </a>
                         </li>
                         <li>
+                            <a href="/admin/whatsapp/inbox.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+                                <span>Team Inbox &amp; Consent</span>
+                            </a>
+                        </li>
+                        <li>
                             <a href="/admin/whatsapp/broadcast.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                                 <span>Broadcast Studio</span>
@@ -265,6 +271,13 @@
                             </a>
                         </li>
                     </ul>
+                </li>
+                <li>
+                    <a href="/admin/ai/" class="adm-nav-item " id="navItem-ai" data-title="AI Command Center">
+                        <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                        <span class="adm-nav-label">AI Command Center</span>
+                        <span class="adm-nav-badge gold">AI</span>
+                    </a>
                 </li>
             </ul>
         </div>
@@ -449,10 +462,10 @@
 
                 <!-- ORDERS WITH REAL SVG SUBMENU -->
                 <li class="adm-nav-has-sub ">
-                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (2)">
+                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (0)">
                         <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span class="adm-nav-label">Orders</span>
-                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">2</span>
+                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">0</span>
                         <span class="adm-nav-arrow-wrap" onclick="event.preventDefault(); event.stopPropagation(); toggleSidebarSubmenu(this);" title="Toggle submenu">
                             <svg class="adm-nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </span>
@@ -462,7 +475,7 @@
                             <a href="/admin/orders/index.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Orders</span>
-                                <span class="adm-nav-badge">2</span>
+                                <span class="adm-nav-badge">0</span>
                             </a>
                         </li>
                         <li>
@@ -691,6 +704,12 @@
                             <a href="/admin/customers/analytics.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
                                 <span>Customer Analytics</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/admin/customers/support.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                                <span>Support Tickets</span>
                             </a>
                         </li>
                         <li>
@@ -1023,6 +1042,12 @@
                         </span>
                     </a>
                     <ul class="adm-nav-submenu " id="admSubmenu-cms">
+                        <li>
+                            <a href="/admin/cms/customizer.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="13.5" cy="6.5" r=".5"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
+                                <span>Theme Customizer</span>
+                            </a>
+                        </li>
                         <li>
                             <a href="/admin/cms/homepage.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
@@ -1482,6 +1507,12 @@
                             <a href="/admin/system/health.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
                                 <span>Health Monitor</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/admin/system/auto-audit.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                                <span>AI Auto Audit &amp; Repair</span>
                             </a>
                         </li>
                         <li>
@@ -2415,7 +2446,7 @@
 
             <!-- Mobile Brand Logo Link -->
             <a href="/admin" class="adm-mobile-brand-link" title="DT Brand's Admin CRM">
-                <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-mobile-logo-img">
+                <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-mobile-logo-img">
                 <span class="adm-mobile-brand-title">DT Brand's</span>
             </a>
 
@@ -2580,9 +2611,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="a45f9d04e122bf7312ce9d86c793555883f5417c4bf053f1a735d7ace2c44c4b" />
+<meta name="csrf-token" content="a3c973c5ea27da60f261f185944970888c32b7e6de0a051dd69dbd30f9d17663" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = 'a45f9d04e122bf7312ce9d86c793555883f5417c4bf053f1a735d7ace2c44c4b';
+window.DT_ADMIN_CSRF_TOKEN = 'a3c973c5ea27da60f261f185944970888c32b7e6de0a051dd69dbd30f9d17663';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2659,13 +2690,12 @@ window.showToast = window.showToast || function(msg, type) {
     window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
-    window.dtAutoClearCache = function() {
+    window.dtAutoClearCache = async function() {
         try {
-            // 1. Clear Web Application Cache Storage
+            // 1. Clear Web Application Cache Storage and wait for completion
             if ('caches' in window) {
-                caches.keys().then(function(cacheNames) {
-                    return Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
-                });
+                const cacheNames = await caches.keys();
+                await Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
             }
             // 2. Clear Session Storage
             sessionStorage.clear();
@@ -2678,7 +2708,7 @@ window.showToast = window.showToast || function(msg, type) {
             }
             localStorage.setItem('dt_cache_bust', Date.now().toString());
 
-            // 4. Show Instant Feedback Toast
+            // 4. Show Feedback Toast only after caches have finished deleting
             if (typeof window.showToast === 'function') {
                 window.showToast('Cache successfully purged! Reloading fresh assets...');
             }
@@ -2688,9 +2718,12 @@ window.showToast = window.showToast || function(msg, type) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('v_fresh', Date.now().toString());
                 window.location.href = url.toString();
-            }, 350);
+            }, 250);
         } catch(err) {
             console.error('Cache purge error:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Cache clear encountered an error. Reloading...', 'error');
+            }
             window.location.reload();
         }
     };
@@ -3234,7 +3267,7 @@ window.showToast = window.showToast || function(msg, type) {
                 <li><a href="javascript:void(0)" onclick="filterWpProducts('Draft', this)">Draft <span class="count">(0)</span></a> <span class="sep">|</span></li>
                 <li><a href="javascript:void(0)" onclick="filterWpProducts('Low Stock', this)">Low stock <span class="count">(0)</span></a> <span class="sep">|</span></li>
                 <li><a href="javascript:void(0)" onclick="filterWpProducts('Out of Stock', this)">Out of stock <span class="count">(0)</span></a> <span class="sep">|</span></li>
-                <li><a href="javascript:void(0)" onclick="filterWpProducts('Featured', this)">Featured <span class="count">(4)</span></a> <span class="sep">|</span></li>
+                <li><a href="javascript:void(0)" onclick="filterWpProducts('Featured', this)">Featured <span class="count">(0)</span></a> <span class="sep">|</span></li>
                 <li><a href="javascript:void(0)" onclick="filterWpProducts('Best Seller', this)">Best Sellers <span class="count">(0)</span></a> <span class="sep">|</span></li>
                 <li><a href="javascript:void(0)" onclick="filterWpProducts('New Arrival', this)">New Arrivals <span class="count">(8)</span></a></li>
             </ul>
@@ -3359,13 +3392,13 @@ window.showToast = window.showToast || function(msg, type) {
                                                                             </td>
                                     <td style="padding:8px 8px;"><a href="/admin/products/categories/" class="prod-cat-link" style="color:#8A681F; font-weight:600; text-decoration:none; font-size:11.5px;">Kanjivaram Silk</a></td>
                                     <td style="padding:8px 8px; font-size:11.5px;"><strong class="prod-brand-val">DT Brand&#039;s</strong></td>
-                                    <td style="padding:8px 8px; font-size:11.5px;"><span style="color:#D4AF37; font-weight:700; display:inline-flex; align-items:center; gap:2px;"><span>5.0</span><svg width="10" height="10" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span> <span style="color:#646970; font-size:10.5px;">(1)</span></td>
+                                    <td style="padding:8px 8px; font-size:11.5px;"><span style="color:#D4AF37; font-weight:700; display:inline-flex; align-items:center; gap:2px;"><span>0.0</span><svg width="10" height="10" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span> <span style="color:#646970; font-size:10.5px;">(0)</span></td>
                                     <td style="text-align: center; padding:8px 6px;">
                                         <button type="button" class="wp-star-btn " title="Toggle Featured" onclick="toggleFeaturedProduct(this, 'row-prod-1', 'Nilambari Silk Saree with Rich Zari Pallu')" style="display:inline-flex; align-items:center; justify-content:center; padding:0;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="#8A681F" stroke-width="1.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></button>
                                     </td>
                                     <td style="padding:8px 10px; font-size:11px;">
                                         <span class="prod-status-text" style="color:#15803D; font-weight:700;">Published</span><br>
-                                        <small style="color:#646970;">2026/12/15</small>
+                                        <small style="color:#646970;">2026/12/16</small>
                                     </td>
                                 </tr>
                                                                                             <tr id="row-prod-2" data-cat="Banarasi Silk" data-brand="DT Brand&#039;s" data-stock="In stock" data-status="Published" data-featured="0" data-bestseller="0" data-new-arrival="0" style="border-bottom:1px solid #f0f0f1; transition:background 0.15s;" onmouseover="this.style.background='#FDFBF7'" onmouseout="this.style.background='transparent'">
@@ -3407,13 +3440,13 @@ window.showToast = window.showToast || function(msg, type) {
                                                                             </td>
                                     <td style="padding:8px 8px;"><a href="/admin/products/categories/" class="prod-cat-link" style="color:#8A681F; font-weight:600; text-decoration:none; font-size:11.5px;">Banarasi Silk</a></td>
                                     <td style="padding:8px 8px; font-size:11.5px;"><strong class="prod-brand-val">DT Brand&#039;s</strong></td>
-                                    <td style="padding:8px 8px; font-size:11.5px;"><span style="color:#D4AF37; font-weight:700; display:inline-flex; align-items:center; gap:2px;"><span>5.0</span><svg width="10" height="10" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span> <span style="color:#646970; font-size:10.5px;">(1)</span></td>
+                                    <td style="padding:8px 8px; font-size:11.5px;"><span style="color:#D4AF37; font-weight:700; display:inline-flex; align-items:center; gap:2px;"><span>0.0</span><svg width="10" height="10" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span> <span style="color:#646970; font-size:10.5px;">(0)</span></td>
                                     <td style="text-align: center; padding:8px 6px;">
                                         <button type="button" class="wp-star-btn " title="Toggle Featured" onclick="toggleFeaturedProduct(this, 'row-prod-2', 'Royal Banarasi Meenakari Silk Saree')" style="display:inline-flex; align-items:center; justify-content:center; padding:0;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="#8A681F" stroke-width="1.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></button>
                                     </td>
                                     <td style="padding:8px 10px; font-size:11px;">
                                         <span class="prod-status-text" style="color:#15803D; font-weight:700;">Published</span><br>
-                                        <small style="color:#646970;">2026/12/15</small>
+                                        <small style="color:#646970;">2026/12/16</small>
                                     </td>
                                 </tr>
                                                                                             <tr id="row-prod-3" data-cat="Paithani" data-brand="DT Brand&#039;s" data-stock="In stock" data-status="Published" data-featured="0" data-bestseller="0" data-new-arrival="0" style="border-bottom:1px solid #f0f0f1; transition:background 0.15s;" onmouseover="this.style.background='#FDFBF7'" onmouseout="this.style.background='transparent'">
@@ -3455,13 +3488,13 @@ window.showToast = window.showToast || function(msg, type) {
                                                                             </td>
                                     <td style="padding:8px 8px;"><a href="/admin/products/categories/" class="prod-cat-link" style="color:#8A681F; font-weight:600; text-decoration:none; font-size:11.5px;">Paithani</a></td>
                                     <td style="padding:8px 8px; font-size:11.5px;"><strong class="prod-brand-val">DT Brand&#039;s</strong></td>
-                                    <td style="padding:8px 8px; font-size:11.5px;"><span style="color:#D4AF37; font-weight:700; display:inline-flex; align-items:center; gap:2px;"><span>5.0</span><svg width="10" height="10" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span> <span style="color:#646970; font-size:10.5px;">(1)</span></td>
+                                    <td style="padding:8px 8px; font-size:11.5px;"><span style="color:#D4AF37; font-weight:700; display:inline-flex; align-items:center; gap:2px;"><span>0.0</span><svg width="10" height="10" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span> <span style="color:#646970; font-size:10.5px;">(0)</span></td>
                                     <td style="text-align: center; padding:8px 6px;">
                                         <button type="button" class="wp-star-btn " title="Toggle Featured" onclick="toggleFeaturedProduct(this, 'row-prod-3', 'Maharani Paithani Pure Silk Saree')" style="display:inline-flex; align-items:center; justify-content:center; padding:0;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="#8A681F" stroke-width="1.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></button>
                                     </td>
                                     <td style="padding:8px 10px; font-size:11px;">
                                         <span class="prod-status-text" style="color:#15803D; font-weight:700;">Published</span><br>
-                                        <small style="color:#646970;">2026/12/15</small>
+                                        <small style="color:#646970;">2026/12/16</small>
                                     </td>
                                 </tr>
                                                                                             <tr id="row-prod-4" data-cat="Organza Sarees" data-brand="DT Brand&#039;s" data-stock="In stock" data-status="Published" data-featured="0" data-bestseller="0" data-new-arrival="0" style="border-bottom:1px solid #f0f0f1; transition:background 0.15s;" onmouseover="this.style.background='#FDFBF7'" onmouseout="this.style.background='transparent'">
@@ -3509,7 +3542,7 @@ window.showToast = window.showToast || function(msg, type) {
                                     </td>
                                     <td style="padding:8px 10px; font-size:11px;">
                                         <span class="prod-status-text" style="color:#15803D; font-weight:700;">Published</span><br>
-                                        <small style="color:#646970;">2026/12/15</small>
+                                        <small style="color:#646970;">2026/12/16</small>
                                     </td>
                                 </tr>
                                                                                             <tr id="row-prod-5" data-cat="Designer Kurtis" data-brand="DT Brand&#039;s" data-stock="In stock" data-status="Published" data-featured="0" data-bestseller="0" data-new-arrival="0" style="border-bottom:1px solid #f0f0f1; transition:background 0.15s;" onmouseover="this.style.background='#FDFBF7'" onmouseout="this.style.background='transparent'">
@@ -3551,13 +3584,13 @@ window.showToast = window.showToast || function(msg, type) {
                                                                             </td>
                                     <td style="padding:8px 8px;"><a href="/admin/products/categories/" class="prod-cat-link" style="color:#8A681F; font-weight:600; text-decoration:none; font-size:11.5px;">Designer Kurtis</a></td>
                                     <td style="padding:8px 8px; font-size:11.5px;"><strong class="prod-brand-val">DT Brand&#039;s</strong></td>
-                                    <td style="padding:8px 8px; font-size:11.5px;"><span style="color:#D4AF37; font-weight:700; display:inline-flex; align-items:center; gap:2px;"><span>5.0</span><svg width="10" height="10" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span> <span style="color:#646970; font-size:10.5px;">(1)</span></td>
+                                    <td style="padding:8px 8px; font-size:11.5px;"><span style="color:#D4AF37; font-weight:700; display:inline-flex; align-items:center; gap:2px;"><span>0.0</span><svg width="10" height="10" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span> <span style="color:#646970; font-size:10.5px;">(0)</span></td>
                                     <td style="text-align: center; padding:8px 6px;">
                                         <button type="button" class="wp-star-btn " title="Toggle Featured" onclick="toggleFeaturedProduct(this, 'row-prod-5', 'Surat Designer Embroidered Anarkali Kurti')" style="display:inline-flex; align-items:center; justify-content:center; padding:0;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="#8A681F" stroke-width="1.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></button>
                                     </td>
                                     <td style="padding:8px 10px; font-size:11px;">
                                         <span class="prod-status-text" style="color:#15803D; font-weight:700;">Published</span><br>
-                                        <small style="color:#646970;">2026/12/15</small>
+                                        <small style="color:#646970;">2026/12/16</small>
                                     </td>
                                 </tr>
                                                                                             <tr id="row-prod-6" data-cat="Saree" data-brand="DT Brand&#039;s" data-stock="In stock" data-status="Published" data-featured="0" data-bestseller="0" data-new-arrival="0" style="border-bottom:1px solid #f0f0f1; transition:background 0.15s;" onmouseover="this.style.background='#FDFBF7'" onmouseout="this.style.background='transparent'">
@@ -3605,7 +3638,7 @@ window.showToast = window.showToast || function(msg, type) {
                                     </td>
                                     <td style="padding:8px 10px; font-size:11px;">
                                         <span class="prod-status-text" style="color:#15803D; font-weight:700;">Published</span><br>
-                                        <small style="color:#646970;">2026/12/15</small>
+                                        <small style="color:#646970;">2026/12/16</small>
                                     </td>
                                 </tr>
                                                                                             <tr id="row-prod-7" data-cat="Cotton" data-brand="DT Brand&#039;s" data-stock="In stock" data-status="Published" data-featured="0" data-bestseller="0" data-new-arrival="0" style="border-bottom:1px solid #f0f0f1; transition:background 0.15s;" onmouseover="this.style.background='#FDFBF7'" onmouseout="this.style.background='transparent'">
@@ -3653,7 +3686,7 @@ window.showToast = window.showToast || function(msg, type) {
                                     </td>
                                     <td style="padding:8px 10px; font-size:11px;">
                                         <span class="prod-status-text" style="color:#15803D; font-weight:700;">Published</span><br>
-                                        <small style="color:#646970;">2026/12/15</small>
+                                        <small style="color:#646970;">2026/12/16</small>
                                     </td>
                                 </tr>
                                                                                             <tr id="row-prod-8" data-cat="Georgette &amp; Chiffon" data-brand="DT Brand&#039;s" data-stock="In stock" data-status="Published" data-featured="0" data-bestseller="0" data-new-arrival="0" style="border-bottom:1px solid #f0f0f1; transition:background 0.15s;" onmouseover="this.style.background='#FDFBF7'" onmouseout="this.style.background='transparent'">
@@ -3701,7 +3734,7 @@ window.showToast = window.showToast || function(msg, type) {
                                     </td>
                                     <td style="padding:8px 10px; font-size:11px;">
                                         <span class="prod-status-text" style="color:#15803D; font-weight:700;">Published</span><br>
-                                        <small style="color:#646970;">2026/12/15</small>
+                                        <small style="color:#646970;">2026/12/16</small>
                                     </td>
                                 </tr>
                                                     </tbody>

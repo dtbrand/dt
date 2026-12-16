@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Executive Admin Dashboard & CRM — DT Brand's Luxury Ethnic</title>
 
     <!-- Google Fonts -->
@@ -30,7 +30,7 @@
     <!-- Brand Logo Box -->
     <div class="adm-sidebar-brand">
         <a href="/admin" class="adm-brand-link" title="DT Brand's Executive Admin">
-            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-brand-logo-img">
+            <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-brand-logo-img">
             <div class="adm-brand-seal-mini" title="DT Brand's Admin">DT</div>
             <div class="adm-brand-meta">
                 <span class="adm-brand-name">DT Brand's</span>
@@ -72,6 +72,12 @@
                             </a>
                         </li>
                         <li>
+                            <a href="/admin/whatsapp/inbox.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+                                <span>Team Inbox &amp; Consent</span>
+                            </a>
+                        </li>
+                        <li>
                             <a href="/admin/whatsapp/broadcast.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                                 <span>Broadcast Studio</span>
@@ -96,6 +102,13 @@
                             </a>
                         </li>
                     </ul>
+                </li>
+                <li>
+                    <a href="/admin/ai/" class="adm-nav-item " id="navItem-ai" data-title="AI Command Center">
+                        <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                        <span class="adm-nav-label">AI Command Center</span>
+                        <span class="adm-nav-badge gold">AI</span>
+                    </a>
                 </li>
             </ul>
         </div>
@@ -280,10 +293,10 @@
 
                 <!-- ORDERS WITH REAL SVG SUBMENU -->
                 <li class="adm-nav-has-sub ">
-                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (2)">
+                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (0)">
                         <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span class="adm-nav-label">Orders</span>
-                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">2</span>
+                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">0</span>
                         <span class="adm-nav-arrow-wrap" onclick="event.preventDefault(); event.stopPropagation(); toggleSidebarSubmenu(this);" title="Toggle submenu">
                             <svg class="adm-nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </span>
@@ -293,7 +306,7 @@
                             <a href="/admin/orders/index.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Orders</span>
-                                <span class="adm-nav-badge">2</span>
+                                <span class="adm-nav-badge">0</span>
                             </a>
                         </li>
                         <li>
@@ -522,6 +535,12 @@
                             <a href="/admin/customers/analytics.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
                                 <span>Customer Analytics</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/admin/customers/support.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                                <span>Support Tickets</span>
                             </a>
                         </li>
                         <li>
@@ -854,6 +873,12 @@
                         </span>
                     </a>
                     <ul class="adm-nav-submenu " id="admSubmenu-cms">
+                        <li>
+                            <a href="/admin/cms/customizer.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="13.5" cy="6.5" r=".5"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
+                                <span>Theme Customizer</span>
+                            </a>
+                        </li>
                         <li>
                             <a href="/admin/cms/homepage.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
@@ -1313,6 +1338,12 @@
                             <a href="/admin/system/health.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
                                 <span>Health Monitor</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/admin/system/auto-audit.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                                <span>AI Auto Audit &amp; Repair</span>
                             </a>
                         </li>
                         <li>
@@ -2250,7 +2281,7 @@
 
             <!-- Mobile Brand Logo Link -->
             <a href="/admin" class="adm-mobile-brand-link" title="DT Brand's Admin CRM">
-                <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-mobile-logo-img">
+                <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-mobile-logo-img">
                 <span class="adm-mobile-brand-title">DT Brand's</span>
             </a>
 
@@ -2415,9 +2446,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="62a01d1e19202ecdba3379de0eae5f30cebe12c93fe70f19831b1836ad15da62" />
+<meta name="csrf-token" content="31e97c08c34ebf238684c1f56a7a25d59651c024cdd76fa90b4e51e4d3e932ac" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '62a01d1e19202ecdba3379de0eae5f30cebe12c93fe70f19831b1836ad15da62';
+window.DT_ADMIN_CSRF_TOKEN = '31e97c08c34ebf238684c1f56a7a25d59651c024cdd76fa90b4e51e4d3e932ac';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2494,13 +2525,12 @@ window.showToast = window.showToast || function(msg, type) {
     window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
-    window.dtAutoClearCache = function() {
+    window.dtAutoClearCache = async function() {
         try {
-            // 1. Clear Web Application Cache Storage
+            // 1. Clear Web Application Cache Storage and wait for completion
             if ('caches' in window) {
-                caches.keys().then(function(cacheNames) {
-                    return Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
-                });
+                const cacheNames = await caches.keys();
+                await Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
             }
             // 2. Clear Session Storage
             sessionStorage.clear();
@@ -2513,7 +2543,7 @@ window.showToast = window.showToast || function(msg, type) {
             }
             localStorage.setItem('dt_cache_bust', Date.now().toString());
 
-            // 4. Show Instant Feedback Toast
+            // 4. Show Feedback Toast only after caches have finished deleting
             if (typeof window.showToast === 'function') {
                 window.showToast('Cache successfully purged! Reloading fresh assets...');
             }
@@ -2523,9 +2553,12 @@ window.showToast = window.showToast || function(msg, type) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('v_fresh', Date.now().toString());
                 window.location.href = url.toString();
-            }, 350);
+            }, 250);
         } catch(err) {
             console.error('Cache purge error:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Cache clear encountered an error. Reloading...', 'error');
+            }
             window.location.reload();
         }
     };
@@ -3167,12 +3200,12 @@ window.showToast = window.showToast || function(msg, type) {
                                         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg>
                                     </div>
                                     <!-- Was a permanent "Tier 1" badge. -->
-                                    <span style="font-size:9.5px; font-weight:700; color:#15803D; background:#DCFCE7; padding:2px 6px; border-radius:10px;">1 order</span>
+                                    <span style="font-size:9.5px; font-weight:700; color:#15803D; background:#DCFCE7; padding:2px 6px; border-radius:10px;">0 orders</span>
                                 </div>
                                 <div class="adm-app-stream-title">B2B Wholesale</div>
                                                                 <div class="adm-app-stream-sub">1 Active Wholesaler</div>
                                 <div class="adm-app-stream-bottom">
-                                                                        <span class="adm-app-stream-price">₹44.7k</span>
+                                                                        <span class="adm-app-stream-price">₹0</span>
                                     <span class="adm-app-stream-chevron"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
                                 </div>
                             </a>
@@ -3182,12 +3215,12 @@ window.showToast = window.showToast || function(msg, type) {
                                     <div class="adm-app-stream-icon-pod" style="background:#EFF6FF; color:#1D4ED8; border:1px solid #93C5FD;">
                                         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
                                     </div>
-                                                                        <span style="font-size:9.5px; font-weight:700; color:#1D4ED8; background:#EFF6FF; padding:2px 6px; border-radius:10px;">1 order</span>
+                                                                        <span style="font-size:9.5px; font-weight:700; color:#1D4ED8; background:#EFF6FF; padding:2px 6px; border-radius:10px;">0 orders</span>
                                 </div>
                                 <div class="adm-app-stream-title">Reseller Hub</div>
                                                                 <div class="adm-app-stream-sub">0 Resellers Active</div>
                                 <div class="adm-app-stream-bottom">
-                                                                        <span class="adm-app-stream-price">₹8.4k</span>
+                                                                        <span class="adm-app-stream-price">₹0</span>
                                     <span class="adm-app-stream-chevron"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
                                 </div>
                             </a>
@@ -3229,37 +3262,10 @@ window.showToast = window.showToast || function(msg, type) {
                             <a href="javascript:void(0)" onclick="switchAdmTab('orders')" class="adm-app-section-link">View Orders <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="margin-left:2px; vertical-align:middle;" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg></a>
                         </div>
                                                 <div class="adm-app-activity-list">
-                                                                                    <a href="javascript:void(0)" onclick="switchAdmTab('orders')" class="adm-app-activity-item">
-                                <div class="adm-app-act-left">
-                                    <div class="adm-app-act-icon-pod" style="background:#DCFCE7; color:#15803D;">
-                                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
-                                    </div>
-                                    <div class="adm-app-act-meta">
-                                        <span class="adm-app-act-title">Royal Banarasi Meenakari Silk Saree (1 Pcs)</span>
-                                        <span class="adm-app-act-sub">DT-ORD-89412 &bull; ₹8,399 Reseller</span>
-                                    </div>
-                                </div>
-                                <div class="adm-app-act-right">
-                                    <span class="adm-app-act-badge" style="background:#DCFCE7; color:#15803D;">Delivered</span>
-                                    <span style="color:#B8860B; display:inline-flex; align-items:center;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
-                                </div>
-                            </a>
-                                                        <a href="javascript:void(0)" onclick="switchAdmTab('orders')" class="adm-app-activity-item">
-                                <div class="adm-app-act-left">
-                                    <div class="adm-app-act-icon-pod" style="background:#EFF6FF; color:#1D4ED8;">
-                                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
-                                    </div>
-                                    <div class="adm-app-act-meta">
-                                        <span class="adm-app-act-title">Nilambari Silk Saree with Rich Zari Pallu (24 Pcs)</span>
-                                        <span class="adm-app-act-sub">DT-ORD-90281 &bull; ₹44,688 Wholesale</span>
-                                    </div>
-                                </div>
-                                <div class="adm-app-act-right">
-                                    <span class="adm-app-act-badge" style="background:#EFF6FF; color:#1D4ED8;">Dispatched</span>
-                                    <span style="color:#B8860B; display:inline-flex; align-items:center;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
-                                </div>
-                            </a>
-                                                    </div>
+                                                        <div class="adm-app-activity-item" style="justify-content:center; color:#8A8378; font-weight:600; font-size:0.8rem; padding:18px 10px;">
+                                No order activity yet.
+                            </div>
+                                                                                </div>
                     </div>
                 </div>
                 <!-- Page Head -->
@@ -3272,6 +3278,10 @@ window.showToast = window.showToast || function(msg, type) {
                         <p class="adm-page-subtitle">Real-time overview of Wholesale B2B, Reseller Margins, B2C Shop, and WhatsApp CRM pipeline.</p>
                     </div>
                     <div class="adm-page-actions">
+                        <a href="/admin/cms/customizer.php" class="adm-btn-secondary dt-btn dt-btn-pale" style="text-decoration:none;">
+                            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.1" fill="none"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                            <span>Customize Widgets</span>
+                        </a>
                         <button class="adm-btn-secondary" onclick="window.exportTableToCSV('orders')">
                             <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                             <span>Export Sales CSV</span>
@@ -3310,7 +3320,7 @@ window.showToast = window.showToast || function(msg, type) {
                         </div>
                         <div>
                             <!-- Was $activeCheckouts, a variable that was declared and then never assigned. -->
-                            <div class="adm-live-ticker-val">1</div><div class="adm-live-ticker-lbl">In Transit</div>
+                            <div class="adm-live-ticker-val">0</div><div class="adm-live-ticker-lbl">In Transit</div>
                         </div>
                     </div>
                     <div class="adm-live-ticker-item">
@@ -3354,9 +3364,9 @@ window.showToast = window.showToast || function(msg, type) {
                 <!-- ══════════════════════════════════════════════════════════════
                      MASTER DESKTOP DASHBOARD UI SUITE
                 ══════════════════════════════════════════════════════════════ -->
-                <div class="adm-desktop-ref-suite">
+                <div class="adm-desktop-ref-suite" id="admDashWidgetStack" style="display:flex; flex-direction:column; gap:18px;">
                     <!-- 1. 5-Card Top Hero Metric Row -->
-                    <div class="adm-ref-kpi-strip">
+                    <div class="adm-ref-kpi-strip" data-widget="kpi_ribbon" style="order:0;">
                         <!-- Card 1: Total Orders -->
                         <div class="adm-ref-kpi-card" onclick="switchAdmTab('orders')">
                             <div class="adm-ref-kpi-top">
@@ -3365,7 +3375,7 @@ window.showToast = window.showToast || function(msg, type) {
                                     <path d="M 2 18 C 12 12, 22 20, 34 8 C 42 2, 48 10, 52 4" stroke="#8A681F" stroke-width="2.2" stroke-linecap="round"/>
                                 </svg>
                             </div>
-                            <div class="adm-ref-kpi-val">2</div>
+                            <div class="adm-ref-kpi-val">0</div>
                             <div class="adm-ref-kpi-sub">Total verified orders</div>
                         </div>
 
@@ -3377,7 +3387,7 @@ window.showToast = window.showToast || function(msg, type) {
                                     <path d="M 2 16 C 14 6, 26 20, 38 8 C 44 4, 48 8, 52 2" stroke="#D4AF37" stroke-width="2.4" stroke-linecap="round"/>
                                 </svg>
                             </div>
-                            <div class="adm-ref-kpi-val">₹53,087</div>
+                            <div class="adm-ref-kpi-val">₹0</div>
                             <div class="adm-ref-kpi-sub">Real database orders</div>
                         </div>
 
@@ -3389,8 +3399,8 @@ window.showToast = window.showToast || function(msg, type) {
                                     <path d="M 2 18 C 14 10, 24 16, 36 6 C 42 2, 48 8, 52 4" stroke="#15803D" stroke-width="2.2" stroke-linecap="round"/>
                                 </svg>
                             </div>
-                            <div class="adm-ref-kpi-val">₹50,559</div>
-                            <div class="adm-ref-kpi-sub">Goods value billed, ex-GST &middot; ₹2,528 GST</div>
+                            <div class="adm-ref-kpi-val">₹0</div>
+                            <div class="adm-ref-kpi-sub">Goods value billed, ex-GST</div>
                         </div>
 
                         <!-- Card 4: Total Products -->
@@ -3415,7 +3425,7 @@ window.showToast = window.showToast || function(msg, type) {
                     </div>
 
                     <!-- 2. Master 2-Column Dashboard Layout -->
-                    <div class="adm-ref-main-grid">
+                    <div class="adm-ref-main-grid" data-widget="sales_analytics" style="order:1;">
                         <!-- Left Column: Sales Chart + Recent Orders Table -->
                         <div class="adm-ref-left-col">
                             <!-- A. Sales Overview Chart Card -->
@@ -3437,7 +3447,7 @@ window.showToast = window.showToast || function(msg, type) {
                                             period the chart is genuinely plotting, which the range pills
                                             keep in sync.
                                         -->
-                                        <div class="adm-ref-date-picker"><span id="admRefPeriodLabel">16 Nov – 15 Dec 2026</span></div>
+                                        <div class="adm-ref-date-picker"><span id="admRefPeriodLabel">17 Nov – 16 Dec 2026</span></div>
                                     </div>
                                 </div>
 
@@ -3472,10 +3482,9 @@ window.showToast = window.showToast || function(msg, type) {
                                                 <line x1="12" y1="22.08" x2="12" y2="12"></line>
                                             </svg>
                                         </div>
-                                        <h3 class="adm-ref-card-title">Recent Wholesale Orders</h3>
-                                                                                <span class="adm-ref-pill emerald" style="font-size:0.65rem; padding:2px 7px;">Live Feed</span>
+                                        <h3 class="adm-ref-card-title">Recent Orders (All Channels)</h3>
                                                                             </div>
-                                    <a href="javascript:void(0)" onclick="switchAdmTab('orders')" class="adm-ref-view-ord-btn dt-btn dt-btn-pale" style="font-size:0.75rem; padding:5px 12px;">View All Orders (2) <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="margin-left:3px;" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg></a>
+                                    <a href="javascript:void(0)" onclick="switchAdmTab('orders')" class="adm-ref-view-ord-btn dt-btn dt-btn-pale" style="font-size:0.75rem; padding:5px 12px;">View All Orders (0) <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="margin-left:3px;" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg></a>
                                 </div>
                                 <div class="adm-ref-table-wrap">
                                     <table class="adm-ref-table">
@@ -3491,37 +3500,12 @@ window.showToast = window.showToast || function(msg, type) {
                                             </tr>
                                         </thead>
                                         <tbody>
-                                                                                                                                    <tr>
-                                                <td><span class="adm-ref-ord-badge">#DT-ORD-90281</span></td>
-                                                <td style="color:#645D54; font-weight:600; font-size:12px;">Dec 15 • 19:00</td>
-                                                <td>
-                                                    <div class="adm-ref-cust-cell">
-                                                        <div class="adm-ref-cust-avatar" style="background:#FAF5E8; color:#8A681F; border:1px solid #D4AF37;">RA</div>
-                                                        <div>
-                                                            <div class="adm-ref-cust-name">Radhika Sarees Emporium</div>
-                                                            <div class="adm-ref-cust-depot">Wholesale &middot; +9876543210</div>
-                                                        </div>
-                                                    </div>
-                                                </td>
-                                                <td><span class="adm-ref-pill emerald">Paid</span></td>
-                                                <td><span class="adm-ref-pill rose">Dispatched</span></td>
-                                                <td style="text-align:right;">
-                                                    <div style="font-weight:800; color:#181512; font-size:0.92rem; font-family:'Plus Jakarta Sans', sans-serif;">₹44,688</div>
-                                                    <!-- Was the filler line "Authentic Handloom" on every single row. -->
-                                                    <div style="font-size:0.65rem; color:#78716C; font-weight:600;">24 pcs &middot; 2 items</div>
-                                                </td>
-                                                <td style="text-align:right;">
-                                                    <div class="adm-ref-actions-cell">
-                                                                                                                <a href="https://wa.me/9876543210?text=Hello%20Radhika+Sarees+Emporium%2C%20regarding%20Order%20DT-ORD-90281" target="_blank" rel="noopener" class="adm-ref-wa-btn" title="Message this customer on WhatsApp">
-                                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                                                                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-                                                            </svg>
-                                                        </a>
-                                                                                                                <a href="/admin/orders/view.php?id=1" class="adm-ref-view-ord-btn dt-btn dt-btn-pale">View <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="margin-left:2px;" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg></a>
-                                                    </div>
+                                                                                        <tr>
+                                                <td colspan="7" style="text-align:center; padding:26px 10px; color:#8A8378; font-weight:600; font-size:0.82rem;">
+                                                    No orders in the database yet. The first real checkout will appear here.
                                                 </td>
                                             </tr>
-                                                                                    </tbody>
+                                                                                                                                </tbody>
                                     </table>
                                 </div>
                             </div>
@@ -3546,9 +3530,9 @@ window.showToast = window.showToast || function(msg, type) {
                                         <h3 class="adm-ref-card-title">Store Performance</h3>
                                     </div>
                                     <!-- Was a permanent "Top 1% Tier" badge. -->
-                                    <span class="adm-ref-pill emerald" style="font-size:0.65rem; font-weight:800; padding:3px 9px;">
-                                        <span style="width:6px; height:6px; border-radius:50%; background:#15803D; display:inline-block;"></span>
-                                        2 live orders                                    </span>
+                                    <span class="adm-ref-pill purple" style="font-size:0.65rem; font-weight:800; padding:3px 9px;">
+                                        <span style="width:6px; height:6px; border-radius:50%; background:#7E22CE; display:inline-block;"></span>
+                                        No orders yet                                    </span>
                                 </div>
 
                                 <!-- World-Class Radial Speedometer Dial -->
@@ -3581,25 +3565,20 @@ window.showToast = window.showToast || function(msg, type) {
                                         <circle cx="210" cy="125" r="2.5" fill="#CBD5E1" />
 
                                         <!-- Active progress arc: filled to the real dispatch percentage. -->
-                                        <path d="M 30 125 A 90 90 0 0 1 210 125" fill="none" stroke="url(#gaugeWorldGrad)" stroke-width="14" stroke-linecap="round" stroke-dasharray="282.74" stroke-dashoffset="0" filter="url(#gaugeGlow)" />
+                                        <path d="M 30 125 A 90 90 0 0 1 210 125" fill="none" stroke="url(#gaugeWorldGrad)" stroke-width="14" stroke-linecap="round" stroke-dasharray="282.74" stroke-dashoffset="282.74" filter="url(#gaugeGlow)" />
 
-                                                                                <!-- Head node, positioned on the arc at the same fraction. -->
-                                        <circle cx="210" cy="125" r="6" fill="#10B981" stroke="#FFFFFF" stroke-width="2" />
-                                        <circle cx="210" cy="125" r="9.5" fill="none" stroke="#10B981" stroke-width="1.5" opacity="0.6" />
                                                                             </svg>
 
                                     <div class="adm-ref-gauge-score">
                                         <span class="adm-ref-gauge-score-lbl">Dispatch Rate</span>
-                                        <div class="adm-ref-gauge-score-val">100.0<span style="font-size:1.25rem; color:#8A681F; font-weight:800;">%</span></div>
+                                        <div class="adm-ref-gauge-score-val">0.0<span style="font-size:1.25rem; color:#8A681F; font-weight:800;">%</span></div>
                                         <div class="adm-ref-gauge-tier">
-                                                                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                                                <polyline points="20 6 9 17 4 12"></polyline>
-                                            </svg>
-                                            2 of 2 shipped                                                                                    </div>
+                                                                                        Awaiting first order
+                                                                                    </div>
                                     </div>
                                 </div>
 
-                                                                <p class="adm-ref-perf-text"><strong style="color:#15803D;">1 delivered</strong>, 1 in transit, <strong style="color:#8A681F;">0 still open</strong>.</p>
+                                                                <p class="adm-ref-perf-text">No orders recorded yet, so there is nothing to measure. This gauge fills as orders are dispatched and delivered.</p>
 
                                 <button type="button" class="adm-ref-view-btn" onclick="switchAdmTab('reports')">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#181512" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -3614,12 +3593,12 @@ window.showToast = window.showToast || function(msg, type) {
                                     <div class="adm-ref-stat-box" style="background:#F0FDF4; border:1px solid #BBF7D0;">
                                         <span class="adm-ref-stat-box-lbl" style="color:#15803D;">Delivered</span>
                                         <!-- Was $totalOrdersCount: every order ever placed, labelled "Completed". -->
-                                        <span class="adm-ref-stat-box-val" style="color:#15803D;">1</span>
-                                        <span style="font-size:0.62rem; color:#166534; font-weight:600;">50.0% of live orders</span>
+                                        <span class="adm-ref-stat-box-val" style="color:#15803D;">0</span>
+                                        <span style="font-size:0.62rem; color:#166534; font-weight:600;">0.0% of live orders</span>
                                     </div>
                                     <div class="adm-ref-stat-box" style="background:#FAF5E8; border:1px solid #D4AF37;">
                                         <span class="adm-ref-stat-box-lbl" style="color:#8A681F;">In Transit</span>
-                                                                                <span class="adm-ref-stat-box-val" style="color:#8A681F;">1</span>
+                                                                                <span class="adm-ref-stat-box-val" style="color:#8A681F;">0</span>
                                         <span style="font-size:0.62rem; color:#705114; font-weight:600;">Dispatched, en route</span>
                                     </div>
                                     <div class="adm-ref-stat-box" style="background:#FEF2F2; border:1px solid #FECACA;">
@@ -3642,7 +3621,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <!-- 2. Fast Moving Catalog Lots & Stock Health Card -->
                             <div class="adm-ref-card" style="padding: 18px 20px;">
                                 <div class="adm-ref-card-head" style="margin-bottom:12px;">
-                                    <h3 class="adm-ref-card-title">Fast Moving Catalog Lots</h3>
+                                    <h3 class="adm-ref-card-title">Catalogue Stock Levels</h3>
                                     <a href="javascript:void(0)" onclick="switchAdmTab('products')" style="font-size:0.75rem; color:#8A681F; font-weight:800; text-decoration:none; display:inline-flex; align-items:center; gap:2px;">Stock Health <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg></a>
                                 </div>
 
@@ -3651,8 +3630,8 @@ window.showToast = window.showToast || function(msg, type) {
                                         <div class="adm-ref-cat-top">
                                             <span class="adm-ref-cat-name">
                                                 <span class="adm-ref-leg-dot" style="background:#8A681F;"></span>
-                                                Nilambari Silk Saree with Rich Zari Pallu                                            </span>
-                                            <span class="adm-ref-cat-val">16 sold • ₹22,384</span>
+                                                Mustard Hand Block Print Mulmul Saree                                            </span>
+                                            <span class="adm-ref-cat-val">130 pcs in stock</span>
                                         </div>
                                         <div class="adm-ref-progress-track">
                                             <div class="adm-ref-progress-bar" style="width: 100%; background: linear-gradient(90deg, #8A681F, #D4AF37);"></div>
@@ -3662,14 +3641,37 @@ window.showToast = window.showToast || function(msg, type) {
                                         <div class="adm-ref-cat-top">
                                             <span class="adm-ref-cat-name">
                                                 <span class="adm-ref-leg-dot" style="background:#15803D;"></span>
-                                                Royal Banarasi Meenakari Silk Saree                                            </span>
-                                            <span class="adm-ref-cat-val">9 sold • ₹28,491</span>
+                                                Surat Designer Embroidered Anarkali Kurti                                            </span>
+                                            <span class="adm-ref-cat-val">110 pcs in stock</span>
                                         </div>
                                         <div class="adm-ref-progress-track">
-                                            <div class="adm-ref-progress-bar" style="width: 56%; background: linear-gradient(90deg, #15803D, #22C55E);"></div>
+                                            <div class="adm-ref-progress-bar" style="width: 85%; background: linear-gradient(90deg, #15803D, #22C55E);"></div>
                                         </div>
                                     </div>
-                                                                                                        </div>
+                                                                        <div class="adm-ref-cat-item">
+                                        <div class="adm-ref-cat-top">
+                                            <span class="adm-ref-cat-name">
+                                                <span class="adm-ref-leg-dot" style="background:#7E22CE;"></span>
+                                                Nilambari Silk Saree with Rich Zari Pallu                                            </span>
+                                            <span class="adm-ref-cat-val">95 pcs in stock</span>
+                                        </div>
+                                        <div class="adm-ref-progress-track">
+                                            <div class="adm-ref-progress-bar" style="width: 73%; background: linear-gradient(90deg, #7E22CE, #A855F7);"></div>
+                                        </div>
+                                    </div>
+                                                                        <div class="adm-ref-cat-item">
+                                        <div class="adm-ref-cat-top">
+                                            <span class="adm-ref-cat-name">
+                                                <span class="adm-ref-leg-dot" style="background:#D97706;"></span>
+                                                Surat Viscose Georgette Bandhani Saree                                            </span>
+                                            <span class="adm-ref-cat-val">85 pcs in stock</span>
+                                        </div>
+                                        <div class="adm-ref-progress-track">
+                                            <div class="adm-ref-progress-bar" style="width: 65%; background: linear-gradient(90deg, #D97706, #F59E0B);"></div>
+                                        </div>
+                                    </div>
+                                                                        <p style="font-size:0.7rem; color:#8A8378; font-weight:600; margin:6px 0 0;">Nothing has sold yet, so these are current stock levels, not sales velocity.</p>
+                                                                    </div>
 
                                 <div class="adm-ref-depot-banner">
                                     <div style="display:flex; align-items:center; gap:8px;">
@@ -3685,10 +3687,9 @@ window.showToast = window.showToast || function(msg, type) {
                             </div>
                         </div>
                     </div>
-                </div>
 
                 <!-- ════ ORDER STATUS PIPELINE FLOW ════ -->
-                <div class="adm-card" style="margin-bottom:24px;">
+                <div class="adm-card" style="order:2; margin-bottom:6px;">
                     <div class="adm-card-head">
                         <h3 class="adm-card-title">
                             <span style="display:inline-flex; align-items:center; gap:6px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>Order Status Fulfillment Pipeline</span>
@@ -3708,12 +3709,12 @@ window.showToast = window.showToast || function(msg, type) {
                         </div>
                                                 <div class="adm-pipeline-step" onclick="switchAdmTab('orders')">
                             <span class="adm-pipe-name">Dispatched</span>
-                            <span class="adm-pipe-count">1</span>
+                            <span class="adm-pipe-count">0</span>
                             <span class="adm-pipe-meta">In transit</span>
                         </div>
                                                 <div class="adm-pipeline-step" onclick="switchAdmTab('orders')">
                             <span class="adm-pipe-name">Delivered</span>
-                            <span class="adm-pipe-count" style="color:var(--adm-emerald);">1</span>
+                            <span class="adm-pipe-count" style="color:var(--adm-emerald);">0</span>
                             <span class="adm-pipe-meta">Completed</span>
                         </div>
                                                 <div class="adm-pipeline-step" onclick="switchAdmTab('orders')">
@@ -3727,6 +3728,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <span class="adm-pipe-meta">Payment refunded</span>
                         </div>
                                             </div>
+                                        <p style="font-size:0.74rem; color:#8A8378; font-weight:600; margin:10px 2px 0;">No orders in the database yet, so every stage reads zero. New checkouts land in <strong>Unfulfilled</strong>.</p>
                                     </div>
 
                 <!-- ════ MODERN SAAS/FINTECH CHARTS SECTION (2 LUXURY CARDS) ════ -->
@@ -3745,7 +3747,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 <div>
                                     <h3 class="adm-saas-card-title">Revenue Analytics</h3>
                                     <!-- Was the frozen caption "Multi-channel sales • 1-7 Apr, 2026". -->
-                                    <p class="adm-saas-card-sub">Multi-channel sales &bull; 9 Dec - 15 Dec, 2026</p>
+                                    <p class="adm-saas-card-sub">Multi-channel sales &bull; 10 Dec - 16 Dec, 2026</p>
                                 </div>
                             </div>
                             <button type="button" class="adm-ref-view-ord-btn dt-btn dt-btn-pale" onclick="switchAdmTab('reports')">View Report <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="margin-left:2px;" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg></button>
@@ -3788,7 +3790,7 @@ window.showToast = window.showToast || function(msg, type) {
                                 <div>
                                     <h3 class="adm-saas-card-title">Category Breakdown</h3>
                                     <!-- Was the frozen caption "Catalog share • 1-7 Apr, 2026". -->
-                                    <p class="adm-saas-card-sub">Sold value by category &bull; all time</p>
+                                    <p class="adm-saas-card-sub">Catalogue share &bull; nothing sold yet</p>
                                 </div>
                             </div>
                             <button type="button" class="adm-ref-view-ord-btn dt-btn dt-btn-pale" onclick="switchAdmTab('products')">View Catalog <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="margin-left:2px;" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg></button>
@@ -3805,36 +3807,17 @@ window.showToast = window.showToast || function(msg, type) {
                                         <div class="adm-saas-cat-icon" style="background:#FAF5E8; border:1px solid #D4AF37;">
                                             <span class="adm-saas-leg-dot" style="background:#8A681F;"></span>
                                         </div>
-                                        <span class="adm-saas-cat-name">Banarasi Silk</span>
+                                        <span class="adm-saas-cat-name">Uncategorised</span>
                                     </div>
-                                    <span class="adm-ref-pill purple" style="font-size:0.64rem; padding:1px 6px;">56.0%</span>
+                                    <span class="adm-ref-pill purple" style="font-size:0.64rem; padding:1px 6px;">100.0%</span>
                                 </div>
-                                <div class="adm-saas-cat-amt" style="color:#8A681F;">₹28,491</div>
+                                <div class="adm-saas-cat-amt" style="color:#8A681F;">8 SKUs</div>
                                 <div class="adm-saas-cat-progress">
-                                    <div class="adm-saas-cat-bar" style="width:56%; background:linear-gradient(90deg, #8A681F, #D4AF37);"></div>
+                                    <div class="adm-saas-cat-bar" style="width:100%; background:linear-gradient(90deg, #8A681F, #D4AF37);"></div>
                                 </div>
                                 <div class="adm-saas-cat-footer">
-                                    <span>9 pcs sold</span>
-                                    <span style="color:#15803D; font-weight:700; display:inline-flex; align-items:center; gap:4px;"><span style="display:inline-block; width:5px; height:5px; border-radius:50%; background:currentColor;"></span>No SKUs</span>
-                                </div>
-                            </div>
-                                                        <div class="adm-saas-cat-pod" style="background:linear-gradient(135deg, #DCFCE7 0%, #FFFFFF 100%); border-color:#86EFAC;">
-                                <div class="adm-saas-cat-top">
-                                    <div class="adm-saas-cat-title-wrap">
-                                        <div class="adm-saas-cat-icon" style="background:#DCFCE7; border:1px solid #86EFAC;">
-                                            <span class="adm-saas-leg-dot" style="background:#15803D;"></span>
-                                        </div>
-                                        <span class="adm-saas-cat-name">Kanjivaram Silk</span>
-                                    </div>
-                                    <span class="adm-ref-pill emerald" style="font-size:0.64rem; padding:1px 6px;">44.0%</span>
-                                </div>
-                                <div class="adm-saas-cat-amt" style="color:#15803D;">₹22,384</div>
-                                <div class="adm-saas-cat-progress">
-                                    <div class="adm-saas-cat-bar" style="width:44%; background:linear-gradient(90deg, #15803D, #22C55E);"></div>
-                                </div>
-                                <div class="adm-saas-cat-footer">
-                                    <span>16 pcs sold</span>
-                                    <span style="color:#15803D; font-weight:700; display:inline-flex; align-items:center; gap:4px;"><span style="display:inline-block; width:5px; height:5px; border-radius:50%; background:currentColor;"></span>No SKUs</span>
+                                    <span>8 products</span>
+                                    <span style="color:#15803D; font-weight:700; display:inline-flex; align-items:center; gap:4px;"><span style="display:inline-block; width:5px; height:5px; border-radius:50%; background:currentColor;"></span>In Stock</span>
                                 </div>
                             </div>
                                                     </div>
@@ -3842,7 +3825,7 @@ window.showToast = window.showToast || function(msg, type) {
                 </div>
 
                 <!-- Recent Orders Preview Table on Overview -->
-                <div class="adm-table-card">
+                <div class="adm-table-card" data-widget="recent_orders" style="order:3;">
                     <div class="adm-table-toolbar">
                         <div>
                             <h3 style="font-family:var(--adm-font-serif); font-size:1.05rem; font-weight:800; color:#181512;">Recent Order Stream</h3>
@@ -3866,46 +3849,82 @@ window.showToast = window.showToast || function(msg, type) {
                                 </tr>
                             </thead>
                             <tbody>
-                                                                                                                                <tr>
-                                    <td><strong>DT-ORD-89412</strong><br><small style="color:#8C8478;">15 Dec 2026, 07:00 PM</small></td>
-                                    <td>
-                                        <strong>Pooja Sharma</strong>
-                                        <br><small style="color:#8A681F;">+9823456789</small>                                    </td>
-                                    <td><span style="font-weight:700; background:#F3E8FF; color:#7E22CE; padding:2px 6px; border-radius:4px;">Reseller</span></td>
-                                    <td>Royal Banarasi Meenakari Silk Saree <small style="color:#8C8478;">(Qty: 1 pc)</small></td>
-                                    <td>
-                                        <strong>₹8,399</strong><br>
-                                        <small style="color:#15803D;">Paid (UPI)</small>
+                                                                                                <tr>
+                                    <td colspan="7" style="text-align:center; padding:26px 10px; color:#8A8378; font-weight:600; font-size:0.82rem;">
+                                        No orders yet. Every real checkout &mdash; retail, wholesale, reseller or WhatsApp &mdash; will appear here.
                                     </td>
-                                    <td><span class="adm-badge success">Delivered</span></td>
-                                    <td>
-                                                                                <a class="adm-action-btn wa" href="https://wa.me/9823456789?text=Hello+Pooja+Sharma%2C+regarding+your+order+DT-ORD-89412+with+DT+Brand%27s." target="_blank" rel="noopener" title="Message this customer on WhatsApp">
-                                            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                                        </a>
-                                                                            </td>
                                 </tr>
-                                                                <tr>
-                                    <td><strong>DT-ORD-90281</strong><br><small style="color:#8C8478;">15 Dec 2026, 07:00 PM</small></td>
-                                    <td>
-                                        <strong>Radhika Sarees Emporium</strong>
-                                        <br><small style="color:#8A681F;">+9876543210</small>                                    </td>
-                                    <td><span style="font-weight:700; background:#FAF5E8; color:#8A681F; padding:2px 6px; border-radius:4px;">Wholesale B2B</span></td>
-                                    <td>Nilambari Silk Saree with Rich Zari Pallu <small style="color:#8C8478;">(Qty: 24 pcs)</small><br><small style="color:#8C8478;">+ 1 more line item</small></td>
-                                    <td>
-                                        <strong>₹44,688</strong><br>
-                                        <small style="color:#15803D;">Paid (UPI)</small>
-                                    </td>
-                                    <td><span class="adm-badge gold">Dispatched</span></td>
-                                    <td>
-                                                                                <a class="adm-action-btn wa" href="https://wa.me/9876543210?text=Hello+Radhika+Sarees+Emporium%2C+regarding+your+order+DT-ORD-90281+with+DT+Brand%27s." target="_blank" rel="noopener" title="Message this customer on WhatsApp">
-                                            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                                        </a>
-                                                                            </td>
-                                </tr>
-                                                            </tbody>
+                                                                                            </tbody>
                         </table>
                     </div>
                 </div>
+
+                <!-- Configurable Low Stock Radar Widget -->
+                                <div class="adm-table-card" data-widget="low_stock_radar" style="order:4; padding:18px 22px;">
+                    <div class="adm-table-toolbar" style="margin-bottom:10px;">
+                        <div>
+                            <h3 style="font-family:var(--adm-font-serif); font-size:1.02rem; font-weight:800; color:#181512;">Low Stock Threshold Radar (&le; 25 Units)</h3>
+                            <p style="font-size:0.75rem; color:#7A7266;">1 active SKU(s) approaching reorder threshold</p>
+                        </div>
+                        <a href="/admin/inventory/low-stock.php" class="adm-btn-secondary dt-btn dt-btn-pale" style="text-decoration:none;">Open Reorder Desk</a>
+                    </div>
+                                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
+                                                <div style="padding:10px 12px; border:1px solid #EAE5D9; border-radius:10px; background:#FAF8F4; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                            <div>
+                                <div style="font-weight:700; font-size:0.82rem; color:#111827;">Velvet Zardozi Bridal Couture Lehenga</div>
+                                <div style="font-size:0.7rem; color:#64748B;">KN-LEH-006 &bull; ₹24,999</div>
+                            </div>
+                            <span class="adm-badge warning">25 left</span>
+                        </div>
+                                            </div>
+                                    </div>
+
+                <!-- Configurable System & Auto-Audit Health Widget -->
+                <div class="adm-table-card" data-widget="system_health" style="order:5; padding:18px 22px;">
+                    <div class="adm-table-toolbar" style="margin-bottom:8px;">
+                        <div>
+                            <h3 style="font-family:var(--adm-font-serif); font-size:1.02rem; font-weight:800; color:#181512;">System, AI &amp; Integrity Watchdog</h3>
+                            <p style="font-size:0.75rem; color:#7A7266;">Database footprint: Live DB &bull; Real telemetry only</p>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <a href="/admin/ai/" class="adm-btn-secondary dt-btn dt-btn-pale" style="text-decoration:none;">AI Command</a>
+                            <a href="/admin/system/auto-audit.php" class="adm-btn-primary dt-btn dt-btn-gold" style="text-decoration:none;">Auto Audit</a>
+                        </div>
+                    </div>
+                                        <p style="font-size:0.8rem; color:#64748B; margin:4px 0 0;">No AI Auto Audit scan recorded yet. Run an on-demand health check via <strong>Auto Audit</strong>.</p>
+                                    </div>
+                </div>
+
+                <script>
+                (function () {
+                    fetch('/api/customizer.php?action=dashboard_config', { credentials: 'same-origin' })
+                        .then(function (r) { return r.ok ? r.json() : null; })
+                        .then(function (d) {
+                            if (!d || !Array.isArray(d.layout) || d.layout.length === 0) return;
+                            var stack = document.getElementById('admDashWidgetStack');
+                            if (!stack) return;
+                            var nodes = stack.querySelectorAll('[data-widget]');
+                            nodes.forEach(function (el) {
+                                var key = el.getAttribute('data-widget');
+                                var idx = d.layout.indexOf(key);
+                                if (key === 'sales_analytics') {
+                                    var spIdx = d.layout.indexOf('store_performance');
+                                    var showAny = idx !== -1 || spIdx !== -1;
+                                    el.style.display = showAny ? '' : 'none';
+                                    if (showAny) el.style.order = String(Math.min(idx === -1 ? 99 : idx, spIdx === -1 ? 99 : spIdx));
+                                    return;
+                                }
+                                if (idx === -1) {
+                                    el.style.display = 'none';
+                                } else {
+                                    el.style.display = '';
+                                    el.style.order = String(idx);
+                                }
+                            });
+                        })
+                        .catch(function () {});
+                })();
+                </script>
             </section>
 
             <!-- ═══════════════════════════════════════════════════════════
@@ -4129,6 +4148,10 @@ window.showToast = window.showToast || function(msg, type) {
                         <p class="adm-page-subtitle">Track dispatches, print GST invoices, and notify customers via automated WhatsApp links.</p>
                     </div>
                     <div class="adm-page-actions">
+                        <a href="/admin/cms/customizer.php" class="adm-btn-secondary dt-btn dt-btn-pale" style="text-decoration:none;">
+                            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.1" fill="none"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                            <span>Customize Widgets</span>
+                        </a>
                         <button class="adm-btn-secondary" onclick="window.exportTableToCSV('orders')">
                             <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                             <span>Export All Orders</span>
@@ -4385,23 +4408,23 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
                             <span class="adm-kpi-label">Taxable Turnover</span>
                             <div class="adm-kpi-icon-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></div>
                         </div>
-                        <div class="adm-kpi-val" id="admRepTaxableVal">₹50,559</div>
-                        <div class="adm-kpi-bottom"><span class="adm-kpi-subtext">2 verified orders</span></div>
+                        <div class="adm-kpi-val" id="admRepTaxableVal">₹0</div>
+                        <div class="adm-kpi-bottom"><span class="adm-kpi-subtext">0 verified orders</span></div>
                     </div>
                     <div class="adm-kpi-card">
                         <div class="adm-kpi-top">
                             <span class="adm-kpi-label">Total GST Output</span>
                             <div class="adm-kpi-icon-box green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></div>
                         </div>
-                        <div class="adm-kpi-val" id="admRepGstVal">₹2,528</div>
-                        <div class="adm-kpi-bottom"><span class="adm-kpi-subtext" id="admRepCgstSgst">CGST: ₹1,264 | SGST: ₹1,264</span></div>
+                        <div class="adm-kpi-val" id="admRepGstVal">₹0</div>
+                        <div class="adm-kpi-bottom"><span class="adm-kpi-subtext" id="admRepCgstSgst">CGST: ₹0 | SGST: ₹0</span></div>
                     </div>
                     <div class="adm-kpi-card">
                         <div class="adm-kpi-top">
                             <span class="adm-kpi-label">Total Discounts Given</span>
                             <div class="adm-kpi-icon-box blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></div>
                         </div>
-                        <div class="adm-kpi-val" id="admRepDiscountVal">₹2,740</div>
+                        <div class="adm-kpi-val" id="admRepDiscountVal">₹0</div>
                         <div class="adm-kpi-bottom"><span class="adm-kpi-subtext">Net Billed Ex-GST + Discount Ledger</span></div>
                     </div>
                 </div>
@@ -4471,7 +4494,7 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
                                 </div>
                                 <div class="adm-form-group">
                                     <label class="adm-form-label">Support Email</label>
-                                    <input type="email" name="support_email" id="admSetEmail" class="adm-form-input" value="support@yourdomain.com">
+                                    <input type="email" name="support_email" id="admSetEmail" class="adm-form-input" value="">
                                 </div>
                             </div>
                             <button type="submit" id="admSaveStoreSettingsBtn" class="adm-btn-primary" style="margin-top:10px; align-self:flex-start;">
@@ -4486,7 +4509,7 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
                         <div style="display:flex; flex-direction:column; gap:14px; font-size:0.82rem;">
                             <div style="padding:10px; background:#FAF5E8; border:1px solid rgba(212,175,55,0.3); border-radius:8px;">
                                 <strong style="color:#8A681F;">WhatsApp Cloud API Status</strong>
-                                <p style="font-size:0.75rem; color:#5A4210; margin-top:2px;">Webhook Connected • 99.98% Deliverability</p>
+                                <p style="font-size:0.75rem; color:#5A4210; margin-top:2px;">Webhook Endpoint Ready • Open Integrations for live telemetry</p>
                             </div>
                             <div style="padding:10px; background:#F8F6F0; border:1px solid #E5E1D7; border-radius:8px;">
                                 <strong>Logistics Partners Configured</strong>
@@ -4544,7 +4567,7 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
                     </div>
                     <div class="adm-kpi-card">
                         <div class="adm-kpi-top"><span class="adm-kpi-label">Active Coupons</span><div class="adm-kpi-icon-box purple"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line></svg></div></div>
-                        <div class="adm-kpi-val" id="admPricingCouponsVal">6 Codes</div>
+                        <div class="adm-kpi-val" id="admPricingCouponsVal">3 Codes</div>
                         <div class="adm-kpi-bottom"><span class="adm-badge success" id="admPricingCouponsBadge">FLAT500</span></div>
                     </div>
                     <div class="adm-kpi-card">
@@ -4609,7 +4632,7 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
                                     <td>Minimum Order Rule</td>
                                     <td>Coupon Discount Rules</td>
                                     <td>Instant Checkout Validation</td>
-                                    <td><span class="adm-badge info">6 Active</span></td>
+                                    <td><span class="adm-badge info">3 Active</span></td>
                                     <td><a href="/admin/pricing/discounts.php" class="adm-btn-secondary adm-btn-sm dt-btn dt-btn-pale" style="text-decoration:none;">Manage</a></td>
                                 </tr>
                             </tbody>
@@ -4626,7 +4649,7 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
                     <div class="adm-page-title-group">
                         <h1 class="adm-page-title">
                             <span>Customer Reviews &amp; Social Proof</span>
-                            <span class="adm-badge gold" id="admRevTabRatingBadge" style="display:inline-flex; align-items:center; gap:4px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><span>5.0 Rating</span></span>
+                            <span class="adm-badge gold" id="admRevTabRatingBadge" style="display:inline-flex; align-items:center; gap:4px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><span>0.0 Rating</span></span>
                         </h1>
                         <p class="adm-page-subtitle">Moderate customer reviews, pin verified photo reviews to product pages, and respond to inquiries.</p>
                     </div>
@@ -4637,9 +4660,9 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
                 </div>
 
                 <div class="adm-prod-subnav-strip">
-                    <a href="/admin/reviews/" id="admRevSubAll" class="adm-prod-pill active"><span><svg viewBox="0 0 24 24" width="13" height="13" fill="#D4AF37" stroke="#8A681F" stroke-width="2" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>All Reviews (4)</span></a>
+                    <a href="/admin/reviews/" id="admRevSubAll" class="adm-prod-pill active"><span><svg viewBox="0 0 24 24" width="13" height="13" fill="#D4AF37" stroke="#8A681F" stroke-width="2" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>All Reviews (0)</span></a>
                     <a href="/admin/reviews/pending.php" id="admRevSubPending" class="adm-prod-pill"><span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>Pending (0)</span></a>
-                    <a href="/admin/reviews/approved.php" id="admRevSubApproved" class="adm-prod-pill"><span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><polyline points="20 6 9 17 4 12"></polyline></svg>Approved (4)</span></a>
+                    <a href="/admin/reviews/approved.php" id="admRevSubApproved" class="adm-prod-pill"><span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><polyline points="20 6 9 17 4 12"></polyline></svg>Approved (0)</span></a>
                     <a href="/admin/reviews/rejected.php" id="admRevSubRejected" class="adm-prod-pill"><span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>Rejected (0)</span></a>
                 </div>
 
@@ -4658,79 +4681,13 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
                                 </tr>
                             </thead>
                             <tbody id="admReviewsTabBody">
-                                                                                                                                            <tr>
-                                        <td><strong>Priya Malhotra (Delhi)</strong><br><small style="color:#7A7266;">Verified Buyer</small></td>
-                                        <td><strong>Surat Designer Embroidered Anarkali Kurti</strong><br><small style="color:#8A681F;">SKU: DKR-KT-412</small></td>
-                                        <td><span style="color:#B8860B; font-weight:800; display:inline-flex; align-items:center; gap:3px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>5.0</span></td>
-                                        <td>"Intricate gota patti work and comfortable lining. Customers loved the finish."</td>
-                                        <td>15 Dec 2026, 07:00 PM</td>
-                                        <td><span class="adm-badge success">Approved</span></td>
-                                        <td>
-                                            <div class="adm-action-btn-group">
-                                                <button type="button" class="adm-action-btn dt-btn dt-btn-pale" title="Approve Review" onclick="window.moderateTabReview(4, 'approved', this)">
-                                                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                                </button>
-                                                <a href="/admin/reviews/view.php?id=4" class="adm-action-btn dt-btn dt-btn-pale" title="View Review Details" style="text-decoration:none;">
-                                                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                                                </a>
-                                            </div>
+                                                                    <tr>
+                                        <td colspan="7" style="text-align:center; padding:32px 16px; color:#8C8478;">
+                                            <div style="font-weight:700; font-size:0.95rem; color:#181512; margin-bottom:4px;">No customer reviews submitted yet</div>
+                                            <div style="font-size:0.8rem; color:#64748B;">Reviews submitted by buyers on the storefront will appear here for moderation.</div>
                                         </td>
                                     </tr>
-                                                                                                            <tr>
-                                        <td><strong>Kavita Deshmukh (Pune)</strong><br><small style="color:#7A7266;">Verified Buyer</small></td>
-                                        <td><strong>Maharani Paithani Pure Silk Saree</strong><br><small style="color:#8A681F;">SKU: PTH-SR-308</small></td>
-                                        <td><span style="color:#B8860B; font-weight:800; display:inline-flex; align-items:center; gap:3px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>5.0</span></td>
-                                        <td>"The peacock border and silk sheen exceeded expectations for our bridal trousseau."</td>
-                                        <td>15 Dec 2026, 07:00 PM</td>
-                                        <td><span class="adm-badge success">Approved</span></td>
-                                        <td>
-                                            <div class="adm-action-btn-group">
-                                                <button type="button" class="adm-action-btn dt-btn dt-btn-pale" title="Approve Review" onclick="window.moderateTabReview(3, 'approved', this)">
-                                                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                                </button>
-                                                <a href="/admin/reviews/view.php?id=3" class="adm-action-btn dt-btn dt-btn-pale" title="View Review Details" style="text-decoration:none;">
-                                                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                                                </a>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                                                                                            <tr>
-                                        <td><strong>Sunita Agarwal (Varanasi)</strong><br><small style="color:#7A7266;">Verified Buyer</small></td>
-                                        <td><strong>Royal Banarasi Meenakari Silk Saree</strong><br><small style="color:#8A681F;">SKU: BNR-SR-204</small></td>
-                                        <td><span style="color:#B8860B; font-weight:800; display:inline-flex; align-items:center; gap:3px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>5.0</span></td>
-                                        <td>"Heavy brocade with pure tested zari pallu. Highly recommended for festive gifting."</td>
-                                        <td>15 Dec 2026, 07:00 PM</td>
-                                        <td><span class="adm-badge success">Approved</span></td>
-                                        <td>
-                                            <div class="adm-action-btn-group">
-                                                <button type="button" class="adm-action-btn dt-btn dt-btn-pale" title="Approve Review" onclick="window.moderateTabReview(2, 'approved', this)">
-                                                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                                </button>
-                                                <a href="/admin/reviews/view.php?id=2" class="adm-action-btn dt-btn dt-btn-pale" title="View Review Details" style="text-decoration:none;">
-                                                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                                                </a>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                                                                                            <tr>
-                                        <td><strong>Meenakshi Iyer (Chennai)</strong><br><small style="color:#7A7266;">Verified Buyer</small></td>
-                                        <td><strong>Nilambari Silk Saree with Rich Zari Pallu</strong><br><small style="color:#8A681F;">SKU: KLN-SR-111</small></td>
-                                        <td><span style="color:#B8860B; font-weight:800; display:inline-flex; align-items:center; gap:3px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="#D4AF37" stroke="#8A681F" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>5.0</span></td>
-                                        <td>"The zari weave and silk weight are outstanding. Looks exactly like authentic showroom sarees."</td>
-                                        <td>15 Dec 2026, 07:00 PM</td>
-                                        <td><span class="adm-badge success">Approved</span></td>
-                                        <td>
-                                            <div class="adm-action-btn-group">
-                                                <button type="button" class="adm-action-btn dt-btn dt-btn-pale" title="Approve Review" onclick="window.moderateTabReview(1, 'approved', this)">
-                                                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                                </button>
-                                                <a href="/admin/reviews/view.php?id=1" class="adm-action-btn dt-btn dt-btn-pale" title="View Review Details" style="text-decoration:none;">
-                                                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                                                </a>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                                                                                </tbody>
+                                                            </tbody>
                         </table>
                     </div>
                 </div>
@@ -4931,7 +4888,7 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
                     <div class="adm-page-title-group">
                         <h1 class="adm-page-title">
                             <span>Payments &amp; Financial Ledger</span>
-                            <span class="adm-badge green" style="display:inline-flex; align-items:center; gap:5px;"><span class="dt-pulse-dot" style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#15803D;"></span>Gateway Active</span>
+                            <span class="adm-badge green" style="display:inline-flex; align-items:center; gap:5px;"><span class="dt-pulse-dot" style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#15803D;"></span>4 Gateways Active</span>
                         </h1>
                         <p class="adm-page-subtitle">Track incoming UPI, NetBanking, RTGS transfers, COD remittances, and reseller commission payouts.</p>
                     </div>
@@ -5035,30 +4992,6 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
                                         <td>0 uses</td>
                                         <td><span class="adm-badge success">Active</span></td>
                                     </tr>
-                                                                                                            <tr>
-                                        <td><code style="font-weight:800; color:#8A681F; font-size:0.9rem;">BULK50</code></td>
-                                        <td>50% Off</td>
-                                        <td>₹0</td>
-                                        <td>Wholesale</td>
-                                        <td>0 uses</td>
-                                        <td><span class="adm-badge success">Active</span></td>
-                                    </tr>
-                                                                                                            <tr>
-                                        <td><code style="font-weight:800; color:#8A681F; font-size:0.9rem;">VIPRESELLER</code></td>
-                                        <td>15% Off</td>
-                                        <td>₹0</td>
-                                        <td>Reseller</td>
-                                        <td>0 uses</td>
-                                        <td><span class="adm-badge success">Active</span></td>
-                                    </tr>
-                                                                                                            <tr>
-                                        <td><code style="font-weight:800; color:#8A681F; font-size:0.9rem;">FESTIVE25</code></td>
-                                        <td>25% Off</td>
-                                        <td>₹0</td>
-                                        <td>All</td>
-                                        <td>0 uses</td>
-                                        <td><span class="adm-badge success">Active</span></td>
-                                    </tr>
                                                                                                 </tbody>
                         </table>
                     </div>
@@ -5101,25 +5034,25 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
                                 </tr>
                             </thead>
                             <tbody id="admCmsTabBody">
-                                <tr>
+                                                                <tr>
                                     <td><strong>Homepage &amp; Hero Sliders</strong></td>
                                     <td><code>/</code></td>
                                     <td>CMS Database Settings &amp; Banners</td>
-                                    <td><span class="adm-badge success">Live</span></td>
+                                    <td><span class="adm-badge success">2 Banners Active</span></td>
                                     <td><a href="/admin/cms/homepage.php" class="adm-btn-secondary adm-btn-sm dt-btn dt-btn-pale" style="text-decoration:none;">Edit</a></td>
                                 </tr>
                                 <tr>
                                     <td><strong>About Heritage &amp; Weaving Mills</strong></td>
                                     <td><code>/about-us</code></td>
                                     <td>CMS Brand Story Record</td>
-                                    <td><span class="adm-badge success">Live</span></td>
+                                    <td><span class="adm-badge success">Default Templates</span></td>
                                     <td><a href="/admin/cms/about.php" class="adm-btn-secondary adm-btn-sm dt-btn dt-btn-pale" style="text-decoration:none;">Edit</a></td>
                                 </tr>
                                 <tr>
                                     <td><strong>Contact &amp; Wholesale Mill Office</strong></td>
                                     <td><code>/contact</code></td>
                                     <td>CMS Contact &amp; WhatsApp Record</td>
-                                    <td><span class="adm-badge success">Live</span></td>
+                                    <td><span class="adm-badge success">Configured</span></td>
                                     <td><a href="/admin/cms/contact.php" class="adm-btn-secondary adm-btn-sm dt-btn dt-btn-pale" style="text-decoration:none;">Edit</a></td>
                                 </tr>
                             </tbody>
@@ -5298,7 +5231,7 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
                     <div class="adm-page-title-group">
                         <h1 class="adm-page-title">
                             <span>System Health, Database &amp; APIs</span>
-                            <span class="adm-badge green" style="display:inline-flex; align-items:center; gap:5px;"><span class="dt-pulse-dot" style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#15803D;"></span>All Systems Nominal</span>
+                            <span class="adm-badge green" style="display:inline-flex; align-items:center; gap:5px;"><span class="dt-pulse-dot" style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#15803D;"></span>Database Connected</span>
                         </h1>
                         <p class="adm-page-subtitle">Monitor server response time, MySQL database connections, and create instant backup snapshots.</p>
                     </div>
@@ -5328,7 +5261,7 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
                     <div class="adm-kpi-card">
                         <div class="adm-kpi-top"><span class="adm-kpi-label">Active Catalog</span><div class="adm-kpi-icon-box green"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></div></div>
                         <div class="adm-kpi-val">8 SKUs</div>
-                        <div class="adm-kpi-bottom"><span class="adm-kpi-delta up">2 Live Orders</span></div>
+                        <div class="adm-kpi-bottom"><span class="adm-kpi-delta up">0 Live Orders</span></div>
                     </div>
                 </div>
             </section>
@@ -5341,12 +5274,11 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
     <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
         <span style="display:inline-flex; align-items:center; gap:6px; color:#15803D; font-weight:700;">
             <span style="width:7px; height:7px; border-radius:50%; background:#15803D; box-shadow:0 0 6px #15803D;"></span>
-            Hostinger Live Cloud: Synchronized
-        </span>
+            Database: Connected        </span>
         <span style="color:#DCD7CD;">|</span>
-        <span>DB Version: <strong>v2.8.4 Enterprise</strong></span>
+        <span>Engine: <strong>PDO SQLITE</strong></span>
         <span style="color:#DCD7CD;">|</span>
-        <span>Active CRM WebSockets: <strong>14 Sessions</strong></span>
+        <span>PHP <strong>8.5</strong> &bull; Session CSRF Guard Active</span>
     </div>
 
     <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
@@ -5539,7 +5471,7 @@ _Special Wholesale & VIP Member Pricing Available!_</textarea>
      Analytics and Category Breakdown graphs were identical on every install and
      contradicted the KPI numbers printed right above them.
 -->
-<script>window.DT_DASH = {"hasOrders":true,"gauge":{"value":620,"target":620},"sales":{"1W":{"labels":["9","10","11","12","13","14","15"],"periodLabel":"9 Dec – 15 Dec 2026","current":[0,0,0,0,0,0,0],"previous":[0,0,0,0,0,0,0],"total":0,"count":0,"peak":-1,"growth":0,"hasData":false},"1M":{"labels":["16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"periodLabel":"16 Nov – 15 Dec 2026","current":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"previous":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"total":0,"count":0,"peak":-1,"growth":0,"hasData":false},"1Y":{"labels":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],"periodLabel":"Jan 2026 – Dec 2026","current":[0,0,0,0,0,0,0,0,0,0,0,0],"previous":[0,0,0,0,0,0,0,0,0,0,0,0],"total":0,"count":0,"peak":-1,"growth":0,"hasData":false}},"revenue":{"labels":["09","10","11","12","13","14","15"],"b2b":[0,0,0,0,0,0,0],"b2c":[0,0,0,0,0,0,0],"b2bTotal":0,"b2cTotal":0,"total":0,"growth":0,"range":"9 Dec - 15 Dec, 2026"},"categories":{"mode":"sales","items":[{"name":"Banarasi Silk","value":28491,"units":9,"pct":56},{"name":"Kanjivaram Silk","value":22384,"units":16,"pct":44}]},"orders":[{"id":"DT-ORD-89412","date":"15 Dec 2026, 07:00 PM","customer":"Pooja Sharma","phone":"9823456789","city":"","channel":"Reseller","items":"Order Items","total":8399,"payment":"Upi","status":"Delivered","tracking":"-"},{"id":"DT-ORD-90281","date":"15 Dec 2026, 07:00 PM","customer":"Radhika Sarees Emporium","phone":"9876543210","city":"","channel":"Wholesale","items":"Order Items","total":44688,"payment":"Upi","status":"Dispatched","tracking":"-"}],"products":[{"id":1,"sku":"KLN-SR-111","hsn":"5007","name":"Nilambari Silk Saree with Rich Zari Pallu","category":"Sarees","retail_price":4899,"wholesale_price":1399,"reseller_price":2100,"moq":8,"stock":95,"image":"/assets/images/no-image.svg","badge":"Bestseller","fabric":"Pure Mulberry Silk","status":"In Stock"},{"id":2,"sku":"BNR-SR-204","hsn":"5007","name":"Royal Banarasi Meenakari Silk Saree","category":"Sarees","retail_price":8499,"wholesale_price":2499,"reseller_price":3800,"moq":8,"stock":60,"image":"/assets/images/no-image.svg","badge":"Exclusive","fabric":"Katan Brocade Silk","status":"In Stock"},{"id":3,"sku":"PTH-SR-308","hsn":"5007","name":"Maharani Paithani Pure Silk Saree","category":"Sarees","retail_price":12999,"wholesale_price":3999,"reseller_price":5800,"moq":8,"stock":40,"image":"/assets/images/no-image.svg","badge":"Heritage","fabric":"Fine Mulberry Silk","status":"In Stock"},{"id":4,"sku":"ORG-SR-515","hsn":"5007","name":"Pastel Organza Scallop Embroidered Saree","category":"Sarees","retail_price":3999,"wholesale_price":1199,"reseller_price":1750,"moq":8,"stock":75,"image":"/assets/images/no-image.svg","badge":"New Arrival","fabric":"Pure Glass Organza Silk","status":"In Stock"},{"id":5,"sku":"DKR-KT-412","hsn":"5007","name":"Surat Designer Embroidered Anarkali Kurti","category":"Sarees","retail_price":2899,"wholesale_price":850,"reseller_price":1250,"moq":8,"stock":110,"image":"/assets/images/no-image.svg","badge":"Trending","fabric":"Pure Chanderi Silk \u0026 Mulmul Lining","status":"In Stock"},{"id":6,"sku":"KN-LEH-006","hsn":"5007","name":"Velvet Zardozi Bridal Couture Lehenga","category":"Sarees","retail_price":24999,"wholesale_price":7999,"reseller_price":11500,"moq":8,"stock":25,"image":"/assets/images/no-image.svg","badge":"Bridal Couture","fabric":"Micro Velvet \u0026 Net Flared Base","status":"In Stock"},{"id":7,"sku":"KN-SAR-007","hsn":"5007","name":"Mustard Hand Block Print Mulmul Saree","category":"Sarees","retail_price":1899,"wholesale_price":599,"reseller_price":899,"moq":8,"stock":130,"image":"/assets/images/no-image.svg","badge":"Summer Edit","fabric":"100% Breathable Mulmul Cotton","status":"In Stock"},{"id":8,"sku":"GGT-SR-620","hsn":"5007","name":"Surat Viscose Georgette Bandhani Saree","category":"Sarees","retail_price":3499,"wholesale_price":1050,"reseller_price":1550,"moq":8,"stock":85,"image":"/assets/images/no-image.svg","badge":"Hot Seller","fabric":"Pure 60-Gram Viscose Georgette","status":"In Stock"}],"partners":[{"id":"CUST-1","raw_id":1,"name":"Radhika Sarees Emporium","phone":"9876543210","type":"Wholesale","tier":"Standard","gst":"Unregistered","kyc":"Verified","orders_count":0,"total_spend":"₹0","city":"Surat, Gujarat"}],"wa_leads":[{"name":"Radhika Sarees Emporium","phone":"9876543210","inquiry":"Wholesale account • 0 order(s) • ₹0","time":"15 Dec","tag":"Wholesale"}],"reviews_list":[{"id":4,"product_id":5,"customer_name":"Priya Malhotra (Delhi)","customer_email":"","customer_phone":"","rating":5,"review_title":"Beautiful Festive Kurti Set","review_text":"Intricate gota patti work and comfortable lining. Customers loved the finish.","admin_reply":"","rejection_reason":"","verified_buyer":1,"status":"approved","created_at":"2026-12-15 19:00:16","product_title":"Surat Designer Embroidered Anarkali Kurti","product_sku":"DKR-KT-412"},{"id":3,"product_id":3,"customer_name":"Kavita Deshmukh (Pune)","customer_email":"","customer_phone":"","rating":5,"review_title":"Authentic Yeola Paithani Pallu","review_text":"The peacock border and silk sheen exceeded expectations for our bridal trousseau.","admin_reply":"","rejection_reason":"","verified_buyer":1,"status":"approved","created_at":"2026-12-15 19:00:16","product_title":"Maharani Paithani Pure Silk Saree","product_sku":"PTH-SR-308"},{"id":2,"product_id":2,"customer_name":"Sunita Agarwal (Varanasi)","customer_email":"","customer_phone":"","rating":5,"review_title":"Grand Banarasi Craftsmanship","review_text":"Heavy brocade with pure tested zari pallu. Highly recommended for festive gifting.","admin_reply":"","rejection_reason":"","verified_buyer":1,"status":"approved","created_at":"2026-12-15 19:00:16","product_title":"Royal Banarasi Meenakari Silk Saree","product_sku":"BNR-SR-204"},{"id":1,"product_id":1,"customer_name":"Meenakshi Iyer (Chennai)","customer_email":"","customer_phone":"","rating":5,"review_title":"Exceptional Pure Silk Quality","review_text":"The zari weave and silk weight are outstanding. Looks exactly like authentic showroom sarees.","admin_reply":"","rejection_reason":"","verified_buyer":1,"status":"approved","created_at":"2026-12-15 19:00:16","product_title":"Nilambari Silk Saree with Rich Zari Pallu","product_sku":"KLN-SR-111"}],"review_counts":{"total":4,"pending":0,"approved":4,"rejected":0,"avg":5},"coupons_list":[{"id":6,"code":"FLAT500","title":"Flat ₹500 Festive Off","discount_type":"flat","discount_value":500,"min_order_value":2000,"max_discount":500,"usage_limit":1000,"used_count":0,"channel":"all","status":"active"},{"id":5,"code":"DTWHOLESALE","title":"Wholesale Tier Promo","discount_type":"percentage","discount_value":15,"min_order_value":5000,"max_discount":2000,"usage_limit":1000,"used_count":0,"channel":"wholesale","status":"active"},{"id":4,"code":"WELCOME10","title":"Welcome Retail Discount","discount_type":"percentage","discount_value":10,"min_order_value":1500,"max_discount":500,"usage_limit":1000,"used_count":0,"channel":"all","status":"active"},{"id":3,"code":"BULK50","title":"Wholesale Depot Incentive","discount_type":"percentage","discount_value":50,"min_order_value":20000,"max_discount":10000,"usage_limit":1000,"used_count":0,"channel":"wholesale","status":"active"},{"id":2,"code":"VIPRESELLER","title":"VIP Dropship Boost","discount_type":"percentage","discount_value":15,"min_order_value":3000,"max_discount":2000,"usage_limit":1000,"used_count":0,"channel":"reseller","status":"active"},{"id":1,"code":"FESTIVE25","title":"Festive Silk Promo","discount_type":"percentage","discount_value":25,"min_order_value":1999,"max_discount":1500,"usage_limit":1000,"used_count":0,"channel":"all","status":"active"}],"users_list":[],"payment_transactions":[],"hsn_breakdown":[],"notifications_list":[{"id":3,"template_key":"contact_acknowledgement","channel":"email","category":"support","title":"Contact Enquiry Received","subject":"We received your enquiry — DT Brand\u0027s","content":"Namaste {{name}}, thank you for contacting our Surat concierge desk.","status":"active"},{"id":2,"template_key":"order_dispatched","channel":"email","category":"shipping","title":"Dispatch \u0026 AWB Alert","subject":"Dispatched: {{order_number}} via {{courier_name}}","content":"Namaste {{customer_name}}, order {{order_number}} is dispatched. AWB: {{tracking_number}}.","status":"active"},{"id":1,"template_key":"order_confirmation","channel":"email","category":"order","title":"Order Confirmation Email","subject":"Order Confirmed: {{order_number}} — DT Brand\u0027s","content":"Namaste {{customer_name}}, your order {{order_number}} of ₹{{total_amount}} has been received at our Surat depot.","status":"active"}],"brands_list":[{"id":1,"name":"DT Brand\u0027s","slug":"dt-brands"},{"id":2,"name":"Jai Hanuman Tex","slug":"jai-hanuman-tex"}],"shipping_orders":[]};</script>
+<script>window.DT_DASH = {"hasOrders":false,"gauge":{"value":620,"target":620},"sales":{"1W":{"labels":["10","11","12","13","14","15","16"],"periodLabel":"10 Dec – 16 Dec 2026","current":[0,0,0,0,0,0,0],"previous":[0,0,0,0,0,0,0],"total":0,"count":0,"peak":-1,"growth":0,"hasData":false},"1M":{"labels":["17","18","19","20","21","22","23","24","25","26","27","28","29","30","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"],"periodLabel":"17 Nov – 16 Dec 2026","current":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"previous":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"total":0,"count":0,"peak":-1,"growth":0,"hasData":false},"1Y":{"labels":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],"periodLabel":"Jan 2026 – Dec 2026","current":[0,0,0,0,0,0,0,0,0,0,0,0],"previous":[0,0,0,0,0,0,0,0,0,0,0,0],"total":0,"count":0,"peak":-1,"growth":0,"hasData":false}},"revenue":{"labels":["10","11","12","13","14","15","16"],"b2b":[0,0,0,0,0,0,0],"b2c":[0,0,0,0,0,0,0],"b2bTotal":0,"b2cTotal":0,"total":0,"growth":0,"range":"10 Dec - 16 Dec, 2026"},"categories":{"mode":"catalogue","items":[{"name":"Uncategorised","value":0,"units":8,"pct":100}]},"orders":[],"products":[{"id":1,"sku":"KLN-SR-111","hsn":"5007","name":"Nilambari Silk Saree with Rich Zari Pallu","category":"Sarees","retail_price":4899,"wholesale_price":1399,"reseller_price":2100,"moq":8,"stock":95,"image":"/assets/images/no-image.svg","badge":"Bestseller","fabric":"Pure Mulberry Silk","status":"In Stock"},{"id":2,"sku":"BNR-SR-204","hsn":"5007","name":"Royal Banarasi Meenakari Silk Saree","category":"Sarees","retail_price":8499,"wholesale_price":2499,"reseller_price":3800,"moq":8,"stock":60,"image":"/assets/images/no-image.svg","badge":"Exclusive","fabric":"Katan Brocade Silk","status":"In Stock"},{"id":3,"sku":"PTH-SR-308","hsn":"5007","name":"Maharani Paithani Pure Silk Saree","category":"Sarees","retail_price":12999,"wholesale_price":3999,"reseller_price":5800,"moq":8,"stock":40,"image":"/assets/images/no-image.svg","badge":"Heritage","fabric":"Fine Mulberry Silk","status":"In Stock"},{"id":4,"sku":"ORG-SR-515","hsn":"5007","name":"Pastel Organza Scallop Embroidered Saree","category":"Sarees","retail_price":3999,"wholesale_price":1199,"reseller_price":1750,"moq":8,"stock":75,"image":"/assets/images/no-image.svg","badge":"New Arrival","fabric":"Pure Glass Organza Silk","status":"In Stock"},{"id":5,"sku":"DKR-KT-412","hsn":"5007","name":"Surat Designer Embroidered Anarkali Kurti","category":"Sarees","retail_price":2899,"wholesale_price":850,"reseller_price":1250,"moq":8,"stock":110,"image":"/assets/images/no-image.svg","badge":"Trending","fabric":"Pure Chanderi Silk \u0026 Mulmul Lining","status":"In Stock"},{"id":6,"sku":"KN-LEH-006","hsn":"5007","name":"Velvet Zardozi Bridal Couture Lehenga","category":"Sarees","retail_price":24999,"wholesale_price":7999,"reseller_price":11500,"moq":8,"stock":25,"image":"/assets/images/no-image.svg","badge":"Bridal Couture","fabric":"Micro Velvet \u0026 Net Flared Base","status":"In Stock"},{"id":7,"sku":"KN-SAR-007","hsn":"5007","name":"Mustard Hand Block Print Mulmul Saree","category":"Sarees","retail_price":1899,"wholesale_price":599,"reseller_price":899,"moq":8,"stock":130,"image":"/assets/images/no-image.svg","badge":"Summer Edit","fabric":"100% Breathable Mulmul Cotton","status":"In Stock"},{"id":8,"sku":"GGT-SR-620","hsn":"5007","name":"Surat Viscose Georgette Bandhani Saree","category":"Sarees","retail_price":3499,"wholesale_price":1050,"reseller_price":1550,"moq":8,"stock":85,"image":"/assets/images/no-image.svg","badge":"Hot Seller","fabric":"Pure 60-Gram Viscose Georgette","status":"In Stock"}],"partners":[{"id":"CUST-1","raw_id":1,"name":"Radhika Sarees Emporium","phone":"9876543210","type":"Wholesale","tier":"Standard","gst":"Unregistered","kyc":"Verified","orders_count":0,"total_spend":"₹0","city":"Surat, Gujarat"}],"wa_leads":[{"name":"Radhika Sarees Emporium","phone":"9876543210","inquiry":"Wholesale account • 0 order(s) • ₹0","time":"16 Dec","tag":"Wholesale"}],"reviews_list":[],"review_counts":{"total":0,"pending":0,"approved":0,"rejected":0,"avg":0},"coupons_list":[{"id":3,"code":"FLAT500","title":"Flat ₹500 Festive Off","discount_type":"flat","discount_value":500,"min_order_value":2000,"max_discount":500,"usage_limit":1000,"used_count":0,"channel":"all","status":"active"},{"id":2,"code":"DTWHOLESALE","title":"Wholesale Tier Promo","discount_type":"percentage","discount_value":15,"min_order_value":5000,"max_discount":2000,"usage_limit":1000,"used_count":0,"channel":"wholesale","status":"active"},{"id":1,"code":"WELCOME10","title":"Welcome Retail Discount","discount_type":"percentage","discount_value":10,"min_order_value":1500,"max_discount":500,"usage_limit":1000,"used_count":0,"channel":"all","status":"active"}],"users_list":[],"payment_transactions":[],"hsn_breakdown":[],"notifications_list":[{"id":3,"template_key":"contact_acknowledgement","channel":"email","category":"support","title":"Contact Enquiry Received","subject":"We received your enquiry — DT Brand\u0027s","content":"Namaste {{name}}, thank you for contacting our Surat concierge desk.","status":"active"},{"id":2,"template_key":"order_dispatched","channel":"email","category":"shipping","title":"Dispatch \u0026 AWB Alert","subject":"Dispatched: {{order_number}} via {{courier_name}}","content":"Namaste {{customer_name}}, order {{order_number}} is dispatched. AWB: {{tracking_number}}.","status":"active"},{"id":1,"template_key":"order_confirmation","channel":"email","category":"order","title":"Order Confirmation Email","subject":"Order Confirmed: {{order_number}} — DT Brand\u0027s","content":"Namaste {{customer_name}}, your order {{order_number}} of ₹{{total_amount}} has been received at our Surat depot.","status":"active"}],"brands_list":[{"id":1,"name":"DT Brand\u0027s","slug":"dt-brands"},{"id":2,"name":"Jai Hanuman Tex","slug":"jai-hanuman-tex"}],"shipping_orders":[]};</script>
 
 <!-- Admin JavaScript Engine -->
 <script src="/admin/assets/js/admin.js?v=cf"></script>

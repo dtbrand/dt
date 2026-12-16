@@ -4,18 +4,32 @@
 window.DT_CATEGORIES = {
     toggleFeatured: function (btn, catId, catName) {
         const nextFeatured = !btn.classList.contains('active');
+        const csrf =
+            window.DT_ADMIN_CSRF_TOKEN ||
+            window.DT_CSRF_TOKEN ||
+            document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+            '';
+        const headers = { 'Content-Type': 'application/json' };
+        if (csrf) headers['X-CSRF-Token'] = csrf;
         fetch('/api/categories.php', {
             method: 'POST',
             credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json' },
+            headers: headers,
             body: JSON.stringify({ action: 'update', id: Number(catId), is_featured: nextFeatured ? 1 : 0 }),
         })
-            .then(function (r) {
-                return r.json();
+            .then(async function (r) {
+                return {
+                    ok: r.ok,
+                    res: await r.json().catch(function () {
+                        return {};
+                    }),
+                };
             })
-            .then(function (res) {
-                if (!res || !res.success) {
-                    window.DT_CATALOGUE.showToast((res && res.message) || 'Could not update category featured flag.');
+            .then(function ({ ok, res }) {
+                if (!ok || !res || !res.success) {
+                    window.DT_CATALOGUE.showToast(
+                        (res && (res.message || res.error)) || 'Could not update category featured flag.'
+                    );
                     return;
                 }
                 btn.classList.toggle('active', nextFeatured);
@@ -101,10 +115,18 @@ window.DT_CATEGORIES = {
             payload.parent_id = parentId;
         }
 
+        const csrf =
+            window.DT_ADMIN_CSRF_TOKEN ||
+            window.DT_CSRF_TOKEN ||
+            document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+            '';
+        const headers = { 'Content-Type': 'application/json' };
+        if (csrf) headers['X-CSRF-Token'] = csrf;
+
         fetch('/api/categories.php', {
             method: 'POST',
             credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json' },
+            headers: headers,
             body: JSON.stringify(payload),
         })
             .then(function (r) {
@@ -139,14 +161,51 @@ window.DT_CATEGORIES = {
 };
 
 /**
- * banners.js — Banner status fallback
+ * banners.js — Real DB-persisted Banner Status Toggle
  */
 window.DT_BANNERS = window.DT_BANNERS || {
-    toggleStatus: function (btn, bannerTitle) {
+    toggleStatus: function (btn, bannerTitle, explicitId) {
+        const row = btn.closest('tr');
+        const bannerId = Number(
+            explicitId || btn.getAttribute('data-banner-id') || row?.getAttribute('data-banner-id') || 0
+        );
+        if (!bannerId) {
+            window.DT_CATALOGUE.showToast('Cannot toggle banner: missing banner ID.');
+            return;
+        }
         const isLive = btn.textContent.trim().toLowerCase() === 'active';
-        btn.className = isLive ? 'dt-badge red' : 'dt-badge green';
-        btn.textContent = isLive ? 'Inactive' : 'Active';
-        window.DT_CATALOGUE.showToast(`"${bannerTitle}" ${isLive ? 'deactivated' : 'activated live!'}`);
+        const nextStatus = isLive ? 'inactive' : 'active';
+        const csrf =
+            window.DT_ADMIN_CSRF_TOKEN ||
+            window.DT_CSRF_TOKEN ||
+            document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+            '';
+        const headers = { 'Content-Type': 'application/json' };
+        if (csrf) headers['X-CSRF-Token'] = csrf;
+
+        btn.disabled = true;
+        fetch('/api/content.php', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: headers,
+            body: JSON.stringify({ action: 'toggle_banner', id: bannerId, status: nextStatus }),
+        })
+            .then(async (r) => ({ ok: r.ok, d: await r.json().catch(() => ({})) }))
+            .then(({ ok, d }) => {
+                btn.disabled = false;
+                if (!ok || !d || !d.success) {
+                    window.DT_CATALOGUE.showToast((d && (d.message || d.error)) || 'Failed to update banner status.');
+                    return;
+                }
+                const nowActive = String(d.status || nextStatus).toLowerCase() === 'active';
+                btn.className = nowActive ? 'dt-badge green' : 'dt-badge red';
+                btn.textContent = nowActive ? 'Active' : 'Inactive';
+                window.DT_CATALOGUE.showToast(`"${bannerTitle}" ${nowActive ? 'activated live!' : 'deactivated'}`);
+            })
+            .catch(() => {
+                btn.disabled = false;
+                window.DT_CATALOGUE.showToast('Network error updating banner status.');
+            });
     },
 };
 

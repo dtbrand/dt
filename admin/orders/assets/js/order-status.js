@@ -47,7 +47,10 @@
             if (carrierEl && order.shipping) carrierEl.value = order.shipping;
 
             const trackingEl = document.getElementById('modalTrackingInput');
-            if (trackingEl) trackingEl.value = order.tracking || '—';
+            if (trackingEl) {
+                const rawTrk = String(order.tracking || '').trim();
+                trackingEl.value = rawTrk && rawTrk !== '—' && rawTrk !== '-' ? rawTrk : '';
+            }
 
             modal.style.display = 'flex';
         },
@@ -70,29 +73,27 @@
         },
 
         autoGenerateAWB: function () {
-            const carrier = document.getElementById('modalCarrierSelect')?.value || 'VRL';
-            let prefix = 'VRL';
-            if (carrier.includes('BlueDart')) prefix = 'BLU';
-            else if (carrier.includes('Delhivery')) prefix = 'DEL';
-            else if (carrier.includes('TCI')) prefix = 'TCI';
-            else if (carrier.includes('DTDC')) prefix = 'DTC';
-            else if (carrier.includes('Safexpress')) prefix = 'SFX';
-
-            const num = Math.floor(100000 + Math.random() * 900000);
-            const awb = `${prefix}-${num}`;
+            const orderId =
+                String(document.getElementById('modalOrderIdText')?.textContent || 'ORD')
+                    .replace(/[^A-Za-z0-9]/g, '')
+                    .slice(-8) || 'ORD';
+            const localRef = `LOCAL-DISPATCH-${orderId}`;
             const trackingEl = document.getElementById('modalTrackingInput');
-            if (trackingEl) trackingEl.value = awb;
+            if (trackingEl) trackingEl.value = localRef;
 
             if (window.DT_ORDERS) {
-                window.DT_ORDERS.showToast(`Generated AWB Number: ${awb}`);
+                window.DT_ORDERS.showToast(
+                    `Assigned local dispatch reference ${localRef} (enter courier AWB if booked with external carrier).`
+                );
             }
         },
 
         confirmStatusUpdate: function () {
             const orderId = document.getElementById('modalOrderIdText')?.textContent || '';
             const newStatus = document.getElementById('modalNewStatus')?.value || 'shipped';
-            const carrier = document.getElementById('modalCarrierSelect')?.value || 'Delhivery Express';
-            const tracking = document.getElementById('modalTrackingInput')?.value || '—';
+            const carrier = document.getElementById('modalCarrierSelect')?.value || '';
+            const rawTrack = String(document.getElementById('modalTrackingInput')?.value || '').trim();
+            const tracking = rawTrack && rawTrack !== '—' && rawTrack !== '-' ? rawTrack : '';
             const notifyWA = document.getElementById('modalNotifyWhatsApp')?.checked;
 
             // Live API persistence to database

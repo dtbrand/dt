@@ -56,18 +56,21 @@ class DatabaseSeeder
             $report['seeded_categories']++;
         }
 
-        // ── 2. Admin user ──
-        $adminEmail = 'admin@yourdomain.com';
-        $checkAdmin = $pdo->prepare('SELECT id FROM users WHERE email = ? LIMIT 1');
-        $checkAdmin->execute([$adminEmail]);
-        if ($checkAdmin->fetch() === false) {
-            $hash = password_hash('DtBrand@Admin2026', PASSWORD_BCRYPT);
-            $insUser = $pdo->prepare(
-                "INSERT INTO users (name, email, password_hash, role, status, created_at)
-                 VALUES ('DT Brand Admin', ?, ?, 'super_admin', 'active', NOW())"
-            );
-            $insUser->execute([$adminEmail, $hash]);
-            $report['seeded_customers']++;
+        // ── 2. Bootstrap Admin user (only when explicit env credentials are supplied) ──
+        $adminEmail = trim((string)(getenv('ADMIN_SEED_EMAIL') ?: ''));
+        $adminPass = trim((string)(getenv('ADMIN_SEED_PASSWORD') ?: ''));
+        if ($adminEmail !== '' && $adminPass !== '') {
+            $checkAdmin = $pdo->prepare('SELECT id FROM users WHERE email = ? LIMIT 1');
+            $checkAdmin->execute([$adminEmail]);
+            if ($checkAdmin->fetch() === false) {
+                $hash = password_hash($adminPass, PASSWORD_BCRYPT);
+                $insUser = $pdo->prepare(
+                    "INSERT INTO users (name, email, password_hash, role, status, created_at)
+                     VALUES ('DT Brand Admin', ?, ?, 'super_admin', 'active', ?)"
+                );
+                $insUser->execute([$adminEmail, $hash, date('Y-m-d H:i:s')]);
+                $report['seeded_customers']++;
+            }
         }
 
         // ── 3. Default coupon codes ──
@@ -101,13 +104,31 @@ class DatabaseSeeder
         ]);
         $bannerStmt->execute([
             'Verified Wholesale Mill Network',
-            'Trusted by 600+ resellers across India',
+            'Trusted by B2B retailers and resellers across India',
             '/assets/images/banner-wholesale.png',
             'Become a Reseller',
             '/wholesale.php',
             2,
         ]);
         $report['seeded_banners'] = 2;
+
+        // ── 5. Approved default CMS policy pages (idempotent; preserves edits) ──
+        $defaultPages = [
+            ['/about-us', "About DT Brand's & Jai Hanuman Tex", "DT Brand's & Jai Hanuman Tex — Surat pure silk and bridal ethnic wear manufacturer."],
+            ['/wholesale-policy', 'Wholesale B2B Terms & MOQ Bale Policy', 'Direct Surat Mill B2B MOQ rules, bale billing, and GST invoicing policy.'],
+            ['/return-policy', 'Return, Exchange & Damage Replacement', '7-day transit damage and manufacturing defect replacement policy.'],
+            ['/privacy-policy', 'Privacy Policy & Data Security', 'Customer personal information protection and payment encryption standards.'],
+            ['/shipping-policy', 'Shipping & Delhivery Courier SLAs', 'Pan-India dispatch and courier delivery SLA schedules.'],
+        ];
+        $chkPage = $pdo->prepare('SELECT id FROM cms_pages WHERE slug = ? LIMIT 1');
+        $insPage = $pdo->prepare("INSERT INTO cms_pages (slug, title, content, status, created_at, updated_at) VALUES (?, ?, ?, 'published', ?, ?)");
+        $nowTs = date('Y-m-d H:i:s');
+        foreach ($defaultPages as [$slug, $title, $content]) {
+            $chkPage->execute([$slug]);
+            if ($chkPage->fetchColumn() === false) {
+                $insPage->execute([$slug, $title, $content, $nowTs, $nowTs]);
+            }
+        }
 
         $report['current_products'] = count(ProductCatalog::getAll());
         $report['current_customers'] = count(CustomerManager::getAll());

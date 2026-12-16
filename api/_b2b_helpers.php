@@ -160,52 +160,12 @@ if (!function_exists('dt_b2b_authorize_order_view')) {
 }
 
 if (!function_exists('dt_b2b_ensure_extra_tables')) {
+    /**
+     * Retained for signature compatibility; schema creation belongs strictly to migrations (DT-022).
+     */
     function dt_b2b_ensure_extra_tables(?\PDO $pdo): void
     {
-        static $ready = false;
-        if ($ready || $pdo === null) {
-            return;
-        }
-        $ready = true;
-        $queries = [
-            "CREATE TABLE IF NOT EXISTS `personal_links` (
-                `id` INT AUTO_INCREMENT PRIMARY KEY,
-                `customer_id` INT NOT NULL UNIQUE,
-                `code` VARCHAR(64) NOT NULL UNIQUE,
-                `title` VARCHAR(120) DEFAULT 'Private Collection & Invite Link',
-                `channel` VARCHAR(32) DEFAULT 'customer',
-                `is_private` TINYINT(1) DEFAULT 1,
-                `access_pin_hash` VARCHAR(255) DEFAULT '',
-                `status` VARCHAR(24) DEFAULT 'active',
-                `clicks_count` INT DEFAULT 0,
-                `signups_count` INT DEFAULT 0,
-                `orders_count` INT DEFAULT 0,
-                `revenue_generated` DECIMAL(12,2) DEFAULT 0.00,
-                `last_visited_at` DATETIME NULL,
-                `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
-            "CREATE TABLE IF NOT EXISTS `support_tickets` (
-                `id` INT AUTO_INCREMENT PRIMARY KEY,
-                `ticket_code` VARCHAR(48) NOT NULL UNIQUE,
-                `customer_id` INT NOT NULL,
-                `channel` VARCHAR(32) DEFAULT 'wholesale',
-                `order_number` VARCHAR(64) DEFAULT '',
-                `category` VARCHAR(80) DEFAULT 'General Query',
-                `message` TEXT NOT NULL,
-                `status` VARCHAR(32) DEFAULT 'In Progress',
-                `admin_reply` TEXT NULL,
-                `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
-        ];
-        foreach ($queries as $sql) {
-            try {
-                $pdo->exec($sql);
-            } catch (\Throwable $e) {
-                error_log('dt_b2b_ensure_extra_tables warning: ' . $e->getMessage());
-            }
-        }
+        // Schema ownership moved to database/migrations and cloudflare/schema.sql.
     }
 }
 
@@ -269,7 +229,12 @@ if (!function_exists('dt_ensure_personal_link')) {
             $channel = strtolower(trim((string)($user['type'] ?? 'customer')));
             $name = trim((string)($user['name'] ?? 'Partner'));
             $title = $name . "'s Private Collection Link";
-            $ins = $pdo->prepare("INSERT IGNORE INTO `personal_links` (customer_id, code, title, channel, is_private, status) VALUES (?, ?, ?, ?, 1, 'active')");
+            $driver = '';
+            try {
+                $driver = strtolower((string)$pdo->getAttribute(\PDO::ATTR_DRIVER_NAME));
+            } catch (\Throwable $ignore) {}
+            $ignoreKw = $driver === 'sqlite' ? 'INSERT OR IGNORE INTO' : 'INSERT IGNORE INTO';
+            $ins = $pdo->prepare("{$ignoreKw} `personal_links` (customer_id, code, title, channel, is_private, status) VALUES (?, ?, ?, ?, 1, 'active')");
             $ins->execute([$cid, $code, $title, $channel]);
             $stmt->execute([$cid]);
             $row = $stmt->fetch(\PDO::FETCH_ASSOC) ?: null;
@@ -318,7 +283,7 @@ if (!function_exists('dt_b2b_create_ticket')) {
         $code = 'TCK-' . (1000 + $tid);
         $pdo->prepare("UPDATE `support_tickets` SET ticket_code = ? WHERE id = ?")->execute([$code, $tid]);
         $tickets = dt_b2b_get_tickets($pdo, $customerId, $channel);
-        return ['success' => true, 'id' => $code, 'tickets' => $tickets, 'message' => "Support ticket #{$code} created cleanly."];
+        return ['success' => true, 'id' => $code, 'db_id' => $tid, 'tickets' => $tickets, 'message' => "Support ticket #{$code} created cleanly."];
     }
 }
 

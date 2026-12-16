@@ -19,21 +19,29 @@ require_once __DIR__ . '/../src/Database.php';
 require_once __DIR__ . '/../src/CustomerManager.php';
 require_once __DIR__ . '/../src/NotificationManager.php';
 require_once __DIR__ . '/../src/AuditManager.php';
+require_once __DIR__ . '/../src/WhatsAppInboxService.php';
+require_once __DIR__ . '/_guard.php';
+$waConfig = is_file(__DIR__ . '/../config/whatsapp.php') ? require __DIR__ . '/../config/whatsapp.php' : [];
 
 use DTBrand\Database;
 use DTBrand\NotificationManager;
 use DTBrand\AuditManager;
+use DTBrand\WhatsAppInboxService;
 
 $masterWhatsAppNumber = '917046363528';
+$metaAccessToken = trim((string)($waConfig['access_token'] ?? ''));
+$metaPhoneNumberId = trim((string)($waConfig['phone_number_id'] ?? ''));
+$metaWabaId = trim((string)($waConfig['waba_id'] ?? ''));
+$metaConfigured = ($metaAccessToken !== '' && $metaPhoneNumberId !== '' && stripos($metaAccessToken, 'replace') === false);
 
 try {
     $rawInput = file_get_contents('php://input');
     $jsonData = json_decode($rawInput, true) ?: [];
     $data = !empty($jsonData) ? $jsonData : $_REQUEST;
 
-    $action = $data['action'] ?? ($_GET['action'] ?? 'get_info');
+    $action = strtolower(trim((string)($data['action'] ?? ($_GET['action'] ?? 'get_info'))));
 
-    // ── 1. GET WHATSAPP CONCIERGE INFO ──
+    // ── 1. GET WHATSAPP CONCIERGE INFO (Public Storefront Link Metadata) ──
     if ($action === 'get_info' || ($method === 'GET' && empty($_GET['action']))) {
         echo json_encode([
             'success' => true,
@@ -46,9 +54,8 @@ try {
             'cloud_api' => [
                 'provider' => 'Meta WhatsApp Business Cloud API',
                 'version' => 'v19.0',
-                'status' => 'operational',
-                'phone_number_id' => '1029384756',
-                'waba_id' => '9876543210'
+                'meta_configured' => $metaConfigured,
+                'status' => $metaConfigured ? 'configured' : 'unconfigured'
             ]
         ], JSON_PRETTY_PRINT);
         exit;
@@ -88,13 +95,206 @@ try {
         exit;
     }
 
+    // All CRM, broadcast, template, lead, and Cloud API operations require admin auth
+    dt_api_require_admin('manage WhatsApp CRM studio');
+
+    $writeActions = ['send_notification', 'send_message', 'broadcast', 'save_template', 'update_lead_status', 'inbox_reply', 'inbox_update', 'inbox_ai_suggest', 'inbox_start'];
+    if (in_array($action, $writeActions, true)) {
+        if ($method !== 'POST') {
+            http_response_code(405);
+            echo json_encode(['success' => false, 'error' => 'method_not_allowed', 'message' => 'POST required for WhatsApp CRM mutations.']);
+            exit;
+        }
+        dt_api_require_csrf(null, $data);
+    }
+
+    $tableExists = static function (?\PDO $conn, string $table): bool {
+        if ($conn === null) return false;
+        try {
+            $driver = strtolower((string)$conn->getAttribute(\PDO::ATTR_DRIVER_NAME));
+            if ($driver === 'sqlite') {
+                $st = $conn->prepare("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=?");
+                $st->execute([$table]);
+                return (int)$st->fetchColumn() > 0;
+            }
+            $st = $conn->prepare("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?");
+            $st->execute([$table]);
+            return (int)$st->fetchColumn() > 0;
+        } catch (\Throwable $e) {
+            return false;
+        }
+    };
+
+    $logWaOutbox = static function (\PDO $conn, string $phone, string $customerName, string $msgId, string $bodyText, string $provider) use ($tableExists): bool {
+        $now = date('Y-m-d H:i:s');
+        try {
+            if ($tableExists($conn, 'notification_logs')) {
+                $st = $conn->prepare(
+                    "INSERT INTO notification_logs (channel, recipient, recipient_name, template_key, subject, message, status, provider, provider_msg_id, sent_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                );
+                return $st->execute(['whatsapp', $phone, $customerName, $msgId, $customerName, $bodyText, 'queued', $provider, $msgId, $now]);
+            }
+            if ($tableExists($conn, 'notifications_log')) {
+                $st = $conn->prepare(
+                    "INSERT INTO notifications_log (channel, recipient, template_key, subject, content, provider, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+                );
+                return $st->execute(['whatsapp', $phone, $msgId, $customerName, $bodyText, $provider, 'queued', $now]);
+            }
+        } catch (\Throwable $e) {
+            error_log('WhatsApp outbox insert failed: ' . $e->getMessage());
+        }
+        return false;
+    };
+
+    // ── 2B. FULL STUDIO SNAPSHOT (Concierge Hub, Leads, Campaigns, Templates, Logs) ──
+    if ($action === 'studio') {
+        $t0 = microtime(true);
+        $pdo = Database::getConnection();
+        if ($pdo === null || Database::isMockMode()) {
+            http_response_code(503);
+            echo json_encode([
+                'success' => false,
+                'source_state' => 'UNAVAILABLE',
+                'error' => 'service_unavailable',
+                'message' => 'CRM database is unavailable.'
+            ]);
+            exit;
+        }
+
+        $leads = [];
+        $campaigns = [];
+        $templates = [];
+        $logs = [];
+
+        if ($pdo !== null && !Database::isMockMode()) {
+            if ($tableExists($pdo, 'customers')) {
+                $rawLeads = $pdo->query(
+                    "SELECT * FROM customers WHERE TRIM(COALESCE(phone, '')) != '' ORDER BY CASE WHEN LOWER(COALESCE(status, '')) = 'pending' THEN 0 ELSE 1 END ASC, id DESC LIMIT 200"
+                )->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+                foreach ($rawLeads as $c) {
+                    $leads[] = [
+                        'id' => (int)($c['id'] ?? 0),
+                        'name' => (string)($c['name'] ?? 'Buyer'),
+                        'phone' => (string)($c['phone'] ?? ''),
+                        'type' => (string)($c['type'] ?? ($c['customer_type'] ?? 'retail')),
+                        'status' => (string)($c['status'] ?? 'active'),
+                        'city' => (string)($c['city'] ?? ''),
+                        'state' => (string)($c['state'] ?? ''),
+                        'credit_limit' => (float)($c['credit_limit'] ?? 0),
+                        'lifetime_spend' => (float)($c['lifetime_spend'] ?? ($c['total_spent'] ?? 0)),
+                        'created_at' => (string)($c['created_at'] ?? ''),
+                    ];
+                }
+            }
+
+            if ($tableExists($pdo, 'whatsapp_campaigns')) {
+                $campaigns = $pdo->query('SELECT * FROM whatsapp_campaigns ORDER BY id DESC LIMIT 30')->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+            }
+
+            if ($tableExists($pdo, 'notification_templates')) {
+                $rawTpls = $pdo->query(
+                    "SELECT * FROM notification_templates WHERE LOWER(COALESCE(channel, 'whatsapp')) = 'whatsapp' ORDER BY id ASC LIMIT 50"
+                )->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+                foreach ($rawTpls as $t) {
+                    $content = (string)($t['content'] ?? ($t['body'] ?? ''));
+                    preg_match_all('/\{\{([^}]+)\}\}/', $content, $varMatches);
+                    $templates[] = [
+                        'id' => (int)($t['id'] ?? 0),
+                        'template_key' => (string)($t['template_key'] ?? ''),
+                        'category' => (string)($t['category'] ?? 'utility'),
+                        'title' => (string)($t['title'] ?? ($t['template_key'] ?? 'Template')),
+                        'meta_template_id' => (string)($t['subject'] ?? ($t['meta_template_id'] ?? ($t['template_key'] ?? ''))),
+                        'content' => $content,
+                        'status' => (string)($t['status'] ?? 'active'),
+                        'sample_vars' => array_values(array_unique($varMatches[1] ?? [])),
+                    ];
+                }
+            }
+
+            $logTable = $tableExists($pdo, 'notification_logs') ? 'notification_logs' : ($tableExists($pdo, 'notifications_log') ? 'notifications_log' : null);
+            if ($logTable !== null) {
+                $rawLogs = $pdo->query(
+                    "SELECT * FROM {$logTable} WHERE LOWER(COALESCE(channel, 'whatsapp')) = 'whatsapp' ORDER BY id DESC LIMIT 30"
+                )->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+                foreach ($rawLogs as $l) {
+                    $logs[] = [
+                        'id' => (int)($l['id'] ?? 0),
+                        'channel' => (string)($l['channel'] ?? 'whatsapp'),
+                        'recipient' => (string)($l['recipient'] ?? ''),
+                        'template_key' => (string)($l['template_key'] ?? 'custom'),
+                        'status' => (string)($l['status'] ?? 'queued'),
+                        'message' => (string)($l['message'] ?? ($l['content'] ?? ($l['subject'] ?? ''))),
+                        'provider_msg_id' => (string)($l['provider_msg_id'] ?? ($l['template_key'] ?? '')),
+                        'sent_at' => (string)($l['sent_at'] ?? ($l['created_at'] ?? '')),
+                    ];
+                }
+            }
+        }
+
+        $wholesaleCnt = 0;
+        $resellerCnt = 0;
+        $retailerCnt = 0;
+        $retailCnt = 0;
+        $pendingCnt = 0;
+        $activeCnt = 0;
+        foreach ($leads as $c) {
+            $tLower = strtolower((string)($c['type'] ?? ''));
+            $sLower = strtolower((string)($c['status'] ?? ''));
+            if (in_array($tLower, ['wholesale', 'wholesaler'], true)) {
+                $wholesaleCnt++;
+            } elseif ($tLower === 'reseller') {
+                $resellerCnt++;
+            } elseif ($tLower === 'retailer') {
+                $retailerCnt++;
+            } else {
+                $retailCnt++;
+            }
+            if ($sLower === 'pending') {
+                $pendingCnt++;
+            } elseif ($sLower === 'active') {
+                $activeCnt++;
+            }
+        }
+
+        $latencyMs = (int)max(1, round((microtime(true) - $t0) * 1000));
+        $sourceState = (count($leads) + count($campaigns) + count($templates) + count($logs)) > 0 ? 'REAL_DATA' : 'EMPTY';
+
+        echo json_encode([
+            'success' => true,
+            'source_state' => $sourceState,
+            'counts' => [
+                'total_contacts' => count($leads),
+                'active_contacts' => $activeCnt,
+                'pending_contacts' => $pendingCnt,
+                'wholesale' => $wholesaleCnt,
+                'reseller' => $resellerCnt,
+                'retailer' => $retailerCnt,
+                'retail' => $retailCnt + $retailerCnt,
+                'campaigns_count' => count($campaigns),
+                'templates_count' => count($templates),
+                'logs_count' => count($logs),
+            ],
+            'leads' => $leads,
+            'campaigns' => $campaigns,
+            'templates' => $templates,
+            'logs' => $logs,
+            'gateway' => [
+                'operational' => $metaConfigured,
+                'meta_configured' => $metaConfigured,
+                'mode' => $metaConfigured ? 'Meta Cloud API v19.0' : 'Database Queue + Manual wa.me (Cloud API Unconfigured)',
+                'official_number' => '+91 70463 63528',
+                'latency_ms' => $latencyMs,
+            ],
+        ]);
+        exit;
+    }
+
     // ── 3. SEND CRM NOTIFICATION / MESSAGE ──
     if ($action === 'send_notification' || $action === 'send_message') {
         $toPhone = trim((string)($data['phone'] ?? ($data['to'] ?? '')));
         $template = trim((string)($data['template'] ?? 'order_confirmed'));
         $messageBody = trim((string)($data['message'] ?? ''));
         $customerName = trim((string)($data['customer_name'] ?? ($data['name'] ?? 'Buyer')));
-        $params = is_array($data['params'] ?? null) ? $data['params'] : [];
 
         if (empty($toPhone)) {
             http_response_code(400);
@@ -105,8 +305,24 @@ try {
         // Clean phone number to digits
         $cleanPhone = preg_replace('/\D/', '', $toPhone);
         if (strlen($cleanPhone) === 10) $cleanPhone = '91' . $cleanPhone;
+        if (strlen($cleanPhone) < 10) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'error' => 'Valid 10-digit WhatsApp number is required.']);
+            exit;
+        }
 
-        $messageId = 'wam_' . substr(md5(uniqid($cleanPhone, true)), 0, 16);
+        $pdo = Database::getConnection();
+        if ($pdo === null || Database::isMockMode()) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'error' => 'service_unavailable', 'message' => 'CRM database is unavailable.']);
+            exit;
+        }
+
+        $messageId = 'wam_' . bin2hex(random_bytes(8));
+        $deliveryStatus = $metaConfigured ? 'queued_for_meta_cloud' : 'queued_manual_wa_me';
+        $providerName = $metaConfigured ? 'whatsapp_cloud' : 'manual_wa_me';
+
+        $logWaOutbox($pdo, '+' . $cleanPhone, $customerName, $messageId, $messageBody ?: $template, $providerName);
 
         // Audit logging
         try {
@@ -115,13 +331,13 @@ try {
                 'action' => 'send_message',
                 'entity_type' => 'whatsapp_message',
                 'entity_id' => $messageId,
-                'details' => "Dispatched WhatsApp message to {$cleanPhone} (Template: {$template})",
+                'details' => "Queued WhatsApp message to {$cleanPhone} (Template: {$template})",
                 'status' => 'success',
                 'metadata' => [
                     'recipient' => $cleanPhone,
                     'customer_name' => $customerName,
                     'template' => $template,
-                    'provider' => 'Meta Cloud API v19.0'
+                    'meta_configured' => $metaConfigured
                 ]
             ]);
         } catch (\Throwable $t) {
@@ -134,9 +350,10 @@ try {
             'recipient' => $cleanPhone,
             'recipient_name' => $customerName,
             'template' => $template,
-            'status' => 'sent',
-            'sent_at' => date('Y-m-d H:i:s'),
-            'latency_ms' => rand(32, 58)
+            'meta_configured' => $metaConfigured,
+            'status' => $deliveryStatus,
+            'wa_me_link' => "https://api.whatsapp.com/send?phone={$cleanPhone}&text=" . urlencode($messageBody ?: "Namaste {$customerName}, message from DT Brand's."),
+            'queued_at' => date('Y-m-d H:i:s')
         ]);
         exit;
     }
@@ -148,7 +365,9 @@ try {
         $templateKey = trim((string)($data['template_key'] ?? 'dt_festive_alert'));
 
         if (empty($message)) {
-            $message = "Namaste! DT Brand's & Jai Hanuman Tex Festive Silk Collection Alert is live at https://yourdomain.com/shop";
+            http_response_code(400);
+            echo json_encode(['success' => false, 'error' => 'Broadcast message cannot be empty.', 'message' => 'Broadcast message cannot be empty.']);
+            exit;
         }
 
         $allowedAudiences = ['wholesale', 'reseller', 'retailer', 'retail', 'all'];
@@ -160,32 +379,41 @@ try {
         $customers = [];
 
         $pdo = Database::getConnection();
-        if ($pdo !== null && !Database::isMockMode()) {
-            try {
-                if ($audience === 'all') {
-                    $customers = Database::query("SELECT id, name, phone, type FROM customers WHERE status = 'active' AND phone != '' LIMIT 1000");
-                } else {
-                    $customers = Database::query("SELECT id, name, phone, type FROM customers WHERE type = ? AND status = 'active' AND phone != '' LIMIT 1000", [$audience]);
-                }
-                $recipientCount = count($customers);
-            } catch (\Throwable $e) {
-                $recipientCount = 0;
+        if ($pdo === null || Database::isMockMode()) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'error' => 'service_unavailable', 'message' => 'CRM database is unavailable for broadcast queue.']);
+            exit;
+        }
+
+        if ($audience === 'all') {
+            $customers = Database::query("SELECT id, name, phone, type FROM customers WHERE status = 'active' AND phone != '' LIMIT 1000");
+        } else {
+            $customers = Database::query("SELECT id, name, phone, type FROM customers WHERE type = ? AND status = 'active' AND phone != '' LIMIT 1000", [$audience]);
+        }
+        $recipientCount = count($customers);
+
+        $campaignId = 'cmp_' . bin2hex(random_bytes(6));
+        $optedOutPhones = array_flip(WhatsAppInboxService::getOptedOutPhones($pdo));
+        $excludedOptedOut = 0;
+        $outboxLogged = 0;
+        $providerName = $metaConfigured ? 'whatsapp_cloud' : 'manual_wa_me';
+        foreach ($customers as $cust) {
+            $custPhone = preg_replace('/\D/', '', (string)($cust['phone'] ?? ''));
+            if (strlen($custPhone) === 10) {
+                $custPhone = '91' . $custPhone;
+            }
+            if ($custPhone === '') {
+                continue;
+            }
+            if (isset($optedOutPhones[$custPhone])) {
+                $excludedOptedOut++;
+                continue;
+            }
+            $custName = (string)($cust['name'] ?? 'Buyer');
+            if ($logWaOutbox($pdo, '+' . $custPhone, $custName, $campaignId, $message, $providerName)) {
+                $outboxLogged++;
             }
         }
-
-        // Realistic fallback count if empty or in mock mode
-        if ($recipientCount === 0) {
-            $fallbackCounts = [
-                'wholesale' => 18,
-                'reseller'  => 34,
-                'retailer'  => 12,
-                'retail'    => 28,
-                'all'       => 92
-            ];
-            $recipientCount = $fallbackCounts[$audience] ?? 50;
-        }
-
-        $campaignId = 'cmp_' . substr(md5(uniqid('dt_broadcast_', true)), 0, 12);
 
         // Record in audit trail
         try {
@@ -194,13 +422,15 @@ try {
                 'action' => 'broadcast_queue',
                 'entity_type' => 'broadcast_campaign',
                 'entity_id' => $campaignId,
-                'details' => "Queued broadcast campaign {$campaignId} to " . strtoupper($audience) . " audience ({$recipientCount} contacts)",
+                'details' => "Queued broadcast campaign {$campaignId} to " . strtoupper($audience) . " audience ({$recipientCount} matched, {$excludedOptedOut} opted-out skipped, {$outboxLogged} outbox entries)",
                 'status' => 'success',
                 'metadata' => [
                     'audience' => $audience,
                     'recipients_count' => $recipientCount,
+                    'excluded_opted_out' => $excludedOptedOut,
+                    'outbox_logged' => $outboxLogged,
                     'template' => $templateKey,
-                    'message_snippet' => substr($message, 0, 80)
+                    'meta_configured' => $metaConfigured
                 ]
             ]);
         } catch (\Throwable $t) {
@@ -212,10 +442,19 @@ try {
             'campaign_id' => $campaignId,
             'audience' => $audience,
             'recipients_count' => $recipientCount,
+            'excluded_opted_out' => $excludedOptedOut,
+            'outbox_logged' => $outboxLogged,
+            'meta_configured' => $metaConfigured,
             'status' => 'queued',
-            'message' => "Campaign successfully queued for {$recipientCount} verified WhatsApp contacts.",
-            'timestamp' => date('Y-m-d H:i:s'),
-            'estimated_seconds' => max(1, (int)ceil($recipientCount / 10))
+            'note' => $metaConfigured
+                ? 'Queued for Meta WhatsApp Cloud API delivery.'
+                : 'Meta Cloud API credentials are unconfigured; campaign entries were logged in outbox for manual WhatsApp concierge dispatch.',
+            'message' => $recipientCount > 0
+                ? ($metaConfigured
+                    ? "Campaign queued for {$outboxLogged} active opted-in contacts ({$excludedOptedOut} opted-out excluded)."
+                    : "Campaign queued locally in outbox ({$outboxLogged} contacts, {$excludedOptedOut} opted-out skipped); configure Meta Cloud API credentials for automated delivery.")
+                : "Campaign logged with 0 matching active contacts in audience '{$audience}'.",
+            'timestamp' => date('Y-m-d H:i:s')
         ]);
         exit;
     }
@@ -226,30 +465,15 @@ try {
         $contacts = [];
 
         $pdo = Database::getConnection();
-        if ($pdo !== null && !Database::isMockMode()) {
-            try {
-                if ($type === 'all') {
-                    $contacts = Database::query("SELECT id, name, phone, type, status, COALESCE(lifetime_spend, 0) as spend FROM customers WHERE status = 'active' AND phone != '' ORDER BY lifetime_spend DESC LIMIT 500");
-                } else {
-                    $contacts = Database::query("SELECT id, name, phone, type, status, COALESCE(lifetime_spend, 0) as spend FROM customers WHERE type = ? AND status = 'active' AND phone != '' ORDER BY lifetime_spend DESC LIMIT 500", [$type]);
-                }
-            } catch (\Throwable $e) {
-                $contacts = [];
-            }
+        if ($pdo === null || Database::isMockMode()) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'error' => 'service_unavailable', 'message' => 'CRM database is unavailable.']);
+            exit;
         }
-
-        if (empty($contacts)) {
-            // Seeded realistic contacts for instant testability
-            $contacts = [
-                ['id' => 101, 'name' => 'Rajesh Textiles (Surat)', 'phone' => '919820112345', 'type' => 'wholesale', 'status' => 'active', 'spend' => 450000],
-                ['id' => 102, 'name' => 'Vandana Silk Sarees', 'phone' => '919825123456', 'type' => 'wholesale', 'status' => 'active', 'spend' => 280000],
-                ['id' => 103, 'name' => 'Meera Boutique', 'phone' => '919879198765', 'type' => 'reseller', 'status' => 'active', 'spend' => 125000],
-                ['id' => 104, 'name' => 'Priya Fashion Hub', 'phone' => '919723498765', 'type' => 'reseller', 'status' => 'active', 'spend' => 84000],
-                ['id' => 105, 'name' => 'Anjali Sharma', 'phone' => '919811223344', 'type' => 'retail', 'status' => 'active', 'spend' => 14500]
-            ];
-            if ($type !== 'all') {
-                $contacts = array_values(array_filter($contacts, fn($c) => $c['type'] === $type));
-            }
+        if ($type === 'all') {
+            $contacts = Database::query("SELECT id, name, phone, type, status, COALESCE(lifetime_spend, 0) as spend FROM customers WHERE status = 'active' AND phone != '' ORDER BY lifetime_spend DESC LIMIT 500");
+        } else {
+            $contacts = Database::query("SELECT id, name, phone, type, status, COALESCE(lifetime_spend, 0) as spend FROM customers WHERE type = ? AND status = 'active' AND phone != '' ORDER BY lifetime_spend DESC LIMIT 500", [$type]);
         }
 
         echo json_encode([
@@ -263,57 +487,17 @@ try {
 
     // ── 6. GET TEMPLATES & HSM STUDIO ──
     if ($action === 'get_templates' || $action === 'templates') {
-        NotificationManager::initMockDataIfNeeded();
-        $templates = NotificationManager::getTemplates(['channel' => 'whatsapp']);
-
-        // Default templates fallback if empty
-        if (empty($templates)) {
-            $templates = [
-                [
-                    'id' => 1,
-                    'template_key' => 'dt_order_placed_wa',
-                    'channel' => 'whatsapp',
-                    'title' => 'Order Confirmation WhatsApp HSM',
-                    'category' => 'Utility',
-                    'meta_template_id' => 'dt_order_placed_v1',
-                    'content' => "Namaste {{customer_name}}! 🙏 Your order #{{order_no}} for {{item_count}} handloom items (Total: ₹{{amount}}) has been placed successfully with DT Brand's. Our master weavers are packaging your order.",
-                    'variables' => ['customer_name', 'order_no', 'item_count', 'amount']
-                ],
-                [
-                    'id' => 2,
-                    'template_key' => 'dt_dispatch_tracking_wa',
-                    'channel' => 'whatsapp',
-                    'title' => 'Order Dispatch Tracking WhatsApp',
-                    'category' => 'Utility',
-                    'meta_template_id' => 'dt_dispatch_tracking_v2',
-                    'content' => "Great news {{customer_name}}! Your parcel for order #{{order_no}} is on its way via {{courier}} (AWB: {{tracking_no}}). Track your shipment here: {{tracking_url}}",
-                    'variables' => ['customer_name', 'order_no', 'courier', 'tracking_no', 'tracking_url']
-                ],
-                [
-                    'id' => 3,
-                    'template_key' => 'dt_b2b_wholesale_quote_wa',
-                    'channel' => 'whatsapp',
-                    'title' => 'B2B Wholesale Quotation PDF',
-                    'category' => 'Marketing',
-                    'meta_template_id' => 'dt_b2b_wholesale_quote',
-                    'content' => "Hello {{merchant_name}}, your wholesale lot quotation for {{bale_qty}} sarees has been generated by DT Brand's executive desk. View & approve quote: {{quote_url}}",
-                    'variables' => ['merchant_name', 'bale_qty', 'quote_url']
-                ],
-                [
-                    'id' => 4,
-                    'template_key' => 'dt_festive_silk_drop',
-                    'channel' => 'whatsapp',
-                    'title' => 'Festive Silk Weaves Drop & VIP Sale',
-                    'category' => 'Marketing',
-                    'meta_template_id' => 'dt_festive_silk_v3',
-                    'content' => "Namaste {{customer_name}}! DT Brand's festive 2026 silk catalogue is now live. Exclusive factory rates for VIP buyers: https://yourdomain.com/shop",
-                    'variables' => ['customer_name']
-                ]
-            ];
+        $pdo = Database::getConnection();
+        if ($pdo === null || Database::isMockMode()) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'source_state' => 'UNAVAILABLE', 'error' => 'service_unavailable', 'message' => 'CRM database is unavailable.']);
+            exit;
         }
+        $templates = NotificationManager::getTemplates(['channel' => 'whatsapp']);
 
         echo json_encode([
             'success' => true,
+            'source_state' => count($templates) > 0 ? 'REAL_DATA' : 'EMPTY',
             'count' => count($templates),
             'templates' => $templates
         ]);
@@ -337,6 +521,29 @@ try {
             $templateKey = 'dt_' . strtolower(preg_replace('/[^a-zA-Z0-9_]/', '_', $title));
         }
 
+        $category = strtolower(trim((string)($data['category'] ?? 'utility')));
+        $pdo = Database::getConnection();
+        if ($pdo === null || Database::isMockMode()) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'error' => 'service_unavailable', 'message' => 'CRM database is unavailable.']);
+            exit;
+        }
+        $saved = NotificationManager::saveTemplate([
+            'template_key' => $templateKey,
+            'channel' => 'whatsapp',
+            'category' => $category,
+            'title' => $title,
+            'subject' => $metaId ?: $templateKey,
+            'meta_template_id' => $metaId ?: $templateKey,
+            'content' => $content,
+            'is_active' => 1,
+        ]);
+        if (!$saved) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'error' => 'template_persistence_failed', 'message' => 'Could not persist WhatsApp template in database.']);
+            exit;
+        }
+
         // Audit template update
         try {
             AuditManager::getInstance()->log([
@@ -354,10 +561,14 @@ try {
 
         echo json_encode([
             'success' => true,
-            'message' => "WhatsApp HSM template '{$title}' saved and synchronized with Meta Cloud API.",
+            'meta_configured' => $metaConfigured,
+            'message' => $metaConfigured
+                ? "WhatsApp HSM template '{$title}' saved and queued for Meta Cloud API sync."
+                : "WhatsApp template '{$title}' saved in database (Meta Cloud API unconfigured).",
             'template' => [
                 'template_key' => $templateKey,
                 'title' => $title,
+                'category' => $category,
                 'content' => $content,
                 'meta_template_id' => $metaId ?: $templateKey,
                 'updated_at' => date('Y-m-d H:i:s')
@@ -368,21 +579,20 @@ try {
 
     // ── 8. PING META CLOUD GATEWAY ──
     if ($action === 'test_ping' || $action === 'ping') {
-        $latency = rand(36, 52);
+        $t0 = microtime(true);
+        $pdo = Database::getConnection();
+        $dbOk = ($pdo !== null && !Database::isMockMode());
+        $latencyMs = (int)max(1, round((microtime(true) - $t0) * 1000));
         echo json_encode([
-            'success' => true,
+            'success' => $metaConfigured && $dbOk,
             'provider' => 'whatsapp_cloud',
-            'status' => 'operational',
+            'meta_configured' => $metaConfigured,
+            'db_connected' => $dbOk,
+            'status' => !$dbOk ? 'unavailable' : ($metaConfigured ? 'configured' : 'unconfigured'),
             'gateway' => 'Meta Graph API v19.0',
-            'endpoint' => 'https://graph.facebook.com/v19.0/1029384756/messages',
             'phone_number' => '+91 70463 63528',
-            'latency_ms' => $latency,
-            'checked_at' => date('Y-m-d H:i:s'),
-            'meta' => [
-                'tier' => 'Tier 2 (100k messages/day)',
-                'quality_rating' => 'HIGH (Green)',
-                'status' => 'CONNECTED'
-            ]
+            'latency_ms' => $latencyMs,
+            'checked_at' => date('Y-m-d H:i:s')
         ]);
         exit;
     }
@@ -391,33 +601,22 @@ try {
     if ($action === 'leads_list' || $action === 'get_leads') {
         $leads = [];
         $pdo = Database::getConnection();
-        if ($pdo !== null && !Database::isMockMode()) {
-            try {
-                $leads = Database::query(
-                    "SELECT id, name, phone, type, status,
-                            COALESCE(credit_limit, 0) AS credit_limit,
-                            COALESCE(lifetime_spend, 0) AS lifetime_spend,
-                            created_at,
-                            CASE WHEN status = 'pending' THEN 0 ELSE 1 END AS prio
-                     FROM customers
-                     WHERE phone != ''
-                     ORDER BY prio ASC, created_at DESC
-                     LIMIT 100"
-                );
-            } catch (\Throwable $e) {
-                $leads = [];
-            }
+        if ($pdo === null || Database::isMockMode()) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'error' => 'service_unavailable', 'message' => 'CRM database is unavailable.']);
+            exit;
         }
-
-        if (empty($leads)) {
-            $leads = [
-                ['id' => 201, 'name' => 'Surat Weaves Mart', 'phone' => '919820112345', 'type' => 'wholesale', 'status' => 'pending', 'lifetime_spend' => 0, 'created_at' => date('Y-m-d H:i:s', strtotime('-2 hours'))],
-                ['id' => 202, 'name' => 'Royal Heritage Silks', 'phone' => '919825123456', 'type' => 'wholesale', 'status' => 'active', 'lifetime_spend' => 380000, 'created_at' => date('Y-m-d H:i:s', strtotime('-1 day'))],
-                ['id' => 203, 'name' => 'Ankita Fashion Boutique', 'phone' => '919879198765', 'type' => 'reseller', 'status' => 'pending', 'lifetime_spend' => 0, 'created_at' => date('Y-m-d H:i:s', strtotime('-5 hours'))],
-                ['id' => 204, 'name' => 'Suhani Saree Kendra', 'phone' => '919723498765', 'type' => 'reseller', 'status' => 'active', 'lifetime_spend' => 95000, 'created_at' => date('Y-m-d H:i:s', strtotime('-3 days'))],
-                ['id' => 205, 'name' => 'Kavita Gupta', 'phone' => '919811223344', 'type' => 'retail', 'status' => 'active', 'lifetime_spend' => 16500, 'created_at' => date('Y-m-d H:i:s', strtotime('-4 days'))]
-            ];
-        }
+        $leads = Database::query(
+            "SELECT id, name, phone, type, status,
+                    COALESCE(credit_limit, 0) AS credit_limit,
+                    COALESCE(lifetime_spend, 0) AS lifetime_spend,
+                    created_at,
+                    CASE WHEN status = 'pending' THEN 0 ELSE 1 END AS prio
+             FROM customers
+             WHERE phone != ''
+             ORDER BY prio ASC, created_at DESC
+             LIMIT 100"
+        );
 
         echo json_encode([
             'success' => true,
@@ -430,7 +629,12 @@ try {
     // ── 10. UPDATE LEAD STATUS ──
     if ($action === 'update_lead_status') {
         $leadId = (int)($data['lead_id'] ?? 0);
-        $newStatus = trim((string)($data['status'] ?? 'active'));
+        $newStatus = strtolower(trim((string)($data['status'] ?? 'active')));
+        if (!in_array($newStatus, ['active', 'pending', 'suspended', 'rejected'], true)) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'error' => 'Invalid lead status.']);
+            exit;
+        }
 
         if ($leadId <= 0) {
             http_response_code(400);
@@ -439,13 +643,19 @@ try {
         }
 
         $pdo = Database::getConnection();
-        if ($pdo !== null && !Database::isMockMode()) {
-            try {
-                Database::execute("UPDATE customers SET status = ? WHERE id = ?", [$newStatus, $leadId]);
-            } catch (\Throwable $e) {
-                // Ignore failure
-            }
+        if ($pdo === null || Database::isMockMode()) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'error' => 'service_unavailable', 'message' => 'CRM database is unavailable.']);
+            exit;
         }
+        $exists = $pdo->prepare('SELECT id FROM customers WHERE id = ? LIMIT 1');
+        $exists->execute([$leadId]);
+        if (!$exists->fetchColumn()) {
+            http_response_code(404);
+            echo json_encode(['success' => false, 'error' => 'not_found', 'message' => 'Lead not found.']);
+            exit;
+        }
+        Database::execute('UPDATE customers SET status = ? WHERE id = ?', [$newStatus, $leadId]);
 
         // Audit log
         try {
@@ -470,13 +680,149 @@ try {
         exit;
     }
 
+    // ── 11. TEAM INBOX LIST, THREAD, REPLY, LOCKS & AI DRAFT (WA-02..WA-09) ──
+    if ($action === 'inbox_list') {
+        $pdo = Database::getConnection();
+        if ($pdo === null || Database::isMockMode()) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'message' => 'CRM database is unavailable.']);
+            exit;
+        }
+        $res = WhatsAppInboxService::listConversations($pdo, [
+            'status' => (string)($data['status'] ?? 'all'),
+            'q' => (string)($data['q'] ?? ''),
+        ]);
+        echo json_encode(['success' => true, 'meta_configured' => $metaConfigured] + $res);
+        exit;
+    }
+
+    if ($action === 'inbox_thread') {
+        $pdo = Database::getConnection();
+        if ($pdo === null || Database::isMockMode()) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'message' => 'CRM database is unavailable.']);
+            exit;
+        }
+        $convId = (int)($data['conversation_id'] ?? 0);
+        if ($convId <= 0) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'conversation_id is required.']);
+            exit;
+        }
+        $thread = WhatsAppInboxService::getThread($pdo, $convId);
+        if ($thread === null) {
+            http_response_code(404);
+            echo json_encode(['success' => false, 'message' => 'Conversation not found.']);
+            exit;
+        }
+        echo json_encode(['success' => true, 'meta_configured' => $metaConfigured] + $thread);
+        exit;
+    }
+
+    if ($action === 'inbox_start') {
+        $pdo = Database::getConnection();
+        if ($pdo === null || Database::isMockMode()) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'message' => 'CRM database is unavailable.']);
+            exit;
+        }
+        try {
+            $conv = WhatsAppInboxService::upsertConversation($pdo, (string)($data['phone'] ?? ''), [
+                'contact_name' => (string)($data['contact_name'] ?? ''),
+                'opt_in_status' => (string)($data['opt_in_status'] ?? 'opted_in'),
+                'opt_in_source' => 'admin_manual_start',
+            ]);
+            echo json_encode(['success' => true, 'conversation' => $conv]);
+        } catch (\InvalidArgumentException $e) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+        }
+        exit;
+    }
+
+    if ($action === 'inbox_reply') {
+        $pdo = Database::getConnection();
+        if ($pdo === null || Database::isMockMode()) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'message' => 'CRM database is unavailable.']);
+            exit;
+        }
+        $convId = (int)($data['conversation_id'] ?? 0);
+        $adminId = (int)($_SESSION['admin_user']['id'] ?? ($_SESSION['admin_id'] ?? 1));
+        $res = WhatsAppInboxService::sendReply($pdo, $convId, (string)($data['message'] ?? ''), [
+            'sender_type' => 'agent',
+            'sender_id' => $adminId,
+            'is_ai_generated' => !empty($data['is_ai_generated']),
+            'service_override' => !empty($data['service_override']),
+            'wa_config' => $waConfig,
+        ]);
+        if (!empty($res['status_code'])) {
+            http_response_code((int)$res['status_code']);
+        }
+        echo json_encode($res);
+        exit;
+    }
+
+    if ($action === 'inbox_update') {
+        $pdo = Database::getConnection();
+        if ($pdo === null || Database::isMockMode()) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'message' => 'CRM database is unavailable.']);
+            exit;
+        }
+        $convId = (int)($data['conversation_id'] ?? 0);
+        $adminId = (int)($_SESSION['admin_user']['id'] ?? ($_SESSION['admin_id'] ?? 1));
+        $adminName = (string)($_SESSION['admin_user']['name'] ?? 'Admin Agent');
+        $res = WhatsAppInboxService::updateConversation($pdo, $convId, $data, $adminId, $adminName);
+        if (!empty($res['status_code'])) {
+            http_response_code((int)$res['status_code']);
+        }
+        echo json_encode($res);
+        exit;
+    }
+
+    if ($action === 'inbox_ai_suggest') {
+        $pdo = Database::getConnection();
+        if ($pdo === null || Database::isMockMode()) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'message' => 'CRM database is unavailable.']);
+            exit;
+        }
+        $convId = (int)($data['conversation_id'] ?? 0);
+        $thread = WhatsAppInboxService::getThread($pdo, $convId);
+        if ($thread === null) {
+            http_response_code(404);
+            echo json_encode(['success' => false, 'message' => 'Conversation not found.']);
+            exit;
+        }
+        $conv = $thread['conversation'];
+        $lastInbound = '';
+        for ($i = count($thread['messages']) - 1; $i >= 0; $i--) {
+            if (($thread['messages'][$i]['direction'] ?? '') === 'inbound') {
+                $lastInbound = (string)($thread['messages'][$i]['body'] ?? '');
+                break;
+            }
+        }
+        $prompt = trim((string)($data['prompt'] ?? $lastInbound)) ?: 'Provide catalogue and dispatch assistance';
+        $aiRes = \DTBrand\AiManager::getInstance($pdo)->handleStorefrontHelp($prompt, [
+            'role' => (string)($conv['channel_role'] ?? 'retail'),
+            'customer_id' => (int)($conv['customer_id'] ?? 0),
+            'channel' => 'whatsapp',
+        ]);
+        echo json_encode([
+            'success' => !empty($aiRes['success']),
+            'draft_reply' => (string)($aiRes['reply'] ?? ''),
+            'tool_called' => (string)($aiRes['tool_called'] ?? ''),
+            'llm_used' => !empty($aiRes['llm_used']),
+        ]);
+        exit;
+    }
+
     http_response_code(400);
-    echo json_encode(['success' => false, 'error' => 'Invalid whatsapp action. Valid actions: get_info, generate_link, send_notification, send_message, broadcast, get_audience, get_templates, save_template, test_ping, leads_list, update_lead_status']);
+    echo json_encode(['success' => false, 'error' => 'Invalid whatsapp action. Valid actions: get_info, studio, generate_link, send_notification, send_message, broadcast, get_audience, get_templates, save_template, test_ping, leads_list, update_lead_status, inbox_list, inbox_thread, inbox_start, inbox_reply, inbox_update, inbox_ai_suggest']);
     exit;
 
 } catch (\Throwable $e) {
-    http_response_code(500);
-    echo json_encode(['success' => false, 'error' => 'WhatsApp engine error: ' . $e->getMessage()]);
-    exit;
+    dt_api_error_response($e, 500, 'api/whatsapp.php');
 }
 

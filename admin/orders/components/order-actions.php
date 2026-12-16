@@ -99,12 +99,12 @@
                 <div>
                     <label style="font-size:11.5px; font-weight:750; color:#181512; display:flex; justify-content:space-between; margin-bottom:4px;">
                         <span>AWB / Tracking Number</span>
-                        <a href="javascript:void(0)" onclick="window.DT_ORDER_STATUS.autoGenerateAWB()" style="color:#8A681F; font-weight:700; font-size:10.5px; text-decoration:none; display:inline-flex; align-items:center; gap:3px;">
+                        <a href="javascript:void(0)" onclick="window.DT_ORDER_STATUS.autoGenerateAWB()" style="color:#8A681F; font-weight:700; font-size:10.5px; text-decoration:none; display:inline-flex; align-items:center; gap:3px;" title="Assign an internal manual dispatch reference">
                             <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#8A681F" stroke-width="2.3"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                            <span>Generate</span>
+                            <span>Assign Local Ref</span>
                         </a>
                     </label>
-                    <input type="text" id="modalTrackingInput" placeholder="e.g. VRL-99821" value="VRL-99821" class="dt-order-search-input" style="height:38px; border-radius:6px; border:1px solid #D4AF37; font-weight:750; padding:0 10px; width:100%; box-sizing:border-box;">
+                    <input type="text" id="modalTrackingInput" placeholder="Enter real courier AWB (or assign local ref)" value="" class="dt-order-search-input" style="height:38px; border-radius:6px; border:1px solid #D4AF37; font-weight:750; padding:0 10px; width:100%; box-sizing:border-box;">
                 </div>
             </div>
 

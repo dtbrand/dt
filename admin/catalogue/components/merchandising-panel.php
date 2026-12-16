@@ -41,15 +41,22 @@ window.dtSaveMerchandising = function(catName) {
             hidden: card.classList.contains('is-hidden')
         };
     });
+    var csrf = window.DT_ADMIN_CSRF_TOKEN || window.DT_CSRF_TOKEN || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    var headers = { 'Content-Type': 'application/json' };
+    if (csrf) headers['X-CSRF-Token'] = csrf;
     fetch('/api/content.php', {
         method: 'POST',
         credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
+        headers: headers,
         body: JSON.stringify({ action: 'save_merchandising', category: catName || 'default', items: items })
     })
-    .then(function(r) { return r.json(); })
-    .then(function(res) {
-        if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast((res && res.message) || 'Merchandising order saved!');
+    .then(async function(r) { return { ok: r.ok, status: r.status, res: await r.json().catch(function() { return {}; }) }; })
+    .then(function(out) {
+        if (!out.ok || !out.res || !out.res.success) {
+            if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast((out.res && (out.res.message || out.res.error)) || 'Failed to save merchandising.');
+            return;
+        }
+        if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast(out.res.message || 'Merchandising order saved!');
     })
     .catch(function() { if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Network error saving merchandising.'); });
 };

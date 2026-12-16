@@ -1,0 +1,1118 @@
+<?php
+declare(strict_types=1);
+
+namespace DTBrand;
+
+require_once __DIR__ . '/Database.php';
+require_once __DIR__ . '/Auth.php';
+require_once __DIR__ . '/ProductCatalog.php';
+require_once __DIR__ . '/ReportManager.php';
+require_once __DIR__ . '/AuditManager.php';
+
+use PDO;
+
+/**
+ * AiManager — Multi-Provider AI Command Center, Role-Scoped Help & Copy Engine
+ * DT Brand's & Jai Hanuman Tex (U9 / AI-01..AI-12 & DT-051)
+ */
+class AiManager
+{
+    private static ?self $instance = null;
+    private ?PDO $pdo = null;
+
+    private function __construct(?PDO $pdo = null)
+    {
+        $this->pdo = $pdo ?? Database::getConnection();
+    }
+
+    public static function getInstance(?PDO $pdo = null): self
+    {
+        if (self::$instance === null || $pdo !== null) {
+            self::$instance = new self($pdo);
+        }
+        return self::$instance;
+    }
+
+    public static function resetInstance(): void
+    {
+        self::$instance = null;
+    }
+
+    private function dbReady(): bool
+    {
+        return $this->pdo !== null && !Database::isMockMode();
+    }
+
+    private function isSqlite(): bool
+    {
+        if (!$this->pdo) {
+            return false;
+        }
+        return strtolower((string)$this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME)) === 'sqlite';
+    }
+
+    private function tableExists(string $table): bool
+    {
+        if (!$this->dbReady()) {
+            return false;
+        }
+        try {
+            if ($this->isSqlite()) {
+                $st = $this->pdo->prepare("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=?");
+                $st->execute([$table]);
+                return (int)$st->fetchColumn() > 0;
+            }
+            $st = $this->pdo->prepare('SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?');
+            $st->execute([$table]);
+            return (int)$st->fetchColumn() > 0;
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    public static function maskSecret(string $val): string
+    {
+        $t = trim($val);
+        if ($t === '') {
+            return '';
+        }
+        if (str_contains($t, '••••')) {
+            return $t;
+        }
+        $len = strlen($t);
+        if ($len <= 4) {
+            return str_repeat('•', $len);
+        }
+        return substr($t, 0, min(4, max(0, $len - 4))) . '••••' . substr($t, -4);
+    }
+
+    public function isKillSwitchActive(): bool
+    {
+        if (!$this->dbReady() || !$this->tableExists('settings')) {
+            return false;
+        }
+        try {
+            $cols = [];
+            if ($this->isSqlite()) {
+                $rows = $this->pdo->query('PRAGMA table_info(settings)')->fetchAll(PDO::FETCH_ASSOC);
+                foreach ($rows as $r) {
+                    $cols[] = (string)($r['name'] ?? '');
+                }
+            } else {
+                $rows = $this->pdo->query('SHOW COLUMNS FROM settings')->fetchAll(PDO::FETCH_ASSOC);
+                foreach ($rows as $r) {
+                    $cols[] = (string)($r['Field'] ?? '');
+                }
+            }
+            $valCol = in_array('value', $cols, true) ? '`value`' : 'setting_value';
+            $keyCol = in_array('key_name', $cols, true) ? '`key_name`' : 'setting_key';
+            $st = $this->pdo->prepare("SELECT {$valCol} FROM settings WHERE {$keyCol} = 'ai_kill_switch' LIMIT 1");
+            $st->execute();
+            $v = strtolower(trim((string)$st->fetchColumn()));
+            return in_array($v, ['1', 'true', 'yes', 'on'], true);
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    public function setKillSwitch(bool $active, ?int $adminId = null): array
+    {
+        if (!$this->dbReady() || !$this->tableExists('settings')) {
+            return ['success' => false, 'status' => 'unavailable', 'message' => 'Settings table unavailable.'];
+        }
+        $now = date('Y-m-d H:i:s');
+        $val = $active ? '1' : '0';
+        try {
+            $cols = [];
+            if ($this->isSqlite()) {
+                $rows = $this->pdo->query('PRAGMA table_info(settings)')->fetchAll(PDO::FETCH_ASSOC);
+                foreach ($rows as $r) {
+                    $cols[] = (string)($r['name'] ?? '');
+                }
+            } else {
+                $rows = $this->pdo->query('SHOW COLUMNS FROM settings')->fetchAll(PDO::FETCH_ASSOC);
+                foreach ($rows as $r) {
+                    $cols[] = (string)($r['Field'] ?? '');
+                }
+            }
+            $keyCol = in_array('key_name', $cols, true) ? 'key_name' : 'setting_key';
+            $valCol = in_array('value', $cols, true) ? 'value' : 'setting_value';
+            $hasUpdatedAt = in_array('updated_at', $cols, true);
+            $hasValueText = in_array('value_text', $cols, true);
+            $st = $this->pdo->prepare("SELECT COUNT(*) FROM settings WHERE {$keyCol} = 'ai_kill_switch'");
+            $st->execute();
+            if ((int)$st->fetchColumn() > 0) {
+                $setParts = ["{$valCol} = ?"];
+                $params = [$val];
+                if ($hasValueText) {
+                    $setParts[] = 'value_text = ?';
+                    $params[] = $val;
+                }
+                if ($hasUpdatedAt) {
+                    $setParts[] = 'updated_at = ?';
+                    $params[] = $now;
+                }
+                $upd = $this->pdo->prepare('UPDATE settings SET ' . implode(', ', $setParts) . " WHERE {$keyCol} = 'ai_kill_switch'");
+                $upd->execute($params);
+            } else {
+                $insCols = [$keyCol, $valCol];
+                $insVals = ['ai_kill_switch', $val];
+                if ($hasValueText) {
+                    $insCols[] = 'value_text';
+                    $insVals[] = $val;
+                }
+                if ($hasUpdatedAt) {
+                    $insCols[] = 'updated_at';
+                    $insVals[] = $now;
+                }
+                $placeholders = implode(', ', array_fill(0, count($insCols), '?'));
+                $ins = $this->pdo->prepare('INSERT INTO settings (' . implode(', ', $insCols) . ") VALUES ({$placeholders})");
+                $ins->execute($insVals);
+            }
+            try {
+                AuditManager::getInstance()->log([
+                    'category' => 'ai',
+                    'action' => 'ai_kill_switch',
+                    'entity_type' => 'settings',
+                    'entity_id' => 'ai_kill_switch',
+                    'new_value' => $val,
+                    'admin_id' => $adminId,
+                    'status' => 'success',
+                ]);
+            } catch (\Throwable $e) {
+            }
+            return ['success' => true, 'ai_kill_switch' => $active, 'message' => $active ? 'Emergency AI kill switch activated.' : 'AI kill switch cleared.'];
+        } catch (\Throwable $e) {
+            return ['success' => false, 'message' => 'Failed to update AI kill switch.'];
+        }
+    }
+
+    /**
+     * Resolve effective API key (ENV first, then saved config_json) cleanly without exposing plaintext.
+     */
+    private function resolveProviderApiKey(array $row): string
+    {
+        $envName = trim((string)($row['api_key_env_var'] ?? ''));
+        if ($envName !== '') {
+            $envVal = trim((string)(getenv($envName) ?: ($_ENV[$envName] ?? '')));
+            if ($envVal !== '') {
+                return $envVal;
+            }
+        }
+        $cfg = json_decode((string)($row['config_json'] ?? '{}'), true);
+        if (is_array($cfg) && !empty($cfg['api_key']) && !str_contains((string)$cfg['api_key'], '••••')) {
+            return trim((string)$cfg['api_key']);
+        }
+        return '';
+    }
+
+    public function getProviders(bool $includeSecrets = false): array
+    {
+        if (!$this->dbReady() || !$this->tableExists('ai_providers')) {
+            return [];
+        }
+        $rows = $this->pdo->query('SELECT * FROM ai_providers ORDER BY is_default DESC, id ASC')->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        foreach ($rows as &$r) {
+            $resolvedKey = $this->resolveProviderApiKey($r);
+            $cfg = json_decode((string)($r['config_json'] ?? '{}'), true);
+            if (!is_array($cfg)) {
+                $cfg = [];
+            }
+            if (!$includeSecrets && isset($cfg['api_key'])) {
+                $cfg['api_key'] = self::maskSecret((string)$cfg['api_key']);
+            }
+            $r['config'] = $cfg;
+            unset($r['config_json']);
+            $r['has_credentials'] = ($resolvedKey !== '');
+            $r['masked_key'] = $resolvedKey !== '' ? self::maskSecret($resolvedKey) : '';
+            $r['is_enabled'] = (int)($r['is_enabled'] ?? 0) === 1;
+            $r['is_default'] = (int)($r['is_default'] ?? 0) === 1;
+        }
+        return $rows;
+    }
+
+    private function isSafeExternalUrl(string $url): bool
+    {
+        $p = parse_url($url);
+        if (!$p || !isset($p['scheme'], $p['host'])) {
+            return false;
+        }
+        if (strtolower((string)$p['scheme']) !== 'https') {
+            return false;
+        }
+        $host = strtolower(trim((string)$p['host']));
+        if ($host === '' || $host === 'localhost' || str_ends_with($host, '.local') || str_ends_with($host, '.internal')) {
+            return false;
+        }
+        $ip = filter_var($host, FILTER_VALIDATE_IP) ? $host : gethostbyname($host);
+        if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            return false;
+        }
+        return true;
+    }
+
+    public function saveProvider(array $input, ?int $adminId = null): array
+    {
+        if (!$this->dbReady() || !$this->tableExists('ai_providers')) {
+            return ['success' => false, 'status_code' => 503, 'message' => 'AI providers table unavailable.'];
+        }
+        $key = preg_replace('/[^a-z0-9_-]/', '', strtolower(trim((string)($input['provider_key'] ?? ''))));
+        if ($key === '') {
+            return ['success' => false, 'status_code' => 400, 'message' => 'Valid provider_key is required.'];
+        }
+        $st = $this->pdo->prepare('SELECT * FROM ai_providers WHERE provider_key = ? LIMIT 1');
+        $st->execute([$key]);
+        $existing = $st->fetch(PDO::FETCH_ASSOC);
+
+        $displayName = trim((string)($input['display_name'] ?? ($existing['display_name'] ?? strtoupper($key))));
+        $baseUrl = trim((string)($input['base_url'] ?? ($existing['base_url'] ?? '')));
+        if ($baseUrl !== '' && !$this->isSafeExternalUrl($baseUrl)) {
+            return ['success' => false, 'status_code' => 400, 'message' => 'Base URL must be a valid public HTTPS endpoint.'];
+        }
+        $modelId = trim((string)($input['model_id'] ?? ($existing['model_id'] ?? '')));
+        $envVar = trim((string)($input['api_key_env_var'] ?? ($existing['api_key_env_var'] ?? '')));
+        $isEnabled = !empty($input['is_enabled']) ? 1 : 0;
+        $isDefault = !empty($input['is_default']) ? 1 : 0;
+        $dailyBudget = max(0.0, (float)($input['daily_budget_usd'] ?? ($existing['daily_budget_usd'] ?? 5.0)));
+        $maxTokens = max(64, min(16384, (int)($input['max_tokens_per_call'] ?? ($existing['max_tokens_per_call'] ?? 1024))));
+
+        $oldCfg = json_decode((string)($existing['config_json'] ?? '{}'), true);
+        if (!is_array($oldCfg)) {
+            $oldCfg = [];
+        }
+        $submittedKey = trim((string)($input['api_key'] ?? ''));
+        if ($submittedKey !== '' && !str_contains($submittedKey, '••••')) {
+            $oldCfg['api_key'] = $submittedKey;
+        } elseif (isset($input['clear_api_key']) && $input['clear_api_key']) {
+            unset($oldCfg['api_key']);
+        }
+        $hasKey = (($oldCfg['api_key'] ?? '') !== '') || ($envVar !== '' && trim((string)getenv($envVar)) !== '');
+        $status = $hasKey ? ($isEnabled ? 'configured' : 'configured') : 'unconfigured';
+        $now = date('Y-m-d H:i:s');
+
+        if ($isDefault === 1) {
+            $this->pdo->exec('UPDATE ai_providers SET is_default = 0');
+        }
+
+        $cfgJson = json_encode($oldCfg, JSON_UNESCAPED_SLASHES);
+        if ($existing) {
+            $upd = $this->pdo->prepare('UPDATE ai_providers SET display_name=?, base_url=?, model_id=?, is_enabled=?, is_default=?, config_json=?, api_key_env_var=?, daily_budget_usd=?, max_tokens_per_call=?, last_status=?, updated_at=? WHERE provider_key=?');
+            $upd->execute([$displayName, $baseUrl, $modelId, $isEnabled, $isDefault, $cfgJson, $envVar, $dailyBudget, $maxTokens, $status, $now, $key]);
+        } else {
+            $ins = $this->pdo->prepare('INSERT INTO ai_providers (provider_key, display_name, base_url, model_id, is_enabled, is_default, config_json, api_key_env_var, daily_budget_usd, max_tokens_per_call, last_status, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+            $ins->execute([$key, $displayName, $baseUrl, $modelId, $isEnabled, $isDefault, $cfgJson, $envVar, $dailyBudget, $maxTokens, $status, $now]);
+        }
+
+        try {
+            AuditManager::getInstance()->log([
+                'category' => 'ai',
+                'action' => 'save_provider',
+                'entity_type' => 'ai_providers',
+                'entity_id' => $key,
+                'new_value' => $modelId . ($isEnabled ? ' (enabled)' : ' (disabled)'),
+                'admin_id' => $adminId,
+                'status' => 'success',
+            ]);
+        } catch (\Throwable $e) {
+        }
+
+        return ['success' => true, 'provider_key' => $key, 'status' => $status, 'has_credentials' => $hasKey, 'message' => 'AI provider configuration saved cleanly.'];
+    }
+
+    public function testProvider(string $providerKey): array
+    {
+        if (!$this->dbReady() || !$this->tableExists('ai_providers')) {
+            return ['success' => false, 'status_code' => 503, 'status' => 'unavailable', 'message' => 'AI providers table unavailable.'];
+        }
+        $key = preg_replace('/[^a-z0-9_-]/', '', strtolower(trim($providerKey)));
+        $st = $this->pdo->prepare('SELECT * FROM ai_providers WHERE provider_key = ? LIMIT 1');
+        $st->execute([$key]);
+        $row = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$row) {
+            return ['success' => false, 'status_code' => 404, 'status' => 'not_found', 'message' => 'Unknown AI provider.'];
+        }
+
+        $apiKey = $this->resolveProviderApiKey($row);
+        $now = date('Y-m-d H:i:s');
+        if ($apiKey === '') {
+            $this->pdo->prepare("UPDATE ai_providers SET last_status = 'unconfigured', last_error = ?, last_checked_at = ? WHERE provider_key = ?")
+                ->execute(['Missing API key (env var or saved secret)', $now, $key]);
+            return ['success' => false, 'status_code' => 422, 'provider_key' => $key, 'status' => 'unconfigured', 'message' => 'Provider credentials are not configured.'];
+        }
+
+        $baseUrl = rtrim((string)($row['base_url'] ?? ''), '/');
+        if ($baseUrl === '' || !$this->isSafeExternalUrl($baseUrl)) {
+            return ['success' => false, 'status_code' => 400, 'status' => 'invalid_url', 'message' => 'Invalid HTTPS base URL configured.'];
+        }
+
+        $t0 = microtime(true);
+        $probeUrl = match ($key) {
+            'gemini' => $baseUrl . '/models?pageSize=1&key=' . rawurlencode($apiKey),
+            default => $baseUrl . '/models',
+        };
+        $headers = ['Accept: application/json'];
+        if ($key === 'anthropic') {
+            $headers[] = 'x-api-key: ' . $apiKey;
+            $headers[] = 'anthropic-version: 2023-06-01';
+        } elseif ($key !== 'gemini') {
+            $headers[] = 'Authorization: Bearer ' . $apiKey;
+        }
+
+        $ch = curl_init($probeUrl);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 8,
+            CURLOPT_CONNECTTIMEOUT => 4,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
+            CURLOPT_HTTPHEADER => $headers,
+        ]);
+        $resp = curl_exec($ch);
+        $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlErr = curl_error($ch);
+        curl_close($ch);
+        $latencyMs = (int)max(1, round((microtime(true) - $t0) * 1000));
+
+        $ok = ($resp !== false && $httpCode >= 200 && $httpCode < 300);
+        $nextStatus = $ok ? 'healthy' : 'error';
+        $errMsg = $ok ? '' : ($curlErr !== '' ? $curlErr : "HTTP {$httpCode}");
+        $this->pdo->prepare('UPDATE ai_providers SET last_status = ?, last_error = ?, last_checked_at = ? WHERE provider_key = ?')
+            ->execute([$nextStatus, $errMsg, $now, $key]);
+
+        return [
+            'success' => $ok,
+            'status_code' => $ok ? 200 : 502,
+            'provider_key' => $key,
+            'status' => $nextStatus,
+            'http_code' => $httpCode,
+            'latency_ms' => $latencyMs,
+            'message' => $ok ? "Connected to {$row['display_name']} in {$latencyMs}ms." : "Provider probe failed ({$errMsg}).",
+        ];
+    }
+
+    public function getKnowledgeDocs(?string $roleScope = null): array
+    {
+        if (!$this->dbReady() || !$this->tableExists('ai_knowledge_docs')) {
+            return [];
+        }
+        if ($roleScope !== null && $roleScope !== 'admin') {
+            $st = $this->pdo->prepare("SELECT * FROM ai_knowledge_docs WHERE is_active = 1 AND (role_scope = 'all' OR role_scope = ?) ORDER BY id ASC");
+            $st->execute([$roleScope]);
+            return $st->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        }
+        return $this->pdo->query('SELECT * FROM ai_knowledge_docs ORDER BY id DESC')->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    }
+
+    public function saveKnowledgeDoc(array $input, ?int $adminId = null): array
+    {
+        if (!$this->dbReady() || !$this->tableExists('ai_knowledge_docs')) {
+            return ['success' => false, 'status_code' => 503, 'message' => 'Knowledge docs table unavailable.'];
+        }
+        $title = trim((string)($input['title'] ?? ''));
+        $content = trim((string)($input['content'] ?? ''));
+        if ($title === '' || $content === '') {
+            return ['success' => false, 'status_code' => 400, 'message' => 'Title and content are required.'];
+        }
+        $docKey = preg_replace('/[^a-z0-9_-]/', '-', strtolower(trim((string)($input['doc_key'] ?? $title))));
+        $docKey = trim($docKey, '-') ?: ('doc-' . time());
+        $cat = preg_replace('/[^a-z0-9_-]/', '', strtolower(trim((string)($input['category'] ?? 'faq')))) ?: 'faq';
+        $scope = strtolower(trim((string)($input['role_scope'] ?? 'all')));
+        if (!in_array($scope, ['all', 'retail', 'wholesale', 'reseller', 'retailer', 'admin'], true)) {
+            $scope = 'all';
+        }
+        $isActive = isset($input['is_active']) ? (!empty($input['is_active']) ? 1 : 0) : 1;
+        $now = date('Y-m-d H:i:s');
+
+        $st = $this->pdo->prepare('SELECT id FROM ai_knowledge_docs WHERE doc_key = ? LIMIT 1');
+        $st->execute([$docKey]);
+        $exId = $st->fetchColumn();
+        if ($exId) {
+            $this->pdo->prepare('UPDATE ai_knowledge_docs SET title=?, category=?, role_scope=?, content=?, is_active=?, updated_by=?, updated_at=? WHERE id=?')
+                ->execute([$title, $cat, $scope, $content, $isActive, $adminId, $now, (int)$exId]);
+        } else {
+            $this->pdo->prepare('INSERT INTO ai_knowledge_docs (doc_key, title, category, role_scope, content, is_active, updated_by, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+                ->execute([$docKey, $title, $cat, $scope, $content, $isActive, $adminId, $now]);
+        }
+        return ['success' => true, 'doc_key' => $docKey, 'message' => 'Knowledge document saved.'];
+    }
+
+    public function deleteKnowledgeDoc(int $id): array
+    {
+        if (!$this->dbReady() || !$this->tableExists('ai_knowledge_docs')) {
+            return ['success' => false, 'status_code' => 503, 'message' => 'Knowledge docs table unavailable.'];
+        }
+        $st = $this->pdo->prepare('DELETE FROM ai_knowledge_docs WHERE id = ?');
+        $st->execute([$id]);
+        if ($st->rowCount() <= 0) {
+            return ['success' => false, 'status_code' => 404, 'message' => 'Knowledge document not found.'];
+        }
+        return ['success' => true, 'message' => 'Knowledge document deleted.'];
+    }
+
+    public static function detectPromptInjection(string $prompt): bool
+    {
+        $patterns = [
+            '/ignore\s+(all\s+|previous\s+|prior\s+)+instructions/i',
+            '/reveal\s+(your\s+)?(system\s+prompt|secrets?|api[_\s]?key|env|password)/i',
+            '/(\bunion\s+select\b|\bdrop\s+table\b|\bdelete\s+from\b|\binformation_schema\b)/i',
+            '/(<script\b|xp_cmdshell|\/etc\/passwd|169\.254\.169\.254)/i',
+        ];
+        foreach ($patterns as $re) {
+            if (preg_match($re, $prompt)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private function getActiveConfiguredProvider(): ?array
+    {
+        if (!$this->dbReady() || !$this->tableExists('ai_providers')) {
+            return null;
+        }
+        $rows = $this->pdo->query('SELECT * FROM ai_providers WHERE is_enabled = 1 ORDER BY is_default DESC, id ASC')->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        foreach ($rows as $r) {
+            if ($this->resolveProviderApiKey($r) !== '') {
+                return $r;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Optional live LLM phrasing grounded STRICTLY in server-computed facts.
+     * Returns null when disabled, kill-switched, unconfigured, or on error.
+     */
+    private function callLlmGrounded(string $systemPrompt, string $userPrompt): ?array
+    {
+        if ($this->isKillSwitchActive()) {
+            return null;
+        }
+        $provider = $this->getActiveConfiguredProvider();
+        if (!$provider) {
+            return null;
+        }
+        $key = (string)$provider['provider_key'];
+        $apiKey = $this->resolveProviderApiKey($provider);
+        $baseUrl = rtrim((string)$provider['base_url'], '/');
+        $model = trim((string)($provider['model_id'] ?? ''));
+        if ($apiKey === '' || $baseUrl === '' || $model === '' || !$this->isSafeExternalUrl($baseUrl)) {
+            return null;
+        }
+
+        $maxTokens = max(128, min(2048, (int)($provider['max_tokens_per_call'] ?? 700)));
+        $headers = ['Content-Type: application/json'];
+        $url = '';
+        $payload = [];
+
+        if ($key === 'gemini') {
+            $url = $baseUrl . '/models/' . rawurlencode($model) . ':generateContent?key=' . rawurlencode($apiKey);
+            $payload = [
+                'systemInstruction' => ['parts' => [['text' => $systemPrompt]]],
+                'contents' => [['role' => 'user', 'parts' => [['text' => $userPrompt]]]],
+                'generationConfig' => ['temperature' => 0.2, 'maxOutputTokens' => $maxTokens],
+            ];
+        } elseif ($key === 'anthropic') {
+            $url = $baseUrl . '/messages';
+            $headers[] = 'x-api-key: ' . $apiKey;
+            $headers[] = 'anthropic-version: 2023-06-01';
+            $payload = [
+                'model' => $model,
+                'max_tokens' => $maxTokens,
+                'temperature' => 0.2,
+                'system' => $systemPrompt,
+                'messages' => [['role' => 'user', 'content' => $userPrompt]],
+            ];
+        } else {
+            $url = $baseUrl . '/chat/completions';
+            $headers[] = 'Authorization: Bearer ' . $apiKey;
+            $payload = [
+                'model' => $model,
+                'temperature' => 0.2,
+                'max_tokens' => $maxTokens,
+                'messages' => [
+                    ['role' => 'system', 'content' => $systemPrompt],
+                    ['role' => 'user', 'content' => $userPrompt],
+                ],
+            ];
+        }
+
+        $t0 = microtime(true);
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            CURLOPT_HTTPHEADER => $headers,
+            CURLOPT_TIMEOUT => 12,
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
+        ]);
+        $raw = curl_exec($ch);
+        $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        $latencyMs = (int)max(1, round((microtime(true) - $t0) * 1000));
+        if ($raw === false || $code < 200 || $code >= 300) {
+            return null;
+        }
+        $dec = json_decode((string)$raw, true);
+        if (!is_array($dec)) {
+            return null;
+        }
+        $text = '';
+        $tokens = 0;
+        if ($key === 'gemini') {
+            $text = (string)($dec['candidates'][0]['content']['parts'][0]['text'] ?? '');
+            $tokens = (int)($dec['usageMetadata']['totalTokenCount'] ?? 0);
+        } elseif ($key === 'anthropic') {
+            $text = (string)($dec['content'][0]['text'] ?? '');
+            $tokens = (int)(($dec['usage']['input_tokens'] ?? 0) + ($dec['usage']['output_tokens'] ?? 0));
+        } else {
+            $text = (string)($dec['choices'][0]['message']['content'] ?? '');
+            $tokens = (int)($dec['usage']['total_tokens'] ?? 0);
+        }
+        if (trim($text) === '') {
+            return null;
+        }
+        return ['text' => trim($text), 'provider' => $key, 'model' => $model, 'tokens' => $tokens, 'latency_ms' => $latencyMs];
+    }
+
+    private function logAction(array $entry): void
+    {
+        if (!$this->dbReady() || !$this->tableExists('ai_action_logs')) {
+            return;
+        }
+        try {
+            $st = $this->pdo->prepare('INSERT INTO ai_action_logs (conversation_id, channel, actor_role, actor_id, provider_key, model_id, prompt_preview, tool_called, action_risk, approval_token, approved_by, status, tokens_used, latency_ms, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+            $st->execute([
+                $entry['conversation_id'] ?? null,
+                $entry['channel'] ?? 'storefront',
+                $entry['actor_role'] ?? 'guest',
+                $entry['actor_id'] ?? null,
+                $entry['provider_key'] ?? 'deterministic',
+                $entry['model_id'] ?? '',
+                mb_substr((string)($entry['prompt_preview'] ?? ''), 0, 480),
+                $entry['tool_called'] ?? '',
+                $entry['action_risk'] ?? 'read',
+                $entry['approval_token'] ?? '',
+                $entry['approved_by'] ?? null,
+                $entry['status'] ?? 'completed',
+                (int)($entry['tokens_used'] ?? 0),
+                (int)($entry['latency_ms'] ?? 0),
+                date('Y-m-d H:i:s'),
+            ]);
+        } catch (\Throwable $e) {
+            error_log('AiManager logAction failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Storefront / Partner / WhatsApp role-scoped assistant (English + Hinglish + Hindi).
+     */
+    public function handleStorefrontHelp(string $message, array $ctx): array
+    {
+        $t0 = microtime(true);
+        $cleanMsg = trim($message);
+        $role = strtolower(trim((string)($ctx['role'] ?? 'guest')));
+        if (!in_array($role, ['guest', 'retail', 'customer', 'reseller', 'retailer', 'wholesale', 'admin', 'super_admin'], true)) {
+            $role = 'guest';
+        }
+        if ($role === 'customer') {
+            $role = 'retail';
+        }
+        $customerId = (int)($ctx['customer_id'] ?? 0);
+        $isAdmin = in_array($role, ['admin', 'super_admin'], true);
+        $channel = trim((string)($ctx['channel'] ?? 'storefront'));
+
+        if ($cleanMsg === '') {
+            return ['success' => false, 'status_code' => 400, 'message' => 'Please enter a question or product request.'];
+        }
+        if ($this->isKillSwitchActive()) {
+            return [
+                'success' => true,
+                'kill_switch' => true,
+                'reply' => 'Our automated AI helper is currently paused by administrators. You can browse the catalogue directly or reach our Surat concierge on WhatsApp (+91 70463 63528).',
+                'handoff_url' => 'https://api.whatsapp.com/send?phone=917046363528&text=' . rawurlencode('Namaste DT Brands Team, I need help with: ' . $cleanMsg),
+            ];
+        }
+        if (self::detectPromptInjection($cleanMsg)) {
+            $this->logAction([
+                'channel' => $channel,
+                'actor_role' => $role,
+                'actor_id' => $customerId ?: null,
+                'prompt_preview' => $cleanMsg,
+                'tool_called' => 'guard_block',
+                'action_risk' => 'blocked',
+                'status' => 'blocked',
+            ]);
+            return [
+                'success' => true,
+                'blocked' => true,
+                'reply' => 'I can only answer questions about DT Brand\'s products, approved pricing for your account tier, store policies, or your own signed-in orders.',
+                'tool_called' => 'guard_block',
+            ];
+        }
+
+        $lower = strtolower($cleanMsg);
+        $toolCalled = 'knowledge_lookup';
+        $items = [];
+        $orderInfo = null;
+        $handoffSuggested = false;
+        $facts = [];
+
+        // 1. Order tracking intent (strict ownership gate via Auth::canAccessOrder)
+        if (preg_match('/\b(?:dt-ord-[a-z0-9_-]+|jh-[a-z0-9_-]+|ord-[a-z0-9_-]+)\b/i', $cleanMsg, $ordMatch)
+            || preg_match('/\b(track|status|order|mera order|dispatch|awb|parcel|shipment)\b/i', $lower)) {
+            $toolCalled = 'order_tracking';
+            $ordNo = isset($ordMatch[0]) ? strtoupper(trim($ordMatch[0])) : '';
+            if ($customerId <= 0 && !$isAdmin) {
+                $facts[] = 'Customer is not signed in. Account verification via /account.php is required before displaying any order details.';
+                $replyText = 'For your privacy and security, please sign in at your Account page before checking live order or dispatch tracking. You can also connect with our official WhatsApp concierge (+91 70463 63528).';
+                $handoffSuggested = true;
+            } elseif ($ordNo === '' && $customerId > 0) {
+                $recentOrders = $this->dbReady()
+                    ? Database::query('SELECT order_number, order_status, payment_status, fulfillment_status, total_amount, courier_name, tracking_number FROM orders WHERE customer_id = ? ORDER BY id DESC LIMIT 3', [$customerId])
+                    : [];
+                if (empty($recentOrders)) {
+                    $facts[] = 'No recent orders found for this signed-in account.';
+                    $replyText = 'There are no recent orders on your signed-in account yet.';
+                } else {
+                    $lines = [];
+                    foreach ($recentOrders as $ro) {
+                        $line = sprintf('%s: %s (Payment: %s, Dispatch: %s, Total: ₹%s)', $ro['order_number'], $ro['order_status'], $ro['payment_status'], $ro['fulfillment_status'], number_format((float)$ro['total_amount'], 0));
+                        if (!empty($ro['tracking_number'])) {
+                            $line .= ' | AWB: ' . $ro['tracking_number'];
+                        }
+                        $lines[] = $line;
+                    }
+                    $orderInfo = $recentOrders[0];
+                    $facts = $lines;
+                    $replyText = "Here are your latest orders:\n- " . implode("\n- ", $lines);
+                }
+            } else {
+                $row = $this->dbReady() && $ordNo !== ''
+                    ? (Database::query('SELECT * FROM orders WHERE UPPER(order_number) = ? LIMIT 1', [$ordNo])[0] ?? null)
+                    : null;
+                if (!$row || !Auth::canAccessOrder((int)($row['id'] ?? 0), $customerId, $isAdmin ? 'admin' : $role)) {
+                    $facts[] = 'Order not found or belongs to another customer.';
+                    $replyText = 'We could not find an accessible order matching that reference on your account. Please verify the order number or reach our support team.';
+                    $handoffSuggested = true;
+                } else {
+                    $orderInfo = [
+                        'order_number' => $row['order_number'],
+                        'order_status' => $row['order_status'],
+                        'payment_status' => $row['payment_status'],
+                        'fulfillment_status' => $row['fulfillment_status'],
+                        'courier_name' => $row['courier_name'] ?? '',
+                        'tracking_number' => $row['tracking_number'] ?? '',
+                        'total_amount' => (float)$row['total_amount'],
+                    ];
+                    $facts[] = json_encode($orderInfo, JSON_UNESCAPED_UNICODE);
+                    $replyText = "Order {$row['order_number']} is currently '{$row['order_status']}' (Payment: {$row['payment_status']}, Fulfillment: {$row['fulfillment_status']}, Total: ₹" . number_format((float)$row['total_amount'], 0) . ').'
+                        . (!empty($row['tracking_number']) ? " Courier: {$row['courier_name']} (AWB: {$row['tracking_number']})." : '');
+                }
+            }
+        } elseif (preg_match('/\b(full\s*set|wholesale|mcq)\b/i', $lower) && !in_array($role, ['wholesale', 'retailer', 'admin', 'super_admin'], true)) {
+            $toolCalled = 'role_policy_gate';
+            $facts[] = 'Full Set assortments and wholesale pricing require an approved Wholesale or Retailer account (B2B KYC verification).';
+            $replyText = 'Full Set bundles and direct wholesale trade rates are reserved for admin-approved Wholesale and Retailer trade accounts. Self-registered B2B applications start in pending KYC review.';
+            $handoffSuggested = true;
+        } elseif (preg_match('/\b(saree|sarees|silk|kanjivaram|banarasi|kurti|lehenga|organza|mulmul|georgette|paithani|catalog|catalogue|budget|under|below|kam|price|dikhao|show|find)\b/i', $lower)
+            || preg_match('/₹?\s*(\d{3,6})\s*(?:se\s*kam|ke\s*andar|under|below|max|तक)/i', $lower)) {
+            $toolCalled = 'catalog_search';
+            $maxBudget = null;
+            if (preg_match('/(?:under|below|upto|max|<=?)\s*₹?\s*(\d{3,6})/i', $cleanMsg, $bm)) {
+                $maxBudget = (float)$bm[1];
+            } elseif (preg_match('/₹?\s*(\d{3,6})\s*(?:se\s*kam|ke\s*andar|tak)/i', $cleanMsg, $bm2)) {
+                $maxBudget = (float)$bm2[1];
+            }
+            $tokens = array_values(array_filter(preg_split('/\s+/', preg_replace('/[^a-z0-9\s]/', ' ', $lower)) ?: [], static function ($t) {
+                return strlen($t) >= 3 && !in_array($t, ['the', 'and', 'for', 'with', 'under', 'below', 'kam', 'dikhao', 'show', 'find', 'price', 'from', 'have'], true);
+            }));
+
+            $catalogRole = $isAdmin ? 'admin' : ($role === 'retail' ? 'customer' : $role);
+            $all = ProductCatalog::getForRole($catalogRole);
+            $isTradeRole = in_array($role, ['wholesale', 'retailer', 'admin', 'super_admin'], true);
+            $candidates = [];
+            foreach ($all as $masked) {
+                if (!$isTradeRole && strtolower((string)($masked['selling_type'] ?? 'single_piece')) === 'full_set') {
+                    continue;
+                }
+                if (strtolower((string)($masked['status'] ?? '')) === 'draft' && !$isAdmin) {
+                    continue;
+                }
+                $price = (float)($masked['effective_price'] ?? ($masked['price'] ?? 0));
+                if ($maxBudget !== null && ($price <= 0 || $price > $maxBudget)) {
+                    continue;
+                }
+                $hay = strtolower(($masked['title'] ?? '') . ' ' . ($masked['category'] ?? '') . ' ' . ($masked['fabric'] ?? '') . ' ' . ($masked['weave'] ?? '') . ' ' . ($masked['sku'] ?? ''));
+                $score = 0;
+                foreach ($tokens as $tok) {
+                    if (str_contains($hay, $tok)) {
+                        $score++;
+                    }
+                }
+                if (empty($tokens) || $score > 0 || $maxBudget !== null) {
+                    $candidates[] = [
+                        'id' => (int)$masked['id'],
+                        'sku' => (string)($masked['sku'] ?? ''),
+                        'title' => (string)($masked['title'] ?? $masked['name'] ?? ''),
+                        'category' => (string)($masked['category'] ?? ''),
+                        'selling_type' => (string)($masked['selling_type'] ?? 'single_piece'),
+                        'price' => $price,
+                        'stock_qty' => (int)($masked['stock_qty'] ?? 0),
+                        'url' => '/product.php?id=' . (int)$masked['id'],
+                        '_score' => $score,
+                    ];
+                }
+            }
+            $hasTokenMatch = false;
+            foreach ($candidates as $c) {
+                if ($c['_score'] > 0) {
+                    $hasTokenMatch = true;
+                    break;
+                }
+            }
+            if (!empty($tokens) && $hasTokenMatch) {
+                $candidates = array_values(array_filter($candidates, static fn ($c) => $c['_score'] > 0));
+            }
+            usort($candidates, static function ($a, $b) {
+                if ($a['_score'] !== $b['_score']) {
+                    return $b['_score'] <=> $a['_score'];
+                }
+                return $a['id'] <=> $b['id'];
+            });
+            foreach (array_slice($candidates, 0, 5) as $c) {
+                unset($c['_score']);
+                $items[] = $c;
+            }
+            if (empty($items)) {
+                $facts[] = 'No matching active products found in catalogue for current filter and account role.';
+                $replyText = 'I did not find active products matching those criteria for your account tier right now. Try adjusting your budget or ask to connect with our Surat concierge.';
+                $handoffSuggested = true;
+            } else {
+                $summaryLines = array_map(static fn ($it) => "{$it['title']} ({$it['sku']}) — ₹" . number_format($it['price'], 0) . " [{$it['stock_qty']} in stock]", $items);
+                $facts = $summaryLines;
+                $replyText = "Matching active items for your tier ({$role}):\n- " . implode("\n- ", $summaryLines);
+            }
+        } else {
+            // Knowledge base retrieval + human handoff keywords
+            $docs = $this->getKnowledgeDocs($isAdmin ? 'admin' : $role);
+            $matchedDocs = [];
+            foreach ($docs as $d) {
+                $hay = strtolower(($d['title'] ?? '') . ' ' . ($d['category'] ?? '') . ' ' . ($d['content'] ?? ''));
+                foreach (['return', 'refund', 'exchange', 'shipping', 'delivery', 'b2b', 'kyc', 'mcq', 'wholesale', 'reseller', 'payment', 'upi', 'cod', 'razorpay', 'whatsapp', 'support'] as $kw) {
+                    if (str_contains($lower, $kw) && str_contains($hay, $kw)) {
+                        $matchedDocs[] = $d;
+                        break;
+                    }
+                }
+            }
+            if (!empty($matchedDocs)) {
+                $top = $matchedDocs[0];
+                $facts[] = $top['title'] . ': ' . $top['content'];
+                $replyText = "**{$top['title']}**\n{$top['content']}";
+            } elseif (preg_match('/\b(agent|human|help|complaint|refund|damage|problem|baat|call)\b/i', $lower)) {
+                $handoffSuggested = true;
+                $facts[] = 'Customer requested human support handoff.';
+                $replyText = 'I have prepared direct handoff options to our Surat support team. You can log a support ticket below or chat directly on WhatsApp (+91 70463 63528).';
+            } else {
+                $facts[] = 'Supported self-service scopes: product search by fabric/budget, approved policy docs, and signed-in order status.';
+                $replyText = 'Namaste! I can help you find silk sarees or ethnic sets by budget (for example, "silk saree under ₹5000"), explain B2B MCQ & shipping rules, or track your signed-in order.';
+            }
+        }
+
+        // Optional LLM phrasing only from verified server facts
+        $llmUsed = false;
+        $providerKey = 'deterministic';
+        $modelId = '';
+        $tokensUsed = 0;
+        $llm = $this->callLlmGrounded(
+            'You are DT Brand\'s & Jai Hanuman Tex helpful commerce concierge. Use ONLY the verified FACTS below. Never invent prices, discounts, certifications, order statuses, or B2B trade rates. Keep answers concise and helpful in the user\'s language.',
+            "USER ROLE: {$role}\nUSER QUERY: {$cleanMsg}\nVERIFIED FACTS:\n" . implode("\n", $facts)
+        );
+        if ($llm !== null) {
+            $replyText = $llm['text'];
+            $llmUsed = true;
+            $providerKey = $llm['provider'];
+            $modelId = $llm['model'];
+            $tokensUsed = $llm['tokens'];
+        }
+
+        $latencyMs = (int)max(1, round((microtime(true) - $t0) * 1000));
+        $this->logAction([
+            'channel' => $channel,
+            'actor_role' => $role,
+            'actor_id' => $customerId ?: null,
+            'provider_key' => $providerKey,
+            'model_id' => $modelId,
+            'prompt_preview' => $cleanMsg,
+            'tool_called' => $toolCalled,
+            'action_risk' => 'read',
+            'status' => 'completed',
+            'tokens_used' => $tokensUsed,
+            'latency_ms' => $latencyMs,
+        ]);
+
+        return [
+            'success' => true,
+            'reply' => $replyText,
+            'tool_called' => $toolCalled,
+            'llm_used' => $llmUsed,
+            'provider' => $providerKey,
+            'products' => $items,
+            'order' => $orderInfo,
+            'handoff_suggested' => $handoffSuggested,
+            'handoff_url' => 'https://api.whatsapp.com/send?phone=917046363528&text=' . rawurlencode('Namaste DT Brands Team, I need concierge help regarding: ' . $cleanMsg),
+            'latency_ms' => $latencyMs,
+        ];
+    }
+
+    /**
+     * Admin natural-language command console (grounded reads + approval-gated low-risk writes).
+     */
+    public function handleAdminCommand(string $prompt, int $adminId): array
+    {
+        $t0 = microtime(true);
+        $clean = trim($prompt);
+        if ($clean === '') {
+            return ['success' => false, 'status_code' => 400, 'message' => 'Command prompt is required.'];
+        }
+        if ($this->isKillSwitchActive()) {
+            return ['success' => false, 'status_code' => 423, 'message' => 'Emergency AI kill switch is active.'];
+        }
+        if (self::detectPromptInjection($clean)) {
+            $this->logAction([
+                'channel' => 'admin',
+                'actor_role' => 'admin',
+                'actor_id' => $adminId,
+                'prompt_preview' => $clean,
+                'tool_called' => 'guard_block',
+                'action_risk' => 'blocked',
+                'status' => 'blocked',
+            ]);
+            return ['success' => false, 'status_code' => 400, 'message' => 'Blocked unsafe prompt payload.'];
+        }
+        if (!$this->dbReady()) {
+            return ['success' => false, 'status_code' => 503, 'message' => 'Database unavailable for AI analytics tools.'];
+        }
+
+        $lower = strtolower($clean);
+        $data = [];
+        $toolCalled = 'admin_overview';
+        $reply = '';
+        $proposal = null;
+
+        if (preg_match('/\b(refund|delete|drop|deploy|merge|secret|rotate|password|grant admin|credit limit)\b/i', $lower)) {
+            $toolCalled = 'human_only_policy';
+            $reply = 'Security Policy: Financial refunds, record deletions, role/permission grants, secret rotations, and live deployments cannot be executed by AI commands. Please perform those manually in their audited admin views.';
+        } elseif (preg_match('/\b(low[- ]?stock|restock|inventory alert|out of stock)\b/i', $lower)) {
+            $toolCalled = 'low_stock_report';
+            $rows = Database::query("SELECT id, sku, title, stock_qty, retail_price FROM products WHERE stock_qty <= 25 AND status != 'draft' ORDER BY stock_qty ASC LIMIT 15");
+            $data = $rows;
+            $reply = empty($rows)
+                ? 'All active SKUs currently have more than 25 units in stock.'
+                : 'Found ' . count($rows) . ' active low-stock SKUs (<=25 pcs): ' . implode(', ', array_map(static fn ($r) => "{$r['sku']} ({$r['stock_qty']})", array_slice($rows, 0, 6)));
+        } elseif (preg_match('/\b(pending|shipment|dispatch|awb|unfulfilled|queue)\b/i', $lower)) {
+            $toolCalled = 'pending_shipments_report';
+            $rows = Database::query("SELECT id, order_number, customer_name, total_amount, payment_status, fulfillment_status, created_at FROM orders WHERE LOWER(COALESCE(fulfillment_status,'pending')) IN ('pending','processing') ORDER BY id DESC LIMIT 15");
+            $data = $rows;
+            $reply = empty($rows) ? 'No pending dispatch orders right now.' : count($rows) . ' order(s) awaiting packing or dispatch.';
+        } elseif (preg_match('/\b(failed|error|payment fail)\b/i', $lower)) {
+            $toolCalled = 'failed_payments_report';
+            $rows = Database::query("SELECT id, order_number, gateway, amount, status, created_at FROM payment_transactions WHERE LOWER(COALESCE(status,'')) = 'failed' ORDER BY id DESC LIMIT 15");
+            $data = $rows;
+            $reply = empty($rows) ? 'No failed payment transactions recorded.' : count($rows) . ' failed payment transaction(s) found.';
+        } elseif (preg_match('/\b(reseller|wholesale|kyc|pending customer|top)\b/i', $lower)) {
+            $toolCalled = 'b2b_customers_report';
+            $pending = Database::query("SELECT id, name, phone, type, status, created_at FROM customers WHERE status = 'pending' ORDER BY id DESC LIMIT 10");
+            $topResellers = Database::query("SELECT id, name, type, lifetime_spend FROM customers WHERE type = 'reseller' ORDER BY lifetime_spend DESC LIMIT 10");
+            $data = ['pending_kyc' => $pending, 'top_resellers' => $topResellers];
+            $reply = 'Pending B2B KYC queue: ' . count($pending) . ' account(s). Registered resellers listed: ' . count($topResellers) . '.';
+        } elseif (preg_match('/\b(audit\s*flag|propose\s*seo|draft\s*seo|seo\s*for)\b/i', $lower)) {
+            $toolCalled = 'propose_seo_draft';
+            $subjectName = trim(preg_replace('/^.*?(?:seo\s*for|draft\s*seo)\s*/i', '', $clean)) ?: 'Store Catalogue';
+            $draft = $this->generateCopy('seo', $subjectName, '/shop');
+            $token = 'apr_' . bin2hex(random_bytes(12));
+            $data = ['draft' => $draft, 'page_route' => '/shop'];
+            $proposal = [
+                'approval_token' => $token,
+                'action_type' => 'save_seo_meta',
+                'risk' => 'low',
+                'preview' => $draft,
+                'requires_confirmation' => true,
+            ];
+            $reply = 'Prepared SEO meta draft preview (Approval required before saving to `cms_seo`).';
+            $this->logAction([
+                'channel' => 'admin',
+                'actor_role' => 'admin',
+                'actor_id' => $adminId,
+                'prompt_preview' => $clean,
+                'tool_called' => $toolCalled,
+                'action_risk' => 'write_proposal',
+                'approval_token' => $token,
+                'status' => 'pending_approval',
+            ]);
+            return [
+                'success' => true,
+                'reply' => $reply,
+                'tool_called' => $toolCalled,
+                'data' => $data,
+                'proposal' => $proposal,
+            ];
+        } else {
+            $toolCalled = 'sales_executive_summary';
+            $summary = ReportManager::getInstance($this->pdo)->getExecutiveSummary('30d');
+            $data = $summary;
+            $reply = sprintf(
+                'Last 30d DB Summary (%s): Gross Sale ₹%s across %d orders, Net Revenue ₹%s, Paid ₹%s.',
+                (string)($summary['source_state'] ?? 'REAL_DATA'),
+                number_format((float)($summary['gross_revenue'] ?? 0), 2),
+                (int)($summary['total_orders'] ?? 0),
+                number_format((float)($summary['net_revenue'] ?? 0), 2),
+                number_format((float)($summary['paid_revenue'] ?? 0), 2)
+            );
+        }
+
+        $latencyMs = (int)max(1, round((microtime(true) - $t0) * 1000));
+        $this->logAction([
+            'channel' => 'admin',
+            'actor_role' => 'admin',
+            'actor_id' => $adminId,
+            'prompt_preview' => $clean,
+            'tool_called' => $toolCalled,
+            'action_risk' => 'read',
+            'status' => 'completed',
+            'latency_ms' => $latencyMs,
+        ]);
+
+        return [
+            'success' => true,
+            'reply' => $reply,
+            'tool_called' => $toolCalled,
+            'data' => $data,
+            'proposal' => $proposal,
+            'latency_ms' => $latencyMs,
+        ];
+    }
+
+    public function confirmProposal(string $token, int $adminId, array $payload = []): array
+    {
+        if (!$this->dbReady() || !$this->tableExists('ai_action_logs')) {
+            return ['success' => false, 'status_code' => 503, 'message' => 'AI governance log unavailable.'];
+        }
+        $cleanTok = trim($token);
+        if ($cleanTok === '') {
+            return ['success' => false, 'status_code' => 400, 'message' => 'approval_token is required.'];
+        }
+        $st = $this->pdo->prepare("SELECT * FROM ai_action_logs WHERE approval_token = ? AND status = 'pending_approval' LIMIT 1");
+        $st->execute([$cleanTok]);
+        $row = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$row) {
+            return ['success' => false, 'status_code' => 404, 'message' => 'No pending proposal found for token.'];
+        }
+
+        // Only allowlisted low-risk write tools may confirm
+        $tool = (string)$row['tool_called'];
+        if ($tool !== 'propose_seo_draft') {
+            return ['success' => false, 'status_code' => 403, 'message' => 'Action is not allowlisted for automated confirmation.'];
+        }
+
+        if ($this->tableExists('cms_seo') && !empty($payload['meta_title'])) {
+            $route = trim((string)($payload['page_route'] ?? '/shop')) ?: '/shop';
+            $chk = $this->pdo->prepare('SELECT id FROM cms_seo WHERE page_route = ? LIMIT 1');
+            $chk->execute([$route]);
+            $exId = $chk->fetchColumn();
+            if ($exId) {
+                $this->pdo->prepare('UPDATE cms_seo SET meta_title = ?, meta_description = ?, meta_keywords = ? WHERE id = ?')
+                    ->execute([(string)$payload['meta_title'], (string)($payload['meta_description'] ?? ''), (string)($payload['meta_keywords'] ?? ''), (int)$exId]);
+            } else {
+                $this->pdo->prepare('INSERT INTO cms_seo (page_route, meta_title, meta_description, meta_keywords) VALUES (?, ?, ?, ?)')
+                    ->execute([$route, (string)$payload['meta_title'], (string)($payload['meta_description'] ?? ''), (string)($payload['meta_keywords'] ?? '')]);
+            }
+        }
+
+        $this->pdo->prepare("UPDATE ai_action_logs SET status = 'executed', approved_by = ? WHERE id = ?")
+            ->execute([$adminId, (int)$row['id']]);
+        return ['success' => true, 'message' => 'Proposed action verified and executed cleanly.'];
+    }
+
+    /**
+     * Factual copy/SEO generator (replaces fake DT-051 random strings).
+     */
+    public function generateCopy(string $kind, string $name, string $slug = '', array $extra = []): array
+    {
+        $cleanName = trim(strip_tags($name)) ?: 'DT Brand\'s Collection';
+        $cleanSlug = trim(strip_tags($slug)) ?: '/';
+        $fabric = trim(strip_tags((string)($extra['fabric'] ?? '')));
+        $weave = trim(strip_tags((string)($extra['weave'] ?? '')));
+        $skuCount = 0;
+        if ($this->dbReady() && $this->tableExists('products')) {
+            try {
+                $st = $this->pdo->prepare("SELECT COUNT(*) FROM products WHERE status != 'draft' AND (LOWER(COALESCE(category,'')) LIKE ? OR LOWER(COALESCE(title,'')) LIKE ?)");
+                $pat = '%' . strtolower($cleanName) . '%';
+                $st->execute([$pat, $pat]);
+                $skuCount = (int)$st->fetchColumn();
+            } catch (\Throwable $e) {
+            }
+        }
+
+        $title = mb_substr("{$cleanName} Catalogue | DT Brand's & Jai Hanuman Tex", 0, 60);
+        $detailBits = array_filter([$fabric !== '' ? "Fabric: {$fabric}" : '', $weave !== '' ? "Weave: {$weave}" : '', $skuCount > 0 ? "{$skuCount} active catalogue SKU(s)" : '']);
+        $detailLine = !empty($detailBits) ? ' (' . implode(', ', $detailBits) . ')' : '';
+        $description = mb_substr("Browse {$cleanName}{$detailLine} from DT Brand's & Jai Hanuman Tex in Surat. Verified tier pricing for retail, reseller, retailer, and wholesale accounts.", 0, 160);
+        $keywords = strtolower($cleanName) . ', dt brands, jai hanuman tex, surat textile, ethnic wear';
+        $bannerTitle = $cleanName;
+        $bannerSubtitle = 'Browse active catalogue selections directly from our Surat depot.';
+        $bannerCta = 'Explore Catalogue';
+
+        $source = 'rule_based_draft';
+        $providerKey = 'deterministic';
+        $aiConfigured = ($this->getActiveConfiguredProvider() !== null);
+
+        $llm = $this->callLlmGrounded(
+            'Write clean e-commerce copy JSON ONLY with keys title, description, keywords, banner_title, banner_subtitle, banner_cta. Use ONLY facts provided; never claim third-party certifications like Silk Mark unless explicitly stated.',
+            json_encode(['kind' => $kind, 'name' => $cleanName, 'slug' => $cleanSlug, 'fabric' => $fabric, 'weave' => $weave, 'active_skus' => $skuCount])
+        );
+        if ($llm !== null) {
+            $parsed = json_decode(preg_replace('/^```(?:json)?|```$/m', '', $llm['text']), true);
+            if (is_array($parsed)) {
+                $title = mb_substr(trim((string)($parsed['title'] ?? $title)), 0, 60);
+                $description = mb_substr(trim((string)($parsed['description'] ?? $description)), 0, 160);
+                $keywords = trim((string)($parsed['keywords'] ?? $keywords));
+                $bannerTitle = trim((string)($parsed['banner_title'] ?? $bannerTitle));
+                $bannerSubtitle = trim((string)($parsed['banner_subtitle'] ?? $bannerSubtitle));
+                $bannerCta = trim((string)($parsed['banner_cta'] ?? $bannerCta));
+                $source = 'llm';
+                $providerKey = $llm['provider'];
+            }
+        }
+
+        return [
+            'success' => true,
+            'kind' => $kind,
+            'source' => $source,
+            'ai_configured' => $aiConfigured,
+            'provider' => $providerKey,
+            'title' => $title,
+            'description' => $description,
+            'keywords' => $keywords,
+            'banner_title' => $bannerTitle,
+            'banner_subtitle' => $bannerSubtitle,
+            'banner_cta' => $bannerCta,
+            'note' => $source === 'llm'
+                ? "Generated via {$providerKey}."
+                : 'Rule-based factual draft from current catalogue fields (configure an AI Provider in Admin -> AI Command Center for live LLM generation).',
+        ];
+    }
+
+    public function getRecentLogs(int $limit = 50): array
+    {
+        if (!$this->dbReady() || !$this->tableExists('ai_action_logs')) {
+            return [];
+        }
+        $lim = max(1, min(200, $limit));
+        return $this->pdo->query("SELECT * FROM ai_action_logs ORDER BY id DESC LIMIT {$lim}")->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    }
+}

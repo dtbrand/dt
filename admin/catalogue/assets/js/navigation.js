@@ -203,19 +203,34 @@ window.DT_NAVIGATION = {
                 is_child: li.classList.contains('is-child') || li.classList.contains('is-subchild'),
             };
         });
-        this.syncPreviews();
+        const csrf =
+            window.DT_ADMIN_CSRF_TOKEN ||
+            window.DT_CSRF_TOKEN ||
+            document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+            '';
+        const navHeaders = { 'Content-Type': 'application/json' };
+        if (csrf) navHeaders['X-CSRF-Token'] = csrf;
+        const self = this;
         fetch('/api/content.php', {
             method: 'POST',
             credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json' },
+            headers: navHeaders,
             body: JSON.stringify({ action: 'save_menu', items: items }),
         })
-            .then(function (r) {
-                return r.json();
-            })
-            .then(function (res) {
-                if (window.DT_CATALOGUE)
-                    window.DT_CATALOGUE.showToast((res && res.message) || 'Navigation menu saved!');
+            .then(async function (r) {
+                const res = await r.json().catch(function () {
+                    return {};
+                });
+                if (!r.ok || !res || !res.success) {
+                    if (window.DT_CATALOGUE) {
+                        window.DT_CATALOGUE.showToast(
+                            (res && (res.message || res.error)) || 'Failed to save navigation menu.'
+                        );
+                    }
+                    return;
+                }
+                self.syncPreviews();
+                if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast(res.message || 'Navigation menu saved!');
             })
             .catch(function () {
                 if (window.DT_CATALOGUE) window.DT_CATALOGUE.showToast('Network error saving navigation menu.');

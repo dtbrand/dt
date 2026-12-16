@@ -32,12 +32,9 @@
             setTxt('drawerCustomerPhone', order.phone);
             setTxt('drawerCustomerEmail', order.email || '—');
             setTxt('drawerCustomerType', order.customer_type || 'Customer');
-            setTxt('drawerCarrier', order.carrier || 'Standard Courier');
-            setTxt('drawerTracking', order.tracking_id || '—');
-            setTxt(
-                'drawerShippingAddress',
-                order.address ? order.address.shipping : 'Surat Central Depot, Ring Road, Surat'
-            );
+            setTxt('drawerCarrier', order.carrier || order.courier_name || '—');
+            setTxt('drawerTracking', order.tracking_id || order.tracking_number || '—');
+            setTxt('drawerShippingAddress', (order.address ? order.address.shipping : order.shipping_address) || '—');
             setTxt('drawerItemsCount', order.item_count || 1);
             setTxt('drawerItemsTotal', Number(order.amount).toLocaleString('en-IN'));
             setTxt('drawerPayMethod', order.payment_method || 'Online');
@@ -203,26 +200,46 @@
                 .filter((n) => n.text !== '');
         },
 
+        _getCsrfHeaders: function () {
+            const csrf =
+                window.DT_ADMIN_CSRF_TOKEN ||
+                window.DT_CSRF_TOKEN ||
+                document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+                '';
+            const headers = { 'Content-Type': 'application/json' };
+            if (csrf) headers['X-CSRF-Token'] = csrf;
+            return headers;
+        },
+
         _persistNotes: function (orderId, notesArr, okMsg) {
             const targetId = orderId || new URLSearchParams(window.location.search).get('id') || '';
-            if (!targetId) return;
-            fetch('/api/orders.php', {
+            if (!targetId) {
+                if (window.DT_ORDERS) window.DT_ORDERS.showToast('Order ID missing — cannot save notes.', 'error');
+                return Promise.resolve(false);
+            }
+            return fetch('/api/orders.php', {
                 method: 'POST',
                 credentials: 'same-origin',
-                headers: { 'Content-Type': 'application/json' },
+                headers: this._getCsrfHeaders(),
                 body: JSON.stringify({ action: 'save_notes', order_id: targetId, notes: notesArr }),
             })
-                .then((r) => r.json())
-                .then((res) => {
-                    if (!res || !res.success) {
-                        if (window.DT_ORDERS)
-                            window.DT_ORDERS.showToast((res && res.message) || 'Could not save notes in database.');
-                        return;
+                .then(async (r) => {
+                    const res = await r.json().catch(() => null);
+                    if (!r.ok || !res || !res.success) {
+                        if (window.DT_ORDERS) {
+                            window.DT_ORDERS.showToast(
+                                (res && (res.message || res.error)) || 'Could not save notes in database.',
+                                'error'
+                            );
+                        }
+                        return false;
                     }
                     if (window.DT_ORDERS && okMsg) window.DT_ORDERS.showToast(okMsg);
+                    return true;
                 })
                 .catch(() => {
-                    if (window.DT_ORDERS) window.DT_ORDERS.showToast('Network error saving order notes.');
+                    if (window.DT_ORDERS) window.DT_ORDERS.showToast('Network error saving order notes.', 'error');
+                    return false;
                 });
         },
 
@@ -306,21 +323,22 @@
 
         deleteNote: function (noteId) {
             const card = document.getElementById(noteId);
-            if (card) {
+            if (!card) return;
+            const remainingNotes = this._collectOrderNotes().filter((n) => n.id !== noteId);
+            this._persistNotes('', remainingNotes, 'Note deleted from database').then((ok) => {
+                if (!ok) return;
                 card.style.opacity = '0';
                 card.style.transform = 'translateY(-6px)';
                 setTimeout(() => {
                     card.remove();
-                    // Update notes count badge
                     const noteList = document.getElementById('adminNotesList');
                     const countBadge = document.getElementById('adminNotesCountBadge');
                     if (noteList && countBadge) {
                         const count = noteList.querySelectorAll('.dt-smart-note-card').length;
                         countBadge.textContent = `${count} Note${count === 1 ? '' : 's'}`;
                     }
-                    this._persistNotes('', this._collectOrderNotes(), 'Note deleted from database');
-                }, 200);
-            }
+                }, 150);
+            });
         },
 
         addNote: function () {
@@ -335,37 +353,57 @@
             if (noteList) {
                 const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                 const noteId = 'note_' + Date.now();
-                const noteEl = document.createElement('div');
-                noteEl.className = 'dt-smart-note-card';
-                noteEl.id = noteId;
-                noteEl.style.cssText =
-                    'background:#FAF8F4; border:1px solid #E2DFD7; border-left:3.5px solid #8A681F; border-radius:8px; padding:10px 12px; transition:all 0.15s ease; animation: noteFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);';
+                const escHtml = (v) =>
+                    String(v ?? '')
+                        .replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;')
+                        .replace(/"/g, '&quot;');
+                const authorName = (window.DT_ADMIN_USER && window.DT_ADMIN_USER.name) || 'DT Brand Admin';
+                const authorRole = ((window.DT_ADMIN_USER && window.DT_ADMIN_USER.role) || 'Admin').replace(/_/g, ' ');
+                const noteText = input.value.trim();
+                const nextNotes = [
+                    { id: noteId, author: authorName, role: authorRole, tag, time: now, text: noteText },
+                    ...this._collectOrderNotes(),
+                ];
 
-                noteEl.innerHTML = `
+                this._persistNotes('', nextNotes, 'Internal admin note saved to database!').then((ok) => {
+                    if (!ok) return;
+                    const noteEl = document.createElement('div');
+                    noteEl.className = 'dt-smart-note-card';
+                    noteEl.id = noteId;
+                    noteEl.dataset.author = authorName;
+                    noteEl.dataset.role = authorRole;
+                    noteEl.dataset.tag = tag;
+                    noteEl.dataset.time = now;
+                    noteEl.style.cssText =
+                        'background:#FAF8F4; border:1px solid #E2DFD7; border-left:3.5px solid #8A681F; border-radius:8px; padding:10px 12px; transition:all 0.15s ease; animation: noteFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);';
+
+                    noteEl.innerHTML = `
                     <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
                         <div style="display:flex; align-items:center; gap:8px;">
                             <div style="width:26px; height:26px; border-radius:50%; background:#FAF5E8; border:1px solid #D4AF37; color:#8A681F; font-weight:800; font-size:10px; display:flex; align-items:center; justify-content:center;">
-                                ${window.DT_ADMIN_USER && window.DT_ADMIN_USER.name ? window.DT_ADMIN_USER.name.slice(0, 2).toUpperCase() : 'AD'}
+                                ${escHtml(authorName.slice(0, 2).toUpperCase())}
                             </div>
                             <div>
                                 <div style="display:flex; align-items:center; gap:6px;">
-                                    <span style="font-weight:800; font-size:12px; color:#181512;">${(window.DT_ADMIN_USER && window.DT_ADMIN_USER.name) || 'DT Brand Admin'}</span>
-                                    <span style="font-size:9.5px; font-weight:700; color:#64748B; background:#FFFFFF; border:1px solid #E2DFD7; padding:1px 5px; border-radius:3px;">${((window.DT_ADMIN_USER && window.DT_ADMIN_USER.role) || 'Admin').replace(/_/g, ' ')}</span>
+                                    <span style="font-weight:800; font-size:12px; color:#181512;">${escHtml(authorName)}</span>
+                                    <span style="font-size:9.5px; font-weight:700; color:#64748B; background:#FFFFFF; border:1px solid #E2DFD7; padding:1px 5px; border-radius:3px;">${escHtml(authorRole)}</span>
                                 </div>
                             </div>
                         </div>
                         <div style="display:flex; align-items:center; gap:6px;">
                             <span style="font-size:9.5px; font-weight:800; text-transform:uppercase; padding:2px 7px; border-radius:4px; letter-spacing:0.3px; background:#FAF5E8; color:#8A681F; border:1px solid #D4AF37;">
-                                ${tag}
+                                ${escHtml(tag)}
                             </span>
                             <span style="color:#64748B; font-size:10.5px; font-weight:600; display:inline-flex; align-items:center; gap:3px;">
                                 <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                                <span>${now} • Just Now</span>
+                                <span>${escHtml(now)} • Just Now</span>
                             </span>
                         </div>
                     </div>
                     <div class="dt-note-body-text" style="color:#334155; font-size:12px; line-height:1.45; margin-left:34px; font-weight:500;">
-                        ${input.value.trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>')}
+                        ${escHtml(noteText).replace(/\n/g, '<br>')}
                     </div>
                     <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:6px;">
                         <button type="button" onclick="window.DT_ORDER_VIEW.copyNoteText(this)" class="dt-note-util-btn" style="background:#FFFFFF; border:1px solid #E2DFD7; border-radius:4px; padding:2px 6px; font-size:10px; font-weight:700; color:#64748B; cursor:pointer; display:inline-flex; align-items:center; gap:3px; transition:all 0.15s ease;" title="Copy Note Text">
@@ -379,17 +417,15 @@
                     </div>
                 `;
 
-                noteList.prepend(noteEl);
-                input.value = '';
+                    noteList.prepend(noteEl);
+                    input.value = '';
 
-                // Update count badge
-                const countBadge = document.getElementById('adminNotesCountBadge');
-                if (countBadge) {
-                    const count = noteList.querySelectorAll('.dt-smart-note-card').length;
-                    countBadge.textContent = `${count} Note${count === 1 ? '' : 's'}`;
-                }
-
-                this._persistNotes('', this._collectOrderNotes(), 'Internal admin note saved to database!');
+                    const countBadge = document.getElementById('adminNotesCountBadge');
+                    if (countBadge) {
+                        const count = noteList.querySelectorAll('.dt-smart-note-card').length;
+                        countBadge.textContent = `${count} Note${count === 1 ? '' : 's'}`;
+                    }
+                });
             }
         },
 
@@ -401,26 +437,28 @@
         },
 
         openAddressEditModal: function (orderId) {
-            orderId = orderId || document.getElementById('editAddressOrderId')?.value || 'DTB-001620';
+            orderId =
+                orderId ||
+                document.getElementById('editAddressOrderId')?.value ||
+                new URLSearchParams(window.location.search).get('id') ||
+                '';
+            if (!orderId) {
+                if (window.DT_ORDERS) window.DT_ORDERS.showToast('Order ID missing.', 'error');
+                return;
+            }
             const orders = window.DT_ORDERS && window.DT_ORDERS.orders ? window.DT_ORDERS.orders : [];
-            const order = orders.find((o) => o.id === orderId) || {
+            const rawShipDisp = document.getElementById('shippingAddressDisplay')?.textContent.trim() || '';
+            const rawBillDisp = document.getElementById('billingAddressDisplay')?.textContent.trim() || '';
+            const rawGstin =
+                document.getElementById('billingGstinText')?.textContent.replace('GSTIN:', '').trim() || '';
+            const order = orders.find((o) => o.id === orderId || o.order_number === orderId) || {
                 id: orderId,
-                customer:
-                    document.getElementById('shippingRecipientText')?.textContent.trim() ||
-                    'Wholesale Consignee (Surat Depot)',
-                phone:
-                    document.getElementById('shippingPhoneText')?.textContent.replace('TEL:', '').trim() ||
-                    '+91 70463 63528',
-                gstin:
-                    document.getElementById('billingGstinText')?.textContent.replace('GSTIN:', '').trim() ||
-                    '24AAECJ1928K1Z5',
+                customer: document.getElementById('shippingRecipientText')?.textContent.trim() || '',
+                phone: document.getElementById('shippingPhoneText')?.textContent.replace('TEL:', '').trim() || '',
+                gstin: rawGstin === '—' ? '' : rawGstin,
                 address: {
-                    shipping:
-                        document.getElementById('shippingAddressDisplay')?.textContent.trim() ||
-                        'Godown 12, Transport Nagar, Surat, Gujarat - 395010',
-                    billing:
-                        document.getElementById('billingAddressDisplay')?.textContent.trim() ||
-                        'Shop 42, Textile Market, Ring Road, Surat, Gujarat - 395002',
+                    shipping: rawShipDisp === '—' ? '' : rawShipDisp,
+                    billing: rawBillDisp === '—' ? '' : rawBillDisp,
                 },
             };
 
@@ -430,51 +468,60 @@
             const orderIdText = document.getElementById('editAddressModalOrderIdText');
             if (orderIdText) orderIdText.textContent = order.id;
 
-            // Fill Shipping inputs
             const shipRecipient = document.getElementById('editShippingRecipient');
             if (shipRecipient) shipRecipient.value = order.customer || '';
 
             const shipPhone = document.getElementById('editShippingPhone');
             if (shipPhone) shipPhone.value = order.phone || '';
 
-            const shipAddr = order.address && order.address.shipping ? order.address.shipping : '';
+            const shipAddr =
+                order.address && order.address.shipping ? order.address.shipping : order.shipping_address || '';
+            const shipParts = shipAddr
+                .split(',')
+                .map((s) => s.trim())
+                .filter(Boolean);
             const shipLine1 = document.getElementById('editShippingLine1');
-            if (shipLine1) shipLine1.value = shipAddr.split(',')[0] || 'Godown 12, Sector C, Transport Nagar';
+            if (shipLine1) shipLine1.value = shipParts[0] || shipAddr;
 
             const shipCity = document.getElementById('editShippingCity');
-            if (shipCity) shipCity.value = 'Surat';
+            if (shipCity) shipCity.value = order.city || shipParts[1] || '';
 
             const shipState = document.getElementById('editShippingState');
-            if (shipState) shipState.value = 'Gujarat';
+            if (shipState)
+                shipState.value = order.state || (shipParts[2] ? shipParts[2].replace(/\s*-\s*\d{6}.*$/, '') : '');
 
             const shipPin = document.getElementById('editShippingPincode');
             if (shipPin) {
                 const pinMatch = shipAddr.match(/\b\d{6}\b/);
-                shipPin.value = pinMatch ? pinMatch[0] : '395010';
+                shipPin.value = order.pincode || (pinMatch ? pinMatch[0] : '');
             }
 
-            // Fill Billing inputs
             const billFirm = document.getElementById('editBillingFirm');
-            if (billFirm)
-                billFirm.value = document.getElementById('billingFirmText')?.textContent.trim() || order.customer || '';
+            const billFirmDom = document.getElementById('billingFirmText')?.textContent.trim() || '';
+            if (billFirm) billFirm.value = (billFirmDom === '—' ? '' : billFirmDom) || order.customer || '';
 
             const billGstin = document.getElementById('editBillingGstin');
             if (billGstin) billGstin.value = order.gstin || '';
 
-            const billAddr = order.address && order.address.billing ? order.address.billing : '';
+            const billAddr =
+                order.address && order.address.billing ? order.address.billing : order.billing_address || '';
+            const billParts = billAddr
+                .split(',')
+                .map((s) => s.trim())
+                .filter(Boolean);
             const billLine1 = document.getElementById('editBillingLine1');
-            if (billLine1) billLine1.value = billAddr.split(',')[0] || '';
+            if (billLine1) billLine1.value = billParts[0] || billAddr;
 
             const billCity = document.getElementById('editBillingCity');
-            if (billCity) billCity.value = 'Surat';
+            if (billCity) billCity.value = billParts[1] || '';
 
             const billState = document.getElementById('editBillingState');
-            if (billState) billState.value = 'Gujarat';
+            if (billState) billState.value = billParts[2] ? billParts[2].replace(/\s*-\s*\d{6}.*$/, '') : '';
 
             const billPin = document.getElementById('editBillingPincode');
             if (billPin) {
                 const pinMatch = billAddr.match(/\b\d{6}\b/);
-                billPin.value = pinMatch ? pinMatch[0] : '395002';
+                billPin.value = pinMatch ? pinMatch[0] : '';
             }
 
             const sameCheckbox = document.getElementById('sameAsShippingCheckbox');
@@ -522,89 +569,120 @@
         saveAddressChanges: function (e) {
             if (e && e.preventDefault) e.preventDefault();
 
-            const orderId = document.getElementById('editAddressOrderId')?.value || 'DTB-001620';
-            const recipient = document.getElementById('editShippingRecipient')?.value.trim() || 'Wholesale Consignee';
-            const phone = document.getElementById('editShippingPhone')?.value.trim() || '+91 70463 63528';
+            const orderId =
+                (document.getElementById('editAddressOrderId')?.value || '').trim() ||
+                new URLSearchParams(window.location.search).get('id') ||
+                '';
+            const recipient = document.getElementById('editShippingRecipient')?.value.trim() || '';
+            const phone = document.getElementById('editShippingPhone')?.value.trim() || '';
             const shipLine1 = document.getElementById('editShippingLine1')?.value.trim() || '';
-            const shipCity = document.getElementById('editShippingCity')?.value.trim() || 'Surat';
-            const shipState = document.getElementById('editShippingState')?.value.trim() || 'Gujarat';
-            const shipPin = document.getElementById('editShippingPincode')?.value.trim() || '395010';
+            const shipCity = document.getElementById('editShippingCity')?.value.trim() || '';
+            const shipState = document.getElementById('editShippingState')?.value.trim() || '';
+            const shipPin = document.getElementById('editShippingPincode')?.value.trim() || '';
 
             const billFirm = document.getElementById('editBillingFirm')?.value.trim() || recipient;
-            const billGstin = document.getElementById('editBillingGstin')?.value.trim() || '24AAECJ1928K1Z5';
+            const billGstin = document.getElementById('editBillingGstin')?.value.trim() || '';
             const billLine1 = document.getElementById('editBillingLine1')?.value.trim() || '';
-            const billCity = document.getElementById('editBillingCity')?.value.trim() || 'Surat';
-            const billState = document.getElementById('editBillingState')?.value.trim() || 'Gujarat';
-            const billPin = document.getElementById('editBillingPincode')?.value.trim() || '395002';
+            const billCity = document.getElementById('editBillingCity')?.value.trim() || '';
+            const billState = document.getElementById('editBillingState')?.value.trim() || '';
+            const billPin = document.getElementById('editBillingPincode')?.value.trim() || '';
 
-            const fullShipping = (shipLine1 ? `${shipLine1}, ` : '') + `${shipCity}, ${shipState} - ${shipPin}`;
-            const fullBilling = (billLine1 ? `${billLine1}, ` : '') + `${billCity}, ${billState} - ${billPin}`;
+            const joinParts = (line, city, state, pin) => {
+                const loc = [city, state].filter(Boolean).join(', ');
+                const tail = pin ? (loc ? `${loc} - ${pin}` : pin) : loc;
+                return [line, tail].filter(Boolean).join(', ');
+            };
 
-            // Update DOM on view.php
-            const shipRecEl = document.getElementById('shippingRecipientText');
-            if (shipRecEl) shipRecEl.textContent = recipient;
+            const fullShipping = joinParts(shipLine1, shipCity, shipState, shipPin);
+            const fullBilling = joinParts(billLine1, billCity, billState, billPin);
 
-            const shipPhoneEl = document.getElementById('shippingPhoneText');
-            if (shipPhoneEl) shipPhoneEl.textContent = `TEL: ${phone}`;
-
-            const shipDispEl = document.getElementById('shippingAddressDisplay');
-            if (shipDispEl) shipDispEl.textContent = fullShipping;
-
-            const billFirmEl = document.getElementById('billingFirmText');
-            if (billFirmEl) billFirmEl.textContent = billFirm;
-
-            const billGstinEl = document.getElementById('billingGstinText');
-            if (billGstinEl)
-                billGstinEl.innerHTML = `GSTIN: <span style="color:#8A681F; font-weight:800; font-family:monospace;">${billGstin}</span>`;
-
-            const billDispEl = document.getElementById('billingAddressDisplay');
-            if (billDispEl) billDispEl.textContent = fullBilling;
-
-            // Update drawer if open
-            const drawerShipEl = document.getElementById('drawerShippingAddress');
-            if (drawerShipEl) drawerShipEl.textContent = fullShipping;
-
-            // Update global order cache in JS
-            if (window.DT_ORDERS && window.DT_ORDERS.orders) {
-                const targetOrder = window.DT_ORDERS.orders.find((o) => o.id === orderId);
-                if (targetOrder) {
-                    targetOrder.customer = recipient;
-                    targetOrder.phone = phone;
-                    targetOrder.gstin = billGstin;
-                    if (!targetOrder.address) targetOrder.address = {};
-                    targetOrder.address.shipping = fullShipping;
-                    targetOrder.address.billing = fullBilling;
+            if (!orderId || !fullShipping) {
+                if (window.DT_ORDERS) {
+                    window.DT_ORDERS.showToast('Order ID and shipping address are required.', 'error');
                 }
+                return;
             }
 
             fetch('/api/orders.php', {
                 method: 'POST',
                 credentials: 'same-origin',
-                headers: { 'Content-Type': 'application/json' },
+                headers: this._getCsrfHeaders(),
                 body: JSON.stringify({
                     action: 'update_address',
                     order_id: orderId,
                     customer_name: recipient,
                     customer_phone: phone,
                     shipping_address: fullShipping,
+                    city: shipCity,
+                    state: shipState,
+                    pincode: shipPin,
+                    billing_firm: billFirm,
+                    billing_gstin: billGstin,
+                    billing_address: fullBilling,
                 }),
             })
-                .then((r) => r.json())
-                .then((res) => {
-                    if (!res || !res.success) {
-                        if (window.DT_ORDERS)
+                .then(async (r) => {
+                    const res = await r.json().catch(() => null);
+                    if (!r.ok || !res || !res.success) {
+                        if (window.DT_ORDERS) {
                             window.DT_ORDERS.showToast(
-                                (res && res.message) || 'Failed to update shipping address in DB.'
+                                (res && (res.message || res.error)) || 'Failed to update shipping address in database.',
+                                'error'
                             );
+                        }
                         return;
                     }
+
+                    // Apply DOM & cache updates strictly after server persistence succeeds
+                    const shipRecEl = document.getElementById('shippingRecipientText');
+                    if (shipRecEl && recipient) shipRecEl.textContent = recipient;
+
+                    const shipPhoneEl = document.getElementById('shippingPhoneText');
+                    if (shipPhoneEl && phone) shipPhoneEl.textContent = `TEL: ${phone}`;
+
+                    const shipDispEl = document.getElementById('shippingAddressDisplay');
+                    if (shipDispEl) shipDispEl.textContent = fullShipping;
+
+                    const billFirmEl = document.getElementById('billingFirmText');
+                    if (billFirmEl && billFirm) billFirmEl.textContent = billFirm;
+
+                    const billGstinEl = document.getElementById('billingGstinText');
+                    if (billGstinEl) {
+                        billGstinEl.innerHTML = '';
+                        billGstinEl.append('GSTIN: ');
+                        const gstSpan = document.createElement('span');
+                        gstSpan.style.cssText = 'color:#8A681F; font-weight:800; font-family:monospace;';
+                        gstSpan.textContent = billGstin || '—';
+                        billGstinEl.appendChild(gstSpan);
+                    }
+
+                    const billDispEl = document.getElementById('billingAddressDisplay');
+                    if (billDispEl && fullBilling) billDispEl.textContent = fullBilling;
+
+                    const drawerShipEl = document.getElementById('drawerShippingAddress');
+                    if (drawerShipEl) drawerShipEl.textContent = fullShipping;
+
+                    if (window.DT_ORDERS && window.DT_ORDERS.orders) {
+                        const targetOrder = window.DT_ORDERS.orders.find(
+                            (o) => o.id === orderId || o.order_number === orderId
+                        );
+                        if (targetOrder) {
+                            if (recipient) targetOrder.customer = recipient;
+                            if (phone) targetOrder.phone = phone;
+                            targetOrder.gstin = billGstin;
+                            if (!targetOrder.address) targetOrder.address = {};
+                            targetOrder.address.shipping = fullShipping;
+                            if (fullBilling) targetOrder.address.billing = fullBilling;
+                        }
+                    }
+
                     this.closeAddressEditModal();
                     if (window.DT_ORDERS) {
-                        window.DT_ORDERS.showToast('Shipping & Billing addresses saved in MariaDB!');
+                        window.DT_ORDERS.showToast('Shipping & Billing addresses saved in database.');
                     }
                 })
                 .catch(() => {
-                    if (window.DT_ORDERS) window.DT_ORDERS.showToast('Network error saving address update.');
+                    if (window.DT_ORDERS) window.DT_ORDERS.showToast('Network error saving address update.', 'error');
                 });
         },
 

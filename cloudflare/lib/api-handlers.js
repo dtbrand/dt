@@ -48,6 +48,15 @@ import {
     storeCloudObject,
 } from './storage.js';
 import { buildAdminDashboardPayload } from './admin-data.js';
+import {
+    getOptedOutPhonesSet,
+    handleAiApi,
+    handleAutoAuditApi,
+    handleCustomizerApi,
+    handleSupportApi,
+    handleWhatsAppInboxAction,
+    handleWhatsAppWebhookEvents,
+} from './phase2-handlers.js';
 
 const FREE_SHIPPING_THRESHOLD = 1999;
 const STANDARD_SHIPPING_RATE = 99;
@@ -178,6 +187,10 @@ function getApiDirectory(env) {
             webhooks_bluedart: '/api/webhooks/bluedart.php',
             webhooks_tci: '/api/webhooks/tci.php',
             webhooks_whatsapp: '/api/webhooks/whatsapp.php',
+            ai: '/api/ai.php',
+            customizer: '/api/customizer.php',
+            auto_audit: '/api/auto_audit.php',
+            support: '/api/support.php',
         },
     };
 }
@@ -187,31 +200,25 @@ async function handleHealthAndDb(path, env, session, request) {
         return jsonResponse(getApiDirectory(env));
     }
 
+    if (path === '/api/health.php' && !session?.isAdmin) {
+        return jsonResponse({
+            ok: true,
+            status: 'healthy',
+            service: 'dt-brands-cloudflare-storefront',
+        });
+    }
+
     const tablesRes = await env.DB.prepare(
         "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE '_cf_%' AND name NOT LIKE 'sqlite_%' ORDER BY name ASC"
     ).all();
-    const tables = (tablesRes.results || []).map((r) => r.name);
-    const counts = await env.DB.prepare(
-        `SELECT
-            (SELECT COUNT(*) FROM products) AS products,
-            (SELECT COUNT(*) FROM categories) AS categories,
-            (SELECT COUNT(*) FROM orders) AS orders,
-            (SELECT COUNT(*) FROM customers) AS customers,
-            (SELECT COUNT(*) FROM media_files) AS media_files,
-            (SELECT COUNT(*) FROM email_outbox) AS email_outbox`
-    ).first();
-
-    let kvStatus = 'unbound';
-    if (env.KV) {
-        await env.KV.put('health:last_ping', new Date().toISOString(), { expirationTtl: 300 });
-        kvStatus = 'operational';
-    }
+    const tables = (tablesRes.results || []).map((r) => String(r.name || '')).filter((t) => /^[a-zA-Z0-9_]+$/.test(t));
 
     if (path === '/api/db_audit.php') {
         const deny = requireAdmin(session, 'run database audit');
         if (deny) return deny;
         const details = [];
         for (const t of tables) {
+            if (!/^[a-zA-Z0-9_]+$/.test(t)) continue;
             try {
                 const c = await env.DB.prepare(`SELECT COUNT(*) AS cnt FROM "${t}"`).first();
                 details.push({ table: t, rows: Number(c?.cnt || 0) });
@@ -223,8 +230,16 @@ async function handleHealthAndDb(path, env, session, request) {
     }
 
     if (path === '/api/db_optimize.php') {
+        if (request.method !== 'POST') {
+            return jsonResponse(
+                { success: false, message: 'Table optimization requires POST with a valid CSRF token.' },
+                405
+            );
+        }
         const deny = requireAdmin(session, 'optimize database');
         if (deny) return deny;
+        const csrfErr = verifyAdminCsrf(request, session);
+        if (csrfErr) return csrfErr;
         await env.DB.prepare('PRAGMA optimize').run();
         await logAudit(
             env,
@@ -247,6 +262,22 @@ async function handleHealthAndDb(path, env, session, request) {
             table_count: tables.length,
             message: 'D1 schema synchronized.',
         });
+    }
+
+    const counts = await env.DB.prepare(
+        `SELECT
+            (SELECT COUNT(*) FROM products) AS products,
+            (SELECT COUNT(*) FROM categories) AS categories,
+            (SELECT COUNT(*) FROM orders) AS orders,
+            (SELECT COUNT(*) FROM customers) AS customers,
+            (SELECT COUNT(*) FROM media_files) AS media_files,
+            (SELECT COUNT(*) FROM email_outbox) AS email_outbox`
+    ).first();
+
+    let kvStatus = 'unbound';
+    if (env.KV) {
+        await env.KV.put('health:last_ping', new Date().toISOString(), { expirationTtl: 300 });
+        kvStatus = 'operational';
     }
 
     return jsonResponse({
@@ -1798,8 +1829,9 @@ async function handleAuth(request, url, env, session) {
         const admin = { id: Number(userRow.id), name: userRow.name, email: userRow.email, role: userRow.role };
         const secret = await getSigningSecret(env);
         const token = await signToken({ aid: admin.id, exp: Date.now() + 86400000 * 3 }, secret);
+        const csrfToken = await signToken({ sid: session.sid, aid: admin.id, exp: Date.now() + 86400000 }, secret);
         await logAudit(env, admin.email, 'admin_login', 'user', admin.id, 'Admin logged in', request);
-        return jsonResponse({ success: true, admin, message: 'Admin signed in.' }, 200, {
+        return jsonResponse({ success: true, admin, csrf_token: csrfToken, message: 'Admin signed in.' }, 200, {
             'set-cookie': buildCookieHeader(ADMIN_COOKIE, token, 86400 * 3, true),
         });
     }
@@ -1856,11 +1888,16 @@ async function handleAuth(request, url, env, session) {
         if (existing) {
             if (existing.password_hash) {
                 if (await verifyPassword(password, existing.password_hash)) {
-                    if (existing.status && existing.status !== 'active') {
+                    const exStatus = String(existing.status || '')
+                        .trim()
+                        .toLowerCase();
+                    if (exStatus !== 'active') {
                         return jsonResponse(
                             {
                                 success: false,
-                                message: `Your account is currently ${existing.status}. Please contact DT Brand's support on WhatsApp.`,
+                                pending_approval: exStatus === 'pending',
+                                status: exStatus || 'pending',
+                                message: `Your account is currently ${exStatus || 'pending'}. Please await admin KYC approval or contact DT Brand's support on WhatsApp.`,
                             },
                             403
                         );
@@ -1877,11 +1914,16 @@ async function handleAuth(request, url, env, session) {
                     const user = formatAuthUser(fresh || existing);
                     const secret = await getSigningSecret(env);
                     const token = await signToken({ uid: user.id, exp: Date.now() + 86400000 * 7 }, secret);
+                    const csrfToken = await signToken(
+                        { sid: session.sid, uid: user.id, exp: Date.now() + 86400000 },
+                        secret
+                    );
                     return jsonResponse(
                         {
                             success: true,
                             already_registered: true,
                             user,
+                            csrf_token: csrfToken,
                             message: "Welcome back! You have successfully signed in to your DT Brand's account.",
                         },
                         200,
@@ -1899,36 +1941,26 @@ async function handleAuth(request, url, env, session) {
                 );
             }
 
-            // Activate passwordless account (e.g. guest checkout or admin stub)
-            const passwordHash = await hashPassword(password);
-            await env.DB.prepare(
-                "UPDATE customers SET name = COALESCE(NULLIF(?, ''), name), business_name = COALESCE(NULLIF(?, ''), business_name), email = COALESCE(NULLIF(?, ''), email), password_hash = ?, type = ?, status = 'active', city = COALESCE(NULLIF(?, ''), city), state = COALESCE(NULLIF(?, ''), state), gstin = COALESCE(NULLIF(?, ''), gstin), pan = COALESCE(NULLIF(?, ''), pan) WHERE id = ?"
-            )
-                .bind(name, businessName, email, passwordHash, reqType, city, state, gstin, pan, existing.id)
-                .run();
-            const activatedRow = await env.DB.prepare('SELECT * FROM customers WHERE id = ? LIMIT 1')
-                .bind(existing.id)
-                .first();
-            const user = formatAuthUser(activatedRow || existing);
-            const secret = await getSigningSecret(env);
-            const token = await signToken({ uid: user.id, exp: Date.now() + 86400000 * 7 }, secret);
+            // Block unauthenticated passwordless guest/stub takeover via register
             return jsonResponse(
                 {
-                    success: true,
-                    user,
-                    message: "Account activated and signed in cleanly! Welcome to DT Brand's.",
+                    success: false,
+                    already_registered: true,
+                    needs_verification: true,
+                    message:
+                        "A guest or trade record already exists for this phone or email. Use Forgot Password to verify ownership, or contact DT Brand's support.",
                 },
-                200,
-                { 'set-cookie': buildCookieHeader(SESSION_COOKIE, token, 86400 * 7, true) }
+                409
             );
         }
 
-        // Direct Approved Protocol: all 4 account tiers get immediate active access
+        // Owner Decision A2: retail activates immediately; B2B trade roles enter admin/KYC pending queue
+        const grantStatus = reqType === 'retail' || reqType === 'customer' ? 'active' : 'pending';
         const passwordHash = await hashPassword(password);
         const ins = await env.DB.prepare(
-            "INSERT INTO customers (name, business_name, phone, email, password_hash, type, city, state, gstin, pan, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')"
+            'INSERT INTO customers (name, business_name, phone, email, password_hash, type, city, state, gstin, pan, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         )
-            .bind(name, businessName, phone, email, passwordHash, reqType, city, state, gstin, pan)
+            .bind(name, businessName, phone, email, passwordHash, reqType, city, state, gstin, pan, grantStatus)
             .run();
         const uid = Number(ins.meta?.last_row_id || 0);
         const createdRow = await env.DB.prepare('SELECT * FROM customers WHERE id = ? LIMIT 1').bind(uid).first();
@@ -1944,10 +1976,9 @@ async function handleAuth(request, url, env, session) {
                 state,
                 gstin,
                 pan,
-                status: 'active',
+                status: grantStatus,
             }
         );
-        const personalLink = await ensurePersonalLinkForUser(env, user, url.origin);
         const refLink = await resolveAttributedLink(env, request, url, body);
         if (refLink && Number(refLink.customer_id) !== uid) {
             await env.DB.prepare(
@@ -1966,6 +1997,28 @@ async function handleAuth(request, url, env, session) {
                 request
             );
         }
+        if (grantStatus !== 'active') {
+            if (email) {
+                await sendTransactionalEmail(env, {
+                    to: email,
+                    subject: `B2B Application Received — ${escapeHtml(name)}`,
+                    html: `<p>Namaste ${escapeHtml(name)},</p><p>Your <strong>${escapeHtml(reqType.toUpperCase())}</strong> partner application has been submitted for admin KYC approval on DT Brand's &amp; Jai Hanuman Tex.</p>`,
+                    eventType: 'customer_pending_kyc',
+                });
+            }
+            return jsonResponse(
+                {
+                    success: true,
+                    pending_approval: true,
+                    status: grantStatus,
+                    user,
+                    message:
+                        'Your B2B partner application has been submitted for admin KYC approval. We will notify you once activated.',
+                },
+                201
+            );
+        }
+        const personalLink = await ensurePersonalLinkForUser(env, user, url.origin);
         if (email) {
             await sendTransactionalEmail(env, {
                 to: email,
@@ -1976,7 +2029,7 @@ async function handleAuth(request, url, env, session) {
         }
         const secret = await getSigningSecret(env);
         const token = await signToken({ uid, exp: Date.now() + 86400000 * 7 }, secret);
-        const csrfToken = await signToken({ sid: session.sid, exp: Date.now() + 86400000 }, secret);
+        const csrfToken = await signToken({ sid: session.sid, uid, exp: Date.now() + 86400000 }, secret);
         return jsonResponse(
             {
                 success: true,
@@ -2055,11 +2108,19 @@ async function handleAuth(request, url, env, session) {
             );
         }
         await clearRateLimit(env, `user_login:${ip}:${identity.toLowerCase()}`);
-        if (row.status && row.status !== 'active') {
+        const rowSt = String(row.status || '')
+            .trim()
+            .toLowerCase();
+        if (rowSt !== 'active') {
             return jsonResponse(
                 {
                     success: false,
-                    message: `Your account is currently ${row.status}. Please contact DT Brand's concierge on WhatsApp.`,
+                    pending_approval: rowSt === 'pending',
+                    status: rowSt || 'pending',
+                    message:
+                        rowSt === 'pending'
+                            ? "Your B2B account is awaiting admin KYC approval. Please contact DT Brand's support on WhatsApp."
+                            : `Your account is currently ${rowSt || 'inactive'}. Please contact DT Brand's concierge on WhatsApp.`,
                 },
                 403
             );
@@ -2067,7 +2128,8 @@ async function handleAuth(request, url, env, session) {
         const user = formatAuthUser(row);
         const secret = await getSigningSecret(env);
         const token = await signToken({ uid: user.id, exp: Date.now() + 86400000 * 7 }, secret);
-        return jsonResponse({ success: true, user, message: 'Signed in successfully.' }, 200, {
+        const csrfToken = await signToken({ sid: session.sid, uid: user.id, exp: Date.now() + 86400000 }, secret);
+        return jsonResponse({ success: true, user, csrf_token: csrfToken, message: 'Signed in successfully.' }, 200, {
             'set-cookie': buildCookieHeader(SESSION_COOKIE, token, 86400 * 7, true),
         });
     }
@@ -2195,11 +2257,20 @@ async function handleAuth(request, url, env, session) {
         const fresh = await env.DB.prepare('SELECT * FROM customers WHERE id = ? LIMIT 1').bind(row.id).first();
         const user = formatAuthUser(fresh || row);
         const secret = await getSigningSecret(env);
+        const csrfToken = await signToken({ sid: session.sid, uid: user.id, exp: Date.now() + 86400000 }, secret);
+        if (String(user.status || '').toLowerCase() !== 'active') {
+            return jsonResponse({
+                success: true,
+                user,
+                message: 'Password updated! Your account remains pending admin approval.',
+            });
+        }
         const token = await signToken({ uid: user.id, exp: Date.now() + 86400000 * 7 }, secret);
         return jsonResponse(
             {
                 success: true,
                 user,
+                csrf_token: csrfToken,
                 message: 'Password updated successfully! You are now signed in.',
             },
             200,
@@ -2632,8 +2703,14 @@ async function validateAndPriceCartOrOrderItems(env, rawItems, session) {
             continue;
         }
 
-        const lotType = String(reqItem.lot_type || prod.selling_type || 'single').toLowerCase();
-        const isFullSet = prod.selling_type === 'full_set' || lotType === 'full_set';
+        const rawLotType = String(reqItem.lot_type || '')
+            .trim()
+            .toLowerCase();
+        if (prod.selling_type !== 'full_set' && rawLotType === 'full_set') {
+            errors.push(`Product "${prod.title}" is sold as Single Piece only and cannot be ordered as a Full Set.`);
+            continue;
+        }
+        const isFullSet = prod.selling_type === 'full_set';
         if (isFullSet && (!isTradeUser || !prod.is_purchasable)) {
             return {
                 validItems: [],
@@ -2653,10 +2730,45 @@ async function validateAndPriceCartOrOrderItems(env, rawItems, session) {
 
         if (isFullSet) {
             const availStock = Number(prod.stock_qty || 0);
-            const fullSetPieces =
-                pVariants.length > 0
-                    ? pVariants.length
-                    : Math.max(1, Number(prod.full_set_pieces || prod.wholesaler_mcq || prod.moq_full_set || 1));
+            let fullSetPieces = Math.max(
+                1,
+                Number(prod.full_set_pieces || prod.wholesaler_mcq || prod.moq_full_set || 1)
+            );
+            if (pVariants.length > 0) {
+                let incompleteReason = null;
+                let activeAssortmentCount = 0;
+                for (const av of pVariants) {
+                    const avStatus = String(av.status || 'active')
+                        .trim()
+                        .toLowerCase();
+                    const avStock =
+                        av.stock_qty !== null && av.stock_qty !== undefined ? Number(av.stock_qty) : availStock;
+                    const avLabel = [av.color_name || av.color || '', av.size_name || av.size || '']
+                        .filter(Boolean)
+                        .join(' / ');
+                    if (avStatus !== 'active') {
+                        incompleteReason = `variant${avLabel ? ` (${avLabel})` : ''} is inactive`;
+                        break;
+                    }
+                    if (avStock < qty) {
+                        incompleteReason = `variant${avLabel ? ` (${avLabel})` : ''} has only ${avStock} pcs (needs ${qty})`;
+                        break;
+                    }
+                    activeAssortmentCount++;
+                }
+                const expectedMatrix =
+                    prod.colors.length > 0 && prod.sizes.length > 0
+                        ? prod.colors.length * prod.sizes.length
+                        : pVariants.length;
+                if (!incompleteReason && activeAssortmentCount < expectedMatrix) {
+                    incompleteReason = `assortment covers ${activeAssortmentCount} of ${expectedMatrix} required colour/size combinations`;
+                }
+                if (incompleteReason) {
+                    errors.push(`Full Set "${prod.title}" is incomplete and cannot be ordered (${incompleteReason}).`);
+                    continue;
+                }
+                fullSetPieces = Math.max(1, activeAssortmentCount);
+            }
             const physicalQty = fullSetPieces * qty;
             if (availStock <= 0) {
                 errors.push(`"${prod.title}" is out of stock.`);
@@ -2703,24 +2815,123 @@ async function validateAndPriceCartOrOrderItems(env, rawItems, session) {
         const reqVarId = Number(reqItem.variant_id || 0);
         const reqColor = String(reqItem.color || reqItem.color_name || '').trim();
         const reqSize = String(reqItem.size || reqItem.size_name || '').trim();
+        const isAssortmentLabel =
+            (!reqColor || /^All (?:Configured )?Color/i.test(reqColor)) &&
+            (!reqSize || /^All (?:Configured )?Size/i.test(reqSize));
+        const isWholesaleAssortmentLot = role === 'wholesale' && reqVarId <= 0 && isAssortmentLabel;
+
+        let mcqColorsCount = Array.isArray(prod.colors) ? prod.colors.length : 0;
+        let mcqSizesCount = Array.isArray(prod.sizes) ? prod.sizes.length : 0;
+        if (role === 'wholesale') {
+            let liveMcq = Math.max(1, Number(prod.wholesaler_mcq || prod.moq_single || 1));
+            if (pVariants.length > 0) {
+                const uniqColors = [
+                    ...new Set(pVariants.map((v) => String(v.color_name || '').trim()).filter(Boolean)),
+                ];
+                const uniqSizes = [...new Set(pVariants.map((v) => String(v.size_name || '').trim()).filter(Boolean))];
+                mcqColorsCount = uniqColors.length;
+                mcqSizesCount = uniqSizes.length;
+                if (mcqColorsCount > 0 && mcqSizesCount > 0) {
+                    liveMcq = mcqColorsCount * mcqSizesCount;
+                } else if (mcqColorsCount > 0) {
+                    liveMcq = mcqColorsCount;
+                } else if (mcqSizesCount > 0) {
+                    liveMcq = mcqSizesCount;
+                } else {
+                    liveMcq = pVariants.length;
+                }
+            }
+            const minQty = Math.max(1, liveMcq);
+            if (qty < minQty || qty % minQty !== 0) {
+                errors.push(
+                    `Wholesale MCQ for "${prod.title}" requires ordering in full lot multiples of ${minQty} pieces (${mcqColorsCount} Colours × ${mcqSizesCount} Sizes), but ${qty} requested.`
+                );
+                continue;
+            }
+            if (pVariants.length > 0) {
+                const setsRequested = Math.floor(qty / minQty);
+                let mcqErr = null;
+                let activeMcqCount = 0;
+                for (const mv of pVariants) {
+                    const mvStatus = String(mv.status || 'active')
+                        .trim()
+                        .toLowerCase();
+                    const mvStock =
+                        mv.stock_qty !== null && mv.stock_qty !== undefined
+                            ? Number(mv.stock_qty)
+                            : Number(prod.stock_qty || 0);
+                    const mvLabel = [mv.color_name || mv.color || '', mv.size_name || mv.size || '']
+                        .filter(Boolean)
+                        .join(' / ');
+                    if (mvStatus !== 'active') {
+                        mcqErr = `variant${mvLabel ? ` (${mvLabel})` : ''} is inactive`;
+                        break;
+                    }
+                    if (mvStock < setsRequested) {
+                        mcqErr = `variant${mvLabel ? ` (${mvLabel})` : ''} has only ${mvStock} pcs (needs ${setsRequested})`;
+                        break;
+                    }
+                    activeMcqCount++;
+                }
+                if (!mcqErr && activeMcqCount < minQty) {
+                    mcqErr = `only ${activeMcqCount} of ${minQty} MCQ assortment combinations are active`;
+                }
+                if (mcqErr) {
+                    errors.push(`Wholesale MCQ assortment for "${prod.title}" is incomplete (${mcqErr}).`);
+                    continue;
+                }
+            }
+        } else {
+            const minQty = Math.max(1, Number(prod.moq_single || 1));
+            if (qty < minQty) {
+                errors.push(`Minimum order quantity for "${prod.title}" is ${minQty} pcs, but ${qty} requested.`);
+                continue;
+            }
+        }
 
         let matchedVariant = null;
-        if (reqVarId > 0) {
-            matchedVariant = pVariants.find((v) => Number(v.id) === reqVarId) || null;
-        }
-        if (!matchedVariant && (reqColor || reqSize)) {
-            matchedVariant =
-                pVariants.find(
-                    (v) =>
-                        (!reqColor ||
-                            String(v.color_name || '')
-                                .trim()
-                                .toLowerCase() === reqColor.toLowerCase()) &&
-                        (!reqSize ||
-                            String(v.size_name || '')
-                                .trim()
-                                .toLowerCase() === reqSize.toLowerCase())
-                ) || null;
+        if (isWholesaleAssortmentLot && pVariants.length > 0) {
+            if (pVariants.length === 1) {
+                matchedVariant = pVariants[0];
+            }
+        } else if (pVariants.length > 0) {
+            if (reqVarId > 0) {
+                matchedVariant = pVariants.find((v) => Number(v.id) === reqVarId) || null;
+            } else if (reqColor || reqSize) {
+                const cTarget = reqColor || String(prod.colors[0] || '');
+                const sTarget = reqSize || String(prod.sizes[0] || '');
+                matchedVariant =
+                    pVariants.find(
+                        (v) =>
+                            (!cTarget ||
+                                String(v.color_name || v.color || '')
+                                    .trim()
+                                    .toLowerCase() === cTarget.toLowerCase()) &&
+                            (!sTarget ||
+                                String(v.size_name || v.size || '')
+                                    .trim()
+                                    .toLowerCase() === sTarget.toLowerCase())
+                    ) || null;
+            } else if (pVariants.length === 1) {
+                matchedVariant = pVariants[0];
+            }
+
+            if (!matchedVariant) {
+                errors.push(
+                    `Requested variant (${reqColor || 'Unspecified'} / ${reqSize || 'Unspecified'}) for "${prod.title}" does not exist.`
+                );
+                continue;
+            }
+            if (
+                String(matchedVariant.status || 'active')
+                    .trim()
+                    .toLowerCase() !== 'active'
+            ) {
+                errors.push(
+                    `Selected variant (${reqColor || matchedVariant.color_name || ''} / ${reqSize || matchedVariant.size_name || ''}) for "${prod.title}" is disabled or unavailable.`
+                );
+                continue;
+            }
         }
 
         let resolvedUnitPrice = unitPrice;
@@ -2759,42 +2970,6 @@ async function validateAndPriceCartOrOrderItems(env, rawItems, session) {
             continue;
         }
 
-        if (role === 'wholesale') {
-            let liveMcq = Math.max(1, Number(prod.wholesaler_mcq || prod.moq_single || 1));
-            let mcqColorsCount = Array.isArray(prod.colors) ? prod.colors.length : 0;
-            let mcqSizesCount = Array.isArray(prod.sizes) ? prod.sizes.length : 0;
-            if (pVariants.length > 0) {
-                const uniqColors = [
-                    ...new Set(pVariants.map((v) => String(v.color_name || '').trim()).filter(Boolean)),
-                ];
-                const uniqSizes = [...new Set(pVariants.map((v) => String(v.size_name || '').trim()).filter(Boolean))];
-                mcqColorsCount = uniqColors.length;
-                mcqSizesCount = uniqSizes.length;
-                if (mcqColorsCount > 0 && mcqSizesCount > 0) {
-                    liveMcq = mcqColorsCount * mcqSizesCount;
-                } else if (mcqColorsCount > 0) {
-                    liveMcq = mcqColorsCount;
-                } else if (mcqSizesCount > 0) {
-                    liveMcq = mcqSizesCount;
-                } else {
-                    liveMcq = pVariants.length;
-                }
-            }
-            const minQty = Math.max(1, liveMcq);
-            if (qty < minQty || qty % minQty !== 0) {
-                errors.push(
-                    `Wholesale MCQ for "${prod.title}" requires ordering in full lot multiples of ${minQty} pieces (${mcqColorsCount} Colours × ${mcqSizesCount} Sizes), but ${qty} requested.`
-                );
-                continue;
-            }
-        } else {
-            const minQty = Math.max(1, Number(prod.moq_single || 1));
-            if (qty < minQty) {
-                errors.push(`Minimum order quantity for "${prod.title}" is ${minQty} pcs, but ${qty} requested.`);
-                continue;
-            }
-        }
-
         const lineTotal = Math.round(resolvedUnitPrice * qty * 100) / 100;
         subtotal += lineTotal;
         totalQty += qty;
@@ -2807,8 +2982,16 @@ async function validateAndPriceCartOrOrderItems(env, rawItems, session) {
             name: prod.title,
             sku: matchedVariant?.sku || prod.sku,
             image: matchedVariant?.image || prod.image,
-            color: matchedVariant?.color_name || reqColor || prod.colors[0] || '',
-            size: matchedVariant?.size_name || reqSize || prod.sizes[0] || '',
+            color:
+                matchedVariant?.color_name ||
+                (isWholesaleAssortmentLot && pVariants.length > 0
+                    ? `All Colors (${Math.max(1, mcqColorsCount)})`
+                    : reqColor || prod.colors[0] || ''),
+            size:
+                matchedVariant?.size_name ||
+                (isWholesaleAssortmentLot && pVariants.length > 0
+                    ? `All Sizes (${Math.max(1, mcqSizesCount)})`
+                    : reqSize || prod.sizes[0] || ''),
             lot_type: 'single',
             selling_type: prod.selling_type,
             full_set_pieces: 1,
@@ -3064,13 +3247,13 @@ async function handleOrders(request, url, env, session) {
                 .bind(Number(key) || -1, key)
                 .first();
             if (!ord) return jsonResponse({ success: false, message: 'Order not found.' }, 404);
-            const effCourier =
-                courier || String(ord.courier_name || '').trim() || (tracking ? 'Delhivery Express' : '');
-            const effAwb = tracking || String(ord.tracking_number || '').trim();
+            const effCourier = courier || String(ord.courier_name || '').trim();
+            const cleanTracking = ['—', '-'].includes(tracking) ? '' : tracking;
+            const effAwb = cleanTracking || String(ord.tracking_number || '').trim();
             await env.DB.prepare(
                 "UPDATE orders SET fulfillment_status = ?, tracking_number = COALESCE(NULLIF(?, ''), tracking_number), courier_name = COALESCE(NULLIF(?, ''), courier_name), payment_status = COALESCE(?, payment_status) WHERE id = ?"
             )
-                .bind(status, tracking, courier || (tracking ? 'Delhivery Express' : ''), payStatus, ord.id)
+                .bind(status, cleanTracking, courier, payStatus, ord.id)
                 .run();
             if (
                 effAwb ||
@@ -3096,7 +3279,7 @@ async function handleOrders(request, url, env, session) {
                     await env.DB.prepare(
                         'INSERT INTO shipments (order_number, carrier, awb_number, status) VALUES (?, ?, ?, ?)'
                     )
-                        .bind(ord.order_number, effCourier || 'Delhivery Express', effAwb, shipSt)
+                        .bind(ord.order_number, effCourier || 'Manual Dispatch', effAwb, shipSt)
                         .run()
                         .catch(() => null);
                 }
@@ -3180,18 +3363,46 @@ async function handleOrders(request, url, env, session) {
                 .bind(Number(key) || -1, key)
                 .first();
             if (!ord) return jsonResponse({ success: false, message: 'Order not found.' }, 404);
-            await env.DB.prepare(
-                "UPDATE orders SET customer_name = ?, customer_phone = ?, shipping_address = ?, city = COALESCE(NULLIF(?, ''), city), state = COALESCE(NULLIF(?, ''), state), pincode = COALESCE(NULLIF(?, ''), pincode) WHERE id = ?"
-            )
-                .bind(
-                    String(body.customer_name || ord.customer_name),
-                    String(body.customer_phone || ord.customer_phone),
-                    String(body.shipping_address || ord.shipping_address),
-                    String(body.city || ''),
-                    String(body.state || ''),
-                    String(body.pincode || ''),
-                    ord.id
-                )
+            const shipAddr = String(body.shipping_address ?? ord.shipping_address ?? '').trim();
+            if (!shipAddr) return jsonResponse({ success: false, message: 'Shipping address is required.' }, 400);
+            const colRes = await env.DB.prepare("PRAGMA table_info('orders')").all();
+            const ordCols = new Set((colRes.results || []).map((c) => String(c.name || '').toLowerCase()));
+            const setSql = [
+                'customer_name = ?',
+                'customer_phone = ?',
+                'shipping_address = ?',
+                "city = COALESCE(NULLIF(?, ''), city)",
+                "state = COALESCE(NULLIF(?, ''), state)",
+                "pincode = COALESCE(NULLIF(?, ''), pincode)",
+            ];
+            const binds = [
+                String(body.customer_name || ord.customer_name),
+                String(body.customer_phone || ord.customer_phone),
+                shipAddr,
+                String(body.city || ''),
+                String(body.state || ''),
+                String(body.pincode || ''),
+            ];
+            const billAddr = String(body.billing_address || '').trim();
+            const billFirm = String(body.billing_firm || '').trim();
+            const billGstin = String(body.billing_gstin || '')
+                .trim()
+                .toUpperCase();
+            if (billAddr && ordCols.has('billing_address')) {
+                setSql.push('billing_address = ?');
+                binds.push(billAddr);
+            }
+            if (billFirm && ordCols.has('billing_firm')) {
+                setSql.push('billing_firm = ?');
+                binds.push(billFirm);
+            }
+            if (billGstin && ordCols.has('billing_gstin')) {
+                setSql.push('billing_gstin = ?');
+                binds.push(billGstin);
+            }
+            binds.push(ord.id);
+            await env.DB.prepare(`UPDATE orders SET ${setSql.join(', ')} WHERE id = ?`)
+                .bind(...binds)
                 .run();
             await logAudit(
                 env,
@@ -3199,13 +3410,17 @@ async function handleOrders(request, url, env, session) {
                 'order_address',
                 'order',
                 ord.order_number,
-                'Updated shipping address',
+                'Updated shipping & billing address',
                 request
             );
             return jsonResponse({
                 success: true,
                 order_number: ord.order_number,
-                message: 'Shipping address saved in D1.',
+                shipping_address: shipAddr,
+                billing_address: billAddr || ord.billing_address || '',
+                billing_firm: billFirm || ord.billing_firm || '',
+                billing_gstin: billGstin || ord.billing_gstin || '',
+                message: 'Shipping & billing addresses saved in D1.',
             });
         }
 
@@ -3252,7 +3467,22 @@ async function handleOrders(request, url, env, session) {
             if (id <= 0) return jsonResponse({ success: false, message: 'Valid return ID required.' }, 400);
             const existing = await env.DB.prepare('SELECT * FROM returns WHERE id = ? LIMIT 1').bind(id).first();
             if (!existing) return jsonResponse({ success: false, message: 'Return record not found.' }, 404);
-            await env.DB.prepare('UPDATE returns SET status = ? WHERE id = ?').bind(status, id).run();
+            const retColRes = await env.DB.prepare("PRAGMA table_info('returns')").all();
+            const retCols = new Set((retColRes.results || []).map((c) => String(c.name || '').toLowerCase()));
+            const setSql = ['status = ?'];
+            const binds = [status];
+            if (body.qc_status && retCols.has('qc_status')) {
+                setSql.push('qc_status = ?');
+                binds.push(String(body.qc_status));
+            }
+            if (body.notes && retCols.has('notes')) {
+                setSql.push('notes = ?');
+                binds.push(String(body.notes));
+            }
+            binds.push(id);
+            await env.DB.prepare(`UPDATE returns SET ${setSql.join(', ')} WHERE id = ?`)
+                .bind(...binds)
+                .run();
             await logAudit(env, session.admin.email, 'return_update', 'return', id, `Status -> ${status}`, request);
             return jsonResponse({ success: true, id, status, message: `Return status updated to ${status}.` });
         }
@@ -3449,6 +3679,8 @@ async function handleOrders(request, url, env, session) {
             .run();
 
         const orderId = Number(ins.meta?.last_row_id || 0);
+        const deductedItems = [];
+        let stockFailMsg = '';
         for (const item of orderItems) {
             await env.DB.prepare(
                 'INSERT INTO order_items (order_id, product_id, product_title, sku, unit_price, quantity, total_price, image) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
@@ -3465,22 +3697,101 @@ async function handleOrders(request, url, env, session) {
                 )
                 .run();
             const stockDeductQty = Number(item.pieces_count || item.quantity || 1);
-            await env.DB.prepare('UPDATE products SET stock_qty = MAX(0, stock_qty - ?) WHERE id = ?')
-                .bind(stockDeductQty, item.product_id)
+            const pUpd = await env.DB.prepare(
+                'UPDATE products SET stock_qty = stock_qty - ? WHERE id = ? AND stock_qty >= ?'
+            )
+                .bind(stockDeductQty, item.product_id, stockDeductQty)
                 .run();
-            if (item.lot_type === 'full_set' || item.selling_type === 'full_set') {
+            if ((pUpd.meta?.changes || 0) < 1) {
+                stockFailMsg = `Insufficient stock for ${item.product_title}.`;
+                break;
+            }
+            let varDeducted = false;
+            if (item.lot_type !== 'full_set' && item.selling_type !== 'full_set' && item.variant_id) {
+                const vUpd = await env.DB.prepare(
+                    'UPDATE product_variants SET stock_qty = stock_qty - ? WHERE id = ? AND stock_qty >= ?'
+                )
+                    .bind(item.quantity, item.variant_id, item.quantity)
+                    .run()
+                    .catch(() => ({ meta: { changes: 0 } }));
+                if ((vUpd.meta?.changes || 0) < 1) {
+                    await env.DB.prepare('UPDATE products SET stock_qty = stock_qty + ? WHERE id = ?')
+                        .bind(stockDeductQty, item.product_id)
+                        .run();
+                    stockFailMsg = `Selected variant of ${item.product_title} is out of stock.`;
+                    break;
+                }
+                varDeducted = true;
+            } else if (item.lot_type === 'full_set' || item.selling_type === 'full_set') {
                 await env.DB.prepare(
                     'UPDATE product_variants SET stock_qty = MAX(0, stock_qty - ?) WHERE product_id = ?'
                 )
                     .bind(item.quantity, item.product_id)
                     .run()
                     .catch(() => null);
-            } else if (item.variant_id) {
-                await env.DB.prepare('UPDATE product_variants SET stock_qty = MAX(0, stock_qty - ?) WHERE id = ?')
-                    .bind(item.quantity, item.variant_id)
+            }
+            deductedItems.push({ item, stockDeductQty, varDeducted });
+        }
+
+        const rollbackCreatedOrder = async () => {
+            for (const d of deductedItems) {
+                await env.DB.prepare('UPDATE products SET stock_qty = stock_qty + ? WHERE id = ?')
+                    .bind(d.stockDeductQty, d.item.product_id)
                     .run()
                     .catch(() => null);
+                if (d.varDeducted && d.item.variant_id) {
+                    await env.DB.prepare('UPDATE product_variants SET stock_qty = stock_qty + ? WHERE id = ?')
+                        .bind(d.item.quantity, d.item.variant_id)
+                        .run()
+                        .catch(() => null);
+                } else if (d.item.lot_type === 'full_set' || d.item.selling_type === 'full_set') {
+                    await env.DB.prepare('UPDATE product_variants SET stock_qty = stock_qty + ? WHERE product_id = ?')
+                        .bind(d.item.quantity, d.item.product_id)
+                        .run()
+                        .catch(() => null);
+                }
             }
+            await env.DB.prepare('DELETE FROM order_items WHERE order_id = ?')
+                .bind(orderId)
+                .run()
+                .catch(() => null);
+            await env.DB.prepare('DELETE FROM orders WHERE id = ?')
+                .bind(orderId)
+                .run()
+                .catch(() => null);
+        };
+
+        if (stockFailMsg) {
+            await rollbackCreatedOrder();
+            return jsonResponse({ success: false, message: stockFailMsg }, 409);
+        }
+
+        if (couponCode && discount > 0) {
+            const cUpd = await env.DB.prepare(
+                "UPDATE coupons SET used_count = COALESCE(used_count, 0) + 1 WHERE UPPER(code) = ? AND LOWER(COALESCE(status, 'active')) = 'active' AND (usage_limit IS NULL OR usage_limit <= 0 OR COALESCE(used_count, 0) < usage_limit)"
+            )
+                .bind(couponCode.toUpperCase())
+                .run();
+            if ((cUpd.meta?.changes || 0) < 1) {
+                await rollbackCreatedOrder();
+                return jsonResponse(
+                    {
+                        success: false,
+                        message: `Coupon ${couponCode.toUpperCase()} has reached its usage limit or expired.`,
+                    },
+                    409
+                );
+            }
+            await env.DB.prepare(
+                'INSERT INTO coupon_usages (coupon_code, order_number, customer_name, customer_phone, order_subtotal, discount_amount) VALUES (?, ?, ?, ?, ?, ?)'
+            )
+                .bind(couponCode.toUpperCase(), orderNumber, customerName, customerPhone, subtotal, discount)
+                .run();
+        }
+
+        for (const d of deductedItems) {
+            const item = d.item;
+            const stockDeductQty = d.stockDeductQty;
             await env.DB.prepare(
                 'INSERT INTO inventory_ledger (product_id, sku, delta, movement_type, adjustment_qty, previous_qty, new_qty, reason, reference_id, operator) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
             )
@@ -3497,18 +3808,6 @@ async function handleOrders(request, url, env, session) {
                     customerName
                 )
                 .run();
-        }
-
-        if (couponCode && discount > 0) {
-            await env.DB.prepare(
-                'INSERT INTO coupon_usages (coupon_code, order_number, customer_name, customer_phone, order_subtotal, discount_amount) VALUES (?, ?, ?, ?, ?, ?)'
-            )
-                .bind(couponCode.toUpperCase(), orderNumber, customerName, customerPhone, subtotal, discount)
-                .run();
-            await env.DB.prepare('UPDATE coupons SET used_count = COALESCE(used_count, 0) + 1 WHERE UPPER(code) = ?')
-                .bind(couponCode.toUpperCase())
-                .run()
-                .catch(() => null);
         }
 
         await env.DB.prepare(
@@ -3618,7 +3917,7 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
             )
                 .first()
                 .catch(() => null);
-            const secret = env.RAZORPAY_WEBHOOK_SECRET || env.RAZORPAY_KEY_SECRET || settingSecret?.value || '';
+            const secret = env.RAZORPAY_WEBHOOK_SECRET || settingSecret?.value || '';
             if (!secret) {
                 await env.DB.prepare(
                     'INSERT INTO webhook_logs (provider, event_type, status_code, verified, payload_json) VALUES (?, ?, 503, 0, ?)'
@@ -3652,27 +3951,50 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
                     401
                 );
             }
+            const eventId =
+                request.headers.get('x-razorpay-event-id') ||
+                String(body.id || body.event_id || '') ||
+                `rzp_${eventType}_${body?.payload?.payment?.entity?.id || rawText.length}`;
+            const replayRow = await env.DB.prepare(
+                'SELECT id FROM webhook_logs WHERE provider = ? AND event_type = ? AND verified = 1 AND payload_json = ? LIMIT 1'
+            )
+                .bind(provider, eventType, rawText.slice(0, 4000))
+                .first()
+                .catch(() => null);
+            if (replayRow) {
+                return jsonResponse({ success: true, verified: true, note: 'REPLAY_IGNORED', event_id: eventId });
+            }
             const payEntity = body?.payload?.payment?.entity || {};
             const orderRef = String(payEntity?.notes?.order_number || payEntity?.receipt || '')
                 .trim()
                 .toUpperCase();
+            const paidRupees = Number(payEntity?.amount || 0) / 100;
             if (orderRef && (eventType === 'payment.captured' || eventType === 'order.paid')) {
-                await env.DB.prepare("UPDATE orders SET payment_status = 'paid' WHERE UPPER(order_number) = ?")
+                const ord = await env.DB.prepare(
+                    'SELECT id, total_amount FROM orders WHERE UPPER(order_number) = ? LIMIT 1'
+                )
                     .bind(orderRef)
-                    .run();
+                    .first();
+                if (ord && (paidRupees <= 0 || Math.abs(paidRupees - Number(ord.total_amount || 0)) <= 1.0)) {
+                    await env.DB.prepare(
+                        "UPDATE orders SET payment_status = 'paid', gateway_payment_id = COALESCE(NULLIF(?, ''), gateway_payment_id) WHERE id = ? AND LOWER(COALESCE(payment_status, 'pending')) NOT IN ('paid', 'refunded')"
+                    )
+                        .bind(String(payEntity.id || ''), ord.id)
+                        .run();
+                }
             }
             await env.DB.prepare(
                 'INSERT INTO webhook_logs (provider, event_type, status_code, verified, payload_json) VALUES (?, ?, 200, 1, ?)'
             )
                 .bind(provider, eventType, rawText.slice(0, 4000))
                 .run();
-            return jsonResponse({ success: true, verified: true, provider, event: eventType });
+            return jsonResponse({ success: true, verified: true, provider, event: eventType, event_id: eventId });
         }
 
         if (provider === 'cashfree') {
             const sig = request.headers.get('x-webhook-signature') || '';
             const ts = request.headers.get('x-webhook-timestamp') || '';
-            const secret = env.CASHFREE_WEBHOOK_SECRET || env.CASHFREE_SECRET_KEY || '';
+            const secret = env.CASHFREE_WEBHOOK_SECRET || '';
             if (!secret) {
                 await env.DB.prepare(
                     'INSERT INTO webhook_logs (provider, event_type, status_code, verified, payload_json) VALUES (?, ?, 503, 0, ?)'
@@ -3681,10 +4003,7 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
                     .run();
                 return jsonResponse({ success: false, verified: false, error: 'webhook_secret_not_configured' }, 503);
             }
-            const ok =
-                sig &&
-                ((await verifyHmacBase64(`${ts}${rawText}`, secret, sig)) ||
-                    (await verifyHmacBase64(rawText, secret, sig)));
+            const ok = sig && ts && (await verifyHmacBase64(`${ts}${rawText}`, secret, sig));
             if (!ok) {
                 await env.DB.prepare(
                     'INSERT INTO webhook_logs (provider, event_type, status_code, verified, payload_json) VALUES (?, ?, 401, 0, ?)'
@@ -3701,6 +4020,26 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
                     401
                 );
             }
+            const replayRow = await env.DB.prepare(
+                'SELECT id FROM webhook_logs WHERE provider = ? AND event_type = ? AND verified = 1 AND payload_json = ? LIMIT 1'
+            )
+                .bind(provider, eventType, rawText.slice(0, 4000))
+                .first()
+                .catch(() => null);
+            if (replayRow) {
+                return jsonResponse({ success: true, verified: true, note: 'REPLAY_IGNORED', provider });
+            }
+            const cfOrderId = String(body?.data?.order?.order_id || '').trim();
+            const cfPaymentId = String(body?.data?.payment?.cf_payment_id || '').trim();
+            const cfPayStatus = String(body?.data?.payment?.payment_status || eventType || '').toUpperCase();
+            if (cfOrderId && ['SUCCESS', 'PAYMENT_SUCCESS_WEBHOOK', 'ORDER_PAID'].includes(cfPayStatus)) {
+                const orderRef = cfOrderId.replace(/_\d{10,}$/, '').toUpperCase();
+                await env.DB.prepare(
+                    "UPDATE orders SET payment_status = 'paid', gateway_payment_id = COALESCE(NULLIF(?, ''), gateway_payment_id) WHERE UPPER(order_number) = ? AND LOWER(COALESCE(payment_status, 'pending')) NOT IN ('paid', 'refunded')"
+                )
+                    .bind(cfPaymentId, orderRef)
+                    .run();
+            }
             await env.DB.prepare(
                 'INSERT INTO webhook_logs (provider, event_type, status_code, verified, payload_json) VALUES (?, ?, 200, 1, ?)'
             )
@@ -3709,10 +4048,14 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
             return jsonResponse({ success: true, verified: true, provider, event: eventType });
         }
 
-        // Logistics & Meta WhatsApp webhooks
+        // Logistics & Meta WhatsApp webhooks (fail closed when secret unset)
         const sig256 = (request.headers.get('x-hub-signature-256') || '').replace(/^sha256=/i, '');
-        if (provider === 'whatsapp' && env.META_APP_SECRET) {
-            const ok = sig256 ? await verifyHmacHex(rawText, env.META_APP_SECRET, sig256) : false;
+        if (provider === 'whatsapp') {
+            const waSecret = env.WHATSAPP_APP_SECRET || env.META_APP_SECRET || '';
+            if (!waSecret) {
+                return jsonResponse({ success: false, verified: false, error: 'webhook_secret_not_configured' }, 503);
+            }
+            const ok = sig256 ? await verifyHmacHex(rawText, waSecret, sig256) : false;
             if (!ok) {
                 await env.DB.prepare(
                     'INSERT INTO webhook_logs (provider, event_type, status_code, verified, payload_json) VALUES (?, ?, 401, 0, ?)'
@@ -3722,11 +4065,15 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
                 return jsonResponse({ success: false, verified: false, error: 'invalid_signature' }, 401);
             }
         }
-        if (['delhivery', 'bluedart', 'tci'].includes(provider) && env.LOGISTICS_WEBHOOK_SECRET) {
+        if (['delhivery', 'bluedart', 'tci'].includes(provider)) {
+            const logSecret = env.LOGISTICS_WEBHOOK_SECRET || '';
+            if (!logSecret) {
+                return jsonResponse({ success: false, verified: false, error: 'webhook_secret_not_configured' }, 503);
+            }
             const tokenHdr =
                 request.headers.get('x-webhook-token') ||
                 (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
-            if (tokenHdr !== env.LOGISTICS_WEBHOOK_SECRET) {
+            if (!tokenHdr || tokenHdr !== logSecret) {
                 return jsonResponse({ success: false, verified: false, error: 'invalid_webhook_token' }, 401);
             }
         }
@@ -3736,12 +4083,16 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
         if (awb && shipStatus) {
             await env.DB.prepare('UPDATE shipments SET status = ? WHERE awb_number = ?').bind(shipStatus, awb).run();
         }
+        let waStats = {};
+        if (provider === 'whatsapp') {
+            waStats = await handleWhatsAppWebhookEvents(env, body).catch(() => ({}));
+        }
         await env.DB.prepare(
             'INSERT INTO webhook_logs (provider, event_type, status_code, verified, payload_json) VALUES (?, ?, 200, 1, ?)'
         )
             .bind(provider, eventType, rawText.slice(0, 4000))
             .run();
-        return jsonResponse({ success: true, provider, received: true });
+        return jsonResponse({ success: true, provider, received: true, ...waStats });
     }
 
     const body = await readRequestBody(request);
@@ -3766,6 +4117,8 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
     }
 
     if (path === '/api/payments/upi_verify.php') {
+        const deny = requireAdmin(session, 'verify UPI payment');
+        if (deny) return deny;
         const orderNumber = String(body.order_number || '')
             .trim()
             .toUpperCase();
@@ -3776,23 +4129,39 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
                 400
             );
         }
-        const ord = await env.DB.prepare('SELECT id, total_amount FROM orders WHERE UPPER(order_number) = ? LIMIT 1')
+        const ord = await env.DB.prepare(
+            'SELECT id, total_amount, payment_status FROM orders WHERE UPPER(order_number) = ? LIMIT 1'
+        )
             .bind(orderNumber)
             .first();
         if (!ord) return jsonResponse({ success: false, message: 'Order not found.' }, 404);
-        await env.DB.prepare("UPDATE orders SET utr_reference = ?, payment_status = 'pending' WHERE id = ?")
-            .bind(utr, ord.id)
+        if (String(ord.payment_status || '').toLowerCase() === 'paid') {
+            return jsonResponse({ success: true, already_paid: true, message: 'Order already marked as paid.' });
+        }
+        const dupUtr = await env.DB.prepare(
+            "SELECT id FROM payment_transactions WHERE utr_reference = ? AND UPPER(order_number) != ? AND status IN ('captured', 'paid') LIMIT 1"
+        )
+            .bind(utr, orderNumber)
+            .first();
+        if (dupUtr) {
+            return jsonResponse({ success: false, message: 'UTR already verified for another order.' }, 409);
+        }
+        await env.DB.prepare(
+            "UPDATE orders SET utr_reference = ?, payment_status = 'paid', payment_gateway = 'direct_upi', gateway_payment_id = ? WHERE id = ? AND LOWER(COALESCE(payment_status, 'pending')) NOT IN ('paid', 'refunded')"
+        )
+            .bind(utr, utr, ord.id)
             .run();
         await env.DB.prepare(
-            'INSERT INTO payment_transactions (order_id, order_number, gateway, payment_method, amount, status, utr_reference, ip_address) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+            'INSERT INTO payment_transactions (order_id, order_number, gateway, payment_method, amount, status, utr_reference, gateway_payment_id, ip_address) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
         )
             .bind(
                 ord.id,
                 orderNumber,
-                'upi_direct',
+                'direct_upi',
                 'upi',
                 ord.total_amount,
-                'authorized',
+                'captured',
+                utr,
                 utr,
                 request.headers.get('cf-connecting-ip') || ''
             )
@@ -3801,10 +4170,23 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
             success: true,
             order_number: orderNumber,
             utr_reference: utr,
-            status: 'submitted_for_verification',
-            message: 'UTR reference recorded.',
+            status: 'paid',
+            message: 'UPI UTR verified and order marked paid.',
         });
     }
+
+    const maskGwSecrets = (cfg) => {
+        if (!cfg || typeof cfg !== 'object') return {};
+        const out = { ...cfg };
+        for (const sk of ['key_secret', 'webhook_secret', 'secret_key', 'salt_key', 'client_secret', 'api_secret']) {
+            if (typeof out[sk] === 'string' && out[sk].trim() !== '') {
+                const raw = out[sk].trim();
+                out[`${sk}_configured`] = true;
+                out[sk] = raw.startsWith('••••') ? raw : `••••••••${raw.length > 4 ? raw.slice(-4) : '****'}`;
+            }
+        }
+        return out;
+    };
 
     if (path === '/api/payment/config.php' || (path === '/api/payments.php' && request.method === 'GET' && !action)) {
         const isAdminReq =
@@ -3832,7 +4214,7 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
                 is_recommended: Number(g.is_recommended || 0),
                 sort_order: Number(g.sort_order || 0),
             };
-            if (isAdminReq) out.config = parsedCfg;
+            if (isAdminReq) out.config = maskGwSecrets(parsedCfg);
             return out;
         });
         return jsonResponse({
@@ -3844,20 +4226,33 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
     }
 
     if (path === '/api/payment/create_order.php' || action === 'create_order') {
+        if (request.method !== 'POST') {
+            return jsonResponse({ success: false, message: 'POST method required.' }, 405);
+        }
         const gateway = String(body.gateway || 'direct_upi')
             .trim()
             .toLowerCase();
-        const orderNumber = String(body.order_number || `DT-${Date.now().toString().slice(-6)}`).trim();
+        const orderNumber = String(body.order_number || '').trim();
+        if (!orderNumber) {
+            return jsonResponse({ success: false, message: 'order_number is required.' }, 400);
+        }
         const existingOrder = await env.DB.prepare(
-            'SELECT id, total_amount, customer_name, customer_phone FROM orders WHERE UPPER(order_number) = UPPER(?) LIMIT 1'
+            'SELECT id, order_number, customer_id, total_amount, payment_status, customer_name, customer_phone FROM orders WHERE UPPER(order_number) = UPPER(?) LIMIT 1'
         )
             .bind(orderNumber)
             .first()
             .catch(() => null);
-        const amount =
-            existingOrder && Number(existingOrder.total_amount) > 0
-                ? Number(existingOrder.total_amount)
-                : Number(body.amount || 0);
+        if (!existingOrder) {
+            return jsonResponse({ success: false, message: 'Order not found.' }, 404);
+        }
+        if (String(existingOrder.payment_status || '').toLowerCase() === 'paid') {
+            return jsonResponse({ success: false, message: 'Order is already paid.' }, 409);
+        }
+        const ordCustId = Number(existingOrder.customer_id || 0);
+        if (ordCustId > 0 && !session.isAdmin && Number(session.user?.id || 0) !== ordCustId) {
+            return jsonResponse({ success: false, message: 'Forbidden: You do not own this order.' }, 403);
+        }
+        const amount = Number(existingOrder.total_amount || 0);
         if (amount <= 0) return jsonResponse({ success: false, message: 'Valid order amount required.' }, 400);
 
         if (gateway === 'razorpay') {
@@ -3909,6 +4304,22 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
                     400
                 );
             }
+            await env.DB.prepare(
+                'INSERT INTO payment_transactions (order_id, order_number, customer_name, customer_phone, gateway, payment_method, amount, status, gateway_order_id, ip_address) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+            )
+                .bind(
+                    existingOrder.id,
+                    existingOrder.order_number,
+                    existingOrder.customer_name || '',
+                    existingOrder.customer_phone || '',
+                    'razorpay',
+                    'online',
+                    amount,
+                    'pending',
+                    rzpData.id,
+                    request.headers.get('cf-connecting-ip') || ''
+                )
+                .run();
             return jsonResponse({
                 success: true,
                 gateway: 'razorpay',
@@ -3916,7 +4327,7 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
                 key_id: keyId,
                 amount_paise: rzpData.amount || amountPaise,
                 currency: rzpData.currency || 'INR',
-                order_number: orderNumber,
+                order_number: existingOrder.order_number,
             });
         }
 
@@ -4003,13 +4414,27 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
                 );
             }
             const ord = await env.DB.prepare(
-                'SELECT id, total_amount, customer_name, customer_phone FROM orders WHERE UPPER(order_number) = ? LIMIT 1'
+                'SELECT id, total_amount, payment_status, customer_name, customer_phone FROM orders WHERE UPPER(order_number) = ? LIMIT 1'
             )
                 .bind(orderNumber)
                 .first();
             if (!ord) return jsonResponse({ success: false, message: 'Order not found.' }, 404);
+            if (String(ord.payment_status || '').toLowerCase() === 'paid') {
+                return jsonResponse({ success: false, message: 'Order is already marked paid.' }, 409);
+            }
+            const dupUtr = await env.DB.prepare(
+                "SELECT order_number FROM payment_transactions WHERE UPPER(utr_reference) = ? AND UPPER(order_number) != ? AND status IN ('captured', 'paid', 'authorized') LIMIT 1"
+            )
+                .bind(utr, orderNumber)
+                .first();
+            if (dupUtr) {
+                return jsonResponse(
+                    { success: false, message: 'This UTR reference is already used for another order.' },
+                    409
+                );
+            }
             await env.DB.prepare(
-                "UPDATE orders SET utr_reference = ?, payment_method = 'direct_upi', payment_status = 'pending' WHERE id = ?"
+                "UPDATE orders SET utr_reference = ?, payment_method = 'direct_upi', payment_status = 'pending' WHERE id = ? AND LOWER(COALESCE(payment_status, 'pending')) != 'paid'"
             )
                 .bind(utr, ord.id)
                 .run();
@@ -4052,31 +4477,49 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
             });
         }
 
-        const rzpOrder = String(body.razorpay_order_id || '');
-        const rzpPayment = String(body.razorpay_payment_id || '');
-        const rzpSig = String(body.razorpay_signature || '');
+        const rzpOrder = String(body.razorpay_order_id || '').trim();
+        const rzpPayment = String(body.razorpay_payment_id || '').trim();
+        const rzpSig = String(body.razorpay_signature || '').trim();
         if (!env.RAZORPAY_KEY_SECRET) {
             return jsonResponse(
                 {
                     success: false,
-                    message: 'Razorpay webhook/API secret not configured in Cloudflare Workers secrets.',
+                    message: 'Razorpay API secret not configured in Cloudflare Workers secrets.',
                 },
+                503
+            );
+        }
+        if (!orderNumber || !rzpOrder || !rzpPayment || !rzpSig) {
+            return jsonResponse({ success: false, message: 'Incomplete Razorpay verification payload.' }, 400);
+        }
+        const ordRow = await env.DB.prepare(
+            'SELECT id, total_amount, payment_status FROM orders WHERE UPPER(order_number) = ? LIMIT 1'
+        )
+            .bind(orderNumber)
+            .first();
+        if (!ordRow) return jsonResponse({ success: false, message: 'Order not found.' }, 404);
+        const txBind = await env.DB.prepare(
+            "SELECT id, amount FROM payment_transactions WHERE UPPER(order_number) = ? AND gateway = 'razorpay' AND gateway_order_id = ? ORDER BY id DESC LIMIT 1"
+        )
+            .bind(orderNumber, rzpOrder)
+            .first();
+        if (!txBind || Math.abs(Number(txBind.amount || 0) - Number(ordRow.total_amount || 0)) > 1.0) {
+            return jsonResponse(
+                { success: false, message: 'Razorpay order ID or amount does not match this order.' },
                 400
             );
         }
         const ok = await verifyHmacHex(`${rzpOrder}|${rzpPayment}`, env.RAZORPAY_KEY_SECRET, rzpSig);
         if (!ok) return jsonResponse({ success: false, message: 'Invalid payment signature.' }, 400);
-        if (orderNumber) {
-            await env.DB.prepare("UPDATE orders SET payment_status = 'paid' WHERE UPPER(order_number) = ?")
-                .bind(orderNumber)
-                .run();
-            await env.DB.prepare(
-                "UPDATE payment_transactions SET status = 'captured', gateway_payment_id = ? WHERE UPPER(order_number) = ?"
-            )
-                .bind(rzpPayment, orderNumber)
-                .run()
-                .catch(() => null);
-        }
+        await env.DB.prepare(
+            "UPDATE orders SET payment_status = 'paid', gateway_payment_id = ? WHERE id = ? AND LOWER(COALESCE(payment_status, 'pending')) NOT IN ('paid', 'refunded')"
+        )
+            .bind(rzpPayment, ordRow.id)
+            .run();
+        await env.DB.prepare("UPDATE payment_transactions SET status = 'captured', gateway_payment_id = ? WHERE id = ?")
+            .bind(rzpPayment, txBind.id)
+            .run()
+            .catch(() => null);
         return jsonResponse({ success: true, verified: true, order_number: orderNumber });
     }
 
@@ -4089,12 +4532,33 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
                 rawKey === 'direct_upi' || rawKey === 'upi_direct' ? ['direct_upi', 'upi_direct'] : [rawKey];
             let targetKey = rawKey;
             const existing = await env.DB.prepare(
-                `SELECT gateway_key FROM payment_gateways WHERE gateway_key IN (${candidates.map(() => '?').join(',')}) LIMIT 1`
+                `SELECT gateway_key, config_json FROM payment_gateways WHERE gateway_key IN (${candidates.map(() => '?').join(',')}) LIMIT 1`
             )
                 .bind(...candidates)
                 .first();
             if (existing?.gateway_key) targetKey = existing.gateway_key;
-            const cfgObj = body.config && typeof body.config === 'object' ? body.config : {};
+            let prevCfg = {};
+            try {
+                prevCfg = JSON.parse(existing?.config_json || '{}') || {};
+            } catch {
+                prevCfg = {};
+            }
+            const cfgObj = body.config && typeof body.config === 'object' ? { ...body.config } : {};
+            for (const sk of [
+                'key_secret',
+                'webhook_secret',
+                'secret_key',
+                'salt_key',
+                'client_secret',
+                'api_secret',
+            ]) {
+                if (typeof cfgObj[sk] === 'string') {
+                    const vStr = cfgObj[sk].trim();
+                    if ((vStr.startsWith('••••') || vStr.startsWith('****')) && prevCfg[sk]) {
+                        cfgObj[sk] = prevCfg[sk];
+                    }
+                }
+            }
             const cfgJson = JSON.stringify(cfgObj);
             const isActive = Number(body.is_active) === 1 || body.is_active === true ? 1 : 0;
             const isTest = Number(body.is_test_mode) === 1 || body.is_test_mode === true ? 1 : 0;
@@ -4122,20 +4586,39 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
                 `is_active=${Boolean(isActive)}, is_test_mode=${Boolean(isTest)}`,
                 request
             );
-            return jsonResponse({ success: true, gateway_key: targetKey, message: 'Gateway settings saved in D1.' });
+            return jsonResponse({
+                success: true,
+                gateway_key: targetKey,
+                config: maskGwSecrets(cfgObj),
+                message: 'Gateway settings saved in D1.',
+            });
+        }
+        const envName = String(env.ENVIRONMENT || env.APP_ENV || 'production')
+            .trim()
+            .toLowerCase();
+        const simAllowed =
+            ['local', 'development', 'dev', 'testing'].includes(envName) ||
+            ['1', 'true', 'yes'].includes(String(env.ALLOW_WEBHOOK_SIMULATION || '').toLowerCase());
+        if (!simAllowed) {
+            return jsonResponse(
+                {
+                    success: false,
+                    error: 'simulation_disabled_in_production',
+                    message: 'Webhook simulation is disabled in production.',
+                },
+                403
+            );
         }
         const gwName = String(body.gateway || 'direct_upi').toUpperCase();
         const testOrd = `DT-TEST-${Date.now().toString().slice(-6)}`;
         const testTxn = `TXN-${Date.now().toString().slice(-8)}`;
-        const hasSecret = Boolean(env.RAZORPAY_WEBHOOK_SECRET || env.RAZORPAY_KEY_SECRET || env.CASHFREE_SECRET_KEY);
+        const hasSecret = Boolean(env.RAZORPAY_WEBHOOK_SECRET || env.CASHFREE_WEBHOOK_SECRET);
         return jsonResponse({
             success: true,
             order_number: testOrd,
             transaction_id: testTxn,
             webhook_secret_configured: hasSecret,
-            message: hasSecret
-                ? `Test webhook simulated for ${gwName} (HMAC secret active).`
-                : `Test webhook simulated for ${gwName} (signature check active on edge).`,
+            message: `Non-production webhook simulation verified for ${gwName}.`,
         });
     }
 
@@ -4143,7 +4626,7 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
     if (deny) return deny;
 
     if (request.method === 'POST' && action === 'approve_utr') {
-        const txId = Number(body.tx_id || body.id || 0);
+        const txId = Number(body.tx_id || body.transaction_id || body.id || 0);
         const orderNumber = String(body.order_number || '')
             .trim()
             .toUpperCase();
@@ -4178,7 +4661,7 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
     }
 
     if (request.method === 'POST' && (action === 'reject_utr' || action === 'reject')) {
-        const txId = Number(body.tx_id || body.id || 0);
+        const txId = Number(body.tx_id || body.transaction_id || body.id || 0);
         const orderNumber = String(body.order_number || '')
             .trim()
             .toUpperCase();
@@ -4445,21 +4928,47 @@ async function handleShipping(request, url, env, session, path) {
 
     const deny = requireAdmin(session, 'manage shipments');
     if (deny) return deny;
+    if (request.method === 'POST') {
+        const csrfErr = verifyAdminCsrf(request, session);
+        if (csrfErr) return csrfErr;
+    }
     if (action === 'test_carrier') {
-        const carrierCode = String(body.carrier_code || 'delhivery').trim();
+        const carrierCode = String(body.carrier_code || 'delhivery')
+            .trim()
+            .toLowerCase();
+        const carrierSecretMap = {
+            delhivery: env.DELHIVERY_API_KEY || env.DELHIVERY_TOKEN || '',
+            bluedart: env.BLUEDART_API_KEY || env.BLUEDART_LICENSE_KEY || '',
+            tci: env.TCI_API_KEY || env.TCI_CARGO_TOKEN || '',
+            dtdc: env.DTDC_API_KEY || env.DTDC_TOKEN || '',
+        };
+        const hasCred = Boolean(String(carrierSecretMap[carrierCode] || '').trim());
+        if (!hasCred) {
+            return jsonResponse(
+                {
+                    success: false,
+                    carrier_code: carrierCode,
+                    configured: false,
+                    status: 'UNCONFIGURED',
+                    message: `${carrierCode.toUpperCase()} API credentials are not configured in Worker secrets.`,
+                },
+                422
+            );
+        }
         const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 19);
         await env.DB.prepare(
             'INSERT INTO shipping_audit_logs (event_type, carrier, admin_user, details, status_code) VALUES (?, ?, ?, ?, 200)'
         )
-            .bind('test_carrier', carrierCode, session.admin.email, 'Edge carrier health check passed')
+            .bind('test_carrier', carrierCode, session.admin.email, 'Configured carrier credential check passed')
             .run()
             .catch(() => null);
         return jsonResponse({
             success: true,
             carrier_code: carrierCode,
-            latency_ms: 19,
+            configured: true,
+            status: 'Operational',
             last_successful_call: nowStr,
-            message: `${carrierCode.toUpperCase()} carrier endpoint operational on Cloudflare Workers.`,
+            message: `${carrierCode.toUpperCase()} carrier credentials verified on Cloudflare Workers.`,
         });
     }
     if (action === 'update_rates' && Array.isArray(body.rates)) {
@@ -4539,9 +5048,10 @@ async function handleShipping(request, url, env, session, path) {
         );
         return jsonResponse({ success: true, zone_name: zName, message: `Zone "${zName}" saved to D1.` });
     }
-    if (action === 'audit_logs') {
+    if (action === 'audit_logs' || action === 'get_audit') {
         const logs = await env.DB.prepare('SELECT * FROM shipping_audit_logs ORDER BY id DESC LIMIT 100').all();
-        return jsonResponse({ success: true, logs: logs.results || [] });
+        const rows = logs.results || [];
+        return jsonResponse({ success: true, logs: rows, audit_logs: rows });
     }
     if (action === 'rates') {
         const zones = await env.DB.prepare('SELECT * FROM shipping_zones ORDER BY id ASC').all();
@@ -4603,32 +5113,44 @@ async function handleShipping(request, url, env, session, path) {
     }
     if (action === 'create_shipment') {
         const orderNumber = String(body.order_number || '').trim();
-        const carrier = String(body.carrier || 'Delhivery Express').trim();
-        const awb = String(body.awb_number || `DT-AWB-${Date.now().toString().slice(-6)}`).trim();
-        await env.DB.prepare('INSERT INTO shipments (order_number, carrier, awb_number, status) VALUES (?, ?, ?, ?)')
-            .bind(orderNumber, carrier, awb, 'dispatched')
-            .run();
-        if (orderNumber) {
-            await env.DB.prepare(
-                "UPDATE orders SET tracking_number = ?, courier_name = ?, fulfillment_status = 'dispatched' WHERE UPPER(order_number) = UPPER(?)"
-            )
-                .bind(awb, carrier, orderNumber)
-                .run();
+        const carrier = String(body.carrier || '').trim();
+        const rawAwb = String(body.awb_number || '').trim();
+        if (!orderNumber) {
+            return jsonResponse({ success: false, error: 'Order number is required.' }, 400);
         }
+        if (!rawAwb) {
+            return jsonResponse(
+                {
+                    success: false,
+                    error: 'awb_required',
+                    message: 'Real courier AWB or explicit tracking reference is required.',
+                },
+                400
+            );
+        }
+        const effCarrier = carrier || 'Manual Dispatch';
+        await env.DB.prepare('INSERT INTO shipments (order_number, carrier, awb_number, status) VALUES (?, ?, ?, ?)')
+            .bind(orderNumber, effCarrier, rawAwb, 'dispatched')
+            .run();
+        await env.DB.prepare(
+            "UPDATE orders SET tracking_number = ?, courier_name = ?, fulfillment_status = 'dispatched' WHERE UPPER(order_number) = UPPER(?)"
+        )
+            .bind(rawAwb, effCarrier, orderNumber)
+            .run();
         await env.DB.prepare(
             'INSERT INTO shipping_audit_logs (event_type, carrier, awb_number, order_number, admin_user, details, status_code) VALUES (?, ?, ?, ?, ?, ?, 200)'
         )
             .bind(
                 'dispatched',
-                carrier,
-                awb,
+                effCarrier,
+                rawAwb,
                 orderNumber,
                 session.admin?.email || 'Admin',
-                `Shipment manifested & handed over to ${carrier} (AWB: ${awb})`
+                `Shipment manifested & handed over to ${effCarrier} (AWB: ${rawAwb})`
             )
             .run()
             .catch(() => null);
-        return jsonResponse({ success: true, order_number: orderNumber, awb_number: awb, carrier });
+        return jsonResponse({ success: true, order_number: orderNumber, awb_number: rawAwb, carrier: effCarrier });
     }
     if (action === 'delete_zone' && (body.id || body.zone_id)) {
         const zid = Number(body.id || body.zone_id);
@@ -4654,13 +5176,61 @@ async function handleShipping(request, url, env, session, path) {
 async function handleMediaAndStorage(request, url, env, session, path) {
     if (path === '/api/download_product_media.php') {
         const pid = Number(url.searchParams.get('id') || 0);
-        const prod = await env.DB.prepare('SELECT * FROM products WHERE id = ? LIMIT 1').bind(pid).first();
+        const sku = String(url.searchParams.get('sku') || '').trim();
+        let prod = null;
+        if (pid > 0) {
+            prod = await env.DB.prepare('SELECT * FROM products WHERE id = ? LIMIT 1').bind(pid).first();
+        } else if (sku) {
+            prod = await env.DB.prepare('SELECT * FROM products WHERE UPPER(sku) = UPPER(?) LIMIT 1').bind(sku).first();
+        }
         if (!prod) return jsonResponse({ success: false, message: 'Product not found.' }, 404);
+
+        const st = String(prod.status || 'in_stock').toLowerCase();
+        if (!session?.isAdmin && ['draft', 'inactive', 'archived'].includes(st)) {
+            return jsonResponse({ success: false, message: 'Product not found.' }, 404);
+        }
+
+        const custRole = session?.isAdmin
+            ? 'admin'
+            : session?.customer && String(session.customer.status || 'active').toLowerCase() === 'active'
+              ? String(session.customer.type || session.customer.role || 'customer').toLowerCase()
+              : 'guest';
+        const sellingType = String(prod.selling_type || 'single_piece').toLowerCase();
+        if (sellingType === 'full_set' && !['admin', 'retailer', 'wholesale', 'wholesaler'].includes(custRole)) {
+            return jsonResponse(
+                {
+                    success: false,
+                    error: 'trade_access_required',
+                    message: 'Full Set catalogue media requires an approved B2B Retailer or Wholesale account.',
+                },
+                403
+            );
+        }
+
+        const resolvedPrice =
+            sellingType === 'full_set'
+                ? ['wholesale', 'wholesaler'].includes(custRole)
+                    ? Number(
+                          prod.full_set_wholesale_sale_price ||
+                              prod.full_set_wholesale_price ||
+                              prod.wholesale_price ||
+                              0
+                      )
+                    : Number(
+                          prod.full_set_retailer_sale_price || prod.full_set_retailer_price || prod.retail_price || 0
+                      )
+                : ['wholesale', 'wholesaler'].includes(custRole)
+                  ? Number(prod.wholesale_price || prod.retail_price || 0)
+                  : custRole === 'reseller'
+                    ? Number(prod.reseller_price || prod.retail_price || 0)
+                    : Number(prod.retail_price || prod.customer_price || 0);
+
         return jsonResponse({
             success: true,
             product_id: Number(prod.id),
             title: prod.title,
             sku: prod.sku,
+            price: resolvedPrice,
             images: safeParseJsonArray(prod.gallery_json, [prod.primary_image]),
         });
     }
@@ -4727,7 +5297,7 @@ async function handleMediaAndStorage(request, url, env, session, path) {
             'image/png': 'png',
             'image/webp': 'webp',
             'image/gif': 'gif',
-            'image/svg+xml': 'svg',
+            'image/avif': 'avif',
             'application/pdf': 'pdf',
             'video/mp4': 'mp4',
             'application/json': 'json',
@@ -5428,7 +5998,8 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                         400
                     );
                 }
-                const hash = await hashPassword(suppliedPw || 'DtCustomer@2026');
+                const initialPw = suppliedPw !== '' ? suppliedPw : `${crypto.randomUUID().replace(/-/g, '')}!A1`;
+                const hash = await hashPassword(initialPw);
                 const ins = await env.DB.prepare(
                     'INSERT INTO customers (name, business_name, phone, email, password_hash, type, city, state, tier, credit_limit, gstin, pan, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
                 )
@@ -5621,9 +6192,63 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
     }
 
     if (path === '/api/settings.php') {
+        const deny = requireAdmin(session, 'access system settings');
+        if (deny) return deny;
+        const allowedKeys = new Set([
+            'site_name',
+            'store_title',
+            'store_tagline',
+            'store_name',
+            'support_phone',
+            'support_email',
+            'whatsapp_number',
+            'whatsapp_display',
+            'contact_whatsapp_hotline',
+            'company_legal_name',
+            'company_gstin',
+            'gstin',
+            'gstin_number',
+            'company_pan',
+            'company_address',
+            'company_state',
+            'company_pincode',
+            'warehouse_address',
+            'warehouse_city',
+            'warehouse_state',
+            'warehouse_pincode',
+            'surat_hub_address',
+            'order_prefix',
+            'currency',
+            'currency_symbol',
+            'timezone',
+            'free_shipping_threshold',
+            'flat_shipping_retail',
+            'flat_shipping_trade',
+            'default_courier',
+            'tax_rate',
+            'gst_enabled',
+            'gst_rate_apparel',
+            'gst_threshold_amount',
+            'gst_rate_above_threshold',
+            'maintenance_mode',
+            'upi_vpa',
+            'ai_provider',
+            'ai_model',
+            'ai_enabled',
+            'help_widget_enabled',
+            'auto_audit_enabled',
+        ]);
+        const isSecretSettingKey = (k) =>
+            /(secret|password|passphrase|private_key|api_secret|webhook_secret|access_token|smtp_pass|salt|encryption_key|api_key)/i.test(
+                String(k || '')
+            );
+
         if (request.method === 'POST') {
-            const deny = requireAdmin(session, 'update system settings');
-            if (deny) return deny;
+            if (String(session.admin?.role || '').toLowerCase() !== 'super_admin') {
+                return jsonResponse({ success: false, message: 'Only a Super Admin may change store settings.' }, 403);
+            }
+            const csrfErr = verifyAdminCsrf(request, session);
+            if (csrfErr) return csrfErr;
             const body = await readRequestBody(request);
             const keyMap = {
                 brand_name: 'site_name',
@@ -5635,12 +6260,35 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                 body.settings && typeof body.settings === 'object' && !Array.isArray(body.settings)
                     ? body.settings
                     : body;
-            let savedCount = 0;
+            const cleanEntries = [];
+            const rejected = [];
             for (const [rawK, v] of Object.entries(sourceMap)) {
-                if (rawK === 'action' || rawK === 'save_settings' || rawK === 'settings') continue;
+                if (rawK === 'action' || rawK === 'save_settings' || rawK === 'settings' || rawK === 'csrf_token')
+                    continue;
                 if (v !== null && typeof v === 'object') continue;
                 const k = keyMap[rawK] || rawK;
+                if (!allowedKeys.has(k)) {
+                    rejected.push(rawK);
+                    continue;
+                }
                 const valStr = v === undefined || v === null ? '' : String(v);
+                if (isSecretSettingKey(k) && valStr.startsWith('••••')) continue;
+                cleanEntries.push([k, valStr]);
+            }
+            if (rejected.length > 0) {
+                return jsonResponse(
+                    {
+                        success: false,
+                        message: `Rejected unknown or unallowlisted setting key(s): ${rejected.join(', ')}`,
+                    },
+                    400
+                );
+            }
+            if (cleanEntries.length === 0) {
+                return jsonResponse({ success: false, message: 'No valid settings supplied.' }, 400);
+            }
+            let savedCount = 0;
+            for (const [k, valStr] of cleanEntries) {
                 await env.DB.prepare(
                     'INSERT INTO settings (key_name, value, value_text) VALUES (?, ?, ?) ON CONFLICT(key_name) DO UPDATE SET value = excluded.value, value_text = excluded.value_text'
                 )
@@ -5664,14 +6312,13 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
             });
         }
         const rows = await env.DB.prepare('SELECT key_name, value, category FROM settings ORDER BY id ASC').all();
-        const filtered = (rows.results || []).filter((r) => {
-            const k = String(r.key_name || '').toLowerCase();
-            if (k === 'settings') return false;
-            if (!session.isAdmin && /(secret|token|password|api_key|key_secret|webhook_secret)/.test(k)) {
-                return false;
-            }
-            return true;
-        });
+        const filtered = (rows.results || [])
+            .filter((r) => String(r.key_name || '').toLowerCase() !== 'settings')
+            .map((r) => {
+                if (!isSecretSettingKey(r.key_name)) return r;
+                const s = String(r.value || '');
+                return { ...r, value: s ? (s.length > 4 ? `••••${s.slice(-4)}` : '••••') : '' };
+            });
         const map = Object.fromEntries(filtered.map((r) => [r.key_name, r.value]));
         return jsonResponse({ success: true, settings: filtered, values: map });
     }
@@ -6079,7 +6726,7 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                 latency_ms: latencyMs,
                 d1_connected: true,
                 meta_configured: metaConfigured,
-                status: 'operational',
+                status: metaConfigured ? 'configured' : 'unconfigured',
             });
         }
 
@@ -6180,9 +6827,9 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                 templates: allTpls,
                 logs: allLogs,
                 gateway: {
-                    operational: true,
+                    operational: metaConfigured,
                     meta_configured: metaConfigured,
-                    mode: metaConfigured ? 'Meta Cloud API v19.0' : 'Dual Mode (D1 Queue + Direct wa.me)',
+                    mode: metaConfigured ? 'Meta Cloud API v19.0' : 'D1 Queue + Manual wa.me (Cloud API Unconfigured)',
                     official_number: '+91 70463 63528',
                     latency_ms: latencyMs,
                 },
@@ -6211,10 +6858,13 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                     );
                 }
                 const activeCustRes = await env.DB.prepare(
-                    "SELECT id, type FROM customers WHERE status = 'active' AND TRIM(COALESCE(phone, '')) != ''"
+                    "SELECT id, name, phone, type FROM customers WHERE status = 'active' AND TRIM(COALESCE(phone, '')) != ''"
                 ).all();
                 const matched = filterBySegment(activeCustRes?.results || [], audience);
                 const rcptCount = matched.length;
+                const optedOutSet = await getOptedOutPhonesSet(env);
+                let excludedOptedOut = 0;
+                let outboxLogged = 0;
                 const campTitle =
                     String(body.title || '').trim() ||
                     `Broadcast ${audience.toUpperCase()} (${new Date().toISOString().slice(0, 10)})`;
@@ -6224,26 +6874,38 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                     .bind(campTitle, audience, msgText, rcptCount)
                     .run();
                 const campId = `WA-${ins.meta?.last_row_id || 1}`;
-                await env.DB.prepare(
-                    'INSERT INTO notifications_log (channel, recipient, template_key, subject, content, provider, status) VALUES (?, ?, ?, ?, ?, ?, ?)'
-                )
-                    .bind(
-                        'whatsapp',
-                        `${audience}:${rcptCount}`,
-                        campId,
-                        campTitle,
-                        msgText.slice(0, 240),
-                        'whatsapp_broadcast',
-                        'queued'
+                for (const c of matched) {
+                    const digits = String(c.phone || '').replace(/\D+/g, '');
+                    const normP = digits.length === 10 ? `91${digits}` : digits;
+                    if (!normP) continue;
+                    if (optedOutSet.has(normP)) {
+                        excludedOptedOut++;
+                        continue;
+                    }
+                    await env.DB.prepare(
+                        'INSERT INTO notifications_log (channel, recipient, template_key, subject, content, provider, status) VALUES (?, ?, ?, ?, ?, ?, ?)'
                     )
-                    .run()
-                    .catch(() => null);
+                        .bind(
+                            'whatsapp',
+                            `+${normP}`,
+                            campId,
+                            c.name || campTitle,
+                            msgText.slice(0, 240),
+                            metaConfigured ? 'whatsapp_cloud' : 'manual_wa_me',
+                            'queued'
+                        )
+                        .run()
+                        .catch(() => null);
+                    outboxLogged++;
+                }
                 return jsonResponse({
                     success: true,
                     campaign_id: campId,
                     segment: audience,
                     recipients_count: rcptCount,
-                    message: `Broadcast campaign ${campId} queued for ${rcptCount} active ${audience} contact(s) in D1.`,
+                    excluded_opted_out: excludedOptedOut,
+                    outbox_logged: outboxLogged,
+                    message: `Broadcast campaign ${campId} queued (${outboxLogged} opted-in sent, ${excludedOptedOut} opted-out skipped).`,
                 });
             }
 
@@ -6332,6 +6994,20 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                     .run();
                 return jsonResponse({ success: true, message: 'WhatsApp template saved to D1.' });
             }
+
+            if (postAct.startsWith('inbox_')) {
+                const inboxRes = await handleWhatsAppInboxAction(env, session, body, postAct, metaConfigured);
+                if (inboxRes) return inboxRes;
+            }
+        }
+
+        const getAct = String(url.searchParams.get('action') || '')
+            .trim()
+            .toLowerCase();
+        if (getAct === 'inbox_list' || getAct === 'inbox_thread') {
+            const qParams = Object.fromEntries(url.searchParams.entries());
+            const inboxRes = await handleWhatsAppInboxAction(env, session, qParams, getAct, metaConfigured);
+            if (inboxRes) return inboxRes;
         }
 
         const camps = await env.DB.prepare('SELECT * FROM whatsapp_campaigns ORDER BY id DESC LIMIT 50').all();
@@ -6390,7 +7066,14 @@ async function verifyAdminCsrf(request, url, env, session) {
         );
     }
 
-    if (CSRF_EXEMPT_PATHS.has(p) || !session.isAdmin) return null;
+    if (!session.isAdmin && !session.user) return null;
+    if (
+        p === '/api/payments/upi_verify.php' ||
+        p === '/api/payment/create_order.php' ||
+        p === '/api/payment/verify.php'
+    ) {
+        return null;
+    }
 
     let parsedBody = null;
     const readParsed = async () => {
@@ -6403,7 +7086,7 @@ async function verifyAdminCsrf(request, url, env, session) {
         return parsedBody;
     };
 
-    // Allow public storefront/checkout actions on shared routes even when browser also holds an admin session cookie.
+    // Allow public unauthenticated auth/storefront actions, but enforce CSRF for authenticated mutations.
     const qpAction = String(url.searchParams.get('action') || '')
         .trim()
         .toLowerCase();
@@ -6414,6 +7097,34 @@ async function verifyAdminCsrf(request, url, env, session) {
             .trim()
             .toLowerCase();
     };
+    if (p === '/api/auth.php' || p === '/api/auth' || p === '/api/auth/index.php') {
+        const act = await resolveAction();
+        if (
+            [
+                '',
+                'session',
+                'me',
+                'admin_status',
+                'login',
+                'register',
+                'forgot_password',
+                'reset_password',
+                'admin_login',
+                'admin_setup',
+                'verify_personal_link',
+            ].includes(act)
+        ) {
+            return null;
+        }
+    }
+    if (p === '/api/cart.php' || p === '/api/cart' || p === '/api/cart/index.php') {
+        const act = await resolveAction();
+        if (act === '' || act === 'recalculate' || act === 'view') return null;
+    }
+    if (p === '/api/wishlist.php' || p === '/api/wishlist' || p === '/api/wishlist/index.php') {
+        const act = await resolveAction();
+        if (act === '' || act === 'view') return null;
+    }
     if (p === '/api/orders.php' || p === '/api/orders' || p === '/api/orders/index.php') {
         const act = await resolveAction();
         if (act === '' || act === 'create') return null;
@@ -6441,11 +7152,12 @@ async function verifyAdminCsrf(request, url, env, session) {
     }
     const secret = await getSigningSecret(env);
     const verified = await verifyToken(token, secret);
-    const validForAdmin =
+    const validForSession =
         verified &&
-        ((verified.aid && Number(verified.aid) === Number(session.admin?.id || 0)) ||
+        ((verified.aid && session.admin?.id && Number(verified.aid) === Number(session.admin.id)) ||
+            (verified.uid && session.user?.id && Number(verified.uid) === Number(session.user.id)) ||
             (verified.sid && String(verified.sid) === String(session.sid || '')));
-    if (!validForAdmin) {
+    if (!validForSession) {
         return jsonResponse(
             { success: false, error: 'csrf_invalid', message: 'Forbidden: Invalid or expired CSRF token.' },
             403
@@ -7327,13 +8039,16 @@ export async function routeApiRequest(request, url, env, session) {
                         : 0;
                 return {
                     category_id: Number(cat.id),
+                    category: cat.name,
                     category_name: cat.name,
                     slug: cat.slug,
+                    sku_count: cnt,
                     products_count: cnt,
                     avg_mrp: avgMrp,
                     avg_retail: avgRetail,
                     avg_reseller: avgReseller,
                     avg_wholesale: avgWholesale,
+                    avg_full_set: Math.round(avgWholesale * 0.9),
                     bulk_bale_price: Math.round(avgWholesale * 0.9),
                     margin_pct: marginPct,
                 };
@@ -7341,7 +8056,9 @@ export async function routeApiRequest(request, url, env, session) {
             return jsonResponse({
                 success: true,
                 matrix,
+                bands: matrix,
                 products: prods.map((p) => normalizeProduct(p, 'wholesale')),
+                coupons: coupRes.results || [],
                 active_coupons: coupRes.results || [],
             });
         }
@@ -7968,22 +8685,35 @@ export async function routeApiRequest(request, url, env, session) {
             );
             return jsonResponse({ success: true, id: Number(body.id), message: 'Coupon deleted.' });
         }
-        if (action === 'usage') {
+        if (action === 'usage' || action === 'usages') {
             const usages = await env.DB.prepare('SELECT * FROM coupon_usages ORDER BY id DESC LIMIT 200').all();
             const list = usages.results || [];
             const totalDiscount = list.reduce((s, r) => s + Number(r.discount_amount || 0), 0);
             return jsonResponse({
                 success: true,
                 usages: list,
+                usage: list,
                 total_redemptions: list.length,
                 total_savings: Math.round(totalDiscount * 100) / 100,
             });
         }
         if (action === 'audit') {
-            const logs = await env.DB.prepare(
-                "SELECT * FROM audit_logs WHERE entity_type = 'coupon' OR LOWER(action) LIKE '%coupon%' ORDER BY id DESC LIMIT 100"
-            ).all();
-            return jsonResponse({ success: true, logs: logs.results || [] });
+            let list = [];
+            try {
+                const cal = await env.DB.prepare('SELECT * FROM coupon_audit_logs ORDER BY id DESC LIMIT 100').all();
+                list = cal.results || [];
+            } catch {
+                list = [];
+            }
+            if (list.length === 0) {
+                const logs = await env.DB.prepare(
+                    "SELECT id, entity_id AS coupon_code, action, actor, ip_address, details, created_at FROM audit_logs WHERE entity_type = 'coupon' OR LOWER(action) LIKE '%coupon%' ORDER BY id DESC LIMIT 100"
+                )
+                    .all()
+                    .catch(() => ({ results: [] }));
+                list = logs.results || [];
+            }
+            return jsonResponse({ success: true, logs: list, audit: list });
         }
         const all = await env.DB.prepare('SELECT * FROM coupons ORDER BY id DESC').all();
         return jsonResponse({ success: true, coupons: all.results || [] });
@@ -7991,7 +8721,204 @@ export async function routeApiRequest(request, url, env, session) {
 
     if (path === '/api/cart.php' || path === '/api/cart' || path === '/api/cart/index.php') {
         const body = await readRequestBody(request);
-        const items = Array.isArray(body.items) ? body.items : Array.isArray(body.cart) ? body.cart : [];
+        const action = String(
+            body.action || url.searchParams.get('action') || (request.method === 'GET' ? 'view' : 'recalculate')
+        )
+            .trim()
+            .toLowerCase();
+        const writeActions = new Set(['sync', 'save', 'add', 'update', 'remove', 'clear', 'merge']);
+        if (writeActions.has(action)) {
+            if (request.method !== 'POST') {
+                return jsonResponse({ success: false, message: 'POST method required for cart modifications.' }, 405);
+            }
+            if (session.user || session.isAdmin || request.headers.get('x-csrf-token') || body.csrf_token) {
+                const csrfErr = verifyAdminCsrf(request, session);
+                if (csrfErr) return csrfErr;
+            }
+        }
+
+        const ownerIsUser = Boolean(session.user && session.user.id);
+        const loadStoredCart = async () => {
+            const q = ownerIsUser
+                ? env.DB.prepare(
+                      'SELECT product_id, variant_id, color, size, lot_type, quantity FROM cart_items WHERE customer_id = ? ORDER BY id ASC'
+                  ).bind(Number(session.user.id))
+                : env.DB.prepare(
+                      'SELECT product_id, variant_id, color, size, lot_type, quantity FROM cart_items WHERE (customer_id IS NULL OR customer_id = 0) AND session_id = ? ORDER BY id ASC'
+                  ).bind(session.sid);
+            const res = await q.all();
+            return (res.results || []).map((r) => ({
+                id: Number(r.product_id),
+                product_id: Number(r.product_id),
+                variant_id: r.variant_id ? Number(r.variant_id) : null,
+                color: String(r.color || ''),
+                size: String(r.size || ''),
+                lot_type: String(r.lot_type || 'single'),
+                qty: Math.max(1, Number(r.quantity || 1)),
+            }));
+        };
+        const normalizeCartRows = (rawList) => {
+            const merged = new Map();
+            for (const it of rawList || []) {
+                if (!it || typeof it !== 'object') continue;
+                const pid = Number(it.product_id || it.id || 0);
+                if (pid <= 0) continue;
+                const vid = it.variant_id ? Number(it.variant_id) : null;
+                const color = String(it.color || '')
+                    .trim()
+                    .slice(0, 50);
+                const size = String(it.size || '')
+                    .trim()
+                    .slice(0, 50);
+                const lotRaw = String(it.lot_type || it.selling_type || it.product_type || 'single')
+                    .trim()
+                    .toLowerCase();
+                const lotType = lotRaw === 'full_set' || lotRaw === 'set' ? 'full_set' : 'single';
+                const qty = Math.max(1, Number(it.qty || it.quantity || 1));
+                const key = `${pid}|${vid || 0}|${color.toLowerCase()}|${size.toLowerCase()}|${lotType}`;
+                if (merged.has(key)) {
+                    merged.get(key).quantity += qty;
+                } else {
+                    merged.set(key, {
+                        product_id: pid,
+                        variant_id: vid,
+                        color,
+                        size,
+                        lot_type: lotType,
+                        quantity: qty,
+                    });
+                }
+            }
+            return [...merged.values()];
+        };
+        const saveStoredCart = async (rawList) => {
+            const rows = normalizeCartRows(rawList);
+            if (ownerIsUser) {
+                await env.DB.prepare('DELETE FROM cart_items WHERE customer_id = ?')
+                    .bind(Number(session.user.id))
+                    .run();
+            } else {
+                await env.DB.prepare(
+                    'DELETE FROM cart_items WHERE (customer_id IS NULL OR customer_id = 0) AND session_id = ?'
+                )
+                    .bind(session.sid)
+                    .run();
+            }
+            const cidVal = ownerIsUser ? Number(session.user.id) : null;
+            for (const r of rows) {
+                await env.DB.prepare(
+                    'INSERT INTO cart_items (customer_id, session_id, product_id, variant_id, color, size, lot_type, quantity) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+                )
+                    .bind(cidVal, session.sid, r.product_id, r.variant_id, r.color, r.size, r.lot_type, r.quantity)
+                    .run();
+            }
+            return rows.map((r) => ({ ...r, id: r.product_id, qty: r.quantity }));
+        };
+
+        let items = [];
+        if (action === 'view') {
+            items = await loadStoredCart();
+        } else if (action === 'clear') {
+            items = await saveStoredCart([]);
+        } else if (action === 'add' || action === 'update') {
+            const single =
+                body.item && typeof body.item === 'object'
+                    ? body.item
+                    : {
+                          product_id: Number(body.product_id || body.id || 0),
+                          variant_id: body.variant_id ? Number(body.variant_id) : null,
+                          color: String(body.color || ''),
+                          size: String(body.size || ''),
+                          lot_type: String(body.lot_type || 'single'),
+                          qty: Number(body.qty ?? body.quantity ?? 1),
+                      };
+            const existing = await loadStoredCart();
+            const pid = Number(single.product_id || single.id || 0);
+            if (pid > 0) {
+                const vid = single.variant_id ? Number(single.variant_id) : null;
+                const cLow = String(single.color || '')
+                    .trim()
+                    .toLowerCase();
+                const sLow = String(single.size || '')
+                    .trim()
+                    .toLowerCase();
+                const lRaw = String(single.lot_type || single.selling_type || 'single')
+                    .trim()
+                    .toLowerCase();
+                const lLow = lRaw === 'full_set' || lRaw === 'set' ? 'full_set' : 'single';
+                const qtyVal = Math.max(0, Number(single.qty ?? single.quantity ?? 1));
+                let matched = false;
+                const nextList = [];
+                for (const row of existing) {
+                    const sameProd = Number(row.product_id) === pid;
+                    const sameVar =
+                        vid && row.variant_id
+                            ? Number(row.variant_id) === vid
+                            : Number(row.variant_id || 0) === Number(vid || 0) &&
+                              String(row.color || '').toLowerCase() === cLow &&
+                              String(row.size || '').toLowerCase() === sLow &&
+                              String(row.lot_type || 'single').toLowerCase() === lLow;
+                    if (sameProd && sameVar) {
+                        matched = true;
+                        if (qtyVal > 0 || action === 'add') {
+                            nextList.push({
+                                ...row,
+                                qty: action === 'add' ? Number(row.qty) + Math.max(1, qtyVal) : Math.max(1, qtyVal),
+                            });
+                        }
+                    } else {
+                        nextList.push(row);
+                    }
+                }
+                if (!matched && qtyVal > 0) nextList.push({ ...single, qty: qtyVal });
+                items = await saveStoredCart(nextList);
+            } else {
+                items = existing;
+            }
+        } else if (action === 'remove') {
+            const pid = Number(body.product_id || body.id || 0);
+            const vid = body.variant_id ? Number(body.variant_id) : null;
+            const cTarget = String(body.color || '')
+                .trim()
+                .toLowerCase();
+            const sTarget = String(body.size || '')
+                .trim()
+                .toLowerCase();
+            const existing = await loadStoredCart();
+            const filtered = existing.filter((row) => {
+                if (Number(row.product_id) !== pid) return true;
+                if (vid !== null && Number(row.variant_id || 0) !== vid) return true;
+                if (cTarget && String(row.color || '').toLowerCase() !== cTarget) return true;
+                if (sTarget && String(row.size || '').toLowerCase() !== sTarget) return true;
+                return false;
+            });
+            items = await saveStoredCart(filtered);
+        } else if (action === 'merge') {
+            const incoming = Array.isArray(body.items) ? body.items : Array.isArray(body.cart) ? body.cart : [];
+            const guestRes = ownerIsUser
+                ? await env.DB.prepare(
+                      'SELECT product_id, variant_id, color, size, lot_type, quantity AS qty FROM cart_items WHERE (customer_id IS NULL OR customer_id = 0) AND session_id = ?'
+                  )
+                      .bind(session.sid)
+                      .all()
+                : { results: [] };
+            const existing = await loadStoredCart();
+            items = await saveStoredCart([...existing, ...(guestRes.results || []), ...incoming]);
+            if (ownerIsUser) {
+                await env.DB.prepare(
+                    'DELETE FROM cart_items WHERE (customer_id IS NULL OR customer_id = 0) AND session_id = ?'
+                )
+                    .bind(session.sid)
+                    .run()
+                    .catch(() => null);
+            }
+        } else if (action === 'sync' || action === 'save') {
+            const incoming = Array.isArray(body.items) ? body.items : Array.isArray(body.cart) ? body.cart : [];
+            items = await saveStoredCart(incoming);
+        } else {
+            items = Array.isArray(body.items) ? body.items : Array.isArray(body.cart) ? body.cart : [];
+        }
+
         const couponCode = String(body.coupon || body.coupon_code || '').trim();
         if (items.length === 0) {
             return jsonResponse({
@@ -8086,6 +9013,12 @@ export async function routeApiRequest(request, url, env, session) {
     if (path === '/api/wishlist.php' || path === '/api/wishlist' || path === '/api/wishlist/index.php') {
         const body = await readRequestBody(request);
         const action = String(body.action || url.searchParams.get('action') || 'view').trim();
+        if (request.method === 'GET' && ['add', 'remove', 'toggle', 'clear'].includes(action)) {
+            return jsonResponse(
+                { success: false, error: 'method_not_allowed', message: 'POST method required for wishlist updates.' },
+                405
+            );
+        }
         const productId = Number(body.product_id || url.searchParams.get('product_id') || 0);
         const requestedCust = Number(body.customer_id || url.searchParams.get('customer_id') || 0);
         if (requestedCust > 0 && (!session.user || session.user.id !== requestedCust)) {
@@ -8302,6 +9235,22 @@ export async function routeApiRequest(request, url, env, session) {
             status: createStatus,
             message: 'Thank you! Review saved in D1.',
         });
+    }
+
+    if (path === '/api/ai.php' || path === '/api/ai') {
+        return handleAiApi(request, url, env, session);
+    }
+
+    if (path === '/api/customizer.php' || path === '/api/customizer') {
+        return handleCustomizerApi(request, url, env, session);
+    }
+
+    if (path === '/api/auto_audit.php' || path === '/api/auto_audit') {
+        return handleAutoAuditApi(request, url, env, session);
+    }
+
+    if (path === '/api/support.php' || path === '/api/support') {
+        return handleSupportApi(request, url, env, session);
     }
 
     if (

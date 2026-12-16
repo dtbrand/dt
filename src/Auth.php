@@ -55,11 +55,11 @@ class Auth
         $passwordHash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
         $pdo = Database::getConnection();
 
-        // ── Direct Approved Protocol ──
-        // Every registered account (Customer, Wholesale, Retailer, Reseller) is instantly granted
-        // their requested tier with direct 'active' status.
+        // ── Tier & KYC Governance (Owner Decision A2) ──
+        // Retail accounts become active immediately; self-registered B2B trade
+        // roles (wholesale, retailer, reseller) start as 'pending' until KYC/admin approval.
         $grantType = $requestedType;
-        $grantStatus = 'active';
+        $grantStatus = in_array($grantType, ['retail', 'customer'], true) ? 'active' : 'pending';
 
         $last10 = '';
         if ($pdo !== null && !Database::isMockMode()) {
@@ -80,14 +80,23 @@ class Auth
 
                 if ($existing) {
                     if (!empty($existing['password_hash'])) {
-                        // If password matches the existing account, sign in without privilege self-escalation
+                        // If password matches the existing account, check status before signing in
                         if (password_verify($password, $existing['password_hash'])) {
+                            $existingStatus = strtolower(trim((string)($existing['status'] ?? '')));
+                            if ($existingStatus !== 'active') {
+                                return [
+                                    'success' => false,
+                                    'pending_approval' => ($existingStatus === 'pending'),
+                                    'status' => $existingStatus ?: 'pending',
+                                    'message' => 'Your account is currently ' . ($existingStatus ?: 'pending') . '. Please await admin approval or contact DT Brand\'s concierge on WhatsApp.'
+                                ];
+                            }
                             $customerId = (int)$existing['id'];
                             $effectiveType = !empty($existing['type']) ? $existing['type'] : $grantType;
                             try {
                                 $updCity = ($city !== '') ? $city : ($existing['city'] ?? null);
                                 $updState = ($state !== '') ? $state : ($existing['state'] ?? null);
-                                $upd = $pdo->prepare("UPDATE customers SET city = ?, state = ?, last_login = NOW() WHERE id = ?");
+                                $upd = $pdo->prepare("UPDATE customers SET city = ?, state = ?, last_login = CURRENT_TIMESTAMP WHERE id = ?");
                                 $upd->execute([$updCity, $updState, $customerId]);
                             } catch (\Throwable $ex) {}
 
@@ -124,22 +133,20 @@ class Auth
                         ];
                     }
 
-                    // Password-less row (e.g. created during guest checkout): activate with chosen type & password
-                    $customerId = (int)$existing['id'];
-                    $updName  = ($name !== '')  ? $name  : ($existing['name'] ?? '');
-                    $updEmail = ($email !== '') ? $email : ($existing['email'] ?? null);
-                    $updGstin = ($gstin !== '') ? $gstin : ($existing['gstin'] ?? null);
-                    $updPan   = ($pan !== '')   ? $pan   : ($existing['pan'] ?? null);
-                    $updCity  = ($city !== '')  ? $city  : ($existing['city'] ?? null);
-                    $updState = ($state !== '') ? $state : ($existing['state'] ?? null);
-                    $upd = $pdo->prepare("UPDATE customers SET name = ?, email = ?, password_hash = ?, type = ?, status = 'active', gstin = ?, pan = ?, city = ?, state = ?, last_login = NOW() WHERE id = ?");
-                    $upd->execute([$updName, $updEmail, $passwordHash, $grantType, $updGstin, $updPan, $updCity, $updState, $customerId]);
+                    // Do NOT allow unauthenticated passwordless guest/admin-stub takeover via /register.
+                    return [
+                        'success' => false,
+                        'already_registered' => true,
+                        'needs_verification' => true,
+                        'message' => 'A guest or trade record already exists for this phone or email. Please verify ownership via Forgot Password or contact support to activate portal access.'
+                    ];
                 } else {
+                    $nowTs = date('Y-m-d H:i:s');
                     $stmt = $pdo->prepare("
                         INSERT INTO customers (name, phone, email, password_hash, type, city, state, gstin, pan, status, created_at, last_login)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', NOW(), NOW())
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ");
-                    $stmt->execute([$name, $phone, ($email !== '' ? $email : null), $passwordHash, $grantType, $city, $state, ($gstin !== '' ? $gstin : null), ($pan !== '' ? $pan : null)]);
+                    $stmt->execute([$name, $phone, ($email !== '' ? $email : null), $passwordHash, $grantType, $city, $state, ($gstin !== '' ? $gstin : null), ($pan !== '' ? $pan : null), $grantStatus, $nowTs, $nowTs]);
                     $customerId = (int)$pdo->lastInsertId();
                 }
 
@@ -152,41 +159,30 @@ class Auth
                     'tier' => 'Standard',
                     'city' => $city,
                     'state' => $state,
-                    'status' => 'active'
+                    'status' => $grantStatus
                 ];
 
-                try { session_regenerate_id(true); } catch (\Throwable $ex) {}
+                if ($grantStatus !== 'active') {
+                    return [
+                        'success' => true,
+                        'pending_approval' => true,
+                        'status' => $grantStatus,
+                        'user' => $user,
+                        'message' => 'Your B2B partner application has been submitted for admin KYC approval. We will notify you once activated.'
+                    ];
+                }
+
+                if (session_status() === PHP_SESSION_ACTIVE) {
+                    try { @session_regenerate_id(true); } catch (\Throwable $ex) {}
+                }
                 $_SESSION['user'] = $user;
                 $_SESSION['user_type'] = $grantType;
 
                 return ['success' => true, 'message' => 'Registration successful! Welcome to DT Brand\'s.', 'user' => $user];
             } catch (\Throwable $e) {
                 error_log('DT register failed: ' . $e->getMessage());
-                // If it was a duplicate key error, try one more time to auto-login if password matches
-                if (strpos($e->getMessage(), 'Duplicate entry') !== false) {
-                    try {
-                        $findStmt = $pdo->prepare("SELECT id, name, phone, email, password_hash, type, city, state, tier FROM customers WHERE phone LIKE ? LIMIT 1");
-                        $findStmt->execute(['%' . $last10]);
-                        $dupRow = $findStmt->fetch(\PDO::FETCH_ASSOC);
-                        if ($dupRow && !empty($dupRow['password_hash']) && password_verify($password, $dupRow['password_hash'])) {
-                            $user = [
-                                'id' => (int)$dupRow['id'],
-                                'name' => $dupRow['name'] ?? $name,
-                                'phone' => $dupRow['phone'] ?? $phone,
-                                'email' => $dupRow['email'] ?? $email,
-                                'type' => $dupRow['type'] ?? $grantType,
-                                'tier' => $dupRow['tier'] ?? 'Standard',
-                                'city' => $dupRow['city'] ?? $city,
-                                'state' => $dupRow['state'] ?? $state,
-                                'status' => 'active'
-                            ];
-                            try { session_regenerate_id(true); } catch (\Throwable $ex) {}
-                            $_SESSION['user'] = $user;
-                            $_SESSION['user_type'] = $user['type'];
-                            return ['success' => true, 'message' => 'Welcome back! You are logged in.', 'user' => $user, 'already_registered' => true];
-                        }
-                    } catch (\Throwable $ex) {}
-                    return ['success' => false, 'already_registered' => true, 'message' => 'An account with this phone already exists. Please sign in instead.'];
+                if (strpos($e->getMessage(), 'Duplicate entry') !== false || strpos($e->getMessage(), 'UNIQUE constraint failed') !== false) {
+                    return ['success' => false, 'already_registered' => true, 'message' => 'An account with this phone or email already exists. Please sign in instead.'];
                 }
                 return ['success' => false, 'message' => 'Your account could not be created right now. Please verify your details or message us on WhatsApp.'];
             }
@@ -204,8 +200,11 @@ class Auth
                 'tier' => 'Standard',
                 'city' => $city,
                 'state' => $state,
-                'status' => 'active'
+                'status' => $grantStatus
             ];
+            if ($grantStatus !== 'active') {
+                return ['success' => true, 'pending_approval' => true, 'status' => $grantStatus, 'user' => $user, 'message' => 'B2B partner registration queued for approval (mock mode).'];
+            }
             session_regenerate_id(true);
             $_SESSION['user'] = $user;
             $_SESSION['user_type'] = $grantType;
@@ -250,14 +249,14 @@ class Auth
                 if ($last10 !== '') {
                     $stmt = $pdo->prepare("
                         SELECT * FROM customers
-                        WHERE (phone = ? OR phone = ? OR phone LIKE ? OR email = ?) AND (status = 'active' OR status IS NULL OR status = '')
+                        WHERE (phone = ? OR phone = ? OR phone LIKE ? OR email = ?)
                         LIMIT 1
                     ");
                     $stmt->execute([$identity, $cleanDigits, '%' . $last10, $identity]);
                 } else {
                     $stmt = $pdo->prepare("
                         SELECT * FROM customers
-                        WHERE (phone = ? OR email = ?) AND (status = 'active' OR status IS NULL OR status = '')
+                        WHERE (phone = ? OR email = ?)
                         LIMIT 1
                     ");
                     $stmt->execute([$identity, $identity]);
@@ -273,6 +272,17 @@ class Auth
                     $passwordValid = password_verify($password, $hash);
 
                     if ($passwordValid) {
+                        $custStatus = strtolower(trim((string)($customer['status'] ?? '')));
+                        if ($custStatus !== 'active') {
+                            return [
+                                'success' => false,
+                                'pending_approval' => ($custStatus === 'pending'),
+                                'status' => $custStatus ?: 'pending',
+                                'message' => $custStatus === 'pending'
+                                    ? 'Your account is awaiting admin KYC approval. Please contact DT Brand\'s support on WhatsApp.'
+                                    : 'Your account is currently ' . ($custStatus ?: 'inactive') . '. Please contact DT Brand\'s concierge on WhatsApp.'
+                            ];
+                        }
                         $user = [
                             'id' => (int)$customer['id'],
                             'name' => $customer['name'],
@@ -296,7 +306,7 @@ class Auth
                         \RateLimiter::clear('login', $rateKey);
 
                         try {
-                            $pdo->prepare("UPDATE customers SET last_login = NOW() WHERE id = ?")->execute([$user['id']]);
+                            $pdo->prepare("UPDATE customers SET last_login = CURRENT_TIMESTAMP WHERE id = ?")->execute([$user['id']]);
                         } catch (\Exception $ex) {
                         }
 
@@ -343,124 +353,58 @@ class Auth
             ];
         }
 
-        // Resolve the configured master administrator credential. These are
-        // overridable via environment on the server; the defaults are the owner's
-        // documented console credential so a deploy is never locked out.
-        $bootstrapEmail = strtolower(trim(getenv('ADMIN_EMAIL') ?: 'gkv906@gmail.com'));
-        $bootstrapPass  = getenv('ADMIN_PASSWORD') ?: 'Gautam@9006';
-        $bootstrapName  = getenv('ADMIN_NAME') ?: 'DT Brand Admin';
+        // Optional first-run bootstrap ONLY from server environment when users table is empty.
+        $bootstrapEmail = strtolower(trim((string)(getenv('ADMIN_EMAIL') ?: '')));
+        $bootstrapPass  = (string)(getenv('ADMIN_PASSWORD') ?: '');
+        $bootstrapName  = (string)(getenv('ADMIN_NAME') ?: 'DT Brand Admin');
 
-        // A credential that exactly matches the configured master is authoritative
-        // over the master row itself. Without this the owner could be locked out of
-        // their own console for three reasons none of which are visible from the
-        // login screen: `users` does not exist at all on a database created from the
-        // older database/schema.sql (it defines no such table), the previous
-        // first-run bootstrap self-closed the moment ANY other staff row existed,
-        // and a row whose status had been set to 'inactive' failed the lookup and
-        // reported nothing but "invalid credentials".
-        //
-        // This is NOT a password bypass. The master password must still match
-        // exactly, and every other admin/staff email is still verified against its
-        // own stored bcrypt hash with no fallback of any kind.
-        $isMaster = ($email === $bootstrapEmail && hash_equals($bootstrapPass, $password));
-
-        // 1. Authenticate against the real admin/staff `users` table
+        // 1. Authenticate against the real admin/staff `users` table (fail closed if DB unavailable)
         try {
             $pdo = Database::getConnection();
-            if ($pdo !== null && !Database::isMockMode()) {
-                self::ensureUsersTable($pdo);
-
-                $cleanPhone = preg_replace('/[^\d]/', '', $email);
-                $last10Phone = strlen($cleanPhone) >= 10 ? substr($cleanPhone, -10) : $cleanPhone;
-
-                // Match master bootstrap by email or known owner phone
-                $isMaster = ($email === $bootstrapEmail || $last10Phone === '8890639215' || $last10Phone === '7046363528') && hash_equals($bootstrapPass, $password);
-
-                // Status is checked below rather than in the WHERE clause, so a
-                // deactivated account can be told apart from a wrong password.
-                if ($last10Phone !== '') {
-                    $stmt = $pdo->prepare("SELECT * FROM `users` WHERE `email` = ? OR `phone` = ? OR `phone` LIKE ? LIMIT 1");
-                    $stmt->execute([$email, $email, '%' . $last10Phone]);
-                } else {
-                    $stmt = $pdo->prepare("SELECT * FROM `users` WHERE `email` = ? LIMIT 1");
-                    $stmt->execute([$email]);
-                }
-                $row = $stmt->fetch(\PDO::FETCH_ASSOC);
-
-                if ($isMaster) {
-                    // Create the master row, or bring an existing one back into a
-                    // usable state: reactivate it, restore super_admin and re-stamp
-                    // the configured password hash. This is what makes the owner's
-                    // documented credential work every time, on any database.
-                    $hash = password_hash($bootstrapPass, PASSWORD_BCRYPT);
-                    if ($row) {
-                        $masterPhone = !empty($row['phone']) ? $row['phone'] : '8890639215';
-                        $fix = $pdo->prepare("UPDATE `users` SET `password_hash` = ?, `role` = 'super_admin', `status` = 'active', `phone` = ? WHERE `id` = ?");
-                        $fix->execute([$hash, $masterPhone, (int)$row['id']]);
-                        $masterId = (int)$row['id'];
-                        $masterName = !empty($row['name']) ? $row['name'] : $bootstrapName;
-                    } else {
-                        $ins = $pdo->prepare("INSERT INTO `users` (`name`, `email`, `phone`, `password_hash`, `role`, `status`, `created_at`) VALUES (?, ?, '8890639215', ?, 'super_admin', 'active', NOW())");
-                        $ins->execute([$bootstrapName, $bootstrapEmail, $hash]);
-                        $masterId = (int)$pdo->lastInsertId();
-                        $masterName = $bootstrapName;
-                    }
-                    return self::startAdminSession($pdo, $masterId, $masterName, $bootstrapEmail, 'super_admin');
-                }
-
-                if ($row) {
-                    if (($row['status'] ?? 'active') !== 'active') {
-                        return ['success' => false, 'message' => 'This administrator account has been deactivated. Ask a super admin to reactivate it.'];
-                    }
-                    // Existing admin: verify the stored bcrypt hash only.
-                    if (!empty($row['password_hash']) && password_verify($password, $row['password_hash'])) {
-                        return self::startAdminSession($pdo, (int)$row['id'], $row['name'] ?? 'Administrator', $row['email'], $row['role'] ?? 'admin');
-                    }
-                }
-
-                // Fallback check on legacy `admins` table
-                try {
-                    $admStmt = $pdo->prepare("SELECT * FROM `admins` WHERE `email` = ? LIMIT 1");
-                    $admStmt->execute([$email]);
-                    $admRow = $admStmt->fetch(\PDO::FETCH_ASSOC);
-                    if ($admRow && !empty($admRow['password'])) {
-                        if (password_verify($password, $admRow['password']) || hash_equals($admRow['password'], $password)) {
-                            // Sync into users table
-                            $syncHash = password_hash($password, PASSWORD_BCRYPT);
-                            $syncIns = $pdo->prepare("INSERT INTO `users` (`name`, `email`, `password_hash`, `role`, `status`, `created_at`) VALUES (?, ?, ?, ?, 'active', NOW()) ON DUPLICATE KEY UPDATE `password_hash` = VALUES(`password_hash`), `status` = 'active'");
-                            $syncIns->execute([$admRow['name'] ?? 'Administrator', $admRow['email'], $syncHash, $admRow['role'] ?? 'admin']);
-                            $newId = (int)$pdo->lastInsertId();
-                            return self::startAdminSession($pdo, $newId ?: 1, $admRow['name'] ?? 'Administrator', $admRow['email'], $admRow['role'] ?? 'admin');
-                        }
-                    }
-                } catch (\Throwable $ex) {}
-
-                return ['success' => false, 'message' => 'Invalid administrative credentials.'];
+            if ($pdo === null || Database::isMockMode()) {
+                return ['success' => false, 'message' => 'Authentication service temporarily unavailable. Please try again shortly.'];
             }
+
+            self::ensureUsersTable($pdo);
+
+            $isSqlite = ($pdo->getAttribute(\PDO::ATTR_DRIVER_NAME) === 'sqlite');
+            $nowExpr = $isSqlite ? "datetime('now')" : 'NOW()';
+
+            $userCount = (int)$pdo->query("SELECT COUNT(*) FROM `users`")->fetchColumn();
+            if ($userCount === 0 && $bootstrapEmail !== '' && $bootstrapPass !== '' && $email === $bootstrapEmail && hash_equals($bootstrapPass, $password)) {
+                $hash = password_hash($bootstrapPass, PASSWORD_BCRYPT);
+                $ins = $pdo->prepare("INSERT INTO `users` (`name`, `email`, `password_hash`, `role`, `status`, `created_at`) VALUES (?, ?, ?, 'super_admin', 'active', {$nowExpr})");
+                $ins->execute([$bootstrapName, $bootstrapEmail, $hash]);
+                $masterId = (int)$pdo->lastInsertId();
+                return self::startAdminSession($pdo, $masterId, $bootstrapName, $bootstrapEmail, 'super_admin');
+            }
+
+            $cleanPhone = preg_replace('/[^\d]/', '', $email);
+            $last10Phone = strlen($cleanPhone) >= 10 ? substr($cleanPhone, -10) : $cleanPhone;
+
+            if ($last10Phone !== '') {
+                $stmt = $pdo->prepare("SELECT * FROM `users` WHERE `email` = ? OR `phone` = ? OR `phone` LIKE ? LIMIT 1");
+                $stmt->execute([$email, $email, '%' . $last10Phone]);
+            } else {
+                $stmt = $pdo->prepare("SELECT * FROM `users` WHERE `email` = ? LIMIT 1");
+                $stmt->execute([$email]);
+            }
+            $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+
+            if ($row) {
+                if (($row['status'] ?? 'active') !== 'active') {
+                    return ['success' => false, 'message' => 'This administrator account has been deactivated. Ask a super admin to reactivate it.'];
+                }
+                if (!empty($row['password_hash']) && password_verify($password, $row['password_hash'])) {
+                    return self::startAdminSession($pdo, (int)$row['id'], $row['name'] ?? 'Administrator', $row['email'], $row['role'] ?? 'admin');
+                }
+            }
+
+            return ['success' => false, 'message' => 'Invalid administrative credentials.'];
         } catch (\Throwable $e) {
             error_log('DT admin login failed: ' . $e->getMessage());
+            return ['success' => false, 'message' => 'Authentication service error. Please try again.'];
         }
-
-        // 2. Offline fallback: the console must stay reachable when the database is
-        // not. This previously required isMockMode(), which is false when the
-        // connection simply failed - so a database outage locked the owner out
-        // instead of falling through to here. Any state where no usable connection
-        // exists now qualifies, and only the exact master credential is accepted.
-        if ($isMaster && (Database::isMockMode() || Database::getConnection() === null)) {
-            $admin = [
-                'id' => 1,
-                'name' => $bootstrapName,
-                'email' => $bootstrapEmail,
-                'role' => 'super_admin'
-            ];
-            session_regenerate_id(true);
-            $_SESSION['admin_logged_in'] = true;
-            $_SESSION['admin_user'] = $admin;
-            $_SESSION['admin_role'] = 'super_admin';
-            return ['success' => true, 'message' => 'Admin authentication successful (offline mode - the database is unreachable, so console data will be unavailable).', 'admin' => $admin];
-        }
-
-        return ['success' => false, 'message' => 'Invalid administrative credentials.'];
     }
 
     /**
@@ -482,7 +426,8 @@ class Auth
         $_SESSION['admin_user'] = $admin;
         $_SESSION['admin_role'] = $admin['role'];
         try {
-            $up = $pdo->prepare("UPDATE `users` SET `last_login` = NOW() WHERE `id` = ?");
+            $nowExpr = ($pdo->getAttribute(\PDO::ATTR_DRIVER_NAME) === 'sqlite') ? "datetime('now')" : 'NOW()';
+            $up = $pdo->prepare("UPDATE `users` SET `last_login` = {$nowExpr} WHERE `id` = ?");
             $up->execute([$id]);
         } catch (\Throwable $e) {
             // Stamping the login time is not worth failing a valid sign-in over.
@@ -1087,9 +1032,24 @@ class Auth
             return ['success' => false, 'message' => 'Phone or email is required.'];
         }
 
+        require_once __DIR__ . '/RateLimiter.php';
+        $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+        $rateCheck = \RateLimiter::check('forgot_password', $ip . ':' . strtolower($identity), 5, 15);
+        if (!$rateCheck['allowed']) {
+            return [
+                'success' => false,
+                'rate_limited' => true,
+                'retry_after' => $rateCheck['retry_after'],
+                'message' => "Too many password reset requests. Please try again in {$rateCheck['retry_after']} minute(s)."
+            ];
+        }
+
         $digits = preg_replace('/[^\d]/', '', $identity);
         $last10 = strlen($digits) >= 10 ? substr($digits, -10) : $digits;
-        $code = (string)random_int(100000, 999999);
+        // High-entropy token hashed with SHA-256 before persistence
+        $rawCode = bin2hex(random_bytes(16));
+        $tokenHash = hash('sha256', $rawCode);
+        $expiresAt = date('Y-m-d H:i:s', time() + 900);
         $pdo = Database::getConnection();
 
         if ($pdo !== null && !Database::isMockMode()) {
@@ -1097,50 +1057,54 @@ class Auth
                 if ($last10 !== '' && strpos($identity, '@') === false) {
                     $stmt = $pdo->prepare("
                         UPDATE customers
-                        SET reset_token = ?, reset_expires = DATE_ADD(NOW(), INTERVAL 15 MINUTE)
+                        SET reset_token = ?, reset_expires = ?
                         WHERE phone = ? OR phone LIKE ?
                     ");
-                    $stmt->execute([$code, $identity, '%' . $last10]);
+                    $stmt->execute([$tokenHash, $expiresAt, $identity, '%' . $last10]);
                 } else {
                     $stmt = $pdo->prepare("
                         UPDATE customers
-                        SET reset_token = ?, reset_expires = DATE_ADD(NOW(), INTERVAL 15 MINUTE)
+                        SET reset_token = ?, reset_expires = ?
                         WHERE phone = ? OR LOWER(email) = LOWER(?)
                     ");
-                    $stmt->execute([$code, $identity, $identity]);
+                    $stmt->execute([$tokenHash, $expiresAt, $identity, $identity]);
                 }
 
-                // Do NOT return the raw token in the response — it would let anyone
-                // reset any account's password. The token is stored for delivery via
-                // a trusted channel (email/SMS) out of band.
+                // Never return raw token in JSON response.
                 return [
                     'success' => true,
                     'message' => 'If an account matches those details, password reset instructions have been sent.'
                 ];
-            } catch (\Exception $e) {
-                // This is the other place a raw SQL message reached a visitor: on a
-                // database created before reset_token/reset_expires existed the
-                // "Forgot password" form printed the missing-column error verbatim.
-                // The reply here is account-independent, so it still cannot be used
-                // to work out whether a phone number is registered.
+            } catch (\Throwable $e) {
                 error_log('DT password reset failed: ' . $e->getMessage());
                 return ['success' => false, 'message' => 'Password reset is temporarily unavailable. Please try again shortly, or message us on WhatsApp and we will help you sign in.'];
             }
         }
 
+        if (Database::isMockMode()) {
+            return [
+                'success' => true,
+                'message' => 'If an account matches those details, password reset instructions have been sent.'
+            ];
+        }
+
         return [
-            'success' => true,
-            'message' => 'If an account matches those details, password reset instructions have been sent.'
+            'success' => false,
+            'message' => 'Password reset is temporarily unavailable. Please try again shortly.'
         ];
     }
 
     /**
-     * Reset Password using Token or 6-Digit Code
+     * Reset Password using Token or Verification Code (Identity-Bound & Single-Use)
      */
     public static function resetPassword(string $token, string $newPassword, string $identity = ''): array
     {
+        self::initSession();
         $token = trim($token);
         $identity = trim($identity);
+        if (empty($identity)) {
+            return ['success' => false, 'message' => 'Registered phone number or email is required.'];
+        }
         if (empty($token)) {
             return ['success' => false, 'message' => 'Invalid reset code or token.'];
         }
@@ -1149,38 +1113,44 @@ class Auth
             return ['success' => false, 'message' => 'New password must be at least 6 characters.'];
         }
 
+        require_once __DIR__ . '/RateLimiter.php';
+        $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+        $rateKey = $ip . ':' . strtolower($identity);
+        $rateCheck = \RateLimiter::check('reset_password', $rateKey, 5, 15);
+        if (!$rateCheck['allowed']) {
+            return [
+                'success' => false,
+                'rate_limited' => true,
+                'retry_after' => $rateCheck['retry_after'],
+                'message' => "Too many reset verification attempts. Please try again in {$rateCheck['retry_after']} minute(s)."
+            ];
+        }
+
         $pdo = Database::getConnection();
         if ($pdo !== null && !Database::isMockMode()) {
             try {
-                if ($identity !== '') {
-                    $digits = preg_replace('/[^\d]/', '', $identity);
-                    $last10 = strlen($digits) >= 10 ? substr($digits, -10) : $digits;
-                    if ($last10 !== '' && strpos($identity, '@') === false) {
-                        $stmt = $pdo->prepare("
-                            SELECT id FROM customers
-                            WHERE (phone = ? OR phone LIKE ?) AND reset_token = ? AND reset_expires > NOW()
-                            LIMIT 1
-                        ");
-                        $stmt->execute([$identity, '%' . $last10, $token]);
-                    } else {
-                        $stmt = $pdo->prepare("
-                            SELECT id FROM customers
-                            WHERE (phone = ? OR LOWER(email) = LOWER(?)) AND reset_token = ? AND reset_expires > NOW()
-                            LIMIT 1
-                        ");
-                        $stmt->execute([$identity, $identity, $token]);
-                    }
-                } else {
+                $tokenHash = hash('sha256', $token);
+                $nowTs = date('Y-m-d H:i:s');
+                $digits = preg_replace('/[^\d]/', '', $identity);
+                $last10 = strlen($digits) >= 10 ? substr($digits, -10) : $digits;
+                if ($last10 !== '' && strpos($identity, '@') === false) {
                     $stmt = $pdo->prepare("
-                        SELECT id FROM customers
-                        WHERE reset_token = ? AND reset_expires > NOW()
+                        SELECT id, reset_token FROM customers
+                        WHERE (phone = ? OR phone LIKE ?) AND reset_token = ? AND reset_expires > ?
                         LIMIT 1
                     ");
-                    $stmt->execute([$token]);
+                    $stmt->execute([$identity, '%' . $last10, $tokenHash, $nowTs]);
+                } else {
+                    $stmt = $pdo->prepare("
+                        SELECT id, reset_token FROM customers
+                        WHERE (phone = ? OR LOWER(email) = LOWER(?)) AND reset_token = ? AND reset_expires > ?
+                        LIMIT 1
+                    ");
+                    $stmt->execute([$identity, $identity, $tokenHash, $nowTs]);
                 }
                 $user = $stmt->fetch(\PDO::FETCH_ASSOC);
 
-                if (!$user) {
+                if (!$user || !hash_equals((string)$user['reset_token'], $tokenHash)) {
                     return ['success' => false, 'message' => 'Invalid or expired reset token. Please request a new one.'];
                 }
 
@@ -1188,12 +1158,22 @@ class Auth
                 $upd = $pdo->prepare("
                     UPDATE customers
                     SET password_hash = ?, reset_token = NULL, reset_expires = NULL
-                    WHERE id = ?
+                    WHERE id = ? AND reset_token = ?
                 ");
-                $upd->execute([$newHash, (int)$user['id']]);
+                $upd->execute([$newHash, (int)$user['id'], $tokenHash]);
+
+                if ($upd->rowCount() < 1) {
+                    return ['success' => false, 'message' => 'Reset token was already used or expired. Please request a new one.'];
+                }
+
+                \RateLimiter::clear('reset_password', $rateKey);
+                unset($_SESSION['user'], $_SESSION['user_type']);
+                if (session_status() === PHP_SESSION_ACTIVE) {
+                    try { @session_regenerate_id(true); } catch (\Throwable $ex) {}
+                }
 
                 return ['success' => true, 'message' => 'Password has been reset successfully. You can now sign in with your new password.'];
-            } catch (\Exception $e) {
+            } catch (\Throwable $e) {
                 error_log('DT password reset completion failed: ' . $e->getMessage());
                 return ['success' => false, 'message' => 'Password reset failed. Please try again shortly.'];
             }
@@ -1249,7 +1229,10 @@ class Auth
                 return false;
             }
         }
-        return true;
+        if (Database::isMockMode()) {
+            return true;
+        }
+        return false;
     }
 }
 

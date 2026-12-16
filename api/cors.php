@@ -8,17 +8,22 @@
  */
 
 $appUrlOrigin = rtrim((string)(getenv('APP_URL') ?: ''), '/');
-$allowedOrigins = array_values(array_unique(array_filter([
+$extraOriginsRaw = trim((string)(getenv('ALLOWED_ORIGINS') ?: ''));
+$extraOrigins = $extraOriginsRaw !== ''
+    ? array_map(static fn(string $o): string => rtrim(trim($o), '/'), explode(',', $extraOriginsRaw))
+    : [];
+$allowedOrigins = array_values(array_unique(array_filter(array_merge([
     $appUrlOrigin,
     'https://yourdomain.com',
     'https://www.yourdomain.com',
+    'https://dt.gkv906128.workers.dev',
     'http://localhost',
     'http://localhost:3000',
     'http://localhost:8000',
     'http://localhost:8080',
     'http://127.0.0.1',
     'http://127.0.0.1:8080'
-])));
+], $extraOrigins))));
 
 function dt_send_header(string $header): void
 {
@@ -42,12 +47,11 @@ function dt_is_allowed_origin(string $origin, array $origins): bool
         return true;
     }
     $originHost = strtolower((string)(parse_url($origin, PHP_URL_HOST) ?: ''));
-    $originScheme = strtolower((string)(parse_url($origin, PHP_URL_SCHEME) ?: ''));
     $currentHost = strtolower(explode(':', (string)($_SERVER['HTTP_HOST'] ?? ''))[0]);
     if ($originHost !== '' && $currentHost !== '' && $originHost === $currentHost) {
         return true;
     }
-    return $originScheme === 'https' && str_ends_with($originHost, '.workers.dev');
+    return false;
 }
 
 function cors_headers(): void

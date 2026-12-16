@@ -20,9 +20,16 @@ if (ini_get("session.use_cookies")) {
 session_destroy();
 
 $target = isset($_GET['type']) ? $_GET['type'] : '';
-$customRedirect = isset($_GET['redirect']) ? trim($_GET['redirect']) : '';
+$customRedirect = isset($_GET['redirect']) ? trim((string)$_GET['redirect']) : '';
 
-if (!empty($customRedirect) && (strpos($customRedirect, '/') === 0 || strpos($customRedirect, 'https://') === 0 || strpos($customRedirect, 'http://') === 0)) {
+// Allow only safe same-origin relative path redirects (block external schemes, //protocol-relative, and CRLF)
+$isSafeRelative = $customRedirect !== ''
+    && strpos($customRedirect, '/') === 0
+    && strpos($customRedirect, '//') !== 0
+    && strpos($customRedirect, '\\') === false
+    && !preg_match('/[\r\n]/', $customRedirect);
+
+if ($isSafeRelative) {
     header("Location: " . $customRedirect);
 } elseif ($target === 'admin' || (isset($_GET['admin']) && $_GET['admin'] == '1')) {
     header("Location: /admin/login/?logged_out=1");

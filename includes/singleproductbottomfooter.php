@@ -181,3 +181,4 @@ window.showPdpMobileBar = function() {
     if (bar) bar.classList.remove('hide-for-modal');
 };
 </script>
+<?php if (is_file(__DIR__ . '/ai_help_widget.php')) { include_once __DIR__ . '/ai_help_widget.php'; } ?>

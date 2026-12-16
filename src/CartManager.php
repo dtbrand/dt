@@ -88,7 +88,12 @@ class CartManager
             }
 
             $pSellingType = trim((string)($p['selling_type'] ?? 'single_piece')) ?: 'single_piece';
-            $isFullSet = ($pSellingType === 'full_set' || $lotType === 'full_set');
+            if ($pSellingType !== 'full_set' && $lotType === 'full_set') {
+                $errors[] = "Product '{$p['name']}' is sold as Single Piece only and cannot be ordered as a Full Set.";
+                $allValid = false;
+                continue;
+            }
+            $isFullSet = ($pSellingType === 'full_set');
 
             if ($isFullSet) {
                 // 4. Full Set Role Security: Strictly Wholesaler or Retailer only
@@ -98,10 +103,43 @@ class CartManager
                     continue;
                 }
 
-                // Authoritative Unit Price for Full Set
+                // Authoritative Unit Price for Full Set & Strict Full-Assortment Matrix Verification (A2)
                 $unitPrice = ProductCatalog::resolvePrice($p, $role);
-                $variants = $p['full_set_variants'] ?? $p['variants'] ?? [];
-                $fullSetPieces = max(1, count($variants));
+                $allVariants = (array)($p['variants'] ?? []);
+                $activeVariants = (array)($p['full_set_variants'] ?? []);
+                if (!empty($allVariants)) {
+                    $incompleteReason = null;
+                    $activeAssortmentCount = 0;
+                    foreach ($allVariants as $av) {
+                        $avStatus = strtolower(trim((string)($av['status'] ?? 'active')));
+                        $avStock = isset($av['stock_qty']) ? (int)$av['stock_qty'] : $productStock;
+                        $avLabel = trim((string)($av['color'] ?? ($av['color_name'] ?? '')) . ' / ' . (string)($av['size'] ?? ($av['size_name'] ?? '')), ' /');
+                        if ($avStatus !== 'active') {
+                            $incompleteReason = "variant" . ($avLabel !== '' ? " ({$avLabel})" : '') . " is inactive";
+                            break;
+                        }
+                        if ($avStock < $requestedQty) {
+                            $incompleteReason = "variant" . ($avLabel !== '' ? " ({$avLabel})" : '') . " has only {$avStock} pcs (needs {$requestedQty})";
+                            break;
+                        }
+                        $activeAssortmentCount++;
+                    }
+                    $expectedMatrix = (count((array)($p['colors'] ?? [])) > 0 && count((array)($p['sizes'] ?? [])) > 0)
+                        ? count((array)$p['colors']) * count((array)$p['sizes'])
+                        : count($allVariants);
+                    if ($incompleteReason === null && $activeAssortmentCount < $expectedMatrix) {
+                        $incompleteReason = "assortment covers {$activeAssortmentCount} of {$expectedMatrix} required colour/size combinations";
+                    }
+                    if ($incompleteReason !== null) {
+                        $errors[] = "Full Set '{$p['name']}' is incomplete and cannot be ordered ({$incompleteReason}).";
+                        $allValid = false;
+                        continue;
+                    }
+                    $fullSetPieces = max(1, $activeAssortmentCount);
+                } else {
+                    $fullSetPieces = max(1, count($activeVariants), (int)($p['moq'] ?? 1));
+                }
+
                 $physicalQty = $fullSetPieces * $requestedQty;
 
                 // Check physical stock for full set
@@ -145,7 +183,7 @@ class CartManager
                 // 5. Single Piece Role Pricing
                 $unitPrice = ProductCatalog::resolvePrice($p, $role);
 
-                // 6. Wholesaler MCQ Validation for Single Piece
+                // 6. Wholesaler MCQ Validation for Single Piece (including component assortment check A2)
                 if ($role === 'wholesale') {
                     $mcqResult = ProductCatalog::calculateWholesalerMcq($p);
                     $requiredMcq = (int)($mcqResult['mcq'] ?? 0);
@@ -158,36 +196,93 @@ class CartManager
                             $allValid = false;
                             continue;
                         }
+                        $allVariantsMcq = (array)($p['variants'] ?? []);
+                        if (!empty($allVariantsMcq)) {
+                            $setsRequested = intdiv($requestedQty, $requiredMcq);
+                            $mcqAssortmentErr = null;
+                            $activeMcqCount = 0;
+                            foreach ($allVariantsMcq as $mv) {
+                                $mvStatus = strtolower(trim((string)($mv['status'] ?? 'active')));
+                                $mvStock = isset($mv['stock_qty']) ? (int)$mv['stock_qty'] : $productStock;
+                                $mvLabel = trim((string)($mv['color'] ?? ($mv['color_name'] ?? '')) . ' / ' . (string)($mv['size'] ?? ($mv['size_name'] ?? '')), ' /');
+                                if ($mvStatus !== 'active') {
+                                    $mcqAssortmentErr = "variant" . ($mvLabel !== '' ? " ({$mvLabel})" : '') . " is inactive";
+                                    break;
+                                }
+                                if ($mvStock < $setsRequested) {
+                                    $mcqAssortmentErr = "variant" . ($mvLabel !== '' ? " ({$mvLabel})" : '') . " has only {$mvStock} pcs (needs {$setsRequested})";
+                                    break;
+                                }
+                                $activeMcqCount++;
+                            }
+                            if ($mcqAssortmentErr === null && $activeMcqCount < $requiredMcq) {
+                                $mcqAssortmentErr = "only {$activeMcqCount} of {$requiredMcq} MCQ assortment combinations are active";
+                            }
+                            if ($mcqAssortmentErr !== null) {
+                                $errors[] = "Wholesale MCQ assortment for '{$p['name']}' is incomplete ({$mcqAssortmentErr}).";
+                                $allValid = false;
+                                continue;
+                            }
+                        }
                     }
                 }
 
-                // 7. Variant Validation & Stock Check
-                $chosenColor = trim((string)($item['color'] ?? ($p['colors'][0] ?? $p['color'] ?? '')));
-                $chosenSize  = trim((string)($item['size'] ?? ($p['size'][0] ?? 'Free Size')));
+                // 7. Strict Variant Validation & Stock Check (no unverified variant fallback to aggregate stock)
+                $chosenColor = trim((string)($item['color'] ?? ''));
+                $chosenSize  = trim((string)($item['size'] ?? ''));
                 $reqVarId    = !empty($item['variant_id']) ? (int)$item['variant_id'] : 0;
+
+                $isAssortmentLabel = (
+                    ($chosenColor === '' || stripos($chosenColor, 'All Color') === 0 || stripos($chosenColor, 'All Configured') === 0)
+                    && ($chosenSize === '' || stripos($chosenSize, 'All Size') === 0 || stripos($chosenSize, 'All Configured') === 0)
+                );
+                $isWholesaleAssortmentLot = ($role === 'wholesale' && $reqVarId === 0 && $isAssortmentLabel);
 
                 $matchedVariant = null;
                 $variants = $p['variants'] ?? [];
 
-                if ($reqVarId > 0) {
-                    foreach ($variants as $v) {
-                        if ((int)($v['id'] ?? 0) === $reqVarId) {
-                            $matchedVariant = $v;
-                            break;
-                        }
+                if ($isWholesaleAssortmentLot && !empty($variants)) {
+                    // Step 6 already verified that every active assortment variant has stock >= intdiv($requestedQty, $requiredMcq).
+                    if (count($variants) === 1) {
+                        $matchedVariant = $variants[0];
                     }
-                }
-                if (!$matchedVariant && ($chosenColor !== '' || $chosenSize !== '')) {
-                    foreach ($variants as $v) {
-                        if (strcasecmp((string)($v['color'] ?? ''), $chosenColor) === 0 && strcasecmp((string)($v['size'] ?? ''), $chosenSize) === 0) {
-                            $matchedVariant = $v;
-                            break;
-                        }
+                    if ($requestedQty > $productStock) {
+                        $errors[] = "Requested {$requestedQty} of '{$p['name']}', but only {$productStock} available in stock.";
+                        $allValid = false;
+                        continue;
                     }
-                }
+                    $mcqMeta = ProductCatalog::calculateWholesalerMcq($p);
+                    $chosenColor = 'All Colors (' . max(1, (int)($mcqMeta['color_count'] ?? count((array)($p['colors'] ?? [])))) . ')';
+                    $chosenSize = 'All Sizes (' . max(1, (int)($mcqMeta['size_count'] ?? count((array)($p['sizes'] ?? [])))) . ')';
+                } elseif (!empty($variants)) {
+                    if ($reqVarId > 0) {
+                        foreach ($variants as $v) {
+                            if ((int)($v['id'] ?? 0) === $reqVarId) {
+                                $matchedVariant = $v;
+                                break;
+                            }
+                        }
+                    } elseif ($chosenColor !== '' || $chosenSize !== '') {
+                        $cTarget = $chosenColor !== '' ? $chosenColor : trim((string)($p['colors'][0] ?? $p['color'] ?? ''));
+                        $sTarget = $chosenSize !== '' ? $chosenSize : trim((string)($p['sizes'][0] ?? ($p['size'][0] ?? 'Free Size')));
+                        foreach ($variants as $v) {
+                            $vCol = trim((string)($v['color'] ?? ($v['color_name'] ?? '')));
+                            $vSz  = trim((string)($v['size'] ?? ($v['size_name'] ?? '')));
+                            if (($cTarget === '' || strcasecmp($vCol, $cTarget) === 0) && ($sTarget === '' || strcasecmp($vSz, $sTarget) === 0)) {
+                                $matchedVariant = $v;
+                                break;
+                            }
+                        }
+                    } elseif (count($variants) === 1) {
+                        $matchedVariant = $variants[0];
+                    }
 
-                // Check disabled variant status if variant was matched
-                if ($matchedVariant) {
+                    if (!$matchedVariant) {
+                        $reqDesc = trim(($chosenColor ?: 'Unspecified Color') . ' / ' . ($chosenSize ?: 'Unspecified Size'));
+                        $errors[] = "Requested variant ({$reqDesc}) for '{$p['name']}' does not exist.";
+                        $allValid = false;
+                        continue;
+                    }
                     $vStatus = strtolower((string)($matchedVariant['status'] ?? 'active'));
                     if ($vStatus !== 'active') {
                         $errors[] = "Selected variant ({$chosenColor} / {$chosenSize}) for '{$p['name']}' is disabled or unavailable.";
@@ -206,7 +301,12 @@ class CartManager
                         continue;
                     }
                 } else {
-                    // Check general product stock
+                    if ($chosenColor === '') {
+                        $chosenColor = (string)($p['colors'][0] ?? $p['color'] ?? '');
+                    }
+                    if ($chosenSize === '') {
+                        $chosenSize = (string)($p['size'][0] ?? 'Free Size');
+                    }
                     if ($requestedQty > $productStock) {
                         $errors[] = "Requested {$requestedQty} of '{$p['name']}', but only {$productStock} available in stock.";
                         $allValid = false;
@@ -318,47 +418,11 @@ class CartManager
     }
 
     /**
-     * Ensure `cart_items` table exists with variant_id and lot_type columns (idempotent)
+     * Schema ownership belongs to migrations and cloudflare/schema.sql; runtime DDL is disabled.
      */
     public static function ensureCartSchema(\PDO $pdo): void
     {
-        static $checked = false;
-        if ($checked) {
-            return;
-        }
-        $checked = true;
-
-        try {
-            $driver = $pdo->getAttribute(\PDO::ATTR_DRIVER_NAME);
-            if ($driver === 'sqlite') {
-                $pdo->exec("
-                    CREATE TABLE IF NOT EXISTS cart_items (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        customer_id INTEGER NULL,
-                        session_id TEXT NOT NULL,
-                        product_id INTEGER NOT NULL,
-                        variant_id INTEGER NULL,
-                        color TEXT NULL,
-                        size TEXT NULL,
-                        lot_type TEXT NOT NULL DEFAULT 'single',
-                        quantity INTEGER NOT NULL DEFAULT 1,
-                        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-                    )
-                ");
-                return;
-            }
-
-            $colsStmt = $pdo->query("SHOW COLUMNS FROM `cart_items`");
-            $cols = $colsStmt ? $colsStmt->fetchAll(\PDO::FETCH_COLUMN, 0) : [];
-            if (!in_array('variant_id', $cols, true)) {
-                $pdo->exec("ALTER TABLE `cart_items` ADD COLUMN `variant_id` INT(11) NULL AFTER `product_id`");
-            }
-            if (!in_array('lot_type', $cols, true)) {
-                $pdo->exec("ALTER TABLE `cart_items` ADD COLUMN `lot_type` VARCHAR(24) NOT NULL DEFAULT 'single' AFTER `size`");
-            }
-        } catch (\Throwable $e) {
-            error_log('[CartManager::ensureCartSchema] ' . $e->getMessage());
-        }
+        // No hidden runtime ALTER/CREATE DDL on request path (see DT-022).
     }
 
     /**

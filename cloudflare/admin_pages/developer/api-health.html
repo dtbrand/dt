@@ -22,7 +22,7 @@
     <!-- Brand Logo Box -->
     <div class="adm-sidebar-brand">
         <a href="/admin" class="adm-brand-link" title="DT Brand's Executive Admin">
-            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-brand-logo-img">
+            <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-brand-logo-img">
             <div class="adm-brand-seal-mini" title="DT Brand's Admin">DT</div>
             <div class="adm-brand-meta">
                 <span class="adm-brand-name">DT Brand's</span>
@@ -64,6 +64,12 @@
                             </a>
                         </li>
                         <li>
+                            <a href="/admin/whatsapp/inbox.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+                                <span>Team Inbox &amp; Consent</span>
+                            </a>
+                        </li>
+                        <li>
                             <a href="/admin/whatsapp/broadcast.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                                 <span>Broadcast Studio</span>
@@ -88,6 +94,13 @@
                             </a>
                         </li>
                     </ul>
+                </li>
+                <li>
+                    <a href="/admin/ai/" class="adm-nav-item " id="navItem-ai" data-title="AI Command Center">
+                        <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                        <span class="adm-nav-label">AI Command Center</span>
+                        <span class="adm-nav-badge gold">AI</span>
+                    </a>
                 </li>
             </ul>
         </div>
@@ -272,10 +285,10 @@
 
                 <!-- ORDERS WITH REAL SVG SUBMENU -->
                 <li class="adm-nav-has-sub ">
-                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (2)">
+                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (0)">
                         <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span class="adm-nav-label">Orders</span>
-                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">2</span>
+                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">0</span>
                         <span class="adm-nav-arrow-wrap" onclick="event.preventDefault(); event.stopPropagation(); toggleSidebarSubmenu(this);" title="Toggle submenu">
                             <svg class="adm-nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </span>
@@ -285,7 +298,7 @@
                             <a href="/admin/orders/index.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Orders</span>
-                                <span class="adm-nav-badge">2</span>
+                                <span class="adm-nav-badge">0</span>
                             </a>
                         </li>
                         <li>
@@ -514,6 +527,12 @@
                             <a href="/admin/customers/analytics.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
                                 <span>Customer Analytics</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/admin/customers/support.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                                <span>Support Tickets</span>
                             </a>
                         </li>
                         <li>
@@ -846,6 +865,12 @@
                         </span>
                     </a>
                     <ul class="adm-nav-submenu " id="admSubmenu-cms">
+                        <li>
+                            <a href="/admin/cms/customizer.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="13.5" cy="6.5" r=".5"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
+                                <span>Theme Customizer</span>
+                            </a>
+                        </li>
                         <li>
                             <a href="/admin/cms/homepage.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
@@ -1305,6 +1330,12 @@
                             <a href="/admin/system/health.php" class="adm-nav-subitem active">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
                                 <span>Health Monitor</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/admin/system/auto-audit.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                                <span>AI Auto Audit &amp; Repair</span>
                             </a>
                         </li>
                         <li>
@@ -2238,7 +2269,7 @@
 
             <!-- Mobile Brand Logo Link -->
             <a href="/admin" class="adm-mobile-brand-link" title="DT Brand's Admin CRM">
-                <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-mobile-logo-img">
+                <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-mobile-logo-img">
                 <span class="adm-mobile-brand-title">DT Brand's</span>
             </a>
 
@@ -2403,9 +2434,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="c3c6e17cd9cc44ea1c02d9cab16bc486f713c2fdabc59e2c95df21a50fc17cb7" />
+<meta name="csrf-token" content="913cd645847843eddb739ee4c8ceda83d35631c894b715ac7f511c8afea22cc3" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = 'c3c6e17cd9cc44ea1c02d9cab16bc486f713c2fdabc59e2c95df21a50fc17cb7';
+window.DT_ADMIN_CSRF_TOKEN = '913cd645847843eddb739ee4c8ceda83d35631c894b715ac7f511c8afea22cc3';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2482,13 +2513,12 @@ window.showToast = window.showToast || function(msg, type) {
     window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
-    window.dtAutoClearCache = function() {
+    window.dtAutoClearCache = async function() {
         try {
-            // 1. Clear Web Application Cache Storage
+            // 1. Clear Web Application Cache Storage and wait for completion
             if ('caches' in window) {
-                caches.keys().then(function(cacheNames) {
-                    return Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
-                });
+                const cacheNames = await caches.keys();
+                await Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
             }
             // 2. Clear Session Storage
             sessionStorage.clear();
@@ -2501,7 +2531,7 @@ window.showToast = window.showToast || function(msg, type) {
             }
             localStorage.setItem('dt_cache_bust', Date.now().toString());
 
-            // 4. Show Instant Feedback Toast
+            // 4. Show Feedback Toast only after caches have finished deleting
             if (typeof window.showToast === 'function') {
                 window.showToast('Cache successfully purged! Reloading fresh assets...');
             }
@@ -2511,9 +2541,12 @@ window.showToast = window.showToast || function(msg, type) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('v_fresh', Date.now().toString());
                 window.location.href = url.toString();
-            }, 350);
+            }, 250);
         } catch(err) {
             console.error('Cache purge error:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Cache clear encountered an error. Reloading...', 'error');
+            }
             window.location.reload();
         }
     };
@@ -3011,7 +3044,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <span>Service Uptime (30d)</span>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                         </div>
-                        <div class="dev-kpi-value">99.98</div>
+                        <div class="dev-kpi-value">100</div>
                         <div class="dev-kpi-sub" style="color:#15803D;">Zero critical downtime recorded</div>
                     </div>
                     <div class="dev-kpi-card">
@@ -3019,7 +3052,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <span>Avg Response Latency</span>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                         </div>
-                        <div class="dev-kpi-value">33ms</div>
+                        <div class="dev-kpi-value">1ms</div>
                         <div class="dev-kpi-sub" style="color:#15803D;">Benchmark: Target &lt; 150ms</div>
                     </div>
                     <div class="dev-kpi-card">
@@ -3027,7 +3060,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <span>Last Full Sweep</span>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
                         </div>
-                        <div class="dev-kpi-value" style="font-size:1.2rem; margin-top:6px;">2026-12-15 19:00:17</div>
+                        <div class="dev-kpi-value" style="font-size:1.2rem; margin-top:6px;">2026-12-16 19:08:17</div>
                         <div class="dev-kpi-sub">Real-Time Continuous Scan</div>
                     </div>
                 </div>
@@ -3078,7 +3111,7 @@ window.showToast = window.showToast || function(msg, type) {
                                         <div class="dev-latency-bar-wrap">
                                             <div class="dev-latency-bar dev-latency-fast" style="width: 10%;"></div>
                                         </div>
-                                        <span style="font-weight:700; color:#15803D; font-size:0.84rem;">15ms</span>
+                                        <span style="font-weight:700; color:#15803D; font-size:0.84rem;">1ms</span>
                                     </td>
                                     <td id="grade-cell-0">
                                         <span class="dev-status dev-status-success">Healthy</span>
@@ -3106,9 +3139,9 @@ window.showToast = window.showToast || function(msg, type) {
                                     </td>
                                     <td id="latency-cell-1">
                                         <div class="dev-latency-bar-wrap">
-                                            <div class="dev-latency-bar dev-latency-fast" style="width: 13%;"></div>
+                                            <div class="dev-latency-bar dev-latency-fast" style="width: 10%;"></div>
                                         </div>
-                                        <span style="font-weight:700; color:#15803D; font-size:0.84rem;">39ms</span>
+                                        <span style="font-weight:700; color:#15803D; font-size:0.84rem;">1ms</span>
                                     </td>
                                     <td id="grade-cell-1">
                                         <span class="dev-status dev-status-success">Healthy</span>
@@ -3136,9 +3169,9 @@ window.showToast = window.showToast || function(msg, type) {
                                     </td>
                                     <td id="latency-cell-2">
                                         <div class="dev-latency-bar-wrap">
-                                            <div class="dev-latency-bar dev-latency-fast" style="width: 14%;"></div>
+                                            <div class="dev-latency-bar dev-latency-fast" style="width: 10%;"></div>
                                         </div>
-                                        <span style="font-weight:700; color:#15803D; font-size:0.84rem;">43ms</span>
+                                        <span style="font-weight:700; color:#15803D; font-size:0.84rem;">1ms</span>
                                     </td>
                                     <td id="grade-cell-2">
                                         <span class="dev-status dev-status-success">Healthy</span>
@@ -3166,9 +3199,9 @@ window.showToast = window.showToast || function(msg, type) {
                                     </td>
                                     <td id="latency-cell-3">
                                         <div class="dev-latency-bar-wrap">
-                                            <div class="dev-latency-bar dev-latency-fast" style="width: 18%;"></div>
+                                            <div class="dev-latency-bar dev-latency-fast" style="width: 10%;"></div>
                                         </div>
-                                        <span style="font-weight:700; color:#15803D; font-size:0.84rem;">56ms</span>
+                                        <span style="font-weight:700; color:#15803D; font-size:0.84rem;">1ms</span>
                                     </td>
                                     <td id="grade-cell-3">
                                         <span class="dev-status dev-status-success">Healthy</span>
@@ -3198,7 +3231,7 @@ window.showToast = window.showToast || function(msg, type) {
                                         <div class="dev-latency-bar-wrap">
                                             <div class="dev-latency-bar dev-latency-fast" style="width: 10%;"></div>
                                         </div>
-                                        <span style="font-weight:700; color:#15803D; font-size:0.84rem;">23ms</span>
+                                        <span style="font-weight:700; color:#15803D; font-size:0.84rem;">1ms</span>
                                     </td>
                                     <td id="grade-cell-4">
                                         <span class="dev-status dev-status-success">Healthy</span>
@@ -3228,7 +3261,7 @@ window.showToast = window.showToast || function(msg, type) {
                                         <div class="dev-latency-bar-wrap">
                                             <div class="dev-latency-bar dev-latency-fast" style="width: 10%;"></div>
                                         </div>
-                                        <span style="font-weight:700; color:#15803D; font-size:0.84rem;">32ms</span>
+                                        <span style="font-weight:700; color:#15803D; font-size:0.84rem;">1ms</span>
                                     </td>
                                     <td id="grade-cell-5">
                                         <span class="dev-status dev-status-success">Healthy</span>
@@ -3258,7 +3291,7 @@ window.showToast = window.showToast || function(msg, type) {
                                         <div class="dev-latency-bar-wrap">
                                             <div class="dev-latency-bar dev-latency-fast" style="width: 10%;"></div>
                                         </div>
-                                        <span style="font-weight:700; color:#15803D; font-size:0.84rem;">29ms</span>
+                                        <span style="font-weight:700; color:#15803D; font-size:0.84rem;">1ms</span>
                                     </td>
                                     <td id="grade-cell-6">
                                         <span class="dev-status dev-status-success">Healthy</span>
@@ -3288,7 +3321,7 @@ window.showToast = window.showToast || function(msg, type) {
                                         <div class="dev-latency-bar-wrap">
                                             <div class="dev-latency-bar dev-latency-fast" style="width: 10%;"></div>
                                         </div>
-                                        <span style="font-weight:700; color:#15803D; font-size:0.84rem;">26ms</span>
+                                        <span style="font-weight:700; color:#15803D; font-size:0.84rem;">1ms</span>
                                     </td>
                                     <td id="grade-cell-7">
                                         <span class="dev-status dev-status-success">Healthy</span>
@@ -3316,9 +3349,9 @@ window.showToast = window.showToast || function(msg, type) {
                                     </td>
                                     <td id="latency-cell-8">
                                         <div class="dev-latency-bar-wrap">
-                                            <div class="dev-latency-bar dev-latency-fast" style="width: 15%;"></div>
+                                            <div class="dev-latency-bar dev-latency-fast" style="width: 10%;"></div>
                                         </div>
-                                        <span style="font-weight:700; color:#15803D; font-size:0.84rem;">46ms</span>
+                                        <span style="font-weight:700; color:#15803D; font-size:0.84rem;">1ms</span>
                                     </td>
                                     <td id="grade-cell-8">
                                         <span class="dev-status dev-status-success">Healthy</span>
@@ -3348,7 +3381,7 @@ window.showToast = window.showToast || function(msg, type) {
                                         <div class="dev-latency-bar-wrap">
                                             <div class="dev-latency-bar dev-latency-fast" style="width: 10%;"></div>
                                         </div>
-                                        <span style="font-weight:700; color:#15803D; font-size:0.84rem;">19ms</span>
+                                        <span style="font-weight:700; color:#15803D; font-size:0.84rem;">1ms</span>
                                     </td>
                                     <td id="grade-cell-9">
                                         <span class="dev-status dev-status-success">Healthy</span>
@@ -3373,12 +3406,11 @@ window.showToast = window.showToast || function(msg, type) {
     <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
         <span style="display:inline-flex; align-items:center; gap:6px; color:#15803D; font-weight:700;">
             <span style="width:7px; height:7px; border-radius:50%; background:#15803D; box-shadow:0 0 6px #15803D;"></span>
-            Hostinger Live Cloud: Synchronized
-        </span>
+            Database: Connected        </span>
         <span style="color:#DCD7CD;">|</span>
-        <span>DB Version: <strong>v2.8.4 Enterprise</strong></span>
+        <span>Engine: <strong>PDO SQLITE</strong></span>
         <span style="color:#DCD7CD;">|</span>
-        <span>Active CRM WebSockets: <strong>14 Sessions</strong></span>
+        <span>PHP <strong>8.5</strong> &bull; Session CSRF Guard Active</span>
     </div>
 
     <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">

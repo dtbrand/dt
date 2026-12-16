@@ -238,10 +238,12 @@ class CustomerManager
                 return ['success' => false, 'message' => 'Customer with this phone number already exists.'];
             }
 
+            $isSqlite = ($pdo->getAttribute(\PDO::ATTR_DRIVER_NAME) === 'sqlite');
+            $nowExpr = $isSqlite ? "datetime('now')" : 'NOW()';
             $stmt = $pdo->prepare("
                 INSERT INTO customers
                 (name, phone, email, password_hash, gstin, type, tier, city, state, credit_limit, status, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, {$nowExpr})
             ");
             $stmt->execute([$name, $phone, $email, $passwordHash, $gst, $type, $tier, $city, $state, $creditLimit, $status]);
             $newId = (int)$pdo->lastInsertId();
@@ -263,7 +265,7 @@ class CustomerManager
                         INSERT INTO addresses
                         (customer_id, recipient_name, phone, address_line1, address_line2,
                          city, state, pincode, address_type, is_default, created_at)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW())
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, {$nowExpr})
                     ");
                     $addr->execute([$newId, $name, $phone, $line1, $line2, $city, $state, $pin, $addrType]);
                 } catch (\Exception $e) {

@@ -5,12 +5,12 @@
  * order-address.php — Full Billing & Shipping Addresses with Edit Option & 1-Click Copy
  * DT Brand's & Jai Hanuman Tex
  */
-$order_id = isset($order['id']) ? $order['id'] : 'DTB-001620';
-$customer_name = isset($order['customer']) ? $order['customer'] : 'Wholesale Consignee (Surat Depot)';
-$phone = isset($order['phone']) ? $order['phone'] : '+91 70463 63528';
-$shipping_addr = isset($order['address']['shipping']) ? $order['address']['shipping'] : 'Godown 12, Transport Nagar, Surat, Gujarat - 395010';
-$billing_addr = isset($order['address']['billing']) ? $order['address']['billing'] : 'Shop 42, Textile Market, Ring Road, Surat, Gujarat - 395002';
-$gstin = isset($order['gstin']) ? $order['gstin'] : '24AAECJ1928K1Z5';
+$order_id = (string)($order['id'] ?? ($order['order_number'] ?? ''));
+$customer_name = (string)($order['customer'] ?? ($order['customer_name'] ?? '—'));
+$phone = (string)($order['phone'] ?? ($order['customer_phone'] ?? '—'));
+$shipping_addr = (string)($order['address']['shipping'] ?? ($order['shipping_address'] ?? '—'));
+$billing_addr = (string)($order['address']['billing'] ?? ($order['billing_address'] ?? ($shipping_addr !== '—' ? $shipping_addr : '—')));
+$gstin = (string)($order['gstin'] ?? ($order['billing_gstin'] ?? '—'));
 ?>
 <div class="dt-detail-card">
     <div class="dt-detail-card-head" style="display:flex; justify-content:space-between; align-items:center;">

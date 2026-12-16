@@ -65,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Sign In — DT Brand's Executive Portal</title>
 
     <!-- Google Fonts -->
@@ -601,7 +601,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <!-- ══ Header ══ -->
     <header class="adm-login-header">
         <a href="/" class="adm-login-brand">
-            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-login-logo">
+            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/assets/images/no-image.svg';" alt="DT Brand's" class="adm-login-logo">
             <div class="adm-login-brand-text">
                 <span class="adm-login-brand-title">DT Brand's</span>
                 <span class="adm-login-brand-sub">Enterprise CRM</span>

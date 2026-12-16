@@ -44,7 +44,7 @@ $pageTitle = "About Our Heritage — DT Brand's & Jai Hanuman Tex Surat";
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="<?= htmlspecialchars($aboutMetaDesc, ENT_QUOTES, 'UTF-8') ?>" />
     <title><?= htmlspecialchars($pageTitle) ?></title>
 
@@ -60,7 +60,7 @@ $pageTitle = "About Our Heritage — DT Brand's & Jai Hanuman Tex Surat";
 </head>
 <body>
 
-<?php include_once __DIR__ . '/includes/shophader.php'; ?>
+<?php include_once __DIR__ . '/includes/shopheader.php'; ?>
 
 <main class="dt-policy-wrapper">
     <!-- ════════════ MASTER LUXURY HERO BANNER ════════════ -->

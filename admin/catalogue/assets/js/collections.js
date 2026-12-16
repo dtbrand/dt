@@ -67,17 +67,27 @@ window.DT_COLLECTIONS = {
     },
 
     toggleFeatured: function (btn, id, title) {
+        const csrf =
+            window.DT_ADMIN_CSRF_TOKEN ||
+            window.DT_CSRF_TOKEN ||
+            document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+            '';
+        const headers = { 'Content-Type': 'application/json' };
+        if (csrf) headers['X-CSRF-Token'] = csrf;
+
         fetch('/api/content.php', {
             method: 'POST',
             credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json' },
+            headers: headers,
             body: JSON.stringify({ action: 'toggle_collection', id: Number(id) }),
         })
-            .then((r) => r.json())
-            .then((res) => {
-                if (!res || !res.success) {
+            .then(async (r) => ({ ok: r.ok, res: await r.json().catch(() => ({})) }))
+            .then(({ ok, res }) => {
+                if (!ok || !res || !res.success) {
                     if (window.DT_CATALOGUE)
-                        window.DT_CATALOGUE.showToast((res && res.message) || 'Could not update collection.');
+                        window.DT_CATALOGUE.showToast(
+                            (res && (res.message || res.error)) || 'Could not update collection.'
+                        );
                     return;
                 }
                 const isFeat = !!res.is_featured;
@@ -143,17 +153,27 @@ window.DT_COLLECTIONS = {
             is_featured: featuredChk && featuredChk.checked ? 1 : 0,
         };
 
+        const csrf2 =
+            window.DT_ADMIN_CSRF_TOKEN ||
+            window.DT_CSRF_TOKEN ||
+            document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+            '';
+        const headers2 = { 'Content-Type': 'application/json' };
+        if (csrf2) headers2['X-CSRF-Token'] = csrf2;
+
         fetch('/api/content.php', {
             method: 'POST',
             credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json' },
+            headers: headers2,
             body: JSON.stringify(payload),
         })
-            .then((r) => r.json())
-            .then((res) => {
-                if (!res || !res.success) {
+            .then(async (r) => ({ ok: r.ok, res: await r.json().catch(() => ({})) }))
+            .then(({ ok, res }) => {
+                if (!ok || !res || !res.success) {
                     if (window.DT_CATALOGUE)
-                        window.DT_CATALOGUE.showToast((res && res.message) || 'Failed to save collection.');
+                        window.DT_CATALOGUE.showToast(
+                            (res && (res.message || res.error)) || 'Failed to save collection.'
+                        );
                     return;
                 }
                 if (window.DT_CATALOGUE)

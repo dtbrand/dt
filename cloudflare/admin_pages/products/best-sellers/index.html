@@ -100,7 +100,7 @@
     <!-- Brand Logo Box -->
     <div class="adm-sidebar-brand">
         <a href="/admin" class="adm-brand-link" title="DT Brand's Executive Admin">
-            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-brand-logo-img">
+            <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-brand-logo-img">
             <div class="adm-brand-seal-mini" title="DT Brand's Admin">DT</div>
             <div class="adm-brand-meta">
                 <span class="adm-brand-name">DT Brand's</span>
@@ -142,6 +142,12 @@
                             </a>
                         </li>
                         <li>
+                            <a href="/admin/whatsapp/inbox.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+                                <span>Team Inbox &amp; Consent</span>
+                            </a>
+                        </li>
+                        <li>
                             <a href="/admin/whatsapp/broadcast.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                                 <span>Broadcast Studio</span>
@@ -166,6 +172,13 @@
                             </a>
                         </li>
                     </ul>
+                </li>
+                <li>
+                    <a href="/admin/ai/" class="adm-nav-item " id="navItem-ai" data-title="AI Command Center">
+                        <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                        <span class="adm-nav-label">AI Command Center</span>
+                        <span class="adm-nav-badge gold">AI</span>
+                    </a>
                 </li>
             </ul>
         </div>
@@ -350,10 +363,10 @@
 
                 <!-- ORDERS WITH REAL SVG SUBMENU -->
                 <li class="adm-nav-has-sub ">
-                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (2)">
+                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (0)">
                         <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span class="adm-nav-label">Orders</span>
-                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">2</span>
+                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">0</span>
                         <span class="adm-nav-arrow-wrap" onclick="event.preventDefault(); event.stopPropagation(); toggleSidebarSubmenu(this);" title="Toggle submenu">
                             <svg class="adm-nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </span>
@@ -363,7 +376,7 @@
                             <a href="/admin/orders/index.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Orders</span>
-                                <span class="adm-nav-badge">2</span>
+                                <span class="adm-nav-badge">0</span>
                             </a>
                         </li>
                         <li>
@@ -592,6 +605,12 @@
                             <a href="/admin/customers/analytics.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
                                 <span>Customer Analytics</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/admin/customers/support.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                                <span>Support Tickets</span>
                             </a>
                         </li>
                         <li>
@@ -924,6 +943,12 @@
                         </span>
                     </a>
                     <ul class="adm-nav-submenu " id="admSubmenu-cms">
+                        <li>
+                            <a href="/admin/cms/customizer.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="13.5" cy="6.5" r=".5"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
+                                <span>Theme Customizer</span>
+                            </a>
+                        </li>
                         <li>
                             <a href="/admin/cms/homepage.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
@@ -1383,6 +1408,12 @@
                             <a href="/admin/system/health.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
                                 <span>Health Monitor</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/admin/system/auto-audit.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                                <span>AI Auto Audit &amp; Repair</span>
                             </a>
                         </li>
                         <li>
@@ -2316,7 +2347,7 @@
 
             <!-- Mobile Brand Logo Link -->
             <a href="/admin" class="adm-mobile-brand-link" title="DT Brand's Admin CRM">
-                <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-mobile-logo-img">
+                <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-mobile-logo-img">
                 <span class="adm-mobile-brand-title">DT Brand's</span>
             </a>
 
@@ -2481,9 +2512,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="83eed81422ce719d3c9fff848fd64f8833b285847c6e3aa1d36a1e8a08a2caed" />
+<meta name="csrf-token" content="151c21526ef7173cb38eb2d9dc52e61ec6144ce34be04154a304b51c81ce69df" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '83eed81422ce719d3c9fff848fd64f8833b285847c6e3aa1d36a1e8a08a2caed';
+window.DT_ADMIN_CSRF_TOKEN = '151c21526ef7173cb38eb2d9dc52e61ec6144ce34be04154a304b51c81ce69df';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2560,13 +2591,12 @@ window.showToast = window.showToast || function(msg, type) {
     window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
-    window.dtAutoClearCache = function() {
+    window.dtAutoClearCache = async function() {
         try {
-            // 1. Clear Web Application Cache Storage
+            // 1. Clear Web Application Cache Storage and wait for completion
             if ('caches' in window) {
-                caches.keys().then(function(cacheNames) {
-                    return Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
-                });
+                const cacheNames = await caches.keys();
+                await Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
             }
             // 2. Clear Session Storage
             sessionStorage.clear();
@@ -2579,7 +2609,7 @@ window.showToast = window.showToast || function(msg, type) {
             }
             localStorage.setItem('dt_cache_bust', Date.now().toString());
 
-            // 4. Show Instant Feedback Toast
+            // 4. Show Feedback Toast only after caches have finished deleting
             if (typeof window.showToast === 'function') {
                 window.showToast('Cache successfully purged! Reloading fresh assets...');
             }
@@ -2589,9 +2619,12 @@ window.showToast = window.showToast || function(msg, type) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('v_fresh', Date.now().toString());
                 window.location.href = url.toString();
-            }, 350);
+            }, 250);
         } catch(err) {
             console.error('Cache purge error:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Cache clear encountered an error. Reloading...', 'error');
+            }
             window.location.reload();
         }
     };
@@ -3081,7 +3114,7 @@ window.showToast = window.showToast || function(msg, type) {
                     </div>
                     <div>
                         <div style="font-size:11px; color:#646970; font-weight:600;">BEST SELLER B2B DESIGNS</div>
-                        <div style="font-size:17px; font-weight:800; color:#181512;">2 products</div>
+                        <div style="font-size:17px; font-weight:800; color:#181512;">0 products</div>
                     </div>
                 </div>
 
@@ -3091,7 +3124,7 @@ window.showToast = window.showToast || function(msg, type) {
                     </div>
                     <div>
                         <div style="font-size:11px; color:#646970; font-weight:600;">STOCK VALUE AT TRADE PRICE</div>
-                        <div style="font-size:17px; font-weight:800; color:#15803D;">₹282,845</div>
+                        <div style="font-size:17px; font-weight:800; color:#15803D;">nothing priced yet</div>
                     </div>
                 </div>
 
@@ -3101,7 +3134,7 @@ window.showToast = window.showToast || function(msg, type) {
                     </div>
                     <div>
                         <div style="font-size:11px; color:#646970; font-weight:600;">UNITS IN STOCK (THIS LIST)</div>
-                        <div style="font-size:17px; font-weight:800; color:#1D4ED8;">155 pcs</div>
+                        <div style="font-size:17px; font-weight:800; color:#1D4ED8;">0 pcs</div>
                     </div>
                 </div>
 
@@ -3111,7 +3144,7 @@ window.showToast = window.showToast || function(msg, type) {
                     </div>
                     <div>
                         <div style="font-size:11px; color:#646970; font-weight:600;">AVERAGE RESALE MARGIN</div>
-                        <div style="font-size:17px; font-weight:800; color:#B45309;">+71% on 2 priced products</div>
+                        <div style="font-size:17px; font-weight:800; color:#B45309;">no pair of prices set</div>
                     </div>
                 </div>
             </div>
@@ -3131,8 +3164,6 @@ window.showToast = window.showToast || function(msg, type) {
 
                     <select class="wp-select" id="categoryFilter" onchange="filterCuratedByCategory(this.value)" style="height:34px; font-size:12px; min-width:150px;">
                         <option value="">All Categories</option>
-                                                <option value="Banarasi Silk">Banarasi Silk</option>
-                                                <option value="Kanjivaram Silk">Kanjivaram Silk</option>
                                             </select>
 
                     <select class="wp-select" id="stockFilter" onchange="filterCuratedByStock(this.value)" style="height:34px; font-size:12px; min-width:140px;">
@@ -3173,180 +3204,23 @@ window.showToast = window.showToast || function(msg, type) {
                         </tr>
                     </thead>
                     <tbody id="curatedTableBody">
-                                                                        <tr style="border-bottom:1px solid #f0f0f1; transition:background 0.15s;" onmouseover="this.style.background='#FDFBF7'" onmouseout="this.style.background='transparent'">
-                            <td style="text-align: center; padding:10px 8px;">
-                                <input type="checkbox" class="curated-row-check" value="1" style="cursor:pointer; width:15px; height:15px;">
-                            </td>
-                            <td style="padding:8px 8px;">
-                                <img src="/assets/images/product1.png" alt="Nilambari Silk Saree with Rich Zari Pallu" title="" style="width:44px; height:44px; object-fit:cover; background:#f8fafc; border-radius:4px; border:1px solid #D4AF37; display:block;">
-                            </td>
-                            <td style="padding:10px 12px;">
-                                <strong style="font-size:13px; color:#181512; display:block; margin-bottom:3px;">Nilambari Silk Saree with Rich Zari Pallu</strong>
-                                <span style="font-size:11.5px; color:#646970;">
-                                                                        SKU: <span class="adm-badge gold" style="font-size:10px; font-weight:700; padding:1px 5px;">KLN-SR-111</span>
-                                                                                                            <span style="color:#c3c4c7; margin:0 4px;">•</span>
-                                    Sold: 16 pcs
-                                                                    </span>
-                            </td>
-                            <td style="padding:10px 10px; font-size:12.5px; font-weight:600; color:#181512;">
-                                Kanjivaram Silk                            </td>
-                            <td style="padding:10px 10px;">
-                                                                <span class="adm-badge" style="background:#FAF5E8; border:1px solid #D4AF37; color:#8A681F; font-size:11px; font-weight:700; padding:2px 7px;">
-                                    Pure Mulberry Silk                                </span>
-                                                            </td>
-                            <td style="padding:10px 10px;">
-                                <strong style="font-size:13.5px; color:#181512;">₹4,899</strong>
-                                                                <del style="font-size:11px; color:#8c8f94; margin-left:3px;">₹6,500</del>
-                                                            </td>
-                            <td style="padding:10px 10px;">
-                                <div style="background:#FAF5E8; border:1px solid rgba(212,175,55,0.4); border-radius:4px; padding:3px 6px; display:inline-block;">
-                                    <strong style="color:#8A681F; font-size:12.5px;">₹1,399/pc</strong>
-                                    <span style="font-size:10px; color:#15803D; font-weight:700; display:block;">MOQ: 8 pcs</span>
-                                </div>
-                            </td>
-                            <td style="padding:10px 10px;">
-                                                                <span class="adm-badge" style="background:#DCFCE7; color:#15803D; font-weight:700; font-size:11px; padding:3px 8px; border-radius:12px;">95 pcs</span>
-                                <span style="display:block; font-size:10.5px; color:#646970; margin-top:3px;">In stock</span>
-                            </td>
-                            <td style="padding:10px 12px; text-align:right;">
-                                <div style="display:flex; gap:4px; justify-content:flex-end;">
-                                    <a href="/admin/products/edit.php?id=1" class="dt-action-pill" style="background:#FAF5E8; border:1px solid #D4AF37; color:#8A681F;" title="Edit Product">
-                                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#8A681F" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-                                        <span>Edit</span>
-                                    </a>
-                                    <a href="/product.php?id=1" target="_blank" class="dt-action-pill" style="background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8;" title="View on Shop">
-                                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#1D4ED8" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                                        <span>View</span>
-                                    </a>
-                                    <button type="button" class="dt-action-pill" onclick="window.shareProductWhatsApp(1)" style="background:#DCFCE7; border:1px solid #86EFAC; color:#15803D;" title="WhatsApp Inquiry">
-                                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#15803D" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                                    </button>
-                                </div>
+                                                <tr>
+                            <td colspan="9" style="padding:28px 12px; text-align:center; color:#646970; font-size:13px;">
+                                No product qualifies for this list yet.
+                                <a href="/admin/products/" style="color:#2271b1;">Open the catalogue</a> to add one.
                             </td>
                         </tr>
-                                                <tr style="border-bottom:1px solid #f0f0f1; transition:background 0.15s;" onmouseover="this.style.background='#FDFBF7'" onmouseout="this.style.background='transparent'">
-                            <td style="text-align: center; padding:10px 8px;">
-                                <input type="checkbox" class="curated-row-check" value="2" style="cursor:pointer; width:15px; height:15px;">
-                            </td>
-                            <td style="padding:8px 8px;">
-                                <img src="/assets/images/product2.png" alt="Royal Banarasi Meenakari Silk Saree" title="" style="width:44px; height:44px; object-fit:cover; background:#f8fafc; border-radius:4px; border:1px solid #D4AF37; display:block;">
-                            </td>
-                            <td style="padding:10px 12px;">
-                                <strong style="font-size:13px; color:#181512; display:block; margin-bottom:3px;">Royal Banarasi Meenakari Silk Saree</strong>
-                                <span style="font-size:11.5px; color:#646970;">
-                                                                        SKU: <span class="adm-badge gold" style="font-size:10px; font-weight:700; padding:1px 5px;">BNR-SR-204</span>
-                                                                                                            <span style="color:#c3c4c7; margin:0 4px;">•</span>
-                                    Sold: 9 pcs
-                                                                    </span>
-                            </td>
-                            <td style="padding:10px 10px; font-size:12.5px; font-weight:600; color:#181512;">
-                                Banarasi Silk                            </td>
-                            <td style="padding:10px 10px;">
-                                                                <span class="adm-badge" style="background:#FAF5E8; border:1px solid #D4AF37; color:#8A681F; font-size:11px; font-weight:700; padding:2px 7px;">
-                                    Katan Brocade Silk                                </span>
-                                                            </td>
-                            <td style="padding:10px 10px;">
-                                <strong style="font-size:13.5px; color:#181512;">₹8,499</strong>
-                                                                <del style="font-size:11px; color:#8c8f94; margin-left:3px;">₹11,000</del>
-                                                            </td>
-                            <td style="padding:10px 10px;">
-                                <div style="background:#FAF5E8; border:1px solid rgba(212,175,55,0.4); border-radius:4px; padding:3px 6px; display:inline-block;">
-                                    <strong style="color:#8A681F; font-size:12.5px;">₹2,499/pc</strong>
-                                    <span style="font-size:10px; color:#15803D; font-weight:700; display:block;">MOQ: 8 pcs</span>
-                                </div>
-                            </td>
-                            <td style="padding:10px 10px;">
-                                                                <span class="adm-badge" style="background:#DCFCE7; color:#15803D; font-weight:700; font-size:11px; padding:3px 8px; border-radius:12px;">60 pcs</span>
-                                <span style="display:block; font-size:10.5px; color:#646970; margin-top:3px;">In stock</span>
-                            </td>
-                            <td style="padding:10px 12px; text-align:right;">
-                                <div style="display:flex; gap:4px; justify-content:flex-end;">
-                                    <a href="/admin/products/edit.php?id=2" class="dt-action-pill" style="background:#FAF5E8; border:1px solid #D4AF37; color:#8A681F;" title="Edit Product">
-                                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#8A681F" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-                                        <span>Edit</span>
-                                    </a>
-                                    <a href="/product.php?id=2" target="_blank" class="dt-action-pill" style="background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8;" title="View on Shop">
-                                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#1D4ED8" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                                        <span>View</span>
-                                    </a>
-                                    <button type="button" class="dt-action-pill" onclick="window.shareProductWhatsApp(2)" style="background:#DCFCE7; border:1px solid #86EFAC; color:#15803D;" title="WhatsApp Inquiry">
-                                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#15803D" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                                            </tbody>
+                                                                    </tbody>
                 </table>
                 </div>
             </div>
 
             <!-- 4B. Wholesale Desktop Grid Cards View (Toggled) -->
             <div id="curatedGridView" class="dt-ws-grid" style="display:none;">
-                                                <div class="dt-ws-card">
-                    <img src="/assets/images/product1.png" alt="Nilambari Silk Saree with Rich Zari Pallu" class="dt-ws-card-img" style="object-fit:cover;">
-                    <div style="padding:12px; display:flex; flex-direction:column; justify-content:space-between; flex:1;">
-                        <div>
-                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                                <span class="adm-badge gold" style="font-size:10px; font-weight:800;">KLN-SR-111</span>
-                                <span class="adm-badge" style="background:#FAF5E8; border:1px solid #D4AF37; color:#8A681F; font-size:10px; font-weight:700;">Pure Mulberry Silk</span>                            </div>
-                            <strong style="font-size:13px; color:#181512; display:block; margin-bottom:6px;">Nilambari Silk Saree with Rich Zari Pallu</strong>
-
-                            <div style="background:#FAF5E8; border:1px solid rgba(212,175,55,0.4); border-radius:6px; padding:6px 8px; margin-bottom:8px;">
-                                <div style="display:flex; justify-content:space-between; align-items:center;">
-                                    <div>
-                                        <strong style="font-size:14px; color:#8A681F;">₹1,399/pc</strong>
-                                        <span style="font-size:10px; color:#15803D; font-weight:700; display:block;">MOQ: 8 pcs</span>
-                                    </div>
-                                    <div style="text-align:right;">
-                                        <span style="font-size:12px; color:#181512; font-weight:700;">₹4,899</span>
-                                                                                <del style="font-size:10.5px; color:#8c8f94; display:block;">₹6,500</del>
-                                                                            </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div style="display:flex; gap:6px; justify-content:space-between; padding-top:8px; border-top:1px solid #f1f5f9;">
-                            <a href="/admin/products/edit.php?id=1" class="dt-action-pill" style="background:#FAF5E8; border:1px solid #D4AF37; color:#8A681F; flex:1; justify-content:center;">Edit</a>
-                            <a href="/product.php?id=1" target="_blank" class="dt-action-pill" style="background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; flex:1; justify-content:center;">View</a>
-                            <button type="button" class="dt-action-pill" onclick="window.shareProductWhatsApp(1)" style="background:#DCFCE7; border:1px solid #86EFAC; color:#15803D; padding:0 8px;">
-                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#15803D" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                            </button>
-                        </div>
-                    </div>
+                                <div style="grid-column:1 / -1; padding:28px 12px; text-align:center; color:#646970; font-size:13px; background:#fff; border:1px solid #c3c4c7; border-radius:6px;">
+                    No product qualifies for this list yet.
                 </div>
-                                <div class="dt-ws-card">
-                    <img src="/assets/images/product2.png" alt="Royal Banarasi Meenakari Silk Saree" class="dt-ws-card-img" style="object-fit:cover;">
-                    <div style="padding:12px; display:flex; flex-direction:column; justify-content:space-between; flex:1;">
-                        <div>
-                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                                <span class="adm-badge gold" style="font-size:10px; font-weight:800;">BNR-SR-204</span>
-                                <span class="adm-badge" style="background:#FAF5E8; border:1px solid #D4AF37; color:#8A681F; font-size:10px; font-weight:700;">Katan Brocade Silk</span>                            </div>
-                            <strong style="font-size:13px; color:#181512; display:block; margin-bottom:6px;">Royal Banarasi Meenakari Silk Saree</strong>
-
-                            <div style="background:#FAF5E8; border:1px solid rgba(212,175,55,0.4); border-radius:6px; padding:6px 8px; margin-bottom:8px;">
-                                <div style="display:flex; justify-content:space-between; align-items:center;">
-                                    <div>
-                                        <strong style="font-size:14px; color:#8A681F;">₹2,499/pc</strong>
-                                        <span style="font-size:10px; color:#15803D; font-weight:700; display:block;">MOQ: 8 pcs</span>
-                                    </div>
-                                    <div style="text-align:right;">
-                                        <span style="font-size:12px; color:#181512; font-weight:700;">₹8,499</span>
-                                                                                <del style="font-size:10.5px; color:#8c8f94; display:block;">₹11,000</del>
-                                                                            </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div style="display:flex; gap:6px; justify-content:space-between; padding-top:8px; border-top:1px solid #f1f5f9;">
-                            <a href="/admin/products/edit.php?id=2" class="dt-action-pill" style="background:#FAF5E8; border:1px solid #D4AF37; color:#8A681F; flex:1; justify-content:center;">Edit</a>
-                            <a href="/product.php?id=2" target="_blank" class="dt-action-pill" style="background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; flex:1; justify-content:center;">View</a>
-                            <button type="button" class="dt-action-pill" onclick="window.shareProductWhatsApp(2)" style="background:#DCFCE7; border:1px solid #86EFAC; color:#15803D; padding:0 8px;">
-                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#15803D" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                            </div>
+                                            </div>
 
         </main>
         <!-- ══ Desktop Wholesaler-Style Status Bar ══ -->
@@ -3354,12 +3228,11 @@ window.showToast = window.showToast || function(msg, type) {
     <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
         <span style="display:inline-flex; align-items:center; gap:6px; color:#15803D; font-weight:700;">
             <span style="width:7px; height:7px; border-radius:50%; background:#15803D; box-shadow:0 0 6px #15803D;"></span>
-            Hostinger Live Cloud: Synchronized
-        </span>
+            Database: Connected        </span>
         <span style="color:#DCD7CD;">|</span>
-        <span>DB Version: <strong>v2.8.4 Enterprise</strong></span>
+        <span>Engine: <strong>PDO SQLITE</strong></span>
         <span style="color:#DCD7CD;">|</span>
-        <span>Active CRM WebSockets: <strong>14 Sessions</strong></span>
+        <span>PHP <strong>8.5</strong> &bull; Session CSRF Guard Active</span>
     </div>
 
     <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">

@@ -29,6 +29,13 @@ use DTBrand\CustomerManager;
 dt_api_require_admin('manage customers');
 
 try {
+    $pdo = \DTBrand\Database::getConnection();
+    if ($pdo === null || \DTBrand\Database::isMockMode()) {
+        http_response_code(503);
+        echo json_encode(['success' => false, 'source_state' => 'UNAVAILABLE', 'error' => 'service_unavailable', 'message' => 'Customers database is unavailable.'], JSON_PRETTY_PRINT);
+        exit;
+    }
+
     $method = $_SERVER['REQUEST_METHOD'];
 
     // ── 1. WRITE ACTIONS (POST / PUT / DELETE) ──
@@ -36,6 +43,7 @@ try {
         $rawInput = file_get_contents('php://input');
         $jsonData = json_decode($rawInput, true) ?: [];
         $data = array_merge($_POST, $jsonData);
+        dt_api_require_csrf(null, $data);
 
         $action = trim($data['action'] ?? ($method === 'DELETE' ? 'delete' : 'create'));
         $targetId = (int)($data['id'] ?? ($_GET['id'] ?? 0));
@@ -183,6 +191,5 @@ try {
     ], JSON_PRETTY_PRINT);
 
 } catch (\Throwable $e) {
-    http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Customer API Error: ' . $e->getMessage()], JSON_PRETTY_PRINT);
+    dt_api_error_response($e, 500, 'customers_api');
 }

@@ -6,7 +6,7 @@
 Options -Indexes -MultiViews
 
 # ── 1. SECURITY: BLOCK SENSITIVE FILE EXTENSIONS & DOTFILES ──
-<FilesMatch "(?i)\.(env.*|git.*|json|lock|neon|xml|sql|md|yml|yaml|log|bak|swp|dist|phar|cache)$">
+<FilesMatch "(?i)(\.(env.*|git.*|json|lock|neon|xml|sql|md|yml|yaml|log|bak|swp|dist|phar|cache|zip|gz|tar|7z|installed)$|^\.installed$)">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>
@@ -51,10 +51,14 @@ Options -Indexes -MultiViews
     RewriteBase /
 
     # Block access to internal protected directories
-    RewriteRule ^(config|database|src|app|storage|tests|scripts|scratch|vendor|bootstrap|docs|backups|\.git|\.agents|\.uix|\.vscode)/ - [F,L,NC]
+    RewriteRule ^(config|database|src|app|storage|tests|scripts|scratch|vendor|bootstrap|docs|backups|Shared|cloudflare|node_modules|\.git|\.agents|\.uix|\.vscode)/ - [F,L,NC]
+    RewriteRule ^admin/(?:.*/)?components/ - [F,L,NC]
+    RewriteRule ^\.installed$ - [F,L,NC]
+    RewriteRule ^install\.php$ - [F,L,NC]
+    RewriteRule \.zip$ - [F,L,NC]
 
-    # Block direct script execution in media upload directories
-    RewriteRule ^assets/images/uploads/.*\.(php[0-9]?|phtml|phar|cgi|pl|sh)$ - [F,L,NC]
+    # Block direct script execution in media upload & brand asset directories
+    RewriteRule ^assets/images/(?:uploads|brands)/.*\.(php[0-9]?|phtml|phar|cgi|pl|sh|svgz?)$ - [F,L,NC]
 
     # ── 3. CANONICAL HOMEPAGE REDIRECTS ──
     RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /(home|home\.php|index\.php)\ HTTP/ [NC]

@@ -9,15 +9,19 @@
 
 declare(strict_types=1);
 
-// ─── FTP CONFIGURATION (from AGENTS.md - using working credentials) ───
+// ─── FTP CONFIGURATION (read from environment; never commit live secrets) ───
 $ftpConfig = [
-    'host'      => '147.93.99.134',
-    'port'      => 21,
-    'user'      => 'u602484543.yourdomain.com',
-    'pass'      => 'Gautam@9006',
-    'remoteDir' => '/',  // FTP root IS public_html on this server
-    'localDir'  => dirname(__DIR__), // C:\Users\sai\Desktop\DT Reseller HUB
+    'host'      => (string)(getenv('DT_FTP_HOST') ?: ''),
+    'port'      => (int)(getenv('DT_FTP_PORT') ?: 21),
+    'user'      => (string)(getenv('DT_FTP_USER') ?: ''),
+    'pass'      => (string)(getenv('DT_FTP_PASS') ?: ''),
+    'remoteDir' => '/',
+    'localDir'  => dirname(__DIR__),
 ];
+if ($ftpConfig['host'] === '' || $ftpConfig['user'] === '' || $ftpConfig['pass'] === '') {
+    fwrite(STDERR, "Set DT_FTP_HOST, DT_FTP_USER, and DT_FTP_PASS before running ftp-deploy.php\n");
+    exit(1);
+}
 
 // ─── Files to DEPLOY (from git status - all M = modified, ?? = new) ───
 $deployItems = [

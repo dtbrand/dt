@@ -37,7 +37,7 @@ $pageTitle = "Contact Atelier & Concierge — DT Brand's & Jai Hanuman Tex";
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Connect directly with DT Brand's manufacturing atelier and Jai Hanuman Tex headquarters in Surat Textile Market." />
     <title><?= htmlspecialchars($pageTitle) ?></title>
 
@@ -50,7 +50,7 @@ $pageTitle = "Contact Atelier & Concierge — DT Brand's & Jai Hanuman Tex";
 </head>
 <body>
 
-<?php include_once __DIR__ . '/includes/shophader.php'; ?>
+<?php include_once __DIR__ . '/includes/shopheader.php'; ?>
 
 <main class="dt-policy-wrapper">
     <!-- ════════════ MASTER LUXURY HERO BANNER ════════════ -->

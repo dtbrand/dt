@@ -21,78 +21,13 @@ SET @_x = (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DA
 SET @_s = IF(@_x=0, 'ALTER TABLE `orders` ADD COLUMN `awb_number` VARCHAR(100) NULL DEFAULT NULL AFTER `tracking_number`', 'SELECT 1');
 PREPARE _st FROM @_s; EXECUTE _st; DEALLOCATE PREPARE _st;
 
--- 2. Reviews schema parity + clean 7-status seed roster + product coverage
+-- 2. Reviews schema parity (demo reviews live in database/seeds/demo_fixtures.sql)
 ALTER TABLE `reviews`
     MODIFY COLUMN `status` ENUM('approved', 'pending', 'rejected', 'flagged') NULL DEFAULT 'approved';
 
 SET @_x = (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='reviews' AND COLUMN_NAME='updated_at');
 SET @_s = IF(@_x=0, 'ALTER TABLE `reviews` ADD COLUMN `updated_at` DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP AFTER `created_at`', 'SELECT 1');
 PREPARE _st FROM @_s; EXECUTE _st; DEALLOCATE PREPARE _st;
-
-INSERT INTO `reviews` (
-    `id`, `product_id`, `customer_id`, `customer_name`, `customer_email`, `customer_phone`, `city`,
-    `rating`, `review_title`, `review_text`, `images_json`, `verified_buyer`, `status`,
-    `store_reply`, `store_replied_at`, `store_replied_by`, `moderated_by`, `moderated_at`, `moderation_notes`, `flag_reason`, `created_at`
-) VALUES
-(1, 1, 101, 'Priya Sharma', 'priya.sharma@example.com', '+91 98201 12345', 'Mumbai, MH', 5,
- 'Breathtaking Pure Zari & Luster',
- 'The fabric quality and real zari weave is breathtaking! Arrived in luxury royal gift packaging within 3 days to Mumbai.',
- '[]', 1, 'approved',
- 'Thank you so much Priya ji! We take immense pride in our authentic master looms.', NOW(), 'Master Concierge',
- 'admin', NOW(), 'Authentic verified buyer review', NULL, DATE_SUB(NOW(), INTERVAL 2 DAY)),
-(2, 2, 102, 'Deepak Singhal', 'deepak.s@boutique.in', '+91 98110 54321', 'Delhi NCR', 5,
- 'Excellent Bulk Lot Packaging',
- 'Quality verified by our boutique master in Surat. Zari luster is pure gold and warp tension is flawless.',
- '[]', 1, 'approved', NULL, NULL, NULL,
- 'admin', NOW(), 'B2B boutique verified buyer', NULL, DATE_SUB(NOW(), INTERVAL 3 DAY)),
-(3, 3, 103, 'Ananya Mehta', 'ananya.mehta@gmail.com', '+91 97234 98765', 'Surat, Gujarat', 5,
- 'Pure, Royal & Lightweight',
- 'The silk drape feels extremely luxurious, pure, and lightweight. WhatsApp concierge was very helpful with live video call inspection.',
- '[]', 1, 'approved',
- 'Glad to hear that Ananya ji! Enjoy your celebrations.', NOW(), 'Admin',
- 'admin', NOW(), 'Approved after concierge match', NULL, DATE_SUB(NOW(), INTERVAL 4 DAY)),
-(4, 5, 101, 'Kavita Patel', 'kavita.p@london.co.uk', '+44 7700 900123', 'London, UK', 5,
- 'Pure Bridal Glory',
- 'Ordered from London with international DHL shipping. Reached in 5 days in pristine royal condition! Everyone admired the zari work.',
- '[]', 1, 'pending', NULL, NULL, NULL, NULL, NULL, NULL, NULL, DATE_SUB(NOW(), INTERVAL 1 DAY)),
-(5, 4, 102, 'Sunita Roy', 'sunita.roy@kolkata.org', '+91 98300 45678', 'Kolkata, WB', 4,
- 'Good Weave Quality',
- 'The kurti border detailing is very heavy and rich. Delivery took 4 days and the chanderi silk finish is undeniably authentic.',
- '[]', 1, 'pending', NULL, NULL, NULL, NULL, NULL, NULL, NULL, DATE_SUB(NOW(), INTERVAL 12 HOUR)),
-(6, 1, NULL, 'Spam Bot 99', 'bot@spammer.fake', '0000000000', 'Unknown', 1,
- 'Cheap prices at external site',
- 'Visit discount-sarees-cheap.xyz for deals.',
- '[]', 0, 'rejected', NULL, NULL, NULL,
- 'admin', NOW(), 'Automated spam rejection - external URL detected', 'Spam & external links', DATE_SUB(NOW(), INTERVAL 5 DAY)),
-(7, 6, 103, 'Vikram Joshi', 'vikram.j@pune.co', '+91 94220 11223', 'Pune, MH', 2,
- 'Color shade variance query',
- 'The color appears slightly deeper than seen on my mobile display. Requesting exchange for bright shade.',
- '[]', 1, 'flagged', NULL, NULL, NULL,
- 'admin', NOW(), 'Hold for WhatsApp customer support resolution before public publishing', 'Customer support exchange ticket pending', DATE_SUB(NOW(), INTERVAL 2 DAY)),
-(8, 4, 103, 'Meera Kulkarni', 'meera.k@example.in', '+91 98450 22334', 'Pune, MH', 5,
- 'Graceful Chanderi Festive Fit',
- 'Ordered M size and the tailoring, dupatta border, and foil work exceeded expectations for Diwali puja.',
- '[]', 1, 'approved', 'Thank you Meera ji! Delightful to dress your festive celebration.', NOW(), 'Master Concierge',
- 'admin', NOW(), 'Verified retail review', NULL, DATE_SUB(NOW(), INTERVAL 6 DAY)),
-(9, 5, 101, 'Rhea Kapoor', 'rhea.kapoor@example.in', '+91 98200 77889', 'New Delhi', 5,
- 'Showstopper Bridal Lehenga',
- 'The velvet zardozi skirt flare and heavy bridal border look couture-grade. Worth every rupee.',
- '[]', 1, 'approved', 'Wishing you a blissful wedding celebration!', NOW(), 'Master Concierge',
- 'admin', NOW(), 'Verified bridal boutique review', NULL, DATE_SUB(NOW(), INTERVAL 7 DAY)),
-(10, 6, 102, 'Nandini Gupta', 'nandini.g@example.in', '+91 99100 33445', 'Jaipur, RJ', 5,
- 'Featherlight Organza Zari Drape',
- 'Translucent glass organza with floral zari shimmer sits so cleanly without bulk.',
- '[]', 1, 'approved', NULL, NULL, NULL,
- 'admin', NOW(), 'Verified buyer', NULL, DATE_SUB(NOW(), INTERVAL 8 DAY))
-ON DUPLICATE KEY UPDATE
-    `customer_name` = VALUES(`customer_name`),
-    `rating` = VALUES(`rating`),
-    `review_title` = VALUES(`review_title`),
-    `review_text` = VALUES(`review_text`),
-    `status` = VALUES(`status`),
-    `store_reply` = VALUES(`store_reply`),
-    `store_replied_by` = VALUES(`store_replied_by`),
-    `flag_reason` = VALUES(`flag_reason`);
 
 -- 3. Marketing Content tables parity (`banners`, `announcements`, `seo_metadata`, `share_templates`, `curated_collections`)
 SET @_x = (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='banners' AND COLUMN_NAME='placement');
@@ -145,7 +80,7 @@ VALUES (
     "DT Brand's & Jai Hanuman Tex — Premier Surat Sarees Wholesale",
     'Direct from Surat weaving mill. Premium designer sarees, wedding silks, georgette, and cotton at direct factory pricing.',
     '/assets/images/logo.png',
-    'https://yourdomain.com/'
+    '/'
 ) ON DUPLICATE KEY UPDATE
     `meta_title` = VALUES(`meta_title`),
     `og_title` = COALESCE(`og_title`, VALUES(`og_title`)),
@@ -180,13 +115,6 @@ ON DUPLICATE KEY UPDATE
     `name` = VALUES(`name`),
     `role` = VALUES(`role`),
     `status` = 'active';
-
-INSERT INTO `admin_sessions` (`session_id`, `user_id`, `user_name`, `role`, `ip_address`, `user_agent`, `device_type`, `location`, `status`, `last_activity`) VALUES
-('sess_dtbrand_super_admin_01', 1, 'DT Brand Super Admin', 'super_admin', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/128.0.0.0', 'desktop', 'Surat, Gujarat, IN', 'active', NOW()),
-('sess_dtbrand_ops_mobile_02', 2, 'Surat Operations Dispatch', 'manager', '103.241.226.11', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) Mobile/15E148', 'mobile', 'Surat, Gujarat, IN', 'active', DATE_SUB(NOW(), INTERVAL 10 MINUTE))
-ON DUPLICATE KEY UPDATE
-    `status` = 'active',
-    `last_activity` = NOW();
 
 -- 5. Align Category Slugs, Product Categories/Subcategories, & Complete 8-Product Showcase
 UPDATE `categories` SET `banner_image` = CONCAT('/assets/images/product', ((`id` - 1) % 8) + 1, '.png') WHERE `banner_image` LIKE '%hero-banner.png%';
@@ -249,21 +177,6 @@ ON DUPLICATE KEY UPDATE
     `subcategory_id` = VALUES(`subcategory_id`),
     `subcategory` = VALUES(`subcategory`),
     `customer_price` = COALESCE(`customer_price`, VALUES(`customer_price`));
-
--- Reviews for products 7 & 8 too
-INSERT INTO `reviews` (
-    `id`, `product_id`, `customer_id`, `customer_name`, `customer_email`, `city`,
-    `rating`, `review_title`, `review_text`, `verified_buyer`, `status`, `created_at`
-) VALUES
-(11, 7, 103, 'Shreya Malhotra', 'shreya.m@example.in', 'Chandigarh', 5,
- 'Dreamy Floor-Length Gown Fit',
- 'Ordered M size for sister sangeet. Georgette flow and sequins shimmer look straight off a couture runway.',
- 1, 'approved', DATE_SUB(NOW(), INTERVAL 9 DAY)),
-(12, 8, 102, 'Hetal Desai', 'hetal.d@example.in', 'Ahmedabad, GJ', 5,
- 'Authentic Patola Motif Clarity',
- 'Double ikat motifs are razor-sharp on both sides of the silk weave. Pride of Gujarat craftsmanship.',
- 1, 'approved', DATE_SUB(NOW(), INTERVAL 10 DAY))
-ON DUPLICATE KEY UPDATE `status` = 'approved';
 
 -- 6. Color Palette, Size Master & Multi-Variant Matrix (Colors × Sizes)
 INSERT INTO `product_sizes` (`id`, `name`, `sort_order`, `status`) VALUES

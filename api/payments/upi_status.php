@@ -8,18 +8,8 @@
  * Used by frontend to poll for payment completion
  */
 
-$host = trim((string)($_SERVER['HTTP_HOST'] ?? ''));
-$proto = ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')) ? 'https://' : 'http://';
-$allowOrigin = $host !== '' ? ($proto . $host) : rtrim((string)(getenv('APP_URL') ?: 'https://yourdomain.com'), '/');
-header('Content-Type: application/json; charset=utf-8');
-header('Access-Control-Allow-Origin: ' . $allowOrigin);
-header('Access-Control-Allow-Methods: GET, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With');
-
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
-    exit;
-}
+require_once __DIR__ . '/../cors.php';
+cors_json();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
@@ -29,10 +19,14 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 
 require_once __DIR__ . '/../../src/Database.php';
 require_once __DIR__ . '/../../src/PaymentManager.php';
+require_once __DIR__ . '/../../src/Auth.php';
+require_once __DIR__ . '/../_guard.php';
 
+use DTBrand\Auth;
 use DTBrand\Database;
 
-$orderNumber = trim($_GET['order_number'] ?? '');
+Auth::initSession();
+$orderNumber = trim((string)($_GET['order_number'] ?? ''));
 
 if (empty($orderNumber)) {
     http_response_code(400);
@@ -41,8 +35,12 @@ if (empty($orderNumber)) {
 }
 
 $db = Database::getConnection();
-if (!$db || Database::isMockMode()) {
-    // In mock mode, return pending status
+if (!$db && !Database::isMockMode()) {
+    http_response_code(503);
+    echo json_encode(['success' => false, 'message' => 'Payment status service unavailable']);
+    exit;
+}
+if (Database::isMockMode()) {
     echo json_encode([
         'success' => true,
         'order_number' => $orderNumber,
@@ -53,8 +51,8 @@ if (!$db || Database::isMockMode()) {
 }
 
 try {
-    // Get order details
-    $stmt = $db->prepare("SELECT id, order_number, total_amount, payment_status, payment_gateway, gateway_payment_id, utr_reference, fulfillment_status, updated_at FROM orders WHERE order_number = ?");
+    // Read-only status query (GET never mutates orders state — DT-010)
+    $stmt = $db->prepare("SELECT id, order_number, customer_id, customer_phone, total_amount, payment_status, payment_gateway, gateway_payment_id, utr_reference, fulfillment_status, updated_at FROM orders WHERE order_number = ? LIMIT 1");
     $stmt->execute([$orderNumber]);
     $order = $stmt->fetch(\PDO::FETCH_ASSOC);
 
@@ -64,73 +62,67 @@ try {
         exit;
     }
 
-    $paymentStatus = $order['payment_status'] ?? 'pending';
-    $fulfillmentStatus = $order['fulfillment_status'] ?? 'unfulfilled';
+    // Authorize sensitive payment fields (admin, owning customer, or matching phone tail)
+    $isAuthorizedDetail = dt_api_is_admin();
+    $sessUid = (int)($_SESSION['user']['id'] ?? 0);
+    if (!$isAuthorizedDetail && $sessUid > 0 && (int)($order['customer_id'] ?? 0) === $sessUid) {
+        $isAuthorizedDetail = true;
+    }
+    $reqPhoneDigits = preg_replace('/\D+/', '', (string)($_GET['phone'] ?? ''));
+    $ordPhoneDigits = preg_replace('/\D+/', '', (string)($order['customer_phone'] ?? ''));
+    if (!$isAuthorizedDetail && strlen($reqPhoneDigits) >= 10 && strlen($ordPhoneDigits) >= 10 && substr($reqPhoneDigits, -10) === substr($ordPhoneDigits, -10)) {
+        $isAuthorizedDetail = true;
+    }
 
-    // If already paid, return success
+    $paymentStatus = strtolower((string)($order['payment_status'] ?? 'pending'));
+    $fulfillmentStatus = (string)($order['fulfillment_status'] ?? 'unfulfilled');
+
     if ($paymentStatus === 'paid') {
-        echo json_encode([
+        $resp = [
             'success' => true,
             'order_number' => $orderNumber,
             'payment_status' => 'paid',
             'fulfillment_status' => $fulfillmentStatus,
-            'amount' => (float)$order['total_amount'],
             'gateway' => $order['payment_gateway'] ?? 'direct_upi',
-            'reference' => $order['gateway_payment_id'] ?? $order['utr_reference'] ?? '',
             'updated_at' => $order['updated_at'] ?? '',
             'message' => 'Payment confirmed'
+        ];
+        if ($isAuthorizedDetail) {
+            $resp['amount'] = (float)$order['total_amount'];
+            $resp['reference'] = $order['gateway_payment_id'] ?? $order['utr_reference'] ?? '';
+        }
+        echo json_encode($resp);
+        exit;
+    }
+
+    // Read-only lookup on recent UPI transactions
+    $stmt = $db->prepare("SELECT status, utr_reference, gateway_payment_id, created_at FROM payment_transactions WHERE order_number = ? AND gateway = 'direct_upi' ORDER BY id DESC LIMIT 1");
+    $stmt->execute([$orderNumber]);
+    $txn = $stmt->fetch(\PDO::FETCH_ASSOC);
+
+    if ($txn && $txn['status'] === 'failed') {
+        echo json_encode([
+            'success' => true,
+            'order_number' => $orderNumber,
+            'payment_status' => 'failed',
+            'message' => 'Payment failed. Please try again.'
         ]);
         exit;
     }
 
-    // Check for recent UPI transactions in payment_transactions
-    $stmt = $db->prepare("SELECT status, utr_reference, gateway_payment_id, created_at FROM payment_transactions WHERE order_number = ? AND gateway = 'direct_upi' ORDER BY created_at DESC LIMIT 1");
-    $stmt->execute([$orderNumber]);
-    $txn = $stmt->fetch(\PDO::FETCH_ASSOC);
-
-    if ($txn) {
-        if ($txn['status'] === 'paid' || $txn['status'] === 'captured') {
-            // Transaction found but order not updated - sync it
-            $db->prepare("UPDATE orders SET payment_status = 'paid', payment_gateway = 'direct_upi', gateway_payment_id = ?, utr_reference = ?, updated_at = NOW() WHERE order_number = ?")
-                ->execute([$txn['gateway_payment_id'] ?? $txn['utr_reference'], $txn['utr_reference'], $orderNumber]);
-
-            echo json_encode([
-                'success' => true,
-                'order_number' => $orderNumber,
-                'payment_status' => 'paid',
-                'fulfillment_status' => 'processing',
-                'amount' => (float)$order['total_amount'],
-                'gateway' => 'direct_upi',
-                'reference' => $txn['utr_reference'] ?? $txn['gateway_payment_id'],
-                'message' => 'Payment confirmed via transaction record'
-            ]);
-            exit;
-        }
-
-        if ($txn['status'] === 'failed') {
-            echo json_encode([
-                'success' => true,
-                'order_number' => $orderNumber,
-                'payment_status' => 'failed',
-                'message' => 'Payment failed. Please try again.'
-            ]);
-            exit;
-        }
-    }
-
-    // Still pending
-    echo json_encode([
+    $pendingResp = [
         'success' => true,
         'order_number' => $orderNumber,
         'payment_status' => 'pending',
         'fulfillment_status' => $fulfillmentStatus,
-        'amount' => (float)$order['total_amount'],
         'gateway' => 'direct_upi',
         'message' => 'Waiting for payment...'
-    ]);
+    ];
+    if ($isAuthorizedDetail) {
+        $pendingResp['amount'] = (float)$order['total_amount'];
+    }
+    echo json_encode($pendingResp);
 
 } catch (Throwable $e) {
-    error_log('UPI status check error: ' . $e->getMessage());
-    http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Status check failed']);
+    dt_api_error_response($e, 500, 'api/payments/upi_status.php');
 }

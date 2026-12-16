@@ -251,7 +251,7 @@ run_test("Sec58.2: api/health.php Zero Credentials & Zero Hostname Leakage", fun
     $res = invoke_endpoint('api/health.php', null);
     $body = $res['body'];
 
-    $forbiddenStrings = ['Gautam@9006', 'u602484543', '147.93.99.134', 'password', 'secret'];
+    $forbiddenStrings = array_filter([getenv('DB_PASSWORD') ?: '', getenv('ADMIN_PASSWORD') ?: '', 'password_hash', 'password', 'secret']);
     foreach ($forbiddenStrings as $str) {
         if (stripos($body, $str) !== false) {
             return false;
@@ -280,7 +280,7 @@ run_test("Sec59.2: Upload Directory .htaccess Exists & Blocks Script Execution",
     $htaccess = $uploadDir . '/.htaccess';
     if (!file_exists($htaccess)) {
         // Trigger upload.php in admin mode to generate .htaccess if missing
-        invoke_endpoint('api/upload.php', ['admin_logged_in' => true, 'admin_user' => ['id' => 1, 'role' => 'admin']], [], ['action' => 'upload']);
+        invoke_endpoint('api/upload.php', ['admin_logged_in' => true, 'admin_user' => ['id' => 1, 'role' => 'admin'], 'csrf_token' => 'sec59_csrf_tok'], [], ['action' => 'upload'], ['HTTP_X_CSRF_TOKEN' => 'sec59_csrf_tok']);
     }
 
     if (!file_exists($htaccess)) {

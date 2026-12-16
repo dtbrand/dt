@@ -30,7 +30,7 @@ $dbProductsForCheckout = ProductCatalog::getForRole($userRole);
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
     <title><?= $page_title ?> — DT Brand's Luxury Couture</title>
     <link rel="manifest" href="/manifest.json">
@@ -46,6 +46,12 @@ $dbProductsForCheckout = ProductCatalog::getForRole($userRole);
     window.allProducts = <?php echo json_encode($dbProductsForCheckout); ?>;
     <?php $GLOBALS['dt_all_products_bootstrapped'] = true; ?>
     </script>
+<?php
+if (is_file(__DIR__ . '/src/ThemeCustomizer.php')) {
+    require_once __DIR__ . '/src/ThemeCustomizer.php';
+    echo \DTBrand\ThemeCustomizer::renderActivePublicHeadTag();
+}
+?>
 </head>
 <body style="background: #14100C; margin: 0; padding: 0; color: #24211C; min-height: 100vh; display: flex; align-items: center; justify-content: center;">
 

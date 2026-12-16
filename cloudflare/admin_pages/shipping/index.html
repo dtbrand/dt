@@ -40,7 +40,7 @@
     <!-- Brand Logo Box -->
     <div class="adm-sidebar-brand">
         <a href="/admin" class="adm-brand-link" title="DT Brand's Executive Admin">
-            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-brand-logo-img">
+            <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-brand-logo-img">
             <div class="adm-brand-seal-mini" title="DT Brand's Admin">DT</div>
             <div class="adm-brand-meta">
                 <span class="adm-brand-name">DT Brand's</span>
@@ -82,6 +82,12 @@
                             </a>
                         </li>
                         <li>
+                            <a href="/admin/whatsapp/inbox.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+                                <span>Team Inbox &amp; Consent</span>
+                            </a>
+                        </li>
+                        <li>
                             <a href="/admin/whatsapp/broadcast.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                                 <span>Broadcast Studio</span>
@@ -106,6 +112,13 @@
                             </a>
                         </li>
                     </ul>
+                </li>
+                <li>
+                    <a href="/admin/ai/" class="adm-nav-item " id="navItem-ai" data-title="AI Command Center">
+                        <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                        <span class="adm-nav-label">AI Command Center</span>
+                        <span class="adm-nav-badge gold">AI</span>
+                    </a>
                 </li>
             </ul>
         </div>
@@ -290,10 +303,10 @@
 
                 <!-- ORDERS WITH REAL SVG SUBMENU -->
                 <li class="adm-nav-has-sub ">
-                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (2)">
+                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (0)">
                         <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span class="adm-nav-label">Orders</span>
-                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">2</span>
+                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">0</span>
                         <span class="adm-nav-arrow-wrap" onclick="event.preventDefault(); event.stopPropagation(); toggleSidebarSubmenu(this);" title="Toggle submenu">
                             <svg class="adm-nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </span>
@@ -303,7 +316,7 @@
                             <a href="/admin/orders/index.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Orders</span>
-                                <span class="adm-nav-badge">2</span>
+                                <span class="adm-nav-badge">0</span>
                             </a>
                         </li>
                         <li>
@@ -532,6 +545,12 @@
                             <a href="/admin/customers/analytics.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
                                 <span>Customer Analytics</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/admin/customers/support.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                                <span>Support Tickets</span>
                             </a>
                         </li>
                         <li>
@@ -864,6 +883,12 @@
                         </span>
                     </a>
                     <ul class="adm-nav-submenu " id="admSubmenu-cms">
+                        <li>
+                            <a href="/admin/cms/customizer.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="13.5" cy="6.5" r=".5"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
+                                <span>Theme Customizer</span>
+                            </a>
+                        </li>
                         <li>
                             <a href="/admin/cms/homepage.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
@@ -1323,6 +1348,12 @@
                             <a href="/admin/system/health.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
                                 <span>Health Monitor</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/admin/system/auto-audit.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                                <span>AI Auto Audit &amp; Repair</span>
                             </a>
                         </li>
                         <li>
@@ -2256,7 +2287,7 @@
 
             <!-- Mobile Brand Logo Link -->
             <a href="/admin" class="adm-mobile-brand-link" title="DT Brand's Admin CRM">
-                <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-mobile-logo-img">
+                <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-mobile-logo-img">
                 <span class="adm-mobile-brand-title">DT Brand's</span>
             </a>
 
@@ -2421,9 +2452,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="c0485db3ff1df6a782ffbc902211283ac6b12e22f11f96235342963b342d83f1" />
+<meta name="csrf-token" content="fc86f3f65efaec48bd127366a947596a56975c789407ea6dbc208c23b0917db8" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = 'c0485db3ff1df6a782ffbc902211283ac6b12e22f11f96235342963b342d83f1';
+window.DT_ADMIN_CSRF_TOKEN = 'fc86f3f65efaec48bd127366a947596a56975c789407ea6dbc208c23b0917db8';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2500,13 +2531,12 @@ window.showToast = window.showToast || function(msg, type) {
     window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
-    window.dtAutoClearCache = function() {
+    window.dtAutoClearCache = async function() {
         try {
-            // 1. Clear Web Application Cache Storage
+            // 1. Clear Web Application Cache Storage and wait for completion
             if ('caches' in window) {
-                caches.keys().then(function(cacheNames) {
-                    return Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
-                });
+                const cacheNames = await caches.keys();
+                await Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
             }
             // 2. Clear Session Storage
             sessionStorage.clear();
@@ -2519,7 +2549,7 @@ window.showToast = window.showToast || function(msg, type) {
             }
             localStorage.setItem('dt_cache_bust', Date.now().toString());
 
-            // 4. Show Instant Feedback Toast
+            // 4. Show Feedback Toast only after caches have finished deleting
             if (typeof window.showToast === 'function') {
                 window.showToast('Cache successfully purged! Reloading fresh assets...');
             }
@@ -2529,9 +2559,12 @@ window.showToast = window.showToast || function(msg, type) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('v_fresh', Date.now().toString());
                 window.location.href = url.toString();
-            }, 350);
+            }, 250);
         } catch(err) {
             console.error('Cache purge error:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Cache clear encountered an error. Reloading...', 'error');
+            }
             window.location.reload();
         }
     };
@@ -3021,7 +3054,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
                         </div>
                     </div>
-                    <div class="adm-kpi-val">2 Consignments</div>
+                    <div class="adm-kpi-val">0 Consignments</div>
                     <div class="adm-kpi-bottom">
                         <span class="adm-kpi-delta up">Live Database Orders</span>
                     </div>
@@ -3047,7 +3080,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                         </div>
                     </div>
-                    <div class="adm-kpi-val">1 Orders</div>
+                    <div class="adm-kpi-val">0 Orders</div>
                     <div class="adm-kpi-bottom">
                         <span class="adm-kpi-delta up">Active Shipment Stream</span>
                     </div>
@@ -3060,7 +3093,7 @@ window.showToast = window.showToast || function(msg, type) {
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
                         </div>
                     </div>
-                    <div class="adm-kpi-val">1 Orders</div>
+                    <div class="adm-kpi-val">0 Orders</div>
                     <div class="adm-kpi-bottom">
                         <span class="adm-kpi-delta up">Verified Doorstep Handover</span>
                     </div>
@@ -3082,9 +3115,9 @@ window.showToast = window.showToast || function(msg, type) {
                 <!-- Instant Search & Status Filter Bar -->
                 <div style="padding:12px 18px; border-bottom:1px solid #E5E7EB; background:#FAF8F4; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
                     <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                        <button type="button" class="dt-filter-pill active" onclick="filterShipments('all', this)">All (2)</button>
-                        <button type="button" class="dt-filter-pill" onclick="filterShipments('active', this)">In Transit / Active (1)</button>
-                        <button type="button" class="dt-filter-pill" onclick="filterShipments('delivered', this)">Delivered (1)</button>
+                        <button type="button" class="dt-filter-pill active" onclick="filterShipments('all', this)">All (0)</button>
+                        <button type="button" class="dt-filter-pill" onclick="filterShipments('active', this)">In Transit / Active (0)</button>
+                        <button type="button" class="dt-filter-pill" onclick="filterShipments('delivered', this)">Delivered (0)</button>
                         <button type="button" class="dt-filter-pill" onclick="filterShipments('exception', this)">NDR / Exceptions (0)</button>
                     </div>
                     <div style="position:relative; width:260px;">
@@ -3108,86 +3141,6 @@ window.showToast = window.showToast || function(msg, type) {
                             </tr>
                         </thead>
                         <tbody>
-                                                                                            <tr data-status="delivered" data-text="bd-84920194 dt-ord-89412 blue dart aviation pooja sharma ">
-                                    <td>
-                                        <code style="font-size:11.5px; background:#FAF5E8; padding:3px 7px; border-radius:4px; color:#8A681F; font-weight:700; border:1px solid #D4AF37; letter-spacing:0.5px;">BD-84920194</code>
-                                    </td>
-                                    <td>
-                                        <a href="/admin/orders/view.php?id=2" style="color:#111827; font-weight:700; text-decoration:none;">
-                                            DT-ORD-89412                                        </a>
-                                    </td>
-                                    <td>
-                                        <span style="font-weight:600; color:#181512; font-size:12.5px;">Blue Dart Aviation</span>
-                                    </td>
-                                    <td>
-                                        <div style="font-weight:600; color:#181512;">Pooja Sharma</div>
-                                                                            </td>
-                                    <td>
-                                        <span class="adm-badge gold">RESELLER</span>
-                                    </td>
-                                    <td>
-                                        <span style="font-weight:700; color:#111827; font-size:12.5px; display:inline-flex; align-items:center; gap:2px;">
-                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; display:inline-block;"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg> 8,399.00                                        </span>
-                                    </td>
-                                    <td>
-                                        <span class="adm-badge success" style="text-transform:capitalize;">delivered</span>
-                                    </td>
-                                    <td style="text-align:right;">
-                                        <div style="display:inline-flex; gap:5px;">
-                                            <a class="dt-btn dt-btn-gold" style="height:26px; padding:0 8px; font-size:11px; text-decoration:none; display:inline-flex; align-items:center; gap:4px; font-weight:800;" href="/admin/shipping/tracking.php?order_id=2&awb=BD-84920194">
-                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
-                                                <span>Live Hub</span>
-                                            </a>
-                                            <a class="dt-btn dt-btn-pale" style="height:26px; padding:0 8px; font-size:11px; text-decoration:none; display:inline-flex; align-items:center; gap:4px; font-weight:700;" href="/admin/shipping/labels.php?order_id=2" title="Generate 4x6 Thermal Label">
-                                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-                                                <span>Label</span>
-                                            </a>
-                                            <a class="dt-btn dt-btn-pale" style="height:26px; padding:0 6px; font-size:11px; text-decoration:none; display:inline-flex; align-items:center;" target="_blank" rel="noopener" title="Open Courier Partner Tracking" href="https://track.delhivery.com/?wbn=BD-84920194">
-                                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                                            </a>
-                                        </div>
-                                    </td>
-                                </tr>
-                                                                                            <tr data-status="dispatched" data-text="del-94028491 dt-ord-90281 delhivery express radhika sarees emporium ">
-                                    <td>
-                                        <code style="font-size:11.5px; background:#FAF5E8; padding:3px 7px; border-radius:4px; color:#8A681F; font-weight:700; border:1px solid #D4AF37; letter-spacing:0.5px;">DEL-94028491</code>
-                                    </td>
-                                    <td>
-                                        <a href="/admin/orders/view.php?id=1" style="color:#111827; font-weight:700; text-decoration:none;">
-                                            DT-ORD-90281                                        </a>
-                                    </td>
-                                    <td>
-                                        <span style="font-weight:600; color:#181512; font-size:12.5px;">Delhivery Express</span>
-                                    </td>
-                                    <td>
-                                        <div style="font-weight:600; color:#181512;">Radhika Sarees Emporium</div>
-                                                                            </td>
-                                    <td>
-                                        <span class="adm-badge gold">WHOLESALE</span>
-                                    </td>
-                                    <td>
-                                        <span style="font-weight:700; color:#111827; font-size:12.5px; display:inline-flex; align-items:center; gap:2px;">
-                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; display:inline-block;"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg> 44,688.00                                        </span>
-                                    </td>
-                                    <td>
-                                        <span class="adm-badge info" style="text-transform:capitalize;">dispatched</span>
-                                    </td>
-                                    <td style="text-align:right;">
-                                        <div style="display:inline-flex; gap:5px;">
-                                            <a class="dt-btn dt-btn-gold" style="height:26px; padding:0 8px; font-size:11px; text-decoration:none; display:inline-flex; align-items:center; gap:4px; font-weight:800;" href="/admin/shipping/tracking.php?order_id=1&awb=DEL-94028491">
-                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
-                                                <span>Live Hub</span>
-                                            </a>
-                                            <a class="dt-btn dt-btn-pale" style="height:26px; padding:0 8px; font-size:11px; text-decoration:none; display:inline-flex; align-items:center; gap:4px; font-weight:700;" href="/admin/shipping/labels.php?order_id=1" title="Generate 4x6 Thermal Label">
-                                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-                                                <span>Label</span>
-                                            </a>
-                                            <a class="dt-btn dt-btn-pale" style="height:26px; padding:0 6px; font-size:11px; text-decoration:none; display:inline-flex; align-items:center;" target="_blank" rel="noopener" title="Open Courier Partner Tracking" href="https://track.delhivery.com/?wbn=DEL-94028491">
-                                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                                            </a>
-                                        </div>
-                                    </td>
-                                </tr>
                                                     </tbody>
                     </table>
                 </div>
@@ -3198,12 +3151,11 @@ window.showToast = window.showToast || function(msg, type) {
     <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
         <span style="display:inline-flex; align-items:center; gap:6px; color:#15803D; font-weight:700;">
             <span style="width:7px; height:7px; border-radius:50%; background:#15803D; box-shadow:0 0 6px #15803D;"></span>
-            Hostinger Live Cloud: Synchronized
-        </span>
+            Database: Connected        </span>
         <span style="color:#DCD7CD;">|</span>
-        <span>DB Version: <strong>v2.8.4 Enterprise</strong></span>
+        <span>Engine: <strong>PDO SQLITE</strong></span>
         <span style="color:#DCD7CD;">|</span>
-        <span>Active CRM WebSockets: <strong>14 Sessions</strong></span>
+        <span>PHP <strong>8.5</strong> &bull; Session CSRF Guard Active</span>
     </div>
 
     <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">

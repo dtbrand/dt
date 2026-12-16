@@ -24,8 +24,18 @@ $auditLogs = [];
 if ($pdo !== null && !Database::isMockMode()) {
     try {
         $stmt = $pdo->query("SELECT * FROM coupon_audit_logs ORDER BY id DESC LIMIT 50");
-        $auditLogs = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-    } catch (\Throwable $e) {}
+        $auditLogs = $stmt ? ($stmt->fetchAll(\PDO::FETCH_ASSOC) ?: []) : [];
+    } catch (\Throwable $e) {
+        $auditLogs = [];
+    }
+    if ($auditLogs === []) {
+        try {
+            $stmt2 = $pdo->query("SELECT id, entity_id AS coupon_code, action, actor, ip_address, details, created_at FROM audit_logs WHERE entity_type = 'coupon' OR LOWER(action) LIKE '%coupon%' ORDER BY id DESC LIMIT 50");
+            $auditLogs = $stmt2 ? ($stmt2->fetchAll(\PDO::FETCH_ASSOC) ?: []) : [];
+        } catch (\Throwable $e) {
+            $auditLogs = [];
+        }
+    }
 }
 
 // Honest empty state when coupon_audit_logs has 0 rows — never fabricate fake audit rows.
@@ -39,7 +49,7 @@ if ($pdo !== null && !Database::isMockMode()) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/admin/assets/css/admin.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="/admin/assets/css/admin.css?v=<?= @filemtime(__DIR__ . '/../assets/css/admin.css') ?: '3.2.1' ?>">
     <style>
         .dt-nav-tabs {
             display: flex;
@@ -174,25 +184,31 @@ if ($pdo !== null && !Database::isMockMode()) {
                                 <th>Timestamp</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            <?php foreach ($auditLogs as $log): ?>
+                        <tbody id="mktAuditBody">
+                            <?php if (empty($auditLogs)): ?>
                                 <tr>
-                                    <td><span style="font-weight:700; color:#64748B;">#<?= $log['id'] ?></span></td>
-                                    <td>
-                                        <code style="font-size:12.5px; background:#FAF5E8; padding:3px 8px; border-radius:5px; color:#8A681F; font-weight:800; border:1px solid #D4AF37;">
-                                            <?= htmlspecialchars($log['coupon_code']) ?>
-                                        </code>
-                                    </td>
-                                    <td>
-                                        <span class="adm-badge" style="font-size:11px; font-weight:700; background:#F1F5F9; color:#334155;">
-                                            <?= htmlspecialchars(strtoupper(str_replace('_', ' ', $log['action']))) ?>
-                                        </span>
-                                    </td>
-                                    <td><strong style="color:#181512; font-size:12.5px;"><?= htmlspecialchars($log['actor'] ?? 'System') ?></strong></td>
-                                    <td><span style="color:#475569; font-size:12px;"><?= htmlspecialchars((string)($log['details'] ?? '—')) ?></span></td>
-                                    <td><span style="color:#64748B; font-size:11.5px;"><?= !empty($log['created_at']) ? htmlspecialchars(date('d M Y, h:i A', strtotime($log['created_at']))) : '—' ?></span></td>
+                                    <td colspan="6" style="text-align:center; padding:28px 16px; color:#64748B;">No coupon audit events recorded yet.</td>
                                 </tr>
-                            <?php endforeach; ?>
+                            <?php else: ?>
+                                <?php foreach ($auditLogs as $log): ?>
+                                    <tr>
+                                        <td><span style="font-weight:700; color:#64748B;">#<?= (int)$log['id'] ?></span></td>
+                                        <td>
+                                            <code style="font-size:12.5px; background:#FAF5E8; padding:3px 8px; border-radius:5px; color:#8A681F; font-weight:800; border:1px solid #D4AF37;">
+                                                <?= htmlspecialchars((string)($log['coupon_code'] ?? 'COUPON')) ?>
+                                            </code>
+                                        </td>
+                                        <td>
+                                            <span class="adm-badge" style="font-size:11px; font-weight:700; background:#F1F5F9; color:#334155;">
+                                                <?= htmlspecialchars(strtoupper(str_replace('_', ' ', (string)($log['action'] ?? 'EVENT')))) ?>
+                                            </span>
+                                        </td>
+                                        <td><strong style="color:#181512; font-size:12.5px;"><?= htmlspecialchars((string)($log['actor'] ?? 'System')) ?></strong></td>
+                                        <td><span style="color:#475569; font-size:12px;"><?= htmlspecialchars((string)($log['details'] ?? '—')) ?></span></td>
+                                        <td><span style="color:#64748B; font-size:11.5px;"><?= !empty($log['created_at']) ? htmlspecialchars(date('d M Y, h:i A', strtotime((string)$log['created_at']))) : '—' ?></span></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
                         </tbody>
                     </table>
                 </div>
@@ -201,6 +217,32 @@ if ($pdo !== null && !Database::isMockMode()) {
         <?php include_once __DIR__ . '/../includes/adminfooter.php'; ?>
     </div>
 </div>
-<script src="/admin/assets/js/admin.js?v=<?php echo time(); ?>"></script>
+<script src="/admin/assets/js/admin.js?v=<?= @filemtime(__DIR__ . '/../assets/js/admin.js') ?: '3.2.1' ?>"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async function () {
+    const body = document.getElementById('mktAuditBody');
+    if (!body) return;
+    try {
+        const res = await fetch('/api/coupons.php?action=audit', { credentials: 'same-origin' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data || !Array.isArray(data.logs)) return;
+        if (data.logs.length === 0) {
+            body.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:28px 16px; color:#64748B;">No coupon audit events recorded yet.</td></tr>';
+            return;
+        }
+        const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        body.innerHTML = data.logs.map((l) => `
+            <tr>
+                <td><span style="font-weight:700; color:#64748B;">#${Number(l.id || 0)}</span></td>
+                <td><code style="font-size:12.5px; background:#FAF5E8; padding:3px 8px; border-radius:5px; color:#8A681F; font-weight:800; border:1px solid #D4AF37;">${esc(l.coupon_code || l.entity_id || 'COUPON')}</code></td>
+                <td><span class="adm-badge" style="font-size:11px; font-weight:700; background:#F1F5F9; color:#334155;">${esc(String(l.action || 'EVENT').toUpperCase().replace(/_/g, ' '))}</span></td>
+                <td><strong style="color:#181512; font-size:12.5px;">${esc(l.actor || 'System')}</strong></td>
+                <td><span style="color:#475569; font-size:12px;">${esc(l.details || '—')}</span></td>
+                <td><span style="color:#64748B; font-size:11.5px;">${esc(String(l.created_at || '').slice(0, 19) || '—')}</span></td>
+            </tr>
+        `).join('');
+    } catch {}
+});
+</script>
 </body>
 </html>

@@ -77,23 +77,29 @@ if (!function_exists('dt_api_is_admin')) {
 if (!function_exists('dt_api_require_admin')) {
     /**
      * Stop the request with a JSON 401 unless an admin is signed in.
+     * Enforces CSRF on mutating HTTP methods (POST/PUT/PATCH/DELETE).
      */
-    function dt_api_require_admin(string $what = ''): void
+    function dt_api_require_admin(string $what = '', bool $enforceCsrfOnMutation = true): void
     {
-        if (dt_api_is_admin()) {
-            return;
+        if (!dt_api_is_admin()) {
+            if (!headers_sent()) {
+                http_response_code(401);
+                header('Content-Type: application/json; charset=utf-8');
+            }
+            echo json_encode([
+                'success' => false,
+                'error'   => 'unauthorized',
+                'message' => 'Admin sign-in required' . ($what !== '' ? ' to ' . $what : '') . '. Please sign in at /admin/login.php and try again.'
+            ]);
+            exit;
         }
 
-        if (!headers_sent()) {
-            http_response_code(401);
-            header('Content-Type: application/json; charset=utf-8');
+        if ($enforceCsrfOnMutation) {
+            $method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+            if (in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
+                dt_api_require_csrf();
+            }
         }
-        echo json_encode([
-            'success' => false,
-            'error'   => 'unauthorized',
-            'message' => 'Admin sign-in required' . ($what !== '' ? ' to ' . $what : '') . '. Please sign in at /admin/login.php and try again.'
-        ]);
-        exit;
     }
 }
 
@@ -122,6 +128,12 @@ if (!function_exists('dt_api_require_csrf')) {
                 $token = (string)$_SERVER['HTTP_X_CSRF_TOKEN'];
             } elseif (!empty($_SERVER['HTTP_X_XSRF_TOKEN'])) {
                 $token = (string)$_SERVER['HTTP_X_XSRF_TOKEN'];
+            } else {
+                $rawJson = @file_get_contents('php://input');
+                $decodedJson = is_string($rawJson) ? json_decode($rawJson, true) : null;
+                if (is_array($decodedJson)) {
+                    $token = (string)($decodedJson['csrf_token'] ?? ($decodedJson['_csrf'] ?? ''));
+                }
             }
         }
 
@@ -253,7 +265,7 @@ if (!function_exists('dt_api_require_customer')) {
                     ]);
                     exit;
                 }
-                if ($requireActive && strtolower((string)($row['status'] ?? 'active')) !== 'active') {
+                if ($requireActive && strtolower(trim((string)($row['status'] ?? ''))) !== 'active') {
                     if (!headers_sent()) {
                         http_response_code(403);
                         header('Content-Type: application/json; charset=utf-8');
@@ -288,10 +300,33 @@ if (!function_exists('dt_api_require_customer')) {
                 return $_SESSION['user'];
             } catch (\Throwable $e) {
                 error_log('dt_api_require_customer DB error: ' . $e->getMessage());
+                if (!headers_sent()) {
+                    http_response_code(503);
+                    header('Content-Type: application/json; charset=utf-8');
+                }
+                echo json_encode([
+                    'success' => false,
+                    'error'   => 'service_unavailable',
+                    'message' => 'Customer authentication service is temporarily unavailable.'
+                ]);
+                exit;
             }
         }
 
-        return $user;
+        if (\DTBrand\Database::isMockMode()) {
+            return $user;
+        }
+
+        if (!headers_sent()) {
+            http_response_code(503);
+            header('Content-Type: application/json; charset=utf-8');
+        }
+        echo json_encode([
+            'success' => false,
+            'error'   => 'service_unavailable',
+            'message' => 'Customer authentication database is unavailable.'
+        ]);
+        exit;
     }
 }
 

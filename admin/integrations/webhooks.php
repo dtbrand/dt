@@ -12,28 +12,8 @@ if (!is_file($__dtg)) {
 if (is_file($__dtg)) require_once $__dtg;
 
 // Database Connection
-$pdo = null;
-$dbFile = __DIR__ . '/../../config/database.php';
-if (!is_file($dbFile)) {
-    $dbFile = __DIR__ . '/../../includes/db.php';
-}
-if (is_file($dbFile)) {
-    try {
-        require_once $dbFile;
-        if (isset($pdo) && $pdo instanceof PDO) {
-            // using existing $pdo
-        } elseif (isset($conn) && $conn instanceof PDO) {
-            $pdo = $conn;
-        } elseif (defined('DB_HOST') && defined('DB_NAME') && defined('DB_USER') && defined('DB_PASS')) {
-            $pdo = new PDO("mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4", DB_USER, DB_PASS, [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-            ]);
-        }
-    } catch (Exception $e) {
-        $pdo = null;
-    }
-}
+require_once __DIR__ . '/../../src/Database.php';
+$pdo = \DTBrand\Database::getConnection();
 
 require_once __DIR__ . '/../../src/IntegrationManager.php';
 use DT\Services\IntegrationManager;
@@ -44,49 +24,71 @@ $page_title = "Webhooks Central Station";
 $active_nav = "integrations";
 $active_subnav = "webhooks";
 
+$scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
+$baseOrigin = $scheme . ($_SERVER['HTTP_HOST'] ?? 'localhost');
+$integrationsMap = [];
+foreach ($manager->getAll() as $itRow) {
+    $integrationsMap[(string)($itRow['slug'] ?? '')] = $itRow;
+}
+$resolveWhStatus = static function (string $slug) use ($integrationsMap): array {
+    $row = $integrationsMap[$slug] ?? null;
+    if (!$row) {
+        return ['label' => 'Unconfigured', 'active' => false, 'last' => 'Never'];
+    }
+    $enabled = !empty($row['is_enabled']) && strtolower((string)($row['status'] ?? '')) === 'active';
+    $lastAt = !empty($row['last_request_at']) ? date('H:i, d M', strtotime((string)$row['last_request_at'])) : 'Never';
+    return ['label' => $enabled ? 'Configured' : 'Inactive', 'active' => $enabled, 'last' => $lastAt];
+};
+
+$rzpSt = $resolveWhStatus('razorpay');
+$dlvSt = $resolveWhStatus('delhivery');
+$waSt  = $resolveWhStatus('whatsapp');
+$cfSt  = $resolveWhStatus('cashfree');
+
 $webhooksList = [
     [
         'name' => 'Razorpay Payment Capture Webhook',
         'slug' => 'razorpay',
-        'endpoint' => 'https://yourdomain.com/api/webhooks/razorpay.php',
+        'endpoint' => $baseOrigin . '/api/webhooks/razorpay.php',
         'events' => ['payment.captured', 'payment.failed', 'refund.processed', 'order.paid'],
         'signature' => 'HMAC-SHA256 (Protected Secret: ••••••••••••••••)',
-        'status' => 'active',
-        'last_received' => date('Y-m-d H:i:s', strtotime('-4 minutes')),
-        'success_rate' => 100
+        'status' => $rzpSt['label'],
+        'active' => $rzpSt['active'],
+        'last_received' => $rzpSt['last'],
     ],
     [
         'name' => 'Delhivery Shipment Status Webhook',
         'slug' => 'delhivery',
-        'endpoint' => 'https://yourdomain.com/api/webhooks/delhivery.php',
+        'endpoint' => $baseOrigin . '/api/webhooks/delhivery.php',
         'events' => ['package.manifested', 'package.in_transit', 'package.out_for_delivery', 'package.delivered', 'package.rto'],
         'signature' => 'Client API Token Header (Protected: ••••••••••••••••)',
-        'status' => 'active',
-        'last_received' => date('Y-m-d H:i:s', strtotime('-12 minutes')),
-        'success_rate' => 99.4
+        'status' => $dlvSt['label'],
+        'active' => $dlvSt['active'],
+        'last_received' => $dlvSt['last'],
     ],
     [
         'name' => 'WhatsApp Cloud API Status Webhook',
         'slug' => 'whatsapp',
-        'endpoint' => 'https://yourdomain.com/api/webhooks/whatsapp.php',
+        'endpoint' => $baseOrigin . '/api/webhooks/whatsapp.php',
         'events' => ['messages.sent', 'messages.delivered', 'messages.read', 'messages.failed'],
         'signature' => 'X-Hub-Signature-256 (Protected: ••••••••••••••••)',
-        'status' => 'active',
-        'last_received' => date('Y-m-d H:i:s', strtotime('-1 minute')),
-        'success_rate' => 100
+        'status' => $waSt['label'],
+        'active' => $waSt['active'],
+        'last_received' => $waSt['last'],
     ],
     [
         'name' => 'Cashfree Drop PG Payment Webhook',
         'slug' => 'cashfree',
-        'endpoint' => 'https://yourdomain.com/api/webhooks/cashfree.php',
+        'endpoint' => $baseOrigin . '/api/webhooks/cashfree.php',
         'events' => ['PAYMENT_SUCCESS_WEBHOOK', 'PAYMENT_FAILED_WEBHOOK', 'USER_DROPPED_WEBHOOK'],
         'signature' => 'Timestamp + Base64 HMAC (Protected: ••••••••••••••••)',
-        'status' => 'active',
-        'last_received' => date('Y-m-d H:i:s', strtotime('-18 minutes')),
-        'success_rate' => 99.1
+        'status' => $cfSt['label'],
+        'active' => $cfSt['active'],
+        'last_received' => $cfSt['last'],
     ]
 ];
 
+$configuredWebhooksCount = count(array_filter($webhooksList, static fn($w) => !empty($w['active'])));
 $recentLogs = $manager->getLogs(null, null, 10);
 ?>
 <!DOCTYPE html>
@@ -134,7 +136,7 @@ $recentLogs = $manager->getLogs(null, null, 10);
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
                         <span>Active Inbound Webhook Listeners</span>
                     </h3>
-                    <span style="font-size:0.78rem; font-weight:700; color:#15803D;">4/4 Verified Endpoints</span>
+                    <span style="font-size:0.78rem; font-weight:700; color:<?= $configuredWebhooksCount > 0 ? '#15803D' : '#B45309' ?>;"><?= $configuredWebhooksCount ?>/<?= count($webhooksList) ?> Configured Endpoints</span>
                 </div>
                 <div class="adm-table-responsive">
                     <table class="adm-table" style="width:100%; border-collapse:collapse;">
@@ -152,24 +154,24 @@ $recentLogs = $manager->getLogs(null, null, 10);
                             <?php foreach ($webhooksList as $wb): ?>
                                 <tr style="border-bottom:1px solid #F1F5F9; font-size:0.84rem;">
                                     <td style="padding:14px 18px; font-weight:700; color:#111827;">
-                                        <?php echo $wb['name']; ?>
-                                        <div style="font-size:0.72rem; color:#64748B; font-weight:500;">Last payload: <?php echo date('H:i, d M', strtotime($wb['last_received'])); ?></div>
+                                        <?php echo htmlspecialchars($wb['name'], ENT_QUOTES, 'UTF-8'); ?>
+                                        <div style="font-size:0.72rem; color:#64748B; font-weight:500;">Last activity: <?php echo htmlspecialchars((string)$wb['last_received'], ENT_QUOTES, 'UTF-8'); ?></div>
                                     </td>
                                     <td style="padding:14px 18px; font-family:monospace; font-size:0.78rem; color:#1D4ED8;">
-                                        <?php echo $wb['endpoint']; ?>
+                                        <?php echo htmlspecialchars($wb['endpoint'], ENT_QUOTES, 'UTF-8'); ?>
                                     </td>
                                     <td style="padding:14px 18px;">
                                         <div style="display:flex; flex-wrap:wrap; gap:4px; max-width:280px;">
                                             <?php foreach ($wb['events'] as $ev): ?>
-                                                <span style="background:#EFF6FF; color:#1D4ED8; font-size:0.7rem; font-weight:700; padding:2px 6px; border-radius:4px;"><?php echo $ev; ?></span>
+                                                <span style="background:#EFF6FF; color:#1D4ED8; font-size:0.7rem; font-weight:700; padding:2px 6px; border-radius:4px;"><?php echo htmlspecialchars($ev, ENT_QUOTES, 'UTF-8'); ?></span>
                                             <?php endforeach; ?>
                                         </div>
                                     </td>
                                     <td style="padding:14px 18px; font-size:0.75rem; color:#475569;">
-                                        <?php echo $wb['signature']; ?>
+                                        <?php echo htmlspecialchars($wb['signature'], ENT_QUOTES, 'UTF-8'); ?>
                                     </td>
                                     <td style="padding:14px 18px;">
-                                        <span class="itg-status-badge active"><span class="itg-pulse-dot"></span> 100% OK</span>
+                                        <span class="itg-status-badge <?php echo !empty($wb['active']) ? 'active' : 'inactive'; ?>"><?php if (!empty($wb['active'])): ?><span class="itg-pulse-dot"></span> <?php endif; ?><?php echo htmlspecialchars($wb['status'], ENT_QUOTES, 'UTF-8'); ?></span>
                                     </td>
                                     <td style="padding:14px 18px; text-align:right;">
                                         <button type="button" class="dt-btn dt-btn-gold" style="height:30px; font-size:11px; padding:0 10px; display:inline-flex; align-items:center; gap:5px;" onclick="testIntegrationConnection('<?php echo $wb['slug']; ?>', this)">
@@ -209,30 +211,36 @@ $recentLogs = $manager->getLogs(null, null, 10);
                             </tr>
                         </thead>
                         <tbody>
-                            <?php foreach ($recentLogs as $log): ?>
-                                <tr style="border-bottom:1px solid #F1F5F9; font-size:0.82rem;">
-                                    <td style="padding:12px 18px; color:#64748B; font-size:0.75rem;">
-                                        <?php echo date('H:i:s, d M', strtotime($log['created_at'])); ?>
-                                    </td>
-                                    <td style="padding:12px 18px; font-weight:800; text-transform:uppercase; color:#111827;">
-                                        <?php echo htmlspecialchars($log['integration_slug']); ?>
-                                    </td>
-                                    <td style="padding:12px 18px; font-weight:600; color:#0F172A;">
-                                        <?php echo htmlspecialchars($log['action']); ?>
-                                    </td>
-                                    <td style="padding:12px 18px; font-family:monospace; font-size:0.75rem; color:#475569; max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                        <?php echo htmlspecialchars($log['payload_summary'] ?? 'N/A'); ?>
-                                    </td>
-                                    <td style="padding:12px 18px;">
-                                        <span style="background:#DCFCE7; color:#15803D; padding:2px 8px; border-radius:4px; font-size:0.72rem; font-weight:800;">
-                                            <?php echo (int)$log['http_status']; ?> OK
-                                        </span>
-                                    </td>
-                                    <td style="padding:12px 18px; color:#64748B; font-size:0.75rem;">
-                                        <?php echo htmlspecialchars($log['ip_address'] ?? '127.0.0.1'); ?>
-                                    </td>
+                            <?php if (!empty($recentLogs)): ?>
+                                <?php foreach ($recentLogs as $log): ?>
+                                    <tr style="border-bottom:1px solid #F1F5F9; font-size:0.82rem;">
+                                        <td style="padding:12px 18px; color:#64748B; font-size:0.75rem;">
+                                            <?php echo date('H:i:s, d M', strtotime($log['created_at'])); ?>
+                                        </td>
+                                        <td style="padding:12px 18px; font-weight:800; text-transform:uppercase; color:#111827;">
+                                            <?php echo htmlspecialchars($log['integration_slug']); ?>
+                                        </td>
+                                        <td style="padding:12px 18px; font-weight:600; color:#0F172A;">
+                                            <?php echo htmlspecialchars($log['action']); ?>
+                                        </td>
+                                        <td style="padding:12px 18px; font-family:monospace; font-size:0.75rem; color:#475569; max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                                            <?php echo htmlspecialchars($log['payload_summary'] ?? 'N/A'); ?>
+                                        </td>
+                                        <td style="padding:12px 18px;">
+                                            <span style="background:#DCFCE7; color:#15803D; padding:2px 8px; border-radius:4px; font-size:0.72rem; font-weight:800;">
+                                                <?php echo (int)$log['http_status']; ?>
+                                            </span>
+                                        </td>
+                                        <td style="padding:12px 18px; color:#64748B; font-size:0.75rem;">
+                                            <?php echo htmlspecialchars($log['ip_address'] ?? ''); ?>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <tr>
+                                    <td colspan="6" style="text-align:center; padding:28px; color:#64748B;">No webhook activity recorded in database yet.</td>
                                 </tr>
-                            <?php endforeach; ?>
+                            <?php endif; ?>
                         </tbody>
                     </table>
                 </div>

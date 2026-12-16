@@ -1,12 +1,11 @@
 {
-  "name": "dtbrand/arniya",
+  "name": "dtbrand/dt-shop",
   "description": "DT Brand's & Jai Hanuman Tex — Luxury Ethnic B2B & Wholesale Commerce Platform",
   "type": "project",
   "license": "proprietary",
   "authors": [
     {
-      "name": "DT Brand's Engineering",
-      "email": "admin@yourdomain.com"
+      "name": "DT Brand's & Jai Hanuman Tex Engineering"
     }
   ],
   "require": {

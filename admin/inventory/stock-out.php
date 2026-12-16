@@ -111,11 +111,16 @@ $pdo = \DTBrand\Database::getConnection();
 if ($pdo !== null && !\DTBrand\Database::isMockMode()) {
     try {
         $outwardLogs = \DTBrand\Database::query("
-            SELECT oi.quantity, oi.product_title, oi.sku, o.order_number, o.created_at, o.courier_name
-            FROM order_items oi
-            JOIN orders o ON oi.order_id = o.id
-            WHERE o.fulfillment_status != 'cancelled'
-            ORDER BY oi.id DESC
+            SELECT ABS(l.adjustment_qty) AS quantity,
+                   COALESCE(p.title, 'Product') AS product_title,
+                   l.sku,
+                   COALESCE(NULLIF(l.reference_id, ''), NULLIF(l.reason, ''), 'Manual Dispatch') AS reference_ref,
+                   l.created_at,
+                   COALESCE(NULLIF(l.operator, ''), 'Surat Dispatch Team') AS operator_name
+            FROM inventory_ledger l
+            LEFT JOIN products p ON l.product_id = p.id
+            WHERE l.movement_type IN ('outward', 'deduction') OR l.adjustment_qty < 0
+            ORDER BY l.id DESC
             LIMIT 15
         ");
     } catch (\Throwable $e) {
@@ -150,8 +155,8 @@ if ($pdo !== null && !\DTBrand\Database::isMockMode()) {
                                         <td><?= date('d M Y, h:i A', strtotime($log['created_at'])) ?></td>
                                         <td><code style="background:#FAF5E8; padding:2px 6px; border-radius:4px; color:#8A681F; font-weight:700;"><?= htmlspecialchars($log['sku'] ?: 'DT-SKU') ?></code> <?= htmlspecialchars($log['product_title']) ?></td>
                                         <td><strong style="color:#DC2626;">-<?= (int)$log['quantity'] ?> pcs</strong></td>
-                                        <td>#<?= htmlspecialchars($log['order_number']) ?></td>
-                                        <td style="text-align:right;"><?= htmlspecialchars($log['courier_name'] ?: 'Surat Dispatch Team') ?></td>
+                                        <td><?= htmlspecialchars($log['reference_ref']) ?></td>
+                                        <td style="text-align:right;"><?= htmlspecialchars($log['operator_name']) ?></td>
                                     </tr>
                                 <?php endforeach; ?>
                             <?php else: ?>
@@ -176,34 +181,45 @@ function handleStockOutward(e) {
     const select = document.getElementById('outwardProductSelect');
     const id = select.value;
     const selectedOpt = select.options[select.selectedIndex];
-    const title = selectedOpt.getAttribute('data-title') || 'Product';
-    const qty = parseInt(document.getElementById('outwardQty').value) || 10;
-    const reason = document.getElementById('outwardReason').value || 'B2B Outward Dispatch';
+    const title = selectedOpt ? (selectedOpt.getAttribute('data-title') || 'Product') : 'Product';
+    const rawQty = document.getElementById('outwardQty').value;
+    const qty = Number(rawQty);
+    if (!Number.isInteger(qty) || qty <= 0) {
+        if (typeof window.showToast === 'function') {
+            window.showToast('Please enter a valid positive deduction quantity (minimum 1 pc).', 'error');
+        }
+        return;
+    }
+    const reason = document.getElementById('outwardReason').value.trim() || 'B2B Outward Dispatch';
 
+    const csrfToken = (typeof window.getCsrfToken === 'function' ? window.getCsrfToken() : '') || (document.querySelector('meta[name="csrf-token"]')?.content || '');
     const params = new URLSearchParams();
     params.append('action', 'adjust_stock');
     params.append('id', id);
-    params.append('adjustment', -qty);
+    params.append('adjustment', String(-qty));
     params.append('reason', reason);
     params.append('movement_type', 'outward');
+    if (csrfToken) params.append('csrf_token', csrfToken);
 
-    fetch('/api/products.php', { method: 'POST', body: params })
-        .then(res => res.json())
-        .then(data => {
+    const headers = csrfToken ? { 'X-CSRF-Token': csrfToken } : {};
+    const fetcher = window.dtAdminFetch || fetch;
+    fetcher('/api/products.php', { method: 'POST', headers, body: params, credentials: 'same-origin' })
+        .then(async res => {
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data || !data.success) {
+                throw new Error((data && data.message) || `Failed to record outward dispatch (HTTP ${res.status}).`);
+            }
             if (typeof window.showToast === 'function') {
-                window.showToast(`Stock deducted -${qty} pcs for "${title}" into MySQL ledger.`);
+                window.showToast(`Stock deducted -${qty} pcs for "${title}" into inventory ledger.`);
             }
             setTimeout(() => {
                 window.location.href = '/admin/inventory/ledger.php';
             }, 600);
         })
-        .catch(() => {
+        .catch(err => {
             if (typeof window.showToast === 'function') {
-                window.showToast(`Deducted -${qty} pcs outward dispatch.`);
+                window.showToast(err && err.message ? err.message : 'Network error recording outward dispatch.', 'error');
             }
-            setTimeout(() => {
-                window.location.href = '/admin/inventory/ledger.php';
-            }, 600);
         });
 }
 </script>

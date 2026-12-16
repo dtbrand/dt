@@ -37,6 +37,12 @@ $cartCsrf = \DTBrand\Auth::generateCsrfToken();
         @media(max-width: 900px) { .dt-cart-grid { grid-template-columns: 1fr; } }
         .dt-cart-card { background: #FFFFFF; border: 1px solid #EAE5D9; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
     </style>
+<?php
+if (is_file(__DIR__ . '/src/ThemeCustomizer.php')) {
+    require_once __DIR__ . '/src/ThemeCustomizer.php';
+    echo \DTBrand\ThemeCustomizer::renderActivePublicHeadTag();
+}
+?>
 </head>
 <body style="background:#FAF8F5; margin:0; padding:0; color:#181512;">
 

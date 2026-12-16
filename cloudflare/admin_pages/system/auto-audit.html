@@ -3,16 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Order DT-ORD-90281 — DT Brand's Admin</title>
-    <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#8A681F">
+    <title>Daily AI Audit &amp; Safe Repair Center — DT Brand's Admin</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/admin/assets/css/admin.css?v=cf">
-    <link rel="stylesheet" href="/admin/orders/assets/css/orders.css?v=cf">
-    <link rel="stylesheet" href="/admin/orders/assets/css/order-view.css?v=cf">
-    <link rel="stylesheet" href="/admin/orders/assets/css/order-status.css?v=cf">
 </head>
 <body>
 <div class="adm-layout">
@@ -24,7 +19,7 @@
     <!-- Brand Logo Box -->
     <div class="adm-sidebar-brand">
         <a href="/admin" class="adm-brand-link" title="DT Brand's Executive Admin">
-            <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-brand-logo-img">
+            <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-brand-logo-img">
             <div class="adm-brand-seal-mini" title="DT Brand's Admin">DT</div>
             <div class="adm-brand-meta">
                 <span class="adm-brand-name">DT Brand's</span>
@@ -66,6 +61,12 @@
                             </a>
                         </li>
                         <li>
+                            <a href="/admin/whatsapp/inbox.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+                                <span>Team Inbox &amp; Consent</span>
+                            </a>
+                        </li>
+                        <li>
                             <a href="/admin/whatsapp/broadcast.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                                 <span>Broadcast Studio</span>
@@ -90,6 +91,13 @@
                             </a>
                         </li>
                     </ul>
+                </li>
+                <li>
+                    <a href="/admin/ai/" class="adm-nav-item " id="navItem-ai" data-title="AI Command Center">
+                        <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                        <span class="adm-nav-label">AI Command Center</span>
+                        <span class="adm-nav-badge gold">AI</span>
+                    </a>
                 </li>
             </ul>
         </div>
@@ -273,21 +281,21 @@
                 </li>
 
                 <!-- ORDERS WITH REAL SVG SUBMENU -->
-                <li class="adm-nav-has-sub open">
-                    <a href="/admin/orders/" class="adm-nav-item active" id="navItem-orders" data-title="Orders (2)">
+                <li class="adm-nav-has-sub ">
+                    <a href="/admin/orders/" class="adm-nav-item " id="navItem-orders" data-title="Orders (0)">
                         <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span class="adm-nav-label">Orders</span>
-                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">2</span>
+                        <span class="adm-nav-badge gold" id="admNavOrdersBadge">0</span>
                         <span class="adm-nav-arrow-wrap" onclick="event.preventDefault(); event.stopPropagation(); toggleSidebarSubmenu(this);" title="Toggle submenu">
                             <svg class="adm-nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </span>
                     </a>
-                    <ul class="adm-nav-submenu open" id="admSubmenu-orders">
+                    <ul class="adm-nav-submenu " id="admSubmenu-orders">
                         <li>
-                            <a href="/admin/orders/index.php" class="adm-nav-subitem active">
+                            <a href="/admin/orders/index.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>All Orders</span>
-                                <span class="adm-nav-badge">2</span>
+                                <span class="adm-nav-badge">0</span>
                             </a>
                         </li>
                         <li>
@@ -516,6 +524,12 @@
                             <a href="/admin/customers/analytics.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
                                 <span>Customer Analytics</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/admin/customers/support.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                                <span>Support Tickets</span>
                             </a>
                         </li>
                         <li>
@@ -848,6 +862,12 @@
                         </span>
                     </a>
                     <ul class="adm-nav-submenu " id="admSubmenu-cms">
+                        <li>
+                            <a href="/admin/cms/customizer.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="13.5" cy="6.5" r=".5"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
+                                <span>Theme Customizer</span>
+                            </a>
+                        </li>
                         <li>
                             <a href="/admin/cms/homepage.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
@@ -1288,15 +1308,15 @@
                         </li>
                     </ul>
                 </li>
-                <li class="adm-nav-has-sub ">
-                    <a href="/admin/system/" class="adm-nav-item " id="navItem-system" data-title="System Admin Suite">
+                <li class="adm-nav-has-sub open">
+                    <a href="/admin/system/" class="adm-nav-item active" id="navItem-system" data-title="System Admin Suite">
                         <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.07 4.93a10 10 0 1 1-14.14 0"></path><path d="M12 2v4"></path></svg>
                         <span class="adm-nav-label">System Admin</span>
                         <span class="adm-nav-arrow-wrap" onclick="event.preventDefault(); event.stopPropagation(); toggleSidebarSubmenu(this);" title="Toggle submenu">
                             <svg class="adm-nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </span>
                     </a>
-                    <ul class="adm-nav-submenu " id="admSubmenu-system">
+                    <ul class="adm-nav-submenu open" id="admSubmenu-system">
                         <li>
                             <a href="/admin/system/" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
@@ -1307,6 +1327,12 @@
                             <a href="/admin/system/health.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
                                 <span>Health Monitor</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/admin/system/auto-audit.php" class="adm-nav-subitem active">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                                <span>AI Auto Audit &amp; Repair</span>
                             </a>
                         </li>
                         <li>
@@ -2240,7 +2266,7 @@
 
             <!-- Mobile Brand Logo Link -->
             <a href="/admin" class="adm-mobile-brand-link" title="DT Brand's Admin CRM">
-                <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/Shared/Asset/images/logo.png';" alt="DT Brand's" class="adm-mobile-logo-img">
+                <img src="/assets/images/logo.png" alt="DT Brand's" class="adm-mobile-logo-img">
                 <span class="adm-mobile-brand-title">DT Brand's</span>
             </a>
 
@@ -2405,9 +2431,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="4d65c50d3a42d514d5e7d13112950b8c0e9f7d6a71d0787cf3d990a272eaa8f8" />
+<meta name="csrf-token" content="58a31256fc111cbda042729dd8cb8f89bd0fdcc5d2faefe2a255b4b57af9f5c0" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '4d65c50d3a42d514d5e7d13112950b8c0e9f7d6a71d0787cf3d990a272eaa8f8';
+window.DT_ADMIN_CSRF_TOKEN = '58a31256fc111cbda042729dd8cb8f89bd0fdcc5d2faefe2a255b4b57af9f5c0';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2484,13 +2510,12 @@ window.showToast = window.showToast || function(msg, type) {
     window.DT_GLOBAL_PARTNERS = [{"name":"Radhika Sarees Emporium","city":"Surat","phone":"9876543210","tier":"Standard"}];
 
     // ════ UNIVERSAL AUTO CLEAR CACHE ENGINE ════
-    window.dtAutoClearCache = function() {
+    window.dtAutoClearCache = async function() {
         try {
-            // 1. Clear Web Application Cache Storage
+            // 1. Clear Web Application Cache Storage and wait for completion
             if ('caches' in window) {
-                caches.keys().then(function(cacheNames) {
-                    return Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
-                });
+                const cacheNames = await caches.keys();
+                await Promise.all(cacheNames.map(function(cName) { return caches.delete(cName); }));
             }
             // 2. Clear Session Storage
             sessionStorage.clear();
@@ -2503,7 +2528,7 @@ window.showToast = window.showToast || function(msg, type) {
             }
             localStorage.setItem('dt_cache_bust', Date.now().toString());
 
-            // 4. Show Instant Feedback Toast
+            // 4. Show Feedback Toast only after caches have finished deleting
             if (typeof window.showToast === 'function') {
                 window.showToast('Cache successfully purged! Reloading fresh assets...');
             }
@@ -2513,9 +2538,12 @@ window.showToast = window.showToast || function(msg, type) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('v_fresh', Date.now().toString());
                 window.location.href = url.toString();
-            }, 350);
+            }, 250);
         } catch(err) {
             console.error('Cache purge error:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Cache clear encountered an error. Reloading...', 'error');
+            }
             window.location.reload();
         }
     };
@@ -2963,1329 +2991,74 @@ window.showToast = window.showToast || function(msg, type) {
 })();
 </script>
 
-        <main class="adm-content" style="padding: 14px 18px; width: 100%; max-width: 100%; box-sizing: border-box;">
-
-            <div class="dt-orders-container">
-                <!-- Page Top Action Bar -->
-                <div class="dt-orders-head">
-                    <div class="dt-orders-title-group">
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <a href="/admin/orders/index.php" style="color:#64748B; text-decoration:none; font-size:12px; font-weight:700;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:4px;"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>Orders</a>
-                            <span style="color:#CBD5E1;">/</span>
-                            <h1 class="dt-orders-title" style="margin:0; font-size:18px;">
-                                <span>Order #DT-ORD-90281</span>
-                            </h1>
-                            <span id="viewPageStatusBadge" data-order-id="DT-ORD-90281" class="dt-status-badge dispatched">
-                                <span class="dt-status-dot"></span>
-                                <span>dispatched</span>
-                            </span>
-                        </div>
-                        <p class="dt-orders-subtitle">Placed on 15 Dec 2026, 07:02 PM • B2B Wholesale Consignment</p>
-                    </div>
-
-                    <div class="dt-orders-actions">
-                        <a href="/admin/orders/invoice.php?id=DT-ORD-90281" class="dt-btn dt-btn-pale">
-                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-                            <span>Tax Invoice</span>
-                        </a>
-                        <a href="/admin/orders/packing-slip.php?id=DT-ORD-90281" class="dt-btn dt-btn-pale">
-                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-                            <span>Packing Slip</span>
-                        </a>
-                        <button type="button" class="dt-btn dt-btn-gold" onclick="window.DT_ORDER_STATUS.openStatusModal('DT-ORD-90281', 'dispatched')">
-                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-                            <span>Update Status</span>
-                        </button>
-                    </div>
+        <main class="adm-content">
+            <div class="adm-page-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                <div class="adm-page-title-group">
+                    <h1 class="adm-page-title" style="display:flex; align-items:center; gap:8px; margin:0;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A681F" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                        <span>Daily AI Audit &amp; Controlled Auto-Repair</span>
+                        <span class="adm-badge gold" id="audHealthBadge">Not Yet Run</span>
+                    </h1>
+                    <p class="adm-page-subtitle" style="margin:4px 0 0; color:#64748B; font-size:0.82rem;">Real database &amp; file diagnostics, allowlisted idempotent cleanup repairs, approval-gated proposals, and dry-run automation rules.</p>
                 </div>
-
-                <!-- Visual Order Fulfillment Stepper -->
-                <!-- ══ Visual Status Progression Stepper ══ -->
-<div class="dt-detail-card">
-    <div class="dt-detail-card-head">
-        <h3 class="dt-detail-card-title">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#8A681F" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-            <span>Live Order Fulfillment Lifecycle</span>
-        </h3>
-        <div style="display:flex; align-items:center; gap:6px;">
-            <button type="button" class="dt-btn dt-btn-pale" style="height:26px; padding:0 10px; font-size:10.5px;" onclick="window.DT_ORDER_STATUS.openStatusModal('DT-ORD-90281', 'dispatched')">
-                <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-                <span>Change Stage</span>
-            </button>
-        </div>
-    </div>
-    <div class="dt-detail-card-body" style="padding:10px 16px 16px 16px;">
-        <div class="dt-status-stepper">
-                                    <div class="dt-step-node current" style="cursor:pointer;" onclick="window.DT_ORDER_STATUS.openStatusModal('DT-ORD-90281', 'pending')" title="Click to transition to Order Placed">
-                <div class="dt-step-icon">
-                                        1                                    </div>
-                <span class="dt-step-label">Order Placed</span>
-                <span class="dt-step-time">11:20 AM</span>
-            </div>
-                                    <div class="dt-step-node " style="cursor:pointer;" onclick="window.DT_ORDER_STATUS.openStatusModal('DT-ORD-90281', 'confirmed')" title="Click to transition to Payment Confirmed">
-                <div class="dt-step-icon">
-                                        2                                    </div>
-                <span class="dt-step-label">Payment Confirmed</span>
-                <span class="dt-step-time">11:25 AM</span>
-            </div>
-                                    <div class="dt-step-node " style="cursor:pointer;" onclick="window.DT_ORDER_STATUS.openStatusModal('DT-ORD-90281', 'processing')" title="Click to transition to Processing">
-                <div class="dt-step-icon">
-                                        3                                    </div>
-                <span class="dt-step-label">Processing</span>
-                <span class="dt-step-time">11:30 AM</span>
-            </div>
-                                    <div class="dt-step-node " style="cursor:pointer;" onclick="window.DT_ORDER_STATUS.openStatusModal('DT-ORD-90281', 'packed')" title="Click to transition to Packed in Box">
-                <div class="dt-step-icon">
-                                        4                                    </div>
-                <span class="dt-step-label">Packed in Box</span>
-                <span class="dt-step-time">11:40 AM</span>
-            </div>
-                                    <div class="dt-step-node " style="cursor:pointer;" onclick="window.DT_ORDER_STATUS.openStatusModal('DT-ORD-90281', 'shipped')" title="Click to transition to Depot Dispatched">
-                <div class="dt-step-icon">
-                                        5                                    </div>
-                <span class="dt-step-label">Depot Dispatched</span>
-                <span class="dt-step-time">11:45 AM</span>
-            </div>
-                                    <div class="dt-step-node " style="cursor:pointer;" onclick="window.DT_ORDER_STATUS.openStatusModal('DT-ORD-90281', 'delivered')" title="Click to transition to Delivered">
-                <div class="dt-step-icon">
-                                        6                                    </div>
-                <span class="dt-step-label">Delivered</span>
-                <span class="dt-step-time">Est. Tomorrow</span>
-            </div>
-                    </div>
-    </div>
-</div>
-
-                <!-- 2-Column Responsive Order Grid -->
-                <div class="dt-view-grid">
-                    <!-- Left Column: Line Items, Addresses, Notes -->
-                    <div>
-                        <div class="dt-detail-card">
-    <div class="dt-detail-card-head">
-        <h3 class="dt-detail-card-title">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#8A681F" stroke-width="2.2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
-            <span>Order Line Items (2)</span>
-        </h3>
-    </div>
-    <div class="dt-detail-card-body" style="padding:0;">
-                <table class="dt-item-table">
-            <thead>
-                <tr>
-                    <th>Product &amp; SKU</th>
-                    <th>Variant</th>
-                    <th style="text-align:center;">Qty</th>
-                    <th style="text-align:right;">Unit Price</th>
-                    <th style="text-align:right;">Total (₹)</th>
-                </tr>
-            </thead>
-            <tbody>
-                                <tr>
-                    <td>
-                        <div class="dt-item-prod-cell">
-                            <img src="/assets/images/product1.png" alt="Nilambari Silk Saree with Rich Zari Pallu" class="dt-item-img">
-                            <div class="dt-item-meta">
-                                                                <a href="/admin/products/view.php?id=1" class="dt-item-name">Nilambari Silk Saree with Rich Zari Pallu</a>
-                                                                <span class="dt-item-sku">SKU: KLN-SR-111</span>
-                            </div>
-                        </div>
-                    </td>
-                    <td>
-                                                <span style="font-size:11px; color:#94A3B8;">Not specified</span>
-                                            </td>
-                    <td style="text-align:center; font-weight:800; font-size:12px;">
-                        16 pcs
-                    </td>
-                    <td style="text-align:right; font-weight:700; color:#475569;">
-                        ₹1,399.00                    </td>
-                    <td style="text-align:right; font-weight:800; color:#181512; font-size:13px;">
-                        ₹22,384.00                    </td>
-                </tr>
-                                <tr>
-                    <td>
-                        <div class="dt-item-prod-cell">
-                            <img src="/assets/images/product2.png" alt="Royal Banarasi Meenakari Silk Saree" class="dt-item-img">
-                            <div class="dt-item-meta">
-                                                                <a href="/admin/products/view.php?id=2" class="dt-item-name">Royal Banarasi Meenakari Silk Saree</a>
-                                                                <span class="dt-item-sku">SKU: BNR-SR-204</span>
-                            </div>
-                        </div>
-                    </td>
-                    <td>
-                                                <span style="font-size:11px; color:#94A3B8;">Not specified</span>
-                                            </td>
-                    <td style="text-align:center; font-weight:800; font-size:12px;">
-                        8 pcs
-                    </td>
-                    <td style="text-align:right; font-weight:700; color:#475569;">
-                        ₹2,499.00                    </td>
-                    <td style="text-align:right; font-weight:800; color:#181512; font-size:13px;">
-                        ₹19,992.00                    </td>
-                </tr>
-                            </tbody>
-        </table>
-            </div>
-</div>
-                        <div class="dt-detail-card">
-    <div class="dt-detail-card-head" style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 class="dt-detail-card-title">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#8A681F" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-            <span>Delivery &amp; Billing Destination</span>
-        </h3>
-        <button type="button" class="dt-btn dt-btn-pale" onclick="window.DT_ORDER_VIEW.openAddressEditModal('DT-ORD-90281')" style="padding:4px 10px; font-size:11px; height:28px; display:inline-flex; align-items:center; gap:5px;">
-            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-            <span>Edit Addresses</span>
-        </button>
-    </div>
-    <div class="dt-detail-card-body" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-        <!-- Shipping Address -->
-        <div class="dt-address-box" id="shippingAddressCardBox" style="position:relative; background:#FAF8F4; border:1px solid #E2DFD7; border-radius:8px; padding:12px 14px;">
-            <button type="button" class="dt-copy-btn" onclick="window.DT_ORDER_VIEW.copyAddress('shippingAddressFullBlock', 'Shipping Address')" style="position:absolute; top:10px; right:10px;">Copy</button>
-            <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#8A681F" stroke-width="2.2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
-                <strong style="color:#8A681F; font-size:11px; text-transform:uppercase; letter-spacing:0.4px;">Shipping / Godown Destination</strong>
-            </div>
-
-            <div id="shippingAddressFullBlock">
-                <div id="shippingRecipientText" style="color:#181512; font-weight:800; font-size:13px; margin-bottom:2px;">Radhika Sarees Emporium</div>
-                <div id="shippingPhoneText" style="color:#64748B; font-size:11.5px; font-weight:600; margin-bottom:4px;">TEL: 9876543210</div>
-                <div id="shippingAddressDisplay" style="color:#334155; font-size:12px; line-height:1.45;">Ring Road Textile Market</div>
-            </div>
-        </div>
-
-        <!-- Billing Address -->
-        <div class="dt-address-box" id="billingAddressCardBox" style="position:relative; background:#FAF8F4; border:1px solid #E2DFD7; border-radius:8px; padding:12px 14px;">
-            <button type="button" class="dt-copy-btn" onclick="window.DT_ORDER_VIEW.copyAddress('billingAddressFullBlock', 'Billing Address')" style="position:absolute; top:10px; right:10px;">Copy</button>
-            <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#8A681F" stroke-width="2.2"><path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-4"></path><path d="M9 9h1"></path><path d="M9 13h1"></path><path d="M9 17h1"></path></svg>
-                <strong style="color:#8A681F; font-size:11px; text-transform:uppercase; letter-spacing:0.4px;">GST Invoicing Billing Address</strong>
-            </div>
-
-            <div id="billingAddressFullBlock">
-                <div id="billingFirmText" style="color:#181512; font-weight:800; font-size:13px; margin-bottom:2px;">Radhika Sarees Emporium</div>
-                <div id="billingGstinText" style="color:#64748B; font-size:11.5px; font-weight:600; margin-bottom:4px;">GSTIN: <span style="color:#8A681F; font-weight:800; font-family:monospace;">24AAECJ1928K1Z5</span></div>
-                <div id="billingAddressDisplay" style="color:#334155; font-size:12px; line-height:1.45;">Ring Road Textile Market</div>
-            </div>
-        </div>
-    </div>
-</div>
-                        <div class="dt-detail-card" style="background:#FFFFFF; border:1px solid #E2DFD7; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.04); overflow:hidden;">
-    <!-- Card Header -->
-    <div class="dt-detail-card-head" style="padding:12px 16px; background:#FAF8F4; border-bottom:1.5px solid #E2DFD7; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <div style="display:flex; align-items:center; gap:8px;">
-            <div style="width:28px; height:28px; border-radius:6px; background:#FAF5E8; border:1px solid #D4AF37; display:flex; align-items:center; justify-content:center; color:#8A681F; flex-shrink:0;">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#8A681F" stroke-width="2.3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-            </div>
-            <div>
-                <h3 class="dt-detail-card-title" style="margin:0; font-size:13.5px; font-weight:800; color:#181512; display:flex; align-items:center; gap:6px;">
-                    <span>Internal Admin Notes</span>
-                    <span id="adminNotesCountBadge" style="font-size:10px; font-weight:800; background:#FAF5E8; color:#8A681F; border:1px solid #D4AF37; padding:1px 7px; border-radius:12px;">0 Notes</span>
-                </h3>
-            </div>
-        </div>
-        <div style="display:flex; align-items:center; gap:6px;">
-            <span style="font-size:10.5px; font-weight:700; color:#64748B; background:#F1F5F9; border:1px solid #CBD5E1; padding:2px 8px; border-radius:4px; display:inline-flex; align-items:center; gap:4px;">
-                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                <span>Staff Only • Private</span>
-            </span>
-        </div>
-    </div>
-
-    <!-- Card Body -->
-    <div class="dt-detail-card-body" style="padding:14px 16px; display:flex; flex-direction:column; gap:12px;">
-
-        <!-- Notes Timeline / Thread List -->
-        <div class="dt-notes-list" id="adminNotesList" style="display:flex; flex-direction:column; gap:10px;">
-                    </div>
-
-        <!-- Next-Level Note Composer Section -->
-        <div style="background:#FDFBF7; border:1.5px solid #D4AF37; border-radius:8px; padding:12px 14px; margin-top:4px; box-shadow:0 2px 6px rgba(212,175,55,0.1);">
-
-            <!-- Category Chips Selector -->
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
-                <div style="font-size:10.5px; font-weight:800; color:#8A681F; text-transform:uppercase; letter-spacing:0.4px; display:flex; align-items:center; gap:4px;">
-                    <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#8A681F" stroke-width="2.3"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
-                    <span>Note Category:</span>
-                </div>
-                <input type="hidden" id="adminNoteSelectedTag" value="Dispatch Verification">
-                <div id="adminNoteTagChips" style="display:flex; flex-wrap:wrap; gap:4px;">
-                    <button type="button" onclick="window.DT_ORDER_VIEW.selectNoteTag(this, 'Dispatch Verification')" class="dt-note-tag-chip is-active" style="display:inline-flex; align-items:center; gap:4px; padding:2px 8px; font-size:10px; font-weight:800; border-radius:4px; border:1px solid #D4AF37; background:#8A681F; color:#FFFFFF; cursor:pointer; transition:all 0.15s ease;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16.5 9.4L7.55 4.24a1.78 1.78 0 0 0-2.5 1.55v12.42a1.78 1.78 0 0 0 2.5 1.55L16.5 14.6a1.78 1.78 0 0 0 0-3.2z"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><line x1="12" y1="22" x2="12" y2="12"></line></svg><span>Dispatch</span></button>
-                    <button type="button" onclick="window.DT_ORDER_VIEW.selectNoteTag(this, 'QC Audit')" class="dt-note-tag-chip" style="padding:2px 8px; font-size:10px; font-weight:700; border-radius:4px; border:1px solid #CBD5E1; background:#FFFFFF; color:#475569; cursor:pointer; transition:all 0.15s ease;">QC Check</button>
-                    <button type="button" onclick="window.DT_ORDER_VIEW.selectNoteTag(this, 'Payment Verification')" class="dt-note-tag-chip" style="padding:2px 8px; font-size:10px; font-weight:700; border-radius:4px; border:1px solid #CBD5E1; background:#FFFFFF; color:#475569; cursor:pointer; transition:all 0.15s ease;">Payment</button>
-                    <button type="button" onclick="window.DT_ORDER_VIEW.selectNoteTag(this, 'Customer Follow-up')" class="dt-note-tag-chip" style="padding:2px 8px; font-size:10px; font-weight:700; border-radius:4px; border:1px solid #CBD5E1; background:#FFFFFF; color:#475569; cursor:pointer; transition:all 0.15s ease;">Call Log</button>
-                    <button type="button" onclick="window.DT_ORDER_VIEW.selectNoteTag(this, 'Urgent Attention')" class="dt-note-tag-chip" style="padding:2px 8px; font-size:10px; font-weight:700; border-radius:4px; border:1px solid #CBD5E1; background:#FFFFFF; color:#475569; cursor:pointer; transition:all 0.15s ease;">Urgent</button>
+                <div class="adm-page-actions" style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="dt-btn dt-btn-pale" onclick="audRunScan(false)">Run Read-Only Audit</button>
+                    <button type="button" class="dt-btn dt-btn-gold" onclick="audRunScan(true)">Run + Apply Safe Repairs</button>
+                    <a href="/admin/system/health.php" class="dt-btn dt-btn-pale" style="text-decoration:none;">System Health</a>
                 </div>
             </div>
 
-            <!-- Smart Textarea -->
-            <div style="position:relative; margin-bottom:8px;">
-                <textarea id="newAdminNoteInput" rows="2" placeholder="Write confidential internal dispatch note, warehouse QC observation, or customer phone notes... (Ctrl + Enter to post)" onkeydown="if((event.ctrlKey || event.metaKey) && event.key === 'Enter') window.DT_ORDER_VIEW.addNote()" style="width:100%; min-height:56px; border:1.5px solid #CBD5E1; border-radius:6px; padding:8px 10px; font-family:'Plus Jakarta Sans', sans-serif; font-size:12px; line-height:1.4; color:#181512; background:#FFFFFF; box-sizing:border-box; outline:none; transition:border-color 0.15s ease, box-shadow 0.15s ease; resize:vertical;"></textarea>
+            <!-- Last Audit Run KPIs -->
+            <div class="adm-kpi-grid" style="margin-bottom:16px;">
+                <div class="adm-kpi-card"><div class="adm-kpi-top"><span class="adm-kpi-label">Checks Run</span></div><div class="adm-kpi-val" id="audKpiChecked">0</div></div>
+                <div class="adm-kpi-card"><div class="adm-kpi-top"><span class="adm-kpi-label">Passed</span></div><div class="adm-kpi-val" id="audKpiPassed" style="color:#15803D;">0</div></div>
+                <div class="adm-kpi-card"><div class="adm-kpi-top"><span class="adm-kpi-label">Attention / Failed</span></div><div class="adm-kpi-val" id="audKpiFailed" style="color:#DC2626;">0</div></div>
+                <div class="adm-kpi-card"><div class="adm-kpi-top"><span class="adm-kpi-label">Skipped / Unavailable</span></div><div class="adm-kpi-val" id="audKpiSkipped" style="color:#B45309;">0</div></div>
             </div>
 
-            <!-- Quick Preset Snippet Buttons -->
-            <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-bottom:10px;">
-                <span style="font-size:10px; font-weight:700; color:#64748B;">Quick Snippets:</span>
-                <button type="button" onclick="window.DT_ORDER_VIEW.insertNoteSnippet('Manifest verified with Surat floor. Ready for dock handover.')" class="dt-btn dt-btn-pale dt-snippet-btn" style="padding:2px 8px; font-size:10px; height:24px;">+ Manifest Verified</button>
-                <button type="button" onclick="window.DT_ORDER_VIEW.insertNoteSnippet('Packed in heavy-duty tamper proof master carton with Silk Mark tag.')" class="dt-btn dt-btn-pale dt-snippet-btn" style="padding:2px 8px; font-size:10px; height:24px;">+ Packed in Carton</button>
-                <button type="button" onclick="window.DT_ORDER_VIEW.insertNoteSnippet('Payment UTR confirmed via ICICI bank portal.')" class="dt-btn dt-btn-pale dt-snippet-btn" style="padding:2px 8px; font-size:10px; height:24px;">+ UTR Confirmed</button>
-                <button type="button" onclick="window.DT_ORDER_VIEW.insertNoteSnippet('Buyer requested priority cargo transit delivery before Monday.')" class="dt-btn dt-btn-pale dt-snippet-btn" style="padding:2px 8px; font-size:10px; height:24px;">+ Priority Transit</button>
-            </div>
-
-            <!-- Composer Actions Row -->
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-top:1px solid #E2DFD7; padding-top:8px;">
-                <div style="display:flex; align-items:center; gap:6px; font-size:11px; color:#64748B;">
-                    <div style="width:8px; height:8px; border-radius:50%; background:#16A34A;"></div>
-                    <span>Posting as <strong id="dtOrderNoteAuthor">DT Brand Admin</strong></span>
-                </div>
-                <button type="button" class="dt-btn dt-btn-gold" onclick="window.DT_ORDER_VIEW.addNote()" style="height:32px; padding:0 16px; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; gap:6px;">
-                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#181512" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-                    <span>Post Admin Note</span>
-                </button>
-            </div>
-        </div>
-
-    </div>
-</div>
-                        <div class="dt-detail-card">
-    <div class="dt-detail-card-head">
-        <h3 class="dt-detail-card-title">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#8A681F" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-            <span>Activity History &amp; Audit Trail</span>
-        </h3>
-    </div>
-    <div class="dt-detail-card-body">
-        <div class="dt-activity-timeline" id="dtOrderActivityTimeline">
-                                            <div class="dt-activity-item">
-                    <div class="dt-activity-dot" style="background:#8A681F;"></div>
-                    <span class="dt-activity-title">Fulfillment Status: Dispatched</span>
-                    <span class="dt-activity-meta">Recorded • Current Order State</span>
-                </div>
-                                <div class="dt-activity-item">
-                    <div class="dt-activity-dot" style="background:#15803D;"></div>
-                    <span class="dt-activity-title">Payment Status: Paid</span>
-                    <span class="dt-activity-meta">UPI • Recorded</span>
-                </div>
-                                <div class="dt-activity-item">
-                    <div class="dt-activity-dot" style="background:#64748B;"></div>
-                    <span class="dt-activity-title">Order Placed (Wholesale)</span>
-                    <span class="dt-activity-meta">Recorded • Customer: Buyer</span>
-                </div>
-                                    </div>
-    </div>
-</div>
-                    </div>
-
-                    <!-- Right Column: Financial Summary, Customer Profile, Payment & Shipping -->
-                    <div>
-                        <div class="dt-detail-card">
-    <div class="dt-detail-card-head">
-        <h3 class="dt-detail-card-title">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#8A681F" stroke-width="2.2"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg>
-            <span>Payment &amp; Financial Summary</span>
-        </h3>
-        <span class="dt-pay-badge paid">PAID</span>
-    </div>
-    <div class="dt-detail-card-body" style="padding:10px 16px;">
-        <table class="dt-summary-table" style="width:100%;">
-            <tr>
-                <td class="dt-sum-label">Item Subtotal</td>
-                <td class="dt-sum-val">
-                    <div style="display:flex; align-items:center; justify-content:flex-end; gap:2px;">
-                        <svg class="dt-rupee-svg" viewBox="0 0 24 24" width="11" height="11"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg>
-                        <span>44,688</span>
-                    </div>
-                </td>
-            </tr>
-            <tr>
-                <td class="dt-sum-label">Wholesale Bulk Discount</td>
-                <td class="dt-sum-val" style="color:#15803D;">
-                    <div style="display:flex; align-items:center; justify-content:flex-end; gap:2px;">
-                        <span>-</span>
-                        <svg class="dt-rupee-svg" viewBox="0 0 24 24" width="11" height="11"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg>
-                        <span>2,240</span>
-                    </div>
-                </td>
-            </tr>
-            <tr>
-                <td class="dt-sum-label">GST Tax (5% Surat Handloom)</td>
-                <td class="dt-sum-val">
-                    <div style="display:flex; align-items:center; justify-content:flex-end; gap:2px;">
-                        <span>+</span>
-                        <svg class="dt-rupee-svg" viewBox="0 0 24 24" width="11" height="11"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg>
-                        <span>2,234</span>
-                    </div>
-                </td>
-            </tr>
-            <tr>
-                <td class="dt-sum-label">Depot Logistics / Freight</td>
-                <td class="dt-sum-val" style="color:#15803D; font-weight:700;">FREE (Surat Factory)</td>
-            </tr>
-            <tr class="dt-sum-total" style="border-top:1px solid #E2DFD7; font-weight:800; font-size:13px; color:#181512;">
-                <td class="dt-sum-label" style="padding-top:8px;">Grand Total Valuation</td>
-                <td class="dt-sum-val" style="padding-top:8px; color:#8A681F;">
-                    <div style="display:flex; align-items:center; justify-content:flex-end; gap:2px;">
-                        <svg class="dt-rupee-svg" viewBox="0 0 24 24" width="13" height="13"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg>
-                        <span>44,682</span>
-                    </div>
-                </td>
-            </tr>
-        </table>
-    </div>
-</div>
-                        <div class="dt-detail-card">
-    <div class="dt-detail-card-head">
-        <h3 class="dt-detail-card-title">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#8A681F" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-            <span>Customer Profile</span>
-        </h3>
-        <span class="dt-kpi-badge up" style="font-size:10px; background:#FAF5E8; border:1px solid #D4AF37; color:#8A681F;">Wholesale order</span>
-    </div>
-    <div class="dt-detail-card-body" style="display:flex; flex-direction:column; gap:10px;">
-        <div style="display:flex; align-items:center; gap:10px;">
-            <div style="width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg, #2A2010 0%, #443416 50%, #1C150B 100%); color:#FFE57F; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; border:1.5px solid #D4AF37; box-shadow:0 2px 8px rgba(212,175,55,0.3); flex-shrink:0;">
-                RA            </div>
-            <div style="display:flex; flex-direction:column; gap:2px;">
-                <span style="font-weight:800; font-size:13px; color:#181512;">Radhika Sarees Emporium</span>
-                <span style="font-size:11px; color:#64748B;">Surat Wholesaler Account • Verified</span>
-            </div>
-        </div>
-
-        <div style="display:flex; flex-direction:column; gap:6px; background:#FAF8F4; border:1px solid #E2DFD7; border-radius:6px; padding:10px; font-size:11.5px;">
-            <div style="display:flex; justify-content:space-between;">
-                <span style="color:#64748B;">Phone:</span>
-                <strong style="color:#181512;">9876543210</strong>
-            </div>
-            <div style="display:flex; justify-content:space-between;">
-                <span style="color:#64748B;">Email:</span>
-                <strong style="color:#181512;">—</strong>
-            </div>
-            <div style="display:flex; justify-content:space-between;">
-                <span style="color:#64748B;">Total Orders:</span>
-                <strong style="color:#8A681F;">1 Recorded Order</strong>
-            </div>
-        </div>
-
-        <div style="display:flex; gap:6px;">
-            <a href="https://wa.me/9876543210" target="_blank" class="dt-btn dt-btn-emerald" style="flex:1; height:30px; font-size:11px;">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.196 8.196 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24zm4.52 11.66c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.03-1.24-.75-.67-1.26-1.5-1.41-1.75-.14-.25-.02-.39.11-.51.11-.11.25-.29.37-.44.13-.14.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.34-.76-1.84-.2-.49-.4-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.77 2.7 4.29 3.79.6.26 1.07.41 1.44.53.6.19 1.15.16 1.59.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.07-.12-.23-.19-.48-.31z"/></svg>
-                <span>WhatsApp</span>
-            </a>
-            <a href="/admin/orders/ledger.php?id=DT-ORD-90281" onclick="if(window.DT_ORDER_VIEW && window.DT_ORDER_VIEW.openLedgerModal){ window.DT_ORDER_VIEW.openLedgerModal('Radhika Sarees Emporium', '9876543210', '—'); return false; }" target="_blank" class="dt-btn dt-btn-pale" style="flex:1; height:30px; font-size:11px;">
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-                <span>View Ledger</span>
-            </a>
-        </div>
-    </div>
-</div>
-                        <div class="dt-detail-card">
-    <div class="dt-detail-card-head">
-        <h3 class="dt-detail-card-title">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#8A681F" stroke-width="2.2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
-            <span>Logistics &amp; Dispatch</span>
-        </h3>
-        <span class="dt-kpi-badge up" style="font-size:10px;">Delhivery Express</span>
-    </div>
-    <div class="dt-detail-card-body" style="font-size:11.5px; display:flex; flex-direction:column; gap:8px;">
-        <div style="display:flex; justify-content:space-between;">
-            <span style="color:#64748B;">Logistics Plan:</span>
-            <strong style="color:#181512;"></strong>
-        </div>
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="color:#64748B;">Tracking Number:</span>
-            <div style="display:flex; align-items:center; gap:4px;">
-                <span style="font-family:monospace; font-weight:800; color:#8A681F;">DEL-94028491</span>
-                <button type="button" class="dt-copy-btn" style="position:static;" onclick="if(window.DT_ORDERS) window.DT_ORDERS.copyText('DEL-94028491', 'Tracking ID');" title="Copy tracking">Copy</button>
-            </div>
-        </div>
-        <div style="display:flex; justify-content:space-between;">
-            <span style="color:#64748B;">Est. Delivery:</span>
-            <strong style="color:#15803D;">17 Dec 2026 (Depot Dock)</strong>
-        </div>
-        <div style="display:flex; gap:6px; margin-top:4px;">
-            <a href="/admin/orders/shipping-label.php?id=DT-ORD-90281" class="dt-btn dt-btn-pale" style="flex:1; height:28px; font-size:11px;">
-                <span>Print Label</span>
-            </a>
-            <a href="/admin/orders/packing-slip.php?id=DT-ORD-90281" class="dt-btn dt-btn-pale" style="flex:1; height:28px; font-size:11px;">
-                <span>Packing Slip</span>
-            </a>
-        </div>
-    </div>
-</div>
-                        <div class="dt-detail-card">
-    <div class="dt-detail-card-head">
-        <h3 class="dt-detail-card-title">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#8A681F" stroke-width="2.2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
-            <span>Payment Information</span>
-        </h3>
-        <span class="dt-pay-badge paid">PAID</span>
-    </div>
-    <div class="dt-detail-card-body" style="font-size:11.5px; display:flex; flex-direction:column; gap:6px;">
-        <div style="display:flex; justify-content:space-between;">
-            <span style="color:#64748B;">Method:</span>
-            <strong style="color:#181512;">UPI</strong>
-        </div>
-        <div style="display:flex; justify-content:space-between;">
-            <span style="color:#64748B;">Transaction Ref:</span>
-            <span style="font-family:monospace; font-weight:700; color:#0369A1;"></span>
-        </div>
-        <div style="display:flex; justify-content:space-between;">
-            <span style="color:#64748B;">Paid Amount:</span>
-            <strong style="color:#15803D; font-size:12.5px;">₹44,688</strong>
-        </div>
-        <div style="display:flex; justify-content:space-between;">
-            <span style="color:#64748B;">Verified By:</span>
-            <span style="color:#475569;">ICICI Corporate Bank Gateway</span>
-        </div>
-    </div>
-</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Modals -->
-            <!-- ══ Update Status Modal (Luxury Smart Redesign) ══ -->
-<div id="updateStatusModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.65); z-index:999999; backdrop-filter:blur(4px); align-items:center; justify-content:center;" onclick="if(event.target===this)window.DT_ORDER_STATUS.closeStatusModal()">
-    <div style="background:#FFFFFF; border:1.5px solid #D4AF37; border-radius:12px; width:95%; max-width:540px; max-height:92vh; box-shadow:0 14px 44px rgba(0,0,0,0.35); display:flex; flex-direction:column; overflow:hidden; font-family:'Plus Jakarta Sans', sans-serif;">
-        <!-- Modal Header -->
-        <div style="padding:14px 20px; background:#FAF8F4; border-bottom:1.5px solid #E2DFD7; display:flex; align-items:center; justify-content:space-between; flex-shrink:0;">
-            <div style="display:flex; align-items:center; gap:10px;">
-                <div style="width:34px; height:34px; border-radius:8px; background:#FAF5E8; border:1px solid #D4AF37; display:flex; align-items:center; justify-content:center; color:#8A681F; box-shadow:0 2px 6px rgba(212,175,55,0.2);">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8A681F" stroke-width="2.3"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-                </div>
-                <div>
-                    <h3 style="margin:0; font-size:14px; font-weight:800; color:#181512;">Update Order Status &amp; Fulfillment</h3>
-                    <p style="margin:2px 0 0 0; font-size:11px; color:#64748B;">Surat Central Depot Dock • Order <strong id="modalOrderIdText" style="color:#8A681F; font-weight:800;">—</strong></p>
-                </div>
-            </div>
-            <button type="button" class="dt-btn dt-btn-pale dt-modal-close-btn" onclick="window.DT_ORDER_STATUS.closeStatusModal()" style="width:28px; height:28px; border-radius:6px; padding:0; display:flex; align-items:center; justify-content:center; cursor:pointer;" title="Close Modal"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
-        </div>
-
-        <!-- Modal Scrollable Body -->
-        <div style="padding:18px 20px; overflow-y:auto; display:flex; flex-direction:column; gap:14px; font-size:12px; color:#181512;">
-
-            <!-- Current Status & Quick Presets -->
-            <div style="background:#FAF8F4; border:1px solid #E2DFD7; border-radius:8px; padding:12px 14px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                    <span style="font-size:10.5px; font-weight:800; color:#8A681F; text-transform:uppercase; letter-spacing:0.04em;">Current Lifecycle Stage</span>
-                    <span id="modalCurrentStatusBadge" class="dt-status-badge shipped">
-                        <span class="dt-status-dot"></span>
-                        <span id="modalCurrentStatusBadgeText">SHIPPED</span>
-                    </span>
-                </div>
-
-                <!-- Recommended 1-Click Fast Presets (100% Real Vector SVGs) -->
-                <div style="font-size:11px; color:#64748B; margin-bottom:6px; font-weight:700;">Recommended Fast Transitions:</div>
-                <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                    <button type="button" class="dt-btn dt-btn-pale" onclick="window.DT_ORDER_STATUS.selectPreset('packed', 'QC Passed - 100% Handloom Silk Mark Verified')" style="padding:5px 10px; font-size:11px; font-weight:700; display:inline-flex; align-items:center; gap:5px;">
-                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-                        <span>Packed &amp; QC Pass</span>
-                    </button>
-                    <button type="button" class="dt-btn dt-btn-pale" onclick="window.DT_ORDER_STATUS.selectPreset('shipped', 'Dispatched from Surat Dock 1 via VRL Logistics')" style="padding:5px 10px; font-size:11px; font-weight:700; display:inline-flex; align-items:center; gap:5px;">
-                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
-                        <span>Handover to Courier</span>
-                    </button>
-                    <button type="button" class="dt-btn dt-btn-pale" onclick="window.DT_ORDER_STATUS.selectPreset('out_for_delivery', 'Out for local godown delivery')" style="padding:5px 10px; font-size:11px; font-weight:700; display:inline-flex; align-items:center; gap:5px;">
-                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                        <span>Out for Delivery</span>
-                    </button>
-                    <button type="button" class="dt-btn dt-btn-pale" onclick="window.DT_ORDER_STATUS.selectPreset('delivered', 'Delivered to consignee and payment cleared')" style="padding:5px 10px; font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:5px;">
-                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#15803D" stroke-width="2.4"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-                        <span>Delivered</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Target Status Selector -->
-            <div>
-                <label style="font-size:11.5px; font-weight:750; color:#181512; display:block; margin-bottom:4px;">New Target Status</label>
-                <select id="modalNewStatus" class="dt-order-search-input" style="height:38px; font-weight:750; border-radius:6px; border:1px solid #D4AF37; background:#FFFFFF; padding:0 10px; width:100%; box-sizing:border-box;">
-                    <optgroup label="Warehouse &amp; Production Phase">
-                        <option value="pending">Pending Verification</option>
-                        <option value="confirmed">Confirmed / Payment Verified</option>
-                        <option value="processing">Processing &amp; Loom Weaving</option>
-                        <option value="packed">Packed &amp; QC Silk Mark Passed</option>
-                    </optgroup>
-                    <optgroup label="Logistics &amp; Transport Phase">
-                        <option value="shipped">Shipped / In Transit (Depot Dispatch)</option>
-                        <option value="out_for_delivery">Out for Godown Delivery</option>
-                        <option value="delivered">Delivered</option>
-                    </optgroup>
-                    <optgroup label="Reverse &amp; Exceptions">
-                        <option value="return_initiated">Return Initiated</option>
-                        <option value="returned">Returned to Depot</option>
-                        <option value="refunded">Refunded &amp; Closed</option>
-                        <option value="cancelled">Cancelled</option>
-                    </optgroup>
-                </select>
-            </div>
-
-            <!-- Recommended Carrier & AWB Tracking Section -->
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-                <div>
-                    <label style="font-size:11.5px; font-weight:750; color:#181512; display:block; margin-bottom:4px;">Logistics Carrier</label>
-                    <select id="modalCarrierSelect" class="dt-order-search-input" style="height:38px; border-radius:6px; border:1px solid #D4AF37; background:#FFFFFF; padding:0 10px; width:100%; box-sizing:border-box; font-weight:600;">
-                        <option value="VRL Logistics Depot">VRL Logistics Depot (Surat)</option>
-                        <option value="BlueDart Surface">BlueDart Surface Cargo</option>
-                        <option value="Delhivery Express">Delhivery B2B Freight</option>
-                        <option value="TCI Freight Godown">TCI Freight (Ring Road)</option>
-                        <option value="DTDC Wholesale">DTDC Wholesale Parcel</option>
-                        <option value="Safexpress Depot">Safexpress Logistics Hub</option>
-                        <option value="Local Surat Depot Delivery">Local Surat Auto Delivery</option>
-                    </select>
-                </div>
-                <div>
-                    <label style="font-size:11.5px; font-weight:750; color:#181512; display:flex; justify-content:space-between; margin-bottom:4px;">
-                        <span>AWB / Tracking Number</span>
-                        <a href="javascript:void(0)" onclick="window.DT_ORDER_STATUS.autoGenerateAWB()" style="color:#8A681F; font-weight:700; font-size:10.5px; text-decoration:none; display:inline-flex; align-items:center; gap:3px;">
-                            <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#8A681F" stroke-width="2.3"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                            <span>Generate</span>
-                        </a>
-                    </label>
-                    <input type="text" id="modalTrackingInput" placeholder="e.g. VRL-99821" value="VRL-99821" class="dt-order-search-input" style="height:38px; border-radius:6px; border:1px solid #D4AF37; font-weight:750; padding:0 10px; width:100%; box-sizing:border-box;">
-                </div>
-            </div>
-
-            <!-- WhatsApp Instant Notification Toggle -->
-            <div style="background:#F0FDF4; border:1px solid #86EFAC; border-radius:8px; padding:10px 12px; display:flex; align-items:center; gap:10px;">
-                <input type="checkbox" id="modalNotifyWhatsApp" checked style="width:16px; height:16px; accent-color:#15803D; cursor:pointer;">
-                <label for="modalNotifyWhatsApp" style="cursor:pointer; font-size:11.5px; color:#15803D; font-weight:700; display:flex; align-items:center; gap:6px;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                    <span>Send 1-Click WhatsApp Live Tracking Alert to Consignee</span>
-                </label>
-            </div>
-
-            <!-- Status Transition Reason / Notes -->
-            <div>
-                <label style="font-size:11.5px; font-weight:750; color:#181512; display:block; margin-bottom:4px;">Status Transition Reason (Optional)</label>
-                <input type="text" id="modalStatusReason" placeholder="e.g. Manifest verified and passed to courier dock" value="Manifest verified and passed to courier dock" class="dt-order-search-input" style="height:38px; border-radius:6px; border:1px solid #D4AF37; font-weight:600; padding:0 10px; width:100%; box-sizing:border-box;">
-                <div style="margin-top:5px; display:flex; gap:6px; flex-wrap:wrap;">
-                    <span onclick="document.getElementById('modalStatusReason').value=this.textContent" style="font-size:10px; background:#FAF5E8; color:#8A681F; padding:2px 8px; border-radius:4px; cursor:pointer; border:1px solid #D4AF37; font-weight:700;">QC Passed &amp; Manifest Verified</span>
-                    <span onclick="document.getElementById('modalStatusReason').value=this.textContent" style="font-size:10px; background:#FAF5E8; color:#8A681F; padding:2px 8px; border-radius:4px; cursor:pointer; border:1px solid #D4AF37; font-weight:700;">Loaded on Truck #14 (Surat Hub)</span>
-                    <span onclick="document.getElementById('modalStatusReason').value=this.textContent" style="font-size:10px; background:#FAF5E8; color:#8A681F; padding:2px 8px; border-radius:4px; cursor:pointer; border:1px solid #D4AF37; font-weight:700;">Consignee E-Sign Delivered</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Modal Footer -->
-        <div style="padding:12px 20px; background:#FAF8F4; border-top:1.5px solid #E2DFD7; display:flex; justify-content:space-between; align-items:center; flex-shrink:0;">
-            <div style="font-size:11px; color:#64748B;">Surat Wholesale Central Depot</div>
-            <div style="display:flex; gap:8px;">
-                <button type="button" class="dt-btn dt-btn-pale" onclick="window.DT_ORDER_STATUS.closeStatusModal()" style="height:34px; padding:0 14px; font-size:11.5px; display:inline-flex; align-items:center; gap:5px;">
-                    <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                    <span>Cancel</span>
-                </button>
-                <button type="button" class="dt-btn dt-btn-gold" onclick="window.DT_ORDER_STATUS.confirmStatusUpdate()" style="height:34px; padding:0 16px; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; gap:5px;">
-                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#181512" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                    <span>Confirm &amp; Sync Status</span>
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- ══ Cancel Order Modal ══ -->
-<div id="cancelOrderModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); z-index:999999; backdrop-filter:blur(4px); align-items:center; justify-content:center;" onclick="if(event.target===this)window.DT_ORDER_STATUS.closeCancelModal()">
-    <div style="background:#FFFFFF; border:1px solid #FECACA; border-radius:12px; width:95%; max-width:460px; box-shadow:0 8px 30px rgba(0,0,0,0.3); overflow:hidden; font-family:'Plus Jakarta Sans', sans-serif;">
-        <div style="padding:14px 18px; background:#FEF2F2; border-bottom:1px solid #FECACA; display:flex; align-items:center; justify-content:space-between;">
-            <h3 style="margin:0; font-size:14px; font-weight:800; color:#DC2626; display:flex; align-items:center; gap:6px;">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
-                <span>Cancel Order Confirmation</span>
-            </h3>
-            <button type="button" class="dt-btn dt-btn-pale dt-modal-close-btn" onclick="window.DT_ORDER_STATUS.closeCancelModal()" style="width:28px; height:28px; border-radius:6px; padding:0; display:flex; align-items:center; justify-content:center; cursor:pointer;" title="Close Modal">
-                <svg viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-            </button>
-        </div>
-        <div style="padding:16px 18px; display:flex; flex-direction:column; gap:12px; font-size:12px;">
-            <div style="color:#475569;">
-                Are you sure you want to cancel order <strong id="cancelModalOrderIdText" style="color:#DC2626;">—</strong>?
-            </div>
-
-            <div>
-                <label style="font-size:11.5px; font-weight:700; color:#475569; display:block; margin-bottom:4px;">Cancellation Reason</label>
-                <select id="cancelReasonSelect" class="dt-order-search-input" style="height:36px; border-radius:6px;">
-                    <option value="Customer Request">Customer Request via WhatsApp/Phone</option>
-                    <option value="Out of Stock / Weave Delay">Out of Stock / Loom Weaving Delay</option>
-                    <option value="Payment Gateway Failure">Payment Gateway Failure</option>
-                    <option value="Undeliverable Address">Undeliverable Pin Code / Godown Address</option>
-                    <option value="Duplicate Order">Duplicate Order Placed</option>
-                </select>
-            </div>
-        </div>
-        <div style="padding:12px 18px; background:#FAF8F4; border-top:1px solid #E2DFD7; display:flex; justify-content:flex-end; gap:8px;">
-            <button type="button" class="dt-btn dt-btn-pale" onclick="window.DT_ORDER_STATUS.closeCancelModal()" style="height:34px; padding:0 14px; font-size:11.5px;">Keep Order</button>
-            <button type="button" class="dt-btn dt-btn-danger" onclick="window.DT_ORDER_STATUS.confirmCancelOrder()" style="height:34px; padding:0 16px; font-size:11.5px; font-weight:700; display:inline-flex; align-items:center; gap:5px;">
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                <span>Confirm Cancellation</span>
-            </button>
-        </div>
-    </div>
-</div>
-
-<!-- ══ Permanent Delete Order Modal (Single Order) ══ -->
-<div id="deleteOrderModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.65); z-index:999999; backdrop-filter:blur(4px); align-items:center; justify-content:center;" onclick="if(event.target===this)window.DT_ORDER_STATUS.closeDeleteModal()">
-    <div style="background:#FFFFFF; border:1.5px solid #EF4444; border-radius:12px; width:95%; max-width:480px; box-shadow:0 12px 40px rgba(0,0,0,0.35); overflow:hidden; font-family:'Plus Jakarta Sans', sans-serif;">
-        <div style="padding:14px 18px; background:#FEF2F2; border-bottom:1.5px solid #FECACA; display:flex; align-items:center; justify-content:space-between;">
-            <div style="display:flex; align-items:center; gap:8px;">
-                <div style="width:32px; height:32px; border-radius:8px; background:#FEE2E2; border:1px solid #FCA5A5; display:flex; align-items:center; justify-content:center; color:#DC2626;">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
-                </div>
-                <div>
-                    <h3 style="margin:0; font-size:14px; font-weight:800; color:#991B1B;">Permanently Delete Order</h3>
-                    <p style="margin:2px 0 0 0; font-size:11px; color:#64748B;">Surat Central Depot • Order <strong id="deleteModalOrderIdText" style="color:#DC2626; font-weight:800;">—</strong></p>
-                </div>
-            </div>
-            <button type="button" class="dt-btn dt-btn-pale dt-modal-close-btn" onclick="window.DT_ORDER_STATUS.closeDeleteModal()" style="width:28px; height:28px; border-radius:6px; padding:0; display:flex; align-items:center; justify-content:center; cursor:pointer;" title="Close Modal">
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-            </button>
-        </div>
-        <div style="padding:18px 20px; display:flex; flex-direction:column; gap:12px; font-size:12.5px; color:#181512;">
-            <div style="background:#FFF1F2; border:1px solid #FDA4AF; border-radius:8px; padding:12px 14px; color:#9F1239; font-size:12px; line-height:1.5;">
-                <strong>Warning: Irreversible Database Action</strong><br>
-                This will completely and permanently remove order <strong id="deleteModalOrderIdWarning" style="font-weight:800; color:#991B1B;">—</strong>, all associated line items, status logs, and payment records from the live MySQL database.
-            </div>
-            <p style="margin:0; font-size:11.5px; color:#64748B;">
-                Are you sure you want to proceed with permanent deletion? This action cannot be rolled back.
-            </p>
-        </div>
-        <div style="padding:12px 20px; background:#FAF8F4; border-top:1.5px solid #E2DFD7; display:flex; justify-content:flex-end; gap:8px;">
-            <button type="button" class="dt-btn dt-btn-pale" onclick="window.DT_ORDER_STATUS.closeDeleteModal()" style="height:34px; padding:0 14px; font-size:11.5px;">Keep Order</button>
-            <button type="button" class="dt-btn" onclick="window.DT_ORDER_STATUS.confirmDeleteOrder()" style="height:34px; padding:0 16px; font-size:11.5px; font-weight:800; background:#DC2626; color:#FFFFFF; border:1px solid #B91C1C; border-radius:6px; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 8px rgba(220,38,38,0.3); cursor:pointer;">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                <span>Permanently Delete</span>
-            </button>
-        </div>
-    </div>
-</div>
-
-<!-- ══ Bulk Delete Orders Modal (Multi-Select) ══ -->
-<div id="bulkDeleteOrderModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.65); z-index:999999; backdrop-filter:blur(4px); align-items:center; justify-content:center;" onclick="if(event.target===this)window.DT_BULK_ACTIONS.closeBulkDeleteModal()">
-    <div style="background:#FFFFFF; border:1.5px solid #EF4444; border-radius:12px; width:95%; max-width:480px; box-shadow:0 12px 40px rgba(0,0,0,0.35); overflow:hidden; font-family:'Plus Jakarta Sans', sans-serif;">
-        <div style="padding:14px 18px; background:#FEF2F2; border-bottom:1.5px solid #FECACA; display:flex; align-items:center; justify-content:space-between;">
-            <div style="display:flex; align-items:center; gap:8px;">
-                <div style="width:32px; height:32px; border-radius:8px; background:#FEE2E2; border:1px solid #FCA5A5; display:flex; align-items:center; justify-content:center; color:#DC2626;">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
-                </div>
-                <div>
-                    <h3 style="margin:0; font-size:14px; font-weight:800; color:#991B1B;">Bulk Delete Orders Confirmation</h3>
-                    <p style="margin:2px 0 0 0; font-size:11px; color:#64748B;">Surat Central Depot • Multi-Select Purge</p>
-                </div>
-            </div>
-            <button type="button" class="dt-btn dt-btn-pale dt-modal-close-btn" onclick="window.DT_BULK_ACTIONS.closeBulkDeleteModal()" style="width:28px; height:28px; border-radius:6px; padding:0; display:flex; align-items:center; justify-content:center; cursor:pointer;" title="Close Modal">
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-            </button>
-        </div>
-        <div style="padding:18px 20px; display:flex; flex-direction:column; gap:12px; font-size:12.5px; color:#181512;">
-            <div style="background:#FFF1F2; border:1px solid #FDA4AF; border-radius:8px; padding:12px 14px; color:#9F1239; font-size:12px; line-height:1.5;">
-                <strong>Warning: Permanent Database Purge</strong><br>
-                You are about to permanently delete <strong id="bulkDeleteCountText" style="font-weight:800; color:#991B1B;">0 orders</strong> from the live MySQL database. All corresponding items, inventory allocations, and timeline histories will be completely purged.
-            </div>
-            <p style="margin:0; font-size:11.5px; color:#64748B;">
-                This operation is irreversible. Are you sure you want to proceed?
-            </p>
-        </div>
-        <div style="padding:12px 20px; background:#FAF8F4; border-top:1.5px solid #E2DFD7; display:flex; justify-content:flex-end; gap:8px;">
-            <button type="button" class="dt-btn dt-btn-pale" onclick="window.DT_BULK_ACTIONS.closeBulkDeleteModal()" style="height:34px; padding:0 14px; font-size:11.5px;">Cancel</button>
-            <button type="button" class="dt-btn" onclick="window.DT_BULK_ACTIONS.confirmBulkDelete()" style="height:34px; padding:0 16px; font-size:11.5px; font-weight:800; background:#DC2626; color:#FFFFFF; border:1px solid #B91C1C; border-radius:6px; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 8px rgba(220,38,38,0.3); cursor:pointer;">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                <span>Permanently Delete Selected</span>
-            </button>
-        </div>
-    </div>
-</div>
-
-<!-- ══ GST Tax Invoice Preview Modal ══ -->
-<div id="orderInvoiceModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.65); z-index:999999; backdrop-filter:blur(4px); align-items:center; justify-content:center;" onclick="if(event.target===this)window.DT_ORDER_VIEW.closeInvoiceModal()">
-    <div style="background:#FFFFFF; border:1.5px solid #D4AF37; border-radius:12px; width:95%; max-width:700px; max-height:90vh; box-shadow:0 12px 40px rgba(0,0,0,0.3); display:flex; flex-direction:column; overflow:hidden; font-family:'Plus Jakarta Sans', sans-serif; position:relative;">
-        <span id="invoiceModalOrderId" style="display:none;">—</span>
-
-        <!-- Top Action Controls (Fixed Luxury Full Page Box) -->
-        <div style="position:absolute; top:16px; right:18px; z-index:20;">
-            <a id="invoiceModalFullPageLink" href="#" target="_blank" style="display:inline-flex; align-items:center; gap:5px; height:28px; padding:0 10px; font-size:11px; font-weight:700; color:#8A681F; background:#FAF5E8; border:1px solid #D4AF37; border-radius:6px; text-decoration:none; box-shadow:0 1px 4px rgba(212,175,55,0.18); transition:all 0.15s ease;" title="Open Tax Invoice in Full Tab">
-                <svg viewBox="0 0 24 24" width="11.5" height="11.5" fill="none" stroke="#8A681F" stroke-width="2.3"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                <span>Full Page</span>
-            </a>
-        </div>
-
-        <!-- Modal Scrollable Content -->
-        <div id="invoiceModalBody" style="flex:1; overflow-y:auto; padding:20px 22px 14px 22px; font-size:12px; color:#181512; background:#FFFFFF;">
-            <!-- Loaded dynamically by JS -->
-        </div>
-
-        <!-- Modal Footer -->
-        <div style="padding:10px 18px; background:#FAF8F4; border-top:1px solid #E2DFD7; display:flex; justify-content:space-between; align-items:center; flex-shrink:0; flex-wrap:wrap; gap:8px;">
-            <div style="font-size:11px; color:#64748B;">Surat Central Depot • GSTIN: 24AAECJ1928K1Z5</div>
-            <div style="display:flex; gap:8px; align-items:center;">
-                <button type="button" class="dt-btn dt-btn-pale" onclick="window.DT_ORDER_VIEW.closeInvoiceModal()" style="height:32px; padding:0 12px; font-size:11.5px; display:inline-flex; align-items:center; gap:5px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg><span>Close</span></button>
-                <button type="button" class="dt-btn dt-btn-gold" onclick="window.DT_ORDER_VIEW.downloadInvoicePDF()" style="height:32px; padding:0 14px; font-size:11.5px;" title="Download PDF Tax Invoice">
-                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#181512" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                    <span>Download PDF</span>
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- ══ Warehouse Packing Slip Preview Modal ══ -->
-<div id="orderPackingSlipModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.65); z-index:999999; backdrop-filter:blur(4px); align-items:center; justify-content:center;" onclick="if(event.target===this)window.DT_ORDER_VIEW.closePackingSlipModal()">
-    <div style="background:#FFFFFF; border:1.5px solid #D4AF37; border-radius:12px; width:95%; max-width:700px; max-height:90vh; box-shadow:0 12px 40px rgba(0,0,0,0.3); display:flex; flex-direction:column; overflow:hidden; font-family:'Plus Jakarta Sans', sans-serif; position:relative;">
-        <span id="packingModalOrderId" style="display:none;">—</span>
-
-        <!-- Top Action Controls (Fixed Luxury Full Page Box) -->
-        <div style="position:absolute; top:16px; right:18px; z-index:20;">
-            <a id="packingModalFullPageLink" href="#" target="_blank" style="display:inline-flex; align-items:center; gap:5px; height:28px; padding:0 10px; font-size:11px; font-weight:700; color:#8A681F; background:#FAF5E8; border:1px solid #D4AF37; border-radius:6px; text-decoration:none; box-shadow:0 1px 4px rgba(212,175,55,0.18); transition:all 0.15s ease;" title="Open Packing Manifest in Full Tab">
-                <svg viewBox="0 0 24 24" width="11.5" height="11.5" fill="none" stroke="#8A681F" stroke-width="2.3"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                <span>Full Page</span>
-            </a>
-        </div>
-
-        <!-- Modal Scrollable Content -->
-        <div id="packingModalBody" style="flex:1; overflow-y:auto; padding:20px 22px 14px 22px; font-size:12px; color:#181512; background:#FFFFFF;">
-            <!-- Loaded dynamically by JS -->
-        </div>
-
-        <!-- Modal Footer -->
-        <div style="padding:10px 18px; background:#FAF8F4; border-top:1px solid #E2DFD7; display:flex; justify-content:space-between; align-items:center; flex-shrink:0; flex-wrap:wrap; gap:8px;">
-            <div style="font-size:11px; color:#64748B;">Internal Depot Manifest • QC Pass Verified</div>
-            <div style="display:flex; gap:8px; align-items:center;">
-                <button type="button" class="dt-btn dt-btn-pale" onclick="window.DT_ORDER_VIEW.closePackingSlipModal()" style="height:32px; padding:0 12px; font-size:11.5px; display:inline-flex; align-items:center; gap:5px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg><span>Close</span></button>
-                <button type="button" class="dt-btn dt-btn-gold" onclick="window.DT_ORDER_VIEW.downloadPackingSlipPDF()" style="height:32px; padding:0 14px; font-size:11.5px;" title="Download PDF Manifest">
-                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#181512" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                    <span>Download PDF</span>
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- ══ Courier Shipping Label & Box Barcode Preview Modal ══ -->
-<div id="orderShippingLabelModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.65); z-index:999999; backdrop-filter:blur(4px); align-items:center; justify-content:center;" onclick="if(event.target===this)window.DT_ORDER_VIEW.closeShippingLabelModal()">
-    <div style="background:#FFFFFF; border:1.5px solid #D4AF37; border-radius:12px; width:95%; max-width:540px; max-height:92vh; box-shadow:0 14px 44px rgba(0,0,0,0.35); display:flex; flex-direction:column; overflow:hidden; font-family:'Plus Jakarta Sans', sans-serif; position:relative;">
-        <span id="shippingLabelModalOrderId" style="display:none;">—</span>
-
-        <!-- Top Action Controls -->
-        <div style="position:absolute; top:14px; right:16px; z-index:20;">
-            <a id="shippingLabelModalFullPageLink" href="#" target="_blank" style="display:inline-flex; align-items:center; gap:5px; height:28px; padding:0 10px; font-size:11px; font-weight:700; color:#8A681F; background:#FAF5E8; border:1px solid #D4AF37; border-radius:6px; text-decoration:none; box-shadow:0 1px 4px rgba(212,175,55,0.18); transition:all 0.15s ease;" title="Open Label in Full Tab">
-                <svg viewBox="0 0 24 24" width="11.5" height="11.5" fill="none" stroke="#8A681F" stroke-width="2.3"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                <span>Full Page</span>
-            </a>
-        </div>
-
-        <!-- Modal Header -->
-        <div style="padding:14px 18px 8px 18px; background:#FAF8F4; display:flex; align-items:center; justify-content:space-between; flex-shrink:0;">
-            <div style="display:flex; align-items:center; gap:10px;">
-                <div style="width:34px; height:34px; border-radius:8px; background:#FAF5E8; border:1px solid #D4AF37; display:flex; align-items:center; justify-content:center; color:#8A681F;">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8A681F" stroke-width="2.3"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-                </div>
-                <div>
-                    <h3 style="margin:0; font-size:14px; font-weight:800; color:#181512;">Shipping Label &amp; Packing Manifest</h3>
-                    <p style="margin:2px 0 0 0; font-size:11px; color:#64748B;">Surat Central Depot • Order <strong id="shippingLabelOrderIdTitle" style="color:#8A681F;">—</strong></p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Mode Switcher Tabs (Shipping Barcode vs Warehouse Manifest) -->
-        <div style="display:flex; gap:6px; padding:0 18px; background:#FAF8F4; border-bottom:1.5px solid #E2DFD7;">
-            <button type="button" id="tabBtnShippingLabel" class="dt-btn dt-tab-btn" onclick="window.DT_ORDER_VIEW.switchDocTab('shipping')" style="flex:1; height:30px; font-size:11px; font-weight:800; border-radius:6px 6px 0 0; border:1px solid #D4AF37; border-bottom:none; cursor:pointer; background:#FFFFFF; color:#8A681F; display:flex; align-items:center; justify-content:center; gap:5px;">
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
-                <span>4×6 Courier Shipping Label</span>
-            </button>
-            <button type="button" id="tabBtnPackingSlip" class="dt-btn dt-tab-btn" onclick="window.DT_ORDER_VIEW.switchDocTab('packing')" style="flex:1; height:30px; font-size:11px; font-weight:700; border-radius:6px 6px 0 0; border:1px solid #CBD5E1; border-bottom:none; cursor:pointer; background:#F1F5F9; color:#64748B; display:flex; align-items:center; justify-content:center; gap:5px;">
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-                <span>Warehouse Packing Manifest</span>
-            </button>
-        </div>
-
-        <!-- Modal Scrollable Content -->
-        <div id="shippingLabelModalBody" style="flex:1; overflow-y:auto; padding:18px 20px; font-size:12px; color:#181512; background:#FFFFFF;">
-            <!-- Loaded dynamically by JS -->
-        </div>
-
-        <!-- Modal Footer -->
-        <div style="padding:12px 18px; background:#FAF8F4; border-top:1.5px solid #E2DFD7; display:flex; justify-content:space-between; align-items:center; flex-shrink:0; flex-wrap:wrap; gap:8px;">
-            <div id="shippingLabelFooterNote" style="font-size:11px; color:#64748B;">Official Courier AWB Barcode • 4×6 Standard Label</div>
-            <div style="display:flex; gap:8px; align-items:center;">
-                <button type="button" class="dt-btn dt-btn-pale" onclick="window.DT_ORDER_VIEW.closeShippingLabelModal()" style="height:34px; padding:0 12px; font-size:11.5px; display:inline-flex; align-items:center; gap:5px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg><span>Close</span></button>
-                <button type="button" id="shippingLabelDirectPrintBtn" class="dt-btn dt-btn-gold" onclick="window.DT_ORDER_VIEW.printShippingLabelDirect()" style="height:34px; padding:0 16px; font-size:11.5px; font-weight:800;" title="Direct Print Label">
-                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#181512" stroke-width="2.3"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-                    <span id="shippingLabelDirectPrintBtnText">Print 4×6 Label</span>
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- ══ Edit Order Delivery & Billing Addresses Modal (Luxury Redesign) ══ -->
-<div id="orderAddressEditModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.65); z-index:999999; backdrop-filter:blur(4px); align-items:center; justify-content:center;" onclick="if(event.target===this)window.DT_ORDER_VIEW.closeAddressEditModal()">
-    <div style="background:#FFFFFF; border:1.5px solid #D4AF37; border-radius:12px; width:95%; max-width:640px; max-height:90vh; box-shadow:0 16px 48px rgba(0,0,0,0.35); display:flex; flex-direction:column; overflow:hidden; font-family:'Plus Jakarta Sans', sans-serif;">
-        <!-- Fixed Modal Header -->
-        <div style="padding:14px 20px; background:#FAF8F4; border-bottom:1.5px solid #E2DFD7; display:flex; align-items:center; justify-content:space-between; flex-shrink:0;">
-            <div style="display:flex; align-items:center; gap:10px;">
-                <div style="width:34px; height:34px; border-radius:8px; background:#FAF5E8; border:1px solid #D4AF37; display:flex; align-items:center; justify-content:center; color:#8A681F; box-shadow:0 2px 6px rgba(212,175,55,0.2); flex-shrink:0;">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8A681F" stroke-width="2.3"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                </div>
-                <div>
-                    <h3 style="margin:0; font-size:14px; font-weight:800; color:#181512;">Edit Shipping &amp; Billing Addresses</h3>
-                    <p style="margin:2px 0 0 0; font-size:11px; color:#64748B;">Consignment Destination • Order <strong id="editAddressModalOrderIdText" style="color:#8A681F; font-weight:800;">—</strong></p>
-                </div>
-            </div>
-            <button type="button" class="dt-btn dt-btn-pale dt-modal-close-btn" onclick="window.DT_ORDER_VIEW.closeAddressEditModal()" style="width:28px; height:28px; border-radius:6px; padding:0; display:flex; align-items:center; justify-content:center; cursor:pointer;" title="Close Modal"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
-        </div>
-
-        <!-- Scrollable Form Body -->
-        <div id="orderAddressEditFormScroll" style="flex:1 1 auto; overflow-y:auto; padding:16px 20px; display:flex; flex-direction:column; gap:14px; background:#FFFFFF;">
-            <input type="hidden" id="editAddressOrderId" value="">
-
-            <!-- SECTION 1: Shipping & Delivery Destination -->
-            <div style="background:#FAF8F4; border:1.5px solid #E2DFD7; border-radius:8px; padding:14px 16px;">
-                <div style="display:flex; align-items:center; gap:6px; margin-bottom:12px;">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#8A681F" stroke-width="2.3"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
-                    <span style="font-size:11.5px; font-weight:800; color:#8A681F; text-transform:uppercase; letter-spacing:0.4px;">1. Shipping / Godown Destination</span>
-                </div>
-
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
-                    <div>
-                        <label style="display:block; font-size:11px; font-weight:700; color:#334155; margin-bottom:4px;">Recipient / Consignee Name *</label>
-                        <input type="text" id="editShippingRecipient" class="dt-input" style="width:100%; height:36px; padding:0 10px; border:1.5px solid #CBD5E1; border-radius:6px; font-size:12px; font-weight:600; box-sizing:border-box; background:#FFFFFF; outline:none;" placeholder="e.g. Kalyan Sarees Wholesale">
-                    </div>
-                    <div>
-                        <label style="display:block; font-size:11px; font-weight:700; color:#334155; margin-bottom:4px;">Contact Mobile Number *</label>
-                        <input type="text" id="editShippingPhone" class="dt-input" style="width:100%; height:36px; padding:0 10px; border:1.5px solid #CBD5E1; border-radius:6px; font-size:12px; font-weight:600; box-sizing:border-box; background:#FFFFFF; outline:none;" placeholder="e.g. +91 70463 63528">
-                    </div>
-                </div>
-
-                <div style="margin-bottom:10px;">
-                    <label style="display:block; font-size:11px; font-weight:700; color:#334155; margin-bottom:4px;">Address Line 1 (Shop / Godown / Building) *</label>
-                    <input type="text" id="editShippingLine1" class="dt-input" style="width:100%; height:36px; padding:0 10px; border:1.5px solid #CBD5E1; border-radius:6px; font-size:12px; box-sizing:border-box; background:#FFFFFF; outline:none;" placeholder="e.g. Godown 12, Sector C, Transport Nagar">
-                </div>
-
-                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
-                    <div>
-                        <label style="display:block; font-size:11px; font-weight:700; color:#334155; margin-bottom:4px;">City *</label>
-                        <input type="text" id="editShippingCity" class="dt-input" style="width:100%; height:36px; padding:0 10px; border:1.5px solid #CBD5E1; border-radius:6px; font-size:12px; box-sizing:border-box; background:#FFFFFF; outline:none;" placeholder="Surat">
-                    </div>
-                    <div>
-                        <label style="display:block; font-size:11px; font-weight:700; color:#334155; margin-bottom:4px;">State *</label>
-                        <input type="text" id="editShippingState" class="dt-input" style="width:100%; height:36px; padding:0 10px; border:1.5px solid #CBD5E1; border-radius:6px; font-size:12px; box-sizing:border-box; background:#FFFFFF; outline:none;" placeholder="Gujarat">
-                    </div>
-                    <div>
-                        <label style="display:block; font-size:11px; font-weight:700; color:#334155; margin-bottom:4px;">Pincode *</label>
-                        <input type="text" id="editShippingPincode" class="dt-input" style="width:100%; height:36px; padding:0 10px; border:1.5px solid #CBD5E1; border-radius:6px; font-size:12px; box-sizing:border-box; background:#FFFFFF; outline:none;" placeholder="395010">
-                    </div>
-                </div>
-            </div>
-
-            <!-- SECTION 2: GST Invoicing Billing Address -->
-            <div style="background:#FAF8F4; border:1.5px solid #E2DFD7; border-radius:8px; padding:14px 16px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                    <div style="display:flex; align-items:center; gap:6px;">
-                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#8A681F" stroke-width="2.3"><path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-4"></path><path d="M9 9h1"></path><path d="M9 13h1"></path><path d="M9 17h1"></path></svg>
-                        <span style="font-size:11.5px; font-weight:800; color:#8A681F; text-transform:uppercase; letter-spacing:0.4px;">2. GST Invoicing Billing Address</span>
-                    </div>
-                    <label style="display:flex; align-items:center; gap:6px; font-size:11px; font-weight:700; color:#8A681F; cursor:pointer; user-select:none;">
-                        <input type="checkbox" id="sameAsShippingCheckbox" onchange="window.DT_ORDER_VIEW.copyShippingToBilling()" style="cursor:pointer; accent-color:#8A681F;">
-                        <span>Same as Shipping</span>
-                    </label>
-                </div>
-
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
-                    <div>
-                        <label style="display:block; font-size:11px; font-weight:700; color:#334155; margin-bottom:4px;">Billing Firm / Entity Name *</label>
-                        <input type="text" id="editBillingFirm" class="dt-input" style="width:100%; height:36px; padding:0 10px; border:1.5px solid #CBD5E1; border-radius:6px; font-size:12px; font-weight:600; box-sizing:border-box; background:#FFFFFF; outline:none;" placeholder="e.g. Wholesale Trading Entity">
-                    </div>
-                    <div>
-                        <label style="display:block; font-size:11px; font-weight:700; color:#334155; margin-bottom:4px;">GSTIN (Tax ID)</label>
-                        <input type="text" id="editBillingGstin" class="dt-input" style="width:100%; height:36px; padding:0 10px; border:1.5px solid #CBD5E1; border-radius:6px; font-size:12px; font-weight:700; font-family:monospace; box-sizing:border-box; background:#FFFFFF; outline:none;" placeholder="24AAECJ1928K1Z5">
-                    </div>
-                </div>
-
-                <div style="margin-bottom:10px;">
-                    <label style="display:block; font-size:11px; font-weight:700; color:#334155; margin-bottom:4px;">Billing Street Address *</label>
-                    <input type="text" id="editBillingLine1" class="dt-input" style="width:100%; height:36px; padding:0 10px; border:1.5px solid #CBD5E1; border-radius:6px; font-size:12px; box-sizing:border-box; background:#FFFFFF; outline:none;" placeholder="e.g. Shop 42, Textile Market, Ring Road">
-                </div>
-
-                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
-                    <div>
-                        <label style="display:block; font-size:11px; font-weight:700; color:#334155; margin-bottom:4px;">City *</label>
-                        <input type="text" id="editBillingCity" class="dt-input" style="width:100%; height:36px; padding:0 10px; border:1.5px solid #CBD5E1; border-radius:6px; font-size:12px; box-sizing:border-box; background:#FFFFFF; outline:none;" placeholder="Surat">
-                    </div>
-                    <div>
-                        <label style="display:block; font-size:11px; font-weight:700; color:#334155; margin-bottom:4px;">State *</label>
-                        <input type="text" id="editBillingState" class="dt-input" style="width:100%; height:36px; padding:0 10px; border:1.5px solid #CBD5E1; border-radius:6px; font-size:12px; box-sizing:border-box; background:#FFFFFF; outline:none;" placeholder="Gujarat">
-                    </div>
-                    <div>
-                        <label style="display:block; font-size:11px; font-weight:700; color:#334155; margin-bottom:4px;">Pincode *</label>
-                        <input type="text" id="editBillingPincode" class="dt-input" style="width:100%; height:36px; padding:0 10px; border:1.5px solid #CBD5E1; border-radius:6px; font-size:12px; box-sizing:border-box; background:#FFFFFF; outline:none;" placeholder="395002">
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Fixed Modal Footer -->
-        <div style="padding:12px 20px; background:#FAF8F4; border-top:1.5px solid #E2DFD7; display:flex; justify-content:space-between; align-items:center; flex-shrink:0; flex-wrap:wrap; gap:8px;">
-            <div style="font-size:11px; color:#64748B;">Surat Central Depot • Auto-syncs to Invoice &amp; Manifest</div>
-            <div style="display:flex; gap:8px; align-items:center;">
-                <button type="button" class="dt-btn dt-btn-pale" onclick="window.DT_ORDER_VIEW.closeAddressEditModal()" style="height:34px; padding:0 14px; font-size:12px;">Cancel</button>
-                <button type="button" class="dt-btn dt-btn-gold" onclick="window.DT_ORDER_VIEW.saveAddressChanges()" style="height:34px; padding:0 18px; font-size:12px; font-weight:800;">
-                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#181512" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                    <span>Save Address Changes</span>
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
-
-            <!-- ══ View Refund Details Modal Overlay ══ -->
-<div id="viewRefundModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.65); z-index:999999; backdrop-filter:blur(4px); align-items:center; justify-content:center;" onclick="if(event.target===this)window.DT_REFUNDS.closeViewRefundModal()">
-    <div style="background:#FFFFFF; border:1.5px solid #D4AF37; border-radius:12px; width:95%; max-width:680px; max-height:90vh; box-shadow:0 12px 40px rgba(0,0,0,0.32); display:flex; flex-direction:column; overflow:hidden; font-family:'Plus Jakarta Sans', sans-serif;">
-        <!-- Modal Header -->
-        <div style="padding:14px 20px; background:#FAF8F4; border-bottom:1.5px solid #E2DFD7; display:flex; align-items:center; justify-content:space-between; flex-shrink:0;">
-            <div style="display:flex; align-items:center; gap:8px;">
-                <div style="width:30px; height:30px; border-radius:6px; background:#FAF5E8; border:1px solid #D4AF37; display:flex; align-items:center; justify-content:center;">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#8A681F" stroke-width="2.3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                </div>
-                <div>
-                    <h3 style="margin:0; font-size:14px; font-weight:800; color:#181512;">Refund Voucher &amp; Credit Settlement</h3>
-                    <p style="margin:2px 0 0 0; font-size:11px; color:#64748B;">Surat Central Depot • Voucher <strong id="viewRefundIdText" style="color:#8A681F;">—</strong></p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Modal Body Content -->
-        <div id="viewRefundModalBody" style="padding:18px 20px; overflow-y:auto; display:flex; flex-direction:column; gap:14px; font-size:12px; color:#181512;">
-            <!-- Loaded dynamically by JS -->
-        </div>
-
-        <!-- Modal Footer -->
-        <div style="padding:12px 20px; background:#FAF8F4; border-top:1.5px solid #E2DFD7; display:flex; justify-content:space-between; align-items:center; flex-shrink:0; flex-wrap:wrap; gap:8px;">
-            <div style="font-size:11px; color:#64748B;">GSTIN: 24AAECJ1928K1Z5 • 100% Verified Ledger</div>
-            <div style="display:flex; gap:8px;">
-                <button type="button" class="dt-btn dt-btn-pale" onclick="window.DT_REFUNDS.closeViewRefundModal()" style="height:32px; padding:0 12px; font-size:11.5px; display:inline-flex; align-items:center; gap:5px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg><span>Close</span></button>
-                <button type="button" id="viewRefundWhatsAppBtn" class="dt-btn" style="background:#15803D; border:1px solid #166534; color:#FFFFFF; height:32px; padding:0 14px; font-size:11.5px; font-weight:700; display:inline-flex; align-items:center; gap:5px; box-shadow:0 1px 6px rgba(21,128,61,0.25);">
-                    <svg viewBox="0 0 24 24" width="13" height="13" fill="#FFFFFF"><path d="M17.472 14.382c-.301-.15-1.78-.878-2.056-.979-.276-.1-.476-.15-.677.15-.2.301-.777.979-.953 1.179-.176.2-.351.226-.652.075s-1.272-.469-2.423-1.496c-.896-.799-1.501-1.786-1.677-2.087-.176-.301-.019-.464.132-.614.136-.135.301-.351.451-.527.15-.176.2-.301.301-.501.101-.2.05-.376-.025-.527-.075-.15-.677-1.632-.927-2.234-.244-.587-.492-.507-.677-.516-.176-.008-.376-.01-.576-.01s-.527.075-.803.376c-.276.301-1.053 1.028-1.053 2.508 0 1.479 1.078 2.908 1.229 3.109.15.2 2.122 3.24 5.141 4.544.718.31 1.279.496 1.716.635.722.23 1.38.197 1.9-.12.58-.352 1.78-1.454 2.03-2.86.251-1.406.251-2.61.176-2.86-.075-.251-.276-.376-.576-.527zM12 2C6.477 2 2 6.477 2 12c0 1.77.462 3.433 1.27 4.887L2 22l5.24-1.374A9.953 9.953 0 0 0 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2z"></path></svg>
-                    <span>WhatsApp Slip</span>
-                </button>
-                <button type="button" id="viewRefundDownloadBtn" class="dt-btn dt-btn-gold" style="height:32px; padding:0 14px; font-size:11.5px; font-weight:800;">
-                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#181512" stroke-width="2.3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                    <span>Download Voucher</span>
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- ══ Refund Processing Modal Overlay ══ -->
-<div id="refundDrawer" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.65); z-index:999999; backdrop-filter:blur(4px); align-items:center; justify-content:center;" onclick="if(event.target===this)window.DT_REFUNDS.closeRefundDrawer()">
-    <div style="background:#FFFFFF; border:1.5px solid #D4AF37; border-radius:12px; width:95%; max-width:480px; box-shadow:0 12px 40px rgba(0,0,0,0.32); overflow:hidden; font-family:'Plus Jakarta Sans', sans-serif;">
-        <div style="padding:14px 20px; background:#FAF8F4; border-bottom:1.5px solid #E2DFD7; display:flex; align-items:center; justify-content:space-between;">
-            <div style="display:flex; align-items:center; gap:8px;">
-                <div style="width:30px; height:30px; border-radius:6px; background:#FAF5E8; border:1px solid #D4AF37; display:flex; align-items:center; justify-content:center;">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#8A681F" stroke-width="2.3"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg>
-                </div>
-                <div>
-                    <h3 style="margin:0; font-size:14px; font-weight:800; color:#181512;">Issue Customer Refund / Credit Note</h3>
-                    <p style="margin:2px 0 0 0; font-size:11px; color:#64748B;">Surat Central Depot • Order <strong id="refundOrderIdText" style="color:#8A681F;">—</strong></p>
-                </div>
-            </div>
-        </div>
-
-        <div style="padding:18px 20px; display:flex; flex-direction:column; gap:12px; font-size:12px;">
-            <div style="background:#FAF8F4; border:1px solid #E2DFD7; border-radius:8px; padding:12px; font-size:11.5px; display:flex; flex-direction:column; gap:5px;">
-                <div style="display:flex; justify-content:space-between;">
-                    <span style="color:#64748B;">Original Paid Amount:</span>
-                    <strong id="refundMaxAmountDisplay" style="color:#181512;">₹0.00</strong>
-                </div>
-                <div style="display:flex; justify-content:space-between;">
-                    <span style="color:#64748B;">Previous Refunds:</span>
-                    <span style="color:#64748B;">₹0</span>
-                </div>
-                <div style="display:flex; justify-content:space-between; border-top:1px dashed #E2DFD7; padding-top:5px; margin-top:2px; font-weight:750; color:#15803D;">
-                    <span>Eligibility:</span>
-                    <span>100% Eligible (Verified QC Return)</span>
-                </div>
-            </div>
-
-            <div>
-                <label style="font-size:11.5px; font-weight:750; color:#181512; display:block; margin-bottom:4px;">Refund Valuation (₹ INR)</label>
-                <div style="position:relative; display:flex; align-items:center;">
-                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#8A681F" stroke-width="2.4" style="position:absolute; left:10px;"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg>
-                    <input type="number" id="refundAmountInput" class="dt-order-search-input" value="14940" style="height:36px; font-weight:800; font-size:13px; color:#181512; padding-left:28px; width:100%; border-radius:6px;">
-                </div>
-            </div>
-
-            <div>
-                <label style="font-size:11.5px; font-weight:750; color:#181512; display:block; margin-bottom:4px;">Payout Channel</label>
-                <select id="refundMethodSelect" class="dt-order-search-input" style="height:36px; font-weight:700; border-radius:6px;">
-                    <option value="Direct RTGS Bank Transfer">Direct RTGS Bank Transfer (Corporate ICICI)</option>
-                    <option value="UPI Reversal (PhonePe/GPay)">UPI Reversal (PhonePe/GPay Instant)</option>
-                    <option value="B2B Wholesale Credit Ledger">B2B Wholesale Credit Ledger Voucher</option>
-                    <option value="Razorpay Instant Reversal">Razorpay Payment Gateway Reversal</option>
-                </select>
-            </div>
-
-            <div>
-                <label style="font-size:11.5px; font-weight:750; color:#181512; display:block; margin-bottom:4px;">Internal Remarks / QC Reference</label>
-                <input type="text" id="refundReasonInput" placeholder="e.g. Consignment returned to Surat depot intact" value="Consignment returned to Surat depot intact and passed QC" class="dt-order-search-input" style="height:36px; border-radius:6px;">
-            </div>
-        </div>
-
-        <div style="padding:12px 20px; background:#FAF8F4; border-top:1.5px solid #E2DFD7; display:flex; justify-content:flex-end; gap:8px;">
-            <button type="button" class="dt-btn dt-btn-pale" onclick="window.DT_REFUNDS.closeRefundDrawer()" style="height:34px; padding:0 14px; font-size:11.5px; display:inline-flex; align-items:center; gap:5px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg><span>Cancel</span></button>
-            <button type="button" class="dt-btn dt-btn-gold" onclick="window.DT_REFUNDS.confirmRefund()" style="height:34px; padding:0 16px; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; gap:5px;">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#181512" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                <span>Authorize &amp; Issue</span>
-            </button>
-        </div>
-    </div>
-</div>
-
-            <!-- ══ Customer Financial Ledger Modal ══ -->
-<div id="customerLedgerModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.65); z-index:999999; backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:16px;" onclick="if(event.target===this)window.DT_ORDER_VIEW.closeLedgerModal()">
-    <div style="background:#FFFFFF; border:1px solid #D4AF37; border-radius:12px; width:95%; max-width:920px; max-height:92vh; display:flex; flex-direction:column; box-shadow:0 16px 48px rgba(0,0,0,0.35); overflow:hidden; font-family:'Plus Jakarta Sans', sans-serif; animation:dtModalFadeIn 0.2s ease-out;">
-
-        <!-- Modal Header -->
-        <div style="padding:12px 20px; background:#FAF8F4; border-bottom:1px solid #E2DFD7; display:flex; align-items:center; justify-content:space-between; flex-shrink:0;">
-            <div style="display:flex; align-items:center; gap:12px;">
-                <img src="/assets/images/logo.png" onerror="this.onerror=null; this.src='/assets/images/logo.png';" alt="DT Brand's Logo" style="height:38px; width:auto; max-width:120px; object-fit:contain; display:block; flex-shrink:0;">
-                <div>
-                    <div style="display:flex; align-items:center; gap:8px;">
-                        <h2 style="margin:0; font-size:15px; font-weight:800; color:#181512;">Customer Financial Ledger Statement</h2>
-                        <span class="dt-kpi-badge up" style="font-size:9.5px; padding:1px 6px; background:#FAF5E8; border:1px solid #D4AF37; color:#8A681F;">Verified B2B Reseller</span>
-                    </div>
-                    <p style="margin:2px 0 0 0; font-size:11px; color:#64748B;">Surat Central Wholesale Depot • Real-Time Financial Sync</p>
-                </div>
-            </div>
-            <button type="button" class="dt-btn dt-btn-pale dt-modal-close-btn" onclick="window.DT_ORDER_VIEW.closeLedgerModal()" style="width:30px; height:30px; border-radius:50%; padding:0; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:13px;" title="Close Ledger">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-            </button>
-        </div>
-
-        <!-- Modal Content Body -->
-        <div style="padding:14px 20px; display:flex; flex-direction:column; gap:12px; overflow:hidden;">
-
-            <!-- Customer Profile Strip -->
-            <div style="background:#FFFFFF; border:1px solid #E2DFD7; border-radius:8px; padding:10px 14px; display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; box-shadow:0 1px 4px rgba(0,0,0,0.02); flex-shrink:0;">
-                <div style="width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg, #2A2010 0%, #443416 50%, #1C150B 100%); color:#FFE57F; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:16px; border:1.5px solid #D4AF37; box-shadow:0 2px 10px rgba(212,175,55,0.3); flex-shrink:0;">
-                    <span id="ledgerAvatarInitials">--</span>
-                </div>
-                <div>
-                    <div style="display:flex; align-items:center; gap:8px;">
-                        <span id="ledgerCustomerName" style="font-size:14.5px; font-weight:800; color:#181512;">--</span>
-                        <span id="ledgerGstinBadge" style="font-size:10px; background:#EFF6FF; border:1px solid #BFDBFE; color:#1D4ED8; font-weight:700; padding:1px 6px; border-radius:4px;">GSTIN: —</span>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:14px; font-size:11px; color:#64748B; margin-top:3px; flex-wrap:wrap;">
-                        <span style="display:flex; align-items:center; gap:4px;">
-                            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#8A681F" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-                            <span id="ledgerPhoneText">—</span>
-                        </span>
-                        <span style="display:flex; align-items:center; gap:4px;">
-                            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#8A681F" stroke-width="2.2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-                            <span id="ledgerEmailText">—</span>
-                        </span>
-                        <span style="display:flex; align-items:center; gap:4px;">
-                            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#8A681F" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                            <span id="ledgerCityText">—</span>
-                        </span>
-                    </div>
-                </div>
-                <div>
-                    <a id="ledgerWhatsAppBtn" href="https://wa.me/917046363528" target="_blank" class="dt-btn dt-btn-emerald" style="height:30px; font-size:11px; padding:0 12px; display:inline-flex; align-items:center; gap:5px;">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                        <span>WhatsApp Connect</span>
-                    </a>
-                </div>
-            </div>
-
-            <!-- 4-Card Financial Metrics Ribbon -->
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; flex-shrink:0;">
-                <div style="background:#FAF8F4; border:1px solid #E2DFD7; border-radius:8px; padding:10px 12px;">
-                    <div style="font-size:9.5px; font-weight:800; color:#8A681F; text-transform:uppercase; letter-spacing:0.5px;">Lifetime Business</div>
-                    <div style="display:flex; align-items:center; gap:2px; font-size:16px; font-weight:800; color:#181512; margin-top:2px;">
-                        <svg class="dt-rupee-svg" viewBox="0 0 24 24" width="12" height="12" style="stroke:currentColor; fill:none; stroke-width:2.4;"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg>
-                        <span id="ledgerLifetimeBusiness">0.00</span>
-                    </div>
-                    <div id="ledgerConsignmentsCount" style="font-size:10px; color:#64748B; margin-top:1px;">0 Consignments</div>
-                </div>
-
-                <div style="background:#FAF8F4; border:1px solid #E2DFD7; border-radius:8px; padding:10px 12px;">
-                    <div style="font-size:9.5px; font-weight:800; color:#15803D; text-transform:uppercase; letter-spacing:0.5px;">Total Settled</div>
-                    <div style="display:flex; align-items:center; gap:2px; font-size:16px; font-weight:800; color:#15803D; margin-top:2px;">
-                        <svg class="dt-rupee-svg" viewBox="0 0 24 24" width="12" height="12" style="stroke:currentColor; fill:none; stroke-width:2.4;"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg>
-                        <span id="ledgerTotalSettled">0.00</span>
-                    </div>
-                    <div id="ledgerSettledPercent" style="font-size:10px; color:#16A34A; margin-top:1px; font-weight:700;">100% Paid / Cleared</div>
-                </div>
-
-                <div style="background:#FAF8F4; border:1px solid #E2DFD7; border-radius:8px; padding:10px 12px;">
-                    <div style="font-size:9.5px; font-weight:800; color:#64748B; text-transform:uppercase; letter-spacing:0.5px;">Outstanding Balance</div>
-                    <div style="display:flex; align-items:center; gap:2px; font-size:16px; font-weight:800; color:#181512; margin-top:2px;">
-                        <svg class="dt-rupee-svg" viewBox="0 0 24 24" width="12" height="12" style="stroke:currentColor; fill:none; stroke-width:2.4;"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg>
-                        <span id="ledgerOutstandingBalance">0.00</span>
-                    </div>
-                    <div id="ledgerBalanceStatus" style="font-size:10px; color:#15803D; font-weight:700; margin-top:1px;">All Invoices Settled</div>
-                </div>
-
-                <div style="background:#FAF8F4; border:1px solid #E2DFD7; border-radius:8px; padding:10px 12px;">
-                    <div style="font-size:9.5px; font-weight:800; color:#8A681F; text-transform:uppercase; letter-spacing:0.5px;">Wholesale Credit Limit</div>
-                    <div style="display:flex; align-items:center; gap:2px; font-size:16px; font-weight:800; color:#8A681F; margin-top:2px;">
-                        <svg class="dt-rupee-svg" viewBox="0 0 24 24" width="12" height="12" style="stroke:currentColor; fill:none; stroke-width:2.4;"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"></path></svg>
-                        <span id="ledgerCreditLimit">—</span>
-                    </div>
-                    <div style="font-size:10px; color:#64748B; margin-top:1px;">Standard B2B Term</div>
-                </div>
-            </div>
-
-            <!-- Transaction Ledger Table Container with Dedicated Styled Scrollbar -->
-            <div style="background:#FFFFFF; border:1px solid #E2DFD7; border-radius:8px; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,0.02); display:flex; flex-direction:column;">
-
-                <!-- Table Card Header -->
-                <div style="padding:10px 16px; background:#FAF8F4; border-bottom:1px solid #E2DFD7; display:flex; justify-content:space-between; align-items:center; flex-shrink:0;">
-                    <div style="display:flex; align-items:center; gap:6px;">
-                        <span style="width:6px; height:6px; border-radius:50%; background:#15803D; display:inline-block;"></span>
-                        <span style="font-size:12px; font-weight:800; color:#181512; text-transform:uppercase; letter-spacing:0.5px;">Transaction Statement Log</span>
-                    </div>
-                    <div style="font-size:10.5px; color:#64748B; font-weight:600;">Live Accounting Sync</div>
-                </div>
-
-                <!-- Scrollable Table Body with Fixed Sticky Header -->
-                <div class="dt-ledger-table-scroll" style="max-height:220px; overflow-y:auto; overflow-x:auto; -webkit-overflow-scrolling:touch;">
-                    <table style="width:100%; border-collapse:collapse; font-size:11.5px; min-width:720px;">
-                        <thead style="position:sticky; top:0; z-index:10; background:#FAF8F4; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
-                            <tr style="border-bottom:1px solid #E2DFD7; color:#475569; font-size:10px; text-transform:uppercase; letter-spacing:0.5px;">
-                                <th style="padding:9px 12px; text-align:left; background:#FAF8F4;">Date</th>
-                                <th style="padding:9px 12px; text-align:left; background:#FAF8F4;">Reference / Order ID</th>
-                                <th style="padding:9px 12px; text-align:left; background:#FAF8F4;">Transaction Type</th>
-                                <th style="padding:9px 12px; text-align:right; background:#FAF8F4;">Debit (₹)</th>
-                                <th style="padding:9px 12px; text-align:right; background:#FAF8F4;">Credit (₹)</th>
-                                <th style="padding:9px 12px; text-align:right; background:#FAF8F4;">Balance (₹)</th>
-                                <th style="padding:9px 12px; text-align:center; background:#FAF8F4;">Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="customerLedgerTableBody">
-                            <tr id="ledgerEmptyRow">
-                                <td colspan="7" style="padding:24px; text-align:center; color:#64748B;">No ledger transactions loaded.</td>
-                            </tr>
-                        </tbody>
+            <!-- Findings & Safe Auto-Repair -->
+            <div class="adm-card" style="padding:16px; margin-bottom:16px;">
+                <h3 class="adm-card-title" style="margin:0 0 10px;">Audit Findings &amp; Bounded Remediation</h3>
+                <div class="adm-table-responsive">
+                    <table class="adm-table">
+                        <thead><tr><th>Code</th><th>Severity</th><th>Title &amp; Observed State</th><th>Status</th><th style="text-align:right;">Action</th></tr></thead>
+                        <tbody id="audFindingsBody"><tr><td colspan="5" style="text-align:center;">Loading findings...</td></tr></tbody>
                     </table>
                 </div>
             </div>
 
-        </div>
-
-        <!-- Modal Footer -->
-        <div class="dt-ledger-modal-footer" style="padding:12px 20px; background:#FAF8F4; border-top:1px solid #E2DFD7; display:flex; justify-content:space-between; align-items:center; flex-shrink:0;">
-            <div style="display:flex; gap:8px;">
-                <button type="button" class="dt-btn dt-btn-pale" onclick="window.DT_ORDER_VIEW.printLedger()" style="height:32px; font-size:11px;">
-                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-                    <span>Print Ledger</span>
-                </button>
-                <button type="button" class="dt-btn dt-btn-pale" onclick="window.DT_ORDER_VIEW.exportLedgerCSV()" style="height:32px; font-size:11px;">
-                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                    <span>Export Excel (.xls)</span>
-                </button>
-                <a id="ledgerFullPageLink" href="/admin/orders/ledger.php?id=DT-ORD-90281" target="_blank" class="dt-btn dt-btn-pale" style="height:32px; font-size:11px; text-decoration:none;">
-                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                    <span>Full Ledger Page</span>
-                </a>
+            <!-- Repair Approval Queue -->
+            <div class="adm-card" style="padding:16px; margin-bottom:16px;">
+                <h3 class="adm-card-title" style="margin:0 0 10px;">Repair Proposals Requiring Human Approval</h3>
+                <div class="adm-table-responsive">
+                    <table class="adm-table">
+                        <thead><tr><th>ID</th><th>Title</th><th>Risk</th><th>Status</th><th style="text-align:right;">Decision</th></tr></thead>
+                        <tbody id="audProposalsBody"><tr><td colspan="5" style="text-align:center;">No pending proposals.</td></tr></tbody>
+                    </table>
+                </div>
             </div>
-            <button type="button" class="dt-btn dt-btn-gold" onclick="window.DT_ORDER_VIEW.closeLedgerModal()" style="height:32px; font-size:11px; padding:0 20px;">
-                <span>Close Ledger</span>
-            </button>
-        </div>
 
-    </div>
-</div>
-
-<style>
-@keyframes dtModalFadeIn {
-    from { opacity: 0; transform: scale(0.96); }
-    to { opacity: 1; transform: scale(1); }
-}
-
-/* ════ DEDICATED LUXURY TABLE SCROLLBAR ════ */
-.dt-ledger-table-scroll {
-    scrollbar-width: thin;
-    scrollbar-color: #D4AF37 #FAF8F4;
-}
-.dt-ledger-table-scroll::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-}
-.dt-ledger-table-scroll::-webkit-scrollbar-track {
-    background: #FAF8F4;
-    border-radius: 4px;
-}
-.dt-ledger-table-scroll::-webkit-scrollbar-thumb {
-    background: #D4AF37;
-    border-radius: 4px;
-}
-.dt-ledger-table-scroll::-webkit-scrollbar-thumb:hover {
-    background: #8A681F;
-}
-
-/* ════ PRINT STYLES FOR FINANCIAL LEDGER ════ */
-@media print {
-    body.is-printing-ledger .adm-layout > *:not(.adm-main),
-    body.is-printing-ledger .adm-sidebar,
-    body.is-printing-ledger .adm-header,
-    body.is-printing-ledger .adm-footer,
-    body.is-printing-ledger .dt-order-header,
-    body.is-printing-ledger .dt-stepper-wrap,
-    body.is-printing-ledger .dt-view-grid,
-    body.is-printing-ledger .dt-doc-actions-bar,
-    body.is-printing-ledger #orderActionsDrawer,
-    body.is-printing-ledger #refundDrawer,
-    body.is-printing-ledger .dt-ledger-modal-footer,
-    body.is-printing-ledger button {
-        display: none !important;
-    }
-
-    body.is-printing-ledger {
-        background: #FFFFFF !important;
-        padding: 0 !important;
-        margin: 0 !important;
-    }
-
-    body.is-printing-ledger #customerLedgerModal {
-        display: block !important;
-        position: static !important;
-        background: transparent !important;
-        backdrop-filter: none !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        z-index: 99999999 !important;
-        box-shadow: none !important;
-        width: 100% !important;
-        max-width: 100% !important;
-    }
-
-    body.is-printing-ledger #customerLedgerModal > div {
-        border: 1.5px solid #8A681F !important;
-        border-radius: 6px !important;
-        box-shadow: none !important;
-        max-width: 100% !important;
-        width: 100% !important;
-        max-height: none !important;
-        overflow: visible !important;
-    }
-
-    body.is-printing-ledger .dt-ledger-table-scroll {
-        max-height: none !important;
-        overflow: visible !important;
-    }
-}
-</style>
-
+            <!-- Automation Rules (AUTO-01) -->
+            <div class="adm-card" style="padding:16px;">
+                <h3 class="adm-card-title" style="margin:0 0 10px;">Safe Automation Rules (Toggle &amp; Dry-Run Preview)</h3>
+                <div class="adm-table-responsive">
+                    <table class="adm-table">
+                        <thead><tr><th>Rule</th><th>Trigger</th><th>State</th><th>Runs</th><th style="text-align:right;">Controls</th></tr></thead>
+                        <tbody id="audRulesBody"><tr><td colspan="5" style="text-align:center;">Loading automation rules...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
         </main>
         <!-- ══ Desktop Wholesaler-Style Status Bar ══ -->
 <footer class="adm-desktop-footer">
     <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
         <span style="display:inline-flex; align-items:center; gap:6px; color:#15803D; font-weight:700;">
             <span style="width:7px; height:7px; border-radius:50%; background:#15803D; box-shadow:0 0 6px #15803D;"></span>
-            Hostinger Live Cloud: Synchronized
-        </span>
+            Database: Connected        </span>
         <span style="color:#DCD7CD;">|</span>
-        <span>DB Version: <strong>v2.8.4 Enterprise</strong></span>
+        <span>Engine: <strong>PDO SQLITE</strong></span>
         <span style="color:#DCD7CD;">|</span>
-        <span>Active CRM WebSockets: <strong>14 Sessions</strong></span>
+        <span>PHP <strong>8.5</strong> &bull; Session CSRF Guard Active</span>
     </div>
 
     <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
@@ -4325,7 +3098,7 @@ window.showToast = window.showToast || function(msg, type) {
     </a>
 
     <!-- Tab 5: Orders Hub -->
-    <a href="/admin/orders/" class="adm-dock-item active" onclick="if(typeof switchAdmTab==='function' && document.getElementById('tab-orders')){ switchAdmTab('orders'); return false; }" title="Orders">
+    <a href="/admin/orders/" class="adm-dock-item " onclick="if(typeof switchAdmTab==='function' && document.getElementById('tab-orders')){ switchAdmTab('orders'); return false; }" title="Orders">
         <svg class="adm-dock-icon" viewBox="0 0 24 24"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
         <span class="adm-dock-label">Orders</span>
     </a>
@@ -4334,9 +3107,107 @@ window.showToast = window.showToast || function(msg, type) {
 </div>
 
 <script src="/admin/assets/js/admin.js?v=cf"></script>
-<script src="/admin/orders/assets/js/orders.js?v=cf"></script>
-<script src="/admin/orders/assets/js/order-view.js?v=cf"></script>
-<script src="/admin/orders/assets/js/order-status.js?v=cf"></script>
-<script src="/admin/orders/assets/js/refunds.js?v=cf"></script>
+<script>
+function xEsc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+async function audPost(payload) {
+    const csrf = (typeof window.getCsrfToken === 'function' ? window.getCsrfToken() : '') || (document.querySelector('meta[name="csrf-token"]')?.content || '');
+    const headers = { 'Content-Type': 'application/json' };
+    if (csrf) headers['X-CSRF-Token'] = csrf;
+    const f = window.dtAdminFetch || fetch;
+    const r = await f('/api/auto_audit.php', { method: 'POST', credentials: 'same-origin', headers, body: JSON.stringify(payload) });
+    return { ok: r.ok, json: await r.json().catch(() => ({})) };
+}
+
+async function audLoad() {
+    const r = await fetch('/api/auto_audit.php?action=overview', { credentials: 'same-origin' });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.success) return;
+
+    const latest = (d.runs || [])[0];
+    if (latest) {
+        document.getElementById('audHealthBadge').textContent = (latest.overall_health || 'unknown').toUpperCase();
+        document.getElementById('audKpiChecked').textContent = latest.checked_count || 0;
+        document.getElementById('audKpiPassed').textContent = latest.passed_count || 0;
+        document.getElementById('audKpiFailed').textContent = latest.failed_count || 0;
+        document.getElementById('audKpiSkipped').textContent = latest.skipped_count || 0;
+    }
+
+    document.getElementById('audFindingsBody').innerHTML = (d.findings || []).map(f => `
+        <tr>
+            <td><code>${xEsc(f.code)}</code></td>
+            <td><span class="adm-badge ${f.severity === 'critical' || f.severity === 'high' ? 'danger' : 'gold'}">${xEsc(f.severity)}</span></td>
+            <td><strong>${xEsc(f.title)}</strong><br><small style="color:#64748B;">${xEsc(f.observed_state)} — ${xEsc(f.details)}</small></td>
+            <td><span class="adm-badge ${f.status === 'auto_repaired' || f.status === 'approved' ? 'green' : 'gold'}">${xEsc(f.status)}</span></td>
+            <td style="text-align:right;">
+                ${f.remediation_type === 'auto_safe' && f.status === 'open'
+                    ? `<button type="button" class="dt-btn dt-btn-gold" style="height:26px; font-size:11px;" onclick="audApplySafe('${xEsc(f.remediation_action)}')">Apply Safe Repair</button>`
+                    : '<small style="color:#64748B;">' + xEsc(f.remediation_type) + '</small>'}
+            </td>
+        </tr>
+    `).join('') || '<tr><td colspan="5" style="text-align:center;">No findings recorded yet. Click Run Read-Only Audit above.</td></tr>';
+
+    document.getElementById('audProposalsBody').innerHTML = (d.proposals || []).map(p => `
+        <tr>
+            <td>#${Number(p.id)}</td>
+            <td><strong>${xEsc(p.title)}</strong><br><small><code>${xEsc(p.action_key)}</code></small></td>
+            <td><span class="adm-badge gold">${xEsc(p.risk_level)}</span></td>
+            <td>${xEsc(p.status)}</td>
+            <td style="text-align:right;">
+                ${p.status === 'pending' ? `
+                    <button type="button" class="dt-btn dt-btn-emerald" style="height:26px; font-size:11px;" onclick="audReviewProposal(${p.id}, 'approve_proposal')">Approve</button>
+                    <button type="button" class="dt-btn dt-btn-pale" style="height:26px; font-size:11px;" onclick="audReviewProposal(${p.id}, 'reject_proposal')">Reject</button>
+                ` : '<small>Reviewed</small>'}
+            </td>
+        </tr>
+    `).join('') || '<tr><td colspan="5" style="text-align:center;">No repair proposals pending.</td></tr>';
+
+    document.getElementById('audRulesBody').innerHTML = (d.automation_rules || []).map(rule => `
+        <tr>
+            <td><strong>${xEsc(rule.name)}</strong><br><small><code>${xEsc(rule.rule_key)}</code></small></td>
+            <td><code>${xEsc(rule.trigger_event)}</code></td>
+            <td><span class="adm-badge ${Number(rule.is_enabled) ? 'green' : 'gold'}">${Number(rule.is_enabled) ? 'Enabled' : 'Paused'}</span></td>
+            <td>${Number(rule.run_count || 0)}</td>
+            <td style="text-align:right;">
+                <button type="button" class="dt-btn dt-btn-pale" style="height:26px; font-size:11px;" onclick="audDryRunRule(${rule.id})">Dry-Run</button>
+                <button type="button" class="dt-btn dt-btn-gold" style="height:26px; font-size:11px;" onclick="audToggleRule(${rule.id}, ${Number(rule.is_enabled) ? 0 : 1})">${Number(rule.is_enabled) ? 'Pause' : 'Enable'}</button>
+            </td>
+        </tr>
+    `).join('') || '<tr><td colspan="5" style="text-align:center;">No automation rules found.</td></tr>';
+}
+
+async function audRunScan(applySafe) {
+    const out = await audPost({ action: 'run_audit', apply_safe_repairs: applySafe });
+    if (typeof window.showToast === 'function') window.showToast(`Audit finished: ${(out.json.overall_health || 'unknown').toUpperCase()} (${out.json.checked_count || 0} checks).`, out.ok ? 'success' : 'error');
+    await audLoad();
+}
+
+async function audApplySafe(actionKey) {
+    const out = await audPost({ action: 'apply_safe_repair', action_key: actionKey });
+    if (typeof window.showToast === 'function') window.showToast(out.json.message || 'Done', out.ok ? 'success' : 'error');
+    await audLoad();
+}
+
+async function audReviewProposal(id, act) {
+    const out = await audPost({ action: act, id });
+    if (typeof window.showToast === 'function') window.showToast(out.json.message || 'Updated', out.ok ? 'success' : 'error');
+    await audLoad();
+}
+
+async function audDryRunRule(id) {
+    const out = await audPost({ action: 'dry_run_rule', id });
+    if (typeof window.showToast === 'function') window.showToast(out.json.message || 'Done', out.ok ? 'success' : 'error');
+}
+
+async function audToggleRule(id, nextState) {
+    const out = await audPost({ action: 'toggle_rule', id, is_enabled: nextState });
+    if (typeof window.showToast === 'function') window.showToast(out.json.message || 'Updated', out.ok ? 'success' : 'error');
+    await audLoad();
+}
+
+document.addEventListener('DOMContentLoaded', audLoad);
+</script>
 </body>
 </html>
