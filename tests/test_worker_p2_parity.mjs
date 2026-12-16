@@ -395,5 +395,18 @@ assert(
     'Worker /api/support.php CRUD, customer join, KPI summary & 404 boundary pass'
 );
 
+sqlite.exec(
+    "INSERT INTO coupon_audit_logs (coupon_code, action, actor, details) VALUES ('HERITAGE10', 'policy_checked', 'admin@yourdomain.com', 'D1 parity verify')"
+);
+const mktAudit = await callWorkerApi('/api/coupons.php?action=audit', {
+    method: 'GET',
+    session: adminSession,
+});
+assert(
+    mktAudit.status === 200 &&
+        (mktAudit.json?.logs || []).some((l) => l.coupon_code === 'HERITAGE10' && l.action === 'policy_checked'),
+    'Worker /api/coupons.php?action=audit reads coupon_audit_logs table cleanly'
+);
+
 console.log(`\nWorker P2 Parity Summary: ${passed} PASSED, ${failed} FAILED`);
 process.exit(failed > 0 ? 1 : 0);

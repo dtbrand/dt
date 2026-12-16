@@ -1042,6 +1042,17 @@ CREATE TABLE IF NOT EXISTS audit_repair_proposals (
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS coupon_audit_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    coupon_id INTEGER DEFAULT NULL,
+    coupon_code TEXT NOT NULL,
+    action TEXT NOT NULL,
+    actor TEXT DEFAULT 'Admin',
+    ip_address TEXT DEFAULT NULL,
+    details TEXT DEFAULT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS automation_rules (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     rule_key TEXT NOT NULL UNIQUE,

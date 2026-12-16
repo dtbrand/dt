@@ -2471,9 +2471,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="a4aae8fd58366d9a38b140a5094d06cf5e3a8823212897240afb61998823be9a" />
+<meta name="csrf-token" content="304886182a2de955edf51372abf44b65df915747b2a635abab726c35ebeebc8a" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = 'a4aae8fd58366d9a38b140a5094d06cf5e3a8823212897240afb61998823be9a';
+window.DT_ADMIN_CSRF_TOKEN = '304886182a2de955edf51372abf44b65df915747b2a635abab726c35ebeebc8a';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -3119,7 +3119,10 @@ window.showToast = window.showToast || function(msg, type) {
                                 <th>Timestamp</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody id="mktAuditBody">
+                                                            <tr>
+                                    <td colspan="6" style="text-align:center; padding:28px 16px; color:#64748B;">No coupon audit events recorded yet.</td>
+                                </tr>
                                                     </tbody>
                     </table>
                 </div>
@@ -3182,5 +3185,31 @@ window.showToast = window.showToast || function(msg, type) {
     </div>
 </div>
 <script src="/admin/assets/js/admin.js?v=cf"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async function () {
+    const body = document.getElementById('mktAuditBody');
+    if (!body) return;
+    try {
+        const res = await fetch('/api/coupons.php?action=audit', { credentials: 'same-origin' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data || !Array.isArray(data.logs)) return;
+        if (data.logs.length === 0) {
+            body.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:28px 16px; color:#64748B;">No coupon audit events recorded yet.</td></tr>';
+            return;
+        }
+        const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        body.innerHTML = data.logs.map((l) => `
+            <tr>
+                <td><span style="font-weight:700; color:#64748B;">#${Number(l.id || 0)}</span></td>
+                <td><code style="font-size:12.5px; background:#FAF5E8; padding:3px 8px; border-radius:5px; color:#8A681F; font-weight:800; border:1px solid #D4AF37;">${esc(l.coupon_code || l.entity_id || 'COUPON')}</code></td>
+                <td><span class="adm-badge" style="font-size:11px; font-weight:700; background:#F1F5F9; color:#334155;">${esc(String(l.action || 'EVENT').toUpperCase().replace(/_/g, ' '))}</span></td>
+                <td><strong style="color:#181512; font-size:12.5px;">${esc(l.actor || 'System')}</strong></td>
+                <td><span style="color:#475569; font-size:12px;">${esc(l.details || '—')}</span></td>
+                <td><span style="color:#64748B; font-size:11.5px;">${esc(String(l.created_at || '').slice(0, 19) || '—')}</span></td>
+            </tr>
+        `).join('');
+    } catch {}
+});
+</script>
 </body>
 </html>

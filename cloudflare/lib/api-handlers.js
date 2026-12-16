@@ -8682,10 +8682,21 @@ export async function routeApiRequest(request, url, env, session) {
             });
         }
         if (action === 'audit') {
-            const logs = await env.DB.prepare(
-                "SELECT * FROM audit_logs WHERE entity_type = 'coupon' OR LOWER(action) LIKE '%coupon%' ORDER BY id DESC LIMIT 100"
-            ).all();
-            const list = logs.results || [];
+            let list = [];
+            try {
+                const cal = await env.DB.prepare('SELECT * FROM coupon_audit_logs ORDER BY id DESC LIMIT 100').all();
+                list = cal.results || [];
+            } catch {
+                list = [];
+            }
+            if (list.length === 0) {
+                const logs = await env.DB.prepare(
+                    "SELECT id, entity_id AS coupon_code, action, actor, ip_address, details, created_at FROM audit_logs WHERE entity_type = 'coupon' OR LOWER(action) LIKE '%coupon%' ORDER BY id DESC LIMIT 100"
+                )
+                    .all()
+                    .catch(() => ({ results: [] }));
+                list = logs.results || [];
+            }
             return jsonResponse({ success: true, logs: list, audit: list });
         }
         const all = await env.DB.prepare('SELECT * FROM coupons ORDER BY id DESC').all();

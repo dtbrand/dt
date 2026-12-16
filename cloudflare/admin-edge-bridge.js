@@ -1786,6 +1786,15 @@
             { label: 'Categories & Subcategories', hint: 'Taxonomy Tree', url: '/admin/products/categories/' },
             { label: 'Attributes & Swatches', hint: 'Variants & Colors', url: '/admin/products/attributes/' },
             { label: 'Customers & B2B Partners', hint: 'Retail, Wholesale & Resellers', url: '/admin/customers/' },
+            { label: 'Support Tickets Desk', hint: 'CRM & AI Handoff Queue', url: '/admin/customers/support.php' },
+            { label: 'WhatsApp Team Inbox', hint: 'Consent, Broadcast & Reply', url: '/admin/whatsapp/inbox.php' },
+            {
+                label: 'Theme & Store Customizer',
+                hint: 'Design Tokens, Preview & Rollback',
+                url: '/admin/cms/customizer.php',
+            },
+            { label: 'AI Command Center', hint: 'Providers, Knowledge & Business QA', url: '/admin/ai/index.php' },
+            { label: 'Daily AI Auto Audit', hint: 'Health Checks & Safe Repairs', url: '/admin/system/auto-audit.php' },
             { label: 'Pending UPI Approvals', hint: 'Verify 12-Digit UTR Queue', url: '/admin/payments/pending.php' },
             { label: 'Payment Webhooks & HMAC', hint: 'Razorpay & Cashfree Logs', url: '/admin/payments/webhooks.php' },
             {

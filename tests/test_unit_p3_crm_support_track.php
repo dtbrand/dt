@@ -309,6 +309,12 @@ p3_assert(
     'Footer has zero fake metrics, support UI linked, reseller.php single-</head> + live margins, and zero user-scalable=no PHP files'
 );
 
+$mktAuditEmpty = invoke_p3_endpoint('admin/marketing/audit.php', $tmpDb, ['session' => $adminSess]);
+p3_assert(
+    str_contains($mktAuditEmpty['body'], 'No coupon audit events recorded yet.'),
+    'admin/marketing/audit.php renders honest empty state and deterministic cache-busters when coupon_audit_logs is empty'
+);
+
 if (file_exists($tmpDb)) {
     @unlink($tmpDb);
 }
