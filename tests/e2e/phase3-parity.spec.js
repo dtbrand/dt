@@ -54,10 +54,16 @@ test.describe("DT Brand's Phase 3 UI, Theme, Tracking & Support E2E Parity", () 
     });
 
     test('Admin CRM Support Desk, Honest Footer & Customer #addresses hash tab work end-to-end', async ({ page }) => {
+        const adminEmail = process.env.DT_ADMIN_EMAIL || '';
+        const adminPassword = process.env.DT_ADMIN_PASSWORD || '';
+        if (!adminEmail || !adminPassword) {
+            throw new Error('Set DT_ADMIN_EMAIL and DT_ADMIN_PASSWORD environment variables to run admin E2E tests.');
+        }
+
         await page.setViewportSize({ width: 1280, height: 800 });
         await page.goto('/admin/login/', { waitUntil: 'domcontentloaded' });
-        await page.fill('input[name="email"]', 'admin@dtbrands.local');
-        await page.fill('input[name="password"]', 'DtAdmin@2026!');
+        await page.fill('input[name="email"]', adminEmail);
+        await page.fill('input[name="password"]', adminPassword);
         await page.locator('button[type="submit"]').first().click();
         await page.waitForURL(/\/admin\//);
 

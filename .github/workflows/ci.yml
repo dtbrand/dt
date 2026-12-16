@@ -88,13 +88,63 @@ jobs:
       - name: Lint CSS Stylesheets (Stylelint)
         run: npm run lint:css
 
+      - name: Setup PHP 8.2 for Local E2E Router
+        if: ${{ !vars.PLAYWRIGHT_BASE_URL }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, intl, pdo_sqlite, curl, gd
+          coverage: none
+
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps chromium
 
       - name: Run Playwright E2E & Accessibility Tests
-        run: npx playwright test
-        env:
-          BASE_URL: ${{ vars.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:8787' }}
+        shell: bash
+        run: |
+          if [ -n "${{ vars.PLAYWRIGHT_BASE_URL }}" ]; then
+            export BASE_URL="${{ vars.PLAYWRIGHT_BASE_URL }}"
+            export DT_ADMIN_EMAIL="${{ secrets.DT_ADMIN_EMAIL }}"
+            export DT_ADMIN_PASSWORD="${{ secrets.DT_ADMIN_PASSWORD }}"
+            npx playwright test
+          else
+            export DT_CI_E2E_ROUTER=1
+            export DT_CI_E2E_DB="/tmp/dt_ci_e2e_${{ github.run_id }}_${{ github.run_attempt }}.sqlite"
+            export DT_SESSION_SAVE_PATH="/tmp/dt_ci_e2e_sessions_${{ github.run_id }}"
+            export DT_ADMIN_EMAIL="ci-e2e@dtbrands.invalid"
+            export DT_ADMIN_PASSWORD="$(node -e "console.log('CiE2E!' + require('crypto').randomBytes(12).toString('hex'))")"
+            export BASE_URL="http://127.0.0.1:8787"
+            rm -f "$DT_CI_E2E_DB"
+            mkdir -p "$DT_SESSION_SAVE_PATH"
+            php -S 127.0.0.1:8787 tests/e2e/ci-router.php >/tmp/dt-ci-php.log 2>&1 &
+            SERVER_PID=$!
+            trap 'if kill -0 "$SERVER_PID" 2>/dev/null; then kill "$SERVER_PID" 2>/dev/null; fi; rm -f "$DT_CI_E2E_DB" /tmp/dt-ci-php.log; rm -rf "$DT_SESSION_SAVE_PATH"' EXIT
+            ready=0
+            for _ in $(seq 1 40); do
+              if curl -fsS "$BASE_URL/health.php" >/dev/null 2>&1; then
+                ready=1
+                break
+              fi
+              sleep 0.5
+            done
+            if [ "$ready" -ne 1 ]; then
+              if [ -f /tmp/dt-ci-php.log ]; then
+                cat /tmp/dt-ci-php.log
+              fi
+              exit 1
+            fi
+            npx playwright test
+          fi
+
+      - name: Upload Playwright Failure Artifacts
+        if: failure()
+        uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
+        with:
+          name: playwright-failure-artifacts
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
 
   security-audit:
     name: Supply-Chain & Dependency Security Audit

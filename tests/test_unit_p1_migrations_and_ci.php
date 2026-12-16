@@ -194,6 +194,12 @@ p14_assert(
     'Release scripts exclude tests, legacy installers/flags, .zip archives, Cloudflare Worker tree, and local audit notes'
 );
 p14_assert(
+    is_file($root . '/tests/e2e/ci-router.php')
+    && str_contains($ciYml, 'tests/e2e/ci-router.php')
+    && str_contains($ciYml, 'DT_CI_E2E_ROUTER=1'),
+    'Self-contained CI Playwright router is present and wired into ci.yml when PLAYWRIGHT_BASE_URL is unset'
+);
+p14_assert(
     !str_contains($composer, 'arniya')
     && !str_contains($composer, 'yourdomain.com')
     && !str_contains($pkg, 'arniya')
