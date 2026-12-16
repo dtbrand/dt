@@ -10,7 +10,8 @@
 
 - **P0 Findings (25 items):** `24 FIXED`, `1 PARTIAL` (`DT-001` — tracked secrets & deployment archive scrubbed on branch; live password/key rotation requires owner execution approval per `A4`).
 - **P1 Findings (45 items):** `45 FIXED` across both runtimes (**PHP/MySQL** and **Cloudflare Worker/D1**), migrations/seeds, CI gates, and static Cloudflare asset exports.
-- **P2 Findings (2 items):** `2 OPEN` (`DT-028` legacy header/footer naming, `DT-051` AI string templates in `admin/catalogue/assets/js/catalogue.js`) — deferred cleanly to **Phase 2 (`V5–V11`)** per `A3`.
+- **P2 Findings (2 items):** `2 FIXED` (`DT-028` consolidated header/footer includes + broken fallback removal, `DT-051` server-grounded `/api/ai.php` `generate_copy` replacing fabricated Silk Mark strings in `admin/catalogue/assets/js/catalogue.js`).
+- **Priority Phase 2 Capabilities (`U7–U11`):** Implemented across **PHP/MySQL** and **Cloudflare Worker/D1** (`cloudflare/lib/phase2-handlers.js`, `cloudflare/lib/api-handlers.js`, `cloudflare/lib/utils.js`, `cloudflare/worker.js`, `cloudflare/schema.sql`, `database/migrations/2026_09_18_000002_phase2_wa_customizer_ai_audit.sql`).
 
 ---
 
@@ -108,9 +109,63 @@
 
 ---
 
-## Release & Phase 2 Gate Checklist
+## Priority Phase 2 Remediation & Enterprise Parity Evidence (`DT-028`, `DT-051`, `U7–U11`)
 
-- **Awaiting Owner Decision / Execution:**
+### 5. `DT-028` Include Consolidation & Fallback Repair
+
+- Promoted canonical [includes/shopheader.php](../../includes/shopheader.php), [includes/shopfooter.php](../../includes/shopfooter.php), and [includes/singleproductheader.php](../../includes/singleproductheader.php); converted legacy misspelled files ([includes/shophader.php](../../includes/shophader.php), [includes/shopbottomfotoer.php](../../includes/shopbottomfotoer.php), [includes/singelproduthader.php](../../includes/singelproduthader.php)) into thin compatibility shims.
+- Updated all `10` storefront pages (`about-us.php`, `account.php`, `contact.php`, `index.php`, `privacy.php`, `product.php`, `shipping.php`, `shop.php`, `terms.php`, `track.php`) to load the canonical partials, and replaced the broken `/Shared/Asset/images/logo.png` fallback in `admin/login.php` with `/assets/images/no-image.svg`.
+
+### 6. Unified Phase 2 Relational & D1 Schema (`MySQL` + `Cloudflare D1`)
+
+- Added `database/migrations/2026_09_18_000002_phase2_wa_customizer_ai_audit.sql`, updated `cloudflare/schema.sql` (`wa_conversations`, `wa_messages`, `theme_versions`, `user_dashboard_config`, `ai_providers`, `ai_knowledge_docs`, `ai_conversations`, `ai_action_logs`, `audit_runs`, `audit_findings`, `audit_repair_proposals`, `automation_rules`), and mirrored idempotent DDL in `cloudflare/lib/utils.js` (`ensureRuntimeSchema`).
+
+### 7. Official WhatsApp Smart CRM, Team Inbox, Consent & Webhook Parity (`U8`)
+
+- `src/WhatsAppInboxService.php`, `api/whatsapp.php` (`inbox_list`, `inbox_thread`, `inbox_start`, `inbox_reply`, `inbox_update`, `inbox_ai_suggest`, opt-out filtered `broadcast`), `api/webhooks/whatsapp.php`, `admin/whatsapp/inbox.php`, and Worker handlers (`handleWhatsAppInboxAction`, `handleWhatsAppWebhookEvents` in `cloudflare/lib/phase2-handlers.js`):
+  - Enforces webhook `X-Hub-Signature-256` verification (`503` unconfigured / `401` invalid), `provider_msg_id` deduplication, automatic `STOP` keyword opt-out (`opt_in_status = 'opted_out'`, `bot_enabled = 0`), `409` reply suppression without `service_override`, broadcast recipient exclusion of opted-out phones, monotonic delivery status progression (`read` cannot regress to `sent`), and human agent bot lock (`claim_human`).
+
+### 8. Theme Customizer, Per-User Dashboard Widgets & Asset Scanner (`U7` / `CUSTOM-01` / `PERF-01`)
+
+- `src/ThemeCustomizer.php`, `api/customizer.php`, `admin/cms/customizer.php`, `admin/index.php`, `includes/shopheader.php`, and Worker `handleCustomizerApi` + `renderThemeHeadInjection`:
+  - Validates color/radius/font/section tokens and strips `<script>`, `<style>`, `expression(`, `@import`, and `javascript:` vectors via `sanitizeCustomCss`.
+  - Implements draft saves with optimistic `409 stale_version_conflict` locking, admin-only SHA-256 preview tokens, transactional publish/rollback, dry-run JSON bundle import, per-user/role dashboard widget ordering (`user_dashboard_config` wired into `admin/index.php`), and read-only asset reference scanning (`scanAssetsHealth`).
+
+### 9. Multi-Provider AI Command Center, Role-Scoped Storefront Help & `DT-051` (`U9`)
+
+- `src/AiManager.php`, `api/ai.php`, `includes/ai_help_widget.php`, `assets/js/ai-help.js`, `admin/ai/index.php`, `admin/catalogue/assets/js/catalogue.js` (`DT-051`), and Worker `handleAiApi` + `runStorefrontHelp`:
+  - Masks API keys (`••••`), rejects private/non-HTTPS endpoints (SSRF check), probes live providers only when configured (`422 unconfigured` otherwise), enforces `ai_kill_switch` (`423` on admin commands), blocks prompt injection payloads, restricts guest access to Full Set assortments and `Auth::canAccessOrder`-protected orders, gates low-risk SEO writes with approval tokens, blocks human-only mutations (`refund`, `delete`, `deploy`, `secret`), and replaces fabricated Silk Mark claims in `catalogue.js` with server-grounded `generate_copy`.
+
+### 10. Daily AI Auto Audit, Controlled Safe Repair & Automation Rules (`U10`–`U11`)
+
+- `src/AutoAuditEngine.php`, `api/auto_audit.php`, `admin/system/auto-audit.php`, `scripts/cron-monitor.php`, and Worker `handleAutoAuditApi`:
+  - Executes 8 integrity/security/inventory checks without fake `100% healthy` claims, isolates allowlisted idempotent repairs (`sync_product_stock_status`, `purge_expired_resets`, `purge_expired_rate_limits`, `requeue_eligible_webhook`) from `403`-blocked unsafe actions, captures before/after state snapshots, logs proposals for human approval/rejection, and supports non-destructive dry-run evaluation for `automation_rules`.
+
+### Observed Post-Edit Verification Results (Phase 2)
+
+| Check / Suite                           | Command                                                                                                    | Observed Result                                                                             |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Full PHP Syntax Lint                    | `php scripts/lint-all.php`                                                                                 | **601 scanned, 0 syntax errors** (exit `0`)                                                 |
+| JS / CSS / Worker Lint                  | `npm run lint:js`, `npm run lint:css`, `npm run lint:worker`, `node --check` on `phase2-handlers` & mjs    | **0 errors, 0 warnings** (exit `0`)                                                         |
+| Cloudflare Storefront & Admin Exports   | `php cloudflare/export-pages.php`, `php cloudflare/export-admin.php`, `node cloudflare/prepare-assets.mjs` | **23 storefront pages (`0` non-null `DT054` price leaks) + 237 admin templates** (exit `0`) |
+| Worker D1 Phase 2 Parity Suite          | `node tests/test_worker_p2_parity.mjs`                                                                     | **6 PASSED, 0 FAILED** (exit `0`)                                                           |
+| Phase 2 PHP Enterprise Suite            | `php tests/test_unit_p2_enterprise.php`                                                                    | **20 PASSED, 0 FAILED** (exit `0`)                                                          |
+| P0 Security & Auth Parity               | `php tests/test_unit_p0_security.php`                                                                      | **30 PASSED / 0 FAILED** (exit `0`)                                                         |
+| P0 Commerce, Orders & Payments          | `php tests/test_unit_p0_commerce_payment.php`                                                              | **22 PASSED / 0 FAILED** (exit `0`)                                                         |
+| P0 Uploads, SSRF, Settings & Inventory  | `php tests/test_unit_p0_uploads_ssrf_admin.php`                                                            | **35 PASSED, 0 FAILED** (exit `0`)                                                          |
+| P1 Commerce, Cart & Role Parity         | `php tests/test_unit_p1_commerce_parity.php`                                                               | **21 PASSED, 0 FAILED** (exit `0`)                                                          |
+| P1 Routes, Orders, RMA & Parity         | `php tests/test_unit_p1_routes_and_orders.php`                                                             | **25 PASSED, 0 FAILED** (exit `0`)                                                          |
+| P1 Zero-Fake Admin & Hygiene            | `php tests/test_unit_p1_zero_fake_admin.php`                                                               | **20 PASSED, 0 FAILED** (exit `0`)                                                          |
+| P1 Migrations, Seeds, CI & Metadata     | `php tests/test_unit_p1_migrations_and_ci.php`                                                             | **9 PASSED, 0 FAILED** (exit `0`)                                                           |
+| B2B IDOR & Authorization                | `php tests/test_b2b_api_security.php`                                                                      | **100% PASS** (exit `0`)                                                                    |
+| Admin RBAC Security                     | `php tests/test_unit_admin_security.php`                                                                   | **92 PASSED, 0 FAILED** (exit `0`)                                                          |
+| Referer Spoof Guard                     | `php tests/test_guard_security.php`                                                                        | **PASS (SECURE)** (exit `0`)                                                                |
+| Cron Watchdog Offline Fail-Closed Check | `php scripts/cron-monitor.php`                                                                             | **Exit `2` (`Database unavailable — skipped audit cleanly without fabricating status.`)**   |
+
+---
+
+## Release & Live Operations Gate Checklist
+
+- **Awaiting Owner Decision / Execution (`fix/v11-audit-remediation` held pre-merge/pre-deploy per `A4`):**
   1. Rotate previously tracked DB/FTP/admin/verify credentials (`DT-001`).
-  2. Approve merging `fix/v11-audit-remediation` into `main`, deploying Worker/D1 + Hostinger PHP/MySQL, and running live migration `php database/migrate.php --run`.
-  3. Approve transition to **Phase 2 (`V5–V11` + `P2` items `DT-028`, `DT-051`)**.
+  2. Approve merging `fix/v11-audit-remediation` into `main`, deploying Worker/D1 + Hostinger PHP/MySQL, and running live migrations (`2026_09_18_000001` & `2026_09_18_000002`) via `php database/migrate.php --run` plus `npx wrangler d1 execute ... --file=cloudflare/schema.sql`.

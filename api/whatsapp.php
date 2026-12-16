@@ -19,12 +19,14 @@ require_once __DIR__ . '/../src/Database.php';
 require_once __DIR__ . '/../src/CustomerManager.php';
 require_once __DIR__ . '/../src/NotificationManager.php';
 require_once __DIR__ . '/../src/AuditManager.php';
+require_once __DIR__ . '/../src/WhatsAppInboxService.php';
 require_once __DIR__ . '/_guard.php';
 $waConfig = is_file(__DIR__ . '/../config/whatsapp.php') ? require __DIR__ . '/../config/whatsapp.php' : [];
 
 use DTBrand\Database;
 use DTBrand\NotificationManager;
 use DTBrand\AuditManager;
+use DTBrand\WhatsAppInboxService;
 
 $masterWhatsAppNumber = '917046363528';
 $metaAccessToken = trim((string)($waConfig['access_token'] ?? ''));
@@ -96,7 +98,7 @@ try {
     // All CRM, broadcast, template, lead, and Cloud API operations require admin auth
     dt_api_require_admin('manage WhatsApp CRM studio');
 
-    $writeActions = ['send_notification', 'send_message', 'broadcast', 'save_template', 'update_lead_status'];
+    $writeActions = ['send_notification', 'send_message', 'broadcast', 'save_template', 'update_lead_status', 'inbox_reply', 'inbox_update', 'inbox_ai_suggest', 'inbox_start'];
     if (in_array($action, $writeActions, true)) {
         if ($method !== 'POST') {
             http_response_code(405);
@@ -391,6 +393,8 @@ try {
         $recipientCount = count($customers);
 
         $campaignId = 'cmp_' . bin2hex(random_bytes(6));
+        $optedOutPhones = array_flip(WhatsAppInboxService::getOptedOutPhones($pdo));
+        $excludedOptedOut = 0;
         $outboxLogged = 0;
         $providerName = $metaConfigured ? 'whatsapp_cloud' : 'manual_wa_me';
         foreach ($customers as $cust) {
@@ -399,6 +403,10 @@ try {
                 $custPhone = '91' . $custPhone;
             }
             if ($custPhone === '') {
+                continue;
+            }
+            if (isset($optedOutPhones[$custPhone])) {
+                $excludedOptedOut++;
                 continue;
             }
             $custName = (string)($cust['name'] ?? 'Buyer');
@@ -414,11 +422,12 @@ try {
                 'action' => 'broadcast_queue',
                 'entity_type' => 'broadcast_campaign',
                 'entity_id' => $campaignId,
-                'details' => "Queued broadcast campaign {$campaignId} to " . strtoupper($audience) . " audience ({$recipientCount} contacts, {$outboxLogged} outbox entries)",
+                'details' => "Queued broadcast campaign {$campaignId} to " . strtoupper($audience) . " audience ({$recipientCount} matched, {$excludedOptedOut} opted-out skipped, {$outboxLogged} outbox entries)",
                 'status' => 'success',
                 'metadata' => [
                     'audience' => $audience,
                     'recipients_count' => $recipientCount,
+                    'excluded_opted_out' => $excludedOptedOut,
                     'outbox_logged' => $outboxLogged,
                     'template' => $templateKey,
                     'meta_configured' => $metaConfigured
@@ -433,6 +442,7 @@ try {
             'campaign_id' => $campaignId,
             'audience' => $audience,
             'recipients_count' => $recipientCount,
+            'excluded_opted_out' => $excludedOptedOut,
             'outbox_logged' => $outboxLogged,
             'meta_configured' => $metaConfigured,
             'status' => 'queued',
@@ -441,8 +451,8 @@ try {
                 : 'Meta Cloud API credentials are unconfigured; campaign entries were logged in outbox for manual WhatsApp concierge dispatch.',
             'message' => $recipientCount > 0
                 ? ($metaConfigured
-                    ? "Campaign queued for {$recipientCount} active WhatsApp contacts."
-                    : "Campaign queued locally in outbox ({$outboxLogged} contacts); configure Meta Cloud API credentials for automated delivery.")
+                    ? "Campaign queued for {$outboxLogged} active opted-in contacts ({$excludedOptedOut} opted-out excluded)."
+                    : "Campaign queued locally in outbox ({$outboxLogged} contacts, {$excludedOptedOut} opted-out skipped); configure Meta Cloud API credentials for automated delivery.")
                 : "Campaign logged with 0 matching active contacts in audience '{$audience}'.",
             'timestamp' => date('Y-m-d H:i:s')
         ]);
@@ -670,8 +680,146 @@ try {
         exit;
     }
 
+    // ── 11. TEAM INBOX LIST, THREAD, REPLY, LOCKS & AI DRAFT (WA-02..WA-09) ──
+    if ($action === 'inbox_list') {
+        $pdo = Database::getConnection();
+        if ($pdo === null || Database::isMockMode()) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'message' => 'CRM database is unavailable.']);
+            exit;
+        }
+        $res = WhatsAppInboxService::listConversations($pdo, [
+            'status' => (string)($data['status'] ?? 'all'),
+            'q' => (string)($data['q'] ?? ''),
+        ]);
+        echo json_encode(['success' => true, 'meta_configured' => $metaConfigured] + $res);
+        exit;
+    }
+
+    if ($action === 'inbox_thread') {
+        $pdo = Database::getConnection();
+        if ($pdo === null || Database::isMockMode()) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'message' => 'CRM database is unavailable.']);
+            exit;
+        }
+        $convId = (int)($data['conversation_id'] ?? 0);
+        if ($convId <= 0) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'conversation_id is required.']);
+            exit;
+        }
+        $thread = WhatsAppInboxService::getThread($pdo, $convId);
+        if ($thread === null) {
+            http_response_code(404);
+            echo json_encode(['success' => false, 'message' => 'Conversation not found.']);
+            exit;
+        }
+        echo json_encode(['success' => true, 'meta_configured' => $metaConfigured] + $thread);
+        exit;
+    }
+
+    if ($action === 'inbox_start') {
+        $pdo = Database::getConnection();
+        if ($pdo === null || Database::isMockMode()) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'message' => 'CRM database is unavailable.']);
+            exit;
+        }
+        try {
+            $conv = WhatsAppInboxService::upsertConversation($pdo, (string)($data['phone'] ?? ''), [
+                'contact_name' => (string)($data['contact_name'] ?? ''),
+                'opt_in_status' => (string)($data['opt_in_status'] ?? 'opted_in'),
+                'opt_in_source' => 'admin_manual_start',
+            ]);
+            echo json_encode(['success' => true, 'conversation' => $conv]);
+        } catch (\InvalidArgumentException $e) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+        }
+        exit;
+    }
+
+    if ($action === 'inbox_reply') {
+        $pdo = Database::getConnection();
+        if ($pdo === null || Database::isMockMode()) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'message' => 'CRM database is unavailable.']);
+            exit;
+        }
+        $convId = (int)($data['conversation_id'] ?? 0);
+        $adminId = (int)($_SESSION['admin_user']['id'] ?? ($_SESSION['admin_id'] ?? 1));
+        $res = WhatsAppInboxService::sendReply($pdo, $convId, (string)($data['message'] ?? ''), [
+            'sender_type' => 'agent',
+            'sender_id' => $adminId,
+            'is_ai_generated' => !empty($data['is_ai_generated']),
+            'service_override' => !empty($data['service_override']),
+            'wa_config' => $waConfig,
+        ]);
+        if (!empty($res['status_code'])) {
+            http_response_code((int)$res['status_code']);
+        }
+        echo json_encode($res);
+        exit;
+    }
+
+    if ($action === 'inbox_update') {
+        $pdo = Database::getConnection();
+        if ($pdo === null || Database::isMockMode()) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'message' => 'CRM database is unavailable.']);
+            exit;
+        }
+        $convId = (int)($data['conversation_id'] ?? 0);
+        $adminId = (int)($_SESSION['admin_user']['id'] ?? ($_SESSION['admin_id'] ?? 1));
+        $adminName = (string)($_SESSION['admin_user']['name'] ?? 'Admin Agent');
+        $res = WhatsAppInboxService::updateConversation($pdo, $convId, $data, $adminId, $adminName);
+        if (!empty($res['status_code'])) {
+            http_response_code((int)$res['status_code']);
+        }
+        echo json_encode($res);
+        exit;
+    }
+
+    if ($action === 'inbox_ai_suggest') {
+        $pdo = Database::getConnection();
+        if ($pdo === null || Database::isMockMode()) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'message' => 'CRM database is unavailable.']);
+            exit;
+        }
+        $convId = (int)($data['conversation_id'] ?? 0);
+        $thread = WhatsAppInboxService::getThread($pdo, $convId);
+        if ($thread === null) {
+            http_response_code(404);
+            echo json_encode(['success' => false, 'message' => 'Conversation not found.']);
+            exit;
+        }
+        $conv = $thread['conversation'];
+        $lastInbound = '';
+        for ($i = count($thread['messages']) - 1; $i >= 0; $i--) {
+            if (($thread['messages'][$i]['direction'] ?? '') === 'inbound') {
+                $lastInbound = (string)($thread['messages'][$i]['body'] ?? '');
+                break;
+            }
+        }
+        $prompt = trim((string)($data['prompt'] ?? $lastInbound)) ?: 'Provide catalogue and dispatch assistance';
+        $aiRes = \DTBrand\AiManager::getInstance($pdo)->handleStorefrontHelp($prompt, [
+            'role' => (string)($conv['channel_role'] ?? 'retail'),
+            'customer_id' => (int)($conv['customer_id'] ?? 0),
+            'channel' => 'whatsapp',
+        ]);
+        echo json_encode([
+            'success' => !empty($aiRes['success']),
+            'draft_reply' => (string)($aiRes['reply'] ?? ''),
+            'tool_called' => (string)($aiRes['tool_called'] ?? ''),
+            'llm_used' => !empty($aiRes['llm_used']),
+        ]);
+        exit;
+    }
+
     http_response_code(400);
-    echo json_encode(['success' => false, 'error' => 'Invalid whatsapp action. Valid actions: get_info, studio, generate_link, send_notification, send_message, broadcast, get_audience, get_templates, save_template, test_ping, leads_list, update_lead_status']);
+    echo json_encode(['success' => false, 'error' => 'Invalid whatsapp action. Valid actions: get_info, studio, generate_link, send_notification, send_message, broadcast, get_audience, get_templates, save_template, test_ping, leads_list, update_lead_status, inbox_list, inbox_thread, inbox_start, inbox_reply, inbox_update, inbox_ai_suggest']);
     exit;
 
 } catch (\Throwable $e) {

@@ -68,6 +68,12 @@
                             </a>
                         </li>
                         <li>
+                            <a href="/admin/whatsapp/inbox.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+                                <span>Team Inbox &amp; Consent</span>
+                            </a>
+                        </li>
+                        <li>
                             <a href="/admin/whatsapp/broadcast.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                                 <span>Broadcast Studio</span>
@@ -92,6 +98,13 @@
                             </a>
                         </li>
                     </ul>
+                </li>
+                <li>
+                    <a href="/admin/ai/" class="adm-nav-item " id="navItem-ai" data-title="AI Command Center">
+                        <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                        <span class="adm-nav-label">AI Command Center</span>
+                        <span class="adm-nav-badge gold">AI</span>
+                    </a>
                 </li>
             </ul>
         </div>
@@ -851,6 +864,12 @@
                     </a>
                     <ul class="adm-nav-submenu " id="admSubmenu-cms">
                         <li>
+                            <a href="/admin/cms/customizer.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="13.5" cy="6.5" r=".5"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
+                                <span>Theme Customizer</span>
+                            </a>
+                        </li>
+                        <li>
                             <a href="/admin/cms/homepage.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
                                 <span>Homepage CMS</span>
@@ -1309,6 +1328,12 @@
                             <a href="/admin/system/health.php" class="adm-nav-subitem active">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
                                 <span>Health Monitor</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/admin/system/auto-audit.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                                <span>AI Auto Audit &amp; Repair</span>
                             </a>
                         </li>
                         <li>
@@ -2407,9 +2432,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="26cde03220acad13e7b2bdf309b7ff679724de6b66f02916a724e33b92dd1fe5" />
+<meta name="csrf-token" content="c86fb14e087e1754d598abb91b0b6a08c9046aa96222f2c9c51f2c7d059481a3" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = '26cde03220acad13e7b2bdf309b7ff679724de6b66f02916a724e33b92dd1fe5';
+window.DT_ADMIN_CSRF_TOKEN = 'c86fb14e087e1754d598abb91b0b6a08c9046aa96222f2c9c51f2c7d059481a3';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -2998,7 +3023,7 @@ window.showToast = window.showToast || function(msg, type) {
                     <div style="font-size:17px;font-weight:900;color:#111827;letter-spacing:-.02em;margin-bottom:4px;">
                         CRITICAL FAILURE — Immediate Action Required                    </div>
                     <div style="font-size:12px;color:#475569;font-weight:500;">
-                        Last checked: 2026-12-15 23:15:16                        &nbsp;|&nbsp;
+                        Last checked: 2026-12-16 15:43:47                        &nbsp;|&nbsp;
                         <span style="color:#15803D;font-weight:700;">6 Passed</span>
                         &nbsp;|&nbsp;<span style="color:#B45309;font-weight:700;">1 Warning</span>                        &nbsp;|&nbsp;<span style="color:#DC2626;font-weight:700;">1 Failed</span>                    </div>
                 </div>
@@ -3075,7 +3100,7 @@ window.showToast = window.showToast || function(msg, type) {
                         <span class="sys-health-badge pass" style="flex-shrink:0;">PASS</span>
                     </div>
 
-                    <div style="font-size:22px;font-weight:900;color:#111827;font-family:monospace;margin-bottom:4px;">56.21 GB Free (17.1%)</div>
+                    <div style="font-size:22px;font-weight:900;color:#111827;font-family:monospace;margin-bottom:4px;">56.82 GB Free (17.3%)</div>
                                         <div style="font-size:11px;color:#64748B;margin-bottom:4px;">Threshold: &gt; 15% available space</div>
                     
                     <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;">

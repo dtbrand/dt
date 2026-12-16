@@ -63,6 +63,12 @@
                             </a>
                         </li>
                         <li>
+                            <a href="/admin/whatsapp/inbox.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+                                <span>Team Inbox &amp; Consent</span>
+                            </a>
+                        </li>
+                        <li>
                             <a href="/admin/whatsapp/broadcast.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                                 <span>Broadcast Studio</span>
@@ -87,6 +93,13 @@
                             </a>
                         </li>
                     </ul>
+                </li>
+                <li>
+                    <a href="/admin/ai/" class="adm-nav-item " id="navItem-ai" data-title="AI Command Center">
+                        <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                        <span class="adm-nav-label">AI Command Center</span>
+                        <span class="adm-nav-badge gold">AI</span>
+                    </a>
                 </li>
             </ul>
         </div>
@@ -846,6 +859,12 @@
                     </a>
                     <ul class="adm-nav-submenu " id="admSubmenu-cms">
                         <li>
+                            <a href="/admin/cms/customizer.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="13.5" cy="6.5" r=".5"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
+                                <span>Theme Customizer</span>
+                            </a>
+                        </li>
+                        <li>
                             <a href="/admin/cms/homepage.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
                                 <span>Homepage CMS</span>
@@ -1304,6 +1323,12 @@
                             <a href="/admin/system/health.php" class="adm-nav-subitem ">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
                                 <span>Health Monitor</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/admin/system/auto-audit.php" class="adm-nav-subitem ">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                                <span>AI Auto Audit &amp; Repair</span>
                             </a>
                         </li>
                         <li>
@@ -2402,9 +2427,9 @@
     </div>
 </div>
 
-<meta name="csrf-token" content="bdfbf16edf7e81be10bee55bd8e39ff622f242d15e292ebf6ba29e0f6be92475" />
+<meta name="csrf-token" content="d8f5a90e7ca8d7451e39a585ad514efff83f581dd2675a0247de3463ad903efd" />
 <script>
-window.DT_ADMIN_CSRF_TOKEN = 'bdfbf16edf7e81be10bee55bd8e39ff622f242d15e292ebf6ba29e0f6be92475';
+window.DT_ADMIN_CSRF_TOKEN = 'd8f5a90e7ca8d7451e39a585ad514efff83f581dd2675a0247de3463ad903efd';
 window.DT_CSRF_TOKEN = window.DT_ADMIN_CSRF_TOKEN;
 
 // Defensive global fetch CSRF interceptor so every inline/legacy admin POST carries X-CSRF-Token
@@ -3015,7 +3040,7 @@ window.showToast = window.showToast || function(msg, type) {
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
                     </div>
                     <div class="sys-health-label">Disk</div>
-                    <div class="sys-health-value">56.21 GB Free (17.1%)</div>
+                    <div class="sys-health-value">56.81 GB Free (17.3%)</div>
                     <div class="sys-health-meta">
                         Latency: 2 ms
                         <span class="sys-health-badge pass" style="margin-left:6px;">PASS</span>
@@ -3102,7 +3127,7 @@ window.showToast = window.showToast || function(msg, type) {
                     </div>
                     <div>
                         <div style="font-size:13px;font-weight:800;color:#111827;letter-spacing:-0.01em;">DB Migrations</div>
-                                                <div style="font-size:10.5px;font-weight:700;color:#15803D;margin-top:2px;">30 Applied</div>
+                                                <div style="font-size:10.5px;font-weight:700;color:#15803D;margin-top:2px;">31 Applied</div>
                                             </div>
                 </a>
                                 <a href="/admin/system/cache.php" style="display:flex;flex-direction:column;gap:10px;padding:16px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;text-decoration:none;transition:box-shadow .2s,transform .2s;" onmouseover="this.style.boxShadow='0 4px 18px rgba(0,0,0,0.08)';this.style.transform='translateY(-2px)';" onmouseout="this.style.boxShadow='';this.style.transform='';">
@@ -3206,7 +3231,7 @@ window.showToast = window.showToast || function(msg, type) {
                         </div>
                                                 <div style="padding:12px;background:#DCFCE7;border:1px solid #BBF7D0;border-radius:8px;">
                             <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#15803D;margin-bottom:4px;">Migrations</div>
-                            <div style="font-size:12.5px;font-weight:800;color:#111827;font-family:monospace;">30 applied</div>
+                            <div style="font-size:12.5px;font-weight:800;color:#111827;font-family:monospace;">31 applied</div>
                         </div>
                                                 <div style="padding:12px;background:#DCFCE7;border:1px solid #BBF7D0;border-radius:8px;">
                             <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#15803D;margin-bottom:4px;">OPcache</div>

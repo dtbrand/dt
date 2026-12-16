@@ -2173,7 +2173,7 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
 <body>
 
     <!-- ════════════ OFFICIAL MASTER SHOP HEADER ════════════ -->
-    <?php include_once __DIR__ . '/includes/shophader.php'; ?>
+    <?php include_once __DIR__ . '/includes/shopheader.php'; ?>
 
     <div class="page-wrapper">
         <!-- ════════════ MAIN CONTENT CANVAS ════════════ -->
@@ -2989,7 +2989,7 @@ $page_title = "My Account — DT Brand's | Ethnic Luxury";
     </div>
 
     <!-- ════════════ OFFICIAL MASTER SHOP FOOTER ════════════ -->
-    <?php include_once __DIR__ . '/includes/shopbottomfotoer.php'; ?>
+    <?php include_once __DIR__ . '/includes/shopfooter.php'; ?>
 
     <!-- ════════════ JAVASCRIPT CONTROLLER ════════════ -->
     <script>

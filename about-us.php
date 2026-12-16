@@ -60,7 +60,7 @@ $pageTitle = "About Our Heritage — DT Brand's & Jai Hanuman Tex Surat";
 </head>
 <body>
 
-<?php include_once __DIR__ . '/includes/shophader.php'; ?>
+<?php include_once __DIR__ . '/includes/shopheader.php'; ?>
 
 <main class="dt-policy-wrapper">
     <!-- ════════════ MASTER LUXURY HERO BANNER ════════════ -->

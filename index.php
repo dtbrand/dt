@@ -167,7 +167,7 @@ $total_products = count($products);
 <body>
 
 <!-- ════════════ SECTION 1: EXISTING HEADER PARTIAL ════════════ -->
-<?php include_once __DIR__ . '/includes/shophader.php'; ?>
+<?php include_once __DIR__ . '/includes/shopheader.php'; ?>
 
 <div class="page-wrapper">
 

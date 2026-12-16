@@ -367,7 +367,7 @@ function pdp_relative_date(string $ts): string
 <body>
 
 <!-- ════════════ HEADER PARTIAL ════════════ -->
-<?php include_once __DIR__ . '/includes/singelproduthader.php'; ?>
+<?php include_once __DIR__ . '/includes/singleproductheader.php'; ?>
 
 <!-- ════════════ MAIN PRODUCT DETAIL CONTENT ════════════ -->
 <main class="pdp-main-wrapper">

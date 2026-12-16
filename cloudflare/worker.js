@@ -5,6 +5,7 @@
 
 import { buildAdminDashboardPayload } from './lib/admin-data.js';
 import { routeApiRequest } from './lib/api-handlers.js';
+import { renderThemeHeadInjection } from './lib/phase2-handlers.js';
 import { getStorageStatus, readCloudObject, sendTransactionalEmail } from './lib/storage.js';
 import {
     ADMIN_COOKIE,
@@ -1002,8 +1003,9 @@ ${pdpBootstrapLines}
             );
     }
 
+    const themeStyleTag = await renderThemeHeadInjection(env, url, session).catch(() => '');
     if (html.toLowerCase().includes('</head>')) {
-        html = injectBeforeFirstTag(html, '</head>', hydrationScript);
+        html = injectBeforeFirstTag(html, '</head>', `${themeStyleTag}\n${hydrationScript}`);
     }
 
     // Inject live D1 B2B portal data immediately before portal JS controllers load

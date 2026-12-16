@@ -1,7 +1,7 @@
 <?php
 /**
  * shop.php — MAIN PAGE (single complete HTML document)
- * Includes shophader.php and shopbottomfotoer.php as partials.
+ * Includes shopheader.php and shopfooter.php as partials.
  * Premium Ethnic-Wear Shop — DT Brand's
  */
 
@@ -90,7 +90,7 @@ $total_products = count($products);
 <body>
 
 <!-- ════════════ HEADER PARTIAL ════════════ -->
-<?php include_once __DIR__ . '/includes/shophader.php'; ?>
+<?php include_once __DIR__ . '/includes/shopheader.php'; ?>
 
 <!-- ════════════ PAGE ════════════ -->
 <div class="page-wrapper">
@@ -546,7 +546,7 @@ $total_products = count($products);
 <div class="toast-container" id="toastContainer" aria-live="assertive" aria-atomic="true"></div>
 
 <!-- ════════════ BOTTOM BAR PARTIAL ════════════ -->
-<?php include_once __DIR__ . '/includes/shopbottomfotoer.php'; ?>
+<?php include_once __DIR__ . '/includes/shopfooter.php'; ?>
 
 <!-- ════════════ MASTER SCRIPT ENGINE ════════════ -->
 <script>

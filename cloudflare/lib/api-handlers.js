@@ -48,6 +48,14 @@ import {
     storeCloudObject,
 } from './storage.js';
 import { buildAdminDashboardPayload } from './admin-data.js';
+import {
+    getOptedOutPhonesSet,
+    handleAiApi,
+    handleAutoAuditApi,
+    handleCustomizerApi,
+    handleWhatsAppInboxAction,
+    handleWhatsAppWebhookEvents,
+} from './phase2-handlers.js';
 
 const FREE_SHIPPING_THRESHOLD = 1999;
 const STANDARD_SHIPPING_RATE = 99;
@@ -178,6 +186,9 @@ function getApiDirectory(env) {
             webhooks_bluedart: '/api/webhooks/bluedart.php',
             webhooks_tci: '/api/webhooks/tci.php',
             webhooks_whatsapp: '/api/webhooks/whatsapp.php',
+            ai: '/api/ai.php',
+            customizer: '/api/customizer.php',
+            auto_audit: '/api/auto_audit.php',
         },
     };
 }
@@ -4054,12 +4065,16 @@ async function handlePaymentsAndWebhooks(request, url, env, session, path) {
         if (awb && shipStatus) {
             await env.DB.prepare('UPDATE shipments SET status = ? WHERE awb_number = ?').bind(shipStatus, awb).run();
         }
+        let waStats = {};
+        if (provider === 'whatsapp') {
+            waStats = await handleWhatsAppWebhookEvents(env, body).catch(() => ({}));
+        }
         await env.DB.prepare(
             'INSERT INTO webhook_logs (provider, event_type, status_code, verified, payload_json) VALUES (?, ?, 200, 1, ?)'
         )
             .bind(provider, eventType, rawText.slice(0, 4000))
             .run();
-        return jsonResponse({ success: true, provider, received: true });
+        return jsonResponse({ success: true, provider, received: true, ...waStats });
     }
 
     const body = await readRequestBody(request);
@@ -6825,10 +6840,13 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                     );
                 }
                 const activeCustRes = await env.DB.prepare(
-                    "SELECT id, type FROM customers WHERE status = 'active' AND TRIM(COALESCE(phone, '')) != ''"
+                    "SELECT id, name, phone, type FROM customers WHERE status = 'active' AND TRIM(COALESCE(phone, '')) != ''"
                 ).all();
                 const matched = filterBySegment(activeCustRes?.results || [], audience);
                 const rcptCount = matched.length;
+                const optedOutSet = await getOptedOutPhonesSet(env);
+                let excludedOptedOut = 0;
+                let outboxLogged = 0;
                 const campTitle =
                     String(body.title || '').trim() ||
                     `Broadcast ${audience.toUpperCase()} (${new Date().toISOString().slice(0, 10)})`;
@@ -6838,26 +6856,38 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                     .bind(campTitle, audience, msgText, rcptCount)
                     .run();
                 const campId = `WA-${ins.meta?.last_row_id || 1}`;
-                await env.DB.prepare(
-                    'INSERT INTO notifications_log (channel, recipient, template_key, subject, content, provider, status) VALUES (?, ?, ?, ?, ?, ?, ?)'
-                )
-                    .bind(
-                        'whatsapp',
-                        `${audience}:${rcptCount}`,
-                        campId,
-                        campTitle,
-                        msgText.slice(0, 240),
-                        'whatsapp_broadcast',
-                        'queued'
+                for (const c of matched) {
+                    const digits = String(c.phone || '').replace(/\D+/g, '');
+                    const normP = digits.length === 10 ? `91${digits}` : digits;
+                    if (!normP) continue;
+                    if (optedOutSet.has(normP)) {
+                        excludedOptedOut++;
+                        continue;
+                    }
+                    await env.DB.prepare(
+                        'INSERT INTO notifications_log (channel, recipient, template_key, subject, content, provider, status) VALUES (?, ?, ?, ?, ?, ?, ?)'
                     )
-                    .run()
-                    .catch(() => null);
+                        .bind(
+                            'whatsapp',
+                            `+${normP}`,
+                            campId,
+                            c.name || campTitle,
+                            msgText.slice(0, 240),
+                            metaConfigured ? 'whatsapp_cloud' : 'manual_wa_me',
+                            'queued'
+                        )
+                        .run()
+                        .catch(() => null);
+                    outboxLogged++;
+                }
                 return jsonResponse({
                     success: true,
                     campaign_id: campId,
                     segment: audience,
                     recipients_count: rcptCount,
-                    message: `Broadcast campaign ${campId} queued for ${rcptCount} active ${audience} contact(s) in D1.`,
+                    excluded_opted_out: excludedOptedOut,
+                    outbox_logged: outboxLogged,
+                    message: `Broadcast campaign ${campId} queued (${outboxLogged} opted-in sent, ${excludedOptedOut} opted-out skipped).`,
                 });
             }
 
@@ -6946,6 +6976,20 @@ async function handleReportsAndAdmin(request, url, env, session, path) {
                     .run();
                 return jsonResponse({ success: true, message: 'WhatsApp template saved to D1.' });
             }
+
+            if (postAct.startsWith('inbox_')) {
+                const inboxRes = await handleWhatsAppInboxAction(env, session, body, postAct, metaConfigured);
+                if (inboxRes) return inboxRes;
+            }
+        }
+
+        const getAct = String(url.searchParams.get('action') || '')
+            .trim()
+            .toLowerCase();
+        if (getAct === 'inbox_list' || getAct === 'inbox_thread') {
+            const qParams = Object.fromEntries(url.searchParams.entries());
+            const inboxRes = await handleWhatsAppInboxAction(env, session, qParams, getAct, metaConfigured);
+            if (inboxRes) return inboxRes;
         }
 
         const camps = await env.DB.prepare('SELECT * FROM whatsapp_campaigns ORDER BY id DESC LIMIT 50').all();
@@ -9162,6 +9206,18 @@ export async function routeApiRequest(request, url, env, session) {
             status: createStatus,
             message: 'Thank you! Review saved in D1.',
         });
+    }
+
+    if (path === '/api/ai.php' || path === '/api/ai') {
+        return handleAiApi(request, url, env, session);
+    }
+
+    if (path === '/api/customizer.php' || path === '/api/customizer') {
+        return handleCustomizerApi(request, url, env, session);
+    }
+
+    if (path === '/api/auto_audit.php' || path === '/api/auto_audit') {
+        return handleAutoAuditApi(request, url, env, session);
     }
 
     if (
