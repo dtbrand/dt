@@ -2815,9 +2815,86 @@ async function validateAndPriceCartOrOrderItems(env, rawItems, session) {
         const reqVarId = Number(reqItem.variant_id || 0);
         const reqColor = String(reqItem.color || reqItem.color_name || '').trim();
         const reqSize = String(reqItem.size || reqItem.size_name || '').trim();
+        const isAssortmentLabel =
+            (!reqColor || /^All (?:Configured )?Color/i.test(reqColor)) &&
+            (!reqSize || /^All (?:Configured )?Size/i.test(reqSize));
+        const isWholesaleAssortmentLot = role === 'wholesale' && reqVarId <= 0 && isAssortmentLabel;
+
+        let mcqColorsCount = Array.isArray(prod.colors) ? prod.colors.length : 0;
+        let mcqSizesCount = Array.isArray(prod.sizes) ? prod.sizes.length : 0;
+        if (role === 'wholesale') {
+            let liveMcq = Math.max(1, Number(prod.wholesaler_mcq || prod.moq_single || 1));
+            if (pVariants.length > 0) {
+                const uniqColors = [
+                    ...new Set(pVariants.map((v) => String(v.color_name || '').trim()).filter(Boolean)),
+                ];
+                const uniqSizes = [...new Set(pVariants.map((v) => String(v.size_name || '').trim()).filter(Boolean))];
+                mcqColorsCount = uniqColors.length;
+                mcqSizesCount = uniqSizes.length;
+                if (mcqColorsCount > 0 && mcqSizesCount > 0) {
+                    liveMcq = mcqColorsCount * mcqSizesCount;
+                } else if (mcqColorsCount > 0) {
+                    liveMcq = mcqColorsCount;
+                } else if (mcqSizesCount > 0) {
+                    liveMcq = mcqSizesCount;
+                } else {
+                    liveMcq = pVariants.length;
+                }
+            }
+            const minQty = Math.max(1, liveMcq);
+            if (qty < minQty || qty % minQty !== 0) {
+                errors.push(
+                    `Wholesale MCQ for "${prod.title}" requires ordering in full lot multiples of ${minQty} pieces (${mcqColorsCount} Colours × ${mcqSizesCount} Sizes), but ${qty} requested.`
+                );
+                continue;
+            }
+            if (pVariants.length > 0) {
+                const setsRequested = Math.floor(qty / minQty);
+                let mcqErr = null;
+                let activeMcqCount = 0;
+                for (const mv of pVariants) {
+                    const mvStatus = String(mv.status || 'active')
+                        .trim()
+                        .toLowerCase();
+                    const mvStock =
+                        mv.stock_qty !== null && mv.stock_qty !== undefined
+                            ? Number(mv.stock_qty)
+                            : Number(prod.stock_qty || 0);
+                    const mvLabel = [mv.color_name || mv.color || '', mv.size_name || mv.size || '']
+                        .filter(Boolean)
+                        .join(' / ');
+                    if (mvStatus !== 'active') {
+                        mcqErr = `variant${mvLabel ? ` (${mvLabel})` : ''} is inactive`;
+                        break;
+                    }
+                    if (mvStock < setsRequested) {
+                        mcqErr = `variant${mvLabel ? ` (${mvLabel})` : ''} has only ${mvStock} pcs (needs ${setsRequested})`;
+                        break;
+                    }
+                    activeMcqCount++;
+                }
+                if (!mcqErr && activeMcqCount < minQty) {
+                    mcqErr = `only ${activeMcqCount} of ${minQty} MCQ assortment combinations are active`;
+                }
+                if (mcqErr) {
+                    errors.push(`Wholesale MCQ assortment for "${prod.title}" is incomplete (${mcqErr}).`);
+                    continue;
+                }
+            }
+        } else {
+            const minQty = Math.max(1, Number(prod.moq_single || 1));
+            if (qty < minQty) {
+                errors.push(`Minimum order quantity for "${prod.title}" is ${minQty} pcs, but ${qty} requested.`);
+                continue;
+            }
+        }
 
         let matchedVariant = null;
-        if (pVariants.length > 0) {
+        if (isWholesaleAssortmentLot && pVariants.length > 0) {
+            if (pVariants.length === 1) {
+                matchedVariant = pVariants[0];
+            }
+        } else if (pVariants.length > 0) {
             if (reqVarId > 0) {
                 matchedVariant = pVariants.find((v) => Number(v.id) === reqVarId) || null;
             } else if (reqColor || reqSize) {
@@ -2893,75 +2970,6 @@ async function validateAndPriceCartOrOrderItems(env, rawItems, session) {
             continue;
         }
 
-        if (role === 'wholesale') {
-            let liveMcq = Math.max(1, Number(prod.wholesaler_mcq || prod.moq_single || 1));
-            let mcqColorsCount = Array.isArray(prod.colors) ? prod.colors.length : 0;
-            let mcqSizesCount = Array.isArray(prod.sizes) ? prod.sizes.length : 0;
-            if (pVariants.length > 0) {
-                const uniqColors = [
-                    ...new Set(pVariants.map((v) => String(v.color_name || '').trim()).filter(Boolean)),
-                ];
-                const uniqSizes = [...new Set(pVariants.map((v) => String(v.size_name || '').trim()).filter(Boolean))];
-                mcqColorsCount = uniqColors.length;
-                mcqSizesCount = uniqSizes.length;
-                if (mcqColorsCount > 0 && mcqSizesCount > 0) {
-                    liveMcq = mcqColorsCount * mcqSizesCount;
-                } else if (mcqColorsCount > 0) {
-                    liveMcq = mcqColorsCount;
-                } else if (mcqSizesCount > 0) {
-                    liveMcq = mcqSizesCount;
-                } else {
-                    liveMcq = pVariants.length;
-                }
-            }
-            const minQty = Math.max(1, liveMcq);
-            if (qty < minQty || qty % minQty !== 0) {
-                errors.push(
-                    `Wholesale MCQ for "${prod.title}" requires ordering in full lot multiples of ${minQty} pieces (${mcqColorsCount} Colours × ${mcqSizesCount} Sizes), but ${qty} requested.`
-                );
-                continue;
-            }
-            if (pVariants.length > 0) {
-                const setsRequested = Math.floor(qty / minQty);
-                let mcqErr = null;
-                let activeMcqCount = 0;
-                for (const mv of pVariants) {
-                    const mvStatus = String(mv.status || 'active')
-                        .trim()
-                        .toLowerCase();
-                    const mvStock =
-                        mv.stock_qty !== null && mv.stock_qty !== undefined
-                            ? Number(mv.stock_qty)
-                            : Number(prod.stock_qty || 0);
-                    const mvLabel = [mv.color_name || mv.color || '', mv.size_name || mv.size || '']
-                        .filter(Boolean)
-                        .join(' / ');
-                    if (mvStatus !== 'active') {
-                        mcqErr = `variant${mvLabel ? ` (${mvLabel})` : ''} is inactive`;
-                        break;
-                    }
-                    if (mvStock < setsRequested) {
-                        mcqErr = `variant${mvLabel ? ` (${mvLabel})` : ''} has only ${mvStock} pcs (needs ${setsRequested})`;
-                        break;
-                    }
-                    activeMcqCount++;
-                }
-                if (!mcqErr && activeMcqCount < minQty) {
-                    mcqErr = `only ${activeMcqCount} of ${minQty} MCQ assortment combinations are active`;
-                }
-                if (mcqErr) {
-                    errors.push(`Wholesale MCQ assortment for "${prod.title}" is incomplete (${mcqErr}).`);
-                    continue;
-                }
-            }
-        } else {
-            const minQty = Math.max(1, Number(prod.moq_single || 1));
-            if (qty < minQty) {
-                errors.push(`Minimum order quantity for "${prod.title}" is ${minQty} pcs, but ${qty} requested.`);
-                continue;
-            }
-        }
-
         const lineTotal = Math.round(resolvedUnitPrice * qty * 100) / 100;
         subtotal += lineTotal;
         totalQty += qty;
@@ -2974,8 +2982,16 @@ async function validateAndPriceCartOrOrderItems(env, rawItems, session) {
             name: prod.title,
             sku: matchedVariant?.sku || prod.sku,
             image: matchedVariant?.image || prod.image,
-            color: matchedVariant?.color_name || reqColor || prod.colors[0] || '',
-            size: matchedVariant?.size_name || reqSize || prod.sizes[0] || '',
+            color:
+                matchedVariant?.color_name ||
+                (isWholesaleAssortmentLot && pVariants.length > 0
+                    ? `All Colors (${Math.max(1, mcqColorsCount)})`
+                    : reqColor || prod.colors[0] || ''),
+            size:
+                matchedVariant?.size_name ||
+                (isWholesaleAssortmentLot && pVariants.length > 0
+                    ? `All Sizes (${Math.max(1, mcqSizesCount)})`
+                    : reqSize || prod.sizes[0] || ''),
             lot_type: 'single',
             selling_type: prod.selling_type,
             full_set_pieces: 1,

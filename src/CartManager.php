@@ -232,10 +232,29 @@ class CartManager
                 $chosenSize  = trim((string)($item['size'] ?? ''));
                 $reqVarId    = !empty($item['variant_id']) ? (int)$item['variant_id'] : 0;
 
+                $isAssortmentLabel = (
+                    ($chosenColor === '' || stripos($chosenColor, 'All Color') === 0 || stripos($chosenColor, 'All Configured') === 0)
+                    && ($chosenSize === '' || stripos($chosenSize, 'All Size') === 0 || stripos($chosenSize, 'All Configured') === 0)
+                );
+                $isWholesaleAssortmentLot = ($role === 'wholesale' && $reqVarId === 0 && $isAssortmentLabel);
+
                 $matchedVariant = null;
                 $variants = $p['variants'] ?? [];
 
-                if (!empty($variants)) {
+                if ($isWholesaleAssortmentLot && !empty($variants)) {
+                    // Step 6 already verified that every active assortment variant has stock >= intdiv($requestedQty, $requiredMcq).
+                    if (count($variants) === 1) {
+                        $matchedVariant = $variants[0];
+                    }
+                    if ($requestedQty > $productStock) {
+                        $errors[] = "Requested {$requestedQty} of '{$p['name']}', but only {$productStock} available in stock.";
+                        $allValid = false;
+                        continue;
+                    }
+                    $mcqMeta = ProductCatalog::calculateWholesalerMcq($p);
+                    $chosenColor = 'All Colors (' . max(1, (int)($mcqMeta['color_count'] ?? count((array)($p['colors'] ?? [])))) . ')';
+                    $chosenSize = 'All Sizes (' . max(1, (int)($mcqMeta['size_count'] ?? count((array)($p['sizes'] ?? [])))) . ')';
+                } elseif (!empty($variants)) {
                     if ($reqVarId > 0) {
                         foreach ($variants as $v) {
                             if ((int)($v['id'] ?? 0) === $reqVarId) {

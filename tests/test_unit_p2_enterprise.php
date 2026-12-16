@@ -168,9 +168,6 @@ $pdo->exec("
     CREATE TABLE IF NOT EXISTS notification_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, channel TEXT DEFAULT 'whatsapp', recipient TEXT NOT NULL, recipient_name TEXT DEFAULT '', template_key TEXT DEFAULT '', subject TEXT DEFAULT '', message TEXT DEFAULT '', status TEXT DEFAULT 'queued', provider TEXT DEFAULT '', provider_msg_id TEXT DEFAULT '', sent_at TEXT DEFAULT CURRENT_TIMESTAMP);
     ALTER TABLE products ADD COLUMN category TEXT DEFAULT 'Silk Sarees';
     ALTER TABLE products ADD COLUMN image TEXT DEFAULT '/assets/images/no-image.svg';
-    ALTER TABLE products ADD COLUMN customer_price REAL DEFAULT 0;
-    ALTER TABLE products ADD COLUMN full_set_retailer_price REAL DEFAULT 0;
-    ALTER TABLE products ADD COLUMN full_set_wholesale_price REAL DEFAULT 0;
     ALTER TABLE orders ADD COLUMN order_status TEXT DEFAULT 'processing';
     INSERT OR IGNORE INTO users (id, name, email, phone, password_hash, role, status) VALUES (1, 'DT Super Admin', 'admin@yourdomain.com', '917046363528', 'hash', 'super_admin', 'active');
     INSERT OR IGNORE INTO customers (id, name, phone, email, password_hash, type, city, state, status) VALUES

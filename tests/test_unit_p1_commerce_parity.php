@@ -246,6 +246,24 @@ p11_assert(!$incompleteMcq['success'] && stripos(implode(' ', $incompleteMcq['er
 $okSingle = CartManager::validateAndRecalculateCart([['id' => 2, 'qty' => 2, 'color' => 'Crimson', 'size' => 'Free Size']], 'customer');
 p11_assert($okSingle['success'] && (float)$okSingle['subtotal'] === 9600.0, 'DT-012: Valid active variant single-piece order succeeds cleanly');
 
+$guestNoVar = CartManager::validateAndRecalculateCart([['id' => 2, 'qty' => 1]], 'customer');
+p11_assert(!$guestNoVar['success'] && stripos(implode(' ', $guestNoVar['errors']), 'does not exist') !== false, 'DT-012: Multi-variant product still rejects omitted variant for retail customer');
+
+$pdo->exec("UPDATE product_variants SET stock_qty = 10 WHERE id = 202");
+ProductCatalog::invalidateCache();
+$wsMcqApiOk = CartManager::validateAndRecalculateCart([['id' => 2, 'qty' => 2, 'lot_type' => 'single']], 'wholesale');
+$wsMcqUiOk = CartManager::validateAndRecalculateCart([['id' => 2, 'qty' => 2, 'color' => 'All Colors (2)', 'size' => 'All Sizes (1)', 'lot_type' => 'single']], 'wholesale');
+$wsMcqBadVar = CartManager::validateAndRecalculateCart([['id' => 2, 'qty' => 2, 'color' => 'Royal Blue', 'size' => 'XXL', 'lot_type' => 'single']], 'wholesale');
+p11_assert(
+    $wsMcqApiOk['success']
+    && (float)$wsMcqApiOk['subtotal'] === 6400.0
+    && $wsMcqUiOk['success']
+    && (float)$wsMcqUiOk['subtotal'] === 6400.0
+    && !$wsMcqBadVar['success']
+    && stripos(implode(' ', $wsMcqBadVar['errors']), 'does not exist') !== false,
+    'DT-012: Wholesale MCQ assortment lot (omitted or All Colors/Sizes) succeeds while invalid explicit variant fails'
+);
+
 // 2. DT-014: ProductCatalog::maskRolePrices + sort after mask + Worker utils parity
 $guestProd = ProductCatalog::getById(2);
 ProductCatalog::maskRolePrices($guestProd, 'guest', false);
@@ -378,7 +396,8 @@ $workerSrc = (string)file_get_contents(__DIR__ . '/../cloudflare/worker.js');
 $utilsSrc = (string)file_get_contents(__DIR__ . '/../cloudflare/lib/utils.js');
 p11_assert(
     strpos($apiHandlersSrc, 'sold as Single Piece only') !== false
-    && strpos($apiHandlersSrc, 'is incomplete and cannot be ordered') !== false,
+    && strpos($apiHandlersSrc, 'is incomplete and cannot be ordered') !== false
+    && strpos($apiHandlersSrc, 'isWholesaleAssortmentLot') !== false,
     'DT-012: Worker validateAndPriceCartOrOrderItems enforces Full Set & MCQ assortment integrity'
 );
 p11_assert(

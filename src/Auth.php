@@ -367,10 +367,13 @@ class Auth
 
             self::ensureUsersTable($pdo);
 
+            $isSqlite = ($pdo->getAttribute(\PDO::ATTR_DRIVER_NAME) === 'sqlite');
+            $nowExpr = $isSqlite ? "datetime('now')" : 'NOW()';
+
             $userCount = (int)$pdo->query("SELECT COUNT(*) FROM `users`")->fetchColumn();
             if ($userCount === 0 && $bootstrapEmail !== '' && $bootstrapPass !== '' && $email === $bootstrapEmail && hash_equals($bootstrapPass, $password)) {
                 $hash = password_hash($bootstrapPass, PASSWORD_BCRYPT);
-                $ins = $pdo->prepare("INSERT INTO `users` (`name`, `email`, `password_hash`, `role`, `status`, `created_at`) VALUES (?, ?, ?, 'super_admin', 'active', NOW())");
+                $ins = $pdo->prepare("INSERT INTO `users` (`name`, `email`, `password_hash`, `role`, `status`, `created_at`) VALUES (?, ?, ?, 'super_admin', 'active', {$nowExpr})");
                 $ins->execute([$bootstrapName, $bootstrapEmail, $hash]);
                 $masterId = (int)$pdo->lastInsertId();
                 return self::startAdminSession($pdo, $masterId, $bootstrapName, $bootstrapEmail, 'super_admin');
@@ -423,7 +426,8 @@ class Auth
         $_SESSION['admin_user'] = $admin;
         $_SESSION['admin_role'] = $admin['role'];
         try {
-            $up = $pdo->prepare("UPDATE `users` SET `last_login` = NOW() WHERE `id` = ?");
+            $nowExpr = ($pdo->getAttribute(\PDO::ATTR_DRIVER_NAME) === 'sqlite') ? "datetime('now')" : 'NOW()';
+            $up = $pdo->prepare("UPDATE `users` SET `last_login` = {$nowExpr} WHERE `id` = ?");
             $up->execute([$id]);
         } catch (\Throwable $e) {
             // Stamping the login time is not worth failing a valid sign-in over.

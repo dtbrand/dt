@@ -2712,9 +2712,11 @@ class ProductCatalog
         }
 
         try {
+            $isSqlite = ($pdo->getAttribute(\PDO::ATTR_DRIVER_NAME) === 'sqlite');
+            $nowExpr = $isSqlite ? "datetime('now')" : 'NOW()';
             $stmt = $pdo->prepare(
                 "INSERT INTO categories (name, slug, description, image, banner_image, products_count, display_order, status, created_at)
-                 VALUES (?, ?, ?, ?, ?, 0, ?, ?, NOW())"
+                 VALUES (?, ?, ?, ?, ?, 0, ?, ?, {$nowExpr})"
             );
             $stmt->execute([
                 mb_substr($name, 0, 100),
